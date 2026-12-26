@@ -10,7 +10,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Xưởng phim (studio), now the first screen: characters perform a script
-  written in plain Vietnamese, with 41 actions, 11 moods, 20 effects, 5
+  written in plain Vietnamese, with 46 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
@@ -33,6 +33,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   tunic ("áo ngắn") with bracers and boots. Topknot, hair half up, high tail,
   scholar's cap ("khăn nho"), turban ("khăn xếp"), beard. He bows with joined
   hands, laughs behind his sleeve and flings it in anger.
+- Films: a swordsman ("kiếm khách") has cuts of his own: one hand on the sword
+  and the other shaping the pose, two hands for the last blow; his "chí mạng"
+  is a spinning leap whose cut hangs in the air as ink until the sword is home.
+- Films: a strong man's "chí mạng" lifts stones, cracks the ground and ends
+  with a fist of rock; steps, kicks and landings raise dust.
+- Five more things a script can ask for: "đọc sách", "viết chữ", "phe phẩy
+  quạt", "uống trà", "ngâm thơ". Whoever does them goes on until told otherwise.
 - Films: stout men ("mập", "béo", "bụng phệ") are played by a side-view figure
   with a belly that bounces and trails behind his steps: an innkeeper ("tạp
   dề"), a rich man ("áo gấm", "mũ phú hộ"), a monk ("cà sa") or anyone in a

@@ -39,7 +39,9 @@ does not use the battle simulation.
 - A melee action runs up to its target, lands its blows at `impacts` (one
   or several) and steps back; ranged ones stay. How long an action takes,
   when it lands and how close it starts are the actor's own: the timeline
-  asks `StageActions`, which asks `SideMoves` for the side rig. `đỡ` guards against the next blow only.
+  asks `StageActions`, which asks `SideMoves` for the side rig. Actions in
+  `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
+  the next one. `đỡ` guards against the next blow only.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.

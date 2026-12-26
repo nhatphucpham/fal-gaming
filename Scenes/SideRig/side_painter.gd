@@ -24,4 +24,6 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	var subject := SideSubject.new(frame, strands, look, face, look.get_faded(ghost_age) if is_plain else look.palette, is_plain)
 	if frame.is_weapon_free:
 		SideSpearPainter.paint(_brush, subject)
+	SideProps.paint_behind(_brush, subject)
 	SideDress.get_dress(look.outfit).paint(_brush, subject)
+	SideProps.paint_front(_brush, subject)

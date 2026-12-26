@@ -51,6 +51,7 @@ func _paint_side() -> void:
 func _paint_near_arm(far: SideStoutArm) -> void:
 	var near := SideStoutArm.new(_brush, _s, _tones, _s.near, false)
 	_brush.cast([_coat.outline], near.get_shadow(), Vector2(1.8, 2.6), 0.7)
+	SideProps.paint_middle(_brush, _s)
 	_paint_blade()
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)

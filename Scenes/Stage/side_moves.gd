@@ -20,21 +20,28 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.bow": &"clip.bow", &"act.nod": &"clip.nod", &"act.shake_head": &"clip.shake_head", &"act.point": &"clip.point",
 	&"act.cheer": &"clip.cheer", &"act.laugh": &"clip.laugh", &"act.cry": &"clip.cry",
 	&"act.rage": &"clip.rage", &"act.tremble": &"clip.tremble", &"act.think": &"clip.think", &"act.jump": &"clip.jump",
+	&"act.read": &"clip.read", &"act.write": &"clip.write", &"act.fan": &"clip.fan", &"act.drink": &"clip.drink", &"act.recite": &"clip.recite",
 	&"act.shy": &"clip.shy", &"act.look": &"clip.look", &"act.turn_back": &"clip.turn_back", &"act.turn_front": &"clip.turn_side", &"act.face_us": &"clip.turn_us",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
 ## its way is stretched so that blows land at any distance. In rig units.
 const LUNGES: Dictionary[StringName, Vector2] = {
 	&"clip.cut": Vector2(86.0, 48.0), &"clip.combo": Vector2(86.0, 48.0), &"clip.critical": Vector2(134.0, 0.0),
+	&"clip.blade_cut": Vector2(72.0, 62.0), &"clip.blade_combo": Vector2(74.0, 60.0), &"clip.blade_critical": Vector2(122.0, 0.0),
 	&"clip.strike": Vector2(60.0, 38.0), &"clip.strikes": Vector2(60.0, 38.0),
 	&"clip.punch": Vector2(60.0, 44.0), &"clip.punches": Vector2(74.0, 44.0), &"clip.fist_critical": Vector2(78.0, 44.0),
 	&"clip.spear_thrust": Vector2(27.0, 124.0), &"clip.spear_thrusts": Vector2(32.0, 124.0), &"clip.spear_critical": Vector2(26.0, 124.0),
 	&"clip.spear_throw": Vector2(82.0, 82.0),
 }
 ## Clips that go past the target or far from their place, and how far.
-const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
+const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.
-const LOOP_SEC: Dictionary[StringName, float] = {&"clip.guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.shy": 3.2}
+const LOOP_SEC: Dictionary[StringName, float] = {
+	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.shy": 3.2,
+	&"clip.read": 3.4, &"clip.fan": 3.0, &"clip.drink": 4.6, &"clip.recite": 3.6,
+}
+## Loops that go on, whatever is said meanwhile, until the next action.
+const LASTING: Array[StringName] = [&"clip.read", &"clip.fan", &"clip.drink", &"clip.recite"]
 ## How long some clips' last pose is held before the next cue.
 const HOLD_SEC: Dictionary[StringName, float] = {
 	&"clip.fall": 0.6, &"clip.kneel": 0.5, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3,
