@@ -95,7 +95,7 @@ What lets any weapon go with any body:
    they go, so that `SideMotion.reach` brings them to the target.
 6. A body may have its own manner: `SideBody.manners` puts a clip of its own
    in place of one (the woman strikes with the palm, the fighter's fists
-   stay up, the slender man bows deeply and laughs behind his sleeve). 
+   stay up, the slender man bows deeply and laughs behind his sleeve).
 7. `SideBody.is_harmless` is for children: `SideMotion` and `SideCasting` give
    it no weapon, `SideMoves.CALM` a calm clip in place of every fight, and
    `ScreenplayParser` tells the writer when a script arms a child or makes it
