@@ -10,6 +10,8 @@ var name: String = ""
 var gender: StringName = &"gender.male"
 var race_id: StringName = &"race.human"
 var class_id: StringName = &"class.sword"
+## The script names a weapon, or bare hands.
+var is_armed_by_script: bool = false
 var hair_id: StringName = &""
 ## Empty: the class's own headgear; `hat.none` shows the hair.
 var hat_id: StringName = &""
@@ -20,7 +22,7 @@ var eye_color := NO_COLOR
 var is_big: bool = false
 var is_small: bool = false
 var has_beard: bool = false
-## Empty: the class's own dress; `build.robe` or `build.armor`.
+## Empty: the class's own dress; `build.robe`, `build.armor` or `build.modern`.
 var dress_id: StringName = &""
 var voice: String = ""
 var voice_tones: Array[StringName] = []

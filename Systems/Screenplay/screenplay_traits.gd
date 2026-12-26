@@ -40,6 +40,7 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 	var weapon: Variant = _words.find(_words.weapons, text)
 	if weapon != null:
 		actor.class_id = weapon
+		actor.is_armed_by_script = true
 		return true
 	var race: Variant = _words.find(_words.races, text)
 	if race != null:

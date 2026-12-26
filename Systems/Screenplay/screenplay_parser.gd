@@ -12,6 +12,10 @@ extends RefCounted
 
 const COMMENT_MARK: String = "#"
 const WITH_PREVIOUS_MARK: String = "+"
+## What a figure in modern clothes can carry and wear so far.
+const MODERN_CLASSES: Array[StringName] = [&"class.sword", &"class.plain"]
+const MODERN_HATS: Array[StringName] = [&"", &"hat.none"]
+const UNMODERN_HAIRS: Array[StringName] = [&"hair.wild", &"hair.bald"]
 const MAX_WAIT_SEC: float = 30.0
 
 var _words: ScreenplayVocabulary
@@ -100,7 +104,18 @@ func _read_actor(text: String) -> void:
 	for part: String in parts[1].split(",", false):
 		if not _traits.read(actor, part.strip_edges()):
 			_problem("không hiểu \"%s\" ở nhân vật %s.%s" % [part.strip_edges(), actor.name, _hint([_words.weapons, _words.races, _words.builds, _words.hats], part)])
+	if actor.dress_id == &"build.modern" and not actor.is_armed_by_script:
+		# Nobody in jeans carries a sword unless told to.
+		actor.class_id = &"class.plain"
+	if actor.dress_id == &"build.modern" and not _can_be_modern(actor):
+		_problem("đồ hiện đại mới chỉ có cho nữ, loài người, người lớn, cầm kiếm hoặc tay không, không đội mũ; %s chưa mặc được." % actor.name)
 	_play.cast[actor.name] = actor
+
+
+# Modern clothes are drawn for the side-view woman only (see Docs/systems/stage.md).
+func _can_be_modern(actor: ScreenplayActor) -> bool:
+	return actor.gender == &"gender.female" and actor.race_id == &"race.human" and not actor.is_small and not actor.has_beard \
+		and MODERN_CLASSES.has(actor.class_id) and MODERN_HATS.has(actor.hat_id) and not UNMODERN_HAIRS.has(actor.hair_id)
 
 
 # --- Lines and actions -----------------------------------------------------

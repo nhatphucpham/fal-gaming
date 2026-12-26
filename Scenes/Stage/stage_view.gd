@@ -15,7 +15,6 @@ signal finished()
 
 const END_FADE_SEC: float = 0.8
 const SCENE_FADE_SEC: float = 0.7
-const STEP_SEC: float = 0.26
 ## The skills' drawings are made for board figures; on the
 ## stage they are this many units per pixel.
 const SKILL_SCALE: float = 1.0 / 2.0
@@ -38,6 +37,8 @@ var _cast: Dictionary[String, StageActor] = {}
 var _later: Array[Array] = []
 var _mouth: StageMouth
 var _speaker: StageActor
+## Still to turn to the speaker.
+var _turning: Array[StageActor] = []
 var _line_start: float = 0.0
 var _step_at: float = 0.0
 var _is_ending: bool = false
@@ -146,6 +147,8 @@ func advance(delta: float) -> void:
 	_run_due()
 	for actor: StageActor in _cast.values():
 		actor.advance(delta)
+	if not _turning.is_empty():
+		_turn_listeners()
 	_move_mouth()
 	_play_steps()
 	_fx.advance(delta)
@@ -253,6 +256,7 @@ func _clear_stage() -> void:
 	_cast.clear()
 	_later.clear()
 	_speaker = null
+	_turning.clear()
 	_mouth = null
 	_fx.clear()
 	_skill_fx.visible = false
@@ -270,7 +274,7 @@ func _start_line(cue: ScreenplayCue, speaker: StageActor) -> void:
 	var spoken := cue.seconds - StageTimeline.LINE_PAUSE_SEC
 	if _play.has_subtitles:
 		var shown_name := cue.actor if speaker != null else ""
-		var color := speaker.look.get_coat_color().lerp(Color.WHITE, 0.5) if speaker != null else NARRATOR_COLOR
+		var color := speaker.get_coat_color().lerp(Color.WHITE, 0.5) if speaker != null else NARRATOR_COLOR
 		_captions.show_line(VoiceService.display_text(cue.text), shown_name, color, spoken + 0.2)
 	if speaker == null:
 		_shots.show_everyone(_get_troupe())
@@ -278,13 +282,22 @@ func _start_line(cue: ScreenplayCue, speaker: StageActor) -> void:
 	_mouth = StageMouth.new(stream, spoken)
 	speaker.start_line(cue.mood_id)
 	_shots.follow_line(speaker, cue.mood_id)
-	for listener: StageActor in _get_troupe():
-		if listener != speaker and not listener.is_moving() and not listener.animator.is_dead:
-			listener.face_toward(speaker.position.x)
+	_turning = _get_troupe().filter(func(listener: StageActor) -> bool: return listener != speaker and not (listener.is_moving() or listener.is_down()))
+	_turn_listeners()
 	_later.append([time + spoken, _end_line])
 
 
+# Whoever is in the middle of something looks at the speaker once it is done.
+func _turn_listeners() -> void:
+	for listener: StageActor in _turning.duplicate():
+		if not listener.is_acting():
+			_turning.erase(listener)
+			if not listener.is_moving():
+				listener.face_toward(_speaker.position.x)
+
+
 func _end_line() -> void:
+	_turning.clear()
 	if _speaker != null and is_instance_valid(_speaker):
 		_speaker.end_line()
 	_speaker = null
@@ -312,7 +325,7 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_shots.show_everyone(_get_troupe())
 		_later.append([cue.start + cue.move_seconds + 0.02, _turn_to_company.bind(actor)])
 	else:
-		_shots.follow_action(involved)
+		_shots.follow_action(involved, _get_far_x(cue, actor))
 	if move == StageActions.Move.EXIT or cue.id == &"act.vanish":
 		_later.append([cue.get_end(), _dismiss.bind(cue.actor)])
 	if cue.id == &"act.gather":
@@ -331,16 +344,22 @@ func _start_action(cue: ScreenplayCue) -> void:
 	_plan_blows(cue, actor, target)
 
 
+# Where a move that leaves its place and comes back turns round.
+static func _get_far_x(cue: ScreenplayCue, actor: StageActor) -> float:
+	var far := actor.puppet.get_far(cue)
+	return cue.to_x + actor.facing * far if far > 0.0 else NAN
+
+
 func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
-	var blows: int = StageActions.ACTIONS[cue.id].get(StageActions.STRIKES, 0)
-	var is_ranged := StageActions.is_ranged(actor.actor.class_id)
+	var blows := cue.impacts.size() if StageActions.ACTIONS[cue.id].has(StageActions.STRIKES) else 0
+	var is_ranged := StageActions.is_ranged(cue.id, actor.actor)
 	for blow: int in blows:
-		var lands := cue.start + cue.impact_at + blow * StageActions.COMBO_STEP_SEC
+		var lands := cue.start + cue.impacts[blow]
 		_later.append([lands - 0.1, Sound.play.bind(&"arrow" if is_ranged else &"swing")])
 		if is_ranged:
 			var far := actor.position + Vector2(actor.facing * 120.0, 0)
 			_later.append([lands - StageActions.FLIGHT_SEC, func() -> void:
-				_fx.play(&"fx.arrow" if actor.actor.class_id == &"class.archer" else &"fx.bolt", actor.position, 1.0, target.position if target != null else far)])
+				_fx.play(&"fx.bolt" if actor.actor.class_id == &"class.mage" else &"fx.arrow", actor.position, 1.0, target.position if target != null else far)])
 		_later.append([lands, _land_blow.bind(cue, actor, target, blow == blows - 1)])
 	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5:
 		_later.append([cue.get_end() - 0.45, func() -> void:
@@ -349,12 +368,13 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 
 
 func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_last: bool) -> void:
+	var is_cut := StageActions.has_blade(actor.actor) and not StageActions.is_ranged(cue.id, actor.actor)
 	if target == null or not is_instance_valid(target):
-		if not StageActions.is_ranged(actor.actor.class_id):
+		if is_cut:
 			_fx.play(&"fx.slash", actor.position + Vector2(actor.facing * 12.0, 0), 1.0, actor.position + Vector2(actor.facing * 60.0, 0))
 		return
 	target.face_toward(actor.position.x)
-	if not StageActions.is_ranged(actor.actor.class_id):
+	if is_cut:
 		_fx.play(&"fx.slash", target.position - Vector2(actor.facing * 10.0, 0), 0.9, target.position + Vector2(actor.facing * 60.0, 0))
 	if cue.is_blocked:
 		_fx.play(&"fx.sparks", target.position - Vector2(actor.facing * 12.0, 0), target.get_scale_factor())
@@ -365,7 +385,7 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 	_fx.play(&"fx.hit", target.position, target.get_scale_factor())
 	Sound.play(&"hit_heavy")
 	target.take_hit()
-	target.look.face.mood_id = &"mood.hurt"
+	target.set_mood(&"mood.hurt")
 	_camera.shake(1.0 if is_last else 0.7)
 	if is_last:
 		_screen_fx.flash(Color.WHITE, 0.28)
@@ -379,7 +399,7 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 	_skill_fx.visible = true
 	Sound.play(&"skill_cast")
 	_later.append([cue.start + look.cast_sec, func() -> void:
-		actor.animator.release()
+		actor.release()
 		Sound.play(look.path_sound)])
 	_later.append([cue.start + look.get_impact_start(), func() -> void:
 		Sound.play(look.impact_sound)
@@ -391,7 +411,7 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 			_audio.play_for_effect(effect_id)
 		if target != null and is_instance_valid(target):
 			target.take_hit()
-			target.look.face.mood_id = &"mood.hurt"])
+			target.set_mood(&"mood.hurt")])
 
 
 func _start_effect(cue: ScreenplayCue) -> void:
@@ -425,8 +445,9 @@ func _play_steps() -> void:
 	if time < _step_at:
 		return
 	for actor: StageActor in _cast.values():
-		if actor.is_moving() and actor.animator.is_animating() and not actor.is_speaking():
-			_step_at = time + STEP_SEC / actor.animator.playback_speed
+		var step_sec := actor.get_step_sec()
+		if step_sec > 0.0 and not actor.is_speaking():
+			_step_at = time + step_sec
 			Sound.play(&"footstep")
 			return
 

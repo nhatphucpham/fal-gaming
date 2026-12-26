@@ -10,11 +10,19 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Xưởng phim (studio), now the first screen: characters perform a script
-  written in plain Vietnamese, with 35 actions, 11 moods, 20 effects, 5
+  written in plain Vietnamese, with 41 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
   the games.
+- Films: women with a sword, with bare hands ("tay không") or in modern
+  clothes ("đồ hiện đại") are played by a new side-view figure with bending
+  knees, supple arms, moving hair and cloth, long, short or tied-up hair ("tóc
+  ngắn", "tóc búi"). Its cuts, two-handed blows, critical chain, bow, roll, dodge,
+  guard, walk, run and sprint are its own.
+- Seven new things a script can ask for: "chí mạng", "bắn cung", "nhào lộn",
+  "bứt tốc", "e thẹn", "quay ra trước" and modern clothes. Other characters
+  understand them too, with the moves they have.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

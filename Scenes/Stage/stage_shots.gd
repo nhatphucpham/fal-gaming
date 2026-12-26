@@ -14,6 +14,8 @@ var camera: StageCamera
 
 var _kind: Kind = Kind.WIDE
 var _cast: Array[StageActor] = []
+## A place besides the cast to keep in the frame; NAN for none.
+var _far_x: float = NAN
 var _is_held: bool = false
 
 
@@ -57,9 +59,11 @@ func follow_line(speaker: StageActor, mood_id: StringName) -> void:
 		_frame(Kind.CLOSE if TIGHT_MOODS.has(mood_id) else Kind.GROUP, [speaker])
 
 
-func follow_action(involved: Array[StageActor]) -> void:
+## `far_x`: how far the action carries someone, NAN when nowhere.
+func follow_action(involved: Array[StageActor], far_x: float = NAN) -> void:
 	if not _is_held:
 		_frame(Kind.GROUP, involved)
+		_far_x = far_x
 
 
 func show_everyone(everyone: Array[StageActor]) -> void:
@@ -75,6 +79,8 @@ func aim() -> void:
 		if is_instance_valid(actor) and actor.visible and not actor.is_queued_for_deletion():
 			spots.append(actor.get_mark_x())
 			tall = maxf(tall, FIGURE_TALL * actor.get_scale_factor())
+	if not spots.is_empty() and not is_nan(_far_x):
+		spots.append(_far_x)
 	if spots.is_empty() or _kind == Kind.WIDE:
 		var middle := 0.0 if spots.is_empty() else (float(spots.min()) + float(spots.max())) / 2.0
 		camera.show_wide(middle)
@@ -86,4 +92,5 @@ func aim() -> void:
 
 func _frame(kind: Kind, cast: Array[StageActor]) -> void:
 	_kind = kind
+	_far_x = NAN
 	_cast = cast.duplicate()

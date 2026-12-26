@@ -13,8 +13,12 @@ does not use the battle simulation.
   `Tools/render_screenplay.py`.
 - `StageTimeline` gives every cue its start, length, places and moment of
   impact before anything plays, from the length of the voices.
-- `StageView` runs it: `StageActor` (a figure and its gestures),
-  `StageLook` (body, clothes, hair and face on the board's bone rig),
+- `StageView` runs it. A `StageActor` knows where someone stands and what
+  the script asks; its `StagePuppet` is the body. `SideCasting` gives human
+  women with a sword, bare hands or modern clothes the side-view rig
+  (`SidePuppet`, moves in `SideMoves`; see [Side rig](side_rig.md));
+  everyone else is a `BoardPuppet`, the board's bone rig.
+- Also: `StageLook` (body, clothes, hair and face on the board's rig),
   `StageFace`, `StageHair`, `StageMouth` (the mouth follows the loudness of
   the voice), `StageClips` (gestures as key poses), `StageBackdrop` with
   `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`,
@@ -25,15 +29,17 @@ does not use the battle simulation.
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
 - `stage_movie.tscn` is the scene Movie Maker films.
 - Depends on: [Screenplay](screenplay.md), [Board](board.md) (rig, poses),
-  [Tactics screen](tactics_screen.md) (`TacticsSkillFx`),
+  [Side rig](side_rig.md), [Tactics screen](tactics_screen.md) (`TacticsSkillFx`),
   [Audio](audio.md), [Voice](voice.md).
 
 ## Behaviour
 
 - Time comes only from `StageView.advance(delta)`, so a film drawn slower
   than real time is the same as the preview.
-- A melee action runs up to its target, lands at `impact_at` and steps
-  back; ranged ones stay. `đỡ` guards against the next blow only.
+- A melee action runs up to its target, lands its blows at `impacts` (one
+  or several) and steps back; ranged ones stay. How long an action takes,
+  when it lands and how close it starts are the actor's own: the timeline
+  asks `StageActions`, which asks `SideMoves` for the side rig. `đỡ` guards against the next blow only.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.
@@ -70,7 +76,7 @@ without a GPU. Needs Python 3, ffmpeg and, without a display, `xvfb-run`.
 
 | New | Where |
 | --- | --- |
-| Action | `StageActions.ACTIONS`, a gesture in `StageClips` if it has one |
+| Action | `StageActions.ACTIONS`, a gesture in `StageClips` if it has one, a clip in `SideMoves.CLIPS` for the side rig |
 | Effect | a painter in `StageFx`, its sound in `StageAudio.EFFECT_SOUNDS` |
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |
@@ -82,12 +88,15 @@ Then add its words to the vocabulary.
 
 ## Tests
 
-`Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)).
+`Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)) and
+`Tests/side_rig_test.gd`.
 
 ## Known limits
 
 - Films are made on a computer with the tool; the app itself, and the web
   page, only preview.
 - Pausing starts the music over; the voice goes on where it was.
-- Characters stand on one line, seen three-quarters from the front or from
-  the back; there are no props or vehicles but the horse.
+- Two styles share a stage: the side rig's women and the board's figures.
+  Modern clothes exist on the side rig only; the parser says so when anyone
+  else is given them (`ScreenplayParser._can_be_modern`).
+- Characters stand on one line; there are no props or vehicles but the horse.
