@@ -64,9 +64,3 @@ func _paint_upright_spear() -> void:
 func _paint_hilt() -> void:
 	if not _s.is_bare and _s.v[SidePose.SHEATHED] <= 0.0:
 		SideGearPainter.paint_hilt(_brush, _s)
-
-
-# A bowl or a bun, under the near hand.
-func _paint_held() -> void:
-	if _s.v[SidePose.PROP] > 0.0 and not _s.has_spear:
-		SideHeldPainter.paint(_brush, _s)

@@ -175,7 +175,7 @@ func get_head_y() -> float:
 		low = DOWN_LOW
 	elif _is_kneeling:
 		low = KNEELING_LOW
-	elif SideMoves.LASTING.has(figure.motion.clip_id):
+	elif figure.motion.clip_id == &"clip.huddle":
 		low = SITTING_LOW
 	return (HEAD_Y + low) * body_scale
 
@@ -207,7 +207,8 @@ func _play(clip_id: StringName) -> void:
 	_is_dirty = true
 
 
-# What it goes back to after `clip_id`: a guard, a kneel and sitting last.
+# What it goes back to after `clip_id`: a guard, a kneel, a book and sitting
+# last.
 func _get_rest(clip_id: StringName) -> StringName:
 	if _is_kneeling:
 		return &"clip.kneel"
@@ -229,7 +230,7 @@ func _refresh_when_due() -> void:
 		return
 	_step += 1
 	var motion := figure.motion
-	var is_still := motion.is_frozen or (not motion.is_acting() and _step % CALM_STEPS != 0)
+	var is_still := motion.is_frozen or (not motion.is_acting() and not motion.fx.is_busy() and _step % CALM_STEPS != 0)
 	if is_still and not _is_dirty:
 		return
 	_is_dirty = false

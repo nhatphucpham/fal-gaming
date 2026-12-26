@@ -57,9 +57,9 @@ func _paint_near_side(trunk: SideBrawlerTrunk, far: SideBrawlerArm, holds: bool)
 		SideSpearPainter.paint(_brush, s)
 		if holds:
 			far.paint_fingers()
+	SideProps.paint_middle(_brush, s)
 	var near := SideBrawlerArm.new(_brush, s, s.near, false)
 	_paint_blade()
-	_paint_held()
 	if s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, s)
 	near.paint()

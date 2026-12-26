@@ -44,8 +44,8 @@ func _paint_side() -> void:
 func _paint_near_arm(torso: SideScholarTorso) -> void:
 	var near := SideScholarArm.new(_brush, _s, _s.near, false)
 	_brush.cast([torso.outline, torso.sash], [near.outline], _OVER_BODY, 0.55)
+	SideProps.paint_middle(_brush, _s)
 	_paint_sword()
-	_paint_held()
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)
 	if SideGrip.holds(_s, SideRig.FAR):

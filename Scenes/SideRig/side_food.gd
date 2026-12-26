@@ -1,10 +1,6 @@
-class_name SideHeldPainter
+class_name SideFood
 extends RefCounted
-## Small things a hand holds in everyday clips: the field "prop" of a pose
-## names one, or 0 for none. The hand is the dress's to paint, over it.
-
-## A bun has one bite less for every step above it, up to three.
-enum { NONE, BOWL, BUN }
+## The bowl and the bun of SideProps, held between palm and fingers.
 
 const _GLAZE := Color("d8d2c4")
 const _GLAZE_DARK := Color("9d9187")
@@ -14,13 +10,12 @@ const _DOUGH_DARK := Color("d9b98c")
 const _FOLD := Color("c79a68")
 
 
-static func paint(brush: SideBrush, s: SideSubject) -> void:
-	var prop := roundi(s.v[SidePose.PROP])
+static func paint(brush: SideBrush, s: SideSubject, prop: int) -> void:
 	var hold := s.at[SideRig.HA].lerp(s.at[SideRig.FI], 0.7)
-	if prop == BOWL:
+	if prop == SideProps.Held.BOWL:
 		_paint_bowl(brush, hold + Vector2(2.4 * s.frame.face, -1.2))
-	elif prop >= BUN:
-		_paint_bun(brush, hold + Vector2(2.0 * s.frame.face, -1.8), s.frame.face, prop - BUN)
+	else:
+		_paint_bun(brush, hold + Vector2(2.0 * s.frame.face, -1.8), s.frame.face, prop - SideProps.Held.BUN)
 
 
 # A chip is broken out of its rim.

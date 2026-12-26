@@ -48,6 +48,7 @@ func _draw() -> void:
 func record() -> void:
 	var canvas := _painter.canvas
 	canvas.clear()
+	face.is_mirrored = scale.x < 0.0
 	var pixel := 1.0 / maxf(_get_pixels_per_unit(), 0.01)
 	canvas.feather = FEATHER_PX * pixel
 	canvas.transform = Transform2D()
@@ -55,15 +56,18 @@ func record() -> void:
 	canvas.tolerance = AFTERIMAGE_STRAY_PX * pixel
 	_paint_afterimages()
 	canvas.tolerance = STRAY_PX * pixel
+	motion.fx.paint(canvas, motion, false)
 	_painter.paint(motion.frame, motion.strands.points, look, face)
 	SideTraces.paint_rush(canvas, motion.frame, motion.get_seconds())
-	SideTraces.paint_trail(canvas, motion.trail)
+	if motion.fx.ink == null:
+		SideTraces.paint_trail(canvas, motion.trail)
+	motion.fx.paint(canvas, motion, true)
 
 
 # The oldest first; once the blow is over the ones left grow paler.
 func _paint_afterimages() -> void:
 	var count := motion.afterimages.size()
-	var is_leaving := motion.frame.pose.v[SidePose.GHOST] > 0.0
+	var is_leaving := motion.frame.pose.v[SidePose.GHOST] >= 1.0
 	for index: int in count:
 		var image := motion.afterimages[index]
 		var age := count - 1 - index + (0 if is_leaving else SideMotion.AFTERIMAGES - count)

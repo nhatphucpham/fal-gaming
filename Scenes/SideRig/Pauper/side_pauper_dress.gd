@@ -56,8 +56,8 @@ func _paint_side() -> void:
 
 func _paint_near_arm(trunk: SidePauperTrunk, far: SidePauperArm) -> void:
 	var near := SidePauperArm.new(_brush, _s, _s.near, false)
+	SideProps.paint_middle(_brush, _s)
 	_paint_blade()
-	_paint_held()
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)
 	if _s.is_side and not _s.is_plain:
@@ -112,7 +112,6 @@ func _paint_full() -> void:
 func _paint_arms_ahead(arms: Array[SidePauperArm], trunk: SidePauperTrunk) -> void:
 	if _s.is_front:
 		_paint_upright_spear()
-	_paint_held()
 	for arm: SidePauperArm in arms:
 		if arm.get_lead() > _AHEAD:
 			_brush.cast([trunk.outline], arm.get_fore_shapes(), Vector2(2.6, 2.2), 0.7)
