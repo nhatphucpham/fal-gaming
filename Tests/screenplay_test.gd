@@ -156,6 +156,11 @@ func _test_performance() -> void:
 		if int(stage.time / STEP_SEC) % 20 == 0:
 			await process_frame
 	_check(ends[0] == 1, "the stage finishes once")
+	stage.open(ScreenplayParser.parse(CAST + "Lan: Một.\nHùng: Hai.\nMáy quay: trung cảnh Lan\nChờ: 1\n"))
+	stage.play()
+	while stage.is_playing:
+		stage.advance(STEP_SEC)
+	_check(stage._shots._cast.map(func(actor: StageActor) -> String: return actor.actor.name) == ["Lan"], "a medium shot frames the one it names")
 	_check(widest_mouth > 0, "a mouth moves without a voice")
 	stage.rewind()
 	_check(stage.time == 0.0 and not stage.is_playing, "and rewinds")

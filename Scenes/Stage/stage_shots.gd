@@ -45,8 +45,10 @@ func direct(shot_id: StringName, target: StageActor, everyone: Array[StageActor]
 		_frame(Kind.WIDE, everyone)
 	elif shot_id == &"shot.close" and target != null:
 		_frame(Kind.CLOSE, [target])
+	elif target != null:
+		_frame(Kind.GROUP, [target])
 	else:
-		_frame(Kind.GROUP, [target] if target != null else everyone)
+		_frame(Kind.GROUP, everyone)
 
 
 ## Someone speaks: the camera goes to them, closer when it hurts.
