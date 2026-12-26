@@ -12,6 +12,7 @@
 #include "battle/skill_data.h"
 #include "battle/skill_effect_data.h"
 #include "battle/unit_data.h"
+#include "shapes/shape_canvas.h"
 #include "sim_clock.h"
 #include "synergy/formation_data.h"
 #include "synergy/hop_luc_data.h"
@@ -44,6 +45,7 @@ void initialize_falemag_module(ModuleInitializationLevel p_level) {
 	GDREGISTER_RUNTIME_CLASS(SimClock);
 
 	// Data resources load in the editor too, so they are regular classes.
+	GDREGISTER_CLASS(ShapeCanvas);
 	GDREGISTER_CLASS(SkillEffectData);
 	GDREGISTER_CLASS(SkillData);
 	GDREGISTER_CLASS(PassiveData);
