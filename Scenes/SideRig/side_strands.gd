@@ -207,7 +207,8 @@ func _rest_angles(frame: SideFrame, side: float, links: int, length: float) -> P
 	var out := PackedFloat32Array()
 	out.resize(links)
 	for i: int in links:
-		var down := (i + 0.5) * length
+		# A short leg is lain over sooner.
+		var down := (i + 0.5) * length / minf(frame.body.leg_scale, 1.0)
 		var angle := lerpf(top, thigh - 0.1, smoothstep(3.0, 11.0, down))
 		out[i] = lerpf(angle, shin, smoothstep(15.0, 27.0, down))
 	return out

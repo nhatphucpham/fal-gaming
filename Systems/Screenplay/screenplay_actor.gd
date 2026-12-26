@@ -24,7 +24,7 @@ var is_small: bool = false
 var has_beard: bool = false
 var has_beads: bool = false
 ## Which type of person, where a script says so; `body.fighter`: strong
-## and broad.
+## and broad; `body.child`: never armed, never fights.
 var body_id: StringName = &""
 ## Empty: the class's own dress; else `build.robe`, `build.armor`,
 ## `build.modern`, `build.bare` or `build.wrap`.

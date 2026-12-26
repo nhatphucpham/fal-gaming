@@ -15,7 +15,9 @@ const WITH_PREVIOUS_MARK: String = "+"
 ## What a figure in modern clothes can carry and wear so far.
 const MODERN_CLASSES: Array[StringName] = [&"class.sword", &"class.plain", &"class.spear"]
 const MODERN_HATS: Array[StringName] = [&"", &"hat.none"]
-const UNMODERN_HAIRS: Array[StringName] = [&"hair.wild", &"hair.bald"]
+const UNMODERN_HAIRS: Array[StringName] = [&"hair.wild", &"hair.bald", &"hair.tuft"]
+## What a child is never told to do.
+const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.skill", &"act.block", &"act.raise"]
 const MAX_WAIT_SEC: float = 30.0
 
 var _words: ScreenplayVocabulary
@@ -107,6 +109,10 @@ func _read_actor(text: String) -> void:
 	if actor.gender == &"gender.male" and actor.body_id == &"" and actor.dress_id in [&"build.bare", &"build.wrap"]:
 		# Only the strong man has these clothes.
 		actor.body_id = &"body.fighter"
+	if actor.body_id == &"body.child":
+		if actor.is_armed_by_script and actor.class_id != &"class.plain":
+			_problem("%s là trẻ con nên không cầm vũ khí." % actor.name)
+		actor.class_id = &"class.plain"
 	if (actor.dress_id == &"build.modern" or actor.body_id == &"body.fighter") and not actor.is_armed_by_script:
 		# Nobody in jeans, and no one with such fists, carries a sword
 		# unless told to.
@@ -164,6 +170,9 @@ func _read_action(actor_name: String, text: String) -> void:
 	var action := _words.match_start(_words.actions, text)
 	if action.is_empty():
 		_problem("%s không biết làm \"%s\".%s" % [actor_name, _short(text), _hint([_words.actions], text)])
+		return
+	if _play.cast[actor_name].body_id == &"body.child" and VIOLENT_ACTIONS.has(action["id"]):
+		_problem("%s là trẻ con nên không \"%s\". Thử: giận dỗi, chạy, trốn, khóc." % [actor_name, action["phrase"]])
 		return
 	var cue := _new_cue(ScreenplayCue.ACT)
 	cue.actor = actor_name

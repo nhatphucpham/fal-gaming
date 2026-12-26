@@ -180,10 +180,11 @@ static func dot(at: Vector2, radius: float) -> PackedVector2Array:
 
 
 static func ellipse(center: Vector2, radius: Vector2, turn: float = 0.0) -> PackedVector2Array:
-	const SIDES: int = 18
+	const LARGE: float = 4.0
+	var sides := 18 if maxf(radius.x, radius.y) < LARGE else 30
 	var out := PackedVector2Array()
-	for index: int in SIDES:
-		var angle := TAU * index / SIDES
+	for index: int in sides:
+		var angle := TAU * index / sides
 		out.append(center + Vector2(cos(angle) * radius.x, sin(angle) * radius.y).rotated(turn))
 	return out
 

@@ -19,9 +19,11 @@ static func get_dress(outfit: SideLook.Outfit) -> SideDress:
 	if _dresses.is_empty():
 		var robe := SideRobeDress.new()
 		var brawler := SideBrawlerDress.new()
+		var child := SideChildDress.new()
 		_dresses = {
 			SideLook.Outfit.ROBE: robe, SideLook.Outfit.MODERN: robe,
 			SideLook.Outfit.BARE_CHEST: brawler, SideLook.Outfit.WRAP: brawler,
+			SideLook.Outfit.CHILD_COAT: child, SideLook.Outfit.CHILD_SHIRT: child,
 		}
 	return _dresses[outfit]
 

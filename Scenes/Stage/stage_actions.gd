@@ -14,6 +14,7 @@ const SECONDS: String = "seconds"
 const MOVE: String = "move"
 const IS_RUN: String = "is_run"
 const IS_SPRINT: String = "is_sprint"
+const IS_SKIP: String = "is_skip"
 const STRIKES: String = "strikes"
 
 const ACTIONS: Dictionary[StringName, Dictionary] = {
@@ -56,6 +57,16 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.face_us": {"seconds": 0.4},
 	&"act.look": {"seconds": 0.4},
 	&"act.shy": {"seconds": 0.8},
+	&"act.skip": {"seconds": 0.15, "move": Move.GO, "is_run": true, "is_skip": true},
+	&"act.wave": {"seconds": 1.5},
+	&"act.clap": {"seconds": 1.5},
+	&"act.hop": {"seconds": 0.7},
+	&"act.spin": {"seconds": 0.7},
+	&"act.sulk": {"seconds": 1.3},
+	&"act.trip": {"seconds": 0.6},
+	&"act.hide": {"seconds": 1.8},
+	&"act.draw": {"seconds": 2.0},
+	&"act.pinwheel": {"seconds": 1.4},
 	&"act.petrify": {"seconds": 0.8},
 	&"act.thaw": {"seconds": 0.5},
 }
@@ -130,11 +141,14 @@ static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
 	return is_ranged(action_id, actor)
 
 
-## How long the actor needs for `distance` stage units.
-static func get_travel_sec(distance: float, actor: ScreenplayActor, is_running: bool, is_sprinting: bool) -> float:
+## How long the actor needs for `distance` stage units, going the way of `cue`.
+static func get_travel_sec(distance: float, actor: ScreenplayActor, cue: ScreenplayCue) -> float:
 	if distance <= 0.0:
 		return 0.0
 	var is_side := SideCasting.fits(actor)
 	var speeds := SIDE_SPEEDS if is_side else BOARD_SPEEDS
-	var speed := speeds.z if is_sprinting else (speeds.y if is_running else speeds.x)
+	var speed := speeds.z if cue.is_sprinting else (speeds.y if cue.is_running else speeds.x)
+	if is_side:
+		var pace := SideCasting.get_body(actor).pace
+		speed *= pace.z if cue.is_skipping else (pace.y if cue.is_sprinting else pace.x)
 	return distance / speed + (RAMP_SEC if is_side else 0.0)

@@ -53,6 +53,7 @@ var rest_x: float = 0.0
 var move_seconds: float = 0.0
 var is_running: bool = false
 var is_sprinting: bool = false
+var is_skipping: bool = false
 ## The target was on guard: the blow clashes instead of hurting.
 var is_blocked: bool = false
 

@@ -6,14 +6,14 @@ extends RefCounted
 ## look.body = SideBodies.Kind.FIGHTER
 ## [/codeblock]
 
-enum Kind { WOMAN, FIGHTER }
+enum Kind { WOMAN, FIGHTER, CHILD }
 
 static var _bodies: Dictionary[Kind, SideBody] = {}
 
 
 static func get_body(kind: Kind) -> SideBody:
 	if not _bodies.has(kind):
-		var makers: Dictionary[Kind, Callable] = {Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter}
+		var makers: Dictionary[Kind, Callable] = {Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter, Kind.CHILD: SideChild.make_body}
 		_bodies[kind] = makers[kind].call()
 	return _bodies[kind]
 

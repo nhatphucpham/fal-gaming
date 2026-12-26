@@ -9,13 +9,15 @@ extends RefCounted
 
 ## ROBE: long coat, sash, boots. MODERN: knit sweater, jeans, sneakers.
 ## BARE_CHEST: knee trousers and bandages. WRAP: the same under a jacket
-## with crossed collar.
-enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP }
+## with crossed collar. CHILD_COAT: to the knee, over trousers, with cloth
+## shoes. CHILD_SHIRT: a short one, barefoot.
+enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, CHILD_COAT, CHILD_SHIRT }
 enum Weapon { NONE, SWORD, SPEAR }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
-## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. A head
-## that has no such cut wears its nearest.
-enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED }
+## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. BUNS:
+## a girl's two, tied with ribbons. TUFT: a boy's shaved head with a lock
+## before and one on top. A head that has no such cut wears its nearest.
+enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED, BUNS, TUFT }
 
 ## Nothing of it hangs.
 const CLOSE_CUTS: Array[Hair] = [Hair.CROPPED, Hair.TOPKNOT, Hair.SHAVED]
@@ -25,6 +27,8 @@ var body: SideBodies.Kind = SideBodies.Kind.WOMAN
 var outfit: Outfit = Outfit.ROBE
 var weapon: Weapon = Weapon.NONE
 var hair: Hair = Hair.LONG
+## In a girl's short hair.
+var has_flower: bool = false
 ## Worn by men so far.
 var has_headband: bool = false
 var has_beard: bool = false

@@ -21,9 +21,10 @@ func _initialize() -> void:
 		for weapon_kind: SideLook.Weapon in SideLook.Weapon.values():
 			var look := SideLook.new(SideLook.Outfit.ROBE, weapon_kind)
 			look.body = body_kind
-			_test_standard(look)
+			if not SideBodies.get_body(body_kind).is_harmless:
+				_test_standard(look)
+				_test_reach(look)
 			_test_actions(look)
-			_test_reach(look)
 			_test_gaits(look)
 	_test_throw()
 	_test_wardrobes()
@@ -134,6 +135,8 @@ func _test_gaits(look: SideLook) -> void:
 # A thrown spear leaves the hand, flies ahead and is in the hand at the end.
 func _test_throw() -> void:
 	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
+		if SideBodies.get_body(body_kind).is_harmless:
+			continue
 		var look := SideLook.new(SideLook.Outfit.ROBE, SideLook.Weapon.SPEAR)
 		look.body = body_kind
 		var motion := SideMotion.new(look)
@@ -160,7 +163,10 @@ func _test_wardrobes() -> void:
 					look.has_headband = wardrobe.hats.has(&"hat.band")
 					look.has_beard = wardrobe.takes_beard
 					look.has_beads = wardrobe.takes_beads
+					look.has_flower = wardrobe.has_flower
 					_check_painting(look, face)
+			if SideBodies.get_body(wardrobe.body).is_harmless:
+				continue
 			for weapon: SideLook.Weapon in SideLook.Weapon.values():
 				_check_weapon_is_seen(wardrobe.body, outfit, weapon, face)
 

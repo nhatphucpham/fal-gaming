@@ -26,21 +26,29 @@ class Wardrobe:
 	var coat: SideLook.Outfit
 	var takes_beard: bool = false
 	var takes_beads: bool = false
+	## Words that make others small only say again what it is.
+	var takes_small: bool = false
+	## Wears a flower in short hair.
+	var has_flower: bool = false
 
 
-## By a script's body word; &"" is anyone else.
-static var _wardrobes: Dictionary[StringName, Wardrobe] = {&"": _make_womans(), &"body.fighter": _make_fighters()}
+## By a script's body word; &"" is anyone else. Where men and women of a
+## body dress differently, the word is followed by the gender.
+static var _wardrobes: Dictionary[StringName, Wardrobe] = {
+	&"": _make_womans(), &"body.fighter": _make_fighters(),
+	&"body.child:gender.female": _make_girls(), &"body.child:gender.male": _make_boys(),
+}
 
 
 static func fits(actor: ScreenplayActor) -> bool:
 	var wardrobe := _get_wardrobe(actor)
-	return wardrobe != null and actor.gender == wardrobe.gender and actor.race_id == &"race.human" and not actor.is_small \
-		and (wardrobe.takes_beard or not actor.has_beard) and (wardrobe.takes_beads or not actor.has_beads) \
+	return wardrobe != null and actor.gender == wardrobe.gender and actor.race_id == &"race.human" \
+		and (wardrobe.takes_small or not actor.is_small) and (wardrobe.takes_beard or not actor.has_beard) and (wardrobe.takes_beads or not actor.has_beads) \
 		and WEAPONS.has(actor.class_id) and wardrobe.dresses.has(actor.dress_id) and wardrobe.hairs.has(actor.hair_id) and wardrobe.hats.has(actor.hat_id)
 
 
 static func get_weapon(actor: ScreenplayActor) -> SideWeapon:
-	return SideWeapon.get_weapon(WEAPONS[actor.class_id])
+	return SideWeapon.get_weapon(_get_weapon_kind(actor))
 
 
 static func get_body(actor: ScreenplayActor) -> SideBody:
@@ -55,9 +63,10 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	var wardrobe := _get_wardrobe(actor)
 	var has_color := actor.coat_color.a > 0.0
 	var outfit := wardrobe.coat if has_color and actor.dress_id == &"" else wardrobe.dresses[actor.dress_id]
-	var look := SideLook.new(outfit, WEAPONS[actor.class_id])
+	var look := SideLook.new(outfit, _get_weapon_kind(actor))
 	look.body = wardrobe.body
 	look.hair = wardrobe.hairs[actor.hair_id]
+	look.has_flower = wardrobe.has_flower
 	look.has_headband = actor.hat_id == &"hat.band"
 	look.has_beard = actor.has_beard
 	look.has_beads = actor.has_beads
@@ -77,7 +86,12 @@ static func get_wardrobes() -> Array[Wardrobe]:
 
 
 static func _get_wardrobe(actor: ScreenplayActor) -> Wardrobe:
-	return _wardrobes.get(actor.body_id)
+	return _wardrobes.get(StringName("%s:%s" % [actor.body_id, actor.gender]), _wardrobes.get(actor.body_id))
+
+
+# Nothing to strike with for those who never do, whatever the script says.
+static func _get_weapon_kind(actor: ScreenplayActor) -> SideLook.Weapon:
+	return SideLook.Weapon.NONE if get_body(actor).is_harmless else WEAPONS[actor.class_id]
 
 
 # The rig's long hair is tied at the nape, so it is a ponytail too.
@@ -107,4 +121,36 @@ static func _make_fighters() -> Wardrobe:
 	out.coat = SideLook.Outfit.WRAP
 	out.takes_beard = true
 	out.takes_beads = true
+	return out
+
+
+static func _make_girls() -> Wardrobe:
+	var out := _make_childrens()
+	out.gender = &"gender.female"
+	out.dresses = {&"": SideLook.Outfit.CHILD_COAT, &"build.robe": SideLook.Outfit.CHILD_COAT}
+	out.hairs = {
+		&"": SideLook.Hair.BUNS, &"hair.bun": SideLook.Hair.BUNS, &"hair.long": SideLook.Hair.BUNS, &"hair.tail": SideLook.Hair.BUNS,
+		&"hair.short": SideLook.Hair.SHORT, &"hair.tuft": SideLook.Hair.TUFT,
+	}
+	out.coat = SideLook.Outfit.CHILD_COAT
+	out.has_flower = true
+	return out
+
+
+static func _make_boys() -> Wardrobe:
+	var out := _make_childrens()
+	out.gender = &"gender.male"
+	out.dresses = {&"": SideLook.Outfit.CHILD_SHIRT, &"build.robe": SideLook.Outfit.CHILD_COAT}
+	out.hairs = {
+		&"": SideLook.Hair.TUFT, &"hair.tuft": SideLook.Hair.TUFT, &"hair.short": SideLook.Hair.SHORT,
+		&"hair.bun": SideLook.Hair.BUNS, &"hair.bald": SideLook.Hair.SHAVED,
+	}
+	out.coat = SideLook.Outfit.CHILD_SHIRT
+	return out
+
+
+static func _make_childrens() -> Wardrobe:
+	var out := Wardrobe.new()
+	out.body = SideBodies.Kind.CHILD
+	out.takes_small = true
 	return out

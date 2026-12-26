@@ -14,7 +14,7 @@ extends RefCounted
 const NONE: float = INF
 
 ## Whose face it has; see SideHeads.
-enum Head { WOMAN, MAN }
+enum Head { WOMAN, MAN, CHILD }
 
 var head: Head = Head.WOMAN
 var abdomen: float = 13.0
@@ -28,6 +28,18 @@ var ankle: float = 3.4
 var foot: float = 7.5
 var leg_scale: float = 1.0
 var arm_scale: float = 1.0
+## Stretches how far and how high a clip goes: small legs jump low.
+var way_scale: float = 1.0
+var hand_scale: float = 1.0
+## How tall it is beside the grown figures; shade and stage go by it.
+var stature: float = 1.0
+## How high its chest is when it stands.
+var chest_height: float = 68.3
+## How thick the head is behind the crown joint: a body lying down rests on
+## it. 0 where the shoulders are wider.
+var head_depth: float = 0.0
+## How fast it walks and runs, sprints, and skips, beside them.
+var pace := Vector3.ONE
 ## Near and far shoulder: how far ahead of the neck, how much a twist adds,
 ## and between which bounds.
 var shoulders: Array[Vector4] = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
@@ -79,7 +91,7 @@ func _init() -> void:
 
 ## How far a hand reaches from its shoulder.
 func get_reach() -> float:
-	return upper_arm + forearm + SideRig.HAND
+	return upper_arm + forearm + SideRig.HAND * hand_scale
 
 
 ## A value for every joint: `paired` for near joints, mirrored for far ones,

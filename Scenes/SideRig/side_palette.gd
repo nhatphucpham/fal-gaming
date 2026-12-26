@@ -54,6 +54,18 @@ const _WRAP: Dictionary[int, Color] = {
 	SASH: Color("c23b3b"), SASH_DARK: Color("7f2436"), SASH_SHADE: Color("7f2436"), SASH_FOLD: Color("ec7a66"), WRAP: Color("d9b27a"), WRAP_DARK: Color("a77d4e"),
 	HAIR: Color("2a2028"), HAIR_LIGHT: Color("5d4a55"), IRIS: Color("4a2c22"), RIBBON: Color("c23b3b"),
 }
+## Children. Pink coat, cream trousers, teal sash.
+const _CHILD_COAT: Dictionary[int, Color] = {
+	SKIN: Color("ffd0a6"), SKIN_DARK: Color("e79a7c"), SKIN_FAR: Color("f0b48f"), COAT: Color("f27a92"), COAT_DARK: Color("c84d72"), COAT_LIGHT: Color("ffb0b8"), COAT_FAR: Color("d96081"), GOLD: Color("fff0d2"),
+	PANTS: Color("fbe9cf"), PANTS_DARK: Color("e8c9bb"), PANTS_FAR: Color("d9bcc0"), PANTS_FAR_DARK: Color("bb9aa4"), SOLE: Color("f3d9a8"), SHOE: Color("8e3b5a"), SHOE_DARK: Color("6b2b48"),
+	SASH: Color("2fa392"), SASH_DARK: Color("1d766f"), HAIR: Color("3b2438"), HAIR_LIGHT: Color("80546c"), RIBBON: Color("2fa392"), IRIS: Color("4e2a26"),
+}
+## Blue shirt, brown trousers, red sash, bare feet.
+const _CHILD_SHIRT: Dictionary[int, Color] = {
+	SKIN: Color("eeb383"), SKIN_DARK: Color("c97f5c"), SKIN_FAR: Color("d59a70"), COAT: Color("4c84c4"), COAT_DARK: Color("2f5a99"), COAT_LIGHT: Color("86b4e4"), COAT_FAR: Color("3b6cab"), GOLD: Color("ffe6ae"),
+	PANTS: Color("8a6a55"), PANTS_DARK: Color("634537"), PANTS_FAR: Color("6f5243"), PANTS_FAR_DARK: Color("543a30"),
+	SASH: Color("e2563d"), SASH_DARK: Color("a83a2c"), HAIR: Color("33262c"), HAIR_LIGHT: Color("75606a"), RIBBON: Color("e2563d"), IRIS: Color("4e2a26"),
+}
 const _TANNED: Dictionary[int, Color] = {
 	SKIN: Color("e6a77c"), SKIN_DARK: Color("b96f52"), SKIN_FAR: Color("c88b67"), SKIN_SHADE: Color("c47a5d"), SKIN_LIGHT: Color("f6d3b4"),
 	SKIN_MID: Color("d99770"), STUBBLE: Color("c98f70"),
@@ -85,6 +97,7 @@ func _init(outfit: SideLook.Outfit = SideLook.Outfit.ROBE) -> void:
 		colors[id] = _REFERENCE[id]
 	var presets: Dictionary[SideLook.Outfit, Dictionary] = {
 		SideLook.Outfit.MODERN: _MODERN, SideLook.Outfit.BARE_CHEST: _BARE_CHEST, SideLook.Outfit.WRAP: _WRAP,
+		SideLook.Outfit.CHILD_COAT: _CHILD_COAT, SideLook.Outfit.CHILD_SHIRT: _CHILD_SHIRT,
 	}
 	var preset: Dictionary = presets.get(outfit, {})
 	if outfit == SideLook.Outfit.BARE_CHEST or outfit == SideLook.Outfit.WRAP:

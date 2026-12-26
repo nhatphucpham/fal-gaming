@@ -8,5 +8,7 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 	match s.frame.body.head:
 		SideBody.Head.MAN:
 			SideManHead.paint(brush, s)
+		SideBody.Head.CHILD:
+			SideChildHead.paint(brush, s)
 		_:
 			SideHeadPainter.paint(brush, s)
