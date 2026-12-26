@@ -1,0 +1,74 @@
+class_name SidePose
+extends RefCounted
+## One pose of the side-view rig as a flat list of numbers, so poses copy
+## and blend in one loop. Read a field by its index; fields of a pair (near
+## limb F, far limb B) sit next to each other, so `U + side` is the upper
+## arm of either side. Angles are in degrees: 0 points down, 90 ahead, 180
+## up. Lengths are rig units: the figure is about 100 tall, y grows down,
+## feet are at y 0. Clips name the fields as in NAMES.
+## [codeblock]
+## var pose := SidePose.new()
+## pose.v[SidePose.HY] = 45.0
+## [/codeblock]
+
+enum {
+	X, Y, ROT, YAW, ## Place, height off the ground, somersault, spin.
+	HX, HY, SP, BD, HD, TW, ## Hip place, spine lean, chest bend, head nod, shoulder twist.
+	U, U_B, L, L_B, W, W_B, ## Upper arm, forearm, wrist.
+	OPEN, OPEN_B, ## Hand: relaxed 1, fist 0.
+	KF, ## Near upper arm shortened as the elbow points at us; below 0 it is behind.
+	GRIP, PULL, SB, SC, ## Blade to forearm; sliding in the scabbard; scabbard pulled back; its tilt.
+	DUO, SHEATHED, ## The far hand on the hilt too; the sword is put away.
+	FOOT_X, FOOT_X_B, FOOT_Y, FOOT_Y_B, FOOT_A, FOOT_A_B, ## Sole place, lift and toe drop.
+	HZ, AIM, TURNS, ## Hip shift seen from the front; where we look from (90 front, -90 back); turning.
+	BOW, DRAW, GHOST, QUIET, MOOD, EYES,
+	BARE, IN, IN_B, KNEE, ## No sword worn; hands met at the belly; knees together.
+	FEM, SWAY, ROLL, ## Gait dress: 1 walk, 2 run; hip sway and roll.
+	TILT, GAZE, NOD, BLUSH, ## The face seen from the front.
+	IN_PLACE, RUSH, ## A gait seen from front or back; how hard it sprints.
+	COUNT,
+}
+
+const NAMES: Dictionary[String, int] = {
+	"x": X, "y": Y, "rot": ROT, "yaw": YAW, "hx": HX, "hy": HY, "sp": SP, "bd": BD, "hd": HD, "tw": TW,
+	"uF": U, "uB": U_B, "lF": L, "lB": L_B, "wF": W, "wB": W_B, "openF": OPEN, "openB": OPEN_B, "kF": KF,
+	"grip": GRIP, "pull": PULL, "sb": SB, "sc": SC, "duo": DUO, "sheathed": SHEATHED,
+	"fx": FOOT_X, "gx": FOOT_X_B, "fy": FOOT_Y, "gy": FOOT_Y_B, "fa": FOOT_A, "ga": FOOT_A_B,
+	"hz": HZ, "aim": AIM, "turns": TURNS, "bow": BOW, "draw": DRAW, "ghost": GHOST, "quiet": QUIET, "mood": MOOD, "eyes": EYES,
+	"bare": BARE, "inF": IN, "inB": IN_B, "knee": KNEE, "fem": FEM, "sway": SWAY, "roll": ROLL,
+	"tilt": TILT, "gaze": GAZE, "nod": NOD, "blush": BLUSH,
+}
+## These jump to the new value instead of blending.
+const STEPPED: Array[int] = [FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE]
+const BASE: Dictionary[int, float] = {HY: 50.1, SP: 3.0, KF: 1.0, GRIP: 60.0, SHEATHED: 1.0, FOOT_X: -6.0, FOOT_X_B: 7.0}
+
+var v := PackedFloat32Array()
+
+
+func _init() -> void:
+	v.resize(COUNT)
+	for field: int in BASE:
+		v[field] = BASE[field]
+
+
+func copy() -> SidePose:
+	var other := SidePose.new()
+	other.v = v.duplicate()
+	return other
+
+
+## Writes named fields, as clips give them; unknown names are a clip's bug.
+func apply(fields: Dictionary) -> void:
+	for field: String in fields:
+		assert(NAMES.has(field), "SideRig: a pose has no field %s" % field)
+		v[NAMES[field]] = fields[field]
+
+
+## The pose `weight` of the way to `other`. Stepped fields are `other`'s.
+func blended(other: SidePose, weight: float) -> SidePose:
+	var out := SidePose.new()
+	for field: int in COUNT:
+		out.v[field] = lerpf(v[field], other.v[field], weight)
+	for field: int in STEPPED:
+		out.v[field] = other.v[field]
+	return out
