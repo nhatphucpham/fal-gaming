@@ -3,7 +3,8 @@ extends Control
 ## A full-screen page to write a screenplay in. In a browser it is a text
 ## box of the page itself, laid over the game, because a phone's own
 ## keyboard (Vietnamese typing, paste, autocorrect) does not reach a Godot
-## text box well; elsewhere it is a TextEdit.
+## text box well; its button is on top, where the keyboard does not cover
+## it. Elsewhere it is a TextEdit.
 ## [codeblock]
 ## var editor := ScreenplayEditor.new()
 ## editor.text = source
@@ -24,10 +25,10 @@ const OPEN_JS: String = """(function(text, done) {
 	box.style.cssText = 'flex:1;width:100%;box-sizing:border-box;font:16px/1.6 system-ui,sans-serif;color:#f3e6c8;background:#262d4a;border:0;border-radius:10px;padding:12px;resize:none;outline:none';
 	var button = document.createElement('button');
 	button.textContent = done;
-	button.style.cssText = 'margin-top:10px;height:52px;font:600 18px system-ui,sans-serif;color:#f3e6c8;background:#d2462e;border:0;border-radius:10px';
+	button.style.cssText = 'margin-bottom:10px;height:48px;flex:none;font:600 18px system-ui,sans-serif;color:#f3e6c8;background:#d2462e;border:0;border-radius:10px';
 	button.onclick = function() { window.falemagScript = box.value; page.remove(); };
-	page.appendChild(box);
 	page.appendChild(button);
+	page.appendChild(box);
 	['keydown', 'keyup', 'keypress'].forEach(function(kind) { page.addEventListener(kind, function(e) { e.stopPropagation(); }); });
 	document.body.appendChild(page);
 })"""
