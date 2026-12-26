@@ -217,6 +217,8 @@ func _tick(moved: float) -> void:
 		_arms.step(shown, free, STEP_SEC)
 	else:
 		_arms.reset()
+	if shown.v[SidePose.SHAKE] > 0.0:
+		_shiver(shown)
 	shown.v[SidePose.X] *= reach
 	_shown_reach = reach
 	var before := frame
@@ -226,6 +228,15 @@ func _tick(moved: float) -> void:
 	strands.step(frame, _seen_travel, STEP_SEC)
 	_steps += 1
 	_leave_traces()
+
+
+# Two waves that never quite meet, so it does not look like a machine.
+func _shiver(shown: SidePose) -> void:
+	const FIELDS: Dictionary[int, float] = {SidePose.HX: 0.22, SidePose.BD: 0.7, SidePose.HD: -0.9, SidePose.L: 1.4, SidePose.L_B: -1.2}
+	var at := _steps * STEP_SEC * CLIP_FPS
+	var wave := (sin(at * 0.95) + 0.5 * sin(at * 1.63 + 1.0)) * shown.v[SidePose.SHAKE]
+	for field: int in FIELDS:
+		shown.v[field] += wave * FIELDS[field]
 
 
 # From letting go until the clip takes hold again.

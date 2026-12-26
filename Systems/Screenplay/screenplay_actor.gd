@@ -24,10 +24,11 @@ var is_small: bool = false
 var has_beard: bool = false
 var has_beads: bool = false
 ## Which type of person, where a script says so; `body.fighter`: strong
-## and broad.
+## and broad, `body.poor`: thin and bent.
 var body_id: StringName = &""
 ## Empty: the class's own dress; else `build.robe`, `build.armor`,
-## `build.modern`, `build.bare` or `build.wrap`.
+## `build.modern`, `build.bare`, `build.wrap`, `build.rags` or
+## `build.homespun`.
 var dress_id: StringName = &""
 var voice: String = ""
 var voice_tones: Array[StringName] = []

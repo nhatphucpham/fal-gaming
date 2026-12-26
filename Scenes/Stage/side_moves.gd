@@ -21,6 +21,8 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.cheer": &"clip.cheer", &"act.laugh": &"clip.laugh", &"act.cry": &"clip.cry",
 	&"act.rage": &"clip.rage", &"act.tremble": &"clip.tremble", &"act.think": &"clip.think", &"act.jump": &"clip.jump",
 	&"act.shy": &"clip.shy", &"act.look": &"clip.look", &"act.turn_back": &"clip.turn_back", &"act.turn_front": &"clip.turn_side", &"act.face_us": &"clip.turn_us",
+	&"act.hungry": &"clip.hungry", &"act.cough": &"clip.cough", &"act.shiver": &"clip.shiver", &"act.beg": &"clip.beg", &"act.eat": &"clip.eat",
+	&"act.huddle": &"clip.huddle", &"act.plead": &"clip.plead", &"act.faint": &"clip.faint", &"act.thank": &"clip.thank",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
 ## its way is stretched so that blows land at any distance. In rig units.
@@ -34,10 +36,12 @@ const LUNGES: Dictionary[StringName, Vector2] = {
 ## Clips that go past the target or far from their place, and how far.
 const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.
-const LOOP_SEC: Dictionary[StringName, float] = {&"clip.guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.shy": 3.2}
+const LOOP_SEC: Dictionary[StringName, float] = {&"clip.guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.shy": 3.2, &"clip.huddle": 3.0}
+## Loops one stays in after the action, until the next one.
+const LASTING: Array[StringName] = [&"clip.huddle"]
 ## How long some clips' last pose is held before the next cue.
 const HOLD_SEC: Dictionary[StringName, float] = {
-	&"clip.fall": 0.6, &"clip.kneel": 0.5, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3,
+	&"clip.fall": 0.6, &"clip.faint": 0.4, &"clip.kneel": 0.5, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3,
 }
 ## Clips that look right turned to or from us; others turn sideways first.
 const FACING_CLIPS: Array[StringName] = [

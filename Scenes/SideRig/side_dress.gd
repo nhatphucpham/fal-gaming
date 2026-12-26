@@ -19,9 +19,11 @@ static func get_dress(outfit: SideLook.Outfit) -> SideDress:
 	if _dresses.is_empty():
 		var robe := SideRobeDress.new()
 		var brawler := SideBrawlerDress.new()
+		var pauper := SidePauperDress.new()
 		_dresses = {
 			SideLook.Outfit.ROBE: robe, SideLook.Outfit.MODERN: robe,
 			SideLook.Outfit.BARE_CHEST: brawler, SideLook.Outfit.WRAP: brawler,
+			SideLook.Outfit.RAGS: pauper, SideLook.Outfit.HOMESPUN: pauper,
 		}
 	return _dresses[outfit]
 
@@ -54,3 +56,9 @@ func _paint_blade() -> void:
 func _paint_hilt() -> void:
 	if not _s.is_bare and _s.v[SidePose.SHEATHED] <= 0.0:
 		SideGearPainter.paint_hilt(_brush, _s)
+
+
+# A bowl or a bun, under the near hand.
+func _paint_held() -> void:
+	if _s.v[SidePose.PROP] > 0.0 and not _s.has_spear:
+		SideHeldPainter.paint(_brush, _s)

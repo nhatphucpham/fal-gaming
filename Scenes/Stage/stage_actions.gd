@@ -56,6 +56,15 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.face_us": {"seconds": 0.4},
 	&"act.look": {"seconds": 0.4},
 	&"act.shy": {"seconds": 0.8},
+	&"act.hungry": {"seconds": 1.3},
+	&"act.cough": {"seconds": 1.3},
+	&"act.shiver": {"seconds": 1.3},
+	&"act.beg": {"seconds": 1.5},
+	&"act.eat": {"seconds": 1.5},
+	&"act.huddle": {"seconds": 0.8},
+	&"act.plead": {"seconds": 0.8},
+	&"act.faint": {"seconds": 1.3},
+	&"act.thank": {"seconds": 1.5},
 	&"act.petrify": {"seconds": 0.8},
 	&"act.thaw": {"seconds": 0.5},
 }
@@ -137,4 +146,6 @@ static func get_travel_sec(distance: float, actor: ScreenplayActor, is_running: 
 	var is_side := SideCasting.fits(actor)
 	var speeds := SIDE_SPEEDS if is_side else BOARD_SPEEDS
 	var speed := speeds.z if is_sprinting else (speeds.y if is_running else speeds.x)
+	if is_side:
+		speed *= SideCasting.get_body(actor).pace
 	return distance / speed + (RAMP_SEC if is_side else 0.0)

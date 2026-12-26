@@ -12,6 +12,7 @@ const HEAD_Y: float = -52.0
 const CHEST_Y: float = -41.0
 const DOWN_LOW: float = 42.0
 const KNEELING_LOW: float = 14.0
+const SITTING_LOW: float = 23.0
 ## Repaints on one of this many shared steps while calm.
 const CALM_STEPS: int = 2
 
@@ -57,7 +58,7 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	_is_kneeling = cue.id == &"act.kneel" or (_is_kneeling and SideGestures.KNEELING.has(move.clip_id))
 	_rest_id = _get_rest(move.clip_id)
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
-	if _is_going() and cue.id != &"act.fall":
+	if _is_going() and cue.id != &"act.fall" and cue.id != &"act.faint":
 		_pending = move
 	else:
 		_play(move.clip_id)
@@ -137,7 +138,7 @@ func is_acting() -> bool:
 
 
 func is_down() -> bool:
-	return figure.motion.clip_id == &"clip.fall"
+	return figure.motion.clip_id == &"clip.fall" or figure.motion.clip_id == &"clip.faint"
 
 
 func get_step_sec() -> float:
@@ -174,6 +175,8 @@ func get_head_y() -> float:
 		low = DOWN_LOW
 	elif _is_kneeling:
 		low = KNEELING_LOW
+	elif SideMoves.LASTING.has(figure.motion.clip_id):
+		low = SITTING_LOW
 	return (HEAD_Y + low) * body_scale
 
 
@@ -204,12 +207,12 @@ func _play(clip_id: StringName) -> void:
 	_is_dirty = true
 
 
-# What it goes back to after `clip_id`: a guard and a kneel last.
+# What it goes back to after `clip_id`: a guard, a kneel and sitting last.
 func _get_rest(clip_id: StringName) -> StringName:
 	if _is_kneeling:
 		return &"clip.kneel"
 	var motion := figure.motion
-	return clip_id if clip_id == motion.weapon.get_clip(&"act.block", motion.body) else &"clip.stand"
+	return clip_id if SideMoves.LASTING.has(clip_id) or clip_id == motion.weapon.get_clip(&"act.block", motion.body) else &"clip.stand"
 
 
 func _is_going() -> bool:

@@ -28,6 +28,8 @@ enum {
 	IN_PLACE, RUSH, ## A gait seen from front or back; how hard it sprints.
 	HOLD, TWO, SA, GF, SPAN, ## A spear in the near hand; the far hand on it too; where it points; how far the hands are from its butt and from each other.
 	JET, ## The hand that strikes just now: 0 none, 1 near, 2 far.
+	SHAKE, ## How hard it shivers.
+	PROP, ## Held in the near hand: see SideHeldPainter.
 	COUNT,
 }
 
@@ -40,9 +42,10 @@ const NAMES: Dictionary[String, int] = {
 	"bare": BARE, "inF": IN, "inB": IN_B, "knee": KNEE, "fem": FEM, "sway": SWAY, "roll": ROLL,
 	"tilt": TILT, "gaze": GAZE, "nod": NOD, "blush": BLUSH,
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
+	"shake": SHAKE, "prop": PROP,
 }
 ## These jump to the new value instead of blending.
-const STEPPED: Array[int] = [FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET]
+const STEPPED: Array[int] = [FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, PROP]
 const BASE: Dictionary[int, float] = {HY: 50.1, SP: 3.0, KF: 1.0, GRIP: 60.0, SHEATHED: 1.0, FOOT_X: -6.0, FOOT_X_B: 7.0, SA: 180.0, GF: 60.0, SPAN: 30.0}
 
 var v := PackedFloat32Array()

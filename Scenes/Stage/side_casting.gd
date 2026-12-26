@@ -29,7 +29,7 @@ class Wardrobe:
 
 
 ## By a script's body word; &"" is anyone else.
-static var _wardrobes: Dictionary[StringName, Wardrobe] = {&"": _make_womans(), &"body.fighter": _make_fighters()}
+static var _wardrobes: Dictionary[StringName, Wardrobe] = {&"": _make_womans(), &"body.fighter": _make_fighters(), &"body.poor": _make_paupers()}
 
 
 static func fits(actor: ScreenplayActor) -> bool:
@@ -107,4 +107,21 @@ static func _make_fighters() -> Wardrobe:
 	out.coat = SideLook.Outfit.WRAP
 	out.takes_beard = true
 	out.takes_beads = true
+	return out
+
+
+static func _make_paupers() -> Wardrobe:
+	var out := Wardrobe.new()
+	out.body = SideBodies.Kind.PAUPER
+	out.gender = &"gender.male"
+	out.dresses = {
+		&"": SideLook.Outfit.RAGS, &"build.rags": SideLook.Outfit.RAGS, &"build.homespun": SideLook.Outfit.HOMESPUN,
+	}
+	out.hairs = {
+		&"": SideLook.Hair.TOPKNOT, &"hair.bun": SideLook.Hair.TOPKNOT, &"hair.short": SideLook.Hair.CROPPED, &"hair.wild": SideLook.Hair.CROPPED,
+		&"hair.long": SideLook.Hair.LONG, &"hair.tail": SideLook.Hair.LONG, &"hair.bald": SideLook.Hair.SHAVED,
+	}
+	out.hats.append(&"hat.band")
+	out.coat = SideLook.Outfit.HOMESPUN
+	out.takes_beard = true
 	return out

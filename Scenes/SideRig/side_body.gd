@@ -14,7 +14,7 @@ extends RefCounted
 const NONE: float = INF
 
 ## Whose face it has; see SideHeads.
-enum Head { WOMAN, MAN }
+enum Head { WOMAN, MAN, GAUNT }
 
 var head: Head = Head.WOMAN
 var abdomen: float = 13.0
@@ -32,6 +32,8 @@ var arm_scale: float = 1.0
 ## and between which bounds.
 var shoulders: Array[Vector4] = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
 var shoulder_drop: float = 3.4
+## How much further than the clips say its chest bends forward, in degrees.
+var stoop: float = 0.0
 ## How much lower shoulders and elbows hang, seen from front or back.
 var slope := Vector2(1.7, 0.8)
 ## How far ahead of the middle the near and far hip joints are.
@@ -56,6 +58,8 @@ var run: PackedFloat32Array
 var show_behind: PackedFloat32Array ## Added seen from behind, arm ahead.
 var tuck: PackedFloat32Array ## Taken away when the elbow is bent.
 var gait: SideGait
+## How fast it goes, against a healthy grown person.
+var pace: float = 1.0
 ## Clips of its own instead of the common ones, by clip id.
 var manners: Dictionary[StringName, StringName] = {}
 ## Raised arms always pass the front, in common clips too.

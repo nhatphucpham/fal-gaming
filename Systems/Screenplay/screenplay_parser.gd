@@ -107,8 +107,10 @@ func _read_actor(text: String) -> void:
 	if actor.gender == &"gender.male" and actor.body_id == &"" and actor.dress_id in [&"build.bare", &"build.wrap"]:
 		# Only the strong man has these clothes.
 		actor.body_id = &"body.fighter"
-	if (actor.dress_id == &"build.modern" or actor.body_id == &"body.fighter") and not actor.is_armed_by_script:
-		# Nobody in jeans, and no one with such fists, carries a sword
+	elif actor.gender == &"gender.male" and actor.body_id == &"" and actor.dress_id in [&"build.rags", &"build.homespun"]:
+		actor.body_id = &"body.poor"
+	if (actor.dress_id == &"build.modern" or actor.body_id != &"") and not actor.is_armed_by_script:
+		# Nobody in jeans, with such fists or that poor carries a sword
 		# unless told to.
 		actor.class_id = &"class.plain"
 	if actor.dress_id == &"build.modern" and not _can_be_modern(actor):

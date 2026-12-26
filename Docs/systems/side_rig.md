@@ -5,8 +5,8 @@
 The side-view figure of films. A character is put together from four parts
 that know nothing of each other: a body (one per TYPE of character: its
 bones, build and way of walking), an outfit, hair, and a weapon with its
-moves. Two bodies so far: a grown woman (Liễu Mi) and a strong man who
-fights with fists or a spear (Thạch Hổ). A similar character takes a body
+moves. Three bodies so far: a grown woman (Liễu Mi), a strong man who
+fights with fists or a spear (Thạch Hổ) and a poor, weak man (Tư Còm). A similar character takes a body
 and its moves as they are and changes only clothes, hair and colours. The
 rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
 
@@ -17,13 +17,13 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   triangle array.
 - The parts: `SideBody` and `SideBodies` (measures of each type),
   `SideWeapon` with `SideSword` and `SideSpear` (which clip an action is,
-  how arms carry it), `SideDress` with `SideRobeDress` and
-  `SideBrawlerDress` (who paints an outfit), `SideHeads` (whose head),
+  how arms carry it), `SideDress` with `SideRobeDress`,
+  `SideBrawlerDress` and `SidePauperDress` (who paints an outfit), `SideHeads` (whose head),
   `SideCords` (what hangs loose from a look).
 - The moves: `SideRig` (joints and the maths), `SidePose` (one pose as a flat
   list of numbers), `SideKeys` (key lists to poses), `SideClips`,
-  `SideGestures`, `SideFistClips` and `SideSpearClips` (the clips),
-  `SideGait` and `SideFighterGait` (walk, run, sprint).
+  `SideGestures`, `SideFistClips`, `SideSpearClips` and `SidePauperClips` (the
+  clips), `SideGait`, `SideFighterGait` and `SidePauperGait` (walk, run, sprint).
 - One moment: `SideMotion` steps the clip or gait, with `SideArms` (supple
   arms), `SideStrands` (hair, ribbons, coat tails), `SideScabbard`, `SideFlight` (a spear in the air), and
   gives a `SideFrame` with every joint solved.
@@ -32,7 +32,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideHeadPainter`, `SideFacePainter`, `SideTorsoPainter`,
   `SideArmPainter`, `SideLegPainter`, `SideHipPainter`, `SideClothPainter`
   and `SideGearPainter`; the strong man's: `SideManHead`, `SideManFace`,
-  `SideMuscle` and `Brawler/`; a spear: `SideSpearPainter`. All draw through
+  `SideMuscle` and `Brawler/`; the poor man's: all of `Pauper/`; a spear:
+  `SideSpearPainter`; a bowl or a bun in the hand: `SideHeldPainter`. All draw through
   `SideBrush`; `SideTraces` adds
   ground shade, sword trail and wind.
 - Who wears what: `SideLook`, `SidePalette`, `SideFace`.
@@ -53,8 +54,9 @@ not drawn on a woman's head.
 | --- | --- | --- |
 | `WOMAN` | `ROBE`, `MODERN` (sweater and jeans) | `LONG`, `SHORT`, `BUN` |
 | `FIGHTER` | `BARE_CHEST`, `WRAP` (short wrapped coat) | `CROPPED`, `TOPKNOT`, `SHAVED` |
+| `PAUPER` | `RAGS` (torn and patched), `HOMESPUN` (the same clothes whole) | `TOPKNOT`, `CROPPED`, `LONG`, `SHAVED` |
 
-Both take every weapon: `NONE`, `SWORD`, `SPEAR`.
+All take every weapon: `NONE`, `SWORD`, `SPEAR`.
 
 ### The weapon standard
 
@@ -78,7 +80,13 @@ What lets any weapon go with any body:
    they go, so that `SideMotion.reach` brings them to the target.
 6. A body may have its own manner: `SideBody.manners` puts a clip of its own
    in place of one (the woman strikes with the palm, the fighter's fists
-   stay up). `SideBody.is_harmless` is for children: no weapon, no blow.
+   stay up). `stoop` bends its chest further than every clip says, and `pace`
+   makes it slower on its way. `SideBody.is_harmless` is for children: no weapon, no blow.
+
+Everyday clips (`SidePauperClips`: hunger, cough, cold, begging, eating,
+sitting, pleading, fainting, thanks) are for every body too. Two pose fields
+serve them: `shake`, how hard one shivers, and `prop`, what the near hand
+holds.
 
 `Tests/side_combination_test.gd` holds every body with every weapon to this.
 
@@ -121,7 +129,8 @@ who is cast.
 `Tests/side_combination_test.gd`: the weapon standard for every body with
 every weapon (a clip for each action, blows that reach, hands that stay on
 the shaft, feet on the ground, no jumps), a thrown spear, every outfit and
-hair of every wardrobe, and the words that dress a fighter.
+hair of every wardrobe, the words that dress a fighter or
+a poor man, and what the poor man holds and rests in.
 
 ## Performance
 
@@ -136,8 +145,11 @@ pixels need.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.
 - A figure that fades in shows its overlapping pieces.
-- Two types so far: other men, children and other races keep the board's
+- Three types so far: other men, children and other races keep the board's
   figure.
 - The strong man's rock effects of the reference (falling stones, cracked
   ground, the spear's tiger) are not drawn yet; the clips carry them as `fx`,
   which nothing reads. His afterimages are pale like everyone's.
+- The poor man of the reference also carries a sack of rice; that needs
+  things that lie on the stage, which there are none of yet. Only his own
+  clothes are drawn for him: the woman's robe would give him her waist.

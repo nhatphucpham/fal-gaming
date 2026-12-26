@@ -19,6 +19,8 @@ const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.laugh": &"mood.happy", &"act.cheer": &"mood.happy", &"act.cry": &"mood.sad", &"act.rage": &"mood.angry", &"act.attack": &"mood.angry",
 	&"act.combo": &"mood.angry", &"act.critical": &"mood.angry", &"act.skill": &"mood.angry", &"act.tremble": &"mood.fear", &"act.fall": &"mood.hurt",
 	&"act.kneel": &"mood.hurt", &"act.block": &"mood.cold", &"act.bow": &"mood.cold", &"act.shoot": &"mood.cold", &"act.shy": &"mood.happy",
+	&"act.hungry": &"mood.hurt", &"act.cough": &"mood.hurt", &"act.shiver": &"mood.hurt", &"act.beg": &"mood.sad", &"act.eat": &"mood.happy",
+	&"act.huddle": &"mood.sad", &"act.plead": &"mood.sad", &"act.faint": &"mood.hurt", &"act.thank": &"mood.happy",
 }
 
 var actor: ScreenplayActor
@@ -80,7 +82,7 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 			create_tween().tween_property(self, "modulate:a", 0.0, FADE_SEC)
 		&"act.petrify", &"act.thaw":
 			puppet.set_stone(cue.id == &"act.petrify")
-	puppet.set_crying(cue.id == &"act.cry")
+	puppet.set_crying(cue.id == &"act.cry" or cue.id == &"act.plead")
 	if ACTION_MOODS.has(cue.id):
 		set_mood(ACTION_MOODS[cue.id])
 

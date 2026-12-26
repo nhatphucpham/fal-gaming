@@ -11,7 +11,10 @@ const WALK_PLAYBACK: float = 0.55
 const STEP_SEC: float = 0.26
 const SHADOW := Color(0.05, 0.05, 0.1, 0.28)
 ## Actions played as another one.
-const STAND_INS: Dictionary[StringName, StringName] = {&"act.roll": &"act.jump", &"act.shy": &"act.nod"}
+const STAND_INS: Dictionary[StringName, StringName] = {
+	&"act.roll": &"act.jump", &"act.shy": &"act.nod", &"act.hungry": &"act.tremble", &"act.cough": &"act.tremble", &"act.shiver": &"act.tremble",
+	&"act.beg": &"act.bow", &"act.eat": &"act.nod", &"act.huddle": &"act.kneel", &"act.plead": &"act.kneel", &"act.faint": &"act.fall", &"act.thank": &"act.bow",
+}
 
 var look: StageLook
 var animator: PoseAnimator

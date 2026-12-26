@@ -32,6 +32,10 @@ static var _coat_tails: Dictionary[int, Cord] = {
 	SideStrands.TAIL_F: Cord.new(12, 3.2, SideRig.BELT_F), SideStrands.TAIL_B: Cord.new(12, 3.25, SideRig.BELT_B),
 }
 static var _sash_end: Dictionary[int, Cord] = {SideStrands.TAIL_F: Cord.new(7, 3.0, SideRig.BELT_F)}
+## The hem of a short shirt.
+static var _shirt_hem: Dictionary[int, Cord] = {
+	SideStrands.TAIL_F: Cord.new(5, 2.5, SideRig.BELT_F), SideStrands.TAIL_B: Cord.new(5, 2.5, SideRig.BELT_B),
+}
 
 
 static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
@@ -43,11 +47,14 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 	match look.outfit:
 		SideLook.Outfit.ROBE, SideLook.Outfit.MODERN:
 			out.merge(_coat_tails)
+		SideLook.Outfit.RAGS, SideLook.Outfit.HOMESPUN:
+			out.merge(_shirt_hem)
 		_:
 			out.merge(_sash_end)
 	return out
 
 
-## What tells one set of strands from another.
+## What tells one set of strands from another. Outfits come in pairs that
+## hang alike.
 static func get_key(look: SideLook) -> String:
-	return "%d:%d:%d" % [int(SideLook.CLOSE_CUTS.has(look.hair)), int(look.has_headband), int(look.outfit > SideLook.Outfit.MODERN)]
+	return "%d:%d:%d" % [int(SideLook.CLOSE_CUTS.has(look.hair)), int(look.has_headband), (look.outfit as int) / 2]

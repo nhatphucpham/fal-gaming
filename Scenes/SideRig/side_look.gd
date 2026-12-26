@@ -9,8 +9,9 @@ extends RefCounted
 
 ## ROBE: long coat, sash, boots. MODERN: knit sweater, jeans, sneakers.
 ## BARE_CHEST: knee trousers and bandages. WRAP: the same under a jacket
-## with crossed collar.
-enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP }
+## with crossed collar. RAGS: a torn, patched shirt over trousers, a rope for
+## a belt, straw sandals. HOMESPUN: the same clothes whole and closed.
+enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, RAGS, HOMESPUN }
 enum Weapon { NONE, SWORD, SPEAR }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
 ## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. A head
