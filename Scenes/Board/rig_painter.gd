@@ -142,6 +142,14 @@ static func get_cached_mesh_count() -> int:
 	return _meshes.size()
 
 
+## Drops the cached meshes of every look whose id contains `look_part`, for
+## looks made at runtime that no figure wears any more.
+static func forget_looks(look_part: String) -> void:
+	for key: String in _meshes.keys():
+		if key.contains(look_part):
+			_meshes.erase(key)
+
+
 # Drops the oldest quarter of the cache (dictionaries keep insertion order).
 static func _evict_oldest() -> void:
 	var keys := _meshes.keys()

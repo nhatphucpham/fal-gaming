@@ -33,6 +33,8 @@ const CLASS_HATS: Dictionary[StringName, StringName] = {
 ## The archer's bow arm (elbow, fist) held out the way it looks: a stage
 ## fight goes across the frame, not down the board.
 const BOW_ACROSS: Array[Vector2] = [Vector2(3.0, -12.5), Vector2(13.0, -15.5)]
+## Begins the id of every look, in UnitPainter and the mesh cache.
+const LOOK_PREFIX: String = "look."
 const RED_HUE_SPAN: float = 0.06
 const DARK_SASH := Color("2e2a3c")
 
@@ -56,7 +58,7 @@ func _init(actor: ScreenplayActor) -> void:
 	face.eye_color = actor.eye_color if actor.eye_color.a > 0.0 else race["eyes"]
 	face.has_lashes = actor.gender == &"gender.female"
 	face.has_beard = actor.has_beard
-	unit.race_id = StringName("look.%s" % actor.get_look_key().md5_text())
+	unit.race_id = StringName(LOOK_PREFIX + "%s" % actor.get_look_key().md5_text())
 	unit.class_id = StringName("stage.%d" % get_instance_id())
 	UnitPainter.add_look(unit.race_id, _make_colors(race))
 	RigKit.add_kit(unit.class_id, _make_kit())
@@ -65,6 +67,11 @@ func _init(actor: ScreenplayActor) -> void:
 ## Lets go of the kit; the figure must be gone.
 func release() -> void:
 	RigKit.remove_kit(unit.class_id)
+
+
+## Frees what was drawn for the stage's looks, once no stage is left.
+static func forget_all() -> void:
+	RigPainter.forget_looks(LOOK_PREFIX)
 
 
 func get_coat_color() -> Color:
