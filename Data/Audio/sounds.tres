@@ -31,8 +31,22 @@
 [ext_resource type="AudioStream" path="res://Assets/Sfx/capture.wav" id="wav_capture"]
 [ext_resource type="AudioStream" path="res://Assets/Sfx/war_horn.wav" id="wav_war_horn"]
 [ext_resource type="AudioStream" path="res://Assets/Sfx/cart.wav" id="wav_cart"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/swing.wav" id="wav_swing"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/clash.wav" id="wav_clash"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/sword_draw.wav" id="wav_sword_draw"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/thunder.wav" id="wav_thunder"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/fire_whoosh.wav" id="wav_fire_whoosh"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/boom.wav" id="wav_boom"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/ice_crack.wav" id="wav_ice_crack"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/gong.wav" id="wav_gong"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/bell.wav" id="wav_bell"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/heartbeat.wav" id="wav_heartbeat"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/footstep.wav" id="wav_footstep"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/wind_gust.wav" id="wav_wind_gust"]
 [ext_resource type="AudioStream" path="res://Assets/Sfx/music_prep.wav" id="wav_music_prep"]
 [ext_resource type="AudioStream" path="res://Assets/Sfx/music_battle.wav" id="wav_music_battle"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/music_sad.wav" id="wav_music_sad"]
+[ext_resource type="AudioStream" path="res://Assets/Sfx/music_tense.wav" id="wav_music_tense"]
 
 [sub_resource type="Resource" id="sound_ui_tap"]
 script = ExtResource("2_sound")
@@ -237,6 +251,90 @@ stream = ExtResource("wav_cart")
 volume_db = -8.0
 is_music = false
 
+[sub_resource type="Resource" id="sound_swing"]
+script = ExtResource("2_sound")
+id = &"swing"
+stream = ExtResource("wav_swing")
+volume_db = -8.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_clash"]
+script = ExtResource("2_sound")
+id = &"clash"
+stream = ExtResource("wav_clash")
+volume_db = -5.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_sword_draw"]
+script = ExtResource("2_sound")
+id = &"sword_draw"
+stream = ExtResource("wav_sword_draw")
+volume_db = -9.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_thunder"]
+script = ExtResource("2_sound")
+id = &"thunder"
+stream = ExtResource("wav_thunder")
+volume_db = 0.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_fire_whoosh"]
+script = ExtResource("2_sound")
+id = &"fire_whoosh"
+stream = ExtResource("wav_fire_whoosh")
+volume_db = -4.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_boom"]
+script = ExtResource("2_sound")
+id = &"boom"
+stream = ExtResource("wav_boom")
+volume_db = 0.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_ice_crack"]
+script = ExtResource("2_sound")
+id = &"ice_crack"
+stream = ExtResource("wav_ice_crack")
+volume_db = -5.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_gong"]
+script = ExtResource("2_sound")
+id = &"gong"
+stream = ExtResource("wav_gong")
+volume_db = -3.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_bell"]
+script = ExtResource("2_sound")
+id = &"bell"
+stream = ExtResource("wav_bell")
+volume_db = -5.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_heartbeat"]
+script = ExtResource("2_sound")
+id = &"heartbeat"
+stream = ExtResource("wav_heartbeat")
+volume_db = 0.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_footstep"]
+script = ExtResource("2_sound")
+id = &"footstep"
+stream = ExtResource("wav_footstep")
+volume_db = -14.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_wind_gust"]
+script = ExtResource("2_sound")
+id = &"wind_gust"
+stream = ExtResource("wav_wind_gust")
+volume_db = -6.0
+is_music = false
+
 [sub_resource type="Resource" id="sound_music_prep"]
 script = ExtResource("2_sound")
 id = &"music_prep"
@@ -249,6 +347,20 @@ script = ExtResource("2_sound")
 id = &"music_battle"
 stream = ExtResource("wav_music_battle")
 volume_db = -8.0
+is_music = true
+
+[sub_resource type="Resource" id="sound_music_sad"]
+script = ExtResource("2_sound")
+id = &"music_sad"
+stream = ExtResource("wav_music_sad")
+volume_db = -6.0
+is_music = true
+
+[sub_resource type="Resource" id="sound_music_tense"]
+script = ExtResource("2_sound")
+id = &"music_tense"
+stream = ExtResource("wav_music_tense")
+volume_db = -5.0
 is_music = true
 
 [sub_resource type="Resource" id="sound_fog_reveal"]
@@ -274,4 +386,4 @@ is_music = false
 
 [resource]
 script = ExtResource("1_bank")
-sounds = Array[ExtResource("2_sound")]([SubResource("sound_ui_tap"), SubResource("sound_coin"), SubResource("sound_card_flip"), SubResource("sound_buy"), SubResource("sound_sell"), SubResource("sound_merge"), SubResource("sound_level_up"), SubResource("sound_timer_tick"), SubResource("sound_battle_drum"), SubResource("sound_hit_light"), SubResource("sound_hit_heavy"), SubResource("sound_arrow"), SubResource("sound_spell"), SubResource("sound_skill_cast"), SubResource("sound_block"), SubResource("sound_charge"), SubResource("sound_death"), SubResource("sound_formation_on"), SubResource("sound_formation_break"), SubResource("sound_petrify"), SubResource("sound_win"), SubResource("sound_lose"), SubResource("sound_epiphany"), SubResource("sound_text_blip"), SubResource("sound_site_heal"), SubResource("sound_site_fire"), SubResource("sound_capture"), SubResource("sound_war_horn"), SubResource("sound_cart"), SubResource("sound_music_prep"), SubResource("sound_music_battle"), SubResource("sound_fog_reveal"), SubResource("sound_ambush"), SubResource("sound_weather_turn")])
+sounds = Array[ExtResource("2_sound")]([SubResource("sound_ui_tap"), SubResource("sound_coin"), SubResource("sound_card_flip"), SubResource("sound_buy"), SubResource("sound_sell"), SubResource("sound_merge"), SubResource("sound_level_up"), SubResource("sound_timer_tick"), SubResource("sound_battle_drum"), SubResource("sound_hit_light"), SubResource("sound_hit_heavy"), SubResource("sound_arrow"), SubResource("sound_spell"), SubResource("sound_skill_cast"), SubResource("sound_block"), SubResource("sound_charge"), SubResource("sound_death"), SubResource("sound_formation_on"), SubResource("sound_formation_break"), SubResource("sound_petrify"), SubResource("sound_win"), SubResource("sound_lose"), SubResource("sound_epiphany"), SubResource("sound_text_blip"), SubResource("sound_site_heal"), SubResource("sound_site_fire"), SubResource("sound_capture"), SubResource("sound_war_horn"), SubResource("sound_cart"), SubResource("sound_swing"), SubResource("sound_clash"), SubResource("sound_sword_draw"), SubResource("sound_thunder"), SubResource("sound_fire_whoosh"), SubResource("sound_boom"), SubResource("sound_ice_crack"), SubResource("sound_gong"), SubResource("sound_bell"), SubResource("sound_heartbeat"), SubResource("sound_footstep"), SubResource("sound_wind_gust"), SubResource("sound_music_prep"), SubResource("sound_music_battle"), SubResource("sound_music_sad"), SubResource("sound_music_tense"), SubResource("sound_fog_reveal"), SubResource("sound_ambush"), SubResource("sound_weather_turn")])

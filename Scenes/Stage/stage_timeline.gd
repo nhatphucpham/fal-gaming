@@ -1,0 +1,218 @@
+class_name StageTimeline
+extends RefCounted
+## Plans a Screenplay: when each cue starts, how long it lasts and where
+## the actors stand, before anything plays. Cues follow one another unless
+## they start "with the previous one". Lengths of spoken lines come from
+## the voice when there is one, else from the length of the text. Stage
+## units are figure units: a figure is about 60 tall, x 0 is the middle.
+## [codeblock]
+## var plan := StageTimeline.new(screenplay, func(cue): return 0.0)
+## print(plan.total_seconds)
+## [/codeblock]
+
+const SPOTS: Dictionary[StringName, float] = {
+	&"spot.far_left": -72.0, &"spot.left": -40.0, &"spot.center": 0.0, &"spot.right": 40.0, &"spot.far_right": 72.0,
+}
+## Where to stand when the wanted spot is taken, in order of taste.
+const SPARE_SPOTS: Array[float] = [40.0, -40.0, 72.0, -72.0, 0.0, 104.0, -104.0]
+## Out of every frame's sight.
+const WING_X: float = 165.0
+const MIN_GAP: float = 27.0
+const TALK_GAP: float = 44.0
+const BACK_OFF: float = 24.0
+const WALK_SPEED: float = 48.0
+const RUN_SPEED: float = 105.0
+const CHARS_PER_SEC: float = 13.0
+const LINE_PAUSE_SEC: float = 0.35
+const SCENE_SEC: float = 0.7
+const CARD_SEC: float = 2.4
+const EFFECT_SEC: float = 0.7
+const END_SEC: float = 1.2
+
+
+## An actor put on stage without walking in.
+class Placement:
+	extends RefCounted
+	var actor: String
+	var x: float
+	var time: float
+
+
+var cues: Array[ScreenplayCue] = []
+var placements: Array[Placement] = []
+var total_seconds: float = 0.0
+
+var _play: Screenplay
+var _voice_seconds: Callable
+var _x: Dictionary[String, float] = {}
+var _guards: Dictionary[String, bool] = {}
+## Who has been on stage since the scene began, also when gone again.
+var _seen: Dictionary[String, bool] = {}
+var _scene_start: float = 0.0
+
+
+## `voice_seconds` is func(cue: ScreenplayCue) -> float: the length of the
+## cue's voice, 0 when it has none.
+func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
+	_play = screenplay
+	_voice_seconds = voice_seconds
+	cues = screenplay.cues
+	var cursor := 0.0
+	var previous_start := 0.0
+	for cue: ScreenplayCue in cues:
+		cue.start = previous_start if cue.is_with_previous else cursor
+		_plan(cue)
+		previous_start = cue.start
+		cursor = maxf(cursor, cue.get_end())
+	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time)
+	total_seconds = cursor + END_SEC
+
+
+func _plan(cue: ScreenplayCue) -> void:
+	var asked := cue.asked_seconds
+	match cue.kind:
+		ScreenplayCue.SAY, ScreenplayCue.NARRATE:
+			if cue.actor != "":
+				_ensure_on_stage(cue)
+			cue.seconds = _line_seconds(cue)
+		ScreenplayCue.ACT:
+			_ensure_target(cue)
+			_plan_action(cue)
+		ScreenplayCue.SCENE:
+			_x.clear()
+			_guards.clear()
+			_seen.clear()
+			_scene_start = cue.start
+			cue.seconds = SCENE_SEC
+		ScreenplayCue.CARD:
+			cue.seconds = asked if asked > 0.0 else CARD_SEC
+		ScreenplayCue.EFFECT:
+			_ensure_target(cue)
+			cue.seconds = asked if asked > 0.0 else EFFECT_SEC
+		ScreenplayCue.CAMERA:
+			_ensure_target(cue)
+			cue.seconds = maxf(asked, 0.0)
+		ScreenplayCue.WAIT:
+			cue.seconds = asked
+
+
+func _line_seconds(cue: ScreenplayCue) -> float:
+	var spoken: float = _voice_seconds.call(cue)
+	if spoken <= 0.0:
+		spoken = 0.5 + VoiceService.display_text(cue.text).length() / CHARS_PER_SEC
+	return spoken + LINE_PAUSE_SEC
+
+
+func _plan_action(cue: ScreenplayCue) -> void:
+	var move := StageActions.get_move(cue.id)
+	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER
+	if move == StageActions.Move.ENTER:
+		_plan_entrance(cue)
+	else:
+		_ensure_on_stage(cue)
+		cue.from_x = _x[cue.actor]
+		cue.to_x = cue.from_x
+		match move:
+			StageActions.Move.EXIT:
+				var to_left := cue.spot_id == &"spot.left" or cue.spot_id == &"spot.far_left" or (cue.spot_id == &"" and cue.from_x < 0.0)
+				cue.to_x = -WING_X if to_left else WING_X
+			StageActions.Move.GO:
+				cue.to_x = _x_beside(cue, TALK_GAP) if cue.target != "" else _free_x(SPOTS.get(cue.spot_id, 0.0), cue.actor)
+			StageActions.Move.STRIKE:
+				if cue.target != "" and not StageActions.is_ranged(_play.cast[cue.actor].class_id):
+					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(_play.cast[cue.actor].class_id))
+			StageActions.Move.BACK_OFF:
+				cue.to_x = cue.from_x + BACK_OFF * (signf(cue.from_x) if cue.from_x != 0.0 else -1.0)
+	var action: Dictionary = StageActions.ACTIONS[cue.id]
+	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
+	if move != StageActions.Move.BACK_OFF:
+		cue.move_seconds = absf(cue.to_x - cue.from_x) / (RUN_SPEED if cue.is_running else WALK_SPEED)
+		if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
+			cue.move_seconds = cue.asked_seconds
+	_plan_blow(cue, action)
+	cue.rest_x = cue.to_x
+	if move == StageActions.Move.STRIKE and cue.to_x != cue.from_x:
+		# A step back after the blow, so blades and faces do not overlap.
+		cue.rest_x = _x[cue.target] + signf(cue.to_x - _x[cue.target]) * maxf(TALK_GAP, absf(cue.to_x - _x[cue.target]))
+	_x[cue.actor] = cue.rest_x
+	if move == StageActions.Move.EXIT:
+		_x.erase(cue.actor)
+	if cue.id == &"act.vanish":
+		_x.erase(cue.actor)
+	_guards[cue.actor] = cue.id == &"act.block"
+
+
+func _plan_blow(cue: ScreenplayCue, action: Dictionary) -> void:
+	cue.seconds = cue.move_seconds + float(action[StageActions.SECONDS])
+	if cue.asked_seconds > 0.0 and cue.move_seconds <= 0.0:
+		cue.seconds = maxf(cue.asked_seconds, cue.seconds)
+	cue.is_blocked = _guards.get(cue.target, false)
+	if action.has(StageActions.STRIKES):
+		cue.impact_at = cue.move_seconds + StageActions.get_impact_sec(_play.cast[cue.actor].class_id)
+	if cue.id == &"act.skill":
+		var look := StageSkills.get_look(cue.skill_id)
+		cue.impact_at = look.get_impact_start()
+		cue.seconds = look.get_total_sec()
+
+
+func _plan_entrance(cue: ScreenplayCue) -> void:
+	var wanted: float = SPOTS.get(cue.spot_id, 40.0 if not _is_taken(40.0, cue.actor) and _x.size() > 0 else -40.0)
+	var from_left := wanted < 0.0 or (wanted == 0.0 and _count_side(-1.0) <= _count_side(1.0))
+	cue.from_x = -WING_X if from_left else WING_X
+	cue.to_x = _free_x(wanted, cue.actor)
+	if cue.target != "":
+		_x[cue.actor] = cue.from_x
+		cue.to_x = _x_beside(cue, TALK_GAP)
+
+
+# An actor who speaks or acts without having walked in has been there
+# since the scene began.
+func _ensure_on_stage(cue: ScreenplayCue) -> void:
+	_put_on_stage(cue.actor, cue)
+
+
+func _ensure_target(cue: ScreenplayCue) -> void:
+	if cue.target != "":
+		_put_on_stage(cue.target, cue)
+
+
+func _put_on_stage(actor_name: String, cue: ScreenplayCue) -> void:
+	if _x.has(actor_name):
+		return
+	var placement := Placement.new()
+	placement.actor = actor_name
+	placement.x = _free_x(-40.0 if _x.is_empty() else SPARE_SPOTS[0], actor_name)
+	placement.time = cue.start if cue.id == &"act.appear" or _seen.get(actor_name, false) else _scene_start
+	placements.append(placement)
+	_x[actor_name] = placement.x
+	_seen[actor_name] = true
+
+
+func _x_beside(cue: ScreenplayCue, gap: float) -> float:
+	var own := _x[cue.actor]
+	var target := _x[cue.target]
+	var side := signf(own - target) if own != target else -1.0
+	# Close enough already: stay.
+	return own if absf(own - target) <= gap else target + side * gap
+
+
+func _free_x(wanted: float, actor_name: String) -> float:
+	if not _is_taken(wanted, actor_name):
+		return wanted
+	var spots := SPARE_SPOTS.duplicate()
+	spots.sort_custom(func(a: float, b: float) -> bool: return absf(a - wanted) < absf(b - wanted))
+	for spot: float in spots:
+		if not _is_taken(spot, actor_name):
+			return spot
+	return wanted
+
+
+func _is_taken(x: float, except: String) -> bool:
+	for actor_name: String in _x:
+		if actor_name != except and absf(_x[actor_name] - x) < MIN_GAP:
+			return true
+	return false
+
+
+func _count_side(side: float) -> int:
+	return _x.values().filter(func(x: float) -> bool: return x * side > 0.0).size()

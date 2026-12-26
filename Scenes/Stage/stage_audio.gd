@@ -1,0 +1,86 @@
+class_name StageAudio
+extends Node
+## The sound of the stage: voices on the Voice bus, effects and music
+## through Sound, and the music turned down while someone speaks.
+
+const VOICE_BUS: StringName = &"Voice"
+const MUSIC_BUS: StringName = &"Music"
+const DUCK_DB: float = -9.0
+const DUCK_PER_SEC: float = 30.0
+const EFFECT_SOUNDS: Dictionary[StringName, StringName] = {
+	&"fx.lightning": &"thunder", &"fx.fire": &"fire_whoosh", &"fx.explosion": &"boom", &"fx.ice": &"ice_crack", &"fx.sparks": &"clash", &"fx.aura": &"skill_cast",
+	&"fx.dark_aura": &"petrify", &"fx.sigil": &"epiphany", &"fx.heal": &"site_heal", &"fx.shockwave": &"boom", &"fx.slash": &"swing", &"fx.shake": &"boom",
+}
+const ACTION_SOUNDS: Dictionary[StringName, StringName] = {
+	&"act.fall": &"death", &"act.petrify": &"petrify", &"act.thaw": &"ice_crack", &"act.gather": &"skill_cast", &"act.rage": &"skill_cast",
+	&"act.raise": &"sword_draw", &"act.block": &"sword_draw", &"act.hit": &"hit_heavy", &"act.dodge": &"swing", &"act.jump": &"swing", &"act.appear": &"spell", &"act.vanish": &"spell",
+}
+
+var _voice := AudioStreamPlayer.new()
+var _music_bus: int = -1
+var _music_db: float = 0.0
+var _duck: float = 0.0
+## The music the script asked for last; empty for none.
+var _music_id: StringName = &""
+
+
+func _ready() -> void:
+	_voice.bus = VOICE_BUS
+	add_child(_voice)
+	_music_bus = AudioServer.get_bus_index(MUSIC_BUS)
+	if _music_bus >= 0:
+		_music_db = AudioServer.get_bus_volume_db(_music_bus)
+
+
+func _exit_tree() -> void:
+	stop()
+	_voice.stream = null
+	if _music_bus >= 0:
+		AudioServer.set_bus_volume_db(_music_bus, _music_db)
+
+
+func speak(stream: AudioStream) -> void:
+	_voice.stream = stream
+	if stream != null:
+		_voice.play()
+
+
+func is_speaking() -> bool:
+	return _voice.playing
+
+
+func play_music(music_id: StringName) -> void:
+	_music_id = music_id
+	Sound.play_music(music_id)
+
+
+## Holds the voice and silences the music, which starts over afterwards.
+func set_paused(is_paused: bool) -> void:
+	_voice.stream_paused = is_paused
+	if _music_id != &"":
+		Sound.play_music(&"" if is_paused else _music_id)
+
+
+## Ends the voice and the stage's own music (never another screen's).
+func stop() -> void:
+	_voice.stop()
+	_voice.stream_paused = false
+	if _music_id != &"":
+		play_music(&"")
+
+
+func advance(delta: float) -> void:
+	var to_db := DUCK_DB if _voice.playing else 0.0
+	if _music_bus >= 0 and _duck != to_db:
+		_duck = move_toward(_duck, to_db, DUCK_PER_SEC * delta)
+		AudioServer.set_bus_volume_db(_music_bus, _music_db + _duck)
+
+
+func play_for_effect(effect_id: StringName) -> void:
+	if EFFECT_SOUNDS.has(effect_id):
+		Sound.play(EFFECT_SOUNDS[effect_id])
+
+
+func play_for_action(action_id: StringName) -> void:
+	if ACTION_SOUNDS.has(action_id):
+		Sound.play(ACTION_SOUNDS[action_id])

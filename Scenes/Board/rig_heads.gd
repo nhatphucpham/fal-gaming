@@ -39,7 +39,7 @@ static func face_piece(has_mouth: bool) -> RigPiece:
 static func paint_face(mesh: RigMesh, args: RigPiece.Args, has_mouth: bool) -> void:
 	face(mesh, args.eyes, has_mouth)
 	if args.has_fur:
-		_wolf_muzzle(mesh)
+		wolf_muzzle(mesh)
 
 
 static func skull_path(path: RigPath, _args: RigPiece.Args) -> void:
@@ -113,10 +113,16 @@ static func hood(mesh: RigMesh, args: RigPiece.Args) -> void:
 	mesh.fill(RigPath.new().ellipse(1.4, -10.6, 4.6, 1.7, 0, PI, 0), RigPalette.HAIR)
 
 
-## The mage's pointed drooping hat and white beard (Pháp).
-static func mage_hat(mesh: RigMesh, args: RigPiece.Args) -> void:
+## The mage's pointed drooping hat and white beard (Pháp); without the
+## beard the hair takes the race's colour.
+static func mage_hat(mesh: RigMesh, args: RigPiece.Args, has_beard: bool = true) -> void:
 	var sway := args.sway * 0.6
-	if args.view == RigSolver.VIEW_BACK:
+	if not has_beard:
+		if args.view == RigSolver.VIEW_BACK:
+			mesh.fill(RigPath.new().arc(0, -8, 7, 0, 7), RigPalette.HAIR)
+		else:
+			hair_front(mesh, RigPalette.HAIR)
+	elif args.view == RigSolver.VIEW_BACK:
 		mesh.fill(RigPath.new().arc(0, -8, 7, 0, 7), RigPalette.BEARD_BACK)
 		var strands := RigPath.new()
 		for x: float in [-3.4, 0.0, 3.4]:
@@ -207,7 +213,8 @@ static func _wolf_ears(mesh: RigMesh) -> void:
 		mesh.fill(RigPath.new().move_to(side * 4.0, -13.4).line_to(side * 6.2, -17.4).line_to(side * 6.6, -12.2).close(), EAR_INNER)
 
 
-static func _wolf_muzzle(mesh: RigMesh) -> void:
+## The muzzle and nose of furred folk, over the face.
+static func wolf_muzzle(mesh: RigMesh) -> void:
 	mesh.shape(RigPath.new().ellipse(2.4, -2.9, 3.4, 2.4, 0, 0, 7), FUR_LIGHT, 1.2)
 	mesh.fill(RigPath.new().ellipse(2.4, -4.0, 1.2, 0.8, 0, 0, 7), NOSE)
 	mesh.stroke(RigPath.new().move_to(2.4, -3.3).line_to(2.4, -2.2).move_to(1.2, -1.8).quad_to(2.4, -1.2, 3.6, -1.8), NOSE, 0.6, true)

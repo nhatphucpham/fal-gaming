@@ -1,0 +1,360 @@
+class_name ScreenplayParser
+extends RefCounted
+## Reads a script written in plain Vietnamese into a Screenplay: one thing
+## per line, "Tên lệnh: ..." for the stage, "Tên nhân vật: ..." for a line
+## said and "Tên nhân vật hành động ..." for an action. What it does not
+## understand becomes a problem naming the line, with a suggestion; the
+## rest is still read. The grammar is in Docs/systems/screenplay.md.
+## [codeblock]
+## var screenplay := ScreenplayParser.parse(FileAccess.get_file_as_string(path))
+## if not screenplay.is_valid(): print("\n".join(screenplay.problems))
+## [/codeblock]
+
+const COMMENT_MARK: String = "#"
+const WITH_PREVIOUS_MARK: String = "+"
+const MAX_WAIT_SEC: float = 30.0
+
+var _words: ScreenplayVocabulary
+var _traits: ScreenplayTraits
+var _play := Screenplay.new()
+var _line: int = 0
+var _is_with_previous: bool = false
+var _commands: Dictionary[StringName, Callable] = {}
+var _seconds_pattern := RegEx.create_from_string("(?:trong |suốt )?(\\d+(?:[.,]\\d+)?) ?(?:giây|s)\\b")
+var _number_pattern := RegEx.create_from_string("^\\d+(?:[.,]\\d+)?")
+
+
+static func parse(source: String) -> Screenplay:
+	var parser := ScreenplayParser.new()
+	return parser._parse(source)
+
+
+func _init() -> void:
+	_words = ScreenplayVocabulary.load_default()
+	_traits = ScreenplayTraits.new(_words)
+	_commands = {
+		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.subtitles": _read_subtitles,
+		&"command.scene": _read_scene, &"command.music": _read_music, &"command.camera": _read_camera,
+		&"command.effect": _read_effect, &"command.sound": _read_sound, &"command.wait": _read_wait,
+		&"command.card": _read_card, &"command.narrate": _read_narration,
+	}
+
+
+func _parse(source: String) -> Screenplay:
+	var lines := source.replace("\r", "").replace("：", ":").split("\n")
+	# The cast first, so an actor may be used above its "Nhân vật" line.
+	for is_casting: bool in [true, false]:
+		for index: int in lines.size():
+			_line = index + 1
+			var text := lines[index].replace("\u00a0", " ").strip_edges()
+			if text == "" or text.begins_with(COMMENT_MARK):
+				continue
+			if _is_cast_line(text) == is_casting:
+				if is_casting:
+					_read_actor(text)
+				else:
+					_read_line(text)
+	if _play.cues.is_empty() and _play.problems.is_empty():
+		_play.problems.append("Kịch bản chưa có dòng nào để diễn.")
+	return _play
+
+
+func _is_cast_line(text: String) -> bool:
+	return _words.match_start(_words.commands, text).get("id", &"") == &"command.actor" and text.contains(":")
+
+
+func _read_line(raw: String) -> void:
+	_is_with_previous = raw.begins_with(WITH_PREVIOUS_MARK)
+	var text := raw.trim_prefix(WITH_PREVIOUS_MARK).strip_edges()
+	var actor := _match_actor(text)
+	if actor != "":
+		var rest := text.substr(actor.length()).strip_edges()
+		if rest.begins_with(":") or rest.begins_with("("):
+			_read_speech(actor, rest)
+		else:
+			_read_action(actor, rest)
+		return
+	var command := _words.match_start(_words.commands, text)
+	if command.is_empty() or not text.contains(":"):
+		var known := ", ".join(_play.cast.keys())
+		_problem("không hiểu \"%s\". Dòng phải bắt đầu bằng một lệnh (Cảnh:, Máy quay:...) hoặc tên nhân vật%s." % [_short(text), " (%s)" % known if known != "" else ""])
+		return
+	# Options in brackets belong to the command: "Lời dẫn (giọng ...): ...".
+	var colon := text.find(":")
+	_commands[command["id"]].call(text.substr(colon + 1).strip_edges(), _bracket_of(text.left(colon)))
+
+
+# --- Cast ----------------------------------------------------------------
+
+func _read_actor(text: String) -> void:
+	var command := _words.match_start(_words.commands, text)
+	var parts := (command["rest"] as String).split(":", true, 1)
+	var actor := ScreenplayActor.new()
+	actor.name = parts[0].strip_edges()
+	if actor.name == "":
+		_problem("thiếu tên sau \"Nhân vật\".")
+		return
+	if _play.cast.has(actor.name):
+		_problem("nhân vật \"%s\" đã có ở trên." % actor.name)
+		return
+	for part: String in parts[1].split(",", false):
+		if not _traits.read(actor, part.strip_edges()):
+			_problem("không hiểu \"%s\" ở nhân vật %s.%s" % [part.strip_edges(), actor.name, _hint([_words.weapons, _words.races, _words.builds, _words.hats], part)])
+	_play.cast[actor.name] = actor
+
+
+# --- Lines and actions -----------------------------------------------------
+
+func _read_speech(actor_name: String, rest: String) -> void:
+	var colon := rest.find(":", maxi(rest.find(")"), 0) if rest.begins_with("(") else 0)
+	if colon < 0:
+		_problem("thiếu dấu hai chấm sau tên %s." % actor_name)
+		return
+	var cue := _new_cue(ScreenplayCue.SAY)
+	var actor := _play.cast[actor_name]
+	cue.actor = actor_name
+	cue.voice = actor.get_voice()
+	var tones: Array[StringName] = actor.voice_tones.duplicate()
+	_read_manner(cue, _bracket_of(rest.left(colon)), tones)
+	cue.text = rest.substr(colon + 1).strip_edges()
+	cue.voice_style = ScreenplayVoices.make_style(cue.mood_id, tones)
+	if cue.text == "":
+		_problem("%s chưa có lời thoại." % actor_name)
+		return
+	_add(cue)
+
+
+# "(giận, hét)", "(giọng Mai Anh chậm)".
+func _read_manner(cue: ScreenplayCue, manner: String, tones: Array[StringName]) -> void:
+	for part: String in manner.split(",", false):
+		var text := part.strip_edges()
+		if text.to_lower().begins_with("giọng "):
+			_traits.read_voice(text.substr(6), func(voice: String) -> void: cue.voice = voice, tones)
+			continue
+		var mood: Variant = _words.find(_words.moods, text)
+		var tone: Variant = _words.find(_words.voice_tones, text)
+		if mood != null:
+			cue.mood_id = mood
+		elif tone != null:
+			tones.append(tone)
+		else:
+			_problem("không hiểu cảm xúc \"%s\".%s" % [text, _hint([_words.moods], text)])
+
+
+func _read_action(actor_name: String, text: String) -> void:
+	var action := _words.match_start(_words.actions, text)
+	if action.is_empty():
+		_problem("%s không biết làm \"%s\".%s" % [actor_name, _short(text), _hint([_words.actions], text)])
+		return
+	var cue := _new_cue(ScreenplayCue.ACT)
+	cue.actor = actor_name
+	cue.id = action["id"]
+	var rest := _take_seconds(cue, action["rest"])
+	if cue.id == &"act.skill":
+		var skill := _words.match_start(_words.skills, _skip_fillers(rest))
+		if skill.is_empty():
+			_problem("chiêu nào? Các chiêu có sẵn: %s." % ", ".join(_words.skills.keys()))
+			return
+		cue.skill_id = skill["id"]
+		rest = skill["rest"]
+	rest = _read_place_words(cue, rest)
+	if rest != "":
+		_problem("không hiểu \"%s\" sau \"%s\"." % [_short(rest), action["phrase"]])
+		return
+	if cue.target == actor_name:
+		cue.target = ""
+	_add(cue)
+
+
+# Reads "từ trái", "tới giữa", "vào Ba Khắc" off `text` into the cue and
+# returns what is left.
+func _read_place_words(cue: ScreenplayCue, text: String) -> String:
+	var rest := text.strip_edges().trim_suffix(".").strip_edges()
+	while rest != "":
+		var actor := _match_actor(rest)
+		var spot := _words.match_start(_words.spots, rest)
+		if actor != "":
+			cue.target = actor
+			rest = rest.substr(actor.length()).strip_edges()
+		elif not spot.is_empty():
+			cue.spot_id = spot["id"]
+			rest = spot["rest"]
+		else:
+			var next := _skip_fillers(rest)
+			if next == rest:
+				return rest
+			rest = next
+	return ""
+
+
+# --- Stage commands ----------------------------------------------------------
+
+func _read_title(text: String, _options: String) -> void:
+	_play.title = text
+
+
+func _read_ratio(text: String, _options: String) -> void:
+	var ratio: Variant = _words.find(_words.ratios, text)
+	if ratio == null:
+		_problem("khung hình phải là dọc, ngang hoặc vuông.")
+		return
+	_play.ratio_id = ratio
+
+
+func _read_subtitles(text: String, _options: String) -> void:
+	_play.has_subtitles = not ["tắt", "không", "tat", "khong"].has(text.to_lower())
+
+
+func _read_scene(text: String, _options: String) -> void:
+	var cue := _new_cue(ScreenplayCue.SCENE)
+	var is_understood := true
+	for part: String in text.split(",", false):
+		var place: Variant = _words.find(_words.places, part)
+		var time: Variant = _words.find(_words.times, part)
+		var weather: Variant = _words.find(_words.weathers, part)
+		if place != null:
+			cue.id = place
+		elif time != null:
+			cue.time_id = time
+		elif weather != null:
+			cue.weather_id = weather
+		else:
+			is_understood = false
+			_problem("không hiểu cảnh \"%s\".%s" % [part.strip_edges(), _hint([_words.places, _words.times, _words.weathers], part)])
+	if cue.id == &"":
+		if is_understood:
+			_problem("cảnh cần một nơi chốn: %s." % ", ".join(_first_phrases(_words.places)))
+		return
+	_add(cue)
+
+
+func _read_music(text: String, _options: String) -> void:
+	_add_found(ScreenplayCue.MUSIC, _words.musics, text, "nhạc")
+
+
+func _read_sound(text: String, _options: String) -> void:
+	_add_found(ScreenplayCue.SOUND, _words.sounds, text, "âm thanh")
+
+
+func _read_camera(text: String, _options: String) -> void:
+	_add_found(ScreenplayCue.CAMERA, _words.shots, text, "góc máy")
+
+
+func _read_effect(text: String, _options: String) -> void:
+	_add_found(ScreenplayCue.EFFECT, _words.effects, text, "hiệu ứng")
+
+
+func _read_wait(text: String, _options: String) -> void:
+	var found := _number_pattern.search(text)
+	if found == null:
+		_problem("\"Chờ:\" cần số giây, ví dụ \"Chờ: 1.5\".")
+		return
+	var cue := _new_cue(ScreenplayCue.WAIT)
+	cue.asked_seconds = clampf(_to_seconds(found.get_string()), 0.0, MAX_WAIT_SEC)
+	_add(cue)
+
+
+func _read_card(text: String, _options: String) -> void:
+	var cue := _new_cue(ScreenplayCue.CARD)
+	cue.text = text
+	_add(cue)
+
+
+func _read_narration(text: String, options: String) -> void:
+	var cue := _new_cue(ScreenplayCue.NARRATE)
+	cue.voice = ScreenplayVoices.NARRATOR_VOICE
+	var tones: Array[StringName] = []
+	_read_manner(cue, options, tones)
+	cue.voice_style = ScreenplayVoices.make_style(cue.mood_id, tones)
+	cue.text = text
+	_add(cue)
+
+
+# --- Helpers -----------------------------------------------------------------
+
+func _add_found(kind: StringName, table: Dictionary, text: String, label: String) -> void:
+	var cue := _new_cue(kind)
+	var found := _words.match_start(table, _take_seconds(cue, text))
+	if found.is_empty():
+		_problem("không có %s \"%s\".%s" % [label, _short(text), _hint([table], text)])
+		return
+	cue.id = found["id"]
+	var rest := _read_place_words(cue, found["rest"])
+	if rest != "":
+		_problem("không hiểu \"%s\" sau %s \"%s\"." % [_short(rest), label, found["phrase"]])
+		return
+	_add(cue)
+
+
+func _new_cue(kind: StringName) -> ScreenplayCue:
+	var cue := ScreenplayCue.new()
+	cue.kind = kind
+	cue.line_number = _line
+	cue.is_with_previous = _is_with_previous
+	return cue
+
+
+func _add(cue: ScreenplayCue) -> void:
+	_play.cues.append(cue)
+
+
+func _problem(text: String) -> void:
+	_play.problems.append("Dòng %d: %s" % [_line, text])
+
+
+# The longest cast name `text` starts with, exactly as the cast has it.
+func _match_actor(text: String) -> String:
+	var best := ""
+	for actor_name: String in _play.cast:
+		if actor_name.length() > best.length() and ScreenplayVocabulary.starts_with_words(text.to_lower(), actor_name.to_lower()):
+			best = actor_name
+	return best
+
+
+func _skip_fillers(text: String) -> String:
+	for filler: String in _words.fillers:
+		if ScreenplayVocabulary.starts_with_words(text.to_lower(), filler):
+			return text.substr(filler.length()).strip_edges()
+	return text
+
+
+# Takes "trong 2 giây" out of `text` into the cue.
+func _take_seconds(cue: ScreenplayCue, text: String) -> String:
+	var found := _seconds_pattern.search(text.to_lower())
+	if found == null:
+		return text
+	cue.asked_seconds = clampf(_to_seconds(found.get_string(1)), 0.1, MAX_WAIT_SEC)
+	return (text.left(found.get_start()) + text.substr(found.get_end())).strip_edges()
+
+
+static func _to_seconds(text: String) -> float:
+	return text.replace(",", ".").to_float()
+
+
+static func _bracket_of(text: String) -> String:
+	var open := text.find("(")
+	var close := text.rfind(")")
+	return text.substr(open + 1, close - open - 1) if open >= 0 and close > open else ""
+
+
+static func _short(text: String) -> String:
+	return text if text.length() <= 40 else text.left(38) + "…"
+
+
+func _hint(tables: Array, text: String) -> String:
+	for table: Dictionary in tables:
+		var near := _words.suggest(table, text)
+		if near != "":
+			return " Có phải \"%s\"?" % near
+	return ""
+
+
+# One phrase per id, the first given, for lists shown to the writer.
+static func _first_phrases(table: Dictionary) -> Array[String]:
+	var phrases: Array[String] = []
+	var seen: Dictionary[Variant, bool] = {}
+	for phrase: String in table:
+		if not seen.has(table[phrase]):
+			seen[table[phrase]] = true
+			phrases.append(phrase)
+	return phrases

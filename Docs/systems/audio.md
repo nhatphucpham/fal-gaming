@@ -19,7 +19,7 @@ on events; the simulation never does, and nothing ever waits for a sound.
 ## Data
 
 `SoundData`: `id` (`coin`, `music_prep`), `stream`, `volume_db` (-40..6),
-`is_music`. The bank has 32 effects (`ui_tap`, `coin`, `card_flip`, `buy`,
+`is_music`. The bank has 44 effects (`ui_tap`, `coin`, `card_flip`, `buy`,
 `sell`, `merge`, `level_up`, `timer_tick`, `battle_drum`, `hit_light`,
 `hit_heavy`, `arrow`, `spell`, `skill_cast`, `block`, `charge`, `death`,
 `formation_on`, `formation_break`, `petrify`, `win`, `lose`, `epiphany`,
@@ -28,14 +28,16 @@ chime), `site_fire` (a village burning), `capture` (a drum and a fifth),
 `war_horn` (an enemy wave, the general fleeing) and `cart` (the supply
 cart rolling); and for the tactics fog `fog_reveal`, `ambush`,
 `weather_turn`, aliases in `ALIASES` that play the `spell`, `petrify` and
-`epiphany` files at their own volumes) and 2 music loops (`music_prep`,
-`music_battle`).
+`epiphany` files at their own volumes) for the [stage](stage.md) `swing`,
+`clash`, `sword_draw`, `thunder`, `fire_whoosh`, `boom`, `ice_crack`,
+`gong`, `bell`, `heartbeat`, `footstep` and `wind_gust`; and 4 music loops
+(`music_prep`, `music_battle`, `music_sad`, `music_tense`).
 
 All are 16-bit mono 22050 Hz WAVs made by `Tools/make_sfx.gd` from code
 (tones, noise, envelopes; effects end with a 6 ms fade, everything is
 normalised to -1.9 dBFS). The music loops are 4 s WAVs with a `smpl` loop
 chunk, which Godot's importer turns into a forward loop. Sizes: effects
-402 KB in all, music 2 × 177 KB. OGG would be smaller but Godot cannot
+1.2 MB in all, music 1.2 MB. OGG would be smaller but Godot cannot
 write it, so the loops are WAV. The files are tracked with Git LFS.
 
 ## Behaviour
@@ -93,7 +95,7 @@ can be dropped in `Assets/Sfx/` and listed in the bank instead.
 
 ## Tests
 
-`Tests/audio_test.gd`: the bank (32 + 2, looping music), an unknown id
+`Tests/audio_test.gd`: the bank (44 + 4, looping music), an unknown id
 warning once, the cooldown and voice limit (on a clock the test holds, so
 a loaded machine cannot break it), the web lock, mute saved and
 read back (to a test settings file). Nobody has listened to the sounds; the

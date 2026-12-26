@@ -1,0 +1,193 @@
+extends SceneTree
+
+# Headless test of the screenplay engine: the parser reads every kind of
+# line and names the line of each mistake, the timeline puts cues one after
+# another (or together after "+") with characters apart, voices get the
+# right style, every shipped script is valid and every id of the vocabulary
+# is one the stage can perform, and the stage plays a script to its end
+# with blows landing and mouths moving. Scripts are saved to TEST_DIR only.
+
+const TEST_DIR: String = "user://screenplays_test"
+const STEP_SEC: float = 1.0 / 20.0
+const CAST: String = "Nhân vật Lan: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh\nNhân vật Hùng: sói, khiên, to lớn, giọng Thái Sơn trầm\nCảnh: đèo núi, đêm, mưa\n"
+
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	await process_frame
+	_test_parser()
+	_test_problems()
+	_test_timeline()
+	_test_vocabulary()
+	_test_samples()
+	_test_shelf()
+	await _test_performance()
+	await _test_studio()
+	print("screenplay_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(condition: bool, what: String) -> void:
+	if not condition:
+		_failures += 1
+		printerr("FAIL: %s" % what)
+
+
+func _test_parser() -> void:
+	var play := ScreenplayParser.parse("Tên: Thử\nKhung: ngang\n# ghi chú\n" + CAST + "Lan chạy vào từ trái\n+ Hùng vào từ phải\nLan (giận, hét): Dừng lại: ngay!\nLan tung mưa lửa vào Hùng\nMáy quay: cận Lan\nHiệu ứng: sét ở Hùng\nChờ: 1.5\nLời dẫn (giọng Thiện Minh): Hết.\n")
+	_check(play.is_valid(), "a full script reads without problems: %s" % ", ".join(play.problems))
+	_check(play.title == "Thử" and play.get_frame_size() == Vector2i(1280, 720), "title and frame")
+	var lan := play.cast["Lan"]
+	_check(lan.gender == &"gender.female" and lan.class_id == &"class.sword" and lan.hair_id == &"hair.long" and lan.voice == "Mai Anh", "Lan's looks and voice")
+	var hung := play.cast["Hùng"]
+	_check(hung.race_id == &"race.wolf" and hung.is_big and hung.voice_tones.has(&"tone.low"), "Hùng's looks and tone")
+	var kinds := play.cues.map(func(cue: ScreenplayCue) -> StringName: return cue.kind)
+	_check(kinds == [ScreenplayCue.SCENE, ScreenplayCue.ACT, ScreenplayCue.ACT, ScreenplayCue.SAY, ScreenplayCue.ACT, ScreenplayCue.CAMERA, ScreenplayCue.EFFECT, ScreenplayCue.WAIT, ScreenplayCue.NARRATE], "cue kinds in order: %s" % [kinds])
+	var line := play.cues[3]
+	_check(line.text == "Dừng lại: ngay!" and line.mood_id == &"mood.shout", "a line keeps its own colon and mood")
+	_check(line.voice_style != null and line.voice_style.effort > 0.0, "a shout is spoken with effort")
+	_check(play.cues[4].id == &"act.skill" and play.cues[4].skill_id == &"tactics_skill.fire_rain" and play.cues[4].target == "Hùng", "a skill, its name and its target")
+	_check(play.cues[2].is_with_previous and not play.cues[1].is_with_previous, "\"+\" starts with the line before")
+
+
+func _test_problems() -> void:
+	var play := ScreenplayParser.parse(CAST + "Lan nhảy múa ba lê\nCảnh: hỏa tinh, đêm\nBay lên trời\n")
+	_check(play.problems.size() == 3, "three mistakes, three problems: %s" % [play.problems])
+	for index: int in play.problems.size():
+		_check(play.problems[index].begins_with("Dòng %d:" % (index + 4)), "problem names its line: %s" % play.problems[index])
+	_check(not ScreenplayParser.parse("").is_valid(), "an empty script is not playable")
+	_check(ScreenplayParser.parse("::::\n+\n()").problems.size() > 0, "rubbish is reported, not crashed on")
+
+
+func _test_timeline() -> void:
+	var play := ScreenplayParser.parse(CAST + "Lan vào từ trái\n+ Hùng vào từ phải\nLan: Một hai ba bốn năm.\nLan chém Hùng\nHùng đỡ đòn\nLan chém liên hoàn Hùng\n")
+	var plan := StageTimeline.new(play, func(cue: ScreenplayCue) -> float: return 2.0 if cue.kind == ScreenplayCue.SAY else 0.0)
+	var cues := play.cues
+	_check(cues[1].start == cues[2].start, "entering together")
+	_check(cues[1].to_x < 0.0 and cues[2].to_x > 0.0, "each on the side it came from")
+	_check(is_equal_approx(cues[3].seconds, 2.0 + StageTimeline.LINE_PAUSE_SEC), "a line lasts as long as its voice")
+	_check(cues[4].start >= cues[3].get_end() - 0.001, "one thing after another")
+	_check(absf(cues[4].to_x - cues[2].to_x) >= StageTimeline.MIN_GAP, "a swordsman stops before the target")
+	_check(cues[4].impact_at > cues[4].move_seconds, "the blow lands after the run")
+	_check(not cues[4].is_blocked and cues[6].is_blocked, "a guard blocks the next blow only")
+	_check(plan.total_seconds > cues[-1].get_end(), "the film runs a little past the last cue")
+	var staging := StageTimeline.new(ScreenplayParser.parse(CAST + "Chờ: 2\nLan hiện ra\nHùng: Ta ở đây từ đầu.\nHùng ra\nHùng: Ta quay lại.\n"), func(_cue: ScreenplayCue) -> float: return 1.0)
+	var times := staging.placements.map(func(placement: StageTimeline.Placement) -> String: return "%s %s" % [placement.actor, "at once" if placement.time == 0.0 else "later"])
+	_check(times == ["Hùng at once", "Lan later", "Hùng later"], "who speaks was there, who appears or returns was not: %s" % [times])
+
+
+# Every word a writer can use must have something behind it.
+func _test_vocabulary() -> void:
+	var words := ScreenplayVocabulary.load_default()
+	for action_id: StringName in words.actions.values():
+		_check(StageActions.ACTIONS.has(action_id), "action %s is known to the stage" % action_id)
+	for effect_id: StringName in words.effects.values():
+		_check(StageFx.has_effect(effect_id) or effect_id in [&"fx.flash", &"fx.shake", &"fx.fade_out", &"fx.fade_in", &"fx.blood_moon", &"fx.speed_lines"], "effect %s has a painter" % effect_id)
+	for place_id: StringName in words.places.values():
+		_check(StagePlaces.PAINTERS.has(place_id) or StagePlaces.PLAIN.has(place_id), "place %s has painters" % place_id)
+	for time_id: StringName in words.times.values():
+		_check(StageLight.TIMES.has(time_id), "time %s has colours" % time_id)
+	for weather_id: StringName in words.weathers.values():
+		_check(weather_id == &"weather.clear" or StageWeather.PAINTERS.has(weather_id), "weather %s has a painter" % weather_id)
+	for race_id: StringName in words.races.values():
+		_check(StageLook.RACES.has(race_id), "race %s has colours" % race_id)
+	for mood_id: StringName in words.moods.values():
+		_check(StageFace.MOODS.has(mood_id), "mood %s has a face" % mood_id)
+	var bank := load(AudioService.BANK_PATH) as SoundBank
+	for sound_id: StringName in words.sounds.values() + words.musics.values() + StageAudio.EFFECT_SOUNDS.values() + StageAudio.ACTION_SOUNDS.values():
+		_check(sound_id == &"" or bank.get_sound(sound_id) != null, "sound %s is in the bank" % sound_id)
+
+
+func _test_samples() -> void:
+	var names := ScreenplayShelf.list_files()
+	_check(names.size() > 0, "samples are shipped")
+	for file_name: String in names:
+		var play := ScreenplayParser.parse(ScreenplayShelf.read(file_name))
+		_check(play.is_valid(), "%s is valid: %s" % [file_name, ", ".join(play.problems)])
+	_check(ScreenplayParser.parse(ScreenplayShelf.TEMPLATE).is_valid(), "the template is valid")
+
+
+func _test_shelf() -> void:
+	var usual := ScreenplayShelf.user_dir
+	ScreenplayShelf.user_dir = TEST_DIR
+	var file_name := ScreenplayShelf.make_new_name()
+	_check(ScreenplayShelf.save(file_name, "Tên: Đã lưu"), "a script is saved")
+	_check(ScreenplayShelf.read(file_name) == "Tên: Đã lưu" and ScreenplayShelf.list_files().has(file_name), "and found again")
+	_check(ScreenplayShelf.make_new_name() != file_name, "the next new script has another name")
+	DirAccess.remove_absolute(TEST_DIR.path_join(file_name))
+	DirAccess.remove_absolute(TEST_DIR)
+	ScreenplayShelf.user_dir = usual
+
+
+# Plays every action and effect once, stepping by hand.
+func _test_performance() -> void:
+	var pieces := StageCaptions.split_pieces("Có những cánh cổng mở ra không phải vì phản bội, mà vì không còn cách nào khác.")
+	_check(pieces == PackedStringArray(["Có những cánh cổng mở ra", "không phải vì phản bội,", "mà vì không còn cách nào khác."]), "captions break where a reader would: %s" % [pieces])
+	var lines := CAST
+	var words := ScreenplayVocabulary.load_default()
+	var seen: Dictionary[StringName, bool] = {}
+	for phrase: String in words.actions:
+		var action_id := words.actions[phrase]
+		if seen.has(action_id):
+			continue
+		seen[action_id] = true
+		lines += "Lan %s Hùng\n" % phrase if StageActions.get_move(action_id) == StageActions.Move.STRIKE else ("Lan tung mưa lửa vào Hùng\n" if action_id == &"act.skill" else "Lan %s\n" % phrase)
+	for phrase: String in words.effects:
+		if not seen.has(words.effects[phrase]):
+			seen[words.effects[phrase]] = true
+			lines += "+ Hiệu ứng: %s\n" % phrase
+	var play := ScreenplayParser.parse(lines + "Hùng: Xong rồi đó.\n")
+	_check(play.is_valid(), "the long script reads: %s" % ", ".join(play.problems))
+	var stage := StageView.new()
+	stage.size = Vector2(360, 640)
+	root.add_child(stage)
+	stage.set_process(false)
+	stage.open(play)
+	var ends := [0]
+	stage.finished.connect(func() -> void: ends[0] += 1)
+	stage.play()
+	var widest_mouth := 0
+	while stage.is_playing and stage.time < stage.timeline.total_seconds + 5.0:
+		stage.advance(STEP_SEC)
+		for actor: StageActor in stage._get_troupe():
+			actor.animator._process(STEP_SEC)
+			widest_mouth = maxi(widest_mouth, actor.look.face.mouth)
+		if int(stage.time / STEP_SEC) % 20 == 0:
+			await process_frame
+	_check(ends[0] == 1, "the stage finishes once")
+	_check(widest_mouth > 0, "a mouth moves without a voice")
+	stage.rewind()
+	_check(stage.time == 0.0 and not stage.is_playing, "and rewinds")
+	stage.queue_free()
+	await process_frame
+
+
+# Opens the studio on a shelf of its own, plays, breaks the script and mends it.
+func _test_studio() -> void:
+	var usual := ScreenplayShelf.user_dir
+	ScreenplayShelf.user_dir = TEST_DIR
+	# Baked voices only: a test must not call the service.
+	(root.get_node(^"Voice") as VoiceService).enabled = false
+	var studio := StudioScreen.new()
+	root.add_child(studio)
+	await create_timer(0.5).timeout
+	_check(studio.screenplay != null and studio.stage.timeline != null, "the studio opens the first sample")
+	studio.toggle_play()
+	_check(studio.stage.is_playing, "and plays it")
+	var editor := studio.edit()
+	_check(not studio.stage.is_playing, "editing pauses")
+	editor.closed.emit("Cảnh: hỏa tinh")
+	studio.toggle_play()
+	_check(not studio.screenplay.is_valid() and not studio.stage.is_playing, "a broken script does not play")
+	_check(studio._status.text.contains("Dòng 1"), "its problem is shown")
+	editor.closed.emit(ScreenplayShelf.TEMPLATE)
+	await create_timer(0.3).timeout
+	studio.toggle_play()
+	_check(studio.stage.is_playing, "a mended one does")
+	_check(ScreenplayShelf.read(studio.file_name) == ScreenplayShelf.TEMPLATE, "the edit is saved on the device")
+	DirAccess.remove_absolute(TEST_DIR.path_join(studio.file_name))
+	DirAccess.remove_absolute(TEST_DIR)
+	ScreenplayShelf.user_dir = usual
+	studio.queue_free()
+	await process_frame

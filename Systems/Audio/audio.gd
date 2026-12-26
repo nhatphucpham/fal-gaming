@@ -80,7 +80,8 @@ func _ready() -> void:
 	if _bank == null and ResourceLoader.exists(BANK_PATH):
 		_bank = load(BANK_PATH) as SoundBank
 	is_unlocked = not OS.has_feature("web")
-	is_silent = AudioServer.get_driver_name() == "Dummy"
+	# Movie Maker mode also mixes on the dummy driver, into the film.
+	is_silent = AudioServer.get_driver_name() == "Dummy" and not OS.has_feature("movie")
 	set_muted(RunSettings.load_muted())
 
 

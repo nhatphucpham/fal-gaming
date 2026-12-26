@@ -1,0 +1,103 @@
+# Screenplay
+
+## Purpose
+
+Reads a screenplay, a plain Vietnamese text a writer types, into a cast and
+a list of cues with a problem for every line it does not understand. It
+knows words and voices, not pictures: the performance is
+[Stage](stage.md)'s.
+
+## Layer and files
+
+- Layer: bridge.
+- Code: `Systems/Screenplay/`. `ScreenplayParser` (lines and commands) with
+  `ScreenplayTraits` (a character's traits) makes a `Screenplay` of
+  `ScreenplayActor`s and `ScreenplayCue`s; `ScreenplayVocabulary` holds the
+  words; `ScreenplayVoices` turns moods and tones into a `VoiceStyle`;
+  `ScreenplayCasting` gathers the spoken lines from the `Voice` service;
+  `ScreenplayShelf` lists, reads and saves scripts.
+- Depends on: [Voice](voice.md).
+
+## The format
+
+One thing per line. Capitals do not matter; `#` starts a comment.
+
+```
+Tên: Kẻ giữ cửa ải
+Khung: dọc
+Nhân vật Lan: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh
+Nhân vật Hùng: sói, khiên, to lớn, giọng Thái Sơn trầm
+
+Cảnh: đèo núi, đêm, mưa
+Nhạc: căng thẳng
+Lan chạy vào từ trái
++ Hùng vào từ phải
+Hùng (lạnh lùng): Đường này không đi được.
+Lan chém Hùng
+Hiệu ứng: sét ở Hùng
+Chờ: 1.5
+Lời dẫn: Không ai nhớ trận ấy.
+```
+
+| Line | Meaning |
+| --- | --- |
+| `Tên:` | The film's title, also on the poster |
+| `Khung:` | `dọc` (9:16, the default), `ngang` (16:9), `vuông` |
+| `Phụ đề: tắt` | No subtitles |
+| `Nhân vật <tên>:` | Gender, weapon, race, build, `tóc`, `áo`, `da`, `mắt`, `mũ`, `râu`, `giọng <tên giọng> <trầm/cao/chậm/nhanh/già>`; commas between, any order |
+| `Cảnh:` | A new place, with a time of day and weather |
+| `<tên> (<cảm xúc>): <lời>` | A spoken line; `hét` and `thì thầm` change the voice |
+| `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
+| `<tên> tung <chiêu> vào <tên>` | One of the five skills |
+| `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái` |
+| `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds |
+| `Máy quay:` | `cận <tên>`, `toàn cảnh`, `tự động`... |
+| `Chữ:` | A title card |
+| `Lời dẫn:` | The narrator (Thiện Minh, or `(giọng ...)`) |
+| `Chờ:` | Seconds of nothing |
+| `+` before a line | Happens together with the line before it |
+
+## Data
+
+`Data/Screenplay/vocabulary.tres` (`ScreenplayVocabulary`): one dictionary
+per kind of word, from a phrase to a stable id (`"chém liên hoàn"` to
+`act.combo`) or a colour. Several phrases may share an id; the first is the
+one shown in messages.
+
+Scripts are `.txt` files: samples in `res://Screenplays/` (exported through
+`include_filter`), the writer's in `user://screenplays/`. A saved script
+hides the sample of the same name.
+
+## Public API
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `ScreenplayParser.parse(source: String) -> Screenplay` | static method | Never fails; what it did not understand is in `problems` ("Dòng 5: ...", in Vietnamese, for the writer) |
+| `Screenplay.is_valid() -> bool` | method | No problems and at least one cue |
+| `ScreenplayCasting.gather(screenplay, service) -> Dictionary` | static coroutine | Cue to `AudioStream`; a line that cannot be voiced is missing |
+| `ScreenplayShelf.list_files/read/save/make_new_name` | static methods | The scripts on this device |
+
+## How to extend
+
+- A synonym: a line in `vocabulary.tres`.
+- An action, effect, place, weather or mood: the phrase and an id in
+  `vocabulary.tres`, and what it looks like in the stage's table
+  (see [Stage](stage.md)). `Tests/screenplay_test.gd` fails when an id has
+  nothing behind it.
+- A command: an id in `commands` and a handler in `ScreenplayParser._commands`.
+- Baked voices of a sample (needed on the web, which cannot reach the
+  service): copy the line's file from `user://voice_cache/` to
+  `Assets/Voice/` and import it with `compress/mode=0`, so that the mouth
+  can follow it. Changing the line's text, voice or mood changes its key.
+
+## Tests
+
+`Tests/screenplay_test.gd`: every kind of line, problems and their line
+numbers, the timeline, every word of the vocabulary, every shipped script,
+saving, a performance of every action and effect, and the studio.
+
+## Known limits
+
+- Vietnamese only.
+- No branches, variables or loops: a film is one line of time.
+- The web plays only baked voices; other lines move the mouth in silence.

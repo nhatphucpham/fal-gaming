@@ -960,3 +960,15 @@ ROSTER_HIRED,Lính mộ,Hired
 MUSTER_PRESSURE_FORMAT,Sức ép %d/%d: địch +%d%% máu và công.,Pressure %d/%d: enemy +%d%% hp and attack.
 MUSTER_ITEMS_FORMAT,Dùng trận này: %s,Used this battle: %s
 MUSTER_WOUNDED_FORMAT,Nghỉ trận này vì bị thương: %d người.,"Out this battle, wounded: %d."
+BUTTON_STUDIO,Xưởng phim,Studio
+STUDIO_PLAY,Diễn,Play
+STUDIO_PAUSE,Tạm dừng,Pause
+STUDIO_REWIND,Từ đầu,Restart
+STUDIO_EDIT,Sửa kịch bản,Edit script
+STUDIO_NEW,Mới,New
+STUDIO_GAMES,Trò chơi,Games
+STUDIO_DONE,Xong,Done
+STUDIO_LOADING,Đang chuẩn bị giọng nói...,Preparing voices...
+STUDIO_READY_FORMAT,"Dài %s, có giọng %d/%d câu","Length %s, %d/%d lines voiced"
+STUDIO_MORE_FORMAT,Còn %d lỗi nữa.,%d more problems.
+STUDIO_EMPTY,Kịch bản chưa có cảnh nào.,The script has no scene yet.

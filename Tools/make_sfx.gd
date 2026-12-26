@@ -48,6 +48,18 @@ const EFFECTS: Dictionary = {
 	&"capture": [&"_capture", 0.6, -4.0],
 	&"war_horn": [&"_war_horn", 1.0, -5.0],
 	&"cart": [&"_cart", 0.45, -8.0],
+	&"swing": [&"_swing", 0.2, -8.0],
+	&"clash": [&"_clash", 0.55, -5.0],
+	&"sword_draw": [&"_sword_draw", 0.5, -9.0],
+	&"thunder": [&"_thunder", 2.2, 0.0],
+	&"fire_whoosh": [&"_fire_whoosh", 1.4, -4.0],
+	&"boom": [&"_boom", 1.3, 0.0],
+	&"ice_crack": [&"_ice_crack", 0.8, -5.0],
+	&"gong": [&"_gong", 2.6, -3.0],
+	&"bell": [&"_bell", 2.4, -5.0],
+	&"heartbeat": [&"_heartbeat", 1.6, 0.0],
+	&"footstep": [&"_footstep", 0.1, -14.0],
+	&"wind_gust": [&"_wind_gust", 2.4, -6.0],
 }
 ## Alias id -> [effect id it plays, volume_db]: the same file at another
 ## level (the tactics fog and weather reuse effects).
@@ -61,6 +73,8 @@ const ALIASES: Dictionary = {
 const MUSIC: Dictionary = {
 	&"music_prep": [&"_music_prep", 4.0, -8.0],
 	&"music_battle": [&"_music_battle", 4.0, -8.0],
+	&"music_sad": [&"_music_sad", 12.0, -6.0],
+	&"music_tense": [&"_music_tense", 8.0, -5.0],
 }
 const PENTATONIC: Array[float] = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33]
 
@@ -327,6 +341,80 @@ func _text_blip(b: PackedFloat32Array) -> void:
 	_tone(b, 0.0, 0.03, 760.0, 1.0, 90.0)
 
 
+# --- Stage effects (Docs/systems/stage.md) ---------------------------------
+
+func _swing(b: PackedFloat32Array) -> void:
+	for step: int in 6:
+		_hiss(b, step * 0.02, 0.09, 0.25 + 0.25 * sin(PI * step / 5.0), 26.0, 0.55 - step * 0.07)
+
+
+# Two blades: a hard hit, then inharmonic partials ringing on.
+func _clash(b: PackedFloat32Array) -> void:
+	_hiss(b, 0.0, 0.04, 1.0, 90.0, 0.0)
+	for pair: Array in [[1420.0, 0.8], [2230.0, 0.7], [3170.0, 0.5], [4310.0, 0.35], [5240.0, 0.2]]:
+		_tone(b, 0.0, 0.55, pair[0], pair[1], 8.0, pair[0] * 0.995, [], 0.001)
+
+
+func _sword_draw(b: PackedFloat32Array) -> void:
+	for step: int in 14:
+		_hiss(b, step * 0.018, 0.05, 0.2 + step * 0.03, 40.0, 0.05)
+	_tone(b, 0.22, 0.28, 3300.0, 0.5, 9.0, 3420.0, [[1.51, 0.4]], 0.01)
+
+
+func _thunder(b: PackedFloat32Array) -> void:
+	_hiss(b, 0.0, 0.25, 1.2, 14.0, 0.1)
+	for roll: int in 7:
+		_hiss(b, 0.05 + roll * 0.19, 1.1, 2.6 - roll * 0.3, 4.0, 0.965)
+	_tone(b, 0.0, 1.6, 52.0, 0.7, 2.6, 34.0, [[1.7, 0.4]])
+
+
+func _fire_whoosh(b: PackedFloat32Array) -> void:
+	for step: int in 9:
+		_hiss(b, step * 0.08, 0.6, 0.9 * sin(PI * (step + 1) / 10.0), 5.0, 0.86)
+	for pop: int in 12:
+		_hiss(b, 0.25 + pop * 0.083 + 0.03 * _noise(), 0.02, 0.8, 120.0, 0.1)
+
+
+func _boom(b: PackedFloat32Array) -> void:
+	_tone(b, 0.0, 1.2, 92.0, 1.3, 3.6, 30.0, [[1.5, 0.35]], 0.002)
+	_hiss(b, 0.0, 1.2, 2.4, 4.5, 0.93)
+	_hiss(b, 0.0, 0.08, 0.9, 40.0, 0.2)
+
+
+func _ice_crack(b: PackedFloat32Array) -> void:
+	for crack: int in 9:
+		var at := crack * 0.05 + 0.02 * _noise() + 0.02
+		_hiss(b, at, 0.03, 0.8, 110.0, 0.0)
+		_tone(b, at, 0.4, 2100.0 + 420.0 * (crack % 5), 0.3, 13.0)
+
+
+func _gong(b: PackedFloat32Array) -> void:
+	for pair: Array in [[98.0, 1.0], [147.3, 0.6], [201.7, 0.55], [283.0, 0.4], [391.0, 0.3], [527.0, 0.18]]:
+		_tone(b, 0.0, 2.6, pair[0], pair[1], 1.3 + pair[0] / 400.0, pair[0] * 0.992, [], 0.01)
+	_hiss(b, 0.0, 0.12, 0.3, 30.0, 0.7)
+
+
+func _bell(b: PackedFloat32Array) -> void:
+	for pair: Array in [[261.6, 0.5], [523.3, 1.0], [627.0, 0.5], [784.0, 0.4], [1046.5, 0.35], [1570.0, 0.15]]:
+		_tone(b, 0.0, 2.4, pair[0], pair[1], 1.4 + pair[0] / 700.0, -1.0, [], 0.003)
+
+
+func _heartbeat(b: PackedFloat32Array) -> void:
+	for beat: int in 2:
+		_tone(b, beat * 0.8, 0.2, 68.0, 1.0, 18.0, 44.0)
+		_tone(b, beat * 0.8 + 0.22, 0.2, 58.0, 0.7, 18.0, 40.0)
+
+
+func _footstep(b: PackedFloat32Array) -> void:
+	_hiss(b, 0.0, 0.1, 0.9, 42.0, 0.75)
+	_tone(b, 0.0, 0.07, 95.0, 0.5, 45.0, 60.0)
+
+
+func _wind_gust(b: PackedFloat32Array) -> void:
+	for step: int in 20:
+		_hiss(b, step * 0.09, 0.6, 1.4 * sin(PI * (step + 1) / 21.0), 6.0, 0.93 - 0.05 * sin(step * 0.8))
+
+
 # --- Music loops ---------------------------------------------------------
 
 ## Calm pentatonic plucks, two bars of eighth notes at 120 bpm, over a soft
@@ -347,6 +435,28 @@ func _music_battle(b: PackedFloat32Array) -> void:
 		_tone(b, at, 0.4, 90.0 if is_strong else 120.0, 1.0 if is_strong else 0.6, 8.0, 50.0, [[1.5, 0.3]], 0.002, true)
 		_hiss(b, at, 0.1, 0.3, 30.0, 0.6, true)
 	_tone(b, 0.0, 4.0, 55.0, 0.25, 0.0, -1.0, [[2.0, 0.3], [3.0, 0.1]], 0.0001, true)
+
+
+## A slow lament in A minor: a plucked melody over a soft moving bass.
+func _music_sad(b: PackedFloat32Array) -> void:
+	var melody: Array = [[0.0, 440.0], [1.0, 523.25], [1.5, 493.88], [2.0, 440.0], [3.0, 329.63], [4.0, 349.23], [5.0, 440.0], [5.5, 392.0], [6.0, 349.23],
+		[7.0, 329.63], [8.0, 293.66], [9.0, 349.23], [9.5, 329.63], [10.0, 246.94], [11.0, 329.63]]
+	for note: Array in melody:
+		_tone(b, note[0], 2.6, note[1], 0.5, 1.7, -1.0, [[2.0, 0.35], [3.0, 0.12], [4.0, 0.05]], 0.012, true)
+	for bar: Array in [[0.0, 110.0], [4.0, 87.31], [8.0, 73.42], [10.0, 82.41]]:
+		for part: Array in [[1.0, 0.36], [1.5, 0.16], [2.0, 0.14]]:
+			_tone(b, bar[0], 3.6, bar[1] * part[0], part[1], 0.55, -1.0, [], 0.5, true)
+
+
+## Low pulses a semitone apart, a held drone and a far bell: something waits.
+func _music_tense(b: PackedFloat32Array) -> void:
+	for beat: int in 16:
+		_tone(b, beat * 0.5, 0.45, 55.0 if beat % 8 < 6 else 58.27, 0.75 if beat % 4 == 0 else 0.42, 6.0, -1.0, [[2.0, 0.5], [3.0, 0.2]], 0.01, true)
+	for knock: float in [0.0, 3.75, 4.0, 7.5]:
+		_tone(b, knock, 0.4, 82.0, 0.8, 9.0, 46.0, [], 0.002, true)
+	_tone(b, 0.0, 8.0, 110.0, 0.13, 0.0, -1.0, [[1.5, 0.3]], 0.0001, true)
+	for chime: Array in [[1.0, 659.25], [2.5, 698.46], [5.0, 622.25], [6.5, 587.33]]:
+		_tone(b, chime[0], 1.8, chime[1], 0.16, 2.2, -1.0, [[2.01, 0.3]], 0.03, true)
 
 
 # --- Files ---------------------------------------------------------------

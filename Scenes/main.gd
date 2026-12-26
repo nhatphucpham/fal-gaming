@@ -1,6 +1,6 @@
 extends Node2D
 ## Root of the game: holds the SimClock and the current screen, and moves
-## between screens with a slide: title, run, end, sandbox, and the tactics
+## between screens with a slide: the studio (the first), title, run, end, sandbox, and the tactics
 ## world map, muster and battle. The clock does
 ## not tick by itself here; BattlePlayback drives it at the chosen battle
 ## speed (see Docs/systems/battle_playback.md).
@@ -11,7 +11,7 @@ const SANDBOX_SCENE: PackedScene = preload("res://Scenes/Sandbox/sandbox_screen.
 const TACTICS_CATALOG_PATH: String = "res://Data/Tactics/tactics_catalog.tres"
 const SLIDE_SEC: float = 0.32
 
-## The screen shown now (TitleScreen, RunScreen, EndScreen, SandboxScreen,
+## The screen shown now (StudioScreen, TitleScreen, RunScreen, EndScreen, SandboxScreen,
 ## TacticsWorldScreen, MusterScreen or TacticsScreen).
 var current_screen: Control
 
@@ -31,9 +31,18 @@ func _ready() -> void:
 	_catalog = load(CATALOG_PATH) as Catalog
 	for problem: String in _catalog.validate():
 		push_error(problem)
-	show_title()
+	show_studio()
 
 
+## The studio: screenplays performed by the engine's characters.
+func show_studio() -> StudioScreen:
+	var studio := StudioScreen.new()
+	studio.games_requested.connect(show_title)
+	_switch_to(studio, -1.0)
+	return studio
+
+
+## The menu of the games.
 func show_title() -> void:
 	var title := TitleScreen.new()
 	title.catalog = _catalog
@@ -43,6 +52,7 @@ func show_title() -> void:
 	title.continue_requested.connect(continue_run)
 	title.sandbox_requested.connect(open_sandbox)
 	title.campaign_requested.connect(open_campaign)
+	title.studio_requested.connect(show_studio)
 	_switch_to(title, -1.0)
 
 
