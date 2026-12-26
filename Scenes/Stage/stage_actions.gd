@@ -93,14 +93,14 @@ static func get_impact_sec(class_id: StringName) -> float:
 ## How long an action takes besides walking.
 static func get_seconds(action_id: StringName, actor: ScreenplayActor) -> float:
 	if SideCasting.fits(actor) and SideMoves.has_move(action_id):
-		return SideMoves.find(action_id, SideCasting.has_sword(actor)).seconds
+		return SideCasting.find_move(action_id, actor).seconds
 	return ACTIONS[action_id][SECONDS]
 
 
 ## When each blow of an action lands, from the action's start after walking.
 static func get_impacts(action_id: StringName, actor: ScreenplayActor) -> PackedFloat32Array:
 	if SideCasting.fits(actor) and SideMoves.has_move(action_id):
-		return SideMoves.find(action_id, SideCasting.has_sword(actor)).impacts
+		return SideCasting.find_move(action_id, actor).impacts
 	var impacts := PackedFloat32Array()
 	for blow: int in ACTIONS[action_id].get(STRIKES, 0):
 		impacts.append(get_impact_sec(actor.class_id) + blow * COMBO_STEP_SEC)
@@ -109,18 +109,25 @@ static func get_impacts(action_id: StringName, actor: ScreenplayActor) -> Packed
 
 static func get_strike_gap(actor: ScreenplayActor) -> float:
 	if SideCasting.fits(actor):
-		return (SideMoves.SWORD_GAP if SideCasting.has_sword(actor) else SideMoves.BARE_GAP) * SidePuppet.UNIT
+		return SideCasting.get_weapon(actor).gap * SidePuppet.UNIT
 	return STRIKE_GAPS.get(actor.class_id, DEFAULT_STRIKE_GAP)
 
 
 ## Its blows leave a slash.
 static func has_blade(actor: ScreenplayActor) -> bool:
-	return SideCasting.has_sword(actor) if SideCasting.fits(actor) else actor.class_id != &"class.plain"
+	return actor.class_id != &"class.plain"
 
 
 ## Strikes from where it stands, with something that flies.
 static func is_ranged(action_id: StringName, actor: ScreenplayActor) -> bool:
 	return RANGED_CLASSES.has(actor.class_id) or (action_id == SideMoves.SHOOT and SideCasting.fits(actor))
+
+
+## The stage lets something fly for it: not when it throws its own weapon.
+static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
+	if SideCasting.fits(actor) and SideMoves.has_move(action_id):
+		return SideCasting.find_move(action_id, actor).clip_id == SideMoves.ARROW_CLIP
+	return is_ranged(action_id, actor)
 
 
 ## How long the actor needs for `distance` stage units.

@@ -106,7 +106,7 @@ func _test_reference() -> void:
 
 # The reference stands first, then plays; a loop starts at its first key.
 func _make_reference_motion(id: String, aim: float) -> SideMotion:
-	var motion := SideMotion.new()
+	var motion := SideMotion.new(_make_look(SideLook.Weapon.SWORD))
 	var keys := SideClips.get_keys(CLIPS[id], id == "thu")
 	var start: Dictionary = {"hF": SideClips.AT_SIDE, "hB": SideKeys.HAND_SCABBARD}
 	var options: Dictionary = {}
@@ -118,8 +118,9 @@ func _make_reference_motion(id: String, aim: float) -> SideMotion:
 		keys = [[LEADS[id], "l", {}]] + keys
 	if aim != 0.0:
 		start.merge({"aim": aim, "fx": 1.5, "gx": 1.5}, true)
-	motion._keys = SideKeys.new([[1, "l", start, options]] + keys)
+	motion._keys = SideKeys.new([[1, "l", start, options]] + keys, motion.body, motion.weapon)
 	motion.clip_id = &"clip.reference" if LEADS.has(id) else CLIPS[id]
+	motion._loop_frames = 0.0 if LEADS.has(id) else SideClips.get_loop_frames(CLIPS[id])
 	motion._clip_frame = 0.25
 	motion._arms.reset()
 	motion.strands.forget_travel()
@@ -129,15 +130,16 @@ func _make_reference_motion(id: String, aim: float) -> SideMotion:
 func _get_gait_frame(id: String, aim: float, at: float) -> SideFrame:
 	var now := at + 0.75
 	var pose: SidePose
+	var body := SideBodies.get_body(SideBodies.Kind.WOMAN)
 	if id == "dibo":
-		pose = SideGait.make_walk(now / WALK_FRAMES) if aim == 0.0 else SideGait.make_walk_facing(now / WALK_FRAMES, aim)
-		pose.v[SidePose.X] = SideGait.WALK_STRIDE / WALK_FRAMES * now
+		pose = body.gait.make_walk(now / WALK_FRAMES) if aim == 0.0 else body.gait.make_walk_facing(now / WALK_FRAMES, aim)
+		pose.v[SidePose.X] = body.gait.walk_stride / WALK_FRAMES * now
 	elif id == "chay":
-		pose = SideGait.make_run(now / RUN_FRAMES, 0.0, 0.0, false) if aim == 0.0 else SideGait.make_run_facing(now / RUN_FRAMES, aim)
+		pose = body.gait.make_run(now / RUN_FRAMES, 0.0, 0.0) if aim == 0.0 else body.gait.make_run_facing(now / RUN_FRAMES, aim)
 		pose.v[SidePose.X] = 2.0 * now
 	else:
 		return null
-	return SideFrame.new(pose)
+	return SideFrame.new(pose, body)
 
 
 func _get_joint_error(frame: SideFrame, joints: Array, is_gait: bool) -> float:
@@ -145,7 +147,7 @@ func _get_joint_error(frame: SideFrame, joints: Array, is_gait: bool) -> float:
 	# Placed by the scabbard's swing and by the head's painter.
 	const NOT_IN_GAITS: Array[int] = [SideRig.HILT, SideRig.SCABBARD_END, SideRig.NAPE, SideRig.TEMPLE, SideRig.CROWN]
 	var worst := 0.0
-	for joint: int in SideRig.JOINT_COUNT:
+	for joint: int in joints.size() / 2:
 		if (is_gait and NOT_IN_GAITS.has(joint)) or (SWORD.has(joint) and frame.pose.v[SidePose.SHEATHED] > 0.0):
 			continue
 		worst = maxf(worst, frame.at[joint].distance_to(Vector2(joints[joint * 2], joints[joint * 2 + 1])))
@@ -166,9 +168,9 @@ func _test_every_clip() -> void:
 	const FASTEST: float = 45.0
 	const FASTEST_HOME: float = 9.0
 	for has_sword: bool in [true, false]:
-		var motion := SideMotion.new(not has_sword)
+		var motion := SideMotion.new(_make_look(SideLook.Weapon.SWORD if has_sword else SideLook.Weapon.NONE))
 		for action_id: StringName in SideMoves.CLIPS:
-			var clip_id := SideMoves.find(action_id, has_sword).clip_id
+			var clip_id := SideMoves.find(action_id, motion.weapon, motion.body).clip_id
 			_check(SideClips.has_clip(clip_id), "%s has the clip %s" % [action_id, clip_id])
 			motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id))
 			var hand := motion.frame.at[SideRig.HA]
@@ -192,18 +194,18 @@ func _test_reach() -> void:
 	for clip_id: StringName in SideMoves.LUNGES:
 		var has_sword := not (clip_id == &"clip.strike" or clip_id == &"clip.strikes")
 		for distance: float in [75.0, 100.0, 134.0]:
-			var motion := SideMotion.new(not has_sword)
+			var motion := SideMotion.new(_make_look(SideLook.Weapon.SWORD if has_sword else SideLook.Weapon.NONE))
 			motion.play(clip_id)
 			motion.reach = SideMoves.get_reach(clip_id, distance)
 			var farthest := 0.0
-			for _step: int in int(SideClips.HITS[clip_id][0]) * 2 + 8:
+			for _step: int in int(SideClips.get_hits(clip_id)[0]) * 2 + 8:
 				motion.step(SideMotion.STEP_SEC)
 				farthest = maxf(farthest, motion.frame.at[SideRig.TIP if has_sword else SideRig.HA].x)
 			_check(farthest > distance - 16.0, "%s reaches %d: %d" % [clip_id, distance, farthest])
 
 
 func _test_sword() -> void:
-	var motion := SideMotion.new()
+	var motion := SideMotion.new(_make_look(SideLook.Weapon.SWORD))
 	motion.play(&"clip.guard")
 	motion.step(1.0)
 	_check(motion.is_sword_out(), "a guard draws the sword")
@@ -213,7 +215,7 @@ func _test_sword() -> void:
 	motion.play(&"clip.cut")
 	motion.step(SideClips.get_frames(&"clip.cut") / SideMotion.CLIP_FPS + 0.1)
 	_check(not motion.is_sword_out() and motion.has_ended(), "a cut ends with the sword away")
-	var bare := SideMotion.new(true)
+	var bare := SideMotion.new(_make_look(SideLook.Weapon.NONE))
 	bare.play(&"clip.guard_bare")
 	bare.step(1.0)
 	_check(bare.frame.pose.v[SidePose.SHEATHED] > 0.0, "without a sword none is drawn")
@@ -222,7 +224,7 @@ func _test_sword() -> void:
 # A foot on the ground stays where it is while the body goes on.
 func _test_walk() -> void:
 	const SPEED: float = 60.0
-	var motion := SideMotion.new()
+	var motion := SideMotion.new(_make_look(SideLook.Weapon.SWORD))
 	motion.go(SideMotion.Gait.WALK)
 	motion.step(0.5)
 	var slid := 0.0
@@ -246,7 +248,7 @@ func _test_painting() -> void:
 			var look := SideLook.new(kind.x, kind.y)
 			look.hair = hair
 			for clip_id: StringName in [&"clip.stand", &"clip.combo", &"clip.shoot", &"clip.shy", &"clip.turn_back", &"clip.turn_us"]:
-				var motion := SideMotion.new(not look.has_sword())
+				var motion := SideMotion.new(look)
 				motion.play(clip_id)
 				for _look: int in 6:
 					motion.step(0.13)
@@ -379,3 +381,7 @@ func _act(puppet: SidePuppet, action_id: StringName, seconds: float = 6.0) -> vo
 
 func _get_hip(puppet: SidePuppet) -> float:
 	return puppet.figure.motion.frame.at[SideRig.HIP].y
+
+
+func _make_look(weapon: SideLook.Weapon) -> SideLook:
+	return SideLook.new(SideLook.Outfit.ROBE, weapon)

@@ -1,0 +1,63 @@
+class_name SideBodies
+extends RefCounted
+## The types of characters there are, each made once: a new type is one
+## entry in `Kind`, one in `get_body` and its measures.
+## [codeblock]
+## look.body = SideBodies.Kind.FIGHTER
+## [/codeblock]
+
+enum Kind { WOMAN, FIGHTER }
+
+static var _bodies: Dictionary[Kind, SideBody] = {}
+
+
+static func get_body(kind: Kind) -> SideBody:
+	if not _bodies.has(kind):
+		var makers: Dictionary[Kind, Callable] = {Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter}
+		_bodies[kind] = makers[kind].call()
+	return _bodies[kind]
+
+
+static func _make_woman() -> SideBody:
+	var body := SideBody.new()
+	body.manners = {
+		&"clip.punch": &"clip.strike", &"clip.punches": &"clip.strikes", &"clip.fist_critical": &"clip.strikes",
+		&"clip.guard_fists": &"clip.guard_bare", &"clip.slip": &"clip.dodge",
+	}
+	return body
+
+
+# A tall strong man: long legs and arms, a long broad chest, a head that
+# looks small on it.
+static func _make_fighter() -> SideBody:
+	const SIZE: float = 1.13
+	var body := SideBody.new()
+	body.head = SideBody.Head.MAN
+	body.abdomen = 14.0
+	body.chest = 22.0
+	body.upper_arm = 18.2
+	body.forearm = 16.4
+	body.thigh = 23.0 * SIZE
+	body.shin = 22.5 * SIZE
+	body.ankle = 3.4 * SIZE
+	body.foot = 7.5 * SIZE
+	body.leg_scale = SIZE
+	body.arm_scale = SIZE
+	body.shoulders = [Vector4(-4.2, 10.0, -9.5, 7.0), Vector4(4.2, -8.0, -5.0, 11.0)]
+	body.shoulder_drop = 6.5
+	body.slope = Vector2.ZERO
+	body.hips = Vector2(-1.5, 1.7)
+	body.scabbard_at = Vector2(8.5, -3.0)
+	body.belt = Vector2(4.4, -3.6)
+	body.has_natural_arms = true
+	body.gait = SideFighterGait.new()
+	body.manners = {&"clip.stand": &"clip.fighter_stand", &"clip.roll": &"clip.fighter_roll", &"clip.guard_bare": &"clip.guard_fists"}
+	body.depth = SideBody.make_joints({SideRig.SH: 15.5, SideRig.EL: 18.0, SideRig.WR: 13.5, SideRig.HA: 12.0, SideRig.FI: 11.8, SideRig.HIP: 5.0, SideRig.KN: 6.0, SideRig.AN: 5.4, SideRig.TOE: 5.0, SideRig.SOLE: 4.0},
+		{SideRig.TIP: 12.0, SideRig.MID: 12.0, SideRig.BUTT: 12.0, SideRig.MOUTH: -7.0, SideRig.HILT: -7.0, SideRig.SCABBARD_END: -9.0}, 0.0)
+	body.wide = SideBody.make_joints({SideRig.SH: 14.4, SideRig.EL: 19.4, SideRig.WR: 22.0, SideRig.HA: 22.4, SideRig.FI: 22.2, SideRig.HIP: 5.0, SideRig.KN: 7.2, SideRig.AN: 8.0, SideRig.TOE: 8.0, SideRig.SOLE: 8.0},
+		{SideRig.MOUTH: -12.5, SideRig.HILT: -11.2, SideRig.SCABBARD_END: -24.0}, SideBody.NONE)
+	body.tuck = SideBody.make_joints({SideRig.WR: 5.0, SideRig.HA: 7.0, SideRig.FI: 7.6}, {}, 0.0)
+	body.walk.fill(SideBody.NONE)
+	body.run.fill(SideBody.NONE)
+	body.show_behind.fill(0.0)
+	return body

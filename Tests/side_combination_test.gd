@@ -1,0 +1,213 @@
+extends SceneTree
+
+# The standard that lets bodies, weapons, clothes and hair be combined
+# freely on the side-view rig: every body with every weapon has a sound clip
+# for every action, keeps the weapon in its hands, reaches its target and
+# keeps its feet on the ground; and every wardrobe of the casting is drawn.
+# A new body, weapon, outfit or hair is tested by being in its enum.
+
+const FASTEST: float = 60.0 ## Rig units a step of 1/120 s.
+const GRIP_SLACK: float = 1.0
+const REACH_SLACK: float = 18.0
+const DEEPEST: float = 7.0 ## A toe may be this far under the ground line.
+const MOST_TRIANGLES: int = 9500
+const PIXEL: float = 0.5
+
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
+		for weapon_kind: SideLook.Weapon in SideLook.Weapon.values():
+			var look := SideLook.new(SideLook.Outfit.ROBE, weapon_kind)
+			look.body = body_kind
+			_test_standard(look)
+			_test_actions(look)
+			_test_reach(look)
+			_test_gaits(look)
+	_test_throw()
+	_test_wardrobes()
+	_test_fighter_words()
+	if _failures == 0:
+		print("side_combination_test: OK")
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(condition: bool, what: String) -> void:
+	if not condition:
+		_failures += 1
+		push_error("side_combination_test: " + what)
+
+
+static func _name(look: SideLook) -> String:
+	return "%s with %s" % [SideBodies.Kind.find_key(look.body), SideLook.Weapon.find_key(look.weapon)]
+
+
+# What a weapon must bring: a clip for each fighting action, with blows.
+func _test_standard(look: SideLook) -> void:
+	var weapon := SideWeapon.get_weapon(look.weapon)
+	for action_id: StringName in SideWeapon.REQUIRED:
+		var move := SideMoves.find(action_id, weapon, SideBodies.get_body(look.body))
+		_check(SideClips.has_clip(move.clip_id), "%s has a clip for %s: %s" % [_name(look), action_id, move.clip_id])
+		var strikes := action_id in [&"act.attack", &"act.combo", &"act.critical"]
+		_check(not strikes or not move.impacts.is_empty(), "%s lands a blow in %s" % [_name(look), action_id])
+		_check(not strikes or SideMoves.LUNGES.has(move.clip_id), "%s can be made to reach" % move.clip_id)
+
+
+func _test_actions(look: SideLook) -> void:
+	var motion := SideMotion.new(look)
+	for action_id: StringName in SideMoves.CLIPS:
+		var clip_id := SideMoves.find(action_id, motion.weapon, motion.body).clip_id
+		var what := "%s in %s" % [_name(look), clip_id]
+		_check(SideClips.has_clip(clip_id), "%s has its clip" % what)
+		motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id))
+		var last := motion.frame.at.duplicate()
+		var fastest := 0.0
+		var lowest := 0.0
+		for _step: int in int(SideClips.get_frames(clip_id)) * 2 + 20:
+			motion.step(SideMotion.STEP_SEC)
+			var at := motion.frame.at
+			for joint: int in [SideRig.HA, SideRig.HA_B, SideRig.TOE, SideRig.TOE_B, SideRig.CROWN]:
+				fastest = maxf(fastest, at[joint].distance_to(last[joint]))
+			lowest = maxf(lowest, maxf(at[SideRig.TOE].y, at[SideRig.TOE_B].y))
+			_check_grip(motion, what)
+			last = at.duplicate()
+		_check(fastest < FASTEST, "%s moves without a jump: %.1f" % [what, fastest])
+		_check(lowest < DEEPEST, "%s stays on the ground: %.1f" % [what, lowest])
+
+
+# The hand is on the weapon, wherever along it.
+func _check_grip(motion: SideMotion, what: String) -> void:
+	var frame := motion.frame
+	if motion.weapon != SideWeapon.get_weapon(SideLook.Weapon.SPEAR) or frame.is_weapon_free or frame.pose.v[SidePose.HOLD] < 0.99:
+		return
+	var butt := frame.at[SideRig.BUTT]
+	var tip := frame.at[SideRig.TIP]
+	var hands: Array[int] = [SideRig.HA]
+	if frame.pose.v[SidePose.TWO] > 0.99:
+		hands.append(SideRig.HA_B)
+	for joint: int in hands:
+		var near := Geometry2D.get_closest_point_to_segment(frame.at[joint], butt, tip)
+		var off := near.distance_to(frame.at[joint])
+		_check(off < GRIP_SLACK + absf(frame.sine) * 14.0, "%s at %.2f s keeps hand %d on the shaft: %.1f" % [what, motion._clip_frame / SideMotion.CLIP_FPS, joint, off])
+
+
+# Struck from near or far, the blow gets to the target.
+func _test_reach(look: SideLook) -> void:
+	for action_id: StringName in [&"act.attack", &"act.combo", &"act.critical"]:
+		for distance: float in [80.0, 134.0]:
+			var motion := SideMotion.new(look)
+			var move := SideMoves.find(action_id, motion.weapon, motion.body)
+			motion.play(move.clip_id)
+			motion.reach = SideMoves.get_reach(move.clip_id, distance)
+			var farthest := -INF
+			while motion._clip_frame / SideMotion.CLIP_FPS < move.impacts[0] + 0.07:
+				motion.step(SideMotion.STEP_SEC)
+				farthest = maxf(farthest, maxf(motion.frame.at[SideRig.HA].x, motion.frame.at[SideRig.HA_B].x))
+				if look.weapon != SideLook.Weapon.NONE:
+					farthest = maxf(farthest, motion.frame.at[SideRig.TIP].x)
+			_check(farthest > distance - REACH_SLACK, "%s in %s reaches %d: %d" % [_name(look), move.clip_id, distance, farthest])
+
+
+# On the way nothing jumps, and a standing foot does not slide.
+func _test_gaits(look: SideLook) -> void:
+	for speed: float in [60.0, 150.0, 240.0]:
+		var gait := SideMotion.Gait.WALK if speed < 100.0 else SideMotion.Gait.RUN
+		var motion := SideMotion.new(look)
+		motion.effort_goal = 1.0 if speed > 200.0 else 0.0
+		motion.go(gait)
+		motion.step(0.5)
+		var slid := 0.0
+		var last := Vector2.INF
+		for _step: int in 160:
+			motion.travel += speed * SideMotion.STEP_SEC
+			motion.step(SideMotion.STEP_SEC)
+			_check_grip(motion, "%s at %d" % [_name(look), speed])
+			var sole := motion.frame.at[SideRig.SOLE] + Vector2(motion.travel, 0.0)
+			var is_flat := motion.frame.pose.v[SidePose.FOOT_Y] < 0.01 and absf(motion.frame.pose.v[SidePose.FOOT_A]) < 0.5
+			if is_flat and last != Vector2.INF:
+				slid = maxf(slid, absf(sole.x - last.x))
+			last = sole if is_flat else Vector2.INF
+		_check(slid < 0.6, "%s: a standing foot slides %.2f a step at %d" % [_name(look), slid, speed])
+
+
+# A thrown spear leaves the hand, flies ahead and is in the hand at the end.
+func _test_throw() -> void:
+	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
+		var look := SideLook.new(SideLook.Outfit.ROBE, SideLook.Weapon.SPEAR)
+		look.body = body_kind
+		var motion := SideMotion.new(look)
+		motion.play(&"clip.spear_throw")
+		var farthest := 0.0
+		for _step: int in int(SideClips.get_frames(&"clip.spear_throw")) * 2 + 10:
+			motion.step(SideMotion.STEP_SEC)
+			if motion.frame.is_weapon_free:
+				farthest = maxf(farthest, motion.frame.at[SideRig.TIP].x)
+		_check(farthest > 180.0, "%s: the spear flies %d" % [_name(look), farthest])
+		_check(not motion.frame.is_weapon_free and motion.frame.pose.v[SidePose.HOLD] > 0.99, "%s: and is taken up again" % _name(look))
+
+
+# Everything a script can put together is painted, from every side.
+func _test_wardrobes() -> void:
+	var face := SideFace.new()
+	for wardrobe: SideCasting.Wardrobe in SideCasting.get_wardrobes():
+		for outfit: SideLook.Outfit in _unique(wardrobe.dresses.values()):
+			for hair: SideLook.Hair in _unique(wardrobe.hairs.values()):
+				for weapon: SideLook.Weapon in SideLook.Weapon.values():
+					var look := SideLook.new(outfit, weapon)
+					look.body = wardrobe.body
+					look.hair = hair
+					look.has_headband = wardrobe.hats.has(&"hat.band")
+					look.has_beard = wardrobe.takes_beard
+					look.has_beads = wardrobe.takes_beads
+					_check_painting(look, face)
+
+
+static func _unique(values: Array) -> Array:
+	var out: Array = []
+	for value: Variant in values:
+		if not out.has(value):
+			out.append(value)
+	return out
+
+
+func _check_painting(look: SideLook, face: SideFace) -> void:
+	var motion := SideMotion.new(look)
+	var painter := SidePainter.new()
+	painter.canvas.feather = PIXEL
+	painter.canvas.tolerance = PIXEL * SideFigure.STRAY_PX
+	for clip_id: StringName in [motion.weapon.get_clip(&"clip.stand", motion.body), motion.weapon.get_clip(&"act.combo", motion.body), &"clip.turn_back", &"clip.turn_us"]:
+		motion.play(clip_id)
+		for _look: int in 4:
+			motion.step(0.17)
+			painter.canvas.clear()
+			painter.paint(motion.frame, motion.strands.points, look, face)
+			var count := painter.canvas.get_triangle_count()
+			var what := "%s, outfit %d, hair %d, %s" % [_name(look), look.outfit, look.hair, clip_id]
+			_check(count > 1500 and count < MOST_TRIANGLES, "%s is %d triangles" % [what, count])
+			for point: Vector2 in painter.canvas.get_points():
+				if not point.is_finite() or absf(point.x) > 420.0 or absf(point.y) > 320.0:
+					_check(false, "%s paints at %s" % [what, point])
+					break
+
+
+# The words of a script that dress a fighter.
+func _test_fighter_words() -> void:
+	var play := ScreenplayParser.parse("""Nhân vật Hổ: nam, võ sĩ, băng trán, thương
+Nhân vật Tăng: nam, lực lưỡng, võ phục, đầu trọc, chuỗi hạt
+Nhân vật Lam: nam, đô vật, áo xanh, có râu
+Nhân vật Đá: nam, mình trần
+Nhân vật Nữ: nữ, võ sĩ
+Cảnh: rừng trúc
+Hổ: Chào.
+""")
+	_check(play.is_valid(), "the cast reads: %s" % ", ".join(play.problems))
+	for actor_name: String in ["Hổ", "Tăng", "Lam", "Đá"]:
+		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
+	_check(not SideCasting.fits(play.cast["Nữ"]), "a woman is not put into a man's body")
+	var ho := SideCasting.make_look(play.cast["Hổ"])
+	_check(ho.body == SideBodies.Kind.FIGHTER and ho.outfit == SideLook.Outfit.BARE_CHEST and ho.weapon == SideLook.Weapon.SPEAR and ho.has_headband, "bare chest, spear and headband")
+	var tang := SideCasting.make_look(play.cast["Tăng"])
+	_check(tang.outfit == SideLook.Outfit.WRAP and tang.hair == SideLook.Hair.SHAVED and tang.weapon == SideLook.Weapon.NONE and tang.has_beads, "a wrapped coat, shaved, beads, bare hands")
+	var lam := SideCasting.make_look(play.cast["Lam"])
+	_check(lam.outfit == SideLook.Outfit.WRAP and lam.has_beard, "a coat colour alone means a coat")

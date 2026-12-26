@@ -1,12 +1,12 @@
 class_name SideClips
 extends RefCounted
-## The approved moves of the woman with a sword, as SideKeys lists: standing,
+## Every clip by id, and the approved moves with a sword, as SideKeys lists: standing,
 ## guard, turning, the cuts, the critical chain, bow, roll, dodge and the shy
 ## one. Numbers come from the frozen reference (Docs/systems/side_rig.md);
 ## change them only when the look itself is to change. Gestures for scripts
-## are in SideGestures.
+## are in SideGestures, other weapons' moves in tables of their own (_TABLES).
 ## [codeblock]
-## var keys := SideKeys.new(SideClips.get_keys(&"clip.combo"), pose)
+## var keys := SideKeys.new(SideClips.get_keys(&"clip.combo"), body, weapon, pose)
 ## [/codeblock]
 
 const AT_SIDE := Vector2(2.2, 30.9)
@@ -25,6 +25,9 @@ const HITS: Dictionary[StringName, Array] = {
 	&"clip.cut": [26, 38], &"clip.combo": [26, 38, 63], &"clip.critical": [37, 57, 69, 88, 103, 110, 120, 152, 235], &"clip.shoot": [82],
 	&"clip.strike": [20], &"clip.strikes": [20, 69, 118],
 }
+## Clips written for any body and weapon: arms keep within a shoulder's reach.
+const _TABLES: Array[Dictionary] = [SideFistClips.CLIPS, SideSpearClips.CLIPS]
+const _TABLE_LOOPS: Array[Dictionary] = [SideFistClips.LOOP_FRAMES, SideSpearClips.LOOP_FRAMES]
 ## The hit of the critical that lands once the sword is back: it breaks.
 const LAST_IS_BURST: Array[StringName] = [&"clip.critical"]
 
@@ -179,6 +182,40 @@ static func get_keys(clip_id: StringName, is_drawn: bool = false) -> Array:
 	return _cache[cache_id]
 
 
+## How many frames at the end repeat; 0 for a clip that ends.
+static func get_loop_frames(clip_id: StringName) -> float:
+	for table: Dictionary in _TABLE_LOOPS:
+		if table.has(clip_id):
+			return table[clip_id]
+	return LOOP_FRAMES.get(clip_id, 0.0)
+
+
+## Arms keep within a shoulder's reach instead of whirling with a blade.
+static func is_natural(clip_id: StringName) -> bool:
+	return _TABLES.any(func(table: Dictionary) -> bool: return table.has(clip_id))
+
+
+## Moves of the sword arm that go round the shoulder.
+static func is_whirling(clip_id: StringName) -> bool:
+	return DRAWN.has(clip_id) or clip_id == &"clip.raise" or clip_id == &"clip.shoot"
+
+
+## Frames on which a blow lands.
+static func get_hits(clip_id: StringName) -> Array:
+	if HITS.has(clip_id):
+		return HITS[clip_id]
+	var hits: Array = []
+	var frame := 0
+	for key: Array in get_keys(clip_id):
+		var options: Dictionary = key[3] if key.size() > 3 else {}
+		if options.has("pow"):
+			hits.append(frame + int(options.get("on", key[0])))
+		if options.has("throw"):
+			hits.append(frame + int(options["throw"]["n"]))
+		frame += key[0]
+	return hits
+
+
 static func get_frames(clip_id: StringName) -> float:
 	var frames := 0.0
 	for key: Array in get_keys(clip_id):
@@ -212,6 +249,9 @@ static func _make_keys(clip_id: StringName, opening: Array, is_drawn: bool) -> A
 			return _SHY
 		&"clip.strikes":
 			return SideGestures.CLIPS[&"clip.strike"] + SideGestures.CLIPS[&"clip.strike"] + SideGestures.CLIPS[&"clip.strike"]
+	for table: Dictionary in _TABLES:
+		if table.has(clip_id):
+			return table[clip_id]
 	return SideGestures.CLIPS.get(clip_id, [])
 
 

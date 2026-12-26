@@ -53,7 +53,7 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 		return
 	if not SideMoves.has_move(cue.id):
 		return
-	var move := SideMoves.find(cue.id, figure.look.has_sword())
+	var move := SideMoves.find(cue.id, figure.motion.weapon, figure.motion.body)
 	_is_kneeling = cue.id == &"act.kneel" or (_is_kneeling and SideGestures.KNEELING.has(move.clip_id))
 	_rest_id = _get_rest(move.clip_id)
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
@@ -66,7 +66,7 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 func get_far(cue: ScreenplayCue) -> float:
 	if not SideMoves.has_move(cue.id):
 		return 0.0
-	var clip_id := SideMoves.find(cue.id, figure.look.has_sword()).clip_id
+	var clip_id := SideMoves.find(cue.id, figure.motion.weapon, figure.motion.body).clip_id
 	return SideMoves.FAR.get(clip_id, 0.0) * (_reach if SideMoves.LUNGES.has(clip_id) else 1.0) * UNIT * body_scale
 
 
@@ -125,10 +125,7 @@ func take_hit() -> void:
 func take_blocked_hit() -> void:
 	if _is_helpless() or _is_going():
 		return
-	if figure.look.has_sword():
-		_play(&"clip.stagger")
-	else:
-		_play(&"clip.hit")
+	_play(&"clip.stagger")
 
 
 func is_calm() -> bool:
@@ -211,7 +208,8 @@ func _play(clip_id: StringName) -> void:
 func _get_rest(clip_id: StringName) -> StringName:
 	if _is_kneeling:
 		return &"clip.kneel"
-	return clip_id if clip_id == &"clip.guard" or clip_id == &"clip.guard_bare" else &"clip.stand"
+	var motion := figure.motion
+	return clip_id if clip_id == motion.weapon.get_clip(&"act.block", motion.body) else &"clip.stand"
 
 
 func _is_going() -> bool:

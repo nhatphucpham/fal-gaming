@@ -22,6 +22,19 @@ static func paint_hair(brush: SideBrush, s: SideSubject) -> void:
 		_paint_ribbon(brush, s, SideStrands.RIBBON_A)
 
 
+## The two ends of a headband.
+static func paint_headband(brush: SideBrush, s: SideSubject) -> void:
+	if s.look.has_headband:
+		_paint_ribbon(brush, s, SideStrands.RIBBON_B)
+		_paint_ribbon(brush, s, SideStrands.RIBBON_A)
+
+
+## The end of a sash hanging before the hip.
+static func paint_sash_end(brush: SideBrush, s: SideSubject) -> void:
+	var width := func(t: float) -> float: return 2.1 + t * 0.9
+	brush.draw(SideBrush.band(s.strands[SideStrands.TAIL_F], width, width).get_outline(), s.colors[SidePalette.SASH])
+
+
 ## The lock before the ear. It grows out of the hair without a line and
 ## only shades the cheek; `head` places the face outlines.
 static func paint_lock(brush: SideBrush, s: SideSubject, head: Transform2D, outlines: Array[PackedVector2Array]) -> void:

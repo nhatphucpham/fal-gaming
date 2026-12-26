@@ -356,7 +356,7 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 	for blow: int in blows:
 		var lands := cue.start + cue.impacts[blow]
 		_later.append([lands - 0.1, Sound.play.bind(&"arrow" if is_ranged else &"swing")])
-		if is_ranged:
+		if StageActions.has_missile(cue.id, actor.actor):
 			var far := actor.position + Vector2(actor.facing * 120.0, 0)
 			_later.append([lands - StageActions.FLIGHT_SEC, func() -> void:
 				_fx.play(&"fx.bolt" if actor.actor.class_id == &"class.mage" else &"fx.arrow", actor.position, 1.0, target.position if target != null else far)])

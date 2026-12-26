@@ -1,0 +1,55 @@
+class_name SideWeapon
+extends RefCounted
+## What a figure fights with, and the standard that lets any weapon go with
+## any body: a set names a clip for every action of REQUIRED and for the
+## resting pose, how the arms carry the weapon on the way, and how both hands
+## stay on it. Clips are written at the clips' size; bodies stretch them.
+## This class itself is bare fists; a new weapon extends it and gets one
+## entry in `get_weapon`. See Docs/systems/side_rig.md.
+## [codeblock]
+## var weapon := SideWeapon.get_weapon(SideLook.Weapon.SPEAR)
+## motion.play(weapon.get_clip(&"act.attack", body))
+## [/codeblock]
+
+## Every set has a clip of its own for these.
+const REQUIRED: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.block", &"act.dodge"]
+
+static var _sets: Dictionary[SideLook.Weapon, SideWeapon] = {}
+
+## Clip by action, or instead of a common clip.
+var clips: Dictionary[StringName, StringName] = {
+	&"act.attack": &"clip.punch", &"act.combo": &"clip.punches", &"act.critical": &"clip.fist_critical",
+	&"act.block": &"clip.guard_fists", &"act.dodge": &"clip.slip", &"act.raise": &"clip.cheer",
+	&"clip.stagger": &"clip.hit",
+}
+## A scabbard hangs at the hip, and a hand may rest on it.
+var is_worn: bool = false
+## Blows keep the arm stiff, see SideArms.
+var is_firm: bool = true
+## Where fights are made to start from, in rig units.
+var gap: float = 100.0
+
+
+static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
+	if not _sets.has(kind):
+		var scripts: Dictionary[SideLook.Weapon, GDScript] = {
+			SideLook.Weapon.NONE: SideWeapon, SideLook.Weapon.SWORD: SideSword, SideLook.Weapon.SPEAR: SideSpear,
+		}
+		_sets[kind] = scripts[kind].new()
+	return _sets[kind]
+
+
+## The clip that is really played: this weapon's own, then the body's.
+func get_clip(id: StringName, body: SideBody) -> StringName:
+	var clip_id: StringName = clips.get(id, id)
+	return body.manners.get(clip_id, clip_id)
+
+
+## Makes a common clip one that is played with this weapon in the hand.
+func adapt(_clip_id: StringName, keys: Array) -> Array:
+	return keys
+
+
+## Changes the arms of a step; `low` is the push off of a sprint, 0..1.
+func carry(_pose: SidePose, _body: SideBody, _phase: float, _is_running: bool, _low: float) -> void:
+	pass

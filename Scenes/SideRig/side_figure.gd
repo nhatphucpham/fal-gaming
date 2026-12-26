@@ -27,7 +27,7 @@ var _painter := SidePainter.new()
 
 func _init(worn: SideLook) -> void:
 	look = worn
-	motion = SideMotion.new(not worn.has_sword())
+	motion = SideMotion.new(worn)
 
 
 ## Paints the motion's present moment on the next frame.

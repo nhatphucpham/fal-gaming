@@ -96,8 +96,8 @@ func _make_leg(side: int, deep: float) -> Leg:
 		var hang := (sqrt(drop * drop + 9.0) - drop) / 2.0
 		leg.ankle.y += hang
 		toe.y += hang
-	leg.thigh_slope = _s.get_slope(SideRig.HIP, SideRig.KN, side, SideRig.THIGH)
-	leg.shin_slope = _s.get_slope(SideRig.KN, SideRig.AN, side, SideRig.SHIN)
+	leg.thigh_slope = _s.get_slope(SideRig.HIP, SideRig.KN, side, _s.frame.body.thigh)
+	leg.shin_slope = _s.get_slope(SideRig.KN, SideRig.AN, side, _s.frame.body.shin)
 	leg.is_folded = is_front and _s.get_lead(SideRig.KN, SideRig.AN, side) < -13.0
 	leg.thigh = SideBrush.limb(leg.hip, leg.knee, _TOP, 3.3, 0.1)
 	leg.knee_shape = SideBrush.limb(leg.knee, leg.knee.lerp(leg.ankle, 0.5), 3.25, 2.6, 0.1)

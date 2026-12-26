@@ -65,7 +65,7 @@ static func _get_foot(s: SideSubject, side: int) -> PackedVector2Array:
 	var down := s.joint(SideRig.SOLE, side) - ankle
 	var points := PackedVector2Array()
 	for corner: Vector2 in _FOOT:
-		points.append(ankle + ahead * corner.x / 7.5 + down * corner.y / SideRig.ANKLE)
+		points.append(ankle + ahead * corner.x / s.frame.body.foot + down * corner.y / s.frame.body.ankle)
 	return SideBrush.blob(points)
 
 
@@ -74,7 +74,7 @@ static func _paint_shoe(brush: SideBrush, s: SideSubject, side: int, is_far: boo
 	if s.is_plain:
 		return
 	var heel := s.joint(SideRig.SOLE, side)
-	var toe := s.joint(SideRig.TOE, side) + Vector2(0.0, SideRig.ANKLE)
+	var toe := s.joint(SideRig.TOE, side) + Vector2(0.0, s.frame.body.ankle)
 	brush.canvas.push_clip(foot)
 	brush.trim(PackedVector2Array([heel.lerp(toe, -1.0), heel.lerp(toe, 2.0)]), s.colors[SidePalette.SOLE_FAR if is_far else SidePalette.SOLE], 2.0)
 	brush.canvas.pop_clip(1)

@@ -21,7 +21,8 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 	if plain.begins_with("giọng "):
 		read_voice(text.substr(6).strip_edges(), func(voice: String) -> void: actor.voice = voice, actor.voice_tones)
 		return true
-	if plain.begins_with("tóc "):
+	# "Đầu trọc" says it of the head, everything else of the hair.
+	if plain.begins_with("tóc ") or plain.begins_with("đầu "):
 		return _read_hair(actor, text.substr(4))
 	if plain.begins_with("da "):
 		return _read_color(text.substr(3), func(color: Color) -> void: actor.skin_color = color)
@@ -66,6 +67,10 @@ func _read_build(actor: ScreenplayActor, text: String) -> bool:
 				actor.is_small = true
 			&"build.beard":
 				actor.has_beard = true
+			&"build.beads":
+				actor.has_beads = true
+			&"body.fighter":
+				actor.body_id = build["id"]
 			_:
 				actor.dress_id = build["id"]
 	elif text.to_lower().begins_with("áo "):

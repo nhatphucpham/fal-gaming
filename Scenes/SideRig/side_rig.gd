@@ -1,26 +1,23 @@
 class_name SideRig
 extends RefCounted
 ## Bones and measures of the side-view rig, and the maths clips and solver
-## share. The rig is one skeleton for one TYPE of character (a grown woman);
-## characters of the type differ by SideLook only. See Docs/systems/side_rig.md
-## for the frozen reference it was ported from.
+## share. A SideBody gives the measures of one TYPE of character; characters
+## of the type differ by SideLook only. See Docs/systems/side_rig.md for the
+## references it was ported from.
 
 ## Joints. Pairs are near (F) then far (B), so `EL + side` works.
 enum {
 	PELVIS, WAIST, NECK, MOUTH, HILT, SCABBARD_END, TIP, MID, NAPE, TEMPLE, CROWN, BELT_F, BELT_B,
 	SH, SH_B, EL, EL_B, WR, WR_B, HA, HA_B, FI, FI_B, HIP, HIP_B, KN, KN_B, AN, AN_B, TOE, TOE_B, SOLE, SOLE_B,
+	BUTT, KNOT,
 	JOINT_COUNT,
 }
 const NEAR: int = 0
 const FAR: int = 1
 
-const ABDOMEN: float = 13.0
-const CHEST: float = 15.0
-const UPPER_ARM: float = 15.5
-const FOREARM: float = 14.0
-const THIGH: float = 23.0
-const SHIN: float = 22.5
-const ANKLE: float = 3.4
+## From wrist to palm, and on to the fingertips.
+const HAND: float = 2.6
+const FINGERS: float = 3.4
 const BLADE: float = 48.0
 const SCABBARD: float = 45.0
 
@@ -70,21 +67,20 @@ static func wrist_for(shoulder: Vector2, grip: Vector2) -> Vector2:
 	return grip + dir(angle_of(grip - shoulder) + 180.0, 2.0)
 
 
-static func trunk(pose: SidePose) -> Trunk:
+static func trunk(pose: SidePose, body: SideBody) -> Trunk:
 	var v := pose.v
 	var out := Trunk.new()
 	var spine := v[SidePose.SP]
-	out.pelvis = Vector2(v[SidePose.HX], -v[SidePose.HY])
-	out.waist = out.pelvis + dir(180.0 - spine, ABDOMEN)
+	out.pelvis = Vector2(v[SidePose.HX], -v[SidePose.HY]) * body.leg_scale
+	out.waist = out.pelvis + dir(180.0 - spine, body.abdomen)
 	out.lean = spine + v[SidePose.BD]
-	out.neck = out.waist + dir(180.0 - out.lean, CHEST)
+	out.neck = out.waist + dir(180.0 - out.lean, body.chest)
 	var front := dir(90.0 - out.lean, 1.0)
-	var down := dir(-out.lean, 3.4)
-	var twist := v[SidePose.TW] * 5.0
-	out.shoulders[NEAR] = out.neck + front * (twist - 0.8) + down
-	out.shoulders[FAR] = out.neck + front * (1.2 - twist) + down
+	var down := dir(-out.lean, body.shoulder_drop)
+	for side: int in 2:
+		var at := body.shoulders[side]
+		out.shoulders[side] = out.neck + front * clampf(at.x + v[SidePose.TW] * at.y, at.z, at.w) + down
 	out.scabbard_angle = -64.0 - spine * 0.35 + v[SidePose.SC]
-	var tilt := deg_to_rad(spine)
-	out.mouth = out.pelvis + Vector2(8.0 * cos(tilt), -2.0 + 8.0 * sin(tilt)) + dir(out.scabbard_angle, v[SidePose.SB])
+	out.mouth = out.pelvis + Vector2(0.0, body.scabbard_at.y) + Vector2(body.scabbard_at.x, 0.0).rotated(deg_to_rad(spine)) + dir(out.scabbard_angle, v[SidePose.SB])
 	out.hilt = out.mouth + dir(out.scabbard_angle + 180.0, 5.5)
 	return out

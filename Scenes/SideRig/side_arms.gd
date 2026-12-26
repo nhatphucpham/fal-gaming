@@ -12,6 +12,9 @@ var _angles := PackedFloat32Array([0, 0, 0, 0, 0, 0]) ## Upper, lower, wrist of 
 var _speeds := PackedFloat32Array([0, 0, 0, 0, 0, 0])
 ## Where the pose had the arms on the last step.
 var _goals := PackedFloat32Array([0, 0, 0, 0])
+## Fists and spears are held firm: the wrist gives only as the hand opens.
+var is_firm: bool = false
+
 var _tense: float = 0.0
 var _is_new: bool = true
 
@@ -33,16 +36,20 @@ func drop_turns(side: int, upper: float) -> void:
 ## Changes the pose's arm angles; `free` as SideKeys.get_pose gives it.
 func step(pose: SidePose, free: PackedFloat32Array, delta: float) -> void:
 	_tense = TENSE_SEC if pose.v[SidePose.GHOST] > 0.0 and pose.v[SidePose.SHEATHED] <= 0.0 else maxf(0.0, _tense - delta)
+	if is_firm and (pose.v[SidePose.GHOST] > 0.0 or pose.v[SidePose.JET] > 0.0):
+		_tense = TENSE_SEC
 	var steps := ceili(delta / MAX_STEP_SEC - 0.001)
 	for side: int in 2:
 		var upper := pose.v[SidePose.U + side]
 		var lower := pose.v[SidePose.L + side]
-		if _is_new or free[side] < 0.02:
+		# The striking hand is where it should be on the very frame.
+		var is_striking := pose.v[SidePose.JET] == side + 1.0
+		if _is_new or free[side] < 0.02 or is_striking:
 			_angles[side * 3] = upper
 			_angles[side * 3 + 1] = lower
 			_speeds[side * 3] = 0.0
 			_speeds[side * 3 + 1] = 0.0
-			if _is_new:
+			if _is_new or is_striking:
 				_angles[side * 3 + 2] = 0.0
 				_speeds[side * 3 + 2] = 0.0
 			_goals[side * 2] = upper
@@ -54,8 +61,14 @@ func step(pose: SidePose, free: PackedFloat32Array, delta: float) -> void:
 		_goals[side * 2 + 1] = lower
 		pose.v[SidePose.U + side] = lerpf(upper, _angles[side * 3], free[side])
 		pose.v[SidePose.L + side] = lerpf(lower, _angles[side * 3 + 1], free[side])
-		pose.v[SidePose.W + side] = _angles[side * 3 + 2] * free[side]
+		pose.v[SidePose.W + side] = _angles[side * 3 + 2] * free[side] * _get_give(pose, side)
 	_is_new = false
+
+
+func _get_give(pose: SidePose, side: int) -> float:
+	if not is_firm:
+		return 1.0
+	return 0.1 if _tense > 0.0 else 0.25 + 0.75 * pose.v[SidePose.OPEN + side]
 
 
 func _follow(at: int, upper: float, lower: float, delta: float) -> void:

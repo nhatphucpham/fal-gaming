@@ -5,6 +5,7 @@ extends RefCounted
 ## (sword trail, afterimages). It steps at a fixed rate, so a film comes out
 ## the same at any speed.
 ## [codeblock]
+## var motion := SideMotion.new(SideLook.new(SideLook.Outfit.ROBE, SideLook.Weapon.SWORD))
 ## motion.play(&"clip.combo")
 ## motion.step(delta)
 ## painter.paint(motion.frame, motion.strands.points)
@@ -46,11 +47,14 @@ class Afterimage:
 	var travel: float
 
 
-static var _resting_strands: SideStrands
+## Hair and cloth at rest, by weapon, body and what hangs.
+static var _resting_strands: Dictionary[String, SideStrands] = {}
 
-var is_bare: bool = false
+var weapon: SideWeapon
+var body: SideBody
 var frame: SideFrame
-var strands := SideStrands.new()
+var strands: SideStrands
+## The clip asked for; weapon and body may play their own in its place.
 var clip_id: StringName = &""
 var gait: Gait = Gait.NONE
 ## 0 an easy run, 1 a full sprint.
@@ -69,6 +73,8 @@ var _arms := SideArms.new()
 var _scabbard := SideScabbard.new()
 var _shown_reach: float = 1.0 ## Of the last step.
 var _keys: SideKeys
+var _loop_frames: float = 0.0
+var _flight: SideFlight
 var _clip_frame: float = 0.0
 var _gait_from: SidePose
 var _gait_time: float = 0.0
@@ -84,40 +90,46 @@ var _speed: float = 0.0
 var _blow_step: int = -99
 
 
-func _init(bare: bool = false) -> void:
-	is_bare = bare
-	_keys = SideKeys.new(SideClips.get_keys(&"clip.stand"), null, is_bare)
-	clip_id = &"clip.stand"
+func _init(look: SideLook) -> void:
+	weapon = SideWeapon.get_weapon(look.weapon)
+	body = SideBodies.get_body(look.body)
+	_arms.is_firm = weapon.is_firm
+	play(&"clip.stand")
 	_pose = _keys.get_pose(0.0, PackedFloat32Array([0, 0]))
-	if _resting_strands == null:
-		_let_strands_settle()
-	strands = _resting_strands.copy()
+	var key := "%d:%d:%s" % [look.weapon, look.body, SideCords.get_key(look)]
+	if not _resting_strands.has(key):
+		_resting_strands[key] = _let_strands_settle(SideCords.get_cords(look))
+	strands = _resting_strands[key].copy()
 	_tick(0.0)
 
 
 # Hair and cloth come to rest before anyone looks: once for all figures.
-func _let_strands_settle() -> void:
+func _let_strands_settle(cords: Dictionary[int, SideCords.Cord]) -> SideStrands:
 	const SETTLE_STEPS: int = 90
-	var standing := SideFrame.new(_pose)
-	_resting_strands = SideStrands.new()
+	var standing := SideFrame.new(_pose, body)
+	var resting := SideStrands.new(cords)
 	for _step: int in SETTLE_STEPS:
-		_resting_strands.step(standing, 0.0, STEP_SEC)
+		resting.step(standing, 0.0, STEP_SEC)
+	return resting
 
 
 ## `keeps_facing`: see SideKeys. `is_kneeling`: a gesture of
 ## SideGestures.KNEELING made on one's knees.
 func play(id: StringName, keeps_facing: bool = true, is_kneeling: bool = false) -> void:
-	assert(SideClips.has_clip(id), "SideRig: there is no clip %s" % id)
-	var first := _get_start()
-	var is_drawn := is_sword_out()
+	var first := _get_start() if _keys != null else null
+	var is_drawn := first != null and is_sword_out()
 	if is_drawn and id == &"clip.raise":
 		id = &"clip.raise_drawn"
 	if is_drawn and not SideClips.DRAWN.has(id):
 		_start_putting_away(first)
 	elif not is_drawn or SideClips.DRAWN.has(id):
 		_put_away = null
-	var keys := SideClips.get_keys(id, is_drawn)
-	_keys = SideKeys.new(SideGestures.make_kneeling(keys) if is_kneeling else keys, first, is_bare, keeps_facing)
+	var own_id := weapon.get_clip(id, body)
+	assert(SideClips.has_clip(own_id), "SideRig: there is no clip %s" % own_id)
+	var keys := weapon.adapt(own_id, SideClips.get_keys(own_id, is_drawn))
+	_keys = SideKeys.new(SideGestures.make_kneeling(keys) if is_kneeling else keys, body, weapon, first, keeps_facing, _is_natural(own_id))
+	_loop_frames = SideClips.get_loop_frames(own_id)
+	_flight = null
 	_clip_frame = 0.0
 	clip_id = id
 	gait = Gait.NONE
@@ -158,11 +170,11 @@ func is_sword_out() -> bool:
 
 ## Still inside a clip that ends; loops and rests are not.
 func is_acting() -> bool:
-	return gait != Gait.NONE or not (SideClips.LOOP_FRAMES.has(clip_id) or _clip_frame >= _keys.total_frames)
+	return gait != Gait.NONE or not (_loop_frames > 0.0 or _clip_frame >= _keys.total_frames)
 
 
 func has_ended() -> bool:
-	return gait == Gait.NONE and not SideClips.LOOP_FRAMES.has(clip_id) and _clip_frame >= _keys.total_frames
+	return gait == Gait.NONE and _loop_frames <= 0.0 and _clip_frame >= _keys.total_frames
 
 
 ## Seconds between two footfalls at the last step's speed, which is slow
@@ -170,8 +182,7 @@ func has_ended() -> bool:
 func get_step_sec() -> float:
 	if gait == Gait.NONE or _speed <= 1.0:
 		return 0.0
-	var stride := SideGait.WALK_STRIDE if gait == Gait.WALK else SideGait.get_run_stride(_effort)
-	return minf(stride / 2.0 / _speed, LONGEST_STEP_SEC)
+	return minf(_get_stride() / 2.0 / _speed, LONGEST_STEP_SEC)
 
 
 ## How long it has been playing.
@@ -208,17 +219,32 @@ func _tick(moved: float) -> void:
 		_arms.reset()
 	shown.v[SidePose.X] *= reach
 	_shown_reach = reach
-	frame = SideFrame.new(shown)
+	var before := frame
+	frame = SideFrame.new(shown, body)
+	_follow_throw(before)
 	_scabbard.step(frame, STEP_SEC)
 	strands.step(frame, _seen_travel, STEP_SEC)
 	_steps += 1
 	_leave_traces()
 
 
+# From letting go until the clip takes hold again.
+func _follow_throw(before: SideFrame) -> void:
+	var throw := _keys.get_throw(_clip_frame) if gait == Gait.NONE else {}
+	if throw.is_empty():
+		_flight = null
+		return
+	if _flight == null:
+		var caught := _keys.get_pose(throw["caught"], PackedFloat32Array([0.0, 0.0]))
+		caught.v[SidePose.X] *= reach
+		_flight = SideFlight.new(before, SideFrame.new(caught, body), throw)
+	_flight.step(frame, CLIP_FPS * STEP_SEC)
+
+
 func _next_clip_pose(free: PackedFloat32Array) -> SidePose:
 	_clip_frame += CLIP_FPS * STEP_SEC
-	if SideClips.LOOP_FRAMES.has(clip_id) and _clip_frame > _keys.total_frames:
-		_clip_frame -= SideClips.LOOP_FRAMES[clip_id]
+	if _loop_frames > 0.0 and _clip_frame > _keys.total_frames:
+		_clip_frame -= _loop_frames
 	return _keys.get_pose(minf(_clip_frame, _keys.total_frames), free)
 
 
@@ -226,25 +252,37 @@ func _next_gait_pose(moved: float) -> SidePose:
 	_gait_time += STEP_SEC
 	var pose: SidePose
 	if gait == Gait.WALK:
-		_phase += absf(moved) / SideGait.WALK_STRIDE
-		pose = SideGait.make_walk(_phase)
+		_phase += absf(moved) / _get_stride()
+		pose = body.gait.make_walk(_phase)
+		weapon.carry(pose, body, _phase, false, 0.0)
 	else:
 		_effort = move_toward(_effort, effort_goal, EFFORT_PER_SEC * STEP_SEC)
-		_phase += absf(moved) / SideGait.get_run_stride(_effort)
+		_phase += absf(moved) / _get_stride()
 		var low := 0.0
 		if effort_goal > 0.5 and _gait_time < PUSH_OFF_SEC:
 			low = pow(sin(PI * _gait_time / PUSH_OFF_SEC), 2.0)
-		pose = SideGait.make_run(_phase, _effort, low, is_bare)
-	pose.v[SidePose.BARE] = 1.0 if is_bare else 0.0
+		pose = body.gait.make_run(_phase, _effort, low)
+		weapon.carry(pose, body, _phase, true, low)
+	pose.v[SidePose.BARE] = 0.0 if weapon.is_worn else 1.0
 	if _gait_time < GAIT_FADE_SEC:
 		pose = _gait_from.blended(pose, smoothstep(0.0, GAIT_FADE_SEC, _gait_time))
 	return pose
 
 
+func _get_stride() -> float:
+	return (body.gait.walk_stride if gait == Gait.WALK else body.gait.get_run_stride(_effort)) * body.leg_scale
+
+
+# Blades whirl round the shoulder on purpose; nothing else does on a body
+# whose arms were drawn with real shoulders.
+func _is_natural(own_id: StringName) -> bool:
+	return SideClips.is_natural(own_id) or (body.has_natural_arms and not SideClips.is_whirling(own_id))
+
+
 func _start_putting_away(first: SidePose) -> void:
 	if _put_away != null:
 		return
-	_put_away = SideKeys.new(SideClips.get_keys(&"clip.sheathe"), first, is_bare)
+	_put_away = SideKeys.new(SideClips.get_keys(&"clip.sheathe"), body, weapon, first)
 	_put_away_frame = 0.0
 
 
@@ -279,6 +317,7 @@ static func _settled(pose: SidePose) -> SidePose:
 	var out := pose.copy()
 	for field: int in [SidePose.ROT, SidePose.YAW]:
 		out.v[field] = SideRig.wrap(out.v[field])
+	out.v[SidePose.SA] = fposmod(out.v[SidePose.SA] + 90.0, 360.0) - 90.0
 	for side: int in 2:
 		var turns := out.v[SidePose.U + side] - SideRig.wrap(out.v[SidePose.U + side])
 		out.v[SidePose.U + side] -= turns
@@ -292,7 +331,7 @@ func _leave_traces() -> void:
 	var point := TrailPoint.new()
 	point.tip = frame.at[SideRig.TIP]
 	point.middle = frame.at[SideRig.MID]
-	var is_out := v[SidePose.SHEATHED] <= 0.0 and v[SidePose.PULL] <= 0.0 and v[SidePose.QUIET] <= 0.0
+	var is_out := (v[SidePose.SHEATHED] <= 0.0 or v[SidePose.HOLD] > 0.0) and v[SidePose.PULL] <= 0.0 and v[SidePose.QUIET] <= 0.0
 	_blow_step = _steps if v[SidePose.GHOST] > 0.0 else _blow_step
 	point.is_cutting = is_out and _steps - _blow_step <= AFTER_BLOW_STEPS
 	trail.append(point)

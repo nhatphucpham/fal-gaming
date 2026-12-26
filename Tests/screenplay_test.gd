@@ -84,7 +84,7 @@ func _test_side_moves() -> void:
 	_check(play.is_valid(), "the new actions read: %s" % ", ".join(play.problems))
 	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
 	var cues := play.cues
-	var critical := SideMoves.find(&"act.critical", true)
+	var critical := SideMoves.find(&"act.critical", SideWeapon.get_weapon(SideLook.Weapon.SWORD), SideBodies.get_body(SideBodies.Kind.WOMAN))
 	_check(cues[1].impacts.size() == critical.impacts.size() and cues[1].seconds >= critical.impacts[-1], "every blow of the critical chain lands within it")
 	_check(cues[2].impacts.size() == 1 and cues[2].move_seconds == 0.0, "a bow is shot from where one stands")
 	_check(cues[3].impacts.size() == 5, "the board's figures have a critical too")

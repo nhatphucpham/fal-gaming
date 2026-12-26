@@ -15,7 +15,10 @@ var is_plain: bool
 var is_modern: bool
 var is_short_haired: bool
 var is_hair_up: bool
+## No sword on it.
 var is_bare: bool
+## A spear in its hands; not while it flies.
+var has_spear: bool
 ## Seen from front or back; `is_side` is neither.
 var is_full: bool
 var is_front: bool
@@ -41,9 +44,10 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 	colors = palette.colors
 	is_plain = plain
 	is_modern = worn.is_modern()
-	is_short_haired = worn.hair == SideLook.Hair.SHORT
-	is_hair_up = worn.hair == SideLook.Hair.BUN
+	is_short_haired = worn.hair == SideLook.Hair.SHORT or worn.hair == SideLook.Hair.CROPPED
+	is_hair_up = worn.hair in [SideLook.Hair.BUN, SideLook.Hair.TOPKNOT, SideLook.Hair.SHAVED]
 	is_bare = v[SidePose.BARE] > 0.0
+	has_spear = v[SidePose.HOLD] > 0.0
 	is_full = shown.is_full
 	is_front = shown.view == SideFrame.View.FRONT
 	is_back = shown.view == SideFrame.View.BACK

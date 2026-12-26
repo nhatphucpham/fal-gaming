@@ -2,36 +2,39 @@ class_name SideMoves
 extends RefCounted
 ## What each action of a screenplay is on the side rig: its clip, how long
 ## that takes, when its blows land and from how far they are struck. One
-## table, so a new action is one entry here and one clip.
+## table, so a new action is one entry here and one clip; what depends on
+## the weapon is SideWeapon's.
 ## [codeblock]
-## var move := SideMoves.find(&"act.combo", true)
+## var move := SideMoves.find(&"act.combo", weapon, body)
 ## motion.play(move.clip_id)
 ## [/codeblock]
 
 const SHOOT: StringName = &"act.shoot"
-## Clip by action; a second one is for a figure without a sword.
-const CLIPS: Dictionary[StringName, Array] = {
-	&"act.attack": [&"clip.cut", &"clip.strike"], &"act.combo": [&"clip.combo", &"clip.strikes"], &"act.critical": [&"clip.critical", &"clip.strikes"],
-	&"act.shoot": [&"clip.shoot"], &"act.block": [&"clip.guard", &"clip.guard_bare"], &"act.dodge": [&"clip.dodge"], &"act.roll": [&"clip.roll"],
-	&"act.hit": [&"clip.hit"], &"act.fall": [&"clip.fall"], &"act.rise": [&"clip.rise"], &"act.kneel": [&"clip.kneel"], &"act.gather": [&"clip.gather"],
-	&"act.bow": [&"clip.bow"], &"act.nod": [&"clip.nod"], &"act.shake_head": [&"clip.shake_head"], &"act.point": [&"clip.point"],
-	&"act.raise": [&"clip.raise", &"clip.cheer"], &"act.cheer": [&"clip.cheer"], &"act.laugh": [&"clip.laugh"], &"act.cry": [&"clip.cry"],
-	&"act.rage": [&"clip.rage"], &"act.tremble": [&"clip.tremble"], &"act.think": [&"clip.think"], &"act.jump": [&"clip.jump"],
-	&"act.shy": [&"clip.shy"], &"act.look": [&"clip.look"], &"act.turn_back": [&"clip.turn_back"], &"act.turn_front": [&"clip.turn_side"], &"act.face_us": [&"clip.turn_us"],
+## What it lets go is the stage's to fly; a thrown spear is the rig's.
+const ARROW_CLIP: StringName = &"clip.shoot"
+## Clip by action. Fights name none here: every weapon has its own.
+const CLIPS: Dictionary[StringName, StringName] = {
+	&"act.attack": &"", &"act.combo": &"", &"act.critical": &"", &"act.block": &"", &"act.dodge": &"", &"act.raise": &"",
+	&"act.shoot": &"clip.shoot", &"act.roll": &"clip.roll",
+	&"act.hit": &"clip.hit", &"act.fall": &"clip.fall", &"act.rise": &"clip.rise", &"act.kneel": &"clip.kneel", &"act.gather": &"clip.gather",
+	&"act.bow": &"clip.bow", &"act.nod": &"clip.nod", &"act.shake_head": &"clip.shake_head", &"act.point": &"clip.point",
+	&"act.cheer": &"clip.cheer", &"act.laugh": &"clip.laugh", &"act.cry": &"clip.cry",
+	&"act.rage": &"clip.rage", &"act.tremble": &"clip.tremble", &"act.think": &"clip.think", &"act.jump": &"clip.jump",
+	&"act.shy": &"clip.shy", &"act.look": &"clip.look", &"act.turn_back": &"clip.turn_back", &"act.turn_front": &"clip.turn_side", &"act.face_us": &"clip.turn_us",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
 ## its way is stretched so that blows land at any distance. In rig units.
 const LUNGES: Dictionary[StringName, Vector2] = {
 	&"clip.cut": Vector2(86.0, 48.0), &"clip.combo": Vector2(86.0, 48.0), &"clip.critical": Vector2(134.0, 0.0),
 	&"clip.strike": Vector2(60.0, 38.0), &"clip.strikes": Vector2(60.0, 38.0),
+	&"clip.punch": Vector2(60.0, 44.0), &"clip.punches": Vector2(74.0, 44.0), &"clip.fist_critical": Vector2(78.0, 44.0),
+	&"clip.spear_thrust": Vector2(27.0, 124.0), &"clip.spear_thrusts": Vector2(32.0, 124.0), &"clip.spear_critical": Vector2(26.0, 124.0),
+	&"clip.spear_throw": Vector2(82.0, 82.0),
 }
 ## Clips that go past the target or far from their place, and how far.
-const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.roll": 96.0}
-## Where fights are made to start from, in rig units.
-const SWORD_GAP: float = SideClips.TARGET_X
-const BARE_GAP: float = 100.0
+const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.
-const LOOP_SEC: Dictionary[StringName, float] = {&"clip.guard": 1.0, &"clip.guard_bare": 0.8, &"clip.shy": 3.2}
+const LOOP_SEC: Dictionary[StringName, float] = {&"clip.guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.shy": 3.2}
 ## How long some clips' last pose is held before the next cue.
 const HOLD_SEC: Dictionary[StringName, float] = {
 	&"clip.fall": 0.6, &"clip.kneel": 0.5, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3,
@@ -55,13 +58,13 @@ static func has_move(action_id: StringName) -> bool:
 	return CLIPS.has(action_id)
 
 
-static func find(action_id: StringName, has_sword: bool) -> Move:
+static func find(action_id: StringName, weapon: SideWeapon, body: SideBody) -> Move:
 	var move := Move.new()
-	var clips := CLIPS[action_id]
-	move.clip_id = clips[0] if has_sword or clips.size() == 1 else clips[1]
+	var common := CLIPS[action_id]
+	move.clip_id = weapon.get_clip(action_id if common == &"" or weapon.clips.has(action_id) else common, body)
 	move.seconds = LOOP_SEC[move.clip_id] if LOOP_SEC.has(move.clip_id) else SideClips.get_frames(move.clip_id) / SideMotion.CLIP_FPS + HOLD_SEC.get(move.clip_id, 0.0)
-	for frame: int in SideClips.HITS.get(move.clip_id, []):
-		move.impacts.append(frame / SideMotion.CLIP_FPS + (StageActions.FLIGHT_SEC if action_id == SHOOT else 0.0))
+	for frame: int in SideClips.get_hits(move.clip_id):
+		move.impacts.append(frame / SideMotion.CLIP_FPS + (StageActions.FLIGHT_SEC if move.clip_id == ARROW_CLIP else 0.0))
 	return move
 
 

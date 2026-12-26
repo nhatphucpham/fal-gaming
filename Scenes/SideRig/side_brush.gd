@@ -106,6 +106,10 @@ func fill_faded(points: PackedVector2Array, from: Vector2, to: Vector2, color: C
 	canvas.fill_gradient(points, from, to, [0.3, 1.0], [color, end_color])
 
 
+func get_last_piece() -> PackedVector2Array:
+	return _pieces[-1].points
+
+
 ## Shades the last piece with an area, kept inside the piece.
 func shade_area(points: PackedVector2Array, color: Color) -> void:
 	_pieces[-1].shade = points

@@ -23,6 +23,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Seven new things a script can ask for: "chí mạng", "bắn cung", "nhào lộn",
   "bứt tốc", "e thẹn", "quay ra trước" and modern clothes. Other characters
   understand them too, with the moves they have.
+- Films: strong men ("võ sĩ", "đô vật", "lực lưỡng") are played by a side-view
+  figure of their own, bare-chested ("mình trần") or in a wrapped coat ("võ
+  phục"), with cropped, tied-up or shaved hair, headband ("băng trán"), beard
+  and prayer beads ("chuỗi hạt"). They fight with fists, a sword or a spear,
+  and so do the women: the spear thrusts, sweeps, guards and is thrown.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

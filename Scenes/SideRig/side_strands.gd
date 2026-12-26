@@ -11,9 +11,6 @@ extends RefCounted
 
 enum { HAIR, LOCK, RIBBON_A, RIBBON_B, TAIL_F, TAIL_B, STRAND_COUNT }
 
-const COUNTS: Array[int] = [10, 5, 7, 6, 12, 12]
-const SEGMENTS: Array[float] = [5.6, 3.6, 4.6, 4.2, 3.2, 3.25]
-const ANCHORS: Array[int] = [SideRig.NAPE, SideRig.TEMPLE, SideRig.NAPE, SideRig.NAPE, SideRig.BELT_F, SideRig.BELT_B]
 ## Hair: how much wind it takes, the breeze's lift and sway, spring and
 ## damping at root and tip, the widest angle and the bend between links.
 const HAIR_TUNING: Array[Dictionary] = [
@@ -31,6 +28,7 @@ const FLUTTER: float = 9.4248
 class Strand:
 	extends RefCounted
 	var kind: int
+	var cord: SideCords.Cord
 	var angles := PackedFloat32Array()
 	var speeds := PackedFloat32Array()
 	## Coat tails: the leg angle as the cloth has noticed it so far, and
@@ -43,16 +41,17 @@ class Strand:
 	var side_speed: float = 0.0
 	var is_new: bool = true
 
-	func _init(strand_kind: int) -> void:
+	func _init(strand_kind: int, of_cord: SideCords.Cord) -> void:
 		kind = strand_kind
-		var links := COUNTS[kind] - 1
+		cord = of_cord
+		var links := cord.count - 1
 		angles.resize(links)
 		angles.fill(0.1 if kind < TAIL_F else 0.15)
 		speeds.resize(links)
 		sideways.resize(links)
 
 	func copy() -> Strand:
-		var other := Strand.new(kind)
+		var other := Strand.new(kind, cord)
 		other.angles = angles.duplicate()
 		other.speeds = speeds.duplicate()
 		other.legs = legs.duplicate()
@@ -79,11 +78,12 @@ var clock: float = 0.0
 var _strands: Array[Strand] = []
 
 
-func _init() -> void:
+func _init(cords: Dictionary[int, SideCords.Cord] = {}) -> void:
 	for kind: int in STRAND_COUNT:
-		_strands.append(Strand.new(kind))
 		var chain := PackedVector2Array()
-		chain.resize(COUNTS[kind])
+		if cords.has(kind):
+			_strands.append(Strand.new(kind, cords[kind]))
+			chain.resize(cords[kind].count)
 		points.append(chain)
 
 
@@ -91,8 +91,8 @@ func copy() -> SideStrands:
 	var other := SideStrands.new()
 	other.clock = clock
 	other.points = points.duplicate(true)
-	for index: int in _strands.size():
-		other._strands[index] = _strands[index].copy()
+	for strand: Strand in _strands:
+		other._strands.append(strand.copy())
 	return other
 
 
@@ -107,7 +107,7 @@ func forget_travel() -> void:
 func step(frame: SideFrame, travel: float, delta: float) -> void:
 	clock += delta
 	for strand: Strand in _strands:
-		var joint := ANCHORS[strand.kind]
+		var joint := strand.cord.anchor
 		var anchor := frame.at[joint]
 		if frame.is_flat:
 			anchor.x = frame.pose.v[SidePose.X] + frame.local[joint].x
@@ -125,7 +125,7 @@ func step(frame: SideFrame, travel: float, delta: float) -> void:
 func _step_hair(strand: Strand, frame: SideFrame, delta: float) -> void:
 	var tuning := HAIR_TUNING[strand.kind]
 	var links := strand.angles.size()
-	var length := SEGMENTS[strand.kind]
+	var length := strand.cord.segment
 	var heading := 1.0 if frame.is_flat else frame.face
 	var blow := atan2(clampf(strand.velocity.x * heading, -80.0, 330.0) * float(tuning["air"]), 1.0 - clampf(strand.velocity.y, -200.0, 200.0) * 0.0018)
 	var spine := frame.local[SideRig.NECK] - frame.local[SideRig.PELVIS]
@@ -135,12 +135,12 @@ func _step_hair(strand: Strand, frame: SideFrame, delta: float) -> void:
 	var damp: Vector2 = tuning["damp"]
 	var bend: float = tuning["bend"]
 	var chain := points[strand.kind]
-	var at := frame.at[ANCHORS[strand.kind]]
+	var at := frame.at[strand.cord.anchor]
 	_follow_sideways(strand, frame, at.x, delta)
 	chain[0] = at
 	for i: int in links:
 		var t := float(i) / (links - 1)
-		var beat := clock * BREEZE - t * 2.4 + COUNTS[strand.kind]
+		var beat := clock * BREEZE - t * 2.4 + strand.cord.count
 		var wave := float(tuning["lift"]) * (0.4 + 0.6 * t) + float(tuning["sway"]) * (0.25 + 0.75 * t) * sin(beat)
 		var want := clampf(wind * (0.75 + 0.25 * t) + wave, low, low + float(tuning["reach"]))
 		if i > 0:
@@ -175,7 +175,7 @@ func _follow_sideways(strand: Strand, frame: SideFrame, x: float, delta: float) 
 func _step_tail(strand: Strand, frame: SideFrame, delta: float) -> void:
 	var side := 1.0 if strand.kind == TAIL_F else -1.0
 	var links := strand.angles.size()
-	var rest := _rest_angles(frame, side, links, SEGMENTS[strand.kind])
+	var rest := _rest_angles(frame, side, links, strand.cord.segment)
 	if strand.legs.is_empty():
 		strand.legs = rest.duplicate()
 	var heading := 1.0 if frame.is_flat else frame.face
@@ -214,11 +214,11 @@ func _rest_angles(frame: SideFrame, side: float, links: int, length: float) -> P
 
 
 func _lay_tail(strand: Strand, frame: SideFrame, side: float, delta: float) -> void:
-	var length := SEGMENTS[strand.kind]
+	var length := strand.cord.segment
 	var links := strand.angles.size()
 	var stride := (frame.local[SideRig.KN].x - frame.local[SideRig.KN_B].x) * side
 	var chain := points[strand.kind]
-	var at := frame.at[ANCHORS[strand.kind]]
+	var at := frame.at[strand.cord.anchor]
 	chain[0] = at
 	for i: int in links:
 		if frame.is_flat:
