@@ -13,6 +13,9 @@ const WEAPONS: Dictionary[StringName, SideLook.Weapon] = {
 	&"class.plain": SideLook.Weapon.NONE, &"class.sword": SideLook.Weapon.SWORD, &"class.spear": SideLook.Weapon.SPEAR,
 }
 
+const HATS: Dictionary[StringName, SideLook.Hat] = {&"hat.scholar": SideLook.Hat.CAP, &"hat.turban": SideLook.Hat.TURBAN, &"hat.rich": SideLook.Hat.RICH_CAP}
+
+
 ## What fits one type of body.
 class Wardrobe:
 	extends RefCounted
@@ -22,8 +25,8 @@ class Wardrobe:
 	var dresses: Dictionary[StringName, SideLook.Outfit]
 	var hairs: Dictionary[StringName, SideLook.Hair]
 	var hats: Array[StringName] = [&"", &"hat.none"]
-	## The hats of `hats` that are more than a headband.
-	var hat_shapes: Dictionary[StringName, SideLook.Hat]
+	## Worn when the script gives the body word and neither hat nor hair.
+	var usual_hat: SideLook.Hat = SideLook.Hat.NONE
 	## The hair that goes with an outfit when the script names none.
 	var outfit_hairs: Dictionary[SideLook.Outfit, SideLook.Hair]
 	## Worn instead of the usual when the script only gives a coat colour.
@@ -32,8 +35,11 @@ class Wardrobe:
 	var takes_beads: bool = false
 
 
-## By a script's body word; &"" is anyone else.
-static var _wardrobes: Dictionary[StringName, Wardrobe] = {&"": _make_womans(), &"body.fighter": _make_fighters(), &"body.stout": _make_stout()}
+## By a script's body word; &"" is a woman.
+static var _wardrobes: Dictionary[StringName, Wardrobe] = {
+	&"": _make_womans(), &"body.fighter": _make_fighters(), &"body.scholar": _make_scholars(), &"body.swordsman": _make_swordsmen(),
+	&"body.stout": _make_stout(),
+}
 
 
 static func fits(actor: ScreenplayActor) -> bool:
@@ -64,8 +70,10 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	look.hair = wardrobe.hairs[actor.hair_id]
 	if actor.hair_id == &"":
 		look.hair = wardrobe.outfit_hairs.get(outfit, look.hair)
-	look.hat = wardrobe.hat_shapes.get(actor.hat_id, SideLook.Hat.NONE)
-	look.has_headband = actor.hat_id == &"hat.band" and look.hat == SideLook.Hat.NONE
+	look.hat = HATS.get(actor.hat_id, SideLook.Hat.NONE)
+	if actor.hat_id == &"" and actor.hair_id == &"" and actor.body_id != &"":
+		look.hat = wardrobe.usual_hat
+	look.has_headband = actor.hat_id == &"hat.band"
 	look.has_beard = actor.has_beard
 	look.has_long_beard = actor.has_long_beard
 	look.has_beads = actor.has_beads
@@ -84,7 +92,14 @@ static func get_wardrobes() -> Array[Wardrobe]:
 	return _wardrobes.values()
 
 
+# A man of no given type is slender: a swordsman when he is armed. A woman
+# called a swordsman or a scholar stays a woman.
 static func _get_wardrobe(actor: ScreenplayActor) -> Wardrobe:
+	var is_slender := actor.body_id in [&"", &"body.scholar", &"body.swordsman"]
+	if is_slender and actor.gender == &"gender.female":
+		return _wardrobes[&""]
+	if actor.body_id == &"":
+		return _wardrobes[&"body.scholar" if actor.class_id == &"class.plain" else &"body.swordsman"]
 	return _wardrobes.get(actor.body_id)
 
 
@@ -118,6 +133,32 @@ static func _make_fighters() -> Wardrobe:
 	return out
 
 
+static func _make_scholars() -> Wardrobe:
+	var out := Wardrobe.new()
+	out.body = SideBodies.Kind.SCHOLAR
+	out.gender = &"gender.male"
+	out.dresses = {&"": SideLook.Outfit.GOWN, &"build.robe": SideLook.Outfit.GOWN, &"build.tunic": SideLook.Outfit.TUNIC}
+	out.hairs = {
+		&"": SideLook.Hair.TOPKNOT, &"hair.bun": SideLook.Hair.TOPKNOT, &"hair.long": SideLook.Hair.HALF_UP, &"hair.tail": SideLook.Hair.PONYTAIL,
+		&"hair.short": SideLook.Hair.CROPPED, &"hair.wild": SideLook.Hair.CROPPED, &"hair.bald": SideLook.Hair.SHAVED,
+	}
+	out.hats.append_array([&"hat.scholar", &"hat.turban", &"hat.band"])
+	out.usual_hat = SideLook.Hat.CAP
+	out.coat = SideLook.Outfit.GOWN
+	out.takes_beard = true
+	return out
+
+
+# The scholar's body in clothes to fight in.
+static func _make_swordsmen() -> Wardrobe:
+	var out := _make_scholars()
+	out.dresses[&""] = SideLook.Outfit.TUNIC
+	out.hairs[&""] = SideLook.Hair.PONYTAIL
+	out.usual_hat = SideLook.Hat.NONE
+	out.coat = SideLook.Outfit.TUNIC
+	return out
+
+
 static func _make_stout() -> Wardrobe:
 	var out := Wardrobe.new()
 	out.body = SideBodies.Kind.STOUT
@@ -131,7 +172,6 @@ static func _make_stout() -> Wardrobe:
 	}
 	out.outfit_hairs = {SideLook.Outfit.KASAYA: SideLook.Hair.SHAVED}
 	out.hats.append_array([&"hat.band", &"hat.rich"])
-	out.hat_shapes = {&"hat.band": SideLook.Hat.HEADCLOTH, &"hat.rich": SideLook.Hat.RICH_CAP}
 	out.coat = SideLook.Outfit.PLAIN_COAT
 	out.takes_beard = true
 	out.takes_beads = true

@@ -126,6 +126,7 @@ const RESTS: Array[StringName] = [&"clip.kneel", &"clip.fall", &"clip.gather"]
 const KNEELING: Array[StringName] = [
 	&"clip.kneel", &"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.raise", &"clip.cheer",
 	&"clip.laugh", &"clip.cry", &"clip.rage", &"clip.tremble", &"clip.think", &"clip.look",
+	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think", &"clip.scholar_rage",
 ]
 ## Hip and feet of the kneeling pose; `y` and the turns stay out of it.
 const _KNEES: Dictionary[String, float] = {"y": 0, "hy": 26.4, "hx": -1, "fx": -24, "fy": 2, "fa": 62, "gx": 15, "gy": 0, "ga": 0}

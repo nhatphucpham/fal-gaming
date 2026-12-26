@@ -1,6 +1,6 @@
 class_name SideStoutHat
 extends RefCounted
-## A cloth wound round the head and knotted behind, or the tall cap of a
+## The headband, on him a cloth wound round the head and knotted behind, or the tall cap of a
 ## rich man with a gold border and a jade. In the head's own space.
 
 const _CLOTH: Array[String] = [
@@ -22,11 +22,10 @@ const _TASSEL := Color("d8452f")
 
 
 static func paint(brush: SideBrush, s: SideSubject) -> void:
-	match s.look.hat:
-		SideLook.Hat.HEADCLOTH:
-			_paint_cloth(brush, s)
-		SideLook.Hat.RICH_CAP:
-			_paint_cap(brush, s)
+	if s.look.hat == SideLook.Hat.RICH_CAP:
+		_paint_cap(brush, s)
+	elif s.look.has_headband:
+		_paint_cloth(brush, s)
 
 
 static func _get_view(s: SideSubject) -> int:

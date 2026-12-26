@@ -161,6 +161,13 @@ func _face(pose: SidePose, aim: float) -> void:
 	pose.v[SidePose.IN_PLACE] = 1.0
 
 
+# The side view's gait on the spot, hips over the standing leg.
+func _turn(pose: SidePose, phase: float, aim: float, hip: float) -> SidePose:
+	_face(pose, aim)
+	pose.v[SidePose.HZ] = hip * sin(TAU * (phase - 0.05))
+	return pose
+
+
 func _place_run_foot(pose: SidePose, side: int, u: float, effort: float) -> void:
 	var foot := _run_foot(u, glide, run_ahead.x, run_back.x, run_heel.x).lerp(_run_foot(u, DASH, run_ahead.y, run_back.y, run_heel.y), effort)
 	pose.v[SidePose.FOOT_X + side] = foot.x

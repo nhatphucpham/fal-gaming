@@ -45,7 +45,7 @@ Nhân vật Bà: nữ, mập""")
 		_check(SideCasting.make_look(play.cast[actor_name]).body == SideBodies.Kind.STOUT, "%s is stout" % actor_name)
 	_check(not SideCasting.fits(play.cast["Bà"]), "a woman is not put into a man's body")
 	var thinh := SideCasting.make_look(play.cast["Thịnh"])
-	_check(thinh.outfit == SideLook.Outfit.APRON and thinh.hat == SideLook.Hat.HEADCLOTH and not thinh.has_headband and thinh.has_beard and not thinh.has_long_beard, "apron, headcloth, short beard")
+	_check(thinh.outfit == SideLook.Outfit.APRON and thinh.has_headband and thinh.has_beard and not thinh.has_long_beard, "apron, headcloth, short beard")
 	_check(thinh.weapon == SideLook.Weapon.NONE, "bare hands unless told")
 	var kim := SideCasting.make_look(play.cast["Kim"])
 	_check(kim.outfit == SideLook.Outfit.SILK and kim.hat == SideLook.Hat.RICH_CAP and kim.has_long_beard, "silk, cap, long beard")
@@ -64,11 +64,12 @@ func _test_problems() -> void:
 func _test_paintings() -> void:
 	var face := SideFace.new()
 	for outfit: SideLook.Outfit in [SideLook.Outfit.APRON, SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.SILK, SideLook.Outfit.KASAYA]:
-		for hat: SideLook.Hat in SideLook.Hat.values():
+		for hat: SideLook.Hat in [SideLook.Hat.NONE, SideLook.Hat.RICH_CAP]:
 			var look := SideLook.new(outfit, SideLook.Weapon.NONE)
 			look.body = SideBodies.Kind.STOUT
 			look.hair = SideLook.Hair.TOPKNOT
 			look.hat = hat
+			look.has_headband = hat == SideLook.Hat.NONE
 			look.has_beard = true
 			look.has_long_beard = hat == SideLook.Hat.RICH_CAP
 			var motion := SideMotion.new(look)

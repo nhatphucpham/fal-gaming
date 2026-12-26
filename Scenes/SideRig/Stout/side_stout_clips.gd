@@ -2,9 +2,8 @@ class_name SideStoutClips
 extends RefCounted
 ## What a stout man does his own way: he stands leaning back against his
 ## belly, holds it when he laughs, pushes it out when he is angry and cheers
-## with both hands. Same
-## key lists as SideClips; SideBody.manners puts them in place of the common
-## ones.
+## with both hands. Same key lists as SideClips; SideBody.manners puts them
+## in place of the common ones.
 
 const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.stout_stand": 120.0, &"clip.stout_stand_facing": 120.0}
 const _REST := Vector2(16.0, 18.6)

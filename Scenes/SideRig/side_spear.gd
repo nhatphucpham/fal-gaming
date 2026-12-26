@@ -93,11 +93,13 @@ static func place(frame: SideFrame) -> void:
 	var lean := clampf(-24.0 / maxf(12.0, frame.spear_gap), -0.5, 0.5) if v[SidePose.TWO] > 0.5 else 0.0
 	var at := func(along: float) -> Vector2:
 		return frame.project(hand + SideRig.dir(v[SidePose.SA], along), clampf(_NEAR_DEPTH + lean * along, -16.0, 16.0))
+	# Turned to or from us the arm opens: the shaft goes with the hand.
+	var open: Vector2 = (frame.at[SideRig.HA] - at.call(0.0)) * absf(frame.sine) * (1.0 - minf(1.0, v[SidePose.TWO] * 2.0))
 	var held := v[SidePose.GF]
 	var butt: Vector2 = at.call(-held)
 	var hand_y := frame.at[SideRig.HA].y
 	if butt.y > 0.0 and hand_y < 0.0:
 		held *= hand_y / (hand_y - butt.y)
-	frame.at[SideRig.BUTT] = at.call(-held)
-	frame.at[SideRig.TIP] = at.call(LENGTH - held)
+	frame.at[SideRig.BUTT] = at.call(-held) + open
+	frame.at[SideRig.TIP] = at.call(LENGTH - held) + open
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)

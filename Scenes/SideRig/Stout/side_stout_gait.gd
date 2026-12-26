@@ -38,7 +38,7 @@ func make_walk(phase: float) -> SidePose:
 
 
 func make_walk_facing(phase: float, aim: float) -> SidePose:
-	return _turn(make_walk(phase), phase, aim, _HIP_WALK, 0.04)
+	return _sway(make_walk(phase), phase, aim, _HIP_WALK, 0.04)
 
 
 func make_run(phase: float, effort: float, low: float) -> SidePose:
@@ -65,10 +65,10 @@ func make_run(phase: float, effort: float, low: float) -> SidePose:
 
 
 func make_run_facing(phase: float, aim: float) -> SidePose:
-	return _turn(make_run(phase, 0.0, 0.0), phase, aim, _HIP_RUN, 0.035)
+	return _sway(make_run(phase, 0.0, 0.0), phase, aim, _HIP_RUN, 0.035)
 
 
-func _turn(pose: SidePose, phase: float, aim: float, hip: float, roll: float) -> SidePose:
+func _sway(pose: SidePose, phase: float, aim: float, hip: float, roll: float) -> SidePose:
 	_face(pose, aim)
 	pose.v[SidePose.HZ] = hip * sin(TAU * phase - 0.3)
 	pose.v[SidePose.ROLL] = roll * sin(TAU * phase - 0.5)
