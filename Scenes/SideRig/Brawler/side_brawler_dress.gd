@@ -10,6 +10,8 @@ extends SideDress
 const _AHEAD: float = 11.0
 const _BEHIND: float = -6.0
 const _RAISED: float = 7.0
+## From here on both hands are on the hilt.
+const _DUO_GRIP: float = 0.6
 
 
 func _paint_side() -> void:
@@ -19,9 +21,17 @@ func _paint_side() -> void:
 	if not s.is_front:
 		_paint_arm(far, holds)
 	if s.is_back:
-		_paint_arm(SideBrawlerArm.new(_brush, s, SideRig.NEAR, false), false)
+		_paint_blade()
+		_paint_arm(SideBrawlerArm.new(_brush, s, SideRig.NEAR, false), false, true)
 	else:
 		SideClothPainter.paint_headband(_brush, s)
+	if s.v[SidePose.BOW] > 0.0:
+		SideGearPainter.paint_bow(_brush, s)
+	var is_scabbard_near := s.near == SideRig.FAR
+	if not is_scabbard_near:
+		SideGearPainter.paint_scabbard(_brush, s)
+		if not s.is_front and not s.is_bare:
+			far.paint_hand()
 	SideBrawlerLeg.new(_brush, s, s.far, true).paint()
 	SideBrawlerLeg.new(_brush, s, s.near, false).paint()
 	var trunk := SideBrawlerTrunk.new(_brush, s)
@@ -29,6 +39,8 @@ func _paint_side() -> void:
 	trunk.paint_sash()
 	if s.is_front:
 		_paint_arm(far, false)
+	if is_scabbard_near:
+		SideGearPainter.paint_scabbard(_brush, s)
 	SideHeads.paint(_brush, s)
 	if s.is_back:
 		SideClothPainter.paint_headband(_brush, s)
@@ -40,30 +52,32 @@ func _paint_side() -> void:
 		if holds:
 			far.paint_fingers()
 	var near := SideBrawlerArm.new(_brush, s, s.near, false)
-	_paint_sword()
+	_paint_blade()
+	if s.v[SidePose.BOW] > 0.0:
+		SideGearPainter.paint_string(_brush, s)
 	near.paint()
 	trunk.blend_shoulder(near)
+	_paint_hilt()
+	if s.v[SidePose.DUO] > _DUO_GRIP:
+		far.paint_hand()
 	near.paint_hand()
 
 
 # Seen from behind the wrist may lie over the shaft: palm later.
-func _paint_arm(arm: SideBrawlerArm, is_holding: bool) -> void:
+func _paint_arm(arm: SideBrawlerArm, is_holding: bool, has_hilt: bool = false) -> void:
 	arm.paint()
+	if has_hilt:
+		_paint_hilt()
 	if is_holding:
 		arm.paint_palm()
 	else:
 		arm.paint_hand()
 
 
-func _paint_sword() -> void:
-	if _s.look.has_sword() and _s.v[SidePose.SHEATHED] <= 0.0 and not SideGearPainter.is_at_hip(_s):
-		SideGearPainter.paint_sword(_brush, _s)
-		SideGearPainter.paint_hilt(_brush, _s)
-
-
 func _paint_full() -> void:
 	var s := _s
 	if s.is_front:
+		SideGearPainter.paint_scabbard_end(_brush, s)
 		SideClothPainter.paint_headband(_brush, s)
 	var arms: Array[SideBrawlerArm] = [SideBrawlerArm.new(_brush, s, SideRig.FAR, false), SideBrawlerArm.new(_brush, s, SideRig.NEAR, false)]
 	for arm: SideBrawlerArm in arms:
@@ -74,6 +88,10 @@ func _paint_full() -> void:
 	if s.is_front:
 		SideClothPainter.paint_sash_end(_brush, s)
 	torso.paint_sash()
+	if s.is_front:
+		SideGearPainter.paint_front_hilt(_brush, s)
+	else:
+		SideGearPainter.paint_scabbard_end(_brush, s)
 	if s.has_spear:
 		SideSpearPainter.paint(_brush, s)
 	for arm: SideBrawlerArm in arms:

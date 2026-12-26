@@ -43,3 +43,14 @@ func _paint_side() -> void:
 ## From front or back.
 func _paint_full() -> void:
 	pass
+
+
+# A drawn sword; lying at the hip it goes with the scabbard.
+func _paint_blade() -> void:
+	if not _s.is_bare and _s.v[SidePose.SHEATHED] <= 0.0 and not SideGearPainter.is_at_hip(_s):
+		SideGearPainter.paint_sword(_brush, _s)
+
+
+func _paint_hilt() -> void:
+	if not _s.is_bare and _s.v[SidePose.SHEATHED] <= 0.0:
+		SideGearPainter.paint_hilt(_brush, _s)

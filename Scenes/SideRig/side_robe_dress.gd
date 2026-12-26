@@ -51,28 +51,21 @@ func _paint_side() -> void:
 
 # Seen from behind in a spin, the sword arm is on the far side.
 func _paint_sword_arm() -> void:
-	_paint_sword()
+	_paint_blade()
 	SideArmPainter.paint(_brush, _s, SideRig.NEAR, false)
-	if _s.v[SidePose.SHEATHED] <= 0.0:
-		SideGearPainter.paint_hilt(_brush, _s)
+	_paint_hilt()
 	SideArmPainter.paint_fist(_brush, _s, SideRig.NEAR, false)
 
 
-func _paint_sword() -> void:
-	if not _s.is_bare and _s.v[SidePose.SHEATHED] <= 0.0 and not SideGearPainter.is_at_hip(_s):
-		SideGearPainter.paint_sword(_brush, _s)
-
-
 func _paint_near_arm(torso: PackedVector2Array) -> void:
-	_paint_sword()
+	_paint_blade()
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)
 	if _s.is_side and not _s.is_plain:
 		_blend_shoulder(torso)
 	SideArmPainter.paint(_brush, _s, _s.near, false)
 	_brush.bare_areas.clear()
-	if _s.v[SidePose.SHEATHED] <= 0.0:
-		SideGearPainter.paint_hilt(_brush, _s)
+	_paint_hilt()
 	if _s.v[SidePose.DUO] > _DUO_GRIP:
 		SideArmPainter.paint_fist(_brush, _s, _s.far, true)
 	SideArmPainter.paint_fist(_brush, _s, _s.near, false)

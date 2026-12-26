@@ -161,6 +161,8 @@ func _test_wardrobes() -> void:
 					look.has_beard = wardrobe.takes_beard
 					look.has_beads = wardrobe.takes_beads
 					_check_painting(look, face)
+			for weapon: SideLook.Weapon in SideLook.Weapon.values():
+				_check_weapon_is_seen(wardrobe.body, outfit, weapon, face)
 
 
 static func _unique(values: Array) -> Array:
@@ -189,6 +191,22 @@ func _check_painting(look: SideLook, face: SideFace) -> void:
 				if not point.is_finite() or absf(point.x) > 420.0 or absf(point.y) > 320.0:
 					_check(false, "%s paints at %s" % [what, point])
 					break
+
+
+# Whatever the outfit, a drawn weapon is painted up to its point.
+func _check_weapon_is_seen(body: SideBodies.Kind, outfit: SideLook.Outfit, weapon: SideLook.Weapon, face: SideFace) -> void:
+	var look := SideLook.new(outfit, weapon)
+	look.body = body
+	var motion := SideMotion.new(look)
+	motion.play(motion.weapon.get_clip(&"act.block", motion.body))
+	motion.step(1.0)
+	var painter := SidePainter.new()
+	painter.paint(motion.frame, motion.strands.points, look, face)
+	var tip := motion.frame.at[SideRig.TIP]
+	var is_seen := false
+	for point: Vector2 in painter.canvas.get_points():
+		is_seen = is_seen or point.distance_to(tip) < 1.5
+	_check(is_seen or weapon == SideLook.Weapon.NONE, "%s in outfit %d shows its weapon" % [_name(look), outfit])
 
 
 # The words of a script that dress a fighter.
