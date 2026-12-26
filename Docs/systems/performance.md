@@ -30,7 +30,8 @@ renderer.
 
 `Docs/perf_budget.json` has two sections, `headless` and `rendered`, each
 mapping scene -> metric -> maximum. The probe reads the section of the way
-it runs. Scenes: `title`, `prep_full` (stage 11, eight units on the board,
+it runs. Scenes: `studio_idle` and `studio_playing` (the sample screenplay's
+poster, then its first seconds), `title`, `prep_full` (stage 11, eight units on the board,
 a full bench, the stage's eight enemies), `battle_x1` and `battle_x4` (that
 battle at x1 and x4). The budget names only metrics the probe emits in
 that mode, and never a frame time (`PerfBudget.validate()`; the test

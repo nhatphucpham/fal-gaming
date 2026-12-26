@@ -137,7 +137,7 @@ These checks do not replace testing an exported build on the target device.
 
 ## Performance probe
 
-`Tools/perf_probe.gd` plays the title, a full stage-11 preparation and that
+`Tools/perf_probe.gd` plays the studio, the title, a full stage-11 preparation and that
 battle at x1 and x4, and prints per scene the CPU time per frame, redraws,
 draw calls, frames drawn, nodes and memory. It is a separate command, not
 part of `Tools/build_and_test.sh` or `.bat`; run it before and after a change
