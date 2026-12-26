@@ -14,6 +14,8 @@ class Cord:
 	var count: int
 	var segment: float
 	var anchor: int
+	## A long gown: it lies softly on the legs, a push moves it at once.
+	var is_gown: bool = false
 
 	func _init(points: int, length: float, joint: int) -> void:
 		count = points
@@ -31,18 +33,31 @@ static var _headband: Dictionary[int, Cord] = {
 static var _coat_tails: Dictionary[int, Cord] = {
 	SideStrands.TAIL_F: Cord.new(12, 3.2, SideRig.BELT_F), SideStrands.TAIL_B: Cord.new(12, 3.25, SideRig.BELT_B),
 }
+static var _gown_tails: Dictionary[int, Cord] = {SideStrands.TAIL_F: _make_gown(SideRig.BELT_F), SideStrands.TAIL_B: _make_gown(SideRig.BELT_B)}
+static var _cuffs: Dictionary[int, Cord] = {SideStrands.CUFF_F: Cord.new(2, SideCuff.LENGTH, SideRig.WR), SideStrands.CUFF_B: Cord.new(2, SideCuff.LENGTH, SideRig.WR_B)}
+## Of a slender man: a cap's ribbons, a high tail, hair down the back.
+static var _cap_ribbons: Dictionary[int, Cord] = {SideStrands.RIBBON_A: Cord.new(7, 3.7, SideRig.KNOT), SideStrands.RIBBON_B: Cord.new(7, 3.4, SideRig.KNOT)}
+static var _pony: Dictionary[int, Cord] = {SideStrands.HAIR: Cord.new(8, 4.3, SideRig.KNOT)}
+static var _half_up: Dictionary[int, Cord] = {SideStrands.HAIR: Cord.new(8, 4.5, SideRig.NAPE)}
 static var _sash_end: Dictionary[int, Cord] = {SideStrands.TAIL_F: Cord.new(7, 3.0, SideRig.BELT_F)}
 
 
 static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 	var out: Dictionary[int, Cord] = {}
-	if not SideLook.CLOSE_CUTS.has(look.hair):
+	if SideBodies.get_body(look.body).head == SideBody.Head.SCHOLAR:
+		_add_scholars_hair(out, look)
+	elif not SideLook.CLOSE_CUTS.has(look.hair):
 		out.merge(_long_hair)
 	if look.has_headband:
 		out.merge(_headband, true)
 	match look.outfit:
 		SideLook.Outfit.ROBE, SideLook.Outfit.MODERN:
 			out.merge(_coat_tails)
+		SideLook.Outfit.GOWN:
+			out.merge(_gown_tails)
+			out.merge(_cuffs)
+		SideLook.Outfit.TUNIC:
+			out.merge(_gown_tails)
 		_:
 			out.merge(_sash_end)
 	return out
@@ -50,4 +65,23 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 
 ## What tells one set of strands from another.
 static func get_key(look: SideLook) -> String:
-	return "%d:%d:%d" % [int(SideLook.CLOSE_CUTS.has(look.hair)), int(look.has_headband), int(look.outfit > SideLook.Outfit.MODERN)]
+	var key := ""
+	var cords := get_cords(look)
+	for kind: int in cords:
+		key += "%d:%d:%d:%d " % [kind, cords[kind].count, roundi(cords[kind].segment * 100.0), int(cords[kind].is_gown)]
+	return key
+
+
+static func _add_scholars_hair(out: Dictionary[int, Cord], look: SideLook) -> void:
+	var is_tail := look.hair == SideLook.Hair.PONYTAIL
+	var hangs := look.hair == SideLook.Hair.HALF_UP or look.hair == SideLook.Hair.LONG
+	if hangs or (is_tail and look.hat != SideLook.Hat.CAP):
+		out.merge(_pony if is_tail else _half_up)
+	if look.hat == SideLook.Hat.CAP or (look.hat == SideLook.Hat.NONE and (is_tail or hangs)):
+		out.merge(_cap_ribbons)
+
+
+static func _make_gown(joint: int) -> Cord:
+	var cord := Cord.new(10, 5.1, joint)
+	cord.is_gown = true
+	return cord

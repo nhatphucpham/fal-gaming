@@ -9,13 +9,17 @@ extends RefCounted
 
 ## ROBE: long coat, sash, boots. MODERN: knit sweater, jeans, sneakers.
 ## BARE_CHEST: knee trousers and bandages. WRAP: the same under a jacket
-## with crossed collar.
-enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP }
+## with crossed collar. GOWN: to the ankles, wide sleeves. TUNIC: the same
+## coat to the knees, bracers, boots.
+enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC }
 enum Weapon { NONE, SWORD, SPEAR }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
-## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. A head
-## that has no such cut wears its nearest.
-enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED }
+## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. PONYTAIL:
+## tied high. HALF_UP: a knot on top, the rest down the back. A head that
+## has no such cut wears its nearest.
+enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED, PONYTAIL, HALF_UP }
+## CAP: a scholar's, with two ribbons. TURBAN: rolled round the head.
+enum Hat { NONE, CAP, TURBAN }
 
 ## Nothing of it hangs.
 const CLOSE_CUTS: Array[Hair] = [Hair.CROPPED, Hair.TOPKNOT, Hair.SHAVED]
@@ -25,6 +29,8 @@ var body: SideBodies.Kind = SideBodies.Kind.WOMAN
 var outfit: Outfit = Outfit.ROBE
 var weapon: Weapon = Weapon.NONE
 var hair: Hair = Hair.LONG
+## So far only a slender man has hats made for his head.
+var hat: Hat = Hat.NONE
 ## Worn by men so far.
 var has_headband: bool = false
 var has_beard: bool = false

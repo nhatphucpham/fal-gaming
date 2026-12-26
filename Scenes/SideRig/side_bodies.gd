@@ -6,14 +6,14 @@ extends RefCounted
 ## look.body = SideBodies.Kind.FIGHTER
 ## [/codeblock]
 
-enum Kind { WOMAN, FIGHTER }
+enum Kind { WOMAN, FIGHTER, SCHOLAR }
 
 static var _bodies: Dictionary[Kind, SideBody] = {}
 
 
 static func get_body(kind: Kind) -> SideBody:
 	if not _bodies.has(kind):
-		var makers: Dictionary[Kind, Callable] = {Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter}
+		var makers: Dictionary[Kind, Callable] = {Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter, Kind.SCHOLAR: _make_scholar}
 		_bodies[kind] = makers[kind].call()
 	return _bodies[kind]
 
@@ -57,6 +57,47 @@ static func _make_fighter() -> SideBody:
 	body.wide = SideBody.make_joints({SideRig.SH: 14.4, SideRig.EL: 19.4, SideRig.WR: 22.0, SideRig.HA: 22.4, SideRig.FI: 22.2, SideRig.HIP: 5.0, SideRig.KN: 7.2, SideRig.AN: 8.0, SideRig.TOE: 8.0, SideRig.SOLE: 8.0},
 		{SideRig.MOUTH: -12.5, SideRig.HILT: -11.2, SideRig.SCABBARD_END: -24.0}, SideBody.NONE)
 	body.tuck = SideBody.make_joints({SideRig.WR: 5.0, SideRig.HA: 7.0, SideRig.FI: 7.6}, {}, 0.0)
+	body.walk.fill(SideBody.NONE)
+	body.run.fill(SideBody.NONE)
+	body.show_behind.fill(0.0)
+	return body
+
+
+# A slender man: long bones, narrow sloping shoulders, long neck. The
+# swordsman is this body in other clothes.
+static func _make_scholar() -> SideBody:
+	const SIZE: float = 1.04
+	var body := SideBody.new()
+	body.head = SideBody.Head.SCHOLAR
+	body.abdomen = 12.5
+	body.chest = 19.5
+	body.upper_arm = 16.0
+	body.forearm = 14.8
+	body.thigh = 24.0
+	body.shin = 24.0
+	body.ankle = 3.2
+	body.foot = 6.6
+	body.leg_scale = SIZE
+	body.arm_scale = 1.044
+	body.shoulders = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
+	body.shoulder_drop = 5.4
+	body.slope = Vector2.ZERO
+	body.hips = Vector2(-1.2, 1.2)
+	body.scabbard_at = Vector2(7.0, -4.0)
+	body.belt = Vector2(5.0, -4.0)
+	body.nape = Vector2(-5.8, -11.2)
+	body.knot = Vector2(-7.5, -16.5)
+	body.crown = Vector2(0.6, -13.7)
+	body.has_natural_arms = true
+	body.gait = SideScholarGait.new()
+	body.manners = {
+		&"clip.stand": &"clip.scholar_stand", &"clip.bow": &"clip.scholar_bow", &"clip.laugh": &"clip.scholar_laugh",
+		&"clip.cry": &"clip.scholar_cry", &"clip.think": &"clip.scholar_think", &"clip.rage": &"clip.scholar_rage",
+	}
+	body.depth = SideBody.make_joints({SideRig.SH: 7.6, SideRig.EL: 8.5, SideRig.WR: 9.0, SideRig.HA: 9.0, SideRig.FI: 9.0, SideRig.HIP: 3.6, SideRig.KN: 4.0, SideRig.AN: 3.8, SideRig.TOE: 3.8, SideRig.SOLE: 3.8},
+		{SideRig.TIP: 9.0, SideRig.MID: 9.0, SideRig.BUTT: 9.0, SideRig.MOUTH: -8.6, SideRig.HILT: -8.6, SideRig.SCABBARD_END: -10.6}, 0.0)
+	body.wide = SideBody.make_joints({SideRig.SH: 8.6, SideRig.EL: 12.8, SideRig.WR: 15.6, SideRig.HA: 16.2, SideRig.FI: 16.4, SideRig.HIP: 4.0, SideRig.KN: 5.0, SideRig.AN: 5.4, SideRig.TOE: 5.4, SideRig.SOLE: 5.4},
+		{SideRig.MOUTH: -13.2, SideRig.HILT: -13.2, SideRig.SCABBARD_END: -15.6}, SideBody.NONE)
 	body.walk.fill(SideBody.NONE)
 	body.run.fill(SideBody.NONE)
 	body.show_behind.fill(0.0)

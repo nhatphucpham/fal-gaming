@@ -41,7 +41,7 @@ const HOLD_SEC: Dictionary[StringName, float] = {
 }
 ## Clips that look right turned to or from us; others turn sideways first.
 const FACING_CLIPS: Array[StringName] = [
-	&"clip.stand_facing", &"clip.shy", &"clip.nod", &"clip.shake_head", &"clip.bow", &"clip.look",
+	&"clip.stand_facing", &"clip.shy", &"clip.nod", &"clip.shake_head", &"clip.bow", &"clip.scholar_bow", &"clip.look",
 	&"clip.turn_back", &"clip.turn_us", &"clip.turn_side",
 ]
 

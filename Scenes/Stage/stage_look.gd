@@ -25,7 +25,7 @@ const HEADGEAR: Dictionary[StringName, Dictionary] = {
 	&"hat.helm": {"plume": true}, &"hat.iron": {"iron": true, "cheeks": true}, &"hat.feather": {"feathers": true},
 }
 ## Hats sitting on bare hair, painted by StageHair.
-const BARE_HATS: Array[StringName] = [&"hat.none", &"hat.crown", &"hat.band"]
+const BARE_HATS: Array[StringName] = [&"hat.none", &"hat.crown", &"hat.band", &"hat.scholar", &"hat.turban"]
 const CLASS_HATS: Dictionary[StringName, StringName] = {
 	&"class.sword": &"hat.helm", &"class.shield": &"hat.iron", &"class.spear": &"hat.cone", &"class.archer": &"hat.hood",
 	&"class.mage": &"hat.wizard", &"class.cavalry": &"hat.feather", &"class.plain": &"hat.none",

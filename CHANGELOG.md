@@ -28,6 +28,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   phục"), with cropped, tied-up or shaved hair, headband ("băng trán"), beard
   and prayer beads ("chuỗi hạt"). They fight with fists, a sword or a spear,
   and so do the women: the spear thrusts, sweeps, guards and is thrown.
+- Films: every other man is a side-view figure too: a scholar ("thư sinh") in a
+  long gown with wide sleeves, or, when armed, a swordsman ("kiếm khách") in a
+  tunic ("áo ngắn") with bracers and boots. Topknot, hair half up, high tail,
+  scholar's cap ("khăn nho"), turban ("khăn xếp"), beard. He bows with joined
+  hands, laughs behind his sleeve and flings it in anger.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

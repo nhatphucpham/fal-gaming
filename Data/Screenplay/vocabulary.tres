@@ -284,7 +284,11 @@ hats = Dictionary[String, StringName]({
 "miện": &"hat.crown",
 "băng đầu": &"hat.band",
 "băng trán": &"hat.band",
-"khăn": &"hat.band"
+"khăn": &"hat.band",
+"khăn nho": &"hat.scholar",
+"mũ nho": &"hat.scholar",
+"khăn xếp": &"hat.turban",
+"khăn đóng": &"hat.turban"
 })
 builds = Dictionary[String, StringName]({
 "to lớn": &"build.big",
@@ -317,7 +321,16 @@ builds = Dictionary[String, StringName]({
 "lực lưỡng": &"body.fighter",
 "vạm vỡ": &"body.fighter",
 "võ sĩ": &"body.fighter",
-"đô vật": &"body.fighter"
+"đô vật": &"body.fighter",
+"thư sinh": &"body.scholar",
+"nho sĩ": &"body.scholar",
+"học trò": &"body.scholar",
+"mảnh khảnh": &"body.scholar",
+"kiếm khách": &"body.swordsman",
+"kiếm sĩ": &"body.swordsman",
+"hiệp khách": &"body.swordsman",
+"áo ngắn": &"build.tunic",
+"áo chẽn": &"build.tunic"
 })
 voice_tones = Dictionary[String, StringName]({
 "trầm": &"tone.low",

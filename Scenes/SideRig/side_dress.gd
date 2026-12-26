@@ -18,10 +18,12 @@ var _s: SideSubject
 static func get_dress(outfit: SideLook.Outfit) -> SideDress:
 	if _dresses.is_empty():
 		var robe := SideRobeDress.new()
+		var scholar := SideScholarDress.new()
 		var brawler := SideBrawlerDress.new()
 		_dresses = {
 			SideLook.Outfit.ROBE: robe, SideLook.Outfit.MODERN: robe,
 			SideLook.Outfit.BARE_CHEST: brawler, SideLook.Outfit.WRAP: brawler,
+			SideLook.Outfit.GOWN: scholar, SideLook.Outfit.TUNIC: scholar,
 		}
 	return _dresses[outfit]
 
@@ -49,6 +51,12 @@ func _paint_full() -> void:
 func _paint_blade() -> void:
 	if not _s.is_bare and _s.v[SidePose.SHEATHED] <= 0.0 and not SideGearPainter.is_at_hip(_s):
 		SideGearPainter.paint_sword(_brush, _s)
+
+
+# Turned to or from us a figure holds its spear before itself.
+func _paint_upright_spear() -> void:
+	if _s.has_spear:
+		SideSpearPainter.paint(_brush, _s)
 
 
 func _paint_hilt() -> void:
