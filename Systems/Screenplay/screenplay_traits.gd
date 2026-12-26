@@ -69,7 +69,10 @@ func _read_build(actor: ScreenplayActor, text: String) -> bool:
 				actor.has_beard = true
 			&"build.beads":
 				actor.has_beads = true
-			&"body.fighter", &"body.scholar", &"body.swordsman":
+			&"body.old_man", &"body.old_woman":
+				actor.body_id = &"body.elder"
+				actor.gender = &"gender.male" if build["id"] == &"body.old_man" else &"gender.female"
+			&"body.fighter", &"body.scholar", &"body.swordsman", &"body.elder":
 				actor.body_id = build["id"]
 			_:
 				actor.dress_id = build["id"]

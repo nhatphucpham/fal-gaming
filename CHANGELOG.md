@@ -40,6 +40,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   with a fist of rock; steps, kicks and landings raise dust.
 - Five more things a script can ask for: "đọc sách", "viết chữ", "phe phẩy
   quạt", "uống trà", "ngâm thơ". Whoever does them goes on until told otherwise.
+- Films: old people ("ông lão", "bà lão", "người già") are side-view figures
+  with bent backs and slow steps: he with a white topknot or shaved head,
+  beard, turban ("khăn xếp") and cane, she with a bun or a kerchief ("khăn mỏ
+  quạ"), both in a short or a long coat ("áo dài"). They take every weapon.
+- A cane ("gậy") and a broom ("chổi") that anybody can carry, lean on and
+  strike with.
+- Eleven more things a script can ask for: "ngồi", "kể chuyện", "nhai trầu",
+  "xâu kim", "ho", "đấm lưng", "gọi", "khấn", "vuốt râu", "mắng", "quét sân".
+  Whoever sits stays on the bench through small gestures until told otherwise.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

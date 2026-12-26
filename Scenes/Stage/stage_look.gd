@@ -25,7 +25,7 @@ const HEADGEAR: Dictionary[StringName, Dictionary] = {
 	&"hat.helm": {"plume": true}, &"hat.iron": {"iron": true, "cheeks": true}, &"hat.feather": {"feathers": true},
 }
 ## Hats sitting on bare hair, painted by StageHair.
-const BARE_HATS: Array[StringName] = [&"hat.none", &"hat.crown", &"hat.band", &"hat.scholar", &"hat.turban"]
+const BARE_HATS: Array[StringName] = [&"hat.none", &"hat.crown", &"hat.band", &"hat.scholar", &"hat.turban", &"hat.kerchief"]
 const CLASS_HATS: Dictionary[StringName, StringName] = {
 	&"class.sword": &"hat.helm", &"class.shield": &"hat.iron", &"class.spear": &"hat.cone", &"class.archer": &"hat.hood",
 	&"class.mage": &"hat.wizard", &"class.cavalry": &"hat.feather", &"class.plain": &"hat.none",
@@ -51,7 +51,7 @@ func _init(actor: ScreenplayActor) -> void:
 	_hair_id = actor.hair_id
 	_hat_id = actor.hat_id
 	if _hat_id == &"":
-		_hat_id = CLASS_HATS[actor.class_id] if _hair_id == &"" else &"hat.none"
+		_hat_id = CLASS_HATS.get(actor.class_id, &"hat.none") if _hair_id == &"" else &"hat.none"
 	if _hair_id == &"":
 		_hair_id = &"hair.long" if actor.gender == &"gender.female" else &"hair.short"
 	var race := RACES[actor.race_id]

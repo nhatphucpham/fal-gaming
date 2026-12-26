@@ -26,9 +26,12 @@ enum {
 	FEM, SWAY, ROLL, ## Gait dress: 1 walk, 2 run; hip sway and roll.
 	TILT, GAZE, NOD, BLUSH, ## The face seen from the front.
 	IN_PLACE, RUSH, ## A gait seen from front or back; how hard it sprints.
-	HOLD, TWO, SA, GF, SPAN, ## A spear in the near hand; the far hand on it too; where it points; how far the hands are from its butt and from each other.
+	HOLD, TWO, SA, GF, SPAN, ## A shaft in the near hand (1 spear, 2 cane, 3 broom); the far hand on it too; where it points; how far the hands are from its butt and from each other.
+	PLANT, LOOSE, KX, KY, ## A cane or broom whose tip stands at KX, KY and the hands follow it; it stands there alone.
 	PROP, USE, ## SideProps in the near hand; how far it is opened, tipped or turned.
 	TABLE, SET, WORD, ## SideProps furniture; how far it stands there; how much is written.
+	OVER, ## The far hand passes before the body.
+	LIPS, BROW, PUFF, JAW, ## An old face: see SideElderFace.
 	JET, ## The hand that strikes just now: 0 none, 1 near, 2 far.
 	COUNT,
 }
@@ -43,9 +46,11 @@ const NAMES: Dictionary[String, int] = {
 	"tilt": TILT, "gaze": GAZE, "nod": NOD, "blush": BLUSH,
 	"prop": PROP, "use": USE, "table": TABLE, "set": SET, "word": WORD,
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
+	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER,
+	"lips": LIPS, "brow": BROW, "puff": PUFF, "jaw": JAW,
 }
 ## These jump to the new value instead of blending.
-const STEPPED: Array[int] = [FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, PROP, TABLE]
+const STEPPED: Array[int] = [FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, PROP, TABLE, LOOSE, OVER, LIPS, BROW]
 const BASE: Dictionary[int, float] = {HY: 50.1, SP: 3.0, KF: 1.0, GRIP: 60.0, SHEATHED: 1.0, FOOT_X: -6.0, FOOT_X_B: 7.0, SA: 180.0, GF: 60.0, SPAN: 30.0}
 
 var v := PackedFloat32Array()

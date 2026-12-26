@@ -11,9 +11,10 @@ extends RefCounted
 
 const WEAPONS: Dictionary[StringName, SideLook.Weapon] = {
 	&"class.plain": SideLook.Weapon.NONE, &"class.sword": SideLook.Weapon.SWORD, &"class.spear": SideLook.Weapon.SPEAR,
+	&"class.cane": SideLook.Weapon.CANE, &"class.broom": SideLook.Weapon.BROOM,
 }
 
-const HATS: Dictionary[StringName, SideLook.Hat] = {&"hat.scholar": SideLook.Hat.CAP, &"hat.turban": SideLook.Hat.TURBAN}
+const HATS: Dictionary[StringName, SideLook.Hat] = {&"hat.scholar": SideLook.Hat.CAP, &"hat.turban": SideLook.Hat.TURBAN, &"hat.kerchief": SideLook.Hat.KERCHIEF}
 
 
 ## What fits one type of body.
@@ -31,11 +32,16 @@ class Wardrobe:
 	var coat: SideLook.Outfit
 	var takes_beard: bool = false
 	var takes_beads: bool = false
+	## Grown without being asked for.
+	var has_usual_beard: bool = false
+	## Colours of its own for an outfit, see SidePalette.dye.
+	var dyes: Dictionary[SideLook.Outfit, Dictionary]
 
 
 ## By a script's body word; &"" is a woman.
 static var _wardrobes: Dictionary[StringName, Wardrobe] = {
 	&"": _make_womans(), &"body.fighter": _make_fighters(), &"body.scholar": _make_scholars(), &"body.swordsman": _make_swordsmen(),
+	&"body.old_man": _make_old_men(), &"body.old_woman": _make_old_women(),
 }
 
 
@@ -69,8 +75,9 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	if actor.hat_id == &"" and actor.hair_id == &"" and actor.body_id != &"":
 		look.hat = wardrobe.usual_hat
 	look.has_headband = actor.hat_id == &"hat.band"
-	look.has_beard = actor.has_beard
+	look.has_beard = actor.has_beard or wardrobe.has_usual_beard
 	look.has_beads = actor.has_beads
+	look.palette.dye(wardrobe.dyes.get(outfit, {}))
 	if has_color:
 		look.palette.dye_coat(actor.coat_color, look.is_modern())
 	if actor.hair_color.a > 0.0:
@@ -94,6 +101,8 @@ static func _get_wardrobe(actor: ScreenplayActor) -> Wardrobe:
 		return _wardrobes[&""]
 	if actor.body_id == &"":
 		return _wardrobes[&"body.scholar" if actor.class_id == &"class.plain" else &"body.swordsman"]
+	if actor.body_id == &"body.elder":
+		return _wardrobes[&"body.old_woman" if actor.gender == &"gender.female" else &"body.old_man"]
 	return _wardrobes.get(actor.body_id)
 
 
@@ -150,4 +159,32 @@ static func _make_swordsmen() -> Wardrobe:
 	out.hairs[&""] = SideLook.Hair.PONYTAIL
 	out.usual_hat = SideLook.Hat.NONE
 	out.coat = SideLook.Outfit.TUNIC
+	return out
+
+
+static func _make_old_men() -> Wardrobe:
+	var out := Wardrobe.new()
+	out.body = SideBodies.Kind.OLD_MAN
+	out.gender = &"gender.male"
+	out.dresses = {&"": SideLook.Outfit.ELDER_COAT, &"build.tunic": SideLook.Outfit.ELDER_COAT, &"build.robe": SideLook.Outfit.ELDER_LONG_COAT}
+	out.hairs = {
+		&"": SideLook.Hair.TOPKNOT, &"hair.bun": SideLook.Hair.TOPKNOT, &"hair.long": SideLook.Hair.TOPKNOT,
+		&"hair.short": SideLook.Hair.SHAVED, &"hair.bald": SideLook.Hair.SHAVED,
+	}
+	out.hats.append(&"hat.turban")
+	out.coat = SideLook.Outfit.ELDER_COAT
+	out.takes_beard = true
+	out.has_usual_beard = true
+	return out
+
+
+static func _make_old_women() -> Wardrobe:
+	var out := Wardrobe.new()
+	out.body = SideBodies.Kind.OLD_WOMAN
+	out.gender = &"gender.female"
+	out.dresses = {&"": SideLook.Outfit.ELDER_COAT, &"build.tunic": SideLook.Outfit.ELDER_COAT, &"build.robe": SideLook.Outfit.ELDER_LONG_COAT}
+	out.hairs = {&"": SideLook.Hair.BUN, &"hair.bun": SideLook.Hair.BUN, &"hair.long": SideLook.Hair.BUN}
+	out.hats.append_array([&"hat.kerchief", &"hat.turban"])
+	out.coat = SideLook.Outfit.ELDER_COAT
+	out.dyes = SideElderColors.HERS
 	return out

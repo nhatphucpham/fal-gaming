@@ -14,6 +14,9 @@ const SHADOW := Color(0.05, 0.05, 0.1, 0.28)
 const STAND_INS: Dictionary[StringName, StringName] = {
 	&"act.roll": &"act.jump", &"act.shy": &"act.nod", &"act.read": &"act.think", &"act.write": &"act.think",
 	&"act.fan": &"act.nod", &"act.drink": &"act.nod", &"act.recite": &"act.think",
+	&"act.sit": &"act.kneel", &"act.tell": &"act.nod", &"act.chew": &"act.nod", &"act.thread": &"act.think", &"act.cough": &"act.tremble",
+	&"act.back_ache": &"act.tremble", &"act.call": &"act.cheer", &"act.pray": &"act.bow", &"act.stroke_beard": &"act.think",
+	&"act.scold": &"act.point", &"act.sweep": &"act.nod",
 }
 
 var look: StageLook
