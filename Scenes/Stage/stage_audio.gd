@@ -5,7 +5,7 @@ extends Node
 
 const VOICE_BUS: StringName = &"Voice"
 const MUSIC_BUS: StringName = &"Music"
-const DUCK_DB: float = -9.0
+const DUCK_DB: float = -11.0
 const DUCK_PER_SEC: float = 30.0
 const EFFECT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"fx.lightning": &"thunder", &"fx.fire": &"fire_whoosh", &"fx.explosion": &"boom", &"fx.ice": &"ice_crack", &"fx.sparks": &"clash", &"fx.aura": &"skill_cast",

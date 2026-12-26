@@ -107,6 +107,9 @@ func show_poster() -> void:
 		var actor := _get_actor(names[index])
 		actor.place(x, -1.0 if x > 0.0 else 1.0)
 		actor.advance(1.0)
+	if names.size() == 1:
+		# Farther away, so the title stays above the head.
+		_shots.direct(&"shot.wide", null, _get_troupe())
 	_shots.show_everyone(_get_troupe())
 	_shots.aim()
 	_camera.cut()
