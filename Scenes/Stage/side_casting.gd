@@ -22,6 +22,10 @@ class Wardrobe:
 	var dresses: Dictionary[StringName, SideLook.Outfit]
 	var hairs: Dictionary[StringName, SideLook.Hair]
 	var hats: Array[StringName] = [&"", &"hat.none"]
+	## The hats of `hats` that are more than a headband.
+	var hat_shapes: Dictionary[StringName, SideLook.Hat]
+	## The hair that goes with an outfit when the script names none.
+	var outfit_hairs: Dictionary[SideLook.Outfit, SideLook.Hair]
 	## Worn instead of the usual when the script only gives a coat colour.
 	var coat: SideLook.Outfit
 	var takes_beard: bool = false
@@ -29,7 +33,7 @@ class Wardrobe:
 
 
 ## By a script's body word; &"" is anyone else.
-static var _wardrobes: Dictionary[StringName, Wardrobe] = {&"": _make_womans(), &"body.fighter": _make_fighters()}
+static var _wardrobes: Dictionary[StringName, Wardrobe] = {&"": _make_womans(), &"body.fighter": _make_fighters(), &"body.stout": _make_stout()}
 
 
 static func fits(actor: ScreenplayActor) -> bool:
@@ -58,8 +62,12 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	var look := SideLook.new(outfit, WEAPONS[actor.class_id])
 	look.body = wardrobe.body
 	look.hair = wardrobe.hairs[actor.hair_id]
-	look.has_headband = actor.hat_id == &"hat.band"
+	if actor.hair_id == &"":
+		look.hair = wardrobe.outfit_hairs.get(outfit, look.hair)
+	look.hat = wardrobe.hat_shapes.get(actor.hat_id, SideLook.Hat.NONE)
+	look.has_headband = actor.hat_id == &"hat.band" and look.hat == SideLook.Hat.NONE
 	look.has_beard = actor.has_beard
+	look.has_long_beard = actor.has_long_beard
 	look.has_beads = actor.has_beads
 	if has_color:
 		look.palette.dye_coat(actor.coat_color, look.is_modern())
@@ -105,6 +113,26 @@ static func _make_fighters() -> Wardrobe:
 	}
 	out.hats.append(&"hat.band")
 	out.coat = SideLook.Outfit.WRAP
+	out.takes_beard = true
+	out.takes_beads = true
+	return out
+
+
+static func _make_stout() -> Wardrobe:
+	var out := Wardrobe.new()
+	out.body = SideBodies.Kind.STOUT
+	out.gender = &"gender.male"
+	out.dresses = {
+		&"": SideLook.Outfit.APRON, &"build.apron": SideLook.Outfit.APRON, &"build.robe": SideLook.Outfit.PLAIN_COAT,
+		&"build.silk": SideLook.Outfit.SILK, &"build.monk": SideLook.Outfit.KASAYA,
+	}
+	out.hairs = {
+		&"": SideLook.Hair.TOPKNOT, &"hair.bun": SideLook.Hair.TOPKNOT, &"hair.short": SideLook.Hair.CROPPED, &"hair.bald": SideLook.Hair.SHAVED,
+	}
+	out.outfit_hairs = {SideLook.Outfit.KASAYA: SideLook.Hair.SHAVED}
+	out.hats.append_array([&"hat.band", &"hat.rich"])
+	out.hat_shapes = {&"hat.band": SideLook.Hat.HEADCLOTH, &"hat.rich": SideLook.Hat.RICH_CAP}
+	out.coat = SideLook.Outfit.PLAIN_COAT
 	out.takes_beard = true
 	out.takes_beads = true
 	return out

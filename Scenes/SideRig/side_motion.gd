@@ -71,6 +71,7 @@ var is_frozen: bool = false
 var _pose := SidePose.new() ## Before arms and reach: what the next move starts from.
 var _arms := SideArms.new()
 var _scabbard := SideScabbard.new()
+var _belly := SideBelly.new()
 var _shown_reach: float = 1.0 ## Of the last step.
 var _keys: SideKeys
 var _loop_frames: float = 0.0
@@ -155,6 +156,7 @@ func forget_travel(new_travel: float) -> void:
 	travel = new_travel
 	_seen_travel = new_travel
 	strands.forget_travel()
+	_belly.forget_travel()
 	trail.clear()
 	afterimages.clear()
 
@@ -223,6 +225,8 @@ func _tick(moved: float) -> void:
 	frame = SideFrame.new(shown, body)
 	_follow_throw(before)
 	_scabbard.step(frame, STEP_SEC)
+	if body.has_belly:
+		_belly.step(frame, _seen_travel, STEP_SEC)
 	strands.step(frame, _seen_travel, STEP_SEC)
 	_steps += 1
 	_leave_traces()

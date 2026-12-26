@@ -43,6 +43,8 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 	match look.outfit:
 		SideLook.Outfit.ROBE, SideLook.Outfit.MODERN:
 			out.merge(_coat_tails)
+		SideLook.Outfit.APRON, SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.SILK, SideLook.Outfit.KASAYA:
+			pass
 		_:
 			out.merge(_sash_end)
 	return out
@@ -50,4 +52,4 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 
 ## What tells one set of strands from another.
 static func get_key(look: SideLook) -> String:
-	return "%d:%d:%d" % [int(SideLook.CLOSE_CUTS.has(look.hair)), int(look.has_headband), int(look.outfit > SideLook.Outfit.MODERN)]
+	return "%d:%s" % [int(look.has_headband), get_cords(look).keys()]

@@ -6,14 +6,14 @@ extends RefCounted
 ## look.body = SideBodies.Kind.FIGHTER
 ## [/codeblock]
 
-enum Kind { WOMAN, FIGHTER }
+enum Kind { WOMAN, FIGHTER, STOUT }
 
 static var _bodies: Dictionary[Kind, SideBody] = {}
 
 
 static func get_body(kind: Kind) -> SideBody:
 	if not _bodies.has(kind):
-		var makers: Dictionary[Kind, Callable] = {Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter}
+		var makers: Dictionary[Kind, Callable] = {Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter, Kind.STOUT: _make_stout}
 		_bodies[kind] = makers[kind].call()
 	return _bodies[kind]
 
@@ -56,6 +56,48 @@ static func _make_fighter() -> SideBody:
 		{SideRig.TIP: 12.0, SideRig.MID: 12.0, SideRig.BUTT: 12.0, SideRig.MOUTH: -7.0, SideRig.HILT: -7.0, SideRig.SCABBARD_END: -9.0}, 0.0)
 	body.wide = SideBody.make_joints({SideRig.SH: 14.4, SideRig.EL: 19.4, SideRig.WR: 22.0, SideRig.HA: 22.4, SideRig.FI: 22.2, SideRig.HIP: 5.0, SideRig.KN: 7.2, SideRig.AN: 8.0, SideRig.TOE: 8.0, SideRig.SOLE: 8.0},
 		{SideRig.MOUTH: -12.5, SideRig.HILT: -11.2, SideRig.SCABBARD_END: -24.0}, SideBody.NONE)
+	body.tuck = SideBody.make_joints({SideRig.WR: 5.0, SideRig.HA: 7.0, SideRig.FI: 7.6}, {}, 0.0)
+	body.walk.fill(SideBody.NONE)
+	body.run.fill(SideBody.NONE)
+	body.show_behind.fill(0.0)
+	return body
+
+
+# A stout middle-aged man: short legs, the belly well ahead of him, arms
+# that hang wide of it.
+static func _make_stout() -> SideBody:
+	const SIZE: float = 0.79
+	var body := SideBody.new()
+	body.head = SideBody.Head.STOUT
+	body.has_belly = true
+	body.abdomen = 13.0
+	body.chest = 17.0
+	body.upper_arm = 15.5
+	body.forearm = 13.5
+	body.thigh = 18.2
+	body.shin = 17.3
+	body.ankle = 3.2
+	body.foot = 7.0
+	body.leg_scale = SIZE
+	body.overhead = Vector2(0.0, -31.5)
+	body.shoulders = [Vector4(-0.8, 4.0, -9.0, 9.0), Vector4(0.6, -4.0, -9.0, 9.0)]
+	body.shoulder_drop = 6.0
+	body.slope = Vector2.ZERO
+	body.hips = Vector2(-1.0, 1.0)
+	body.scabbard_at = Vector2(15.0, -1.0)
+	body.crown = Vector2(-1.0, -16.0)
+	body.has_natural_arms = true
+	body.gait = SideStoutGait.new()
+	body.manners = {
+		&"clip.stand": &"clip.stout_stand", &"clip.stand_facing": &"clip.stout_stand_facing", &"clip.laugh": &"clip.stout_laugh", &"clip.rage": &"clip.stout_rage",
+		&"clip.cheer": &"clip.stout_cheer", &"clip.guard_bare": &"clip.guard_fists",
+	}
+	var arms: Dictionary = {SideRig.SH: 13.2, SideRig.EL: 21.0, SideRig.WR: 23.4, SideRig.HA: 23.8, SideRig.FI: 23.8}
+	var legs: Dictionary = {SideRig.HIP: 7.4, SideRig.KN: 8.6, SideRig.AN: 9.0, SideRig.TOE: 9.0, SideRig.SOLE: 9.0}
+	body.depth = SideBody.make_joints(arms.merged(legs),
+		{SideRig.TIP: 22.0, SideRig.MID: 22.0, SideRig.BUTT: 22.0, SideRig.MOUTH: -18.0, SideRig.HILT: -18.0, SideRig.SCABBARD_END: -20.0}, 0.0)
+	body.wide = SideBody.make_joints(arms.merged(legs), {SideRig.MOUTH: -19.0, SideRig.HILT: -17.8, SideRig.SCABBARD_END: -29.0}, SideBody.NONE)
+	body.narrow = SideBody.make_joints({SideRig.EL: 21.5, SideRig.WR: 14.0, SideRig.HA: 11.5, SideRig.FI: 9.0}, {}, SideBody.NONE)
 	body.tuck = SideBody.make_joints({SideRig.WR: 5.0, SideRig.HA: 7.0, SideRig.FI: 7.6}, {}, 0.0)
 	body.walk.fill(SideBody.NONE)
 	body.run.fill(SideBody.NONE)

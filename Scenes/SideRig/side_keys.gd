@@ -22,6 +22,9 @@ const HAND_DRAWN: String = "draw"
 ## Instead of hilt and scabbard when there is nothing there to hold.
 const FREE_PLACES: Dictionary[String, Vector2] = {HAND_HILT: Vector2(8.0, 24.0), HAND_SCABBARD: Vector2(2.6, 30.8), HAND_DRAWN: Vector2(8.0, 24.0)}
 
+## A hand place above this and not further ahead is over the head.
+const _OVERHEAD := Vector2(15.0, -24.0)
+
 
 class KeyPose:
 	extends RefCounted
@@ -216,7 +219,8 @@ func _place_arm(key: KeyPose, raw: SidePose, last: SidePose, trunk: SideRig.Trun
 
 func _hand_point(hand: Variant, trunk: SideRig.Trunk, shoulder: Vector2) -> Vector2:
 	if hand is Vector2:
-		return shoulder + hand * _body.arm_scale
+		var is_overhead: bool = hand.y < _OVERHEAD.y and hand.x > 0.0 and hand.x < _OVERHEAD.x and _body.overhead != Vector2.ZERO
+		return shoulder + (_body.overhead if is_overhead else hand) * _body.arm_scale
 	match hand as String:
 		HAND_HILT:
 			return trunk.hilt

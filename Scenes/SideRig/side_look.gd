@@ -9,13 +9,18 @@ extends RefCounted
 
 ## ROBE: long coat, sash, boots. MODERN: knit sweater, jeans, sneakers.
 ## BARE_CHEST: knee trousers and bandages. WRAP: the same under a jacket
-## with crossed collar.
-enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP }
+## with crossed collar. APRON, PLAIN_COAT, SILK, KASAYA: a crossed coat
+## round a stout man, an innkeeper's, anyone's, a rich man's with a jade
+## pendant, or under a monk's robe.
+enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, APRON, PLAIN_COAT, SILK, KASAYA }
 enum Weapon { NONE, SWORD, SPEAR }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
 ## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. A head
 ## that has no such cut wears its nearest.
 enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED }
+
+## Worn by the stout man so far.
+enum Hat { NONE, HEADCLOTH, RICH_CAP }
 
 ## Nothing of it hangs.
 const CLOSE_CUTS: Array[Hair] = [Hair.CROPPED, Hair.TOPKNOT, Hair.SHAVED]
@@ -28,7 +33,9 @@ var hair: Hair = Hair.LONG
 ## Worn by men so far.
 var has_headband: bool = false
 var has_beard: bool = false
+var has_long_beard: bool = false
 var has_beads: bool = false
+var hat: Hat = Hat.NONE
 var palette: SidePalette
 
 var _faded: Array[SidePalette] = []
