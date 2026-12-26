@@ -28,7 +28,7 @@ var _s: SideSubject
 var _side: int
 var _deep: float
 var _is_torn: bool
-var _tube: SideTube
+var _tube: SideHose
 var _cuff: float
 
 
@@ -43,7 +43,7 @@ func _init(brush: SideBrush, subject: SideSubject, side: int, deep: float) -> vo
 	ankle = _s.joint(SideRig.AN, side)
 	_is_torn = _s.look.outfit == SideLook.Outfit.RAGS
 	_cuff = _CUFFS[_s.look.outfit][side]
-	_tube = SideTube.new(hip, knee, ankle, _BEND)
+	_tube = SideHose.new(hip, knee, ankle, _BEND)
 	trousers = _tube.get_outline(0.0, _cuff - 0.11, _cloth_width)
 	shade = _tube.get_shade(-0.1, _cuff + 0.25, _cloth_width, 0.38)
 	cloth = _mix(SidePalette.PANTS, SidePalette.PANTS_FAR)

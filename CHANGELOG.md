@@ -28,9 +28,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   phục"), with cropped, tied-up or shaved hair, headband ("băng trán"), beard
   and prayer beads ("chuỗi hạt"). They fight with fists, a sword or a spear,
   and so do the women: the spear thrusts, sweeps, guards and is thrown.
+- Films: every other man is a side-view figure too: a scholar ("thư sinh") in a
+  long gown with wide sleeves, or, when armed, a swordsman ("kiếm khách") in a
+  tunic ("áo ngắn") with bracers and boots. Topknot, hair half up, high tail,
+  scholar's cap ("khăn nho"), turban ("khăn xếp"), beard. He bows with joined
+  hands, laughs behind his sleeve and flings it in anger.
 - Films: poor, weak men ("nghèo", "gầy yếu", "ăn xin") are played by a thin,
   bent side-view figure of their own with a limping walk, in rags ("áo rách")
-  or plain whole clothes ("áo vải thô"), with a topknot, matted, long or no
+  plain whole clothes ("áo vải thô"), a gown or a tunic, with a topknot, matted, long or no
   hair, headband and beard. They can hold a sword or a spear like the others.
 - Nine new actions: "đói lả", "ho", "rét run", "xin ăn" (with a bowl), "ăn
   bánh", "ngồi bó gối" (stays seated), "van xin", "ngất xỉu", "cảm ơn".

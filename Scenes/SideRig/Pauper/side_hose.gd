@@ -1,11 +1,11 @@
-class_name SideTube
+class_name SideHose
 extends RefCounted
 ## A limb as one hose through its middle joint, the corner there rounded off
 ## so that a bent elbow or knee never looks broken. Places along it run from
 ## 0 at the start over 1 at the joint to 2 at the end; widths are
 ## func(t: float) -> float, half the thickness at such a place.
 ## [codeblock]
-## var tube := SideTube.new(hip, knee, ankle, 0.25)
+## var tube := SideHose.new(hip, knee, ankle, 0.25)
 ## brush.draw(tube.get_outline(0.0, 1.4, width), color)
 ## [/codeblock]
 

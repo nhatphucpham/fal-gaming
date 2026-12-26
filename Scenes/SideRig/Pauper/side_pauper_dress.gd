@@ -22,7 +22,7 @@ func _paint_side() -> void:
 		_paint_hilt()
 		sword_arm.paint_hand()
 	else:
-		_paint_loose()
+		SideHeads.paint_loose_hair(_brush, s)
 	if s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_bow(_brush, s)
 	var is_scabbard_near := s.near == SideRig.FAR
@@ -47,7 +47,7 @@ func _paint_side() -> void:
 		SideGearPainter.paint_scabbard(_brush, s)
 	SideHeads.paint(_brush, s)
 	if s.is_back:
-		_paint_loose()
+		SideHeads.paint_loose_hair(_brush, s)
 		return
 	if s.has_spear:
 		SideSpearPainter.paint_with_far_hand(_brush, s, far.paint_hand)
@@ -73,8 +73,10 @@ func _paint_near_arm(trunk: SidePauperTrunk, far: SidePauperArm) -> void:
 func _paint_full() -> void:
 	var s := _s
 	if s.is_front:
-		_paint_loose()
+		SideHeads.paint_loose_hair(_brush, s)
 		SideGearPainter.paint_scabbard_end(_brush, s)
+	else:
+		_paint_upright_spear()
 	var hips := SidePauperHips.new(_brush, s)
 	var arms: Array[SidePauperArm] = [SidePauperArm.new(_brush, s, SideRig.FAR, false), SidePauperArm.new(_brush, s, SideRig.NEAR, false)]
 	for arm: SidePauperArm in arms:
@@ -101,26 +103,20 @@ func _paint_full() -> void:
 		_paint_arms_ahead(arms, trunk)
 	SideHeads.paint(_brush, s)
 	if s.is_back:
-		_paint_loose()
+		SideHeads.paint_loose_hair(_brush, s)
 		return
 	# Hands before the face are over it.
 	_paint_arms_ahead(arms, trunk)
 
 
 func _paint_arms_ahead(arms: Array[SidePauperArm], trunk: SidePauperTrunk) -> void:
-	if _s.has_spear:
-		SideSpearPainter.paint(_brush, _s)
+	if _s.is_front:
+		_paint_upright_spear()
 	_paint_held()
 	for arm: SidePauperArm in arms:
 		if arm.get_lead() > _AHEAD:
 			_brush.cast([trunk.outline], arm.get_fore_shapes(), Vector2(2.6, 2.2), 0.7)
 			arm.paint_fore()
 			arm.paint_hand()
-		elif _s.has_spear and arm.side == SideRig.NEAR:
+		elif _s.has_spear and _s.is_front and arm.side == SideRig.NEAR:
 			arm.paint_hand()
-
-
-# Long hair and the ends of a headband.
-func _paint_loose() -> void:
-	SideClothPainter.paint_hair(_brush, _s)
-	SideClothPainter.paint_headband(_brush, _s)

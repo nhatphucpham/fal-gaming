@@ -8,7 +8,24 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 	match s.frame.body.head:
 		SideBody.Head.MAN:
 			SideManHead.paint(brush, s)
+		SideBody.Head.SCHOLAR:
+			SideScholarHead.paint(brush, s)
 		SideBody.Head.GAUNT:
 			SidePauperHead.paint(brush, s)
 		_:
 			SideHeadPainter.paint(brush, s)
+
+
+## Hair falling behind the body, for outfits that go with any head.
+static func paint_loose_hair(brush: SideBrush, s: SideSubject) -> void:
+	match s.frame.body.head:
+		SideBody.Head.SCHOLAR:
+			SideScholarHead.paint_loose_hair(brush, s)
+		SideBody.Head.MAN:
+			SideClothPainter.paint_headband(brush, s)
+		SideBody.Head.GAUNT:
+			SideClothPainter.paint_hair(brush, s)
+			SideClothPainter.paint_headband(brush, s)
+		_:
+			if not s.is_hair_up:
+				SideClothPainter.paint_hair(brush, s)

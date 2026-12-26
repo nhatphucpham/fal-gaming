@@ -26,7 +26,7 @@ var _brush: SideBrush
 var _s: SideSubject
 var _is_far: bool
 var _is_torn: bool
-var _tube: SideTube
+var _tube: SideHose
 var _sleeve_end: float
 
 
@@ -41,7 +41,7 @@ func _init(brush: SideBrush, subject: SideSubject, of_side: int, is_far: bool) -
 	hand = _s.joint(SideRig.HA, side)
 	_is_torn = _s.look.outfit == SideLook.Outfit.RAGS
 	_sleeve_end = _SLEEVES[_s.look.outfit][side]
-	_tube = SideTube.new(shoulder, elbow, wrist, _BEND)
+	_tube = SideHose.new(shoulder, elbow, wrist, _BEND)
 
 
 ## How far hand and wrist are nearer to us than the shoulder.

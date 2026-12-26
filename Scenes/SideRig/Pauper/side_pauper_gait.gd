@@ -75,12 +75,6 @@ func make_run_facing(phase: float, aim: float) -> SidePose:
 	return _turn(make_run(phase, 0.0, 0.0), phase, aim, 0.6)
 
 
-func _turn(pose: SidePose, phase: float, aim: float, hip: float) -> SidePose:
-	_face(pose, aim)
-	pose.v[SidePose.HZ] = hip * sin(TAU * (phase - 0.05))
-	return pose
-
-
 # `upper` and `bend`: middle and swing of the upper arm and of the elbow.
 func _swing_arm(pose: SidePose, side: int, at: float, upper: Vector2, bend: Vector2) -> void:
 	pose.v[SidePose.U + side] = upper.x + upper.y * sin(at)

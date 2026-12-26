@@ -14,7 +14,8 @@ enum {
 	PANTS, PANTS_DARK, PANTS_FAR, PANTS_FAR_DARK, PANTS_MID, PANTS_MID_DARK, KNEE_SHADE, SEAM,
 	BOOT, BOOT_DARK, BOOT_LIGHT, BOOT_FAR, BOOT_FAR_DARK, SHOE, SHOE_DARK, SHOE_FAR, SHOE_MID, SHOE_MID_DARK, SOLE, SOLE_FAR,
 	SASH, SASH_DARK, SASH_SHADE, SASH_FAR, SASH_FOLD, HAIR, HAIR_LIGHT, IRIS, STEEL, STEEL_DARK, WOOD, RIBBON,
-	SKIN_LIGHT, SKIN_MID, STUBBLE, WRAP, WRAP_DARK, KNOT, BEADS, COUNT,
+	SKIN_LIGHT, SKIN_MID, STUBBLE, WRAP, WRAP_DARK, KNOT, BEADS,
+	TRIM, TRIM_LIGHT, LINING, JADE, GUARD, HAT, HAT_DARK, HAT_LIGHT, COUNT,
 }
 
 const INK := Color("21162b")
@@ -35,6 +36,8 @@ const _REFERENCE: Dictionary[int, Color] = {
 	SASH: Color("34305e"), SASH_DARK: Color("25213f"), SASH_SHADE: Color("211d3b"), SASH_FAR: Color("211c40"), SASH_FOLD: Color("5f58a0"),
 	HAIR: Color("2c2238"), HAIR_LIGHT: Color("5a4a72"), IRIS: Color("7a2f35"), STEEL: Color("eef4fb"), STEEL_DARK: Color("9fb2cf"), WOOD: Color("5a3340"), RIBBON: Color("ff7a4d"),
 	SKIN_LIGHT: Color("ffe3cc"), SKIN_MID: Color("ecb592"), STUBBLE: Color("e2a784"), WRAP: Color("f3e8d6"), WRAP_DARK: Color("c3aeae"), KNOT: Color("f3c35a"), BEADS: Color("7d3b2a"),
+	TRIM: Color("27406f"), TRIM_LIGHT: Color("4c6da6"), LINING: Color("fffaf0"), JADE: Color("5cc49a"), GUARD: Color("5a4256"),
+	HAT: Color("2c3a63"), HAT_DARK: Color("1d2748"), HAT_LIGHT: Color("506399"),
 }
 ## Cropped knit sweater with a coral hem, jeans, white sneakers.
 const _MODERN: Dictionary[int, Color] = {
@@ -53,6 +56,20 @@ const _WRAP: Dictionary[int, Color] = {
 	COAT: Color("f0eadb"), COAT_DARK: Color("b7a9a8"), GOLD: Color("8c2f3a"), PANTS: Color("6f4a4a"), PANTS_DARK: Color("4b303a"), BOOT: Color("33262f"), BOOT_DARK: Color("221821"),
 	SASH: Color("c23b3b"), SASH_DARK: Color("7f2436"), SASH_SHADE: Color("7f2436"), SASH_FOLD: Color("ec7a66"), WRAP: Color("d9b27a"), WRAP_DARK: Color("a77d4e"),
 	HAIR: Color("2a2028"), HAIR_LIGHT: Color("5d4a55"), IRIS: Color("4a2c22"), RIBBON: Color("c23b3b"),
+}
+## Sky-blue gown with navy hems, pale trousers, cloth shoes.
+const _GOWN: Dictionary[int, Color] = {
+	SKIN: Color("ffdcbd"), SKIN_DARK: Color("e0a188"), SKIN_FAR: Color("efbd9f"),
+	COAT: Color("8fc3e6"), COAT_DARK: Color("5f93c4"), COAT_LIGHT: Color("c3e3f5"), COAT_FAR: Color("74a9d2"),
+	PANTS: Color("f4efe6"), PANTS_DARK: Color("cdc3cf"), PANTS_FAR: Color("d5cdd6"), PANTS_FAR_DARK: Color("b0a5b8"), SHOE: Color("2f3354"), SHOE_DARK: Color("1f2140"), SOLE: Color("f6efe0"),
+	SASH: Color("27406f"), SASH_DARK: Color("192b50"), HAIR: Color("2a2433"), HAIR_LIGHT: Color("5f5873"), IRIS: Color("463049"), RIBBON: Color("3a4f84"), GOLD: Color("e9bd5b"),
+}
+## Jade-green coat with gold lines, red sash, leather boots.
+const _TUNIC: Dictionary[int, Color] = {
+	SKIN: Color("fbd0aa"), SKIN_DARK: Color("d9957a"), SKIN_FAR: Color("e6b08f"),
+	COAT: Color("4d9088"), COAT_DARK: Color("2f6569"), COAT_LIGHT: Color("8cc4b4"), COAT_FAR: Color("3d7a77"), TRIM: Color("20404a"), TRIM_LIGHT: Color("c9a25a"), LINING: Color("f6efe0"),
+	PANTS: Color("6a6480"), PANTS_DARK: Color("4c4766"), PANTS_FAR: Color("57516e"), PANTS_FAR_DARK: Color("3f3a57"), BOOT: Color("4a3a4e"), SHOE: Color("4a3a4e"), SHOE_DARK: Color("35293a"), SOLE: Color("c9b7a2"),
+	SASH: Color("c9483f"), SASH_DARK: Color("8f2c33"), HAIR: Color("2f2833"), HAIR_LIGHT: Color("6d6070"), IRIS: Color("463049"), RIBBON: Color("c9483f"), GOLD: Color("d9a94e"), WOOD: Color("3a3350"),
 }
 ## Washed-out blue shirt, straw belt and sandals; hair without gloss.
 const _RAGS: Dictionary[int, Color] = {
@@ -85,7 +102,7 @@ const _PLAIN: Dictionary[int, int] = {
 	PANTS_DARK: PANTS, PANTS_FAR: PANTS, PANTS_FAR_DARK: PANTS, PANTS_MID: PANTS, PANTS_MID_DARK: PANTS, KNEE_SHADE: PANTS,
 	BOOT_DARK: BOOT, BOOT_LIGHT: BOOT, BOOT_FAR: BOOT, BOOT_FAR_DARK: BOOT, SHOE_DARK: SHOE, SHOE_FAR: SHOE, SHOE_MID: SHOE, SHOE_MID_DARK: SHOE,
 	SOLE: SHOE, SOLE_FAR: SHOE, SASH_DARK: SASH, SASH_SHADE: SASH, SASH_FAR: SASH, HAIR_LIGHT: HAIR, STEEL_DARK: STEEL,
-	SKIN_LIGHT: SKIN, SKIN_MID: SKIN, STUBBLE: SKIN, WRAP_DARK: WRAP,
+	SKIN_LIGHT: SKIN, SKIN_MID: SKIN, STUBBLE: SKIN, WRAP_DARK: WRAP, HAT_DARK: HAT, HAT_LIGHT: HAT,
 }
 const _DARK_LUMINANCE: float = 0.16
 
@@ -98,6 +115,7 @@ func _init(outfit: SideLook.Outfit = SideLook.Outfit.ROBE) -> void:
 		colors[id] = _REFERENCE[id]
 	var presets: Dictionary[SideLook.Outfit, Dictionary] = {
 		SideLook.Outfit.MODERN: _MODERN, SideLook.Outfit.BARE_CHEST: _BARE_CHEST, SideLook.Outfit.WRAP: _WRAP,
+		SideLook.Outfit.GOWN: _GOWN, SideLook.Outfit.TUNIC: _TUNIC,
 		SideLook.Outfit.RAGS: _RAGS, SideLook.Outfit.HOMESPUN: _RAGS.merged(_HOMESPUN, true),
 	}
 	var preset: Dictionary = presets.get(outfit, {})
@@ -117,11 +135,13 @@ func dye_coat(coat: Color, is_modern: bool) -> void:
 	colors[TAIL_FAR] = coat.lerp(_SHADE, 0.22 * depth)
 	colors[COAT_LIGHT] = coat.lerp(_WARM_LIGHT, 0.36)
 	colors[COAT_LIT] = coat.lerp(_WARM_LIGHT, 0.55)
+	colors[TRIM] = coat.lerp(Color("1d1838"), 0.72)
 	if is_modern:
 		for id: int in [SASH, SASH_DARK, SASH_SHADE, SASH_FAR]:
 			colors[id] = colors[{SASH: COAT, SASH_DARK: COAT_DARK, SASH_SHADE: COAT_DARK, SASH_FAR: COAT_FAR}[id]]
 	elif coat.get_luminance() < _DARK_LUMINANCE:
-		# A dark sash would vanish on a dark coat.
+		# A dark sash and dark hems would vanish on a dark coat.
+		colors[TRIM] = Color("c9a25a")
 		colors[SASH] = Color("8c3140")
 		colors[SASH_DARK] = Color("64203a")
 		colors[SASH_SHADE] = Color("5a1c36")

@@ -14,7 +14,7 @@ extends RefCounted
 const NONE: float = INF
 
 ## Whose face it has; see SideHeads.
-enum Head { WOMAN, MAN, GAUNT }
+enum Head { WOMAN, MAN, SCHOLAR, GAUNT }
 
 var head: Head = Head.WOMAN
 var abdomen: float = 13.0

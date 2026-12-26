@@ -30,6 +30,7 @@ const _CUTS: Dictionary[SideLook.Hair, Array] = {
 ## What a man wears for a cut that is not his own.
 const _LIKE: Dictionary[SideLook.Hair, SideLook.Hair] = {
 	SideLook.Hair.LONG: SideLook.Hair.TOPKNOT, SideLook.Hair.BUN: SideLook.Hair.TOPKNOT, SideLook.Hair.SHORT: SideLook.Hair.CROPPED,
+	SideLook.Hair.PONYTAIL: SideLook.Hair.TOPKNOT, SideLook.Hair.HALF_UP: SideLook.Hair.TOPKNOT,
 }
 const _LINE: float = SideBrush.LINE * 2.0
 

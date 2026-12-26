@@ -66,9 +66,3 @@ func make_run(phase: float, effort: float, low: float) -> SidePose:
 
 func make_run_facing(phase: float, aim: float) -> SidePose:
 	return _turn(make_run(phase, 0.0, 0.0), phase, aim, _HIP_RUN)
-
-
-func _turn(pose: SidePose, phase: float, aim: float, hip: float) -> SidePose:
-	_face(pose, aim)
-	pose.v[SidePose.HZ] = hip * sin(TAU * (phase - 0.05))
-	return pose

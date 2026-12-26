@@ -44,7 +44,13 @@ func _paint_side() -> void:
 	SideHeads.paint(_brush, s)
 	if s.is_back:
 		SideClothPainter.paint_headband(_brush, s)
-		return
+	else:
+		_paint_near_side(trunk, far, holds)
+
+
+# What lies over the trunk: the weapon and the arm nearest to the viewer.
+func _paint_near_side(trunk: SideBrawlerTrunk, far: SideBrawlerArm, holds: bool) -> void:
+	var s := _s
 	if s.has_spear:
 		if holds:
 			far.paint_palm()
@@ -80,6 +86,8 @@ func _paint_full() -> void:
 	if s.is_front:
 		SideGearPainter.paint_scabbard_end(_brush, s)
 		SideClothPainter.paint_headband(_brush, s)
+	else:
+		_paint_upright_spear()
 	var arms: Array[SideBrawlerArm] = [SideBrawlerArm.new(_brush, s, SideRig.FAR, false), SideBrawlerArm.new(_brush, s, SideRig.NEAR, false)]
 	for arm: SideBrawlerArm in arms:
 		_paint_arm_behind(arm)
@@ -93,8 +101,8 @@ func _paint_full() -> void:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	else:
 		SideGearPainter.paint_scabbard_end(_brush, s)
-	if s.has_spear:
-		SideSpearPainter.paint(_brush, s)
+	if s.is_front:
+		_paint_upright_spear()
 	for arm: SideBrawlerArm in arms:
 		if arm.get_lead() > _AHEAD:
 			_paint_arm_ahead(arm, torso)

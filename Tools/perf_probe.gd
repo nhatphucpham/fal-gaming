@@ -96,6 +96,8 @@ func _run() -> bool:
 	await _sample("studio_idle", IDLE_FRAMES, Callable())
 	(_main.current_screen as StudioScreen).toggle_play()
 	await _sample("studio_playing", IDLE_FRAMES * 4, Callable())
+	# Again, so that what the studio drew from the RNG does not move the hops.
+	seed(SEED)
 	_main.show_title()
 	await _wait(SETTLE_SEC)
 	await _sample("title", IDLE_FRAMES, Callable())
