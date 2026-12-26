@@ -58,6 +58,7 @@ func _paint_sword_arm() -> void:
 
 
 func _paint_near_arm(torso: PackedVector2Array) -> void:
+	SideProps.paint_middle(_brush, _s)
 	_paint_blade()
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)

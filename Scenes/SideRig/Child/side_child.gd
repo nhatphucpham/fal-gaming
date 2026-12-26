@@ -51,7 +51,7 @@ static func make_body() -> SideBody:
 	body.manners = {
 		&"clip.stand": &"clip.child_stand", &"clip.stand_facing": &"clip.child_stand_facing", &"clip.cheer": &"clip.child_cheer",
 		&"clip.jump": &"clip.child_jump", &"clip.bow": &"clip.child_bow", &"clip.laugh": &"clip.child_laugh",
-		&"clip.cry": &"clip.child_cry", &"clip.rage": &"clip.child_sulk",
+		&"clip.cry": &"clip.child_cry", &"clip.rage": &"clip.child_sulk", &"clip.read": &"clip.child_read", &"clip.fan": &"clip.child_fan",
 	}
 	body.depth = SideBody.make_joints({SideRig.SH: 3.9, SideRig.EL: 4.8, SideRig.WR: 5.4, SideRig.HA: 5.5, SideRig.FI: 5.7, SideRig.HIP: 2.6, SideRig.KN: 3.2, SideRig.AN: 3.0, SideRig.TOE: 3.8, SideRig.SOLE: 3.0},
 		{SideRig.KNOT: 5.0, SideRig.TEMPLE: -5.0}, 0.0)

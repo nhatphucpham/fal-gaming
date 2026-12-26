@@ -27,6 +27,8 @@ func _initialize() -> void:
 			_test_actions(look)
 			_test_gaits(look)
 	_test_throw()
+	_test_effects()
+	_test_props()
 	_test_wardrobes()
 	_test_fighter_words()
 	_test_slender_words()
@@ -92,6 +94,53 @@ func _check_grip(motion: SideMotion, what: String) -> void:
 		var near := Geometry2D.get_closest_point_to_segment(frame.at[joint], butt, tip)
 		var off := near.distance_to(frame.at[joint])
 		_check(off < GRIP_SLACK + absf(frame.sine) * 14.0, "%s at %.2f s keeps hand %d on the shaft: %.1f" % [what, motion._clip_frame / SideMotion.CLIP_FPS, joint, off])
+
+
+# Every effect a clip asks for is known, comes at its time and goes away.
+func _test_effects() -> void:
+	var look := SideLook.new(SideLook.Outfit.BARE_CHEST)
+	look.body = SideBodies.Kind.FIGHTER
+	_check(_count_effects(look, &"clip.fist_critical") > 5, "a fighter's critical breaks stone")
+	look = SideLook.new(SideLook.Outfit.TUNIC, SideLook.Weapon.SWORD)
+	look.body = SideBodies.Kind.SCHOLAR
+	_check(_count_effects(look, &"clip.blade_critical") > 2, "a swordsman's critical has its effects")
+	var motion := SideMotion.new(look)
+	motion.play(&"clip.blade_critical")
+	motion.step(2.3)
+	_check(motion.fx.ink != null and motion.fx.ink.burst_age < 0.0, "his blows hang in the air as ink")
+	motion.play(&"clip.stand")
+	_check(motion.fx.ink == null, "ink does not outlive a clip that was left")
+
+
+func _count_effects(look: SideLook, clip_id: StringName) -> int:
+	var motion := SideMotion.new(look)
+	var seen: Dictionary[SideFx, bool] = {}
+	motion.play(clip_id)
+	while not motion.has_ended():
+		motion.step(SideMotion.STEP_SEC)
+		for fx: SideFx in motion.fx._effects:
+			seen[fx] = true
+	motion.step(2.0)
+	_check(not motion.fx.is_busy(), "the effects of %s end" % clip_id)
+	return seen.size()
+
+
+# The brush is where the word is being written, on every body.
+func _test_props() -> void:
+	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
+		var look := SideLook.new(SideLook.Outfit.GOWN)
+		look.body = body_kind
+		var motion := SideMotion.new(look)
+		motion.play(&"clip.write")
+		var farthest := 0.0
+		while motion.frame.pose.v[SidePose.WORD] < 1.0:
+			motion.step(SideMotion.STEP_SEC)
+			var word := motion.frame.pose.v[SidePose.WORD]
+			if word > 0.0:
+				var tip := SideWriting.get_tip(word)
+				var goal := (SideWriting.DESK * Vector2(tip.x, tip.y) + SideWriting.HAND - Vector2(0.0, tip.z * SideWriting.LIFT)) * SideProps.SIZE * motion.body.leg_scale
+				farthest = maxf(farthest, motion.frame.at[SideRig.HA].distance_to(goal))
+		_check(farthest < 5.0, "%s writes on the paper: %.1f off" % [SideBodies.Kind.find_key(body_kind), farthest])
 
 
 # Struck from near or far, the blow gets to the target.

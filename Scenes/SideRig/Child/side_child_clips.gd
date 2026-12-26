@@ -7,7 +7,7 @@ extends RefCounted
 ## `qF`...), the face (`eyes`, `lips`, `brow`, `look_x`...) and toys (`prop`).
 
 ## See SideClips.LOOP_FRAMES.
-const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.child_stand": 216.0, &"clip.child_stand_facing": 154.0}
+const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.child_stand": 216.0, &"clip.child_stand_facing": 154.0, &"clip.child_read": 290.0, &"clip.child_fan": 236.0}
 
 const _CLAP: Array = [
 		[4, "j", {"hy": 49.4, "oF": -19, "oB": -19, "qF": -19, "qB": -19, "hF": Vector2(19.5, 5.8), "hB": Vector2(20.1, 5.8)}],
@@ -265,7 +265,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[8, "l", {}],
 	],
 	&"clip.child_pinwheel": [
-		[14, "io", {"sp": 1, "fx": -4.5, "gx": 5.4, "oF": -16, "qF": -16, "prop": 2, "grip": 47.2, "open": 0, "whirl": 84, "hF": Vector2(27.5, 8.3), "hB": Vector2(2.9, 27.7)}],
+		[14, "io", {"sp": 1, "fx": -4.5, "gx": 5.4, "oF": -16, "qF": -16, "prop": 7, "grip": 47.2, "open": 0, "whirl": 84, "hF": Vector2(27.5, 8.3), "hB": Vector2(2.9, 27.7)}],
 		[22, "io", {"hy": 50.5, "sp": -5, "bd": -4, "hd": -5, "lips": 5, "puff": 1, "whirl": 216}],
 		[10, "o", {"hx": -1.8, "sp": 6, "bd": 5, "hd": 1, "lips": 3, "brow": 1, "whirl": 416}],
 		[34, "l", {"bd": 7, "puff": 0.2, "whirl": 1096}],
@@ -285,8 +285,44 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[16, "io", {"sp": -3, "grip": -12, "whirl": 3256, "hF": Vector2(-3.6, -31.9)}],
 		[18, "io", {"sp": 1, "bd": 0, "hd": 0, "oF": -16, "oB": 0, "qF": -16, "qB": 0, "eyes": 0, "grip": 47.2, "whirl": 3364, "hF": Vector2(27.5, 8.3), "hB": Vector2(2.9, 27.7)}],
 	],
+	# A short arm and a big head: book and fan are held well out before it.
+	&"clip.child_read": [
+		[20, "io", {"sp": 2, "bd": 3, "hd": 9, "fx": -4.5, "gx": 5.4, "prop": 1, "use": 0, "open": 0, "look_y": 0.4, "hF": Vector2(24, 15.5), "hB": Vector2(22, 17)}, {"aim": 142}],
+		[40, "io", {"bd": 4}],
+		[40, "io", {"bd": 3}],
+		[14, "io", {"hB": Vector2(27, 9)}],
+		[22, "io", {"hd": 11, "use": 1, "hB": Vector2(20, 9)}],
+		[1, "l", {"use": 0}],
+		[18, "io", {"hd": 9, "hB": Vector2(22, 17)}],
+		[18, "io", {"hd": 14}],
+		[18, "io", {"hd": 7}],
+		[18, "io", {"hd": 14}],
+		[18, "io", {"hd": 7}],
+		[18, "io", {"sp": -1, "hd": -4, "eyes": 2, "lips": 1, "look_y": 0}, {"aim": 140}],
+		[42, "l", {}],
+		[23, "io", {"sp": 2, "hd": 9, "eyes": 0, "lips": 0, "look_y": 0.4}, {"aim": 142}],
+	],
+	&"clip.child_fan": [
+		[20, "io", {"sp": 1, "fx": -4.5, "gx": 5.4, "prop": 2, "use": 0, "open": 0, "hF": Vector2(25, 16), "hB": Vector2(2.9, 27.7)}, {"aim": 118}],
+		[10, "o", {"hd": -4, "use": 1, "lips": 1}, {"aim": 124}],
+		[18, "l", {}],
+		[13, "io", {}, {"aim": 108}],
+		[13, "io", {}, {"aim": 136}],
+		[13, "io", {}, {"aim": 108}],
+		[13, "io", {}, {"aim": 136}],
+		[13, "io", {"hd": -8, "eyes": 2}, {"aim": 108}],
+		[13, "io", {}, {"aim": 136}],
+		[13, "io", {}, {"aim": 108}],
+		[13, "io", {}, {"aim": 136}],
+		[13, "io", {}, {"aim": 108}],
+		[13, "io", {}, {"aim": 136}],
+		[14, "io", {"hd": -3, "eyes": 0}, {"aim": 118}],
+		[14, "o", {"use": 0}, {"aim": 112}],
+		[24, "l", {}],
+		[26, "io", {"hd": 0, "lips": 0}, {"aim": 118}],
+	],
 	&"clip.child_draw": [
-		[22, "io", {"hx": -7.2, "hy": 18.6, "sp": 30, "bd": 12, "hd": -8, "fx": -1.8, "gx": 6.1, "oF": 4, "oB": -7, "qF": 4, "qB": -7, "prop": 1, "grip": 6, "open": 0, "hF": Vector2(17.7, 16.1), "hB": Vector2(6.6, 15.8)}],
+		[22, "io", {"hx": -7.2, "hy": 18.6, "sp": 30, "bd": 12, "hd": -8, "fx": -1.8, "gx": 6.1, "oF": 4, "oB": -7, "qF": 4, "qB": -7, "prop": 6, "grip": 6, "open": 0, "hF": Vector2(17.7, 16.1), "hB": Vector2(6.6, 15.8)}],
 		[21, "io", {"sp": 32, "hd": 0, "look_y": 0.7, "oF": 4, "qF": 4, "sketch": 0, "hF": Vector2(29.1, 26.4)}, {"aim": 26}],
 		[9, "l", {"sketch": 0.033, "hF": Vector2(23.6, 28.7)}, {"aim": 26}],
 		[9, "l", {"sketch": 0.067, "hF": Vector2(20.9, 25.7)}, {"aim": 26}],

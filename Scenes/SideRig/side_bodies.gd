@@ -93,6 +93,7 @@ static func _make_scholar() -> SideBody:
 	body.manners = {
 		&"clip.stand": &"clip.scholar_stand", &"clip.bow": &"clip.scholar_bow", &"clip.laugh": &"clip.scholar_laugh",
 		&"clip.cry": &"clip.scholar_cry", &"clip.think": &"clip.scholar_think", &"clip.rage": &"clip.scholar_rage",
+		&"clip.guard": &"clip.blade_guard", &"clip.cut": &"clip.blade_cut", &"clip.combo": &"clip.blade_combo", &"clip.critical": &"clip.blade_critical",
 	}
 	body.depth = SideBody.make_joints({SideRig.SH: 7.6, SideRig.EL: 8.5, SideRig.WR: 9.0, SideRig.HA: 9.0, SideRig.FI: 9.0, SideRig.HIP: 3.6, SideRig.KN: 4.0, SideRig.AN: 3.8, SideRig.TOE: 3.8, SideRig.SOLE: 3.8},
 		{SideRig.TIP: 9.0, SideRig.MID: 9.0, SideRig.BUTT: 9.0, SideRig.MOUTH: -8.6, SideRig.HILT: -8.6, SideRig.SCABBARD_END: -10.6}, 0.0)

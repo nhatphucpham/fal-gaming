@@ -22,10 +22,11 @@ func _paint_side() -> void:
 	trunk.paint_torso()
 	trunk.paint_collar()
 	trunk.paint_sash()
-	SideToys.paint(_brush, s)
 	SideHeads.paint(_brush, s)
 	SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
 	SideChildFace.paint_falling_tears(_brush, s)
+	# A book comes before the big head.
+	SideProps.paint_middle(_brush, s)
 	if s.depth[SideRig.WR + s.far] > 0.0:
 		# Folded arms: the far one reaches round before the body.
 		far.paint_side(PackedVector2Array(), true)
@@ -59,7 +60,6 @@ func _paint_full() -> void:
 		SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_B)
 		SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
 		return
-	SideToys.paint(_brush, s)
 	SideHeads.paint(_brush, s)
 	_paint_arms_ahead(arms)
 

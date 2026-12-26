@@ -24,10 +24,11 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideCords` (what hangs loose from a look).
 - The moves: `SideRig` (joints and the maths), `SidePose` (one pose as a flat
   list of numbers), `SideKeys` (key lists to poses), `SideClips`,
-  `SideGestures`, `SideFistClips`, `SideSpearClips` and
-  `SideScholarClips` (the clips), `SideChildClips` (a child's, open to all),
-  `SideGait`, `SideFighterGait`, `SideScholarGait` and `SideChildGait`
-  (walk, run, sprint; a child also skips).
+  `SideGestures`, `SideFistClips`, `SideSpearClips`, `SideScholarClips`,
+  `SideBladeClips` (the swordsman's cuts), `SideStudyClips` with
+  `SideWriting` (reading, writing, tea) and `SideChildClips` (a child's, open
+  to all) (the clips), `SideGait`, `SideFighterGait`, `SideScholarGait` and
+  `SideChildGait` (walk, run, sprint; a child also skips).
 - One moment: `SideMotion` steps the clip or gait, with `SideArms` (supple
   arms), `SideStrands` (hair, ribbons, coat tails, wide
   sleeves with `SideCuff`), `SideScabbard`, `SideFlight` (a spear in the air), and
@@ -40,10 +41,16 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideMuscle` and `Brawler/`; the slender man's: `Scholar/`, with
   `SideTube` for limbs that bend like cloth, `SideGown` and `SideGrip` for
   fists round a hilt; a child's: `Child/`, measures (`SideChild`), gait and
-  clips included, with `SideToys` (stick, pinwheel, a flower drawn on the
-  ground) that any body may hold; a spear: `SideSpearPainter`. All draw through
+  clips included; a spear: `SideSpearPainter`. All draw through
   `SideBrush`; `SideTraces` adds
   ground shade, sword trail and wind.
+- Things and effects: `SideProps` (book, fan, brush, cup, sheet in the
+  near hand; the stick and pinwheel of `SideToys`, which also draws a flower
+  on the ground) with `SideFurniture` (desk, tea table, stool); `Fx/`:
+  `SideFxPlayer` starts what the keys ask for, `SideFx` is one effect and
+  the table of kinds, painted by `SidePuffFx`, `SideGlintFx`, `SideStoneFx`,
+  `SideStoneFist` (both from `SideStone`); `SideInk` keeps the swordsman's
+  great blows in the air as brush strokes.
 - Who wears what: `SideLook`, `SidePalette`, `SideFace`.
 
 ## Data
@@ -108,6 +115,22 @@ owner approved. `Tests/side_rig_reference.json` holds joints and strands of
 that drawing for ten clips; the test compares against them, so change a
 number there only when the look itself is to change.
 
+### Effects and things in hand
+
+A key's `fx` option lists effects as `[kind, x, y, towards, size]`, x from
+the body. They start when the key ends (`swing` and `gravity` when it
+starts), live as long as `SideFx`'s table says and are painted behind or
+before the figure in the same draw call. A clip that gathers strength
+(`gravity`) breaks stone with each of its blows. `ink` starts the ink, `burst`
+ends it; leaving the clip drops it. An unknown kind is passed over: the
+spear critical's tiger (`ho`, `homat`) waits for its painter.
+
+The pose's `prop` puts a thing in the near hand, along the line a blade
+would have; `use` opens, tips or turns it. `table` and `set` bring the
+furniture, made to the body's measure. A hand key `{"at": point}` is a place on
+that furniture, so every body writes on the paper. A figure with a spear
+keeps the spear.
+
 ## Public API
 
 | Member | Kind | Description |
@@ -130,6 +153,8 @@ number there only when the look itself is to change.
 | A hat | an entry in `SideLook.Hat`, its outline in the head painter, its word in `SideCasting.HATS` and a `Wardrobe` |
 | A weapon | an entry in `SideLook.Weapon`, a `SideWeapon` with its clips, an entry in `SideWeapon.get_weapon` and in `SideCasting.WEAPONS`, its painter |
 | A move | a key list in one of the clip files and, for scripts, an entry in `SideMoves` |
+| An effect | a row in `SideFx`'s table and a function that paints it, its name in a key's `fx` |
+| A thing to hold | an entry in `SideProps.Held` and its painter, `prop` in a clip |
 | Another type (an old man, a fat one) | an entry in `SideBodies` with its measures and gait, a head and a dress, a `Wardrobe` under its body word |
 
 ## Tests
@@ -142,7 +167,8 @@ who is cast.
 
 `Tests/side_combination_test.gd`: the weapon standard for every body with
 every weapon (a clip for each action, blows that reach, hands that stay on
-the shaft, feet on the ground, no jumps), a thrown spear, every outfit and
+the shaft, feet on the ground, no jumps), a thrown spear, effects that come and end, a brush that stays on the
+paper, every outfit and
 hair of every wardrobe, and the words that dress a fighter, a scholar and a swordsman.
 
 `Tests/side_child_test.gd`: the words for children, that none holds a weapon
@@ -152,10 +178,14 @@ size.
 ## Performance
 
 A figure is one draw call of 4,000 to 9,000 triangles. Painting costs about
-1.6 ms (a child), 2 ms (the woman, the slender man) to 3.6 ms (the bare-chested man) on a desktop core and a
-1/30 s step of the motion 0.6 to 0.8 ms, so the stage repaints it 30 times a
+1.6 ms (a child), 2 ms (the woman, the slender man) to 3.6 ms (the
+bare-chested man) on a desktop core and a
+1/30 s step of the motion 0.6 to 1.1 ms, so the stage repaints it 30 times a
 second in action and 15 at rest, and the curves are only as fine as the
 pixels need.
+
+A fighter's critical with its rocks averages 3.4 ms and peaks at 13,300
+triangles for a few frames; the swordsman's costs what his other cuts do.
 
 ## Known limits
 
@@ -164,13 +194,12 @@ pixels need.
 - A figure that fades in shows its overlapping pieces.
 - Four types so far: old, fat, poor people and other races keep
   the board's figure, and so do men in modern clothes or armour.
-- The swordsman fights with the common sword clips; the reference's own
-  (one hand, the other in a sword-finger pose, his critical) and the
-  scholar's props (book, brush, fan, cup) are not ported.
 - A child's butterfly, kite, chalk squares and tree of the reference are not
   ported, nor are hats: a child with a hat keeps the board's figure. Clips
   written for a child look plainer on grown figures, whose faces do not
   follow them.
-- The strong man's rock effects of the reference (falling stones, cracked
-  ground, the spear's tiger) are not drawn yet; the clips carry them as `fx`,
-  which nothing reads. His afterimages are pale like everyone's.
+- Of the swordsman's preview, the dash through bamboo, the leap, and the
+  paper background and seal of his critical are not ported.
+- The spear critical's tiger is not drawn; it breaks stone like the fists'.
+- Writing at the desk is mirrored while the writer faces left; the sheet
+  shown at the end always reads right.

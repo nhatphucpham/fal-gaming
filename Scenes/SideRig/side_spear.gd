@@ -16,8 +16,8 @@ const _BESIDE_HAND := Vector2(22, 11)
 const _LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump", &"clip.child_trip"]
 const _LEVEL: Dictionary = {"hold": 1, "two": 0, "sa": 94, "gF": 52}
 const _LEVEL_HAND := Vector2(-7, 29)
-## What only an empty near hand does: spread wide, or play with something.
-const _FREE_HAND: Array[String] = ["oF", "qF", "prop", "sketch"]
+## What only an empty near hand does: spread wide, or draw on the ground.
+const _FREE_HAND: Array[String] = ["oF", "qF", "sketch"]
 
 
 func _init() -> void:

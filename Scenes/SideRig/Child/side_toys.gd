@@ -1,11 +1,8 @@
 class_name SideToys
 extends RefCounted
-## What a figure plays with in its near hand, by the pose's PROP: a stick to
-## draw in the dust and a pinwheel; and the flower the stick has drawn. The
-## stick goes under the hand, the pinwheel's sails over everything.
-
-const STICK: float = 1.0
-const PINWHEEL: float = 2.0
+## The toys among SideProps: a stick to draw in the dust and a pinwheel; and
+## the flower the stick has drawn. The stick goes under the hand, the
+## pinwheel's sails over everything.
 
 const _WOOD := Color("a8683f")
 const _BAMBOO := Color("d9a35c")
@@ -18,14 +15,11 @@ static var _flower: Array[PackedVector2Array] = []
 
 
 static func paint(brush: SideBrush, s: SideSubject) -> void:
-	var toy := s.v[SidePose.PROP]
-	if toy > 0.0:
-		brush.draw(SideBrush.limb(_get_point(s, 180.0, 2.5), _get_tip(s), 0.9 if toy == STICK else 0.7, 0.6), _WOOD if toy == STICK else _BAMBOO, _LINE)
+	var is_stick := s.v[SidePose.PROP] == SideProps.Held.STICK
+	brush.draw(SideBrush.limb(_get_point(s, 180.0, 2.5), _get_tip(s), 0.9 if is_stick else 0.7, 0.6), _WOOD if is_stick else _BAMBOO, _LINE)
 
 
 static func paint_sails(brush: SideBrush, s: SideSubject) -> void:
-	if s.v[SidePose.PROP] != PINWHEEL:
-		return
 	var at := _get_tip(s)
 	var turn := deg_to_rad(s.v[SidePose.WHIRL])
 	for index: int in 4:
@@ -56,7 +50,7 @@ static func paint_sketch(brush: SideBrush, s: SideSubject) -> void:
 
 
 static func _get_tip(s: SideSubject) -> Vector2:
-	return _get_point(s, 0.0, 15.0 * s.frame.body.hand_scale / SideChild.HAND_SCALE if s.v[SidePose.PROP] == STICK else 13.0)
+	return _get_point(s, 0.0, 15.0 * s.frame.body.hand_scale / SideChild.HAND_SCALE if s.v[SidePose.PROP] == SideProps.Held.STICK else 13.0)
 
 
 # A point `length` from the hand, `turned` degrees from the way it holds the toy.

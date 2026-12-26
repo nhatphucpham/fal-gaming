@@ -21,6 +21,8 @@ var is_crying: bool = false
 ## 0..1, moves the tears down.
 var tear_phase: float = 0.0
 var is_blinking: bool = false
+## The figure is shown looking left: writing on it is turned back.
+var is_mirrored: bool = false
 
 
 func get_mood() -> Vector4:
