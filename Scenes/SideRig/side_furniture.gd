@@ -1,0 +1,88 @@
+class_name SideFurniture
+extends RefCounted
+## A writing desk with paper, ink and brushes, a low tea table with its pot
+## and a stool. They grow out of the ground with the pose's SET.
+## [codeblock]
+## SideFurniture.paint_table(brush, subject)
+## [/codeblock]
+
+const _LEG := Color("7a4436")
+const _FRAME := Color("8a4f3d")
+const _TOP := Color("b9745a")
+const _EDGE := Color("a05c47")
+const _SEAT := Color("a8644a")
+const _CHINA := Color("eaf6f0")
+const _BLUE := Color("4c8fb4")
+const _LINE: float = 2.5
+const _STOOL_X: float = -3.0
+
+
+static func paint_table(brush: SideBrush, s: SideSubject) -> void:
+	var v := s.v
+	var is_tea := v[SidePose.TABLE] == SideProps.Table.TEA
+	var before := _set_up(brush, s)
+	if is_tea:
+		_paint_board(brush, Vector2(34.0, 70.0), -31.0, Vector2(5.0, 4.0))
+		_paint_tea(brush, -31.0)
+	else:
+		_paint_board(brush, Vector2(14.0, 60.0), -38.0, Vector2(9.0, 6.0))
+		_paint_paper(brush, v)
+		_paint_ink(brush, v[SidePose.PROP] == SideProps.Held.BRUSH)
+	brush.canvas.transform = before
+
+
+static func paint_stool(brush: SideBrush, s: SideSubject) -> void:
+	var before := _set_up(brush, s)
+	brush.canvas.transform = brush.canvas.transform.translated_local(Vector2(_STOOL_X, 0.0))
+	for side: float in [-1.0, 1.0]:
+		brush.draw(PackedVector2Array([Vector2(9 * side, -22), Vector2(10.4 * side, 2), Vector2(7.4 * side, 2), Vector2(5.4 * side, -22)]), _FRAME, _LINE)
+	brush.draw(_box(-9, -10, 18, 2.6), _FRAME, _LINE)
+	brush.draw(_box(-12, -26, 24, 4.6), _SEAT, _LINE)
+	brush.canvas.transform = before
+
+
+# Returns the canvas's transform to put back.
+static func _set_up(brush: SideBrush, s: SideSubject) -> Transform2D:
+	var before := brush.canvas.transform
+	var size := SideProps.SIZE * s.frame.body.leg_scale
+	brush.canvas.transform = before * Transform2D(Vector2(size, 0.0), Vector2(0.0, size * s.v[SidePose.SET]), Vector2.ZERO)
+	return before
+
+
+# `ends`: from and to; `size`: how deep the top looks, how high the frame.
+static func _paint_board(brush: SideBrush, ends: Vector2, y: float, size: Vector2) -> void:
+	for x: float in [ends.x + 2.0, ends.y - 5.0]:
+		brush.draw(_box(x, y, 3.4, 3.0 - y), _LEG, _LINE)
+	brush.draw(_box(ends.x + 3.0, y + 1.0, ends.y - ends.x - 6.0, size.y), _FRAME, _LINE)
+	brush.draw(PackedVector2Array([Vector2(ends.x, y), Vector2(ends.x + 5.0, y - size.x), Vector2(ends.y + 3.0, y - size.x), Vector2(ends.y, y)]), _TOP, _LINE)
+	brush.draw(_box(ends.x - 0.6, y - 0.4, ends.y - ends.x + 1.2, 3.2), _EDGE, _LINE)
+
+
+static func _paint_tea(brush: SideBrush, y: float) -> void:
+	var handle := ShapeCanvas.smooth([Vector2(45.8, -37), Vector2(42.6, -38.6), Vector2(42.6, -41.4), Vector2(45.8, -43)], 4)
+	brush.trim(handle, SideBrush.INK, 3.2)
+	brush.trim(handle, _CHINA, 1.1)
+	brush.draw(PackedVector2Array([Vector2(58, -39), Vector2(61.6, -39.8), Vector2(63.6, -43), Vector2(61.4, -43.4), Vector2(60, -41.8), Vector2(57, -41.6)]), _CHINA, _LINE)
+	brush.draw(ShapeCanvas.smooth([Vector2(46, y - 3.4), Vector2(46.2, -41), Vector2(48.6, -44.2), Vector2(52, -45), Vector2(55.8, -44.2), Vector2(58, -41), Vector2(58, y - 3.4)], 4), _CHINA, _LINE)
+	brush.draw(ShapeCanvas.smooth([Vector2(49, -45), Vector2(50.6, -46.8), Vector2(52.4, -47.2), Vector2(54, -46.6), Vector2(55, -45)], 3), _CHINA, _LINE)
+	brush.trim(ShapeCanvas.smooth([Vector2(46.6, -39), Vector2(52, -38), Vector2(57.4, -39)], 3), _BLUE, 1.0)
+
+
+static func _paint_paper(brush: SideBrush, v: PackedFloat32Array) -> void:
+	if v[SidePose.PROP] == SideProps.Held.SHEET:
+		return
+	brush.draw(SideWriting.DESK * PackedVector2Array([Vector2(-20, -11), Vector2(20, -11), Vector2(20, 11.4), Vector2(-20, 11.4)]), Color("fffaf0"), 1.8)
+	SideWriting.paint(brush, SideWriting.DESK, v[SidePose.WORD])
+
+
+static func _paint_ink(brush: SideBrush, is_brush_taken: bool) -> void:
+	brush.draw(PackedVector2Array([Vector2(41.6, -41.2), Vector2(42.6, -45), Vector2(50, -45), Vector2(50.4, -41.2)]), Color("4a4456"), 2.0)
+	brush.fill(SideBrush.ellipse(Vector2(46.2, -43.7), Vector2(2.8, 0.9)), Color("1c1626"))
+	if not is_brush_taken:
+		brush.trim(PackedVector2Array([Vector2(56, -44), Vector2(55.4, -60)]), SideBrush.INK, 3.0)
+		brush.trim(PackedVector2Array([Vector2(56, -44), Vector2(55.4, -60)]), Color("c98d4e"), 1.2)
+	brush.draw(PackedVector2Array([Vector2(53.4, -41), Vector2(53.6, -50), Vector2(58.6, -50), Vector2(58.8, -41)]), Color("5b9c86"), 2.0)
+
+
+static func _box(x: float, y: float, width: float, height: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(x, y), Vector2(x + width, y), Vector2(x + width, y + height), Vector2(x, y + height)])

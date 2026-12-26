@@ -180,7 +180,7 @@ func _test_every_clip() -> void:
 				_check(now.is_finite() and absf(now.x) < 330.0 and now.y > -260.0, "%s keeps its hand near: %s" % [clip_id, now])
 				_check(now.distance_to(hand) < FASTEST, "%s moves its hand without a jump: %.1f" % [clip_id, now.distance_to(hand)])
 				hand = now
-			_check(motion.has_ended() or SideClips.LOOP_FRAMES.has(clip_id), "%s ends" % clip_id)
+			_check(motion.has_ended() or SideClips.get_loop_frames(clip_id) > 0.0, "%s ends" % clip_id)
 			motion.play(&"clip.stand", false)
 			for _step: int in 24:
 				motion.step(SideMotion.STEP_SEC)

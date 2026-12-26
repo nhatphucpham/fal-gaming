@@ -66,6 +66,7 @@ var travel: float = 0.0
 var reach: float = 1.0
 var trail: Array[TrailPoint] = []
 var afterimages: Array[Afterimage] = []
+var fx := SideFxPlayer.new()
 var is_frozen: bool = false
 
 var _pose := SidePose.new() ## Before arms and reach: what the next move starts from.
@@ -131,6 +132,7 @@ func play(id: StringName, keeps_facing: bool = true, is_kneeling: bool = false) 
 	_loop_frames = SideClips.get_loop_frames(own_id)
 	_flight = null
 	_clip_frame = 0.0
+	fx.drop_ink()
 	clip_id = id
 	gait = Gait.NONE
 
@@ -157,6 +159,7 @@ func forget_travel(new_travel: float) -> void:
 	strands.forget_travel()
 	trail.clear()
 	afterimages.clear()
+	fx.clear()
 
 
 ## Turned to us or away from us.
@@ -226,6 +229,7 @@ func _tick(moved: float) -> void:
 	strands.step(frame, _seen_travel, STEP_SEC)
 	_steps += 1
 	_leave_traces()
+	_play_fx()
 
 
 # From letting go until the clip takes hold again.
@@ -239,6 +243,17 @@ func _follow_throw(before: SideFrame) -> void:
 		caught.v[SidePose.X] *= reach
 		_flight = SideFlight.new(before, SideFrame.new(caught, body), throw)
 	_flight.step(frame, CLIP_FPS * STEP_SEC)
+
+
+# What the clip set off on this step.
+func _play_fx() -> void:
+	const FRAMES: float = CLIP_FPS * STEP_SEC
+	if gait == Gait.NONE and _clip_frame < _keys.total_frames + FRAMES:
+		var cues := _keys.get_cues(_clip_frame - FRAMES, _clip_frame)
+		if not cues.is_empty():
+			fx.start(cues, frame, _seen_travel, reach)
+	if fx.is_busy():
+		fx.step(trail, FRAMES)
 
 
 func _next_clip_pose(free: PackedFloat32Array) -> SidePose:
@@ -339,7 +354,7 @@ func _leave_traces() -> void:
 		trail.pop_front()
 	if _steps % AFTERIMAGE_STEPS != 0:
 		return
-	if v[SidePose.GHOST] > 0.0:
+	if v[SidePose.GHOST] >= 1.0:
 		var image := Afterimage.new()
 		image.frame = frame
 		image.points = strands.points.duplicate(true)

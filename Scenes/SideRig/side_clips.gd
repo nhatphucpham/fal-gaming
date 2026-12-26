@@ -15,7 +15,7 @@ const AT_SIDE := Vector2(2.2, 30.9)
 ## way in.
 const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.stand": 110.0, &"clip.stand_facing": 110.0, &"clip.guard": 138.0, &"clip.guard_bare": 84.0, &"clip.shy": 194.0}
 ## Clips with the sword in hand from their first frame on.
-const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe"]
+const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical"]
 ## Where the target of the combo and the critical stands, and how far from it
 ## the combo's blows are struck.
 const TARGET_X: float = 134.0
@@ -26,10 +26,10 @@ const HITS: Dictionary[StringName, Array] = {
 	&"clip.strike": [20], &"clip.strikes": [20, 69, 118],
 }
 ## Clips written for any body and weapon: arms keep within a shoulder's reach.
-const _TABLES: Array[Dictionary] = [SideFistClips.CLIPS, SideSpearClips.CLIPS, SideScholarClips.CLIPS]
-const _TABLE_LOOPS: Array[Dictionary] = [SideFistClips.LOOP_FRAMES, SideSpearClips.LOOP_FRAMES, SideScholarClips.LOOP_FRAMES]
+const _TABLES: Array[Dictionary] = [SideFistClips.CLIPS, SideSpearClips.CLIPS, SideScholarClips.CLIPS, SideBladeClips.CLIPS, SideStudyClips.CLIPS]
+const _TABLE_LOOPS: Array[Dictionary] = [SideFistClips.LOOP_FRAMES, SideSpearClips.LOOP_FRAMES, SideScholarClips.LOOP_FRAMES, SideBladeClips.LOOP_FRAMES, SideStudyClips.LOOP_FRAMES]
 ## The hit of the critical that lands once the sword is back: it breaks.
-const LAST_IS_BURST: Array[StringName] = [&"clip.critical"]
+const LAST_IS_BURST: Array[StringName] = [&"clip.critical", &"clip.blade_critical"]
 
 const _STAND: Array = [
 	[14, "io", {"hF": AT_SIDE, "hB": "scab"}],
@@ -202,8 +202,9 @@ static func is_whirling(clip_id: StringName) -> bool:
 
 ## Frames on which a blow lands.
 static func get_hits(clip_id: StringName) -> Array:
-	if HITS.has(clip_id):
-		return HITS[clip_id]
+	for table: Dictionary in [HITS, SideBladeClips.HITS]:
+		if table.has(clip_id):
+			return table[clip_id]
 	var hits: Array = []
 	var frame := 0
 	for key: Array in get_keys(clip_id):
@@ -249,6 +250,11 @@ static func _make_keys(clip_id: StringName, opening: Array, is_drawn: bool) -> A
 			return _SHY
 		&"clip.strikes":
 			return SideGestures.CLIPS[&"clip.strike"] + SideGestures.CLIPS[&"clip.strike"] + SideGestures.CLIPS[&"clip.strike"]
+	if SideBladeClips.CLIPS.has(clip_id):
+		var home := _backflip_round(176.0, 98.0, 720.0) if clip_id == &"clip.blade_critical" else []
+		return SideBladeClips.get_keys(clip_id, is_drawn) + home
+	if SideStudyClips.CLIPS.has(clip_id):
+		return SideStudyClips.get_keys(clip_id)
 	for table: Dictionary in _TABLES:
 		if table.has(clip_id):
 			return table[clip_id]
@@ -284,14 +290,14 @@ static func _backflip(from_x: float, height: float) -> Array:
 
 
 # The critical ends looking the other way: the same flip over the target,
-# turning to face it while landing.
-static func _backflip_round(from_x: float, height: float) -> Array:
+# turning to face it while landing. `yaw`: how far it has spun before.
+static func _backflip_round(from_x: float, height: float, yaw: float = 0.0) -> Array:
 	var keys := _backflip(from_x, height)
 	for index: int in keys.size():
 		var fields: Dictionary = keys[index][2]
 		if index < 5:
 			keys[index][0] += 2
-		fields["yaw"] = -180 if index < 7 else -360
+		fields["yaw"] = yaw - (180.0 if index < 7 else 360.0)
 		if fields.has("rot"):
 			fields["rot"] = -fields["rot"]
 	return keys
