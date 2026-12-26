@@ -1,9 +1,9 @@
-class_name SideTube
+class_name SideChildTube
 extends RefCounted
 ## A soft limb as one bent tube of cloth or skin: it runs on through elbow
 ## or knee, its outline has no corner there and its shade no gap.
 ## [codeblock]
-## var tube := SideTube.new(SideTube.bend(hip, knee, ankle, 0.42, 0.72), func(t: float) -> float: return 4.2 - 1.3 * t)
+## var tube := SideChildTube.new(SideChildTube.bend(hip, knee, ankle, 0.42, 0.72), func(t: float) -> float: return 4.2 - 1.3 * t)
 ## brush.add(tube.get_outline(), cloth)
 ## brush.shade_area(tube.get_fold(0.12), dark_cloth)
 ## [/codeblock]

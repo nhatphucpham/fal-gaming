@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_test_throw()
 	_test_wardrobes()
 	_test_fighter_words()
+	_test_slender_words()
 	if _failures == 0:
 		print("side_combination_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -165,6 +166,12 @@ func _test_wardrobes() -> void:
 					look.has_beads = wardrobe.takes_beads
 					look.has_flower = wardrobe.has_flower
 					_check_painting(look, face)
+			for hat_id: StringName in wardrobe.hats:
+				var look := SideLook.new(outfit)
+				look.body = wardrobe.body
+				look.hair = wardrobe.hairs[&""]
+				look.hat = SideCasting.HATS.get(hat_id, SideLook.Hat.NONE)
+				_check_painting(look, face)
 			if SideBodies.get_body(wardrobe.body).is_harmless:
 				continue
 			for weapon: SideLook.Weapon in SideLook.Weapon.values():
@@ -206,13 +213,23 @@ func _check_weapon_is_seen(body: SideBodies.Kind, outfit: SideLook.Outfit, weapo
 	var motion := SideMotion.new(look)
 	motion.play(motion.weapon.get_clip(&"act.block", motion.body))
 	motion.step(1.0)
+	_check_tip_is_painted(motion, look, face)
+	if weapon == SideLook.Weapon.SPEAR:
+		motion = SideMotion.new(look)
+		for clip_id: StringName in [&"clip.turn_us", &"clip.turn_back"]:
+			motion.play(clip_id)
+			motion.step(1.0)
+			_check_tip_is_painted(motion, look, face)
+
+
+func _check_tip_is_painted(motion: SideMotion, look: SideLook, face: SideFace) -> void:
 	var painter := SidePainter.new()
 	painter.paint(motion.frame, motion.strands.points, look, face)
 	var tip := motion.frame.at[SideRig.TIP]
 	var is_seen := false
 	for point: Vector2 in painter.canvas.get_points():
 		is_seen = is_seen or point.distance_to(tip) < 1.5
-	_check(is_seen or weapon == SideLook.Weapon.NONE, "%s in outfit %d shows its weapon" % [_name(look), outfit])
+	_check(is_seen or look.weapon == SideLook.Weapon.NONE, "%s in outfit %d shows its weapon in %s" % [_name(look), look.outfit, motion.clip_id])
 
 
 # The words of a script that dress a fighter.
@@ -235,3 +252,27 @@ Hổ: Chào.
 	_check(tang.outfit == SideLook.Outfit.WRAP and tang.hair == SideLook.Hair.SHAVED and tang.weapon == SideLook.Weapon.NONE and tang.has_beads, "a wrapped coat, shaved, beads, bare hands")
 	var lam := SideCasting.make_look(play.cast["Lam"])
 	_check(lam.outfit == SideLook.Outfit.WRAP and lam.has_beard, "a coat colour alone means a coat")
+
+
+# The words of a script that dress a slender man.
+func _test_slender_words() -> void:
+	var play := ScreenplayParser.parse("""Nhân vật An: nam, thư sinh
+Nhân vật Phong: nam, kiếm khách
+Nhân vật Đồ: nam, tay không, khăn xếp, có râu, áo tím
+Nhân vật Tử: nam, thư sinh, áo ngắn, thương, tóc dài
+Nhân vật Yên: nữ, kiếm khách
+Cảnh: rừng trúc
+An: Chào.
+""")
+	_check(play.is_valid(), "the cast reads: %s" % ", ".join(play.problems))
+	for actor_name: String in play.cast:
+		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
+	var an := SideCasting.make_look(play.cast["An"])
+	_check(an.body == SideBodies.Kind.SCHOLAR and an.outfit == SideLook.Outfit.GOWN and an.hat == SideLook.Hat.CAP and an.weapon == SideLook.Weapon.NONE, "a gown, a cap, no weapon")
+	var phong := SideCasting.make_look(play.cast["Phong"])
+	_check(phong.outfit == SideLook.Outfit.TUNIC and phong.hair == SideLook.Hair.PONYTAIL and phong.has_sword(), "a tunic, a high tail, a sword")
+	var teacher := SideCasting.make_look(play.cast["Đồ"])
+	_check(teacher.outfit == SideLook.Outfit.GOWN and teacher.hat == SideLook.Hat.TURBAN and teacher.has_beard, "a gown, a turban, a beard")
+	var tu := SideCasting.make_look(play.cast["Tử"])
+	_check(tu.outfit == SideLook.Outfit.TUNIC and tu.weapon == SideLook.Weapon.SPEAR and tu.hair == SideLook.Hair.HALF_UP, "clothes, hair and weapon are free")
+	_check(SideCasting.make_look(play.cast["Yên"]).body == SideBodies.Kind.WOMAN, "a swordswoman is a woman")

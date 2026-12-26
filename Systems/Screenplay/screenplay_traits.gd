@@ -69,7 +69,7 @@ func _read_build(actor: ScreenplayActor, text: String) -> bool:
 				actor.has_beard = true
 			&"build.beads":
 				actor.has_beads = true
-			&"body.fighter":
+			&"body.fighter", &"body.scholar", &"body.swordsman":
 				actor.body_id = build["id"]
 			&"body.child", &"body.girl", &"body.boy":
 				# Small too, for those whom the side rig does not play.

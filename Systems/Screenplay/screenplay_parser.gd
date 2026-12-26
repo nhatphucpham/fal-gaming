@@ -13,6 +13,8 @@ extends RefCounted
 const COMMENT_MARK: String = "#"
 const WITH_PREVIOUS_MARK: String = "+"
 ## What a figure in modern clothes can carry and wear so far.
+## Who carries no weapon unless the script gives one.
+const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar"]
 const MODERN_CLASSES: Array[StringName] = [&"class.sword", &"class.plain", &"class.spear"]
 const MODERN_HATS: Array[StringName] = [&"", &"hat.none"]
 const UNMODERN_HAIRS: Array[StringName] = [&"hair.wild", &"hair.bald", &"hair.tuft"]
@@ -113,8 +115,8 @@ func _read_actor(text: String) -> void:
 		if actor.is_armed_by_script and actor.class_id != &"class.plain":
 			_problem("%s là trẻ con nên không cầm vũ khí." % actor.name)
 		actor.class_id = &"class.plain"
-	if (actor.dress_id == &"build.modern" or actor.body_id == &"body.fighter") and not actor.is_armed_by_script:
-		# Nobody in jeans, and no one with such fists, carries a sword
+	if (actor.dress_id == &"build.modern" or actor.body_id in UNARMED_BODIES) and not actor.is_armed_by_script:
+		# Nobody in jeans, no scholar and no one with such fists carries a sword
 		# unless told to.
 		actor.class_id = &"class.plain"
 	if actor.dress_id == &"build.modern" and not _can_be_modern(actor):
@@ -124,7 +126,7 @@ func _read_actor(text: String) -> void:
 
 # Modern clothes are drawn for the side-view woman only (see Docs/systems/stage.md).
 func _can_be_modern(actor: ScreenplayActor) -> bool:
-	return actor.gender == &"gender.female" and actor.race_id == &"race.human" and actor.body_id == &"" and not actor.is_small and not actor.has_beard and not actor.has_beads \
+	return actor.gender == &"gender.female" and actor.race_id == &"race.human" and actor.body_id != &"body.fighter" and not actor.is_small and not actor.has_beard and not actor.has_beads \
 		and MODERN_CLASSES.has(actor.class_id) and MODERN_HATS.has(actor.hat_id) and not UNMODERN_HAIRS.has(actor.hair_id)
 
 
@@ -172,7 +174,7 @@ func _read_action(actor_name: String, text: String) -> void:
 		_problem("%s không biết làm \"%s\".%s" % [actor_name, _short(text), _hint([_words.actions], text)])
 		return
 	if _play.cast[actor_name].body_id == &"body.child" and VIOLENT_ACTIONS.has(action["id"]):
-		_problem("%s là trẻ con nên không \"%s\". Thử: giận dỗi, chạy, trốn, khóc." % [actor_name, action["phrase"]])
+		_problem("%s là trẻ con nên không \"%s\". Thử: giận dỗi, chạy ra, chơi trốn tìm, khóc." % [actor_name, action["phrase"]])
 		return
 	var cue := _new_cue(ScreenplayCue.ACT)
 	cue.actor = actor_name

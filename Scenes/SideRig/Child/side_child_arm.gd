@@ -51,12 +51,12 @@ func paint_side(torso: PackedVector2Array, is_forearm_only: bool = false) -> voi
 	var dark := _s.colors[SidePalette.COAT_DARK]
 	if _is_far:
 		dark = dark.lerp(SidePalette.INK, 0.18)
-	var way := SideTube.bend(_shoulder, _elbow, _wrist, 0.5, 1.0)
+	var way := SideChildTube.bend(_shoulder, _elbow, _wrist, 0.5, 1.0)
 	var from := 10 if is_forearm_only else 0
-	var sleeve := SideTube.new(way.slice(from, CUT + 1), func(t: float) -> float:
+	var sleeve := SideChildTube.new(way.slice(from, CUT + 1), func(t: float) -> float:
 		var along := (from + t * (CUT - from)) / CUT
 		return 2.35 - 0.25 * sin(PI * minf(1.0, along * 1.4)) + 0.4 * along * along)
-	_paint_bare(SideTube.new(way.slice(CUT - 2), func(t: float) -> float: return 1.85 - 0.25 * t))
+	_paint_bare(SideChildTube.new(way.slice(CUT - 2), func(t: float) -> float: return 1.85 - 0.25 * t))
 	var outline := sleeve.get_outline()
 	var cap := SideBrush.dot(_shoulder, 2.35)
 	if not torso.is_empty() and not _s.is_plain:
@@ -76,7 +76,7 @@ func paint_side(torso: PackedVector2Array, is_forearm_only: bool = false) -> voi
 	_brush.trim(sleeve.get_end_line(2.1), _s.colors[SidePalette.GOLD], 1.3)
 
 
-func _paint_bare(forearm: SideTube) -> void:
+func _paint_bare(forearm: SideChildTube) -> void:
 	var skin := _s.colors[SidePalette.SKIN_FAR if _is_far else SidePalette.SKIN]
 	_brush.add(forearm.get_outline(), skin)
 	_brush.shade_area(forearm.get_fold(0.0), _s.colors[SidePalette.SKIN_DARK])
@@ -179,7 +179,7 @@ func _get_shade(is_cuff: bool) -> PackedVector2Array:
 	var upper := _elbow - _shoulder
 	var fore := _wrist - _elbow
 	if upper.dot(fore) > 0.35 * upper.length() * fore.length() and fore.length() > 3.0:
-		return SideTube.new(SideTube.bend(_shoulder, _elbow, _wrist, 0.5, 0.5), func(t: float) -> float: return 2.2 + 0.6 * t * t).get_fold(0.22)
+		return SideChildTube.new(SideChildTube.bend(_shoulder, _elbow, _wrist, 0.5, 0.5), func(t: float) -> float: return 2.2 + 0.6 * t * t).get_fold(0.22)
 	if is_cuff:
 		return SideSubject.form(_elbow, _elbow.lerp(_wrist, _SLEEVE), _ELBOW, _CUFF)
 	return SideSubject.form(_shoulder, _elbow, _SHOULDER, _ELBOW, 0.3)

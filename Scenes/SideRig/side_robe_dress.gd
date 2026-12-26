@@ -92,6 +92,8 @@ func _blend_shoulder(torso: PackedVector2Array) -> void:
 
 func _paint_full() -> void:
 	var s := _s
+	if s.is_back:
+		_paint_upright_spear()
 	if s.is_front:
 		_paint_nape()
 		SideClothPainter.paint_hair(_brush, s)
@@ -113,6 +115,8 @@ func _paint_full() -> void:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	elif not s.is_bare:
 		_paint_scabbard_behind()
+	if s.is_front:
+		_paint_upright_spear()
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
 		if _is_ahead(side) and not _is_raised(side) and (s.is_front or side == SideRig.NEAR or s.is_bare):
 			_brush.cast([SideBrush.limb(s.joint(SideRig.SH, side), s.joint(SideRig.EL, side), 2.9, 2.45)], SideArmPainter.get_fore_shapes(s, side), Vector2(1.8, 1.8), 1.0)

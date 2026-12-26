@@ -30,7 +30,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 ## ScreenplayParser.
 const CALM: Dictionary[StringName, StringName] = {
 	&"act.attack": &"clip.rage", &"act.combo": &"clip.rage", &"act.critical": &"clip.rage", &"act.shoot": &"clip.point",
-	&"act.block": &"clip.tremble", &"act.raise": &"clip.cheer",
+	&"act.block": &"clip.tremble", &"act.dodge": &"clip.tremble", &"act.raise": &"clip.cheer",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
 ## its way is stretched so that blows land at any distance. In rig units.
@@ -51,7 +51,7 @@ const HOLD_SEC: Dictionary[StringName, float] = {
 }
 ## Clips that look right turned to or from us; others turn sideways first.
 const FACING_CLIPS: Array[StringName] = [
-	&"clip.stand_facing", &"clip.shy", &"clip.nod", &"clip.shake_head", &"clip.bow", &"clip.look",
+	&"clip.stand_facing", &"clip.shy", &"clip.nod", &"clip.shake_head", &"clip.bow", &"clip.scholar_bow", &"clip.look",
 	&"clip.turn_back", &"clip.turn_us", &"clip.turn_side",
 	&"clip.child_stand_facing", &"clip.child_bow", &"clip.child_wave", &"clip.child_spin",
 ]

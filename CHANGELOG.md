@@ -10,7 +10,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Xưởng phim (studio), now the first screen: characters perform a script
-  written in plain Vietnamese, with 41 actions, 11 moods, 20 effects, 5
+  written in plain Vietnamese, with 51 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
@@ -28,6 +28,18 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   phục"), with cropped, tied-up or shaved hair, headband ("băng trán"), beard
   and prayer beads ("chuỗi hạt"). They fight with fists, a sword or a spear,
   and so do the women: the spear thrusts, sweeps, guards and is thrown.
+- Films: every other man is a side-view figure too: a scholar ("thư sinh") in a
+  long gown with wide sleeves, or, when armed, a swordsman ("kiếm khách") in a
+  tunic ("áo ngắn") with bracers and boots. Topknot, hair half up, high tail,
+  scholar's cap ("khăn nho"), turban ("khăn xếp"), beard. He bows with joined
+  hands, laughs behind his sleeve and flings it in anger.
+- Films: children ("bé gái", "bé trai", "trẻ con") are side-view figures of
+  their own, small and big-headed, with two buns, short hair with a flower, a
+  tuft ("tóc trái đào") or a shaved head. They never hold a weapon or fight:
+  the studio says so when a script asks for it.
+- Ten new things a script can ask for: "vẫy tay", "vỗ tay", "nhảy chân sáo",
+  "nhảy lò cò", "xoay vòng", "giận dỗi", "vấp ngã", "úp mặt đếm", "ngồi vẽ" and
+  "thổi chong chóng". Grown-ups can do them too.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

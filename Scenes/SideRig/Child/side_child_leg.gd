@@ -23,7 +23,7 @@ var _ankle: Vector2
 var _toe: Vector2
 var _sole: Vector2
 var _shin: PackedVector2Array
-var _tube: SideTube
+var _tube: SideChildTube
 var _is_bare: bool
 
 
@@ -56,7 +56,7 @@ func paint() -> void:
 func _cut_trousers() -> void:
 	thigh = SideBrush.limb(hip, knee, _HIP, _KNEE, 0.2)
 	if not _s.is_full:
-		_tube = SideTube.new(SideTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return 4.2 - 1.3 * t)
+		_tube = SideChildTube.new(SideChildTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return 4.2 - 1.3 * t)
 		cloth = [SideBrush.dot(hip, 4.2), _tube.get_outline()]
 		return
 	_shin = SideBrush.limb(knee, knee.lerp(_ankle, _CUFF), _KNEE, _HEM)
@@ -64,10 +64,10 @@ func _cut_trousers() -> void:
 		var straight := PackedVector2Array()
 		for index: int in 5:
 			straight.append(knee.lerp(_ankle, 0.18 * index))
-		_shin = SideTube.new(straight, func(t: float) -> float: return _KNEE - 0.45 * t).get_outline()
+		_shin = SideChildTube.new(straight, func(t: float) -> float: return _KNEE - 0.45 * t).get_outline()
 	cloth = [thigh, _shin]
 	if _ankle.y - knee.y > 4.0 and knee.y - hip.y > 4.0:
-		_tube = SideTube.new(SideTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return _HIP - 1.4 * t)
+		_tube = SideChildTube.new(SideChildTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return _HIP - 1.4 * t)
 
 
 func _tone(id: int, far_id: int) -> Color:
