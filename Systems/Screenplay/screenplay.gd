@@ -15,6 +15,8 @@ var cast: Dictionary[String, ScreenplayActor] = {}
 var cues: Array[ScreenplayCue] = []
 ## Problems as shown to the writer, each naming its line.
 var problems: Array[String] = []
+## The line each problem is on, from 1; 0 for the script as a whole.
+var problem_lines := PackedInt32Array()
 
 
 func get_frame_size() -> Vector2i:

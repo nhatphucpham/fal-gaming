@@ -64,6 +64,7 @@ func _parse(source: String) -> Screenplay:
 					_read_line(text)
 	if _play.cues.is_empty() and _play.problems.is_empty():
 		_play.problems.append("Kịch bản chưa có dòng nào để diễn.")
+		_play.problem_lines.append(0)
 	return _play
 
 
@@ -89,7 +90,7 @@ func _read_line(raw: String) -> void:
 		return
 	# Options in brackets belong to the command: "Lời dẫn (giọng ...): ...".
 	var colon := text.find(":")
-	_commands[command["id"]].call(text.substr(colon + 1).strip_edges(), _bracket_of(text.left(colon)))
+	_commands[command["id"]].call(text.substr(colon + 1).strip_edges(), bracket_of(text.left(colon)))
 
 
 # --- Cast ----------------------------------------------------------------
@@ -99,6 +100,7 @@ func _read_actor(text: String) -> void:
 	var parts := (command["rest"] as String).split(":", true, 1)
 	var actor := ScreenplayActor.new()
 	actor.name = parts[0].strip_edges()
+	actor.line_number = _line
 	if actor.name == "":
 		_problem("thiếu tên sau \"Nhân vật\".")
 		return
@@ -150,7 +152,7 @@ func _read_speech(actor_name: String, rest: String) -> void:
 	cue.actor = actor_name
 	cue.voice = actor.get_voice()
 	var tones: Array[StringName] = actor.voice_tones.duplicate()
-	_read_manner(cue, _bracket_of(rest.left(colon)), tones)
+	_read_manner(cue, bracket_of(rest.left(colon)), tones)
 	cue.text = rest.substr(colon + 1).strip_edges()
 	cue.voice_style = ScreenplayVoices.make_style(cue.mood_id, tones)
 	if cue.text == "":
@@ -243,35 +245,39 @@ func _read_subtitles(text: String, _options: String) -> void:
 	_play.has_subtitles = not ["tắt", "không", "tat", "khong"].has(text.to_lower())
 
 
-func _read_scene(text: String, _options: String) -> void:
+func _read_scene(text: String, options: String) -> void:
 	var cue := _new_cue(ScreenplayCue.SCENE)
+	cue.text = options.strip_edges()
 	var is_understood := true
 	for part: String in text.split(",", false):
 		var place: Variant = _words.find(_words.places, part)
 		var time: Variant = _words.find(_words.times, part)
 		var weather: Variant = _words.find(_words.weathers, part)
+		var transition: Variant = _words.find(_words.transitions, part)
 		if place != null:
 			cue.id = place
 		elif time != null:
 			cue.time_id = time
 		elif weather != null:
 			cue.weather_id = weather
+		elif transition != null:
+			cue.transition_id = transition
 		else:
 			is_understood = false
-			_problem("không hiểu cảnh \"%s\".%s" % [part.strip_edges(), _hint([_words.places, _words.times, _words.weathers], part)])
+			_problem("không hiểu cảnh \"%s\".%s" % [part.strip_edges(), _hint([_words.places, _words.times, _words.weathers, _words.transitions], part)])
 	if cue.id == &"":
 		if is_understood:
-			_problem("cảnh cần một nơi chốn: %s." % ", ".join(_first_phrases(_words.places)))
+			_problem("cảnh cần một nơi chốn: %s." % ", ".join(ScreenplayVocabulary.first_phrases(_words.places)))
 		return
 	_add(cue)
 
 
 func _read_music(text: String, _options: String) -> void:
-	_add_found(ScreenplayCue.MUSIC, _words.musics, text, "nhạc")
+	_add_heard(ScreenplayCue.MUSIC, _words.musics, text, "nhạc")
 
 
 func _read_sound(text: String, _options: String) -> void:
-	_add_found(ScreenplayCue.SOUND, _words.sounds, text, "âm thanh")
+	_add_heard(ScreenplayCue.SOUND, _words.sounds, text, "âm thanh")
 
 
 func _read_camera(text: String, _options: String) -> void:
@@ -310,18 +316,29 @@ func _read_narration(text: String, options: String) -> void:
 
 # --- Helpers -----------------------------------------------------------------
 
-func _add_found(kind: StringName, table: Dictionary, text: String, label: String) -> void:
+# A sound or music with how loud it is: "gió, nhỏ".
+func _add_heard(kind: StringName, table: Dictionary, text: String, label: String) -> void:
+	var comma := text.rfind(",")
+	var level: Variant = _words.find(_words.levels, text.substr(comma + 1)) if comma >= 0 else null
+	var cue := _add_found(kind, table, text.left(comma) if level != null else text, label)
+	if cue != null and level != null:
+		cue.level_id = level
+
+
+# The cue it added, or null.
+func _add_found(kind: StringName, table: Dictionary, text: String, label: String) -> ScreenplayCue:
 	var cue := _new_cue(kind)
 	var found := _words.match_start(table, _take_seconds(cue, text))
 	if found.is_empty():
 		_problem("không có %s \"%s\".%s" % [label, _short(text), _hint([table], text)])
-		return
+		return null
 	cue.id = found["id"]
 	var rest := _read_place_words(cue, found["rest"])
 	if rest != "":
 		_problem("không hiểu \"%s\" sau %s \"%s\"." % [_short(rest), label, found["phrase"]])
-		return
+		return null
 	_add(cue)
+	return cue
 
 
 func _new_cue(kind: StringName) -> ScreenplayCue:
@@ -338,6 +355,7 @@ func _add(cue: ScreenplayCue) -> void:
 
 func _problem(text: String) -> void:
 	_play.problems.append("Dòng %d: %s" % [_line, text])
+	_play.problem_lines.append(_line)
 
 
 # The longest cast name `text` starts with, exactly as the cast has it.
@@ -369,7 +387,8 @@ static func _to_seconds(text: String) -> float:
 	return text.replace(",", ".").to_float()
 
 
-static func _bracket_of(text: String) -> String:
+## What stands in the first brackets of `text`, or "".
+static func bracket_of(text: String) -> String:
 	var open := text.find("(")
 	var close := text.rfind(")")
 	return text.substr(open + 1, close - open - 1) if open >= 0 and close > open else ""
@@ -385,14 +404,3 @@ func _hint(tables: Array, text: String) -> String:
 		if near != "":
 			return " Có phải \"%s\"?" % near
 	return ""
-
-
-# One phrase per id, the first given, for lists shown to the writer.
-static func _first_phrases(table: Dictionary) -> Array[String]:
-	var phrases: Array[String] = []
-	var seen: Dictionary[Variant, bool] = {}
-	for phrase: String in table:
-		if not seen.has(table[phrase]):
-			seen[table[phrase]] = true
-			phrases.append(phrase)
-	return phrases

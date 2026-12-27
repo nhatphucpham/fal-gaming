@@ -29,6 +29,8 @@ commands = Dictionary[String, StringName]({
 "dẫn truyện": &"command.narrate"
 })
 actions = Dictionary[String, StringName]({
+"đứng sẵn": &"act.stand",
+"có mặt": &"act.stand",
 "vào": &"act.enter",
 "đi vào": &"act.enter",
 "bước vào": &"act.enter",
@@ -721,6 +723,47 @@ musics = Dictionary[String, StringName]({
 "căng thẳng": &"music_tense",
 "rình rập": &"music_tense",
 "bí ẩn": &"music_tense"
+})
+levels = Dictionary[String, StringName]({
+"nhỏ": &"level.soft",
+"khẽ": &"level.soft",
+"vừa": &"level.normal",
+"to": &"level.loud",
+"lớn": &"level.loud"
+})
+transitions = Dictionary[String, StringName]({
+"chuyển mờ": &"transition.fade",
+"cắt thẳng": &"transition.cut",
+"chuyển ngay": &"transition.cut",
+"chớp sáng": &"transition.flash"
+})
+voices = Dictionary[String, StringName]({
+"Mai Anh": &"gender.female",
+"Trúc Ly": &"gender.female",
+"Thùy Dung": &"gender.female",
+"Ngọc Huyền": &"gender.female",
+"Ngọc Trân": &"gender.female",
+"Ngọc Linh": &"gender.female",
+"Đoan Trang": &"gender.female",
+"Thục Đoan": &"gender.female",
+"Mỹ Duyên": &"gender.female",
+"Quỳnh Anh": &"gender.female",
+"Kim Thanh": &"gender.female",
+"Bé Gái": &"gender.female",
+"Bà Cụ": &"gender.female",
+"Hải Đăng": &"gender.male",
+"Thiện Minh": &"gender.male",
+"Thái Sơn": &"gender.male",
+"Thiền Tâm Đức": &"gender.male",
+"Quang Sơn": &"gender.male",
+"Minh Đức": &"gender.male",
+"Phạm Tuyên": &"gender.male",
+"Xuân Vĩnh": &"gender.male",
+"Thanh Bình": &"gender.male",
+"Minh Triết": &"gender.male",
+"Đức Trí": &"gender.male",
+"Quốc Tuấn": &"gender.male",
+"Ông Cụ": &"gender.male"
 })
 ratios = Dictionary[String, StringName]({
 "dọc": &"ratio.tall",

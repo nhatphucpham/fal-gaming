@@ -44,6 +44,8 @@ var _players: Array[AudioStreamPlayer] = []
 var _player_ids: Array[StringName] = []
 var _music: AudioStreamPlayer
 var _music_id: StringName = &""
+## Added to the music's own loudness.
+var _music_extra_db: float = 0.0
 var _last_played_msec: Dictionary[StringName, int] = {}
 var _warned_ids: Dictionary[StringName, bool] = {}
 var _is_muted: bool = false
@@ -102,7 +104,8 @@ func unlock() -> void:
 
 ## Plays a sound effect. An unknown id warns once and plays nothing; the
 ## same id is skipped within COOLDOWN_MSEC and past MAX_VOICES_PER_ID.
-func play(id: StringName) -> void:
+## `extra_db` is added to the sound's own loudness.
+func play(id: StringName, extra_db: float = 0.0) -> void:
 	var sound := _find(id)
 	if sound == null or not is_unlocked or _is_muted or is_silent or _is_suspended:
 		return
@@ -113,7 +116,7 @@ func play(id: StringName) -> void:
 	var index := _free_player_index()
 	var player := _players[index]
 	player.stream = sound.stream
-	player.volume_db = sound.volume_db
+	player.volume_db = sound.volume_db + extra_db
 	player.pitch_scale = 1.0 + PITCH_PER_SPEED * (maxi(battle_speed, 1) - 1)
 	_player_ids[index] = id
 	player.play()
@@ -121,7 +124,10 @@ func play(id: StringName) -> void:
 
 ## Starts a music loop (keeps playing when it is already the one); an
 ## empty id stops the music.
-func play_music(id: StringName) -> void:
+func play_music(id: StringName, extra_db: float = 0.0) -> void:
+	if id == _music_id and not is_equal_approx(extra_db, _music_extra_db):
+		_music.volume_db += extra_db - _music_extra_db
+	_music_extra_db = extra_db
 	if id == _music_id and (_music.playing or not is_unlocked or _is_muted):
 		return
 	_music_id = id
@@ -185,7 +191,7 @@ func _start_music(id: StringName) -> void:
 	if sound == null or not is_unlocked or _is_muted or is_silent:
 		return
 	_music.stream = sound.stream
-	_music.volume_db = sound.volume_db
+	_music.volume_db = sound.volume_db + _music_extra_db
 	_music.play()
 	_music.stream_paused = _is_suspended
 

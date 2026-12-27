@@ -10,14 +10,14 @@ extends RefCounted
 ## [/codeblock]
 
 
-static func play(id: StringName) -> void:
+static func play(id: StringName, extra_db: float = 0.0) -> void:
 	if AudioService.instance != null:
-		AudioService.instance.play(id)
+		AudioService.instance.play(id, extra_db)
 
 
-static func play_music(id: StringName) -> void:
+static func play_music(id: StringName, extra_db: float = 0.0) -> void:
 	if AudioService.instance != null:
-		AudioService.instance.play_music(id)
+		AudioService.instance.play_music(id, extra_db)
 
 
 ## Battle speed 1, 2 or 4: effects pitch up a little with it.
