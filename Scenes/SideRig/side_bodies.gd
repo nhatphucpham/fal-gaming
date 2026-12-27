@@ -133,6 +133,7 @@ static func _make_stout() -> SideBody:
 	body.foot = 7.0
 	body.leg_scale = SIZE
 	body.overhead = Vector2(0.0, -31.5)
+	body.haft_clearance = 5.2
 	body.shoulders = [Vector4(-0.8, 4.0, -9.0, 9.0), Vector4(0.6, -4.0, -9.0, 9.0)]
 	body.shoulder_drop = 6.0
 	body.slope = Vector2.ZERO
