@@ -37,6 +37,8 @@ var _scene_count: int = 0
 var _cast: Dictionary[String, StageActor] = {}
 ## [time, Callable] to run when the clock gets there.
 var _later: Array[Array] = []
+## The effect each character's last feeling brought.
+var _mood_effects: Dictionary[StageActor, StringName] = {}
 var _mouth: StageMouth
 var _speaker: StageActor
 ## Still to turn to the speaker.
@@ -290,6 +292,7 @@ func _clear_stage(keeps_cover: bool = false) -> void:
 	_later.clear()
 	_speaker = null
 	_turning.clear()
+	_mood_effects.clear()
 	_mouth = null
 	_fx.clear(keeps_cover)
 	_skill_fx.visible = false
@@ -314,6 +317,7 @@ func _start_line(cue: ScreenplayCue, speaker: StageActor) -> void:
 		return
 	_mouth = StageMouth.new(stream, spoken)
 	speaker.start_line(cue.mood_id)
+	_show_mood_effect(speaker, FxMoods.find_for_mood(cue.mood_id))
 	_shots.follow_line(speaker, cue.mood_id)
 	_turning = _get_troupe().filter(func(listener: StageActor) -> bool: return listener != speaker and not (listener.is_moving() or listener.is_down()))
 	_turn_listeners()
@@ -327,6 +331,15 @@ func _turn_listeners() -> void:
 			_turning.erase(listener)
 			if not listener.is_moving():
 				listener.face_toward(_speaker.position.x)
+
+
+# Once when the feeling comes, not again with every line that keeps it.
+func _show_mood_effect(actor: StageActor, effect_id: StringName) -> void:
+	if not _play.has_mood_effects or _mood_effects.get(actor, &"") == effect_id:
+		return
+	_mood_effects[actor] = effect_id
+	if effect_id != &"":
+		_fx.play(effect_id, actor.position, actor.get_scale_factor(), Vector2.ZERO, 0.0, actor)
 
 
 func _end_line() -> void:
@@ -350,6 +363,8 @@ func _start_action(cue: ScreenplayCue) -> void:
 	_troupe.move_child(actor, -1)
 	actor.perform(cue, target)
 	_audio.play_for_action(cue.id)
+	if FxMoods.find_for_action(cue.id) != &"":
+		_show_mood_effect(actor, FxMoods.find_for_action(cue.id))
 	var involved: Array[StageActor] = [actor]
 	if target != null and target != actor:
 		involved.append(target)
@@ -477,6 +492,7 @@ func _start_effect(cue: ScreenplayCue) -> void:
 		&"fx.eyes_normal":
 			if target != null:
 				target.puppet.set_eyes(&"")
+				target.set_mood(&"mood.neutral")
 		_:
 			_play_effect(cue, target)
 
@@ -502,12 +518,17 @@ func _play_effect(cue: ScreenplayCue, target: StageActor) -> void:
 		_shots.follow_action(involved if target != null else _get_troupe(), far)
 	if effect.eyes_id != &"":
 		_change_eyes(cue, target, shot)
+	elif target != null and effect.mood != &"":
+		target.set_mood(effect.mood)
 
 
-# The camera goes into the face, the eyes change, and it comes back.
+# The camera goes into the face, the eyes change and the face with them, and
+# it comes back.
 func _change_eyes(cue: ScreenplayCue, target: StageActor, shot: FxShot) -> void:
 	const BACK_SEC: float = 0.9
-	_later.append([cue.start + FxEyes.get_change_sec(shot.seconds), target.puppet.set_eyes.bind(shot.effect.eyes_id)])
+	_later.append([cue.start + FxEyes.get_change_sec(shot.seconds), func() -> void:
+		target.puppet.set_eyes(shot.effect.eyes_id)
+		target.set_mood(shot.effect.mood)])
 	if not shot.is_brief:
 		_shots.look_into(target)
 		_later.append([cue.start + shot.seconds - BACK_SEC, _shots.leave_face])

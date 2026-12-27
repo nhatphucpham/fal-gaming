@@ -63,6 +63,11 @@ does not use the battle simulation.
   camera looks into them. Only the iris changes: nothing shines or burns
   around an eye. A rider's face is on the board's rig and only gets the
   close-up.
+- An effect on a character brings a face (`StageEffect.mood`): a blow hurts,
+  hearts make happy, a demon's eyes smirk, also in the close-up. It stays
+  until the next line, action or effect with a face of its own. The other way
+  round, a mood or an action that is all feeling brings its effect (`FxMoods`),
+  once until the feeling changes; "Hiệu ứng cảm xúc: tắt" turns that off.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
 - Leaving the camera alone: whoever speaks is framed closer, an action

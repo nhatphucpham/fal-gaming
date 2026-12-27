@@ -176,7 +176,7 @@ func set_setting(command_id: StringName, text: String) -> void:
 func add_actor(text: String) -> void:
 	var at := 0
 	for line: int in lines.size():
-		if _get_command(line) in [&"command.title", &"command.ratio", &"command.subtitles", &"command.actor"]:
+		if _get_command(line) in [&"command.title", &"command.ratio", &"command.subtitles", &"command.mood_effects", &"command.actor"]:
 			at = line + 1
 	var next := lines.duplicate()
 	next.insert(at, text)
@@ -269,7 +269,7 @@ func _is_remark(line: int) -> bool:
 
 
 func _is_about_the_film(line: int) -> bool:
-	return _get_command(line) in [&"command.title", &"command.ratio", &"command.subtitles", &"command.actor"]
+	return _get_command(line) in [&"command.title", &"command.ratio", &"command.subtitles", &"command.mood_effects", &"command.actor"]
 
 
 # What the line sets, or "" for a step: only what is not a cue.
@@ -280,7 +280,7 @@ func _get_command(line: int) -> StringName:
 	if _cues.has(line):
 		return &"command.scene" if _cues[line].kind == ScreenplayCue.SCENE else &""
 	var command: StringName = _words.match_start(_words.commands, text).get("id", &"")
-	return command if command in [&"command.title", &"command.ratio", &"command.subtitles", &"command.actor", &"command.scene"] else &""
+	return command if command in [&"command.title", &"command.ratio", &"command.subtitles", &"command.mood_effects", &"command.actor", &"command.scene"] else &""
 
 
 static func _spaced(block: PackedStringArray) -> PackedStringArray:

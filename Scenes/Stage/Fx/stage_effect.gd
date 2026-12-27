@@ -42,6 +42,8 @@ var flash: float
 ## The character dissolves, and comes back at the end unless `is_final`.
 var dissolves: bool
 var is_final: bool
+## The face the character it is on makes; empty to keep the one it has.
+var mood: StringName
 ## Eyes it gives a character.
 var eyes_id: StringName
 

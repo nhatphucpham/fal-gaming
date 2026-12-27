@@ -21,6 +21,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: a character's eyes change in the middle of a scene, with a close
   look into them: "mắt thú", "mắt quỷ", "mắt lửa", "mắt bát quái", "mắt hoa
   đào", "mắt phép", "mắt mất hồn", and "mắt thường" to change back.
+- Whoever an effect happens to shows it in their face: hurt by a blow or
+  fire, angry, frightened, happy, cold, and so do changed eyes. The other way
+  round, an angry, frightened, surprised or sad line or action brings its
+  effect by itself ("Hiệu ứng cảm xúc: tắt" turns that off).
 - "Kiếm khí" is now thrown by drawing the sword ("Lan phóng kiếm khí Hùng",
   or "Hiệu ứng: kiếm khí ở Lan") and is across the stage in a blink.
 - Two more weathers: "đom đóm" and "nắng xiên".

@@ -10,6 +10,7 @@ commands = Dictionary[String, StringName]({
 "khung": &"command.ratio",
 "khung hình": &"command.ratio",
 "phụ đề": &"command.subtitles",
+"hiệu ứng cảm xúc": &"command.mood_effects",
 "nhân vật": &"command.actor",
 "cảnh": &"command.scene",
 "bối cảnh": &"command.scene",

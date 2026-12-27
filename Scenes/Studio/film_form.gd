@@ -1,6 +1,7 @@
 class_name FilmForm
 extends StudioSheet
-## What is said once for the whole film: title, frame and subtitles.
+## What is said once for the whole film: title, frame, subtitles
+## and whether moods bring effects.
 ## Every change goes straight into the draft.
 
 var draft: ScreenplayDraft
@@ -29,6 +30,11 @@ func _refresh() -> void:
 	body.add_child(StudioKit.make_row([
 		_make_option("bật", draft.play.has_subtitles, &"command.subtitles", "Phụ đề: bật"),
 		_make_option("tắt", not draft.play.has_subtitles, &"command.subtitles", "Phụ đề: tắt"),
+	]))
+	body.add_child(StudioKit.make_label("STUDIO_MOOD_EFFECTS"))
+	body.add_child(StudioKit.make_row([
+		_make_option("bật", draft.play.has_mood_effects, &"command.mood_effects", "Hiệu ứng cảm xúc: bật"),
+		_make_option("tắt", not draft.play.has_mood_effects, &"command.mood_effects", "Hiệu ứng cảm xúc: tắt"),
 	]))
 
 

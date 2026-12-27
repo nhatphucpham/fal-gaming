@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_test_timeline()
 	_test_sword_wave()
 	_test_effects()
+	_test_mood_effects()
 	_test_vocabulary()
 	_test_samples()
 	_test_shelf()
@@ -108,6 +109,9 @@ func _test_sword_wave() -> void:
 
 func _test_effects() -> void:
 	for effect_id: StringName in StageEffects.table:
+		var mood := StageEffects.find(effect_id).mood
+		_check(mood == &"" or SideFace.MOODS.has(mood), "%s has a face that exists" % effect_id)
+		_check(mood != &"" or StageEffects.find(effect_id).eyes_id == &"", "%s, being eyes, has a face" % effect_id)
 		_check(StageEffects.find(effect_id).needs_actor() == ScreenplayParser.PERSONAL_EFFECTS.has(effect_id), "the parser knows whether %s needs a character" % effect_id)
 	var read := ScreenplayParser.parse(CAST + "Hiệu ứng: lửa màu xanh dương ở Lan trong 2 giây\nHiệu ứng: nổ màu #20ff80\n")
 	_check(read.is_valid() and read.cues[1].color.a > 0.0 and read.cues[1].target == "Lan" and read.cues[1].asked_seconds == 2.0, "an effect takes a colour: %s" % ", ".join(read.problems))
@@ -128,8 +132,29 @@ func _test_effects() -> void:
 		if stage._scene_count == 2 and before == 1:
 			_check(stage._fx.has_cover() and stage._screen_fx._dark == 0.0, "a scene opens under the ink, not out of the black")
 	_check(face != null and face.eyes_id == &"eyes.demon", "changed eyes stay changed")
+	_check(face != null and face.mood_id == &"mood.hurt", "an effect shows in the face of whoever it happens to")
 	_check(not stage._fx.has_cover(), "the ink draws back")
 	stage.queue_free()
+
+
+func _test_mood_effects() -> void:
+	const LINES: String = "Lan đứng sẵn\nLan (giận): Một.\nLan (giận): Hai.\nLan (buồn): Ba.\n"
+	for setting: String in ["", "Hiệu ứng cảm xúc: tắt\n"]:
+		var stage := StageView.new()
+		stage.size = Vector2(360, 640)
+		root.add_child(stage)
+		stage.set_process(false)
+		stage.open(ScreenplayParser.parse(setting + CAST + LINES))
+		stage.play()
+		var shown: Array[FxShot] = []
+		while stage.is_playing:
+			stage.advance(STEP_SEC)
+			for shot: FxShot in stage._fx._shots:
+				if not shown.has(shot):
+					shown.append(shot)
+		var ids := shown.map(func(shot: FxShot) -> StringName: return shot.effect.id)
+		_check(ids == ([&"fx.anger", &"fx.gloom"] if setting == "" else []), "each new feeling brings its effect once, unless turned off: %s" % [ids])
+		stage.queue_free()
 
 
 # Every word a writer can use must have something behind it.

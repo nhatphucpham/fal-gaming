@@ -61,7 +61,9 @@ func _paint_face(pen: FxPen, p: FxShot, t: float, is_new: bool) -> void:
 	var hair := p.tones[2]
 	pen.path(_BRIDGE_SHADE, Color(skin_dark, 0.55))
 	pen.oval(Vector2(-1, -9), Vector2(40, 17), Color(skin_dark, 0.38))
-	var lids := _get_lids(t)
+	# Before the blink the eye is calm, after it it has the effect's mood.
+	var mood := SideFace.MOODS[p.effect.mood if is_new else &"mood.neutral"]
+	var lids := _get_lids(t) * lerpf(1.0, mood.x, 0.6)
 	var shut := 1.0 - clampf(lids, 0.0, 1.0)
 	var upper := _get_upper_lid(lids)
 	var tall := 18.5 * lids
@@ -76,7 +78,7 @@ func _paint_face(pen: FxPen, p: FxShot, t: float, is_new: bool) -> void:
 	pen.line(upper, FxPen.INK, 4.4)
 	_paint_lash(pen, corner, tall, 5.0 * shut)
 	pen.line(_curve(Vector2(_LEFT + 3.0, -7.0 - tall * 0.32), Vector2(-20, -6.0 - tall * 0.95), Vector2(8, -7.0 - tall * 1.12), Vector2(_RIGHT - 3.0, -4.0 - tall * 0.36)), skin_dark, 1.2)
-	_paint_brow(pen, hair, 3.5 if is_new and p.effect.eyes_id != SideEyes.SOULLESS else 0.0)
+	_paint_brow(pen, hair, mood.y * 5.0, mood.z * 4.0)
 	_paint_hair(pen, hair)
 
 
@@ -129,11 +131,12 @@ func _paint_lash(pen: FxPen, y: float, tall: float, drop: float) -> void:
 	pen.fill(lash, FxPen.INK)
 
 
-func _paint_brow(pen: FxPen, hair: Color, frown: float) -> void:
+# `frown`: how far the end at the nose drops; `lift`: how far all of it rises.
+func _paint_brow(pen: FxPen, hair: Color, frown: float, lift: float) -> void:
 	var brow := PackedVector2Array([Vector2(_LEFT - 6.0, -17.0 - frown * 0.6)])
 	SideOutline.add_curve(brow, Vector2(-8, -33.0 - frown * 0.4), Vector2(_RIGHT + 3.0, -17.0 + frown))
 	SideOutline.add_curve(brow, Vector2(-4, -26.0 - frown * 0.2), Vector2(_LEFT - 5.8, -16.6 - frown * 0.6))
-	pen.inked(brow, hair, 1.0, hair)
+	pen.inked(Transform2D(0.0, Vector2(0, -lift)) * brow, hair, 1.0, hair)
 
 
 func _paint_hair(pen: FxPen, hair: Color) -> void:

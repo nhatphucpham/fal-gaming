@@ -46,7 +46,7 @@ func _init() -> void:
 	_words = ScreenplayVocabulary.load_default()
 	_traits = ScreenplayTraits.new(_words)
 	_commands = {
-		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.subtitles": _read_subtitles,
+		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.subtitles": _read_subtitles, &"command.mood_effects": _read_mood_effects,
 		&"command.scene": _read_scene, &"command.music": _read_music, &"command.camera": _read_camera,
 		&"command.effect": _read_effect, &"command.sound": _read_sound, &"command.wait": _read_wait,
 		&"command.card": _read_card, &"command.narrate": _read_narration,
@@ -247,7 +247,15 @@ func _read_ratio(text: String, _options: String) -> void:
 
 
 func _read_subtitles(text: String, _options: String) -> void:
-	_play.has_subtitles = not ["tắt", "không", "tat", "khong"].has(text.to_lower())
+	_play.has_subtitles = not _is_off(text)
+
+
+func _read_mood_effects(text: String, _options: String) -> void:
+	_play.has_mood_effects = not _is_off(text)
+
+
+static func _is_off(text: String) -> bool:
+	return ["tắt", "không", "tat", "khong"].has(text.to_lower())
 
 
 func _read_scene(text: String, options: String) -> void:
