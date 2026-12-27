@@ -49,6 +49,36 @@ inline float soften(float p_level) {
 
 } // namespace
 
+PackedByteArray FilmTools::shrink(const PackedByteArray &p_rgba, int p_width, int p_height, int p_scale) {
+	PackedByteArray small;
+	ERR_FAIL_COND_V_MSG(p_width <= 0 || p_height <= 0 || p_scale <= 0, small, vformat("Film: cannot shrink to %dx%d by %d", p_width, p_height, p_scale));
+	const int64_t row_values = int64_t(p_width) * 4;
+	const int64_t stride = row_values * p_scale;
+	ERR_FAIL_COND_V_MSG(p_rgba.size() != stride * p_height * p_scale, small, vformat("Film: %d bytes are not %d times a %dx%d RGBA8 picture", p_rgba.size(), p_scale, p_width, p_height));
+	small.resize(row_values * p_height);
+	const uint8_t *source = p_rgba.ptr();
+	uint8_t *out = small.ptrw();
+	const uint32_t count = uint32_t(p_scale) * p_scale;
+	std::vector<uint32_t> sums(row_values);
+	for (int row = 0; row < p_height; row++) {
+		std::fill(sums.begin(), sums.end(), count / 2);
+		for (int line = 0; line < p_scale; line++) {
+			for (int column = 0; column < p_width; column++) {
+				for (int part = 0; part < p_scale; part++) {
+					for (int channel = 0; channel < 4; channel++) {
+						sums[column * 4 + channel] += source[channel];
+					}
+					source += 4;
+				}
+			}
+		}
+		for (const uint32_t sum : sums) {
+			*out++ = uint8_t(sum / count);
+		}
+	}
+	return small;
+}
+
 PackedByteArray FilmTools::to_i420(const PackedByteArray &p_rgba, int p_width, int p_height) {
 	PackedByteArray planes;
 	ERR_FAIL_COND_V_MSG(p_width <= 0 || p_height <= 0 || p_width % 2 != 0 || p_height % 2 != 0, planes, vformat("Film: odd picture size %dx%d", p_width, p_height));
@@ -118,6 +148,7 @@ void FilmTools::give_page(const String &p_method, const PackedByteArray &p_bytes
 }
 
 void FilmTools::_bind_methods() {
+	ClassDB::bind_static_method("FilmTools", D_METHOD("shrink", "rgba", "width", "height", "scale"), &FilmTools::shrink);
 	ClassDB::bind_static_method("FilmTools", D_METHOD("to_i420", "rgba", "width", "height"), &FilmTools::to_i420);
 	ClassDB::bind_static_method("FilmTools", D_METHOD("mix", "parts", "from", "to", "frames"), &FilmTools::mix);
 	ClassDB::bind_static_method("FilmTools", D_METHOD("give_page", "method", "bytes"), &FilmTools::give_page);

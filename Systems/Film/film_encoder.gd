@@ -18,8 +18,9 @@ extends RefCounted
 
 ## Samples a second of the sound given to add_sound(), 16-bit stereo.
 const SOUND_RATE: int = 48000
-## Bits a pixel: flat colours with clean outlines need little.
-const BITS_PER_PIXEL: float = 0.09
+## Bits a pixel, about 12 Mbit/s at 1080p: a site that takes the film
+## encodes it again, so it should lose little here.
+const BITS_PER_PIXEL: float = 0.2
 
 ## The technical reason the film failed; empty while all is well.
 var problem: String = ""

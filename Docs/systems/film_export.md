@@ -33,7 +33,8 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 ## Behaviour
 
 - `FilmExport` opens the screenplay on a `StageView` of its own in a
-  `SubViewport` of the film's size and moves it 1/30 s at a time with
+  `SubViewport` twice the film's size, shrinks each picture for smooth
+  outlines, and moves it 1/30 s at a time with
   `StageView.advance()`. Each step gives one picture and 1600 samples of
   sound, so a slow device takes longer and makes the same film.
 - During a step `AudioService.film` is set, and everything played goes to
@@ -42,6 +43,8 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
   with rounded peaks (about -16 LUFS for the sample). A muted app still
   makes a film with sound. A sound played outside a step, like a button's,
   is not in the film.
+- H.264 at about 12 Mbit/s for 1080p (constant quality with `ffmpeg`), sound
+  at 192 kbit/s.
 - Colours are BT.709, limited range, converted here for every encoder.
 - The page (`film_page.js`) keeps the film in memory until it is saved, and
   a browser tab in the background stops: the page asks to stay open. It
@@ -91,4 +94,4 @@ and keeps the file as the artifact `falemag-windows-film`.
 
 - The browsers' part is tried by hand only (CI has none).
 - 30 pictures a second; no choice of folder.
-- The whole film is in the browser's memory: about 42 MB a minute at 1080p.
+- The whole film is in the browser's memory: about 95 MB a minute at 1080p.

@@ -96,18 +96,20 @@ def film(args, plan, script, folder):
     # beside project.godot can change for one run. Even
     # sizes only: H.264 needs them.
     width, height = (round(plan[side] * scale / 2) * 2 for side in ("width", "height"))
+    # Drawn larger and shrunk by ffmpeg, which smooths the outlines.
+    drawn_width, drawn_height = width * args.oversampling, height * args.oversampling
     command = [
         args.godot, "--path", PROJECT, "--rendering-driver", "opengl3",
         "--write-movie", movie, "--fixed-fps", str(args.fps), "--disable-vsync", SCENE, "--", script,
     ]
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
-        command = ["xvfb-run", "-a", "-s", "-screen 0 %dx%dx24" % (width, height)] + command
+        command = ["xvfb-run", "-a", "-s", "-screen 0 %dx%dx24" % (drawn_width, drawn_height)] + command
     print("Filming at %dx%d" % (width, height), flush=True)
     if os.path.exists(OVERRIDE):
         sys.exit("%s exists: another film is being made, or remove it" % OVERRIDE)
     try:
         with open(OVERRIDE, "w", encoding="utf-8") as file:
-            file.write("[display]\nwindow/size/window_width_override=%d\nwindow/size/window_height_override=%d\n" % (width, height))
+            file.write("[display]\nwindow/size/window_width_override=%d\nwindow/size/window_height_override=%d\n" % (drawn_width, drawn_height))
         log = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
     finally:
         os.remove(OVERRIDE)
@@ -116,7 +118,7 @@ def film(args, plan, script, folder):
     if log.returncode != 0 or not os.path.exists(movie):
         sys.exit("Filming failed")
     subprocess.run(
-        [args.ffmpeg, "-y", "-loglevel", "error", "-i", movie, "-c:v", "libx264", "-preset", "medium", "-crf", str(args.crf), "-pix_fmt", "yuv420p",
+        [args.ffmpeg, "-y", "-loglevel", "error", "-i", movie, "-vf", "scale=%d:%d:flags=area" % (width, height), "-c:v", "libx264", "-preset", "medium", "-crf", str(args.crf), "-pix_fmt", "yuv420p",
          "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", args.output],
         check=True,
     )
@@ -128,7 +130,8 @@ def main():
     parser.add_argument("output", help="the .mp4 to write")
     parser.add_argument("--short-side", type=int, default=1080, help="pixels of the frame's shorter side (default 1080)")
     parser.add_argument("--fps", type=int, default=30)
-    parser.add_argument("--crf", type=int, default=20, help="H.264 quality, lower is better")
+    parser.add_argument("--crf", type=int, default=16, help="H.264 quality, lower is better")
+    parser.add_argument("--oversampling", type=int, default=2, help="draw this many times larger, for smooth outlines; 1 for a quick look")
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     parser.add_argument("--ffmpeg", default="ffmpeg")
     args = parser.parse_args()
