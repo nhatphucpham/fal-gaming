@@ -30,10 +30,10 @@ var _undo_button: PressButton
 func _init(source: String) -> void:
 	super()
 	draft = ScreenplayDraft.new(source)
-	_undo_button = StudioKit.make_button("STUDIO_UNDO", _undo, 170.0)
-	var done := StudioKit.make_button("STUDIO_DONE", close)
+	_undo_button = StudioKit.make_icon_text_button(&"undo", "STUDIO_UNDO", _undo, 190.0)
+	var done := StudioKit.make_icon_text_button(&"check", "STUDIO_DONE", close)
 	done.theme_type_variation = &"PrimaryButton"
-	head.add_child(StudioKit.make_row([done, _undo_button, StudioKit.make_button("STUDIO_AS_TEXT", _edit_text, 170.0)]))
+	head.add_child(StudioKit.make_row([done, _undo_button, StudioKit.make_icon_text_button(&"text", "STUDIO_AS_TEXT", _edit_text, 190.0)]))
 
 
 func _ready() -> void:
@@ -55,13 +55,13 @@ func _refresh() -> void:
 	_undo_button.disabled = not draft.can_undo()
 	open_scene = mini(open_scene, draft.scenes.size() - 1)
 	var ratio := ScreenplayVocabulary.load_default().ratios.find_key(draft.play.ratio_id) as String
-	body.add_child(StudioKit.make_button("%s  ·  %s" % [draft.play.title if draft.play.title != "" else tr("STUDIO_NO_TITLE"), ratio], _open_film, 0.0, true))
+	body.add_child(StudioKit.make_field_button(tr("STUDIO_FILM_FORMAT") % [draft.play.title if draft.play.title != "" else tr("STUDIO_NO_TITLE"), ratio], _open_film))
 	body.add_child(StudioKit.make_label("STUDIO_CAST"))
 	_add_cast()
 	body.add_child(StudioKit.make_label("STUDIO_SCENES"))
 	for index: int in draft.scenes.size():
 		_add_scene(index)
-	body.add_child(StudioKit.make_button("STUDIO_ADD_SCENE", _add_new_scene))
+	body.add_child(StudioKit.make_icon_text_button(&"add", "STUDIO_ADD_SCENE", _add_new_scene))
 
 
 # --- The film and its cast ---
@@ -76,13 +76,15 @@ func _add_cast() -> void:
 	flow.add_theme_constant_override(&"v_separation", StudioKit.GAP)
 	body.add_child(flow)
 	for actor_name: String in draft.play.cast:
-		var button := StudioKit.make_button(actor_name, _edit_actor.bind(actor_name), 120.0, true)
+		var button := StudioKit.make_chip(actor_name, false, _edit_actor.bind(actor_name), 120.0)
 		var problem := _get_problem(draft.play.cast[actor_name].line_number - 1)
 		flow.add_child(button)
 		if problem != "":
-			button.add_theme_color_override(&"font_color", Palette.GOLD)
+			button.add_theme_color_override(&"font_color", StudioTheme.LAMP)
 			body.add_child(_make_problem(problem))
-	flow.add_child(StudioKit.make_button("STUDIO_ADD_CHARACTER", _add_new_actor, 150.0))
+	var add := StudioKit.make_icon_text_button(&"add", "STUDIO_ADD_CHARACTER", _add_new_actor, 150.0)
+	add.theme_type_variation = &"QuietButton"
+	flow.add_child(add)
 
 
 func _add_new_actor() -> void:
@@ -111,7 +113,7 @@ func _edit_actor(actor_name: String) -> void:
 	if uses > 0:
 		form.foot.add_child(StudioKit.make_label(tr("STUDIO_USED_FORMAT") % uses, &"DimLabel", true))
 	else:
-		form.foot.add_child(StudioKit.make_button("STUDIO_REMOVE_CHARACTER", func() -> void:
+		form.foot.add_child(StudioKit.make_icon_text_button(&"remove", "STUDIO_REMOVE_CHARACTER", func() -> void:
 			draft.remove_line(actor.line_number - 1)
 			form.close()))
 	add_child(form)
@@ -136,9 +138,8 @@ func _add_scene(index: int) -> void:
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if is_open:
 		heading.theme_type_variation = &"PrimaryButton"
-		heading.add_theme_font_size_override(&"font_size", GameTheme.FONT_SIZE)
 	elif _count_problems(scene) > 0:
-		heading.add_theme_color_override(&"font_color", Palette.GOLD)
+		heading.add_theme_color_override(&"font_color", StudioTheme.LAMP)
 	body.add_child(StudioKit.make_row([
 		heading, StudioKit.make_arrow(-1, draft.can_move_scene(index, -1), _move_scene.bind(index, -1)),
 		StudioKit.make_arrow(1, draft.can_move_scene(index, 1), _move_scene.bind(index, 1)),
@@ -151,15 +152,15 @@ func _add_open_scene(scene: ScreenplayDraft.Scene, index: int) -> void:
 	if scene.heading >= 0:
 		if _get_problem(scene.heading) != "":
 			body.add_child(_make_problem(_get_problem(scene.heading)))
-		var watch := StudioKit.make_button("STUDIO_WATCH_SCENE", _watch.bind(scene.heading + 1))
+		var watch := StudioKit.make_icon_text_button(&"play", "STUDIO_WATCH_SCENE", _watch.bind(scene.heading + 1))
 		watch.disabled = not draft.play.is_valid()
-		body.add_child(StudioKit.make_row([StudioKit.make_button("STUDIO_EDIT_PLACE", _edit_line.bind(scene, scene.heading)), watch]))
+		body.add_child(StudioKit.make_row([StudioKit.make_icon_text_button(&"place", "STUDIO_EDIT_PLACE", _edit_line.bind(scene, scene.heading)), watch]))
 	for line: int in scene.steps:
 		_add_step(scene, line)
-	body.add_child(StudioKit.make_button("STUDIO_ADD_STEP", _pick_step.bind(scene, -1)))
+	body.add_child(StudioKit.make_icon_text_button(&"add", "STUDIO_ADD_STEP", _pick_step.bind(scene, -1)))
 	if scene.heading >= 0:
 		body.add_child(StudioKit.make_row([
-			StudioKit.make_button("STUDIO_COPY_SCENE", draft.copy_scene.bind(index)), StudioKit.make_button("STUDIO_REMOVE_SCENE", draft.remove_scene.bind(index)),
+			StudioKit.make_icon_text_button(&"copy", "STUDIO_COPY_SCENE", draft.copy_scene.bind(index)), StudioKit.make_icon_text_button(&"remove", "STUDIO_REMOVE_SCENE", draft.remove_scene.bind(index)),
 		]))
 
 
@@ -194,7 +195,7 @@ func _watch(line_number: int) -> void:
 func _add_step(scene: ScreenplayDraft.Scene, line: int) -> void:
 	var cue := draft.get_cue(line)
 	var text := draft.lines[line].strip_edges()
-	var color := StudioKit.KIND_COLORS[cue.kind] if cue != null else Palette.VERMILION
+	var color := StudioKit.KIND_COLORS[cue.kind] if cue != null else StudioTheme.TALLY
 	body.add_child(StudioKit.make_row([
 		StudioKit.make_step_button(text, color, _edit_line.bind(scene, line)),
 		StudioKit.make_arrow(-1, draft.can_move_step(scene, line, -1), _move_step.bind(scene, line, -1)),
@@ -227,9 +228,9 @@ func _edit_line(scene: ScreenplayDraft.Scene, line: int) -> void:
 	form.closed.connect(_forget_form)
 	if line != scene.heading:
 		form.foot.add_child(StudioKit.make_row([
-			StudioKit.make_button("STUDIO_ADD_BELOW", _leave_for.bind(form, _pick_step.bind(scene, line))),
-			StudioKit.make_button("STUDIO_COPY", _leave_for.bind(form, func() -> void: draft.add_line(scene, draft.lines[line], line))),
-			StudioKit.make_button("STUDIO_REMOVE", _leave_for.bind(form, draft.remove_line.bind(line)), SMALL_WIDTH),
+			StudioKit.make_icon_text_button(&"add", "STUDIO_ADD_BELOW", _leave_for.bind(form, _pick_step.bind(scene, line))),
+			StudioKit.make_icon_text_button(&"copy", "STUDIO_COPY", _leave_for.bind(form, func() -> void: draft.add_line(scene, draft.lines[line], line))),
+			StudioKit.make_icon_text_button(&"remove", "STUDIO_REMOVE", _leave_for.bind(form, draft.remove_line.bind(line)), SMALL_WIDTH),
 		]))
 	add_child(form)
 
@@ -290,9 +291,7 @@ func _count_problems(scene: ScreenplayDraft.Scene) -> int:
 
 
 func _make_problem(problem: String) -> Label:
-	var label := StudioKit.make_label(problem, &"DimLabel", true)
-	label.add_theme_color_override(&"font_color", Palette.GOLD)
-	return label
+	return StudioKit.make_label(problem, &"ProblemLabel", true)
 
 
 func _edit_text() -> void:
