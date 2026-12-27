@@ -42,6 +42,14 @@ Vector2 left_of(const Vector2 &p_along) {
 	return Vector2(-p_along.y, p_along.x);
 }
 
+Rect2 bounds_of(const std::vector<Vector2> &p_points) {
+	Rect2 bounds(p_points[0], Vector2());
+	for (const Vector2 &point : p_points) {
+		bounds.expand_to(point);
+	}
+	return bounds;
+}
+
 float signed_area(const std::vector<Vector2> &p_points) {
 	float area = 0.0f;
 	const int count = int(p_points.size());
@@ -410,6 +418,7 @@ ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, boo
 			for (const int corner : part) {
 				corners.push_back(p_part[corner]);
 			}
+			clip.part_bounds.push_back(bounds_of(corners));
 			clip.parts.push_back(corners);
 		}
 		for (size_t i = 0; !parts.empty() && i < p_part.size(); i++) {
@@ -427,10 +436,7 @@ ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, boo
 				}
 			}
 		}
-		clip.bounds = Rect2(outline[0], Vector2());
-		for (size_t i = 1; i < outline.size(); i++) {
-			clip.bounds.expand_to(outline[i]);
-		}
+		clip.bounds = bounds_of(outline);
 	}
 	return clip;
 }
@@ -555,8 +561,16 @@ void ShapeCanvas::emit(const Shape &p_shape, size_t p_clip) {
 		}
 		return;
 	}
+	Rect2 bounds(p_shape[0].at, Vector2());
+	for (const Vertex &vertex : p_shape) {
+		bounds.expand_to(vertex.at);
+	}
 	std::vector<Shape> left = { p_shape };
-	for (const std::vector<Vector2> &part : clip.parts) {
+	for (size_t index = 0; index < clip.parts.size(); index++) {
+		if (!bounds.intersects(clip.part_bounds[index], true)) {
+			continue;
+		}
+		const std::vector<Vector2> &part = clip.parts[index];
 		std::vector<Shape> rest;
 		for (const Shape &shape : left) {
 			Shape inside = shape;

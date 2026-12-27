@@ -86,6 +86,8 @@ private:
 	struct Clip {
 		// Convex, turning from +x to +y.
 		std::vector<std::vector<Vector2>> parts;
+		// One per part.
+		std::vector<Rect2> part_bounds;
 		// Pairs of points: the border.
 		std::vector<Vector2> edges;
 		Rect2 bounds;
