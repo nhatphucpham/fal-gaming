@@ -62,6 +62,9 @@ static func create() -> Theme:
 	_add_switch()
 	_add_scroll_bars()
 	_add_text_box()
+	_theme.set_stylebox(&"panel", &"TooltipPanel", make_box(TEXT, 8, 12, 6))
+	_theme.set_color(&"font_color", &"TooltipLabel", PANEL)
+	_theme.set_font_size(&"font_size", &"TooltipLabel", SMALL_FONT_SIZE)
 	return _theme
 
 
@@ -150,5 +153,5 @@ static func _add_text_box() -> void:
 	_theme.set_stylebox(&"normal", &"TextEdit", make_box(PANEL))
 	_theme.set_stylebox(&"focus", &"TextEdit", StyleBoxEmpty.new())
 	_theme.set_color(&"font_color", &"TextEdit", TEXT)
-	_theme.set_color(&"caret_color", &"TextEdit", LAMP)
+	_theme.set_color(&"caret_color", &"TextEdit", TEXT)
 	_theme.set_color(&"selection_color", &"TextEdit", LINE)
