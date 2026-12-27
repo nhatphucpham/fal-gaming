@@ -15,7 +15,8 @@ const FPS: int = 30
 func _initialize() -> void:
 	await process_frame
 	var ok := true
-	var checks: Array[Callable] = [_check_colours, _check_mix, _check_sound_track, _check_stage_track, _check_names, _check_fades, _check_sizes, _check_file]
+	var checks: Array[Callable] = [_check_colours, _check_mix, _check_sound_track, _check_stage_track, _check_names, _check_fades, _check_sizes,
+		_check_file.bind(Vector2i(320, 576), FPS * 2), _check_file.bind(Vector2i(1920, 1080), FPS / 2)]
 	for check: Callable in checks:
 		if not await check.call():
 			push_error("Film test failed in %s" % check.get_method())
@@ -149,20 +150,22 @@ func _check_sizes() -> bool:
 		for side: int in ExportSheet.SHORT_SIDES:
 			var size := FilmExport.get_film_size(screenplay, side)
 			ok = _expect(mini(size.x, size.y) == side and size.x % 2 == 0 and size.y % 2 == 0, "%s at %d gives %s" % [ratio, side, size]) and ok
+	var wide := Screenplay.new()
+	wide.ratio_id = &"ratio.wide"
+	ok = _expect(FilmExport.get_film_size(wide, 1080) == Vector2i(1920, 1080), "a wide film should be 1920x1080") and ok
 	return ok
 
 
-# Two seconds of a moving stripe with a tone.
-func _check_file() -> bool:
+# A moving stripe with a tone.
+func _check_file(size: Vector2i, frames: int) -> bool:
 	var encoder := FilmEncoder.make()
 	if encoder == null:
 		print("Film: no encoder on this machine, file not tried")
 		return _expect(not OS.get_cmdline_user_args().has("--needs-encoder"), "this machine should have an encoder")
 	FilmFiles.folder = FOLDER
-	var size := Vector2i(320, 576)
 	encoder.start("Thử phim", size, FPS)
 	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	for frame: int in FPS * 2:
+	for frame: int in frames:
 		image.fill(Color.DARK_SLATE_BLUE)
 		image.fill_rect(Rect2i(frame * 4, 100, 60, 300), Color.ORANGE)
 		var samples := PackedByteArray()
@@ -177,7 +180,7 @@ func _check_file() -> bool:
 		encoder.finish()
 	while encoder.is_busy():
 		await process_frame
-	var ok := _expect(encoder.problem == "", "no film: %s" % encoder.problem)
+	var ok := _expect(encoder.problem == "", "no film at %s: %s" % [size, encoder.problem])
 	var bytes := FileAccess.get_file_as_bytes(encoder.path)
 	for box: String in ["ftyp", "moov", "avc1", "mp4a"]:
 		ok = _expect(_has(bytes, box), "the file has no '%s'" % box) and ok

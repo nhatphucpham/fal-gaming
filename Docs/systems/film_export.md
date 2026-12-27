@@ -72,7 +72,8 @@ godot --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_c
 
 - Another platform: a `FilmEncoder` of its own, returned by
   `FilmEncoder.make()`. Its steps must not be coroutines (see the class).
-- Another size: `ExportSheet.SHORT_SIDES`.
+- Another size: `ExportSheet.SHORT_SIDES`. The shape is the screenplay's
+  own, from its `Khung:` line: `ngang` gives 1920x1080 or 1280x720.
 - Something on the stage that moves by itself must move in `advance()`, not
   in `_process()`, a `Tween` or a `Timer`, which run by the clock on the
   wall; for a slow change of colour use `StageFades`.
