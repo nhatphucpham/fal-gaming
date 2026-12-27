@@ -1077,3 +1077,7 @@ STUDIO_ACTIONS_FEEL,Cảm xúc,Feelings
 STUDIO_ACTIONS_FIGHT,Giao đấu,Fighting
 STUDIO_ACTIONS_BODY,Tư thế,Postures
 STUDIO_ACTIONS_LIFE,Đời thường,Everyday
+STUDIO_MOVE_PANEL,Kéo để dời bảng. Bấm đúp để về bố cục đầu,Drag to move the panel. Double-click for the first layout
+STUDIO_RESIZE_PANEL,Kéo để chỉnh cỡ,Drag to resize
+STUDIO_DRAG_HINT,Kéo tên vào khung hình để đặt chỗ đứng,Drag the name into the picture to place them
+STUDIO_PUT_FORMAT,Đã đặt %s. Kịch bản: %s,Placed %s. Script: %s

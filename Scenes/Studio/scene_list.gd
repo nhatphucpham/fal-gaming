@@ -5,25 +5,32 @@ extends PanelContainer
 
 signal scene_picked(line_number: int)
 
-const WIDTH: float = 320.0
-
 var _outline: FilmOutline
 var _current: int = -1
+var _heading := StudioKit.make_row([])
 var _rows := StudioKit.make_rows()
 var _buttons: Array[PressButton] = []
 
 
 func _init() -> void:
-	custom_minimum_size.x = WIDTH
+	custom_minimum_size.x = DeskLayout.SCENES_WIDTH
 	add_theme_stylebox_override(&"panel", StudioTheme.make_box(StudioTheme.GROUND, 0, 0, 0))
 	var page := StudioKit.make_rows()
 	add_child(page)
-	page.add_child(StudioKit.make_label("STUDIO_SCENE_LIST", &"DimLabel"))
+	page.add_child(_heading)
+	var title := StudioKit.make_label("STUDIO_SCENE_LIST", &"DimLabel")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_heading.add_child(title)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(scroll)
 	scroll.add_child(_rows)
+
+
+## Room beside the title for the grip the panel is dragged by.
+func add_grip(grip: PanelGrip) -> void:
+	_heading.add_child(grip)
 
 
 ## Null empties the list.

@@ -16,6 +16,8 @@ const RULER_HEIGHT: float = 24.0
 const SCENE_HEIGHT: float = 38.0
 const TRACK_HEIGHT: float = 18.0
 const GAP: float = 5.0
+## At its smallest.
+const HEIGHT: float = 178.0
 const GUTTER_WIDTH: float = 68.0
 const RULER_FONT_SIZE: int = 15
 const SCENE_FONT_SIZE: int = 17
@@ -39,6 +41,8 @@ var _current: int = -1
 var _time: float = 0.0
 var _is_scroll_due: bool = false
 var _pressed_at := Vector2.INF
+## 1 at its smallest; the scenes and tracks grow with it.
+var _height_scale: float = 0.0
 
 var _gutter := Control.new()
 var _scroll := ScrollContainer.new()
@@ -47,8 +51,6 @@ var _playhead := Control.new()
 
 
 func _init() -> void:
-	var height := RULER_HEIGHT + SCENE_HEIGHT + (GAP + TRACK_HEIGHT) * TRACKS.size() + 10.0
-	custom_minimum_size.y = height
 	add_theme_constant_override(&"separation", 0)
 	_gutter.custom_minimum_size.x = GUTTER_WIDTH
 	_gutter.draw.connect(_draw_gutter)
@@ -60,15 +62,33 @@ func _init() -> void:
 	_scroll.resized.connect(_fit)
 	_scroll.sort_children.connect(_scroll_after_fit)
 	add_child(_scroll)
-	_strip.custom_minimum_size.y = height
 	_strip.mouse_filter = Control.MOUSE_FILTER_PASS
 	_strip.draw.connect(_draw_strip)
 	_strip.gui_input.connect(_on_strip_input)
 	_scroll.add_child(_strip)
 	_playhead.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_playhead.size = Vector2(2, height)
 	_playhead.draw.connect(_draw_playhead)
 	_strip.add_child(_playhead)
+	set_height_scale(1.0)
+
+
+## Room in the gutter for the grip the panel is dragged by.
+func add_grip(grip: PanelGrip) -> void:
+	grip.position = Vector2(-4, -4)
+	_gutter.add_child(grip)
+
+
+func set_height_scale(factor: float) -> void:
+	if factor == _height_scale:
+		return
+	_height_scale = factor
+	var height := _get_track_y(TRACKS.size()) - GAP + 10.0
+	custom_minimum_size.y = height
+	_strip.custom_minimum_size.y = height
+	_playhead.size = Vector2(2, height)
+	_gutter.queue_redraw()
+	_strip.queue_redraw()
+	_playhead.queue_redraw()
 
 
 ## Null shows an empty strip.
@@ -132,14 +152,14 @@ func _on_strip_input(event: InputEvent) -> void:
 
 
 func _get_track_y(index: int) -> float:
-	return RULER_HEIGHT + SCENE_HEIGHT + GAP + (TRACK_HEIGHT + GAP) * index
+	return RULER_HEIGHT + SCENE_HEIGHT * _height_scale + GAP + (TRACK_HEIGHT * _height_scale + GAP) * index
 
 
 func _draw_gutter() -> void:
 	var font := get_theme_default_font()
-	_draw_name(font, tr("STUDIO_TRACK_SCENES"), RULER_HEIGHT, SCENE_HEIGHT)
+	_draw_name(font, tr("STUDIO_TRACK_SCENES"), RULER_HEIGHT, SCENE_HEIGHT * _height_scale)
 	for index: int in TRACKS.size():
-		_draw_name(font, tr(TRACKS.keys()[index]), _get_track_y(index), TRACK_HEIGHT)
+		_draw_name(font, tr(TRACKS.keys()[index]), _get_track_y(index), TRACK_HEIGHT * _height_scale)
 
 
 func _draw_name(font: Font, text: String, top: float, height: float) -> void:
@@ -151,7 +171,7 @@ func _draw_name(font: Font, text: String, top: float, height: float) -> void:
 func _draw_strip() -> void:
 	var mesh := MeshCanvas.new()
 	for index: int in TRACKS.size():
-		mesh.draw_rect(Rect2(0, _get_track_y(index), _strip.size.x, TRACK_HEIGHT), StudioTheme.PANEL)
+		mesh.draw_rect(Rect2(0, _get_track_y(index), _strip.size.x, TRACK_HEIGHT * _height_scale), StudioTheme.PANEL)
 	if _plan == null:
 		mesh.commit(_strip.get_canvas_item())
 		return
@@ -187,7 +207,7 @@ func _write_names(step: int) -> void:
 
 func _get_scene_rect(index: int) -> Rect2:
 	var scene := _outline.scenes[index]
-	return Rect2(scene.start * _px_per_sec, RULER_HEIGHT, maxf(MIN_BLOCK_PX, (scene.end - scene.start) * _px_per_sec - 3.0), SCENE_HEIGHT)
+	return Rect2(scene.start * _px_per_sec, RULER_HEIGHT, maxf(MIN_BLOCK_PX, (scene.end - scene.start) * _px_per_sec - 3.0), SCENE_HEIGHT * _height_scale)
 
 
 func _add_block(mesh: MeshCanvas, cue: ScreenplayCue, top: float) -> void:
@@ -198,7 +218,7 @@ func _add_block(mesh: MeshCanvas, cue: ScreenplayCue, top: float) -> void:
 			return
 		seconds = _find_music_end(cue) - cue.start
 		color = color.lerp(StudioTheme.PANEL, 0.45)
-	mesh.draw_rect(Rect2(cue.start * _px_per_sec, top + 2.0, maxf(MIN_BLOCK_PX, seconds * _px_per_sec - 2.0), TRACK_HEIGHT - 4.0), color)
+	mesh.draw_rect(Rect2(cue.start * _px_per_sec, top + 2.0, maxf(MIN_BLOCK_PX, seconds * _px_per_sec - 2.0), TRACK_HEIGHT * _height_scale - 4.0), color)
 
 
 func _find_music_end(music: ScreenplayCue) -> float:

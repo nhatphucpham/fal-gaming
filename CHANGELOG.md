@@ -9,6 +9,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: drag a character on the picture, or from the names below it, to
+  where they should stand; the script is written for you ("chỗ 25"). Drag the
+  dots of the commands, the scenes or the timeline to put them at another side,
+  and their edge to change their size; the studio remembers it. Undo takes a
+  change back.
+- The studio's picture has smooth outlines instead of jagged ones.
 - A button beside the film's name changes its frame: tall 9:16, wide 16:9 or
   square. A new film starts in the frame of the one before.
 - Xưởng phim is now laid out like a film studio: a timeline shows the whole

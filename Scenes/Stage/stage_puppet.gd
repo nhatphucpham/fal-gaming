@@ -14,6 +14,8 @@ const STONE_SEC: float = 0.4
 ## 1 looks right, -1 left.
 var facing: float = 1.0
 var body_scale: float = 1.0
+## Slow changes of colour, stepped by the actor.
+var fades := StageFades.new()
 
 
 ## The puppet that suits the look of a screenplay's actor.
@@ -103,7 +105,7 @@ func set_crying(_is_crying: bool) -> void:
 
 
 func set_stone(is_stone: bool) -> void:
-	create_tween().tween_property(self, "modulate", STONE_TINT if is_stone else Color.WHITE, STONE_SEC)
+	fades.start(self, ^"modulate", STONE_TINT if is_stone else Color.WHITE, STONE_SEC)
 
 
 func get_coat_color() -> Color:

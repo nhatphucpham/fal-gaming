@@ -91,7 +91,7 @@ func _test_desk() -> void:
 		await process_frame
 		await process_frame
 		_check(studio._commands.vertical == (window.x > window.y), "commands stand at the side only on a wide window")
-		_check(studio._rows.get_combined_minimum_size().x <= window.x - StudioScreen.MARGIN * 2.0, "nothing runs off a %s window" % window)
+		_check(studio._desk._rows.get_combined_minimum_size().x <= window.x - StudioScreen.MARGIN * 2.0, "nothing runs off a %s window" % window)
 		var playhead := roundf(studio.stage.time * studio._timeline._px_per_sec)
 		_check(studio._timeline._playhead.position.x == playhead, "the playhead keeps its time on a %s window" % window)
 		_check(studio.stage.size.y > window.y * 0.35, "the picture stays large on a %s window: %s" % [window, studio.stage.size])

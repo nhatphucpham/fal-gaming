@@ -37,6 +37,8 @@ class Placement:
 	## How many scenes have begun by then: a scene may begin at the very
 	## moment the one before ends, and clears the stage.
 	var scene: int
+	## What brought them: "đứng sẵn", or the first thing they do or suffer.
+	var cue: ScreenplayCue
 
 
 var cues: Array[ScreenplayCue] = []
@@ -127,7 +129,10 @@ func _plan_action(cue: ScreenplayCue) -> void:
 				var to_left := cue.spot_id == &"spot.left" or cue.spot_id == &"spot.far_left" or (cue.spot_id == &"" and cue.from_x < 0.0)
 				cue.to_x = -WING_X if to_left else WING_X
 			StageActions.Move.GO:
-				cue.to_x = _x_beside(cue, TALK_GAP) if cue.target != "" else _free_x(_get_goal(cue), cue.actor)
+				if not is_nan(cue.asked_x):
+					cue.to_x = cue.asked_x
+				else:
+					cue.to_x = _x_beside(cue, TALK_GAP) if cue.target != "" else _free_x(_get_goal(cue), cue.actor)
 			StageActions.Move.STRIKE:
 				if cue.target != "" and not StageActions.is_ranged(cue.id, performer):
 					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(performer))
@@ -174,13 +179,16 @@ func _plan_blows(cue: ScreenplayCue) -> void:
 
 
 func _plan_entrance(cue: ScreenplayCue) -> void:
-	var wanted: float = SPOTS.get(cue.spot_id, 40.0 if not _is_taken(40.0, cue.actor) and _x.size() > 0 else -40.0)
+	var usual := cue.asked_x if not is_nan(cue.asked_x) else (40.0 if not _is_taken(40.0, cue.actor) and _x.size() > 0 else -40.0)
+	var wanted: float = SPOTS.get(cue.spot_id, usual)
 	var from_left := wanted < 0.0 or (wanted == 0.0 and _count_side(-1.0) <= _count_side(1.0))
 	cue.from_x = -WING_X if from_left else WING_X
 	cue.to_x = _free_x(wanted, cue.actor)
 	if cue.target != "":
 		_x[cue.actor] = cue.from_x
 		cue.to_x = _x_beside(cue, TALK_GAP)
+	if not is_nan(cue.asked_x):
+		cue.to_x = cue.asked_x
 
 
 # An actor who speaks or acts without having walked in has been there
@@ -201,6 +209,9 @@ func _put_on_stage(actor_name: String, cue: ScreenplayCue) -> void:
 	placement.actor = actor_name
 	var usual := -40.0 if _x.is_empty() else SPARE_SPOTS[0]
 	placement.x = _free_x(SPOTS.get(cue.spot_id, usual) if cue.id == &"act.stand" else usual, actor_name)
+	if not is_nan(cue.asked_x) and cue.actor == actor_name and cue.id in [&"act.stand", &"act.appear"]:
+		placement.x = cue.asked_x
+	placement.cue = cue
 	placement.time = cue.start if cue.id == &"act.appear" or _seen.get(actor_name, false) else _scene_start
 	placement.scene = _scene_count
 	placements.append(placement)

@@ -7,6 +7,8 @@ extends StudioForm
 ## form.done.connect(func(text: String) -> void: draft.set_line(index, text))
 ## [/codeblock]
 
+## Stands for the exact place a character was dragged to.
+const EXACT: StringName = &"exact"
 const TITLES: Dictionary[StringName, String] = {
 	ScreenplayCue.SAY: "STUDIO_STEP_SAY", ScreenplayCue.ACT: "STUDIO_STEP_ACT", ScreenplayCue.NARRATE: "STUDIO_STEP_NARRATE",
 	ScreenplayCue.CAMERA: "STUDIO_STEP_CAMERA", ScreenplayCue.EFFECT: "STUDIO_STEP_EFFECT", ScreenplayCue.SOUND: "STUDIO_STEP_SOUND",
@@ -103,6 +105,7 @@ func _add_action_fields() -> void:
 		_add_spot_field()
 	else:
 		cue.spot_id = &""
+		cue.asked_x = NAN
 	if cue.id != &"act.stand":
 		add_seconds(cue.asked_seconds, true, _set_seconds)
 
@@ -136,7 +139,13 @@ func _add_spot_field() -> void:
 	var choices: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): &""}
 	for phrase: String in ["sát trái", "bên trái", "giữa", "bên phải", "sát phải"]:
 		choices[phrase] = words.spots[phrase]
-	add_choice("STUDIO_WHERE", [ChoiceSheet.Group.new("", choices)], cue.spot_id, func(id: StringName) -> void: cue.spot_id = id)
+	var is_exact := not is_nan(cue.asked_x)
+	if is_exact:
+		choices["chỗ %d" % roundi(cue.asked_x)] = EXACT
+	add_choice("STUDIO_WHERE", [ChoiceSheet.Group.new("", choices)], EXACT if is_exact else cue.spot_id, func(id: StringName) -> void:
+		if id != EXACT:
+			cue.spot_id = id
+			cue.asked_x = NAN)
 
 
 func _add_level_field() -> void:
