@@ -29,13 +29,8 @@ const SHOWN_SEC: Dictionary[StringName, float] = {CreatureMoves.STAND: 0.9, Crea
 const _BLOWS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical"]
 ## Whoever falls from the saddle goes down with the horse.
 const _TOGETHER: Array[StringName] = [&"act.fall", &"act.faint", &"act.rise"]
-## Of the pace it was drawn for: the stage is short for a gallop.
-const _GALLOP_SHARE: float = 0.62
-const _DASH_SHARE: float = 0.85
-## Stage units a second: a hen would need ages to come on stage.
-const _SLOWEST: float = 26.0
-const _SLOWEST_CREEP: float = 14.0
-const _FASTEST: float = 230.0
+## A hen would need ages to walk on stage: a longer way it trots or runs.
+const _LONGEST_WALK_SEC: float = 6.0
 ## From the middle of who is bitten to the mouth, in stage units: about half
 ## a person, or an animal's chest at this share of its length ahead.
 const _BITE_GAP: float = 7.0
@@ -110,19 +105,17 @@ static func get_gait(cue: ScreenplayCue, actor: ScreenplayActor) -> StringName:
 	var gait_id: StringName = GAITS.get(cue.id, &"")
 	if gait_id != &"" and rig.has_gait(gait_id):
 		return gait_id
-	if not cue.is_running:
-		return CreatureMoves.WALK
-	return CreatureMoves.GALLOP if rig.has_gait(CreatureMoves.GALLOP) else CreatureMoves.RUN
+	var quick := CreatureMoves.TROT if rig.has_gait(CreatureMoves.TROT) else CreatureMoves.RUN
+	if cue.is_running:
+		return CreatureMoves.GALLOP if rig.has_gait(CreatureMoves.GALLOP) else quick
+	var is_far := absf(cue.to_x - cue.from_x) > _get_pace(rig, CreatureMoves.WALK) * _LONGEST_WALK_SEC
+	return quick if is_far else CreatureMoves.WALK
 
 
-## Stage units a second on the way of `cue`.
+## Stage units a second on the way of `cue`: the pace the gait was drawn
+## for, so the legs move as fast as they were meant to.
 static func get_speed(cue: ScreenplayCue, actor: ScreenplayActor) -> float:
-	var rig := _get_rig(actor)
-	var gait_id := get_gait(cue, actor)
-	var natural := rig.get_stride(gait_id) / rig.get_stride_frames(gait_id) * CreatureRig.FPS * UNIT
-	if gait_id == CreatureMoves.GALLOP:
-		natural *= _DASH_SHARE if cue.is_sprinting else _GALLOP_SHARE
-	return clampf(natural, _SLOWEST_CREEP if gait_id == CreatureMoves.CREEP else _SLOWEST, _FASTEST)
+	return _get_pace(_get_rig(actor), get_gait(cue, actor)) * StagePuppet.get_own_scale(actor)
 
 
 ## How far ahead of its middle an animal reaches, in stage units.
@@ -161,6 +154,10 @@ static func get_stature(actor: ScreenplayActor) -> float:
 
 static func _get_bite_gap(actor: ScreenplayActor, target: ScreenplayActor) -> float:
 	return get_length_ahead(actor) + (get_length_ahead(target) * _CHEST_SHARE if fits(target) else _BITE_GAP)
+
+
+static func _get_pace(rig: CreatureRig, gait_id: StringName) -> float:
+	return rig.get_stride(gait_id) / rig.get_stride_frames(gait_id) * CreatureRig.FPS * UNIT
 
 
 static func _get_unit(actor: ScreenplayActor) -> float:

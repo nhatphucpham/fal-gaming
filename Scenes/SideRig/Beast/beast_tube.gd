@@ -10,6 +10,7 @@ extends RefCounted
 
 const _CAP: PackedFloat32Array = [PI / 6.0, PI / 3.0, PI / 2.0, PI * 2.0 / 3.0, PI * 5.0 / 6.0]
 const _THINNEST: float = 0.2
+const _SOFT_STEPS: int = 3
 
 var spine: PackedVector2Array
 var radii := PackedFloat32Array()
@@ -32,6 +33,7 @@ func _init(points: PackedVector2Array, thickness: PackedFloat32Array, steps: int
 	back.reverse()
 	outline.append_array(back)
 	_add_cap(0, right[0])
+	outline = BeastCurve.soft(outline, _SOFT_STEPS)
 
 
 func size() -> int:
@@ -84,17 +86,11 @@ func grown(first: int, last: int, by: PackedFloat32Array) -> BeastTube:
 	return BeastTube.new(spine.slice(first, last), thick, 1)
 
 
-## Rounds the outline's sharp bends and resolves where it crosses itself, so
-## it can be used to clip.
+## Resolves where the outline crosses itself, so it can be used to clip.
 func round_off() -> void:
-	const STEPS: int = 2
 	const HAIR: float = 0.02
-	var ring := outline.duplicate()
-	ring.append_array(outline.slice(0, 2))
-	ring.insert(0, outline[-1])
-	var curve := ShapeCanvas.smooth(ring, STEPS)
 	var largest := PackedVector2Array()
-	for part: PackedVector2Array in Geometry2D.offset_polygon(curve.slice(STEPS, curve.size() - STEPS - 1), HAIR):
+	for part: PackedVector2Array in Geometry2D.offset_polygon(outline, HAIR):
 		if part.size() > largest.size():
 			largest = part
 	outline = largest

@@ -2,18 +2,17 @@ class_name BeastPuppet
 extends StagePuppet
 ## An animal as a stage character, or a rider with their horse: BeastCasting
 ## says which clip or gait an action is and who of the two does it. Like
-## SidePuppet it repaints on the stage's shared steps, less often while
-## calm, and moves on screen only when it repaints.
+## SidePuppet it repaints on the stage's shared steps and moves on screen
+## only when it repaints; unlike it, on every step also while calm, for its
+## breath and tail to stay smooth in films.
 
 ## Where a rider's chest is above the ground, in rig units.
 const RIDER_CHEST: float = 108.0
-const CALM_STEPS: int = 2
 
 var figure: CreatureFigure
 
 var _actor: ScreenplayActor
 var _redraws: StageRedraws
-var _step: int = -1
 var _x: float = 0.0
 var _painted_x: float = 0.0
 ## What the animal goes back to when a clip ends.
@@ -267,10 +266,8 @@ func _is_helpless() -> bool:
 func _refresh_when_due() -> void:
 	if not _redraws.is_idle_due():
 		return
-	_step += 1
 	var motion := figure.motion
-	var is_still := motion.is_frozen or (not is_acting() and not motion.fx.is_busy() and _step % CALM_STEPS != 0)
-	if is_still and not _is_dirty:
+	if motion.is_frozen and not _is_dirty:
 		return
 	_is_dirty = false
 	if figure.rider != null:

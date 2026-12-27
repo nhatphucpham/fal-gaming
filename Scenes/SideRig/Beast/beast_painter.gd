@@ -123,7 +123,7 @@ func _paint_far_blade() -> void:
 	for index: int in 11:
 		points.append(_frame.get_far_top(0.56 + 0.04 * index))
 	points.append_array([_frame.get_axis(0.98), _frame.get_axis(0.58)])
-	pen.shape(SideBrush.blob(points), _coat.far, _frame.kind.line)
+	pen.shape(BeastCurve.loop(points), _coat.far, _frame.kind.line)
 
 
 # Back, neck, belly and rump as one closed curve.
@@ -150,7 +150,7 @@ func _get_body() -> PackedVector2Array:
 	for index: int in range(_BELLY_POINTS, 0, -1):
 		points.append(_frame.get_low(float(index) / _BELLY_POINTS * kind.neck_to))
 	points.append_array(_get_rump())
-	return SideBrush.blob(points)
+	return BeastCurve.loop(points)
 
 
 # Round from under the tail down to the back of the thigh.

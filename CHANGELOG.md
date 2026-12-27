@@ -17,6 +17,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   roar, meow, bark, howl, crow, cluck, quack and croak as their mouths open,
   snarl when they strike, cry out when hurt, and birds beat their wings.
   "Âm thanh:" knows them too ("hổ gầm", "ngựa hí", "gà gáy"...).
+- Films: animals move at the pace their gaits were drawn for, and their
+  outlines stay smooth in close-ups.
 - Nine actions only animals do: "gầm" (or "hí", "sủa", "gáy"...), "gặm cỏ",
   "nằm", "rình", "chạy kiệu", "bay", "vỗ cánh", "chồm" and "vồ".
 - Films: anyone can ride a brown, white or black horse ("cưỡi ngựa trắng") with

@@ -409,7 +409,12 @@ PackedVector2Array ShapeCanvas::offset(const PackedVector2Array &p_points, const
 ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, bool p_is_cut) const {
 	Clip clip;
 	clip.is_cut = p_is_cut;
-	const Line outline = thinned(placed(p_points), true);
+	Line outline = thinned(placed(p_points), true);
+	if (!p_is_cut && outline.size() >= 3) {
+		// Half the soft edge of the shape it follows belongs to it, or that
+		// shape's colour shows as a hairline around everything clipped to it.
+		outline = grown(outline, feather * 0.5f);
+	}
 	Geometry2D *geometry = Geometry2D::get_singleton();
 	const auto add = [&](const Line &p_part) {
 		const std::vector<Corners> parts = split_convex(p_part);
@@ -441,20 +446,27 @@ ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, boo
 	return clip;
 }
 
+// A closed outline with every point moved `p_by` out.
+ShapeCanvas::Line ShapeCanvas::grown(const Line &p_points, float p_by) {
+	const int count = int(p_points.size());
+	const float outward = signed_area(p_points) > 0.0f ? -p_by : p_by;
+	Line out(count);
+	for (int i = 0; i < count; i++) {
+		const Vector2 before = left_of((p_points[i] - p_points[(i + count - 1) % count]).normalized());
+		const Vector2 after = left_of((p_points[(i + 1) % count] - p_points[i]).normalized());
+		out[i] = p_points[i] + (before + after).normalized() * outward;
+	}
+	return out;
+}
+
 // The soft edge around a filled outline.
 void ShapeCanvas::add_ring(const Line &p_points, const Color &p_color) {
 	const int count = int(p_points.size());
 	if (count < 3 || feather <= 0.0f) {
 		return;
 	}
-	const float outward = signed_area(p_points) > 0.0f ? -feather : feather;
 	const Color clear(p_color, 0.0f);
-	std::vector<Vector2> outer(count);
-	for (int i = 0; i < count; i++) {
-		const Vector2 before = left_of((p_points[i] - p_points[(i + count - 1) % count]).normalized());
-		const Vector2 after = left_of((p_points[(i + 1) % count] - p_points[i]).normalized());
-		outer[i] = p_points[i] + (before + after).normalized() * outward;
-	}
+	const Line outer = grown(p_points, feather);
 	for (int i = 0; i < count; i++) {
 		const int next = (i + 1) % count;
 		add_quad({ p_points[i], p_color }, { p_points[next], p_color }, { outer[next], clear }, { outer[i], clear });

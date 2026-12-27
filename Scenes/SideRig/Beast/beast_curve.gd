@@ -6,7 +6,8 @@ extends RefCounted
 ## var skull := BeastCurve.trace("M-5-8Q2-11.4 9-10L25-5Z")
 ## [/codeblock]
 
-const _QUAD_STEPS: int = 6
+const _QUAD_STEPS: int = 10
+const _SOFT_STEPS: int = 3
 
 static var _traced: Dictionary[String, PackedVector2Array] = {}
 static var _tokens := RegEx.create_from_string("[A-Za-z]|-?(?:\\d+\\.\\d+|\\d+|\\.\\d+)")
@@ -138,12 +139,18 @@ static func turned(points: PackedVector2Array, angle: float, pivot: Vector2) -> 
 	return Transform2D(angle, pivot) * Transform2D(0.0, -pivot) * points
 
 
-## A closed curve that `points` pull at without being touched.
-static func soft(points: PackedVector2Array) -> PackedVector2Array:
+## A closed curve that `points` pull at without being touched. Points far
+## apart need more `steps` than those of a curve already drawn finely.
+static func soft(points: PackedVector2Array, steps: int = _QUAD_STEPS) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var before := points[-1].lerp(points[0], 0.5)
 	for index: int in points.size():
 		var after := points[index].lerp(points[(index + 1) % points.size()], 0.5)
-		out.append_array(quad(before, points[index], after))
+		out.append_array(quad(before, points[index], after, steps))
 		before = after
 	return out
+
+
+## A smooth closed curve near `points`: the outline of a body or a paw.
+static func loop(points: PackedVector2Array) -> PackedVector2Array:
+	return soft(SideBrush.blob(points), _SOFT_STEPS)

@@ -64,4 +64,4 @@ func dot(at: Vector2, radius: float, color: Color) -> void:
 
 
 static func oval(at: Vector2, radius: Vector2) -> PackedVector2Array:
-	return SideBrush.ellipse(at, radius, 0.0, 16 if radius.x > 2.0 else 10)
+	return SideBrush.ellipse(at, radius, 0.0, 40 if radius.x > 2.0 else 20)

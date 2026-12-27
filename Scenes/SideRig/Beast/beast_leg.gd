@@ -216,7 +216,7 @@ func _cost_of_flight(angle: float, wanted: float) -> float:
 
 # The cheapest angle: wide steps first, then ever finer ones round the best.
 static func _search(cost: Callable, from: float, to: float) -> float:
-	const STEPS: PackedFloat32Array = [0.1, 0.02, 0.004]
+	const STEPS: PackedFloat32Array = [0.05, 0.01]
 	var best := from
 	var least := INF
 	for step: float in STEPS:

@@ -17,6 +17,7 @@ const BLINK_EVERY_FRAMES: int = 170
 const BLINK_FRAMES: int = 7
 const SHUT: float = 0.1
 const RISE_SEC: float = 0.7
+const RISE_FROM_SITTING_SEC: float = 0.4
 ## Steps are never heard further apart than this.
 const LONGEST_STEP_SEC: float = 0.5
 
@@ -58,7 +59,7 @@ func _init(of_rig: CreatureRig) -> void:
 func play(id: StringName) -> void:
 	assert(rig.can_play(id), "CreatureMotion: a %s has no clip %s" % [rig.animal_id, id])
 	# Nobody gets up in a blink.
-	_leave(maxf(rig.get_fade_sec(id), RISE_SEC) if is_low() and id != clip_id else rig.get_fade_sec(id))
+	_leave(maxf(rig.get_fade_sec(id), _get_rise_sec()) if is_low() and id != clip_id else rig.get_fade_sec(id))
 	_keys = rig.make_keys(id)
 	_frame = 0.0
 	clip_id = id
@@ -70,7 +71,7 @@ func go(id: StringName) -> void:
 	if gait_id == id:
 		return
 	assert(rig.has_gait(id), "CreatureMotion: a %s has no gait %s" % [rig.animal_id, id])
-	_leave(RISE_SEC if is_low() else rig.get_fade_sec(&""))
+	_leave(_get_rise_sec() if is_low() else rig.get_fade_sec(&""))
 	gait_id = id
 	clip_id = &""
 	_phase = 0.0
@@ -135,6 +136,10 @@ func solve() -> void:
 	if _solved != pose:
 		rig.solve(pose)
 		_solved = pose
+
+
+func _get_rise_sec() -> float:
+	return RISE_FROM_SITTING_SEC if clip_id == CreatureMoves.SIT else RISE_SEC
 
 
 func _leave(seconds: float) -> void:

@@ -235,6 +235,9 @@ func _test_way_and_room() -> void:
 	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
 	var cues := play.cues
 	_check(cues[2].move_seconds < cues[1].move_seconds * 0.6, "a gallop is faster than a walk")
+	var horse := CreatureRig.make(BeastCasting.get_animal_id(play.cast["Na"]))
+	var walk_sec := absf(cues[1].to_x - cues[1].from_x) / (horse.get_stride(CreatureMoves.WALK) * BeastCasting.UNIT) * horse.get_stride_frames(CreatureMoves.WALK) / CreatureRig.FPS
+	_check(absf(cues[1].move_seconds - StageActions.RAMP_SEC - walk_sec) < walk_sec * 0.05, "a walk takes %.1f s, drawn for %.1f" % [cues[1].move_seconds, walk_sec])
 	var gap := absf(cues[3].to_x - cues[1].to_x)
 	_check(gap >= BeastCasting.get_length_ahead(play.cast["Na"]) * 2.0, "two horses' noses do not meet at %.0f" % gap)
 	_check(BeastCasting.get_gait(cues[5], play.cast["Ba"]) == CreatureMoves.TROT, "a trot is a trot")

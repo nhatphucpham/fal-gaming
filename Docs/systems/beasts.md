@@ -38,7 +38,11 @@ only in measures, coat and head.
   much, so the picture does not jump. `reach` shortens the way to meet a
   near target.
 - Lying, sitting and being down last until something else is asked for, and
-  getting up takes 0.7 s.
+  getting up takes 0.7 s, or 0.4 s from sitting.
+- An animal goes at the pace its gait was drawn for, so its legs move as on
+  the design page: a horse gallops across the stage in about half a second.
+  "trong N giây" slows it down. A walk that would take over 6 s becomes a
+  trot, or a run for birds.
 - On horseback the rider's upper body does what any figure of that weapon
   does. What only a horse does ("hí", "chồm", "gặm cỏ") goes to the horse, and
   a bare-handed attack makes it rear. When a rider falls, the horse lies down
@@ -74,9 +78,10 @@ without a jump on the way.
 
 ## Performance
 
-One draw call of 4,000 to 10,500 triangles; a rider adds 5,000 to 9,000.
-Painting costs 1 to 3 ms for a bird, 3 to 5 ms for the others on a desktop core.
-The stage repaints an animal 30 times a second in action and 15 at rest.
+Films come first here: curves are as fine as on the design page also in a
+close-up, and the stage repaints an animal 30 times a second, at rest too.
+One draw call of 7,000 to 12,500 triangles; a rider adds 5,000 to 9,000.
+Painting costs about 3 ms for a bird, 5 to 7.5 ms for the others on a desktop core.
 Animals take about 9 MB, loaded only once a script has one: `CreatureRig` and
 `StagePuppet` name them by path, and the stage speaks of moves through
 `CreatureMoves`.

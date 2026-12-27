@@ -91,7 +91,7 @@ func _build_hoof(radius: float, is_cloven: bool) -> void:
 
 
 func _build_paw() -> void:
-	foot = _foot_place * SideBrush.blob(_PAW)
+	foot = _foot_place * BeastCurve.loop(_PAW)
 	toes = [_foot_place * PackedVector2Array([Vector2(4.9, -0.8), Vector2(4.5, -2.9)]), _foot_place * PackedVector2Array([Vector2(2.2, -0.6), Vector2(1.9, -2.6)])]
 	for at: Vector2 in _CLAWS:
 		claws.append(_foot_place * PackedVector2Array([at, at + Vector2(3.8, 1.8), at + Vector2(-1.4, -1.4)]))
