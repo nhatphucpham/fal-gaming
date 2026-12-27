@@ -5,7 +5,7 @@ extends PanelContainer
 
 signal scene_picked(line_number: int)
 
-const WIDTH: float = 400.0
+const WIDTH: float = 320.0
 
 var _outline: FilmOutline
 var _current: int = -1

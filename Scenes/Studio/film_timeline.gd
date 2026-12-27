@@ -12,13 +12,13 @@ extends HBoxContainer
 
 signal scene_picked(line_number: int)
 
-const RULER_HEIGHT: float = 26.0
-const SCENE_HEIGHT: float = 48.0
-const TRACK_HEIGHT: float = 20.0
+const RULER_HEIGHT: float = 24.0
+const SCENE_HEIGHT: float = 38.0
+const TRACK_HEIGHT: float = 18.0
 const GAP: float = 5.0
-const GUTTER_WIDTH: float = 84.0
-const RULER_FONT_SIZE: int = 18
-const SCENE_FONT_SIZE: int = 20
+const GUTTER_WIDTH: float = 68.0
+const RULER_FONT_SIZE: int = 15
+const SCENE_FONT_SIZE: int = 17
 ## Below this a line of dialogue is too thin to see: the film scrolls.
 const MIN_PX_PER_SEC: float = 11.0
 const MIN_BLOCK_PX: float = 4.0
@@ -197,7 +197,7 @@ func _add_block(mesh: MeshCanvas, cue: ScreenplayCue, top: float) -> void:
 		if cue.id == &"":
 			return
 		seconds = _find_music_end(cue) - cue.start
-		color = color.darkened(0.45)
+		color = color.lerp(StudioTheme.PANEL, 0.45)
 	mesh.draw_rect(Rect2(cue.start * _px_per_sec, top + 2.0, maxf(MIN_BLOCK_PX, seconds * _px_per_sec - 2.0), TRACK_HEIGHT - 4.0), color)
 
 

@@ -10,9 +10,10 @@ signal games_requested()
 
 const MARGIN: int = 16
 const GAP: int = 12
-const COMMAND_HEIGHT: float = 96.0
-const RAIL_WIDTH: float = 150.0
+const RAIL_WIDTH: float = 64.0
 const MAX_PROBLEMS: int = 4
+## The frames a film can have, in the order the header's button goes through.
+const RATIO_ICONS: Dictionary[StringName, StringName] = {&"ratio.tall": &"tall", &"ratio.wide": &"wide", &"ratio.square": &"square"}
 ## How far into a scene a jump goes: out of the fade it opens with, but short
 ## of its first step, whose sound would be heard while stopped.
 const SCENE_LOOK_SEC: float = StageView.SCENE_FADE_SEC - 0.02
@@ -27,6 +28,7 @@ var screenplay: Screenplay
 var is_opening: bool = false
 
 var _title_button: PressButton
+var _ratio_button: PressButton
 var _status := Label.new()
 var _transport := StudioTransport.new()
 var _timeline := FilmTimeline.new()
@@ -155,6 +157,27 @@ func step_scene(by: int) -> void:
 		go_to_scene(_outline.scenes[index].line)
 
 
+## Gives the film the next frame, tall, wide or square: writes it into the
+## script and shows the same scene in it.
+func change_ratio() -> void:
+	if screenplay == null:
+		return
+	var ids := RATIO_ICONS.keys()
+	var draft := ScreenplayDraft.new(source)
+	_set_ratio(draft, ids[(ids.find(screenplay.ratio_id) + 1) % ids.size()])
+	var scene := _outline.find_at(stage.time) if _outline != null and stage.time > 0.0 else -1
+	ScreenplayShelf.save(file_name, draft.get_text())
+	var opening := _opening + 1
+	await _open_source(draft.get_text())
+	if opening == _opening and is_inside_tree() and _is_ready_to_play and scene >= 0:
+		go_to_scene(_outline.scenes[scene].line)
+
+
+func _set_ratio(draft: ScreenplayDraft, ratio_id: StringName) -> void:
+	var phrase: String = ScreenplayVocabulary.load_default().ratios.find_key(ratio_id)
+	draft.set_setting(&"command.ratio", "Khung: %s" % phrase)
+
+
 ## Opens the script to be written; every change is saved at once.
 func edit() -> ScreenplayBuilder:
 	stage.pause()
@@ -176,6 +199,7 @@ func _open_source(text: String) -> void:
 	is_opening = true
 	stage.pause()
 	_title_button.text = screenplay.title if screenplay.title != "" else file_name
+	StudioKit.set_icon(_ratio_button, RATIO_ICONS[screenplay.ratio_id])
 	_fit_stage()
 	_show_film(null)
 	if not screenplay.is_valid():
@@ -278,7 +302,11 @@ func _open_library() -> void:
 
 
 func _create_new() -> void:
-	add_script(ScreenplayShelf.TEMPLATE)
+	# In the frame of the film before: most writers keep to one.
+	var draft := ScreenplayDraft.new(ScreenplayShelf.TEMPLATE)
+	if screenplay != null:
+		_set_ratio(draft, screenplay.ratio_id)
+	add_script(draft.get_text())
 	edit()
 
 
@@ -329,8 +357,9 @@ func _add_header() -> void:
 	_title_button.tooltip_text = "STUDIO_LIBRARY"
 	_title_button.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
 	StudioKit.set_icon(_title_button, &"down", true)
+	_ratio_button = StudioKit.make_icon_button(&"tall", "STUDIO_CHANGE_RATIO", change_ratio)
 	_header = StudioKit.make_row([
-		_title_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
+		_title_button, _ratio_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
 	])
 	_rows.add_child(_header)
 
@@ -358,21 +387,10 @@ func _add_commands() -> void:
 		[&"script", "STUDIO_EDIT", edit], [&"template", "STUDIO_TEMPLATES", _open_templates], [&"import", "STUDIO_IMPORT", _open_import],
 		[&"agent", "STUDIO_AGENT", _open_agent_export], [&"film", "STUDIO_EXPORT", _open_export],
 	]:
-		_commands.add_child(_make_command(command[0], command[1], command[2]))
+		_commands.add_child(StudioKit.make_icon_button(command[0], command[1], command[2], 0.0))
 	# The one red light of the studio: this films.
 	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
 		(_commands.get_child(-1) as Button).add_theme_color_override(state, StudioTheme.TALLY)
-
-
-# Its icon above its name.
-func _make_command(icon_id: StringName, text_key: String, action: Callable) -> PressButton:
-	var button := StudioKit.make_button(text_key, action)
-	button.theme_type_variation = &"CommandButton"
-	button.icon = StudioIcons.get_icon(icon_id)
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	button.custom_minimum_size.y = COMMAND_HEIGHT
-	return button
 
 
 func _connect_controls() -> void:

@@ -7,7 +7,7 @@ extends RefCounted
 ## button.icon = StudioIcons.get_icon(&"play")
 ## [/codeblock]
 
-const SIZE: float = 34.0
+const SIZE: float = 30.0
 ## Drawn as a line; a path after "|" is filled.
 const PATHS: Dictionary[StringName, String] = {
 	&"play": "|M7.5 4.2v15.6a1 1 0 0 0 1.5.9l12.2-7.8a1 1 0 0 0 0-1.7L9 3.4a1 1 0 0 0-1.5.8z",
@@ -29,6 +29,11 @@ const PATHS: Dictionary[StringName, String] = {
 	&"undo": "M8.5 5L4 9.5L8.5 14M4 9.5h10.5a5 5 0 0 1 0 10H9",
 	&"text": "M5 6V4.5h14V6M12 4.5v15M9 19.5h6",
 	&"add": "M12 5v14M5 12h14",
+	&"add_scene": "M20 11V6H3v13h9M7.5 6v13M17.5 14v7M14 17.5h7",
+	&"add_person": "M10 4a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6zM3 20.5a7 6 0 0 1 11-4.7M18.5 14v7M15 17.5h7",
+	&"tall": "M7 3h10v18H7zM10.5 17.8h3",
+	&"wide": "M2.5 6.5h19v11h-19zM18.3 10.5v3",
+	&"square": "M4.5 4.5h15v15h-15z",
 	&"back": "M14.5 5l-7 7 7 7",
 	&"more": "M9.5 5l7 7-7 7",
 	&"up": "M5 15l7-7 7 7",

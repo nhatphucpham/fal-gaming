@@ -1,36 +1,38 @@
 class_name StudioTheme
 extends RefCounted
-## The look of the studio: a dim cutting room in deep petrol, so that the
-## film is the brightest thing on screen, one tungsten-yellow lamp for what
-## to press next, and a tally red for filming only. Tracks of the timeline
-## have a colour each. Flat shapes, no outlines; the games keep GameTheme.
+## The look of the studio: a bright room, pale cool grounds with white
+## things to press and petrol ink, one tungsten-yellow lamp for what to press
+## next, and a tally red for filming only. Tracks of the timeline have a
+## colour each. Flat shapes, no outlines; the games keep GameTheme.
 ## Buttons: the default, `PrimaryButton`, `QuietButton` (no ground until
 ## touched), `PlayButton`,
-## `CommandButton`, `ChipButton`, `ChosenChip`, `FieldButton` and `StepButton`;
+## `ChipButton`, `ChosenChip`, `FieldButton` and `StepButton`;
 ## labels: `TitleLabel`, `DimLabel`, `ProblemLabel`.
 
-const GROUND := Color("16252a")
-const PANEL := Color("20343a")
-const RAISED := Color("2d474f")
-const LINE := Color("3d5b63")
-const TEXT := Color("eff4f0")
-const TEXT_DIM := Color("a3b8b9")
+const GROUND := Color("e8eff0")
+const PANEL := Color("ffffff")
+const RAISED := Color("d0dfe2")
+const LINE := Color("a9bfc4")
+const TEXT := Color("16252a")
+const TEXT_DIM := Color("4f676d")
 const LAMP := Color("ffc857")
 const ON_LAMP := Color("2b2107")
-const TALLY := Color("ff6b57")
+const TALLY := Color("dc3d2a")
+## Words about what is wrong: the lamp is too pale to read.
+const ALERT := Color("ad3418")
 
-const VOICE := Color("ffc857")
-const ACTING := Color("6fd3b5")
-const PICTURE := Color("8cbcf5")
-const SOUND := Color("f59bb8")
+const VOICE := Color("f2ac1e")
+const ACTING := Color("2bab88")
+const PICTURE := Color("4a8de0")
+const SOUND := Color("dc5f8b")
 
 const MEDIUM: Font = preload("res://Assets/Fonts/be_vietnam_pro_medium.ttf")
 const BOLD: Font = preload("res://Assets/Fonts/be_vietnam_pro_bold.ttf")
 
-const FONT_SIZE: int = 26
-const SMALL_FONT_SIZE: int = 21
-const TITLE_FONT_SIZE: int = 32
-const RADIUS: int = 14
+const FONT_SIZE: int = 21
+const SMALL_FONT_SIZE: int = 18
+const TITLE_FONT_SIZE: int = 26
+const RADIUS: int = 12
 
 static var _theme: Theme
 
@@ -45,17 +47,15 @@ static func create() -> Theme:
 	_theme.set_color(&"font_color", &"Label", TEXT)
 	_add_label(&"TitleLabel", TEXT, TITLE_FONT_SIZE, BOLD)
 	_add_label(&"DimLabel", TEXT_DIM, SMALL_FONT_SIZE, MEDIUM)
-	_add_label(&"ProblemLabel", LAMP, SMALL_FONT_SIZE, MEDIUM)
+	_add_label(&"ProblemLabel", ALERT, SMALL_FONT_SIZE, MEDIUM)
 	_add_button(&"Button", RAISED, TEXT)
 	_add_button(&"PrimaryButton", LAMP, ON_LAMP)
 	_theme.set_font(&"font", &"PrimaryButton", BOLD)
-	_add_button(&"PlayButton", LAMP, ON_LAMP, 46)
+	_add_button(&"PlayButton", LAMP, ON_LAMP, 40)
 	_add_button(&"QuietButton", Color(RAISED, 0.0), TEXT)
-	_add_button(&"CommandButton", Color(RAISED, 0.0), TEXT, RADIUS, 4)
-	_theme.set_font_size(&"font_size", &"CommandButton", 20)
 	_add_button(&"FieldButton", PANEL, TEXT)
 	_add_button(&"StepButton", PANEL, TEXT)
-	_theme.set_font_size(&"font_size", &"StepButton", 24)
+	_theme.set_font_size(&"font_size", &"StepButton", 20)
 	_add_button(&"ChipButton", RAISED, TEXT, 38, 24)
 	_add_button(&"ChosenChip", LAMP, ON_LAMP, 38, 24)
 	_theme.set_font(&"font", &"ChosenChip", BOLD)
@@ -98,7 +98,7 @@ static func _add_button(type: StringName, fill: Color, text: Color, radius: int 
 	var boxes: Dictionary[StringName, StyleBox] = {
 		&"normal": _make_bare_box(side_margin) if is_bare else make_box(fill, radius, side_margin), &"focus": StyleBoxEmpty.new(),
 		&"disabled": _make_bare_box(side_margin) if is_bare else make_box(fill.lerp(GROUND, 0.6), radius, side_margin),
-		&"hover": make_box(PANEL if is_bare else fill.lightened(0.08), radius, side_margin),
+		&"hover": make_box(PANEL if is_bare else fill.darkened(0.05), radius, side_margin),
 	}
 	var pressed := make_box(RAISED if is_bare else fill.darkened(0.14), radius, side_margin)
 	boxes[&"pressed"] = pressed
@@ -142,7 +142,7 @@ static func _add_scroll_bars() -> void:
 	for type: StringName in [&"VScrollBar", &"HScrollBar"]:
 		_theme.set_stylebox(&"scroll", type, make_box(Color(PANEL, 0.0), 4, 4, 4))
 		_theme.set_stylebox(&"grabber", type, make_box(LINE, 4, 4, 4))
-		_theme.set_stylebox(&"grabber_highlight", type, make_box(LINE.lightened(0.15), 4, 4, 4))
+		_theme.set_stylebox(&"grabber_highlight", type, make_box(LINE.darkened(0.15), 4, 4, 4))
 		_theme.set_stylebox(&"grabber_pressed", type, make_box(TEXT_DIM, 4, 4, 4))
 
 

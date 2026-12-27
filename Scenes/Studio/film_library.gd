@@ -15,9 +15,9 @@ signal import_requested()
 func _init(present: String) -> void:
 	super("STUDIO_LIBRARY")
 	head.add_child(StudioKit.make_row([
-		StudioKit.make_icon_text_button(&"add", "STUDIO_NEW", _leave_with.bind(new_requested)),
-		StudioKit.make_icon_text_button(&"template", "STUDIO_TEMPLATES", _leave_with.bind(template_requested)),
-		StudioKit.make_icon_text_button(&"import", "STUDIO_IMPORT", _leave_with.bind(import_requested)),
+		StudioKit.make_tool_button(&"add", "STUDIO_NEW", _leave_with.bind(new_requested)),
+		StudioKit.make_tool_button(&"template", "STUDIO_TEMPLATES", _leave_with.bind(template_requested)),
+		StudioKit.make_tool_button(&"import", "STUDIO_IMPORT", _leave_with.bind(import_requested)),
 	]))
 	for file_name: String in ScreenplayShelf.list_files():
 		body.add_child(_make_film(file_name, file_name == present))

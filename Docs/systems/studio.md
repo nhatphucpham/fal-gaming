@@ -28,9 +28,15 @@ plays, writes and hands out films. It performs nothing itself (see
 
 ## Behaviour
 
-- Colours: petrol grounds; yellow for the next thing to press and for what
+- Colours: pale grounds, petrol ink; yellow for the next thing to press and for what
   plays; red only for filming. Speech, acting, picture and sound have a colour
   each, the same on the timeline and in the script.
+- Tools are icons without words; `make_tool_button()` and
+  `make_icon_button()` take a hint, shown when the mouse rests on them. Words
+  stay on "Xong" in a form, on what a script says and on choices.
+- The header's frame button goes through tall, wide and square. It writes the
+  script's `Khung:` line, the only place the frame is kept, and stays in the
+  scene. A new film starts in the frame of the one open before.
 - The timeline fits the film to its width, down to 11 px a second; below that
   it scrolls and follows the playhead. A tap goes to the scene under it.
 - Space plays, left and right change scene, Escape ends the large picture;
@@ -49,7 +55,9 @@ plays, writes and hands out films. It performs nothing itself (see
 3. `BootScreen`.
 
 After changing `FilmLeader` or `StudioTheme`, draw the splash again with
-`Tools/make_boot_splash.gd` (the command is in the file).
+`Tools/make_boot_splash.gd` (the command is in the file). The ground colour is
+also in `project.godot`, `export_presets.cfg` and the page of
+`ScreenplayEditor`.
 
 ## Public API
 
@@ -58,6 +66,7 @@ After changing `FilmLeader` or `StudioTheme`, draw the splash again with
 | `StudioScreen.open_file(file_name)` | method | Opens a script of the shelf |
 | `StudioScreen.add_script(text)` | method | Saves a new script on this device and opens it |
 | `StudioScreen.go_to_scene(line_number)`, `step_scene(by)` | methods | Stopped stays stopped, playing goes on |
+| `StudioScreen.change_ratio()` | method | The next frame, written into the script |
 | `StudioScreen.is_opening` | property | A script is being read and its voices gathered |
 | `FilmTimeline.show_film(plan, outline)`, `show_time(time)` | methods | |
 | `scene_picked(line_number)` | signal | Of `FilmTimeline` and `SceneList` |
@@ -81,6 +90,7 @@ the desk on a phone, a taller phone and a wide window. The pages are in
 
 - "Mẫu", "Nhập JSON", "Cho agent" and "Xuất phim" only say that they are being
   built.
+- A touch screen shows no hint for an icon.
 - Jumps go to the start of a scene, not to any moment.
 - The window opens 1280 x 720 on a computer; the games keep their tall column
   in the middle.
