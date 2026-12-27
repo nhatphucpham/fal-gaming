@@ -3,9 +3,13 @@ extends RefCounted
 ## One leg of a child: a loose trouser leg to above the ankle, a bare ankle,
 ## and a cloth shoe with a light sole or a bare foot.
 
-const _HIP: float = 4.3
-const _KNEE: float = 3.3
-const _HEM: float = 2.9
+const _HIP: float = 3.7
+const _KNEE: float = 2.55
+const _HEM: float = 2.2
+## Half of the trouser leg at hip, knee and hem.
+const WIDTHS := Vector3(_HIP, _KNEE, _HEM)
+## A shoe as short as fits these thin legs.
+const _FOOT: float = 0.86
 ## Where the trousers end between knee and ankle.
 const _CUFF: float = 0.66
 
@@ -42,8 +46,8 @@ func _init(brush: SideBrush, subject: SideSubject, side: int, depth: float) -> v
 
 func paint() -> void:
 	var skin := _tone(SidePalette.SKIN, SidePalette.SKIN_FAR)
-	_brush.add(SideBrush.limb(knee.lerp(_ankle, 0.55), _ankle, 1.8, 1.6), skin)
-	_brush.shade_area(SideSubject.form(knee, _ankle, 1.9, 1.7), _s.colors[SidePalette.SKIN_DARK])
+	_brush.add(SideBrush.limb(knee.lerp(_ankle, 0.55), _ankle, 1.45, 1.3), skin)
+	_brush.shade_area(SideSubject.form(knee, _ankle, 1.5, 1.4), _s.colors[SidePalette.SKIN_DARK])
 	_brush.flush(SideChildDress.LINE)
 	if _s.is_full:
 		_paint_foot_full()
@@ -54,20 +58,20 @@ func paint() -> void:
 
 
 func _cut_trousers() -> void:
-	thigh = SideBrush.limb(hip, knee, _HIP, _KNEE, 0.2)
+	thigh = SideBrush.limb(hip, knee, _HIP, _KNEE, 0.15)
 	if not _s.is_full:
-		_tube = SideChildTube.new(SideChildTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return 4.2 - 1.3 * t)
-		cloth = [SideBrush.dot(hip, 4.2, 30), _tube.get_outline()]
+		_tube = SideChildTube.new(SideChildTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return 3.65 - 1.45 * t)
+		cloth = [SideBrush.dot(hip, 3.65, 30), _tube.get_outline()]
 		return
 	_shin = SideBrush.limb(knee, knee.lerp(_ankle, _CUFF), _KNEE, _HEM)
 	if _ankle.y > knee.y + 2.0:
 		var straight := PackedVector2Array()
 		for index: int in 5:
 			straight.append(knee.lerp(_ankle, 0.18 * index))
-		_shin = SideChildTube.new(straight, func(t: float) -> float: return _KNEE - 0.45 * t).get_outline()
+		_shin = SideChildTube.new(straight, func(t: float) -> float: return _KNEE - 0.35 * t).get_outline()
 	cloth = [thigh, _shin]
 	if _ankle.y - knee.y > 4.0 and knee.y - hip.y > 4.0:
-		_tube = SideChildTube.new(SideChildTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return _HIP - 1.4 * t)
+		_tube = SideChildTube.new(SideChildTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return _HIP - 1.5 * t)
 
 
 func _tone(id: int, far_id: int) -> Color:
@@ -102,7 +106,7 @@ func _paint_trousers_full() -> void:
 	_brush.fill(thigh, color)
 	_shade(thigh, fold if _tube != null else SideSubject.form(hip, knee, _HIP, _KNEE, 0.4), dark)
 	if _s.is_front:
-		_brush.trim(SideBrush.curve(PackedVector2Array([knee + Vector2(-1.7, 1.7), knee + Vector2(0.0, 2.4), knee + Vector2(1.7, 1.7)])), dark, 0.8)
+		_brush.trim(SideBrush.curve(PackedVector2Array([knee + Vector2(-1.3, 1.7), knee + Vector2(0.0, 2.4), knee + Vector2(1.3, 1.7)])), dark, 0.8)
 
 
 func _shade(area: PackedVector2Array, shade: PackedVector2Array, color: Color) -> void:
@@ -126,7 +130,7 @@ func _paint_shoe(shoe: PackedVector2Array, shade: PackedVector2Array, edge: Pack
 
 
 func _paint_foot_side() -> void:
-	var foot := Transform2D((_toe - _ankle) / _s.frame.body.foot, (_sole - _ankle) / _s.frame.body.ankle, _ankle)
+	var foot := Transform2D((_toe - _ankle) * _FOOT / _s.frame.body.foot, (_sole - _ankle) / _s.frame.body.ankle, _ankle)
 	var shape := PackedVector2Array([Vector2(-2.3, -0.4), Vector2(-2.6, 1.6), Vector2(-1.8, 2.6), Vector2(3, 2.6), Vector2(6, 2.6), Vector2(6.2, 0.9), Vector2(3.4, -0.7), Vector2(1.8, -1)])
 	if _is_bare:
 		shape = PackedVector2Array([Vector2(-2, -0.8), Vector2(-2.3, 1.5), Vector2(-1.6, 2.6), Vector2(2.6, 2.5), Vector2(5.6, 2.6), Vector2(5.9, 1.3), Vector2(3.2, -0.2), Vector2(1.6, -1.2)])
@@ -139,16 +143,16 @@ func _paint_foot_side() -> void:
 func _paint_foot_full() -> void:
 	var top := _ankle.y + 0.2
 	var end := maxf(_ankle.y + 1.7, _toe.y + 0.7) if _s.is_front else maxf(_ankle.y + 1.4, _sole.y - 0.7)
-	var half := 3.1 if _s.is_front else 2.8
+	var half := 2.6 if _s.is_front else 2.35
 	var x := _ankle.x
 	if _s.is_back and _toe.y - _sole.y > 1.2:
-		_brush.draw(SideBrush.limb(Vector2(x, end + 0.6), Vector2(x, _toe.y - 0.2), 2.3, 2.4), _s.colors[SidePalette.SKIN_DARK if _is_bare else SidePalette.SOLE], SideChildDress.LINE)
+		_brush.draw(SideBrush.limb(Vector2(x, end + 0.6), Vector2(x, _toe.y - 0.2), 1.95, 2.0), _s.colors[SidePalette.SKIN_DARK if _is_bare else SidePalette.SOLE], SideChildDress.LINE)
 	var middle := (top + end) / 2.0
 	var shoe := SideBrush.blob(PackedVector2Array([
-		Vector2(x - 1.6, top - 0.9), Vector2(x - half * 0.86, middle), Vector2(x - half, end + 0.6), Vector2(x - half * 0.7, end + 1.7),
-		Vector2(x + half * 0.7, end + 1.7), Vector2(x + half, end + 0.6), Vector2(x + half * 0.86, middle), Vector2(x + 1.6, top - 0.9)]))
+		Vector2(x - 1.35, top - 0.9), Vector2(x - half * 0.86, middle), Vector2(x - half, end + 0.6), Vector2(x - half * 0.7, end + 1.7),
+		Vector2(x + half * 0.7, end + 1.7), Vector2(x + half, end + 0.6), Vector2(x + half * 0.86, middle), Vector2(x + 1.35, top - 0.9)]))
 	_paint_shoe(shoe, PackedVector2Array([Vector2(x - 6.0, top - 2.0), Vector2(x - half * 0.35, top - 2.0), Vector2(x - half * 0.45, end + 3.0), Vector2(x - 6.0, end + 3.0)]),
 		PackedVector2Array([Vector2(x - 5.0, end + 1.7), Vector2(x + 5.0, end + 1.7)]), 1.1)
 	if _is_bare and _s.is_front:
-		for toe: float in [-1.5, -0.5, 0.5, 1.5]:
+		for toe: float in [-1.25, -0.42, 0.42, 1.25]:
 			_brush.trim(PackedVector2Array([Vector2(x + toe, end + 0.5), Vector2(x + toe, end + 1.6)]), _s.colors[SidePalette.SKIN_DARK], 0.5)

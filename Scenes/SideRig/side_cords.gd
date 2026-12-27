@@ -24,7 +24,7 @@ class Cord:
 
 
 static var _long_hair: Dictionary[int, Cord] = {
-	SideStrands.HAIR: Cord.new(10, 5.6, SideRig.NAPE), SideStrands.LOCK: Cord.new(5, 3.6, SideRig.TEMPLE),
+	SideStrands.HAIR: Cord.new(10, 5.6, SideRig.NAPE), SideStrands.LOCK: Cord.new(5, 2.5, SideRig.TEMPLE),
 	SideStrands.RIBBON_A: Cord.new(7, 4.6, SideRig.NAPE), SideStrands.RIBBON_B: Cord.new(6, 4.2, SideRig.NAPE),
 }
 static var _headband: Dictionary[int, Cord] = {
@@ -92,7 +92,7 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 
 static func _get_child_cords(look: SideLook) -> Dictionary[int, Cord]:
 	var out := _child_flaps.duplicate()
-	match SideChildHead.get_cut(look.hair):
+	match SideChildHair.get_cut(look.hair):
 		SideLook.Hair.BUNS:
 			out.merge(_child_hair)
 			out.merge(_child_ribbons)

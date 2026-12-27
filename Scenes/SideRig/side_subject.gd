@@ -24,13 +24,15 @@ var is_full: bool
 var is_front: bool
 var is_back: bool
 var is_side: bool
+## Half turned towards us, whichever of them it counts as.
+var is_quarter: bool
 ## The limb nearer to us, and the other.
 var near: int
 var far: int
 ## 1 for a full arm, less for the slender one.
 var arm_width: float
-## The coat's tails are left out, to look at the legs.
-var has_tails: bool
+## Its coat goes on below the sash.
+var has_skirt: bool
 
 
 func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: SideLook, shown_face: SideFace, palette: SidePalette, plain: bool) -> void:
@@ -52,11 +54,35 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 	is_front = shown.view == SideFrame.View.FRONT
 	is_back = shown.view == SideFrame.View.BACK
 	is_side = shown.view == SideFrame.View.SIDE
+	is_quarter = shown.is_quarter
 	near = SideRig.FAR if shown.is_flat and shown.cosine < 0.0 else SideRig.NEAR
 	far = SideRig.FAR - near
-	has_tails = not is_modern
+	has_skirt = not is_modern
 	# `slim` of the reference: how much of a full arm's flesh is gone.
 	arm_width = maxf(0.88, clampf((absf(shown.sine) - 0.6) / 0.25, 0.0, 1.0)) if shown.is_flat else 0.88
+
+
+## Runs `paint`, which draws the far arm: with the joints of a full arm, made
+## smaller as a whole (SideFrame.far_arm), so its sleeve and hand shrink too.
+func paint_far_arm(brush: SideBrush, paint: Callable) -> void:
+	var smaller := frame.far_arm
+	if smaller == Transform2D.IDENTITY:
+		paint.call()
+		return
+	var full := smaller.affine_inverse()
+	var before := {"at": at, "strands": strands, "place": brush.place}
+	at = at.duplicate()
+	for index: int in SideFrame.FAR_ARM:
+		at[index] = full * at[index]
+	strands = strands.duplicate()
+	strands[SideStrands.CUFF_B] = full * strands[SideStrands.CUFF_B]
+	brush.place *= smaller
+	brush.canvas.transform = brush.place
+	paint.call()
+	at = before.at
+	strands = before.strands
+	brush.place = before.place
+	brush.canvas.transform = brush.place
 
 
 func joint(first: int, side: int) -> Vector2:

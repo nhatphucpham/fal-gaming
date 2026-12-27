@@ -11,7 +11,7 @@ func _paint_side() -> void:
 	var far := SideScholarArm.new(_brush, s, s.far, true)
 	var holds := SideSpearPainter.has_far_hand(s)
 	if not s.is_front:
-		far.paint()
+		s.paint_far_arm(_brush, func() -> void: SideScholarArm.new(_brush, s, s.far, true).paint())
 	if s.is_back:
 		_paint_sword()
 		SideScholarArm.new(_brush, s, SideRig.NEAR, false).paint()
@@ -22,7 +22,7 @@ func _paint_side() -> void:
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
 		if not s.is_front and not s.is_bare:
-			far.paint_hand()
+			s.paint_far_arm(_brush, func() -> void: SideScholarArm.new(_brush, s, s.far, true).paint_hand())
 	SideHeads.paint_loose_hair(_brush, s)
 	var gown := _paint_below()
 	var torso := SideScholarTorso.new(_brush, s)
@@ -96,6 +96,7 @@ func _paint_full() -> void:
 		if arm.is_behind():
 			arm.paint()
 	if s.is_front:
+		SideHeads.paint_nape(_brush, s)
 		SideGearPainter.paint_scabbard_end(_brush, s)
 		SideHeads.paint_loose_hair(_brush, s)
 		_paint_front_ribbon()
@@ -128,4 +129,4 @@ func _paint_arms_ahead(arms: Array[SideScholarArm], torso: SideScholarTorso) -> 
 
 func _paint_front_ribbon() -> void:
 	if _s.frame.body.head == SideBody.Head.SCHOLAR:
-		SideScholarHead.paint_ribbon(_brush, _s, SideStrands.RIBBON_A)
+		SideScholarHair.paint_ribbon(_brush, _s, SideStrands.RIBBON_A)

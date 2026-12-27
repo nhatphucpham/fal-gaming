@@ -19,7 +19,7 @@ func _paint_side() -> void:
 	var near := SideElderArm.new(_brush, s, _body, s.near, false)
 	var holds := SideSpearPainter.has_far_hand(s)
 	var is_scabbard_near := s.near == SideRig.FAR
-	far.paint_far()
+	s.paint_far_arm(_brush, func() -> void: SideElderArm.new(_brush, s, _body, s.far, true).paint_far())
 	if s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_bow(_brush, s)
 	if not is_scabbard_near:
@@ -29,7 +29,7 @@ func _paint_side() -> void:
 	for leg: SideElderLeg in legs:
 		leg.paint()
 		_brush.cast(leg.cloth, [flaps.outline], Vector2(0.8, 2.8), 0.6)
-	flaps.paint(_get_lap(legs[1]))
+	flaps.paint(PackedVector2Array() if flaps.is_closed else _get_lap(legs[1]))
 	var torso := SideElderTorso.new(_brush, s, _body)
 	torso.paint_side()
 	torso.paint_collar(near.sleeve)
@@ -38,7 +38,7 @@ func _paint_side() -> void:
 		SideGearPainter.paint_scabbard(_brush, s)
 	SideHeads.paint(_brush, s)
 	if s.v[SidePose.OVER] > 0.0:
-		far.paint_fore()
+		s.paint_far_arm(_brush, func() -> void: SideElderArm.new(_brush, s, _body, s.far, true).paint_fore())
 	_paint_sword()
 	if SideGrip.holds(s, s.far):
 		far.paint_fore()
@@ -74,6 +74,7 @@ func _paint_full() -> void:
 	# The neck juts ahead, so from behind the back hides some of the head.
 	if s.is_back:
 		SideHeads.paint(_brush, s)
+	SideHeads.paint_nape(_brush, s)
 	torso.paint_full(arms)
 	torso.paint_collar(PackedVector2Array())
 	torso.paint_sash()

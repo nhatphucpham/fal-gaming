@@ -26,16 +26,17 @@ func paint(brush: SideBrush, subject: SideSubject) -> void:
 func _paint_side() -> void:
 	var s := _s
 	var far := SideStoutArm.new(_brush, s, _tones, s.far, true)
-	far.paint_far()
+	s.paint_far_arm(_brush, func() -> void: SideStoutArm.new(_brush, s, _tones, s.far, true).paint_far())
 	if s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_bow(_brush, s)
 	var is_scabbard_near := s.near == SideRig.FAR
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
 		if not s.is_bare:
-			far.paint_hand()
+			s.paint_far_arm(_brush, func() -> void: SideStoutArm.new(_brush, s, _tones, s.far, true).paint_hand())
 	_paint_legs([SideStoutLeg.new(_brush, s, _tones, s.far, 1.0), SideStoutLeg.new(_brush, s, _tones, s.near, 0.0)])
-	_brush.ink(_coat.neck, SideBrush.LINE * 2.0)
+	for part: PackedVector2Array in _coat.neck:
+		_brush.ink(part, SideBrush.LINE * 2.0)
 	_brush.ink(_coat.outline, SideBrush.LINE * 2.0)
 	_coat.fill()
 	if is_scabbard_near:
@@ -80,6 +81,7 @@ func _paint_full() -> void:
 		if not arm.is_ahead():
 			arm.paint_fore(false)
 	_paint_legs(_get_legs_in_order())
+	SideHeads.paint_nape(_brush, s)
 	_paint_trunk(arms)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
@@ -118,7 +120,8 @@ func _paint_trunk(arms: Array[SideStoutArm]) -> void:
 			_brush.canvas.push_cut(arm.get_cuff())
 		_brush.ink(arm.get_upper(), SideBrush.LINE * 2.0)
 		_brush.canvas.pop_clip(sleeves)
-	_brush.ink(_coat.neck, SideBrush.LINE * 2.0)
+	for part: PackedVector2Array in _coat.neck:
+		_brush.ink(part, SideBrush.LINE * 2.0)
 	_brush.ink(_coat.outline, SideBrush.LINE * 2.0)
 	for arm: SideStoutArm in arms:
 		var upper := arm.get_upper()

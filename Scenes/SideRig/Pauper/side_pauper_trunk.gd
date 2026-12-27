@@ -9,7 +9,7 @@ const LINE: float = SidePauperArm.LINE
 const _HEM_STEPS: int = 14
 
 var outline: PackedVector2Array
-var neck: PackedVector2Array
+var neck: SideNeck
 
 var _brush: SideBrush
 var _s: SideSubject
@@ -34,12 +34,13 @@ func _init(brush: SideBrush, subject: SideSubject) -> void:
 	_neck = _s.frame.local[SideRig.NECK]
 	outline = SideBrush.blob(PackedVector2Array([_rim_low(-4.3, 0.0, 5.8), _rim_waist(-4.6, 1.0), _rim_high(-6.3, 11.0, 5.2), _rim_high(-5.4, 4.6, 6.2), _rim_high(-2.6, 0.2, 3.2),
 		_rim_high(1.8, 0.2, 3.2), _rim_high(3.8, 4.8, 6.2), _rim_high(4.3, 10.4, 5.2), _rim_waist(3.1, 0.6), _rim_low(4.1, 0.0, 5.8)]))
-	neck = SideBrush.limb(_high(0.0, 0.0), _get_nape(), 2.3, 2.0)
+	neck = SideHeads.make_neck(brush, subject)
 
 
 ## Adds neck and shirt to the brush's group.
 func add() -> void:
-	_brush.add(neck, _s.colors[SidePalette.SKIN])
+	_brush.add(neck.outline, _s.colors[SidePalette.SKIN])
+	_brush.shade_area(neck.shade, _s.colors[SidePalette.SKIN_DARK])
 	_brush.add(outline, _s.colors[SidePalette.COAT])
 	var edge := PackedVector2Array()
 	var spots: Array[Vector2] = [_low(0.0, 1.0), _at(_waist, _spine, 0.0, 0.0), _high(0.0, 9.0), _high(0.0, 3.0)]
@@ -63,7 +64,6 @@ func paint_details() -> void:
 	_brush.canvas.pop_clip(1)
 	if _is_torn:
 		_sew_patch()
-	_cast_chin()
 	_paint_throat()
 
 
@@ -262,17 +262,12 @@ func _sew_patch() -> void:
 		SideRags.sew(_brush, outline, _high(-3.0, 13.4), (_high(0.0, 13.0) - _high(0.0, 0.0)).normalized(), Vector2(2.2, 2.6), SideRags.PATCHES[0])
 
 
-func _cast_chin() -> void:
-	var at := _s.at[SideRig.NECK] + Vector2(0.0 if _s.is_full else 1.6 * _s.frame.face, -1.6)
-	_brush.cast([outline, neck], [SideBrush.ellipse(at, Vector2(5.4, 2.0 if _s.is_back else 2.8))], Vector2.ZERO, 0.7)
-
-
 # Two strings of a thin neck.
 func _paint_throat() -> void:
 	if _s.is_back:
 		return
 	var low := _high(0.0, 0.0)
-	var top := _get_nape()
+	var top := _s.frame.project(_neck + Vector2(1.65, -4.0).rotated(deg_to_rad(_s.frame.trunk.lean * 0.45 + _s.v[SidePose.HD])))
 	var skin_dark := _s.colors[SidePalette.SKIN_DARK]
 	if _s.is_front:
 		for side: float in [-1.0, 1.0]:
@@ -282,10 +277,6 @@ func _paint_throat() -> void:
 
 
 # ---- Places on the body ----
-
-func _get_nape() -> Vector2:
-	return _s.frame.project(_neck + Vector2(1.65, -4.0).rotated(deg_to_rad(_s.frame.trunk.lean * 0.45 + _s.v[SidePose.HD])))
-
 
 func _at(from: Vector2, turn: float, x: float, y: float) -> Vector2:
 	return _s.frame.project(from + Vector2(x, y).rotated(turn))

@@ -12,7 +12,7 @@ var sash: PackedVector2Array
 var _brush: SideBrush
 var _s: SideSubject
 var _wide: float
-var _neck: PackedVector2Array
+var _neck: SideNeck
 
 
 func _init(brush: SideBrush, subject: SideSubject) -> void:
@@ -24,8 +24,7 @@ func _init(brush: SideBrush, subject: SideSubject) -> void:
 		_rim(NECK, 2.8, -0.6, 3.6), _rim(NECK, 4.8, 3.4, 7.6), _rim(NECK, 5.9, 8, 9), _rim(WAIST, 5.9, -7, 7.9), _rim(WAIST, 5.6, 1, 7.2), _rim(PELVIS, 5.8, -5, 7.4)]))
 	sash = SideBrush.blob(PackedVector2Array([
 		_rim(PELVIS, -6.2, -4, 7.9), _rim(PELVIS, -6, -8.4, 7.6), _at(PELVIS, 0, -8), _rim(PELVIS, 6, -8.4, 7.6), _rim(PELVIS, 6.2, -4, 7.9), _at(PELVIS, 0, -3.4)]))
-	var tilt := _s.frame.trunk.lean * 0.45 + _s.v[SidePose.HD]
-	_neck = SideBrush.limb(_s.at[SideRig.NECK], _s.frame.project(_s.frame.trunk.neck + Vector2(0.9, -7.0).rotated(deg_to_rad(tilt))), 2.9, 2.7)
+	_neck = SideHeads.make_neck(_brush, _s)
 
 
 func _at(from: int, x: float, y: float) -> Vector2:
@@ -62,10 +61,12 @@ func paint(arms: Array[SideScholarArm]) -> void:
 		else:
 			_brush.ink(arm.upper, SideBrush.LINE * 2.0)
 	_brush.ink(outline, SideBrush.LINE * 2.0)
-	_brush.ink(_neck, SideBrush.LINE * 2.0)
+	_brush.ink(_neck.outline, SideBrush.LINE * 2.0)
 	for arm: SideScholarArm in arms:
 		_paint_sleeve_top(arm)
-	_brush.fill(_neck, _s.colors[SidePalette.SKIN])
+	_brush.fill(_neck.outline, _s.colors[SidePalette.SKIN])
+	if not _s.is_plain:
+		_neck.cast_shade(_brush, _s)
 	_brush.fill(outline, _s.colors[SidePalette.COAT])
 	if _s.is_plain:
 		return
@@ -75,9 +76,6 @@ func paint(arms: Array[SideScholarArm]) -> void:
 		_paint_back_collar()
 	else:
 		_paint_collar()
-	_brush.canvas.pop_clip(1)
-	_brush.canvas.push_clip(_neck)
-	_brush.fill(SideBrush.ellipse(_s.at[SideRig.NECK] + Vector2(-0.6 + (0.0 if _s.is_full else 1.4 * _s.frame.face), -1.6), Vector2(5.4, 2.0 if _s.is_back else 3.2)), Color(SidePalette.CAST, 0.24))
 	_brush.canvas.pop_clip(1)
 
 
