@@ -34,6 +34,9 @@ class Placement:
 	var actor: String
 	var x: float
 	var time: float
+	## How many scenes have begun by then: a scene may begin at the very
+	## moment the one before ends, and clears the stage.
+	var scene: int
 
 
 var cues: Array[ScreenplayCue] = []
@@ -47,6 +50,7 @@ var _guards: Dictionary[String, bool] = {}
 ## Who has been on stage since the scene began, also when gone again.
 var _seen: Dictionary[String, bool] = {}
 var _scene_start: float = 0.0
+var _scene_count: int = 0
 
 
 ## `voice_seconds` is func(cue: ScreenplayCue) -> float: the length of the
@@ -62,7 +66,7 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 		_plan(cue)
 		previous_start = cue.start
 		cursor = maxf(cursor, cue.get_end())
-	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time)
+	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
 	total_seconds = cursor + END_SEC
 
 
@@ -81,6 +85,7 @@ func _plan(cue: ScreenplayCue) -> void:
 			_guards.clear()
 			_seen.clear()
 			_scene_start = cue.start
+			_scene_count += 1
 			cue.seconds = SCENE_SEC
 		ScreenplayCue.CARD:
 			cue.seconds = asked if asked > 0.0 else CARD_SEC
@@ -197,6 +202,7 @@ func _put_on_stage(actor_name: String, cue: ScreenplayCue) -> void:
 	var usual := -40.0 if _x.is_empty() else SPARE_SPOTS[0]
 	placement.x = _free_x(SPOTS.get(cue.spot_id, usual) if cue.id == &"act.stand" else usual, actor_name)
 	placement.time = cue.start if cue.id == &"act.appear" or _seen.get(actor_name, false) else _scene_start
+	placement.scene = _scene_count
 	placements.append(placement)
 	_x[actor_name] = placement.x
 	_seen[actor_name] = true

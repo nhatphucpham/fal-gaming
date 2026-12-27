@@ -24,6 +24,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Scripts can name a scene ("Cảnh (Gặp nhau): ..."), have someone "đứng sẵn"
   on a side, make music and sounds "nhỏ" or "to", and go to a scene by "cắt
   thẳng" or "chớp sáng".
+- Films: side-view figures turned to stone look like stone, and someone who
+  already stands in the next scene no longer vanishes when that scene begins
+  the moment the last one ends.
 - Films: women with a sword, with bare hands ("tay không") or in modern
   clothes ("đồ hiện đại") are played by a new side-view figure with bending
   knees, supple arms, moving hair and cloth, long, short or tied-up hair ("tóc

@@ -32,6 +32,8 @@ var _play: Screenplay
 var _voices: Dictionary[ScreenplayCue, AudioStream] = {}
 var _next_cue: int = 0
 var _next_placement: int = 0
+## How many scenes have begun.
+var _scene_count: int = 0
 var _cast: Dictionary[String, StageActor] = {}
 ## [time, Callable] to run when the clock gets there.
 var _later: Array[Array] = []
@@ -125,6 +127,7 @@ func rewind() -> void:
 	time = 0.0
 	_next_cue = 0
 	_next_placement = 0
+	_scene_count = 0
 	_is_ending = false
 	_step_at = 0.0
 	_audio.stop()
@@ -141,6 +144,7 @@ func rewind() -> void:
 func seek_scene(line_number: int) -> void:
 	rewind()
 	var music: ScreenplayCue
+	var scenes := 0
 	for index: int in _play.cues.size():
 		var cue := _play.cues[index]
 		if cue.line_number > line_number:
@@ -150,7 +154,9 @@ func seek_scene(line_number: int) -> void:
 		elif cue.kind == ScreenplayCue.SCENE:
 			time = cue.start
 			_next_cue = index
-	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].time < time:
+			_scene_count = scenes
+			scenes += 1
+	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].scene <= _scene_count and scenes > 0:
 		_next_placement += 1
 	if music != null and music.start < time:
 		_audio.play_music(music.id, music.level_id)
@@ -221,13 +227,14 @@ func _run_due() -> void:
 		var cue := _play.cues[_next_cue]
 		_next_cue += 1
 		if cue.kind == ScreenplayCue.SCENE:
+			_scene_count += 1
 			_open_scene(cue)
 		_place_due(cue.start)
 		_start_cue(cue)
 
 
 func _place_due(until: float) -> void:
-	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].time <= until:
+	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].scene <= _scene_count and timeline.placements[_next_placement].time <= until:
 		var placement := timeline.placements[_next_placement]
 		_next_placement += 1
 		_get_actor(placement.actor).place(placement.x, -1.0 if placement.x > 0.0 else 1.0)

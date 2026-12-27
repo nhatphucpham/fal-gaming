@@ -199,6 +199,12 @@ func _test_stage() -> void:
 	_check(stage._get_troupe().size() == 1 and stage._backdrop != null, "and plays from there with that scene's cast only")
 	while stage.is_playing:
 		stage.advance(0.05)
+	# A scene that ends in something without length begins at the same moment.
+	stage.open(ScreenplayParser.parse("Nhân vật Lan: nữ\nNhân vật Hùng: nam\nCảnh: làng quê\nLan cười\nNhạc: tắt\nCảnh: rừng trúc\nHùng cười\n"))
+	stage.play()
+	while stage.is_playing and stage.time < stage.timeline.cues[3].start + 0.2:
+		stage.advance(0.05)
+	_check(stage._get_troupe().map(func(actor: StageActor) -> String: return actor.actor.name) == ["Hùng"], "who stands in the next scene is there from its start")
 	stage.queue_free()
 
 
