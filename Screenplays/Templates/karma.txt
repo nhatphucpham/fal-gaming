@@ -1,12 +1,12 @@
-# Mẫu: Truyện nhân quả
-# Dùng khi: một việc làm ở đầu phim trở lại với chính người đó ở cuối phim.
+# Template: Karma story
+# Use when: something done at the start of the film comes back to the same person at the end.
 Tên: Bát cơm nguội
 Khung: dọc
 Nhân vật Bá Hộ: nam, mập, áo gấm, mũ phú hộ, râu, giọng Quang Sơn
 Nhân vật Tư Còm: nam, ăn xin, áo rách, tóc rối, giọng Minh Đức
 
-# Gieo: người mạnh đối xử với người yếu ra sao.
-Cảnh (Gieo): làng quê, ngày
+# Sowing: how the strong treat the weak.
+Cảnh (Sowing): làng quê, ngày
 Nhạc: nhẹ nhàng
 Bá Hộ đứng sẵn bên phải
 Tư Còm vào từ trái
@@ -17,15 +17,15 @@ Bá Hộ mắng Tư Còm
 Tư Còm (buồn): Dạ... con xin lỗi ông.
 Tư Còm rời đi
 
-# Thời gian trôi: một tấm chữ và một câu dẫn là đủ.
-Cảnh (Đổi đời): cổng thành, đêm, mưa, cắt thẳng
+# Time passes: one title card and one narrated line are enough.
+Cảnh (Reversal): cổng thành, đêm, mưa, cắt thẳng
 Nhạc: buồn
 Chữ: Mười năm sau
 Lời dẫn: Một trận lửa cuốn đi tất cả gia sản nhà bá hộ.
 + Bá Hộ vào từ phải
 Bá Hộ ôm bụng
 
-# Gặt: người từng bị đuổi quay lại, và chọn cách đối xử của mình.
+# Reaping: the one once sent away returns, and chooses how to treat the other.
 Tư Còm vào từ trái
 Tư Còm (bình thản): Ông còn nhớ tôi không?
 Bá Hộ (sợ hãi): Là... là ngươi!

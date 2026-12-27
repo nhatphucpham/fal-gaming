@@ -141,6 +141,8 @@ func _test_templates() -> void:
 	for template: ScreenplayTemplates.Template in templates:
 		var play := ScreenplayParser.parse(template.text)
 		_check(play.is_valid(), "template %s reads: %s" % [template.id, play.problems])
+		var by_id := ScreenplayJsonReader.read(ScreenplayJsonWriter.write(template.text, true))
+		_check(by_id.problems.is_empty() and _describe(by_id.text) == _describe(template.text), "template %s is the same film by ids: %s" % [template.id, by_id.problems])
 		_check(template.title != template.id and template.about != "" and not template.text.contains(ScreenplayTemplates.TITLE_MARK), "template %s says what it is for" % template.id)
 		var stage := StageView.new()
 		stage.size = Vector2(360, 640)
@@ -172,7 +174,7 @@ func _test_catalog() -> void:
 func _test_kit() -> void:
 	var files := ScreenplayAgentKit.make_files()
 	var guide := files[ScreenplayAgentKit.GUIDE_FILE]
-	_check(not guide.contains("{{") and guide.contains("chém liên hoàn") and guide.contains(ScreenplayJsonReader.FORMAT), "the guide has the words and an example")
+	_check(not guide.contains("{{") and guide.contains("`act.combo`: chém liên hoàn") and guide.contains(ScreenplayJsonReader.FORMAT), "the guide has the words and an example")
 	var example := guide.get_slice("```json", 1).get_slice("```", 0)
 	_check(ScreenplayJsonReader.read(example).problems.is_empty(), "the guide's example is right")
 	for file_name: String in files:
@@ -192,8 +194,8 @@ func _test_pages() -> void:
 	var templates := TemplateSheet.new()
 	templates.chosen.connect(func(text: String) -> void: chosen[0] = text)
 	root.add_child(templates)
-	(templates.body.get_node("doi_thoai") as PressButton).pressed.emit()
-	_check(chosen[0] == ScreenplayTemplates.find("doi_thoai").text and templates.is_queued_for_deletion(), "a template is chosen")
+	(templates.body.get_node("short_dialogue") as PressButton).pressed.emit()
+	_check(chosen[0] == ScreenplayTemplates.find("short_dialogue").text and templates.is_queued_for_deletion(), "a template is chosen")
 	var page := ImportSheet.new()
 	page.chosen.connect(func(text: String) -> void: chosen[0] = text)
 	root.add_child(page)
@@ -202,7 +204,7 @@ func _test_pages() -> void:
 		var openers := page._result.get_children().filter(func(child: Node) -> bool: return child is PressButton and child.theme_type_variation == &"PrimaryButton")
 		_check(openers.size() == entry[1], "\"%s\" can be opened: %s" % [(entry[0] as String).left(20), entry[1]])
 	(page._result.get_child(-1) as PressButton).pressed.emit()
-	_check(chosen[0] == ScreenplayJsonReader.read(ScreenplayJsonWriter.write(ScreenplayTemplates.find("doi_thoai").text)).text, "JSON is opened as text")
+	_check(chosen[0] == ScreenplayJsonReader.read(ScreenplayJsonWriter.write(ScreenplayTemplates.find("short_dialogue").text)).text, "JSON is opened as text")
 	var studio := StudioScreen.new()
 	root.add_child(studio)
 	studio.add_script(chosen[0])

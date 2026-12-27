@@ -4,18 +4,18 @@ extends RefCounted
 ## hand: a guide with every word, the catalog, the JSON Schema and the
 ## templates as JSON. Made anew from the engine each time.
 ## [codeblock]
-## var files := ScreenplayAgentKit.make_files()   # {"huong_dan_agent.md": "..."}
+## var files := ScreenplayAgentKit.make_files()   # {"agent_guide.md": "..."}
 ## var zip := ScreenplayAgentKit.make_zip()
 ## [/codeblock]
 
 const GUIDE_PATH: String = "res://Data/Screenplay/agent_guide.md"
-const GUIDE_FILE: String = "huong_dan_agent.md"
-const CATALOG_FILE: String = "danh_muc.json"
-const SCHEMA_FILE: String = "kich_ban.schema.json"
-const TEMPLATE_DIR: String = "mau"
-const ZIP_NAME: String = "falemag_cho_agent.zip"
+const GUIDE_FILE: String = "agent_guide.md"
+const CATALOG_FILE: String = "catalog.json"
+const SCHEMA_FILE: String = "screenplay.schema.json"
+const TEMPLATE_DIR: String = "templates"
+const ZIP_NAME: String = "falemag_agent_kit.zip"
 ## The shortest template: enough to show the form.
-const EXAMPLE_ID: String = "doi_thoai"
+const EXAMPLE_ID: String = "short_dialogue"
 const TEMP_PATH: String = "user://agent_kit.zip"
 
 
@@ -26,7 +26,7 @@ static func make_files() -> Dictionary[String, String]:
 		SCHEMA_FILE: JSON.stringify(ScreenplayCatalog.make_schema(), "\t", false) + "\n",
 	}
 	for template: ScreenplayTemplates.Template in ScreenplayTemplates.list():
-		files["%s/%s.json" % [TEMPLATE_DIR, template.id]] = ScreenplayJsonWriter.write(template.text)
+		files["%s/%s.json" % [TEMPLATE_DIR, template.id]] = ScreenplayJsonWriter.write(template.text, true)
 	return files
 
 
@@ -34,7 +34,7 @@ static func make_files() -> Dictionary[String, String]:
 static func make_guide() -> String:
 	var example := ScreenplayTemplates.find(EXAMPLE_ID)
 	return FileAccess.get_file_as_string(GUIDE_PATH).format({
-		"example": ScreenplayJsonWriter.write(example.text).strip_edges() if example != null else "", "words": _list_words(),
+		"example": ScreenplayJsonWriter.write(example.text, true).strip_edges() if example != null else "", "words": _list_words(),
 	}, "{{_}}")
 
 
@@ -63,11 +63,14 @@ static func _list_words() -> String:
 	var parts: PackedStringArray = []
 	var catalog := ScreenplayCatalog.describe()
 	for table: String in catalog:
-		parts.append("### %s\n\nDùng ở: %s\n\n%s" % [table, catalog[table]["use"], ", ".join(catalog[table]["words"].map(_name_word))])
+		parts.append("### %s\n\nGoes in: %s\n\n%s" % [table, catalog[table]["use"], "\n".join(catalog[table]["words"].map(_name_word))])
 	return "\n\n".join(parts)
 
 
+# "- `act.attack`: chém, đánh"; voices and colours go by their word alone.
 static func _name_word(word: Dictionary) -> String:
 	if word.has("gender"):
-		return "%s (%s)" % [word["word"], "nữ" if word["gender"] == "gender.female" else "nam"]
-	return word["word"] + (" (%s)" % ", ".join(word["also"]) if not word["also"].is_empty() else "")
+		return "- %s (%s)" % [word["word"], "female" if word["gender"] == "gender.female" else "male"]
+	var words := ", ".join([word["word"]] + word["also"])
+	var has_id: bool = word["id"] != "" and not (word["id"] as String).begins_with("#")
+	return "- `%s`: %s" % [word["id"], words] if has_id else "- " + words

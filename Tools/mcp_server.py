@@ -34,7 +34,7 @@ GODOT_PLACES = [
     "/Applications/Godot.app/Contents/MacOS/Godot",
 ]
 INSTRUCTIONS = (
-    "Falemag's studio performs short 2D films from a screenplay in JSON, in Vietnamese. Call get_guide first: it has the form, "
+    "Falemag's studio performs short 2D films from a screenplay in JSON. The films are in Vietnamese. Call get_guide first: it has the form, "
     "every allowed word and how to write well. Start from a template when one fits, call check_screenplay until there are no "
     "problems, then save_screenplay; the script then appears in the studio (Xưởng phim)."
 )
@@ -53,30 +53,30 @@ def tool(op, title, description, properties=None, required=(), read_only=True):
 
 
 TOOLS = {
-    "get_guide": tool("guide", "Hướng dẫn viết kịch bản", "How to write a screenplay: the JSON form, the rules and every allowed word. Read this first."),
+    "get_guide": tool("guide", "How to write a screenplay", "How to write a screenplay: the JSON form, the rules and every allowed word. Read this first."),
     "list_words": tool(
-        "catalog", "Danh mục của engine", "The words the engine knows with their ids: characters' traits, actions, places, effects, sounds, voices...",
+        "catalog", "Words of the engine", "The words the engine knows with their ids: characters' traits, actions, places, effects, sounds, voices...",
         {"tables": {"type": "array", "items": {"type": "string"}, "description": "Only these, such as [\"actions\", \"effects\"]; all when left out"}},
     ),
-    "list_templates": tool("templates", "Danh sách template", "Ready-made short films to start from, and when each fits."),
-    "read_template": tool("template", "Đọc một template", "A template as screenplay JSON, to change and fill in.", {"id": {"type": "string"}}, ["id"]),
+    "list_templates": tool("templates", "List of templates", "Ready-made short films to start from, and when each fits."),
+    "read_template": tool("template", "Read a template", "A template as screenplay JSON, to change and fill in.", {"id": {"type": "string"}}, ["id"]),
     "check_screenplay": tool(
-        "check", "Kiểm tra kịch bản", "Reads a screenplay as the studio does: every problem with its place, or the film's length and scenes.",
+        "check", "Check a screenplay", "Reads a screenplay as the studio does: every problem with its place, or the film's length and scenes.",
         {"screenplay": SCREENPLAY}, ["screenplay"],
     ),
-    "list_screenplays": tool("list", "Kịch bản trên máy", "The screenplays in the studio on this computer."),
-    "read_screenplay": tool("read", "Đọc một kịch bản", "A screenplay of the studio as JSON.", {"name": NAME}, ["name"]),
+    "list_screenplays": tool("list", "Screenplays on this computer", "The screenplays in the studio on this computer."),
+    "read_screenplay": tool("read", "Read a screenplay", "A screenplay of the studio as JSON.", {"name": NAME}, ["name"]),
     "save_screenplay": tool(
-        "save", "Lưu vào Xưởng phim", "Saves a screenplay without problems to the studio. Replaces an existing one only with overwrite.",
+        "save", "Save to the studio", "Saves a screenplay without problems to the studio. Replaces an existing one only with overwrite.",
         {"name": NAME, "screenplay": SCREENPLAY, "overwrite": {"type": "boolean", "description": "Only when the user wants the old one replaced"}},
         ["name", "screenplay"], read_only=False,
     ),
 }
 # uri: (operation, key of the answer that is the text or None for all, name, type)
 RESOURCES = {
-    "falemag://guide": ("guide", "guide", "Hướng dẫn cho agent", "text/markdown"),
-    "falemag://catalog": ("catalog", None, "Danh mục của engine", "application/json"),
-    "falemag://schema": ("schema", None, "JSON Schema của kịch bản", "application/schema+json"),
+    "falemag://guide": ("guide", "guide", "Guide for agents", "text/markdown"),
+    "falemag://catalog": ("catalog", None, "Words of the engine", "application/json"),
+    "falemag://schema": ("schema", None, "JSON Schema of a screenplay", "application/schema+json"),
 }
 
 
@@ -103,7 +103,7 @@ def find_godot(given):
 
 def ask_engine(godot, op, arguments):
     if godot is None:
-        raise EngineError("Không tìm thấy Godot 4.7. Đặt biến môi trường GODOT hoặc thêm --godot <đường dẫn>.")
+        raise EngineError("Godot 4.7 was not found. Set the GODOT environment variable or add --godot <path>.")
     with tempfile.TemporaryDirectory() as folder:
         request, answer = os.path.join(folder, "request.json"), os.path.join(folder, "answer.json")
         with open(request, "w", encoding="utf-8") as file:
@@ -115,12 +115,12 @@ def ask_engine(godot, op, arguments):
                 command, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=ENGINE_TIMEOUT_SEC,
             )
         except subprocess.TimeoutExpired:
-            raise EngineError("Godot không trả lời sau %d giây." % ENGINE_TIMEOUT_SEC)
+            raise EngineError("Godot did not answer within %d seconds." % ENGINE_TIMEOUT_SEC)
         except OSError as error:
-            raise EngineError("Không chạy được Godot: %s" % error)
+            raise EngineError("Godot could not be run: %s" % error)
         if not os.path.exists(answer):
             print(result.stdout + result.stderr, file=sys.stderr)
-            raise EngineError("Godot chưa đọc được dự án. Mở dự án bằng Godot một lần để nó nhập tài nguyên, rồi thử lại.")
+            raise EngineError("Godot could not read the project. Open it in Godot once so that its assets are imported, then try again.")
         with open(answer, encoding="utf-8") as file:
             return json.load(file)
 
@@ -133,7 +133,7 @@ def call_tool(godot, params):
     missing = [key for key in known["inputSchema"]["required"] if key not in arguments]
     try:
         if missing:
-            raise EngineError("Thiếu: %s." % ", ".join(missing))
+            raise EngineError("Missing: %s." % ", ".join(missing))
         answer = ask_engine(godot, known["op"], arguments)
     except EngineError as error:
         answer = {"error": str(error)}
