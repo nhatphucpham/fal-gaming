@@ -121,7 +121,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 	&"clip.turn_side": [[17, "io", {"aim": 0, "turns": 1, "hz": 0}], [1, "l", {"turns": 0}]],
 }
 ## The figure stays in the last pose of these.
-const RESTS: Array[StringName] = [&"clip.kneel", &"clip.fall", &"clip.gather"]
+const RESTS: Array[StringName] = [&"clip.kneel", &"clip.fall", &"clip.faint", &"clip.gather"]
 ## Gestures that can be made on one's knees.
 const KNEELING: Array[StringName] = [
 	&"clip.kneel", &"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.raise", &"clip.cheer",
@@ -131,7 +131,7 @@ const KNEELING: Array[StringName] = [
 ## Gestures that can be made on a bench, besides SideLifeClips.SEATED.
 const SEATED: Array[StringName] = [
 	&"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.laugh", &"clip.cry", &"clip.think", &"clip.look",
-	&"clip.elder_laugh", &"clip.elder_cry", &"clip.cough", &"clip.stroke_beard", &"clip.scold",
+	&"clip.elder_laugh", &"clip.elder_cry", &"clip.cough", &"clip.elder_cough", &"clip.stroke_beard", &"clip.scold",
 	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think",
 ]
 ## Hip and feet of the kneeling pose; `y` and the turns stay out of it.

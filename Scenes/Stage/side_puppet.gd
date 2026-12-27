@@ -9,9 +9,9 @@ extends StagePuppet
 ## Stage units to a rig unit: the rig is 100 tall, stage figures 60.
 const UNIT: float = 0.6
 const HEAD_Y: float = -52.0
-const CHEST_Y: float = -41.0
 const DOWN_LOW: float = 42.0
 const KNEELING_LOW: float = 14.0
+const SITTING_LOW: float = 23.0
 const SEATED_LOW: float = 13.0
 ## Where the crown of the reference's head is, in rig units.
 const CROWN_Y: float = -97.0
@@ -44,7 +44,8 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 	body_scale = own_scale
 	figure = SideFigure.new(SideCasting.make_look(actor))
 	add_child(figure)
-	_tallness = minf(1.0, figure.motion.frame.at[SideRig.CROWN].y / CROWN_Y)
+	var stature := figure.motion.body.stature
+	_tallness = stature if stature < 1.0 else minf(1.0, figure.motion.frame.at[SideRig.CROWN].y / CROWN_Y)
 
 
 func perform(cue: ScreenplayCue, distance: float) -> void:
@@ -65,7 +66,7 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	_posture = _get_posture(move.clip_id)
 	_rest_id = _get_rest(move.clip_id)
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
-	if _is_going() and cue.id != &"act.fall":
+	if _is_going() and cue.id != &"act.fall" and cue.id != &"act.faint":
 		_pending = move
 	else:
 		_play(move.clip_id)
@@ -84,7 +85,10 @@ func start_moving(cue: ScreenplayCue) -> void:
 	_stand()
 	_reach = 1.0
 	figure.motion.reach = 1.0
-	figure.motion.go(SideMotion.Gait.RUN if cue.is_running else SideMotion.Gait.WALK)
+	if cue.is_skipping:
+		figure.motion.go(SideMotion.Gait.SKIP)
+	else:
+		figure.motion.go(SideMotion.Gait.RUN if cue.is_running else SideMotion.Gait.WALK)
 	figure.motion.effort_goal = 1.0 if cue.is_sprinting else 0.0
 
 
@@ -143,7 +147,7 @@ func is_acting() -> bool:
 
 
 func is_down() -> bool:
-	return figure.motion.clip_id == &"clip.fall"
+	return figure.motion.clip_id == &"clip.fall" or figure.motion.clip_id == &"clip.faint"
 
 
 func get_step_sec() -> float:
@@ -182,11 +186,14 @@ func get_head_y() -> float:
 		low = KNEELING_LOW
 	elif _posture == SideMotion.Posture.SEATED:
 		low = SEATED_LOW
-	return (HEAD_Y * _tallness + low) * body_scale
+	elif figure.motion.clip_id == &"clip.huddle":
+		low = SITTING_LOW
+	return (HEAD_Y * _tallness + low * figure.motion.body.stature) * body_scale
 
 
 func get_chest_y() -> float:
-	return CHEST_Y * _tallness * body_scale
+	var body := figure.motion.body
+	return -body.chest_height * UNIT * _tallness / body.stature * body_scale
 
 
 func advance(delta: float, x: float) -> void:
@@ -254,7 +261,7 @@ func _refresh_when_due() -> void:
 		return
 	_is_dirty = false
 	figure.face.is_blinking = _redraws.get_blink() == 1
-	if figure.face.is_crying:
+	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY:
 		figure.face.tear_phase = fposmod(_clock.call() * 0.8, 1.0)
 	figure.scale = Vector2(facing, 1.0) * UNIT * body_scale
 	_painted_x = _x

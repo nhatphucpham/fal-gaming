@@ -7,6 +7,8 @@ extends RefCounted
 const SPEAR: int = 1
 const CANE: int = 2
 const BROOM: int = 3
+## What only an empty near hand does: spread wide, or draw on the ground.
+const FREE_HAND: Array[String] = ["oF", "qF", "sketch"]
 
 
 ## Moves the arms so the hands are on it; returns how far apart they are.

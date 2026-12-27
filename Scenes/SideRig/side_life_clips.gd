@@ -26,7 +26,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[10, "io", {"hB": {"head": Vector2(9.22, -7.73)}}], [10, "io", {"hB": {"head": Vector2(11, -8.23)}}], [24, "io", {"hB": Vector2(3.34, 29.7), "eyes": 0, "openB": 1, "over": 0}], [24, "l", {}],
 	],
 	&"clip.elder_cry": [
-		[16, "io", {"hF": Vector2(10.2, 15.8), "hB": Vector2(3.34, 29.7), "fx": -3.28, "gx": 3.72, "brow": 1, "prop": 10, "grip": 0}],
+		[16, "io", {"hF": Vector2(10.2, 15.8), "hB": Vector2(3.34, 29.7), "fx": -3.28, "gx": 3.72, "brow": 1, "prop": 12, "grip": 0}],
 		[30, "io", {"hd": -6}], [30, "l", {}], [34, "io", {"hd": 13, "bd": 5, "sp": 5, "eyes": 1, "lips": 2}], [8, "io", {"bd": 7.5, "hy": 49}], [8, "io", {"bd": 5, "hy": 49.4}], [8, "io", {"bd": 7.5, "hy": 49}],
 		[8, "io", {"bd": 5, "hy": 49.4}], [8, "io", {"bd": 7.5, "hy": 49}], [8, "io", {"bd": 5, "hy": 49.4}], [26, "io", {"hF": {"head": Vector2(12.9, -8.34)}, "hd": 8}],
 		[14, "io", {"hF": {"head": Vector2(10.2, -7.48)}, "bd": 7}], [14, "io", {"hF": {"head": Vector2(12.9, -8.74)}, "bd": 5}], [14, "io", {"hF": {"head": Vector2(10.2, -7.48)}, "bd": 7}],
@@ -34,7 +34,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[26, "io", {"bd": 4, "hd": 2, "eyes": 1}], [30, "l", {}], [26, "io", {"hB": Vector2(3.34, 29.7), "hy": 50.1, "sp": 3, "bd": 0, "hd": 0, "eyes": 0, "lips": 0}],
 		[22, "l", {}],
 	],
-	&"clip.cough": [
+	&"clip.elder_cough": [
 		[16, "io", {"hF": {"hip": Vector2(6, -4)}, "hB": Vector2(3.34, 29.7), "fx": -3.28, "gx": 3.72}], [16, "l", {}], [12, "io", {"hd": -5, "bd": -3, "lips": 3, "eyes": -1}],
 		[18, "io", {"hB": {"head": Vector2(13.8, -3.28)}, "openB": 0, "over": 1}], [4, "o", {"hB": {"head": Vector2(13.4, -3.3)}, "sp": 12, "bd": 9, "hd": 9, "hy": 48.3, "eyes": 3, "lips": 4}],
 		[9, "io", {"sp": 7, "bd": 4, "hd": 3, "hy": 49.2, "lips": 5}], [4, "o", {"sp": 12, "bd": 9, "hd": 9, "hy": 48.3, "lips": 4}], [9, "io", {"sp": 7, "bd": 4, "hd": 3, "hy": 49.2, "lips": 5}],
@@ -62,7 +62,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[12, "io", {"hy": 49.2}], [12, "io", {"hy": 50.1}], [20, "io", {"hF": Vector2(3.34, 29.7), "lips": 0}], [26, "io", {"sp": 3, "fx": -3.28, "gx": 3.72, "eyes": 0, "aim": 0}], [22, "l", {}], [1, "l", {"turns": 0}],
 	],
 	&"clip.pray": [
-		[16, "io", {"hF": Vector2(13.9, 8.35), "hB": Vector2(13.5, 8.35), "fx": -3.28, "gx": 3.72, "openB": 0, "prop": 7}],
+		[16, "io", {"hF": Vector2(13.9, 8.35), "hB": Vector2(13.5, 8.35), "fx": -3.28, "gx": 3.72, "openB": 0, "prop": 9}],
 		[16, "l", {}], [30, "io", {"hF": {"head": Vector2(17.3, -6.1)}, "hB": {"head": Vector2(16.9, -6.12)}, "eyes": 1, "hd": 5}], [10, "io", {"lips": 3, "jaw": 0.5}], [12, "io", {"lips": 5, "jaw": 0, "hd": 6}],
 		[14, "io", {"lips": 4, "jaw": 0.5, "hd": 5}], [10, "io", {"lips": 5, "jaw": 0, "hd": 6}], [12, "io", {"lips": 3, "jaw": 0.5, "hd": 5}], [14, "io", {"lips": 5, "jaw": 0, "hd": 6}],
 		[10, "io", {"lips": 4, "jaw": 0.5, "hd": 5}], [12, "io", {"lips": 5, "jaw": 0, "hd": 6}], [10, "io", {"lips": 0}],
@@ -116,7 +116,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[6, "l", {"prop": 0}], [34, "io", {"hF": {"knee": Vector2(-1, -5)}, "sp": 7, "bd": 0, "hd": 0}], [30, "l", {}],
 	],
 	&"clip.tell": [
-		[24, "io", {"hF": Vector2(14.8, 13), "hB": {"knee": Vector2(-1, -5)}, "hx": -5.47, "hy": 27.8, "sp": 7, "fx": 15.3, "gx": 19.1, "prop": 6, "grip": 22, "table": 3, "set": 1}],
+		[24, "io", {"hF": Vector2(14.8, 13), "hB": {"knee": Vector2(-1, -5)}, "hx": -5.47, "hy": 27.8, "sp": 7, "fx": 15.3, "gx": 19.1, "prop": 8, "grip": 22, "table": 3, "set": 1}],
 		[10, "l", {}], [11, "io", {"hF": Vector2(12.1, 13), "lips": 4, "jaw": 0.8, "hd": -1.5}], [13, "io", {"hF": Vector2(15.8, 8.35), "lips": 5, "jaw": 0, "hd": 1.5}],
 		[15, "io", {"hF": Vector2(12.1, 13), "lips": 3, "jaw": 0.8, "hd": -1.5}], [11, "io", {"hF": Vector2(15.8, 8.35), "lips": 4, "jaw": 0, "hd": 1.5}],
 		[13, "io", {"hF": Vector2(12.1, 13), "lips": 0, "jaw": 0.8, "hd": -1.5}], [16, "io", {"hB": Vector2(22.3, 5.57)}], [10, "io", {"hF": Vector2(15.8, 8.35), "hB": Vector2(22.3, 6.49), "lips": 4, "hd": -3.5}],
@@ -129,24 +129,24 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[5, "io", {"bd": 3, "hy": 27.5, "hd": -4.5}], [5, "io", {"bd": 0, "hy": 28, "hd": -3}], [22, "io", {"hy": 27.8, "hd": 0, "lips": 0}], [12, "io", {"eyes": 0}], [20, "l", {}],
 	],
 	&"clip.chew": [
-		[24, "io", {"hF": Vector2(13.9, 13.9), "hB": {"knee": Vector2(-1, -5)}, "hx": -5.47, "hy": 27.8, "sp": 7, "fx": 15.3, "gx": 19.1, "prop": 8, "grip": 0, "table": 3, "set": 1}],
+		[24, "io", {"hF": Vector2(13.9, 13.9), "hB": {"knee": Vector2(-1, -5)}, "hx": -5.47, "hy": 27.8, "sp": 7, "fx": 15.3, "gx": 19.1, "prop": 10, "grip": 0, "table": 3, "set": 1}],
 		[18, "l", {}], [24, "io", {"hF": {"head": Vector2(13, -2.73)}, "lips": 4, "hd": 2}], [8, "io", {"hF": {"head": Vector2(12, -3.38)}, "lips": 5}], [6, "l", {"prop": 0}],
 		[24, "io", {"hF": {"knee": Vector2(-1, -5)}}], [9, "io", {"jaw": 2, "puff": 1, "hd": 1.6}], [9, "io", {"jaw": 0, "puff": 0.3, "hd": 0}], [9, "io", {"jaw": 2, "puff": 1, "hd": 1.6}],
 		[9, "io", {"jaw": 0, "puff": 0.3, "hd": 0}], [9, "io", {"jaw": 2, "puff": 1, "hd": 1.6}], [9, "io", {"jaw": 0, "puff": 0.3, "hd": 0}], [9, "io", {"jaw": 2, "puff": 1, "hd": 1.6}],
 		[9, "io", {"jaw": 0, "puff": 0.3, "hd": 0, "eyes": 1}], [9, "io", {"jaw": 2, "puff": 1, "hd": 1.6}], [9, "io", {"jaw": 0, "puff": 0.3, "hd": 0}], [9, "io", {"jaw": 2, "puff": 1, "hd": 1.6, "eyes": 0}],
 		[9, "io", {"jaw": 0, "puff": 0.3, "hd": 0}], [16, "io", {"hF": {"head": Vector2(12.7, -1.94)}, "puff": 0.6}], [12, "io", {"hF": {"head": Vector2(9.7, -1.69)}}], [22, "io", {"hF": {"knee": Vector2(-1, -5)}}],
-		[12, "io", {"eyes": 2, "lips": 0}], [40, "io", {"hd": -3}], [24, "io", {"hF": {"hip": Vector2(5, -3)}, "hd": 6, "eyes": 0, "puff": 0}], [12, "l", {}], [28, "io", {"hF": Vector2(13.9, 13.9), "prop": 8, "grip": 0, "hd": 0}],
+		[12, "io", {"eyes": 2, "lips": 0}], [40, "io", {"hd": -3}], [24, "io", {"hF": {"hip": Vector2(5, -3)}, "hd": 6, "eyes": 0, "puff": 0}], [12, "l", {}], [28, "io", {"hF": Vector2(13.9, 13.9), "prop": 10, "grip": 0, "hd": 0}],
 		[20, "l", {}],
 	],
 	&"clip.thread": [
-		[24, "io", {"hF": Vector2(12.1, 5.57), "hB": Vector2(20.4, 2.78), "hx": -5.47, "hy": 27.8, "sp": 7, "fx": 15.3, "gx": 19.1, "openB": 0, "prop": 9, "use": 0, "table": 3, "set": 1}],
+		[24, "io", {"hF": Vector2(12.1, 5.57), "hB": Vector2(20.4, 2.78), "hx": -5.47, "hy": 27.8, "sp": 7, "fx": 15.3, "gx": 19.1, "openB": 0, "prop": 11, "use": 0, "table": 3, "set": 1}],
 		[18, "io", {"hd": 2}], [18, "io", {"hF": Vector2(13, 3.71), "hB": Vector2(22.3, 0.93), "hd": -7, "eyes": -1, "bd": -3, "lips": 5}],
 		[30, "io", {"hF": Vector2(16.7, 1.48)}], [8, "j", {"hF": Vector2(18.9, 4.27)}], [18, "io", {"hF": Vector2(13, 3.71), "lips": 2, "eyes": 0, "brow": 1, "hd": -2}], [14, "l", {}],
 		[16, "io", {"eyes": -1, "lips": 5, "brow": 2, "hd": -8}], [30, "io", {"hF": Vector2(17.3, -0.56)}], [8, "j", {"hF": Vector2(19.5, -4.08)}],
 		[18, "io", {"hF": Vector2(13, 3.71), "lips": 2, "eyes": 0, "brow": 1, "hd": -2}], [14, "l", {}], [16, "io", {"eyes": -1, "lips": 5, "brow": 2, "hd": 3, "bd": 5}], [44, "io", {"hF": Vector2(18, 1.3)}],
-		[8, "l", {}], [16, "io", {"hF": Vector2(13, 8.35), "prop": 9, "use": 1, "eyes": 2, "lips": 1, "brow": 0, "hd": -4, "bd": 0}],
+		[8, "l", {}], [16, "io", {"hF": Vector2(13, 8.35), "prop": 11, "use": 1, "eyes": 2, "lips": 1, "brow": 0, "hd": -4, "bd": 0}],
 		[50, "l", {}], [24, "io", {"lips": 0}], [30, "io", {"hF": {"knee": Vector2(-2, -5)}, "hB": {"knee": Vector2(-3, -5)}, "hd": 5, "eyes": 0}], [12, "l", {"prop": 0}],
-		[32, "io", {"hF": Vector2(12.1, 5.57), "hB": Vector2(20.4, 2.78), "prop": 9, "use": 0, "hd": 0}], [20, "l", {}],
+		[32, "io", {"hF": Vector2(12.1, 5.57), "hB": Vector2(20.4, 2.78), "prop": 11, "use": 0, "hd": 0}], [20, "l", {}],
 	],
 	&"clip.seated": [
 		[16, "io", {"hF": {"knee": Vector2(-1, -5)}, "hB": {"knee": Vector2(-1, -5)}, "hx": -5.47, "hy": 27.8, "sp": 7, "fx": 15.3, "gx": 19.1, "table": 3, "set": 1}],

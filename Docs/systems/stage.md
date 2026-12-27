@@ -15,7 +15,7 @@ does not use the battle simulation.
   impact before anything plays, from the length of the voices.
 - `StageView` runs it. A `StageActor` knows where someone stands and what
   the script asks; its `StagePuppet` is the body. `SideCasting` gives human
-  women and men whose outfit it has a wardrobe for the side-view rig
+  women, men and children whose outfit it has a wardrobe for the side-view rig
   (`SidePuppet`, moves in `SideMoves`; see [Side rig](side_rig.md));
   everyone else is a `BoardPuppet`, the board's bone rig.
 - Also: `StageLook` (body, clothes, hair and face on the board's rig),
@@ -98,7 +98,7 @@ Then add its words to the vocabulary.
 - Films are made on a computer with the tool; the app itself, and the web
   page, only preview.
 - Pausing starts the music over; the voice goes on where it was.
-- Two styles share a stage: the side rig's figures (women, strong and slender men, the old) and the board's.
+- Two styles share a stage: the side rig's figures (women, strong, slender, stout and poor men, children, the old) and the board's.
   Modern clothes exist on the side rig only; the parser says so when anyone
   else is given them (`ScreenplayParser._can_be_modern`).
 - Characters stand on one line; there are no props or vehicles but the horse.

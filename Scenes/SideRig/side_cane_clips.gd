@@ -54,7 +54,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[14, "l", {}],
 		[8, "io", {"plant": 0, "hy": 48, "sp": 2, "bd": 0, "hd": -4, "fx": -11, "gx": 10, "hF": Vector2(20, 6), "hB": Vector2(-8, 26), "sa": 60, "puff": 0}],
 		[30, "l", {"sa": 780, "hF": Vector2(19, 2)}, {"jet": "F"}],
-		[12, "o", {"x": 8, "hx": -4, "hy": 46.4, "sp": -8, "bd": -6, "hd": 6, "tw": -0.4, "hF": Vector2(1, -26), "hB": Vector2(4, -25), "two": 1, "span": 6, "sa": 930, "mood": 2}],
+		[12, "o", {"x": 8, "hx": -4, "hy": 46.4, "sp": -8, "bd": -6, "hd": 6, "tw": -0.4, "hF": Vector2(3, -23.5), "hB": Vector2(4, -25), "two": 1, "span": 6, "sa": 930, "mood": 2}],
 		[8, "l", {"hx": -5, "sp": -10}],
 		[5, "j", {"x": 40, "hx": 4, "hy": 43.4, "sp": 26, "bd": 9, "hd": -20, "tw": 0.4, "fx": -20, "fa": 24, "gx": 19, "hF": Vector2(25, 5), "sa": 804, "ghost": 1}, {"jet": "F", "pow": 13}],
 		[16, "l", {"ghost": 0}],

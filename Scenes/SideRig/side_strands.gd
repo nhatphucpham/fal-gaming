@@ -263,7 +263,7 @@ func _rest_angles(frame: SideFrame, side: float, links: int, length: float, tuni
 	var sitting := clampf((thigh - 0.7) / 0.5, 0.0, 1.0) * minf(1.0, frame.pose.v[SidePose.SET])
 	var top := minf(-side * atan2(spine.x, -spine.y) + 0.12 + sitting * 1.2, thigh)
 	# Short legs bend the cloth sooner.
-	var short := maxf(1.0, THIGH / frame.body.thigh)
+	var short := 1.0 / minf(frame.body.leg_scale, 1.0)
 	var out := PackedFloat32Array()
 	out.resize(links)
 	for i: int in links:

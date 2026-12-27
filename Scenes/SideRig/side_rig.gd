@@ -86,7 +86,7 @@ static func trunk(pose: SidePose, body: SideBody) -> Trunk:
 	var spine := v[SidePose.SP]
 	out.pelvis = Vector2(v[SidePose.HX], -v[SidePose.HY]) * body.leg_scale
 	out.waist = out.pelvis + dir(180.0 - spine, body.abdomen)
-	out.lean = spine + v[SidePose.BD] + body.hump
+	out.lean = spine + v[SidePose.BD] + body.stoop + body.hump
 	out.head_lean = (spine + v[SidePose.BD]) * 0.45 + v[SidePose.HD]
 	out.nape = out.waist + dir(180.0 - out.lean, body.chest)
 	out.neck = out.nape + dir(180.0 - out.lean - body.neck_jut, body.neck_length)

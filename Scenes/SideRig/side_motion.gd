@@ -11,7 +11,7 @@ extends RefCounted
 ## painter.paint(motion.frame, motion.strands.points)
 ## [/codeblock]
 
-enum Gait { NONE, WALK, RUN }
+enum Gait { NONE, WALK, RUN, SKIP }
 ## Gestures can be made on one's knees or on a bench.
 enum Posture { STANDING, KNEELING, SEATED }
 
@@ -74,6 +74,7 @@ var is_frozen: bool = false
 var _pose := SidePose.new() ## Before arms and reach: what the next move starts from.
 var _arms := SideArms.new()
 var _scabbard := SideScabbard.new()
+var _belly := SideBelly.new()
 var _shown_reach: float = 1.0 ## Of the last step.
 var _keys: SideKeys
 var _loop_frames: float = 0.0
@@ -94,8 +95,8 @@ var _blow_step: int = -99
 
 
 func _init(look: SideLook) -> void:
-	weapon = SideWeapon.get_weapon(look.weapon)
 	body = SideBodies.get_body(look.body)
+	weapon = SideWeapon.get_weapon(SideLook.Weapon.NONE if body.is_harmless else look.weapon)
 	_arms.is_firm = weapon.is_firm
 	play(&"clip.stand")
 	_pose = _keys.get_pose(0.0, PackedFloat32Array([0, 0]))
@@ -143,7 +144,7 @@ func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.
 	gait = Gait.NONE
 
 
-## Walks or runs from now on; `travel` drives the feet.
+## Walks, runs or skips from now on; `travel` drives the feet.
 func go(kind: Gait) -> void:
 	if gait == kind:
 		return
@@ -163,6 +164,7 @@ func forget_travel(new_travel: float) -> void:
 	travel = new_travel
 	_seen_travel = new_travel
 	strands.forget_travel()
+	_belly.forget_travel()
 	trail.clear()
 	afterimages.clear()
 	fx.clear()
@@ -226,16 +228,30 @@ func _tick(moved: float) -> void:
 		_arms.step(shown, free, STEP_SEC)
 	else:
 		_arms.reset()
-	shown.v[SidePose.X] *= reach
+	if shown.v[SidePose.SHAKE] > 0.0:
+		_shiver(shown)
+	shown.v[SidePose.X] *= reach * body.way_scale
+	shown.v[SidePose.Y] *= body.way_scale
 	_shown_reach = reach
 	var before := frame
 	frame = SideFrame.new(shown, body)
 	_follow_throw(before)
 	_scabbard.step(frame, STEP_SEC)
+	if body.has_belly:
+		_belly.step(frame, _seen_travel, STEP_SEC)
 	strands.step(frame, _seen_travel, STEP_SEC)
 	_steps += 1
 	_leave_traces()
 	_play_fx()
+
+
+# Two waves that never quite meet, so it does not look like a machine.
+func _shiver(shown: SidePose) -> void:
+	const FIELDS: Dictionary[int, float] = {SidePose.HX: 0.22, SidePose.BD: 0.7, SidePose.HD: -0.9, SidePose.L: 1.4, SidePose.L_B: -1.2}
+	var at := _steps * STEP_SEC * CLIP_FPS
+	var wave := (sin(at * 0.95) + 0.5 * sin(at * 1.63 + 1.0)) * shown.v[SidePose.SHAKE]
+	for field: int in FIELDS:
+		shown.v[field] += wave * FIELDS[field]
 
 
 # From letting go until the clip takes hold again.
@@ -246,7 +262,7 @@ func _follow_throw(before: SideFrame) -> void:
 		return
 	if _flight == null:
 		var caught := _keys.get_pose(throw["caught"], PackedFloat32Array([0.0, 0.0]))
-		caught.v[SidePose.X] *= reach
+		caught.v[SidePose.X] *= reach * body.way_scale
 		_flight = SideFlight.new(before, SideFrame.new(caught, body), throw)
 	_flight.step(frame, CLIP_FPS * STEP_SEC)
 
@@ -276,6 +292,10 @@ func _next_gait_pose(moved: float) -> SidePose:
 		_phase += absf(moved) / _get_stride()
 		pose = body.gait.make_walk(_phase)
 		weapon.carry(pose, body, _phase, false, 0.0)
+	elif gait == Gait.SKIP:
+		_phase += absf(moved) / _get_stride()
+		pose = body.gait.make_skip(_phase)
+		weapon.carry(pose, body, _phase, true, 0.0)
 	else:
 		_effort = move_toward(_effort, effort_goal, EFFORT_PER_SEC * STEP_SEC)
 		_phase += absf(moved) / _get_stride()
@@ -291,7 +311,12 @@ func _next_gait_pose(moved: float) -> SidePose:
 
 
 func _get_stride() -> float:
-	return (body.gait.walk_stride if gait == Gait.WALK else body.gait.get_run_stride(_effort)) * body.leg_scale
+	match gait:
+		Gait.WALK:
+			return body.gait.walk_stride * body.leg_scale
+		Gait.SKIP:
+			return body.gait.get_skip_stride() * body.leg_scale
+	return body.gait.get_run_stride(_effort) * body.leg_scale
 
 
 # Blades whirl round the shoulder on purpose; nothing else does on a body

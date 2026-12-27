@@ -41,11 +41,28 @@ static var _pony: Dictionary[int, Cord] = {SideStrands.HAIR: Cord.new(8, 4.3, Si
 static var _half_up: Dictionary[int, Cord] = {SideStrands.HAIR: Cord.new(8, 4.5, SideRig.NAPE)}
 static var _beard: Dictionary[int, Cord] = {SideStrands.BEARD: Cord.new(5, 3.1, SideRig.CHIN)}
 static var _sash_end: Dictionary[int, Cord] = {SideStrands.TAIL_F: Cord.new(7, 3.0, SideRig.BELT_F)}
+## The hem of a short shirt.
+static var _shirt_hem: Dictionary[int, Cord] = {
+	SideStrands.TAIL_F: Cord.new(5, 2.5, SideRig.BELT_F), SideStrands.TAIL_B: Cord.new(5, 2.5, SideRig.BELT_B),
+}
+
+static var _child_hair: Dictionary[int, Cord] = {SideStrands.HAIR: Cord.new(4, 1.45, SideRig.NAPE)}
+static var _child_ribbons: Dictionary[int, Cord] = {
+	SideStrands.RIBBON_A: Cord.new(5, 2.7, SideRig.KNOT), SideStrands.RIBBON_B: Cord.new(5, 2.5, SideRig.TEMPLE),
+}
+static var _child_flaps: Dictionary[int, Cord] = {
+	SideStrands.TAIL_F: Cord.new(6, 2.0, SideRig.BELT_F), SideStrands.TAIL_B: Cord.new(6, 2.05, SideRig.BELT_B),
+}
 
 
 static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 	var out: Dictionary[int, Cord] = {}
-	if SideBodies.get_body(look.body).head == SideBody.Head.SCHOLAR:
+	if look.body == SideBodies.Kind.CHILD:
+		return _get_child_cords(look)
+	var head := SideBodies.get_body(look.body).head
+	if head == SideBody.Head.STOUT:
+		return out
+	if head == SideBody.Head.SCHOLAR:
 		_add_scholars_hair(out, look)
 	elif not SideLook.CLOSE_CUTS.has(look.hair):
 		out.merge(_long_hair)
@@ -62,12 +79,25 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 			out.merge(_cuffs)
 		SideLook.Outfit.TUNIC:
 			out.merge(_gown_tails)
+		SideLook.Outfit.RAGS, SideLook.Outfit.HOMESPUN:
+			out.merge(_shirt_hem)
 		SideLook.Outfit.ELDER_COAT:
 			out.merge(_get_flaps(body, 1.0))
 		SideLook.Outfit.ELDER_LONG_COAT:
 			out.merge(_get_flaps(body, 1.25))
 		_:
 			out.merge(_sash_end)
+	return out
+
+
+static func _get_child_cords(look: SideLook) -> Dictionary[int, Cord]:
+	var out := _child_flaps.duplicate()
+	match SideChildHead.get_cut(look.hair):
+		SideLook.Hair.BUNS:
+			out.merge(_child_hair)
+			out.merge(_child_ribbons)
+		SideLook.Hair.SHORT:
+			out.merge(_child_hair)
 	return out
 
 

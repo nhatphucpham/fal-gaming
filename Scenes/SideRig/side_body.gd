@@ -14,7 +14,7 @@ extends RefCounted
 const NONE: float = INF
 
 ## Whose face it has; see SideHeads.
-enum Head { WOMAN, MAN, SCHOLAR, OLD_MAN, OLD_WOMAN }
+enum Head { WOMAN, MAN, SCHOLAR, CHILD, STOUT, GAUNT, OLD_MAN, OLD_WOMAN }
 
 var head: Head = Head.WOMAN
 var abdomen: float = 13.0
@@ -37,10 +37,27 @@ var leg_scale: float = 1.0
 ## How long a cane fits, for legs of this size.
 var cane: float = 1.0
 var arm_scale: float = 1.0
+## Stretches how far and how high a clip goes: small legs jump low.
+var way_scale: float = 1.0
+var hand_scale: float = 1.0
+## How tall it is beside the grown figures; shade and stage go by it.
+var stature: float = 1.0
+## How high its chest is when it stands.
+var chest_height: float = 68.3
+## How thick the head is behind the crown joint: a body lying down rests on
+## it. 0 where the shoulders are wider.
+var head_depth: float = 0.0
+## How fast it walks and runs, sprints, and skips, beside them.
+var pace := Vector3.ONE
+## Where a hand held up over the head goes, for an arm too short to pass
+## before the face; ZERO: where the clip says.
+var overhead: Vector2 = Vector2.ZERO
 ## Near and far shoulder: how far ahead of the neck, how much a twist adds,
 ## and between which bounds.
 var shoulders: Array[Vector4] = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
 var shoulder_drop: float = 3.4
+## How much further than the clips say its chest bends forward, in degrees.
+var stoop: float = 0.0
 ## How much lower shoulders and elbows hang, seen from front or back.
 var slope := Vector2(1.7, 0.8)
 ## How far ahead of the middle the near and far hip joints are.
@@ -76,6 +93,8 @@ var gait: SideGait
 var manners: Dictionary[StringName, StringName] = {}
 ## Raised arms always pass the front, in common clips too.
 var has_natural_arms: bool = false
+## The trunk is SideStoutShape, whose belly SideBelly swings.
+var has_belly: bool = false
 ## Children: no weapon and no blow is ever theirs.
 var is_harmless: bool = false
 
@@ -95,7 +114,7 @@ func _init() -> void:
 
 ## How far a hand reaches from its shoulder.
 func get_reach() -> float:
-	return upper_arm + forearm + SideRig.HAND
+	return upper_arm + forearm + SideRig.HAND * hand_scale
 
 
 ## A value for every joint: `paired` for near joints, mirrored for far ones,

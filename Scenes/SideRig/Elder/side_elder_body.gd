@@ -76,7 +76,7 @@ func _init() -> void:
 	has_natural_arms = true
 	gait = SideElderGait.new()
 	manners = {
-		&"clip.stand": &"clip.elder_stand", &"clip.laugh": &"clip.elder_laugh", &"clip.cry": &"clip.elder_cry", &"clip.drink": &"clip.elder_drink",
+		&"clip.stand": &"clip.elder_stand", &"clip.laugh": &"clip.elder_laugh", &"clip.cry": &"clip.elder_cry", &"clip.drink": &"clip.elder_drink", &"clip.cough": &"clip.elder_cough",
 		&"clip.punch": &"clip.strike", &"clip.punches": &"clip.strikes", &"clip.fist_critical": &"clip.strikes",
 	}
 	walk.fill(SideBody.NONE)

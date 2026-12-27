@@ -90,6 +90,10 @@ func _step_ahead(u: float) -> Vector2:
 static func _hold_through(keys: Array, held: Dictionary) -> Array:
 	var out := keys.duplicate(true)
 	(out[0][2] as Dictionary).merge(held, true)
+	if not held.has("loose"):
+		for key: Array in out:
+			for field: String in SideShaft.FREE_HAND:
+				(key[2] as Dictionary).erase(field)
 	return out
 
 

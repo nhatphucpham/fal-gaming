@@ -50,7 +50,7 @@ static func _parse(path: String) -> Array[PackedVector2Array]:
 		if numbers.size() < (4 if command == "Q" else 2):
 			continue
 		if command == "Q":
-			_add_curve(points, Vector2(numbers[0], numbers[1]), Vector2(numbers[2], numbers[3]))
+			add_curve(points, Vector2(numbers[0], numbers[1]), Vector2(numbers[2], numbers[3]))
 		else:
 			points.append(Vector2(numbers[0], numbers[1]))
 		numbers.clear()
@@ -58,7 +58,8 @@ static func _parse(path: String) -> Array[PackedVector2Array]:
 	return out
 
 
-static func _add_curve(points: PackedVector2Array, control: Vector2, to: Vector2) -> void:
+## Goes on from the last point to `to`, bent towards `control`.
+static func add_curve(points: PackedVector2Array, control: Vector2, to: Vector2) -> void:
 	var from := points[-1]
 	for index: int in range(1, _CURVE_STEPS + 1):
 		var t := float(index) / _CURVE_STEPS

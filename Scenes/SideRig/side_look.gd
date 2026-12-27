@@ -10,18 +10,25 @@ extends RefCounted
 ## ROBE: long coat, sash, boots. MODERN: knit sweater, jeans, sneakers.
 ## BARE_CHEST: knee trousers and bandages. WRAP: the same under a jacket
 ## with crossed collar. GOWN: to the ankles, wide sleeves. TUNIC: the same
-## coat to the knees, bracers, boots. ELDER_COAT, ELDER_LONG_COAT: an old
+## coat to the knees, bracers, boots. CHILD_COAT: to the knee, over trousers,
+## with cloth shoes. CHILD_SHIRT: a short one, barefoot. APRON, PLAIN_COAT,
+## SILK, KASAYA: a crossed coat round a stout man, an innkeeper's, anyone's,
+## a rich man's with a jade pendant, or under a monk's robe. RAGS: a torn,
+## patched shirt over trousers, a rope for a belt, straw sandals. HOMESPUN:
+## the same clothes whole and closed. ELDER_COAT, ELDER_LONG_COAT: an old
 ## couple's wrapped coat over wide trousers, to the thigh or to the knee.
-enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, ELDER_COAT, ELDER_LONG_COAT }
+enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, CHILD_COAT, CHILD_SHIRT, APRON, PLAIN_COAT, SILK, KASAYA, RAGS, HOMESPUN, ELDER_COAT, ELDER_LONG_COAT }
 enum Weapon { NONE, SWORD, SPEAR, CANE, BROOM }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
 ## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. PONYTAIL:
-## tied high. HALF_UP: a knot on top, the rest down the back. A head that
-## has no such cut wears its nearest.
-enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED, PONYTAIL, HALF_UP }
+## tied high. HALF_UP: a knot on top, the rest down the back. BUNS: a girl's
+## two, tied with ribbons. TUFT: a boy's shaved head with a lock before and
+## one on top. A head that has no such cut wears its nearest.
+enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED, PONYTAIL, HALF_UP, BUNS, TUFT }
 ## CAP: a scholar's, with two ribbons. TURBAN: rolled round the head.
-## KERCHIEF: an old woman's, with a beak over the forehead.
-enum Hat { NONE, CAP, TURBAN, KERCHIEF }
+## RICH_CAP: tall, with a gold border and a jade. KERCHIEF: an old woman's,
+## with a beak over the forehead.
+enum Hat { NONE, CAP, TURBAN, RICH_CAP, KERCHIEF }
 
 ## Nothing of it hangs.
 const CLOSE_CUTS: Array[Hair] = [Hair.CROPPED, Hair.TOPKNOT, Hair.SHAVED]
@@ -31,11 +38,14 @@ var body: SideBodies.Kind = SideBodies.Kind.WOMAN
 var outfit: Outfit = Outfit.ROBE
 var weapon: Weapon = Weapon.NONE
 var hair: Hair = Hair.LONG
-## So far only a slender man and the old have hats made for their heads.
+## So far the slender man, the stout man and the old have hats made for their heads.
 var hat: Hat = Hat.NONE
+## In a girl's short hair.
+var has_flower: bool = false
 ## Worn by men so far.
 var has_headband: bool = false
 var has_beard: bool = false
+var has_long_beard: bool = false
 var has_beads: bool = false
 var palette: SidePalette
 

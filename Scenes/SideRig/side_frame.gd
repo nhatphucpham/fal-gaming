@@ -49,9 +49,16 @@ var grab: float = 0.0
 ## How far apart two hands are on a spear.
 var spear_gap: float = 0.0
 
+## How a heavy belly lags behind the body, and how far the hem over it is
+## lifted (degrees ahead and behind, units sideways); see SideBelly.
+var belly := Vector3.ZERO
+var hem := Vector3.ZERO
+
 ## The weapon was thrown: its joints are where it flies or sticks.
 var is_weapon_free: bool = false
 
+## How much nearer to its own side an arm's joint is spread, by joint.
+var _spread: Dictionary[int, float] = {}
 var _hip := Vector2.ZERO
 var _spin := Vector2(1.0, 0.0)
 var _root := Vector2.ZERO
@@ -123,12 +130,32 @@ func _place_arms() -> void:
 	for side: int in 2:
 		var lower := v[SidePose.L + side]
 		var wrist := v[SidePose.W + side]
-		var short := v[SidePose.KF] if side == SideRig.NEAR else 1.0
+		var upper := body.upper_arm * (v[SidePose.KF] if side == SideRig.NEAR else 1.0)
+		var fore := body.forearm
+		var hand := SideRig.HAND * body.hand_scale
+		var fingers := SideRig.FINGERS * body.hand_scale
+		if v[SidePose.O + side] != 0.0 or v[SidePose.Q + side] != 0.0:
+			var up := Vector2.from_angle(deg_to_rad(v[SidePose.O + side]))
+			var low := Vector2.from_angle(deg_to_rad(v[SidePose.Q + side]))
+			_spread_arm(side, upper * up.y, fore * low.y, hand * low.y, fingers * low.y)
+			upper *= up.x
+			fore *= low.x
+			hand *= low.x
+			fingers *= low.x
 		local[SideRig.SH + side] = trunk.shoulders[side]
-		local[SideRig.EL + side] = trunk.shoulders[side] + SideRig.dir(v[SidePose.U + side], body.upper_arm * short)
-		local[SideRig.WR + side] = local[SideRig.EL + side] + SideRig.dir(lower, body.forearm)
-		local[SideRig.HA + side] = local[SideRig.WR + side] + SideRig.dir(lower + wrist, SideRig.HAND)
-		local[SideRig.FI + side] = local[SideRig.HA + side] + SideRig.dir(lower + wrist * 1.7 + 14.0, SideRig.FINGERS)
+		local[SideRig.EL + side] = trunk.shoulders[side] + SideRig.dir(v[SidePose.U + side], upper)
+		local[SideRig.WR + side] = local[SideRig.EL + side] + SideRig.dir(lower, fore)
+		local[SideRig.HA + side] = local[SideRig.WR + side] + SideRig.dir(lower + wrist, hand)
+		local[SideRig.FI + side] = local[SideRig.HA + side] + SideRig.dir(lower + wrist * 1.7 + 14.0, fingers)
+
+
+# Each joint of the arm goes on from the one before.
+func _spread_arm(side: int, upper: float, fore: float, hand: float, fingers: float) -> void:
+	var way := 1.0 if side == SideRig.NEAR else -1.0
+	_spread[SideRig.EL + side] = way * upper
+	_spread[SideRig.WR + side] = way * (upper + fore)
+	_spread[SideRig.HA + side] = way * (upper + fore + hand)
+	_spread[SideRig.FI + side] = way * (upper + fore + hand + fingers)
 
 
 func _place_legs() -> void:
@@ -257,6 +284,8 @@ func _stay_above_ground() -> void:
 	var lowest := NEAR_LINE
 	for joint: int in [SideRig.TOE, SideRig.TOE_B, SideRig.SOLE, SideRig.SOLE_B]:
 		lowest = maxf(lowest, _project(local[joint], 0.0).y)
+	if body.head_depth > 0.0:
+		lowest = maxf(lowest, _project(local[SideRig.CROWN], 0.0).y + body.head_depth)
 	_root.y -= lowest - NEAR_LINE
 
 
@@ -264,7 +293,7 @@ func _project_all() -> void:
 	var v := pose.v
 	var duo := v[SidePose.DUO]
 	for joint: int in SideRig.JOINT_COUNT:
-		var z := body.depth[joint]
+		var z: float = body.depth[joint] + _spread.get(joint, 0.0)
 		if duo > 0.0 and CLASP.has(joint):
 			z += (CLASP[joint] - z) * duo
 		if is_flat and body.wide[joint] != SideBody.NONE:
