@@ -110,6 +110,7 @@ const DEFAULT_STRIKE_GAP: float = 31.0
 const DEFAULT_IMPACT_SEC: float = 0.24
 const FLIGHT_SEC: float = 0.22
 const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom"]
+const SHIELD_CLASSES: Array[StringName] = [&"class.shield", &"class.shield_spear", &"class.shield_back", &"class.shield_spear_back"]
 const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage"]
 ## Seconds between the blows of a combo.
 const COMBO_STEP_SEC: float = 0.5
@@ -154,9 +155,15 @@ static func get_strike_gap(actor: ScreenplayActor) -> float:
 	return STRIKE_GAPS.get(actor.class_id, DEFAULT_STRIKE_GAP)
 
 
-## Its blows leave a slash.
-static func has_blade(actor: ScreenplayActor) -> bool:
-	return not BLUNT_CLASSES.has(actor.class_id)
+## Its blows leave a slash; a push with a shield leaves none.
+static func is_cut(action_id: StringName, actor: ScreenplayActor) -> bool:
+	var is_push := action_id == &"act.bash" and SHIELD_CLASSES.has(actor.class_id)
+	return not BLUNT_CLASSES.has(actor.class_id) and not is_push and not is_ranged(action_id, actor)
+
+
+## Blocks the next blow. Kneeling down only does behind a shield.
+static func is_guard(action_id: StringName, actor: ScreenplayActor) -> bool:
+	return action_id in [&"act.block", &"act.parry"] or (action_id == &"act.brace" and SHIELD_CLASSES.has(actor.class_id))
 
 
 ## Strikes from where it stands, with something that flies.

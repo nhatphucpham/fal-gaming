@@ -61,8 +61,9 @@ const APPROACHES: Dictionary[StringName, Vector2] = {
 	&"clip.shield_spear_thrust": Vector2(26.0, 100.0), &"clip.shield_spear_thrusts": Vector2(26.0, 100.0), &"clip.shield_spear_critical": Vector2(48.0, 34.0),
 	&"clip.shield_spear_bash": Vector2(48.0, 34.0), &"clip.shield_spear_stabs": Vector2(23.0, 100.0),
 }
-## Clips that end in a guard, which then lasts.
-const GUARDED: Array[StringName] = [&"clip.shield_parry", &"clip.shield_spear_parry"]
+## Clips that take blows on a shield, whatever strikes meanwhile, and end in
+## a guard, which then lasts.
+const GUARDED: Array[StringName] = [&"clip.shield_parry", &"clip.shield_brace", &"clip.shield_spear_parry", &"clip.shield_spear_brace"]
 ## Clips that go past the target or far from their place, and how far.
 const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.

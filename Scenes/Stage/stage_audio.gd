@@ -13,7 +13,7 @@ const EFFECT_SOUNDS: Dictionary[StringName, StringName] = {
 }
 const ACTION_SOUNDS: Dictionary[StringName, StringName] = {
 	&"act.fall": &"death", &"act.petrify": &"petrify", &"act.thaw": &"ice_crack", &"act.gather": &"skill_cast", &"act.rage": &"skill_cast",
-	&"act.raise": &"sword_draw", &"act.block": &"sword_draw", &"act.parry": &"clash", &"act.brace": &"clash", &"act.hit": &"hit_heavy", &"act.dodge": &"swing", &"act.jump": &"swing", &"act.appear": &"spell", &"act.vanish": &"spell",
+	&"act.raise": &"sword_draw", &"act.block": &"sword_draw", &"act.parry": &"sword_draw", &"act.hit": &"hit_heavy", &"act.dodge": &"swing", &"act.jump": &"swing", &"act.appear": &"spell", &"act.vanish": &"spell",
 }
 
 ## Added to a sound's own loudness by how loud the script wants it.

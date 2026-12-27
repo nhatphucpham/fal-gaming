@@ -136,7 +136,7 @@ func take_hit() -> void:
 
 
 func take_blocked_hit() -> void:
-	if _is_helpless() or _is_going():
+	if _is_helpless() or _is_going() or (is_acting() and SideMoves.GUARDED.has(figure.motion.clip_id)):
 		return
 	_play(&"clip.stagger")
 

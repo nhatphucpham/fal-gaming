@@ -31,6 +31,8 @@ func _initialize() -> void:
 		_test_leaving_a_guard(weapon_kind)
 	_test_like_the_preview()
 	_test_going_up_to_a_target()
+	_test_leaping_back()
+	_test_blows_on_a_guard()
 	if _failures == 0:
 		print("side_shield_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -106,6 +108,37 @@ func _test_going_up_to_a_target() -> void:
 			for motion: SideMotion in [near, far]:
 				motion.step(move.seconds)
 				_check(absf(motion.frame.pose.v[SidePose.X]) < NEARNESS, "%s: comes back to %.1f" % [what, motion.frame.pose.v[SidePose.X]])
+
+
+# A blow is taken on the shield within a parry, not in place of it.
+func _test_blows_on_a_guard() -> void:
+	for action_id: StringName in [&"act.parry", &"act.brace", &"act.block"]:
+		var actor := ScreenplayActor.new()
+		actor.class_id = &"class.shield"
+		var puppet := SidePuppet.new(actor, func() -> float: return 0.0, 1.0)
+		var cue := ScreenplayCue.new()
+		cue.id = action_id
+		puppet.perform(cue, -1.0)
+		puppet.advance(0.3, 0.0)
+		puppet.take_blocked_hit()
+		_check((puppet.figure.motion.clip_id == &"clip.stagger") == (action_id == &"act.block"), "%s: a blocked blow leaves %s" % [action_id, puppet.figure.motion.clip_id])
+		puppet.free()
+
+
+# Cut short in the leap home, it goes on from where it is.
+func _test_leaping_back() -> void:
+	var motion := SideMotion.new(SideLook.new(SideLook.Outfit.TUNIC, SideLook.Weapon.SHIELD))
+	motion.approach = 140.0
+	motion.play(motion.weapon.get_clip(&"act.bash", motion.body))
+	motion.step(0.9)
+	while motion._pose.v[SidePose.CLOSE] > 0.5:
+		motion.step(SideMotion.STEP_SEC)
+	var before := Vector2(motion.frame.pose.v[SidePose.X], motion.frame.pose.v[SidePose.Y])
+	motion.approach = 0.0
+	motion.play(motion.weapon.get_clip(&"act.block", motion.body))
+	motion.step(SideMotion.STEP_SEC)
+	var after := Vector2(motion.frame.pose.v[SidePose.X], motion.frame.pose.v[SidePose.Y])
+	_check(before.y > 3.0 and before.distance_to(after) < 2.0, "a leap cut short does not jump: %s, %s" % [before, after])
 
 
 # With no scabbard to go to, the sword never goes into the ground, whatever

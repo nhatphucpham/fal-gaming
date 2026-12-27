@@ -258,11 +258,15 @@ func _tick(moved: float) -> void:
 
 # A low leap to the target and, after the blows, back.
 func _close_in(shown: SidePose) -> void:
-	const LEAP: float = 6.0
-	const LONG_WAY: float = 30.0
 	var share := shown.v[SidePose.CLOSE]
 	shown.v[SidePose.X] += approach * share
-	shown.v[SidePose.Y] += LEAP * sin(PI * share) * minf(absf(approach) / LONG_WAY, 1.0)
+	shown.v[SidePose.Y] += _get_leap(share, approach)
+
+
+static func _get_leap(share: float, way: float) -> float:
+	const HEIGHT: float = 6.0
+	const LONG_WAY: float = 30.0
+	return HEIGHT * sin(PI * share) * minf(absf(way) / LONG_WAY, 1.0)
 
 
 # Two waves that never quite meet, so it does not look like a machine.
@@ -377,6 +381,7 @@ func _lay_putting_away(shown: SidePose) -> void:
 func _get_start() -> SidePose:
 	var start := _settled(_pose)
 	start.v[SidePose.X] = start.v[SidePose.X] * _shown_reach / reach + start.v[SidePose.CLOSE] * _shown_approach / (reach * body.way_scale)
+	start.v[SidePose.Y] += _get_leap(start.v[SidePose.CLOSE], _shown_approach) / body.way_scale
 	start.v[SidePose.CLOSE] = 0.0
 	if start.v[SidePose.PLANT] > 0.0:
 		# From where the shaft had the arms, not from where the clip did.
