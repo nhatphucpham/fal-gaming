@@ -136,6 +136,27 @@ func rewind() -> void:
 	_weather.weather_id = &"weather.clear"
 
 
+## Goes to the start of the scene that `line_number` of the script is in,
+## stopped, with the music that plays by then.
+func seek_scene(line_number: int) -> void:
+	rewind()
+	var music: ScreenplayCue
+	for index: int in _play.cues.size():
+		var cue := _play.cues[index]
+		if cue.line_number > line_number:
+			break
+		if cue.kind == ScreenplayCue.MUSIC:
+			music = cue
+		elif cue.kind == ScreenplayCue.SCENE:
+			time = cue.start
+			_next_cue = index
+	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].time < time:
+		_next_placement += 1
+	if music != null and music.start < time:
+		_audio.play_music(music.id, music.level_id)
+		_audio.set_paused(true)
+
+
 func _process(delta: float) -> void:
 	if is_playing:
 		advance(delta)
@@ -218,12 +239,12 @@ func _start_cue(cue: ScreenplayCue) -> void:
 			_start_line(cue, _get_actor(cue.actor))
 		ScreenplayCue.NARRATE:
 			_start_line(cue, null)
-		ScreenplayCue.ACT:
+		ScreenplayCue.ACT when cue.id != &"act.stand":
 			_start_action(cue)
 		ScreenplayCue.MUSIC:
-			_audio.play_music(cue.id)
+			_audio.play_music(cue.id, cue.level_id)
 		ScreenplayCue.SOUND:
-			Sound.play(cue.id)
+			_audio.play_sound(cue.id, cue.level_id)
 		ScreenplayCue.CARD:
 			_captions.show_card(cue.text, cue.seconds)
 		ScreenplayCue.EFFECT:
@@ -239,7 +260,9 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
 	_troupe.modulate = _backdrop.light.tint if _shade.visible else Color.WHITE
 	_screen_fx.clear()
-	if _shade.visible:
+	if cue.transition_id == &"transition.flash":
+		_screen_fx.flash()
+	elif _shade.visible and cue.transition_id == &"transition.fade":
 		_screen_fx.fade_to(1.0, 0.0)
 		_screen_fx.advance(1.0)
 		_screen_fx.fade_to(0.0, SCENE_FADE_SEC)

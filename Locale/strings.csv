@@ -972,3 +972,83 @@ STUDIO_LOADING,Đang chuẩn bị giọng nói...,Preparing voices...
 STUDIO_READY_FORMAT,"Dài %s, có giọng %d/%d câu","Length %s, %d/%d lines voiced"
 STUDIO_MORE_FORMAT,Còn %d lỗi nữa.,%d more problems.
 STUDIO_EMPTY,Kịch bản chưa có cảnh nào.,The script has no scene yet.
+STUDIO_BACK,Quay lại,Back
+STUDIO_UNDO,Hoàn tác,Undo
+STUDIO_AS_TEXT,Dạng chữ,As text
+STUDIO_COPY_TEXT,Chép cả kịch bản,Copy the whole script
+STUDIO_FILM,Phim,Film
+STUDIO_TITLE,Tên phim,Title
+STUDIO_NO_TITLE,Chưa có tên,No title
+STUDIO_RATIO,Khung hình,Frame
+STUDIO_SUBTITLES,Phụ đề,Subtitles
+STUDIO_CAST,Nhân vật,Characters
+STUDIO_CHARACTER,Nhân vật,Character
+STUDIO_ADD_CHARACTER,+ Thêm,+ Add
+STUDIO_REMOVE_CHARACTER,Xóa nhân vật,Remove character
+STUDIO_USED_FORMAT,Có mặt trong %d bước nên chưa xóa được.,"In %d steps, so it cannot be removed yet."
+STUDIO_SCENES,"Các cảnh, theo thứ tự chiếu","Scenes, in order"
+STUDIO_BEFORE_SCENES,Trước cảnh đầu tiên,Before the first scene
+STUDIO_ADD_SCENE,+ Thêm cảnh,+ Add scene
+STUDIO_COPY_SCENE,Nhân đôi cảnh,Copy scene
+STUDIO_REMOVE_SCENE,Xóa cảnh,Remove scene
+STUDIO_WATCH_SCENE,Xem cảnh này,Watch this scene
+STUDIO_EDIT_PLACE,Sửa bối cảnh,Edit setting
+STUDIO_ADD_STEP,+ Thêm bước,+ Add step
+STUDIO_ADD_BELOW,+ Bước sau,+ Below
+STUDIO_COPY,Nhân đôi,Copy
+STUDIO_REMOVE,Xóa,Remove
+STUDIO_NEEDS_CAST,Thêm nhân vật trước để có lời thoại và hành động.,Add a character first to have lines and actions.
+STUDIO_STEP_SAY,Lời thoại,Line
+STUDIO_STEP_ACT,Hành động,Action
+STUDIO_STEP_NARRATE,Lời dẫn,Narration
+STUDIO_STEP_CAMERA,Máy quay,Camera
+STUDIO_STEP_EFFECT,Hiệu ứng,Effect
+STUDIO_STEP_SOUND,Âm thanh,Sound
+STUDIO_STEP_MUSIC,Nhạc nền,Music
+STUDIO_STEP_CARD,Chữ trên màn hình,Title card
+STUDIO_STEP_WAIT,Khoảng nghỉ,Pause
+STUDIO_WHO,Ai,Who
+STUDIO_WITH_WHOM,Với ai,With whom
+STUDIO_AT_WHOM,Vào ai,On whom
+STUDIO_WHERE,Chỗ,Where
+STUDIO_MOOD,Cảm xúc,Mood
+STUDIO_WORDS,Lời,Words
+STUDIO_SKILL,Chiêu,Skill
+STUDIO_SECONDS,Trong bao lâu,For how long
+STUDIO_LEVEL,To hay nhỏ,Loudness
+STUDIO_TOGETHER,Cùng lúc với bước trước,Together with the step before
+STUDIO_USUAL,tự động,automatic
+STUDIO_YES,Có,Yes
+STUDIO_NO,Không,No
+STUDIO_TAP_TO_WRITE,Chạm để viết,Tap to write
+STUDIO_SCENE_NAME,Tên cảnh,Scene name
+STUDIO_PLACE,Nơi chốn,Place
+STUDIO_TIME,Thời gian,Time of day
+STUDIO_WEATHER,Thời tiết,Weather
+STUDIO_TRANSITION,Chuyển cảnh,Transition
+STUDIO_NAME,Tên,Name
+STUDIO_GENDER,Giới tính,Gender
+STUDIO_BODY,Dáng người,Body
+STUDIO_WEAPON,Cầm gì,Carries
+STUDIO_DRESS,Kiểu áo,Clothes
+STUDIO_COAT,Màu áo,Coat colour
+STUDIO_HAIR,Kiểu tóc,Hair
+STUDIO_HAIR_COLOR,Màu tóc,Hair colour
+STUDIO_HAT,Mũ,Hat
+STUDIO_VOICE,Giọng,Voice
+STUDIO_TONE,Giọng trầm hay cao,Pitch
+STUDIO_PACE,Nói chậm hay nhanh,Pace
+STUDIO_VOICES_FEMALE,Giọng nữ,Female voices
+STUDIO_VOICES_MALE,Giọng nam,Male voices
+STUDIO_BEARD,Râu,Beard
+STUDIO_BEADS,Chuỗi hạt,Beads
+STUDIO_SKIN,Màu da,Skin
+STUDIO_EYES,Màu mắt,Eyes
+STUDIO_SIZE,Tầm vóc,Size
+STUDIO_RACE,Chủng tộc,Race
+STUDIO_ACTIONS_COME,Đi lại,Coming and going
+STUDIO_ACTIONS_MEET,Với người khác,With others
+STUDIO_ACTIONS_FEEL,Cảm xúc,Feelings
+STUDIO_ACTIONS_FIGHT,Giao đấu,Fighting
+STUDIO_ACTIONS_BODY,Tư thế,Postures
+STUDIO_ACTIONS_LIFE,Đời thường,Everyday

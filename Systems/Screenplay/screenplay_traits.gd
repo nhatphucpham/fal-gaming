@@ -123,11 +123,12 @@ func _read_color(text: String, apply: Callable) -> bool:
 ## are the tone.
 func read_voice(text: String, set_voice: Callable, tones: Array[StringName]) -> void:
 	var parts := text.split(" ", false)
+	var first_tone := tones.size()
 	while not parts.is_empty():
 		var tone: Variant = _words.voice_tones.get(parts[-1].to_lower())
 		if tone == null:
 			break
-		tones.append(tone)
+		tones.insert(first_tone, tone)
 		parts.remove_at(parts.size() - 1)
 	if not parts.is_empty():
 		set_voice.call(" ".join(parts))

@@ -77,8 +77,8 @@ write it, so the loops are WAV. The files are tracked with Git LFS.
 
 | Member | Kind | Description |
 | --- | --- | --- |
-| `Sound.play(id)` | static | Plays an effect (nothing without the service). |
-| `Sound.play_music(id)` | static | Starts a loop; `&""` stops it. |
+| `Sound.play(id, extra_db := 0.0)` | static | Plays an effect (nothing without the service). |
+| `Sound.play_music(id, extra_db := 0.0)` | static | Starts a loop; `&""` stops it. |
 | `Sound.set_battle_speed(speed)`, `Sound.toggle_muted() -> bool`, `Sound.is_muted()`, `Sound.unlock()`, `Sound.is_unlocked()` | static | |
 | `AudioService.count_voices(id)`, `get_music_id()`, `set_bank(bank)`, `set_muted(muted)` | methods | For tests. |
 | `AudioService.clock_msec` | property | The milliseconds the cooldown is measured in (`Time.get_ticks_msec`); the test holds it still. |

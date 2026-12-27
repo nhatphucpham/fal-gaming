@@ -7,6 +7,8 @@ const NO_COLOR := Color(0, 0, 0, 0)
 const DEFAULT_VOICES: Dictionary[StringName, String] = {&"gender.female": "Mai Anh", &"gender.male": "Hải Đăng"}
 
 var name: String = ""
+## The line of the script it comes from, from 1.
+var line_number: int = 0
 var gender: StringName = &"gender.male"
 var race_id: StringName = &"race.human"
 var class_id: StringName = &"class.sword"

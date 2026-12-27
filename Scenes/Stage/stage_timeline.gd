@@ -104,6 +104,9 @@ func _line_seconds(cue: ScreenplayCue) -> float:
 func _plan_action(cue: ScreenplayCue) -> void:
 	var move := StageActions.get_move(cue.id)
 	var action: Dictionary = StageActions.ACTIONS[cue.id]
+	if cue.id == &"act.stand":
+		_put_on_stage(cue.actor, cue)
+		return
 	var performer := _play.cast[cue.actor]
 	cue.is_sprinting = action.get(StageActions.IS_SPRINT, false)
 	cue.is_skipping = action.get(StageActions.IS_SKIP, false)
@@ -191,7 +194,8 @@ func _put_on_stage(actor_name: String, cue: ScreenplayCue) -> void:
 		return
 	var placement := Placement.new()
 	placement.actor = actor_name
-	placement.x = _free_x(-40.0 if _x.is_empty() else SPARE_SPOTS[0], actor_name)
+	var usual := -40.0 if _x.is_empty() else SPARE_SPOTS[0]
+	placement.x = _free_x(SPOTS.get(cue.spot_id, usual) if cue.id == &"act.stand" else usual, actor_name)
 	placement.time = cue.start if cue.id == &"act.appear" or _seen.get(actor_name, false) else _scene_start
 	placements.append(placement)
 	_x[actor_name] = placement.x

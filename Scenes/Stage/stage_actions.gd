@@ -18,6 +18,7 @@ const IS_SKIP: String = "is_skip"
 const STRIKES: String = "strikes"
 
 const ACTIONS: Dictionary[StringName, Dictionary] = {
+	&"act.stand": {"seconds": 0.0},
 	&"act.enter": {"seconds": 0.15, "move": Move.ENTER},
 	&"act.run_in": {"seconds": 0.15, "move": Move.ENTER, "is_run": true},
 	&"act.appear": {"seconds": 0.8},

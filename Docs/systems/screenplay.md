@@ -15,7 +15,12 @@ knows words and voices, not pictures: the performance is
   `ScreenplayActor`s and `ScreenplayCue`s; `ScreenplayVocabulary` holds the
   words; `ScreenplayVoices` turns moods and tones into a `VoiceStyle`;
   `ScreenplayCasting` gathers the spoken lines from the `Voice` service;
-  `ScreenplayShelf` lists, reads and saves scripts.
+  `ScreenplayShelf` lists, reads and saves scripts; `ScreenplayWriter` turns a
+  cue or a character back into its line, and `ScreenplayDraft` changes a script
+  by scenes and steps.
+- Pages: `Scenes/Studio/`. `StudioScreen` plays a script, `ScreenplayBuilder`
+  writes it by choosing, `StepForm`, `ActorForm` and `FilmForm` are its forms,
+  `ChoiceSheet` one choice, `ScreenplayEditor` the keyboard.
 - Depends on: [Voice](voice.md).
 
 ## The format
@@ -45,17 +50,33 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Khung:` | `dọc` (9:16, the default), `ngang` (16:9), `vuông` |
 | `Phụ đề: tắt` | No subtitles |
 | `Nhân vật <tên>:` | Gender, weapon, race, build, body (`võ sĩ`, `lực lưỡng`, `thư sinh`, `kiếm khách`, `mập`, `nghèo`, `gầy yếu`, `ăn xin`, `ông lão`, `bà lão`, `người già`, `bé gái`, `bé trai`, `trẻ con`), clothes (`mình trần`, `võ phục`, `áo dài`, `áo ngắn`, `áo rách`, `áo vải thô`, `đồ hiện đại`; with `mập` also `tạp dề`, `áo gấm`, `cà sa`), `khăn nho`, `khăn xếp`, `khăn mỏ quạ`, `quấn khăn`, `mũ phú hộ`, `chuỗi hạt`, `tóc`, `áo`, `da`, `mắt`, `mũ`, `râu`, `râu dài`, `giọng <tên giọng> <trầm/cao/chậm/nhanh/già>`; commas between, any order |
-| `Cảnh:` | A new place, with a time of day and weather |
+| `Cảnh:` | A new place, with a time of day, weather and a way in (`chuyển mờ`, the default, `cắt thẳng`, `chớp sáng`). `Cảnh (Gặp nhau): ...` gives it a name only the writer sees |
 | `<tên> (<cảm xúc>): <lời>` | A spoken line; `hét` and `thì thầm` change the voice |
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
+| `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái` |
-| `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds |
+| `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
 | `Máy quay:` | `cận <tên>`, `toàn cảnh`, `tự động`... |
 | `Chữ:` | A title card |
 | `Lời dẫn:` | The narrator (Thiện Minh, or `(giọng ...)`) |
 | `Chờ:` | Seconds of nothing |
 | `+` before a line | Happens together with the line before it |
+
+## Writing without the grammar
+
+"Sửa kịch bản" opens `ScreenplayBuilder`: the film, its cast, and its scenes in
+the order they are shown, one of them open with its steps. Each step is a line
+said, an action, narration, a sound, music, a camera move, an effect, a title
+card or a pause. A form asks for its parts and a small stage above performs it.
+Steps and scenes are moved with arrows, copied, removed, and undone. "Dạng chữ"
+shows the text itself, to paste or copy a whole script.
+
+The text is the only truth. `ScreenplayDraft` finds scenes and steps in the
+lines and changes nothing but the lines asked for, so comments, blank lines
+and mistakes stay. `ScreenplayWriter` keeps the writer's own word where it
+still means the same. A line the parser does not understand is shown with
+its problem and opens as text.
 
 ## Data
 
@@ -74,6 +95,9 @@ hides the sample of the same name.
 | --- | --- | --- |
 | `ScreenplayParser.parse(source: String) -> Screenplay` | static method | Never fails; what it did not understand is in `problems` ("Dòng 5: ...", in Vietnamese, for the writer) |
 | `Screenplay.is_valid() -> bool` | method | No problems and at least one cue |
+| `Screenplay.problem_lines` | member | The line of each problem |
+| `ScreenplayWriter.write_cue(cue, original)`, `write_actor(actor, original)` | static methods | A line that reads back the same |
+| `ScreenplayDraft.new(source)` | class | `scenes`, `problems`, `add_line`, `set_line`, `move_step`, `move_scene`, `copy_scene`, `set_actor` (renames everywhere), `undo`, signal `changed` |
 | `ScreenplayCasting.gather(screenplay, service) -> Dictionary` | static coroutine | Cue to `AudioStream`; a line that cannot be voiced is missing |
 | `ScreenplayShelf.list_files/read/save/make_new_name` | static methods | The scripts on this device |
 
@@ -84,7 +108,11 @@ hides the sample of the same name.
   `vocabulary.tres`, and what it looks like in the stage's table
   (see [Stage](stage.md)). `Tests/screenplay_test.gd` fails when an id has
   nothing behind it.
+- A new action also goes into a group of `StudioChoices.ACTION_GROUPS`, so that
+  the form offers it (`Tests/screenplay_draft_test.gd` fails until it does).
 - A command: an id in `commands` and a handler in `ScreenplayParser._commands`.
+- A voice of the service: its name in `voices`. Any other name may be written by
+  hand.
 - Baked voices of a sample (needed on the web, which cannot reach the
   service): copy the line's file from `user://voice_cache/` to
   `Assets/Voice/` and import it with `compress/mode=0`, so that the mouth
@@ -96,10 +124,15 @@ hides the sample of the same name.
 numbers, the timeline, every word of the vocabulary, every shipped script,
 saving, a performance of every action and effect, and the studio.
 
+`Tests/screenplay_draft_test.gd`: every word written and read back, characters
+too, scenes and steps moved, copied, removed and undone, a new name used
+everywhere, every form, and a film written from nothing through the pages.
+
 ## Known limits
 
 - Vietnamese only.
 - A child (`bé gái`, `trẻ con`...) with a weapon, or told to fight, is a problem
   for the writer (`ScreenplayParser.VIOLENT_ACTIONS`).
 - No branches, variables or loops: a film is one line of time.
+- A step is moved within its scene only; across scenes, as text.
 - The web plays only baked voices; other lines move the mouth in silence.
