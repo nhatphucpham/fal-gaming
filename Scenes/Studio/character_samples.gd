@@ -16,6 +16,8 @@ const BODY_PREFIX: String = "body."
 const OTHER_TABLES: Dictionary[StringName, String] = {
 	&"races": "STUDIO_SAMPLES_RACES", &"beasts": "STUDIO_SAMPLES_BEASTS", &"mounts": "STUDIO_SAMPLES_MOUNTS",
 }
+## Those on four legs need wider pictures.
+const WIDE_TABLES: Array[StringName] = [&"beasts", &"mounts"]
 ## Who is there anyway.
 const PLAIN_IDS: Array[StringName] = [&"race.human"]
 
@@ -25,10 +27,12 @@ class Group:
 	## A translation key.
 	var title: String
 	var actors: Array[ScreenplayActor]
+	var is_wide: bool
 
-	func _init(new_title: String, new_actors: Array[ScreenplayActor]) -> void:
+	func _init(new_title: String, new_actors: Array[ScreenplayActor], is_new_wide: bool = false) -> void:
 		title = new_title
 		actors = new_actors
+		is_wide = is_new_wide
 
 
 @export var lines: PackedStringArray = []
@@ -55,7 +59,7 @@ func get_groups() -> Array[Group]:
 			if not PLAIN_IDS.has(phrases[phrase]):
 				actors.append(_make(phrase))
 		if not actors.is_empty():
-			groups.append(Group.new(OTHER_TABLES[table], actors))
+			groups.append(Group.new(OTHER_TABLES[table], actors, WIDE_TABLES.has(table)))
 	return groups
 
 

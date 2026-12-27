@@ -3,14 +3,18 @@ extends PressButton
 ## A character to pick: its figure, painted once, over its name.
 
 const CARD_SIZE := Vector2(156, 196)
+const WIDE_SIZE := Vector2(212, 196)
 const NAME_HEIGHT: float = 50.0
 const FIGURE_SCALE: float = 1.85
 ## Bigger ones are shown smaller, to fit.
 const TALL_SCALE: float = 1.05
+const WIDE_FIGURE_SCALE: float = 1.4
+## Small animals are shown up to this much larger than beside a person.
+const WIDE_STATURES := Vector2(0.5, 1.4)
 
 
-func _init(actor: ScreenplayActor, is_chosen: bool, action: Callable) -> void:
-	custom_minimum_size = CARD_SIZE
+func _init(actor: ScreenplayActor, is_chosen: bool, action: Callable, is_wide: bool = false) -> void:
+	custom_minimum_size = WIDE_SIZE if is_wide else CARD_SIZE
 	focus_mode = Control.FOCUS_NONE
 	# So that a drag begun on the card scrolls the page.
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -19,15 +23,16 @@ func _init(actor: ScreenplayActor, is_chosen: bool, action: Callable) -> void:
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	tooltip_text = actor.name
 	pressed.connect(func() -> void: action.call())
-	_add_figure(actor)
+	_add_figure(actor, is_wide)
 	_add_name(actor.name)
 
 
-func _add_figure(actor: ScreenplayActor) -> void:
+func _add_figure(actor: ScreenplayActor, is_wide: bool) -> void:
 	var figure := StageActor.new(actor, func() -> float: return 0.0)
 	figure.place(0.0, 1.0)
-	figure.scale = Vector2.ONE * FIGURE_SCALE / maxf(figure.get_scale_factor() / TALL_SCALE, 1.0)
-	figure.position = Vector2(CARD_SIZE.x / 2.0, CARD_SIZE.y - NAME_HEIGHT)
+	var stature := figure.get_scale_factor()
+	figure.scale = Vector2.ONE * (WIDE_FIGURE_SCALE / clampf(stature, WIDE_STATURES.x, WIDE_STATURES.y) if is_wide else FIGURE_SCALE / maxf(stature / TALL_SCALE, 1.0))
+	figure.position = Vector2(custom_minimum_size.x / 2.0, custom_minimum_size.y - NAME_HEIGHT)
 	add_child(figure)
 	figure.puppet.advance(0.0, 0.0)
 	# Stands still from here on.

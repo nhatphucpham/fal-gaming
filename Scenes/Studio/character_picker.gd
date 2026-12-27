@@ -12,7 +12,7 @@ signal picked(actor: ScreenplayActor)
 ## Of each frame, for making cards.
 const BUILD_MSEC: int = 6
 
-## [flow, actor] of the cards still to make.
+## [flow, actor, is_wide] of the cards still to make.
 var _waiting: Array[Array] = []
 var _present: ScreenplayActor
 
@@ -30,7 +30,7 @@ func _init(cast: Array[ScreenplayActor], present: ScreenplayActor) -> void:
 		flow.add_theme_constant_override(&"v_separation", StudioKit.GAP)
 		body.add_child(flow)
 		for actor: ScreenplayActor in group.actors:
-			_waiting.append([flow, actor])
+			_waiting.append([flow, actor, group.is_wide])
 
 
 func _process(_delta: float) -> void:
@@ -38,7 +38,7 @@ func _process(_delta: float) -> void:
 	while not _waiting.is_empty() and Time.get_ticks_msec() - start < BUILD_MSEC:
 		var next: Array = _waiting.pop_front()
 		var actor: ScreenplayActor = next[1]
-		(next[0] as Container).add_child(CharacterCard.new(actor, _is_present(actor), _pick.bind(actor)))
+		(next[0] as Container).add_child(CharacterCard.new(actor, _is_present(actor), _pick.bind(actor), next[2]))
 	if _waiting.is_empty():
 		set_process(false)
 
