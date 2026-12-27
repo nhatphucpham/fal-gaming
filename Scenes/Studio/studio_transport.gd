@@ -9,9 +9,9 @@ signal replay_pressed()
 signal scene_step_pressed(by: int)
 signal expand_pressed()
 
-const PLAY_SIZE: float = 92.0
-const SIDE_WIDTH: float = 150.0
-const BUTTON_WIDTH: float = 66.0
+const PLAY_SIZE: float = 76.0
+const SIDE_WIDTH: float = 134.0
+const BUTTON_WIDTH: float = 62.0
 
 var _clock := Label.new()
 var _play := PressButton.new()

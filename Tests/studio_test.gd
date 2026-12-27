@@ -124,8 +124,37 @@ func _test_desk() -> void:
 	studio.step_scene(-1)
 	studio.step_scene(-1)
 	_check(studio._outline.find_at(studio.stage.time) == 0, "and passed on the way back")
+	await _test_frames(studio)
 	studio.queue_free()
 	await process_frame
+
+
+func _test_frames(studio: StudioScreen) -> void:
+	studio.add_script(FILM)
+	await process_frame
+	studio.step_scene(1)
+	for expected: Array in [["ngang", &"ratio.wide"], ["vuông", &"ratio.square"], ["dọc", &"ratio.tall"], ["ngang", &"ratio.wide"]]:
+		studio.change_ratio()
+		await process_frame
+		_check(studio.screenplay.ratio_id == expected[1] and ScreenplayShelf.read(studio.file_name).contains("Khung: %s" % expected[0]), "the frame's button writes %s" % expected[0])
+		_check(studio._outline.find_at(studio.stage.time) == 1, "and stays in the scene")
+	_check(absf(studio.stage.size.aspect() - 16.0 / 9.0) < 0.01, "a wide film has a wide picture: %s" % studio.stage.size)
+	studio.toggle_play()
+	studio.change_ratio()
+	await process_frame
+	_check(studio.stage.is_playing and studio._outline.find_at(studio.stage.time) == 1, "a playing film plays on in its new frame")
+	studio._show_film(null)
+	studio._plays_next = true
+	studio._pause()
+	_check(not studio._plays_next, "a page opened while voices load keeps the film stopped")
+	studio._next_scene = 2
+	studio.change_ratio()
+	await process_frame
+	_check(studio._outline.find_at(studio.stage.time) == 2, "pressed while voices load, the scene is kept")
+	studio.change_ratio()
+	await process_frame
+	studio._create_new()
+	_check(studio.screenplay.ratio_id == &"ratio.wide" and studio.source.count("Khung:") == 1, "a new film keeps the frame of the one before")
 
 
 func _tap_timeline(studio: StudioScreen, index: int) -> void:

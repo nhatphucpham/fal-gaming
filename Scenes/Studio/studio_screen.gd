@@ -10,9 +10,10 @@ signal games_requested()
 
 const MARGIN: int = 16
 const GAP: int = 12
-const COMMAND_HEIGHT: float = 96.0
-const RAIL_WIDTH: float = 150.0
+const RAIL_WIDTH: float = 64.0
 const MAX_PROBLEMS: int = 4
+## The frames a film can have, in the order the header's button goes through.
+const RATIO_ICONS: Dictionary[StringName, StringName] = {&"ratio.tall": &"tall", &"ratio.wide": &"wide", &"ratio.square": &"square"}
 ## How far into a scene a jump goes: out of the fade it opens with, but short
 ## of its first step, whose sound would be heard while stopped.
 const SCENE_LOOK_SEC: float = StageView.SCENE_FADE_SEC - 0.02
@@ -27,6 +28,7 @@ var screenplay: Screenplay
 var is_opening: bool = false
 
 var _title_button: PressButton
+var _ratio_button: PressButton
 var _status := Label.new()
 var _transport := StudioTransport.new()
 var _timeline := FilmTimeline.new()
@@ -43,6 +45,9 @@ var _is_ready_to_play: bool = false
 var _is_expanded: bool = false
 ## Raised with every script opened, so late voices of an old one are dropped.
 var _opening: int = 0
+## Where the script being opened goes once it is ready.
+var _next_scene: int = -1
+var _plays_next: bool = false
 
 
 func _ready() -> void:
@@ -155,10 +160,30 @@ func step_scene(by: int) -> void:
 		go_to_scene(_outline.scenes[index].line)
 
 
+## Gives the film the next frame, tall, wide or square: writes it into the
+## script and shows the same scene in it.
+func change_ratio() -> void:
+	if screenplay == null:
+		return
+	var ids := RATIO_ICONS.keys()
+	var draft := ScreenplayDraft.new(source)
+	_set_ratio(draft, ids[(ids.find(screenplay.ratio_id) + 1) % ids.size()])
+	ScreenplayShelf.save(file_name, draft.get_text())
+	# Pressed again while voices load, it is still the scene of before.
+	if _outline != null:
+		_open_source(draft.get_text(), _outline.find_at(stage.time) if stage.time > 0.0 else -1, stage.is_playing)
+	else:
+		_open_source(draft.get_text(), _next_scene, _plays_next)
+
+
+func _set_ratio(draft: ScreenplayDraft, ratio_id: StringName) -> void:
+	var phrase: String = ScreenplayVocabulary.load_default().ratios.find_key(ratio_id)
+	draft.set_setting(&"command.ratio", "Khung: %s" % phrase)
+
+
 ## Opens the script to be written; every change is saved at once.
 func edit() -> ScreenplayBuilder:
-	stage.pause()
-	_update_playing()
+	_pause()
 	var builder := ScreenplayBuilder.new(source)
 	var scene := [0]
 	builder.changed.connect(func(text: String) -> void: ScreenplayShelf.save(file_name, text))
@@ -168,14 +193,18 @@ func edit() -> ScreenplayBuilder:
 	return builder
 
 
-func _open_source(text: String) -> void:
+# Shows the poster, or the scene `next_scene` when it is not below 0.
+func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) -> void:
 	source = text
+	_next_scene = next_scene
+	_plays_next = plays_next
 	screenplay = ScreenplayParser.parse(text)
 	_opening += 1
 	_is_ready_to_play = false
 	is_opening = true
 	stage.pause()
 	_title_button.text = screenplay.title if screenplay.title != "" else file_name
+	StudioKit.set_icon(_ratio_button, RATIO_ICONS[screenplay.ratio_id])
 	_fit_stage()
 	_show_film(null)
 	if not screenplay.is_valid():
@@ -196,6 +225,10 @@ func _open_source(text: String) -> void:
 	var line_count := screenplay.get_spoken_cues().size()
 	_say("" if voices.size() == line_count else tr("STUDIO_VOICED_FORMAT") % [voices.size(), line_count])
 	_show_film(stage.timeline)
+	if next_scene >= 0 and next_scene < _outline.scenes.size():
+		go_to_scene(_outline.scenes[next_scene].line)
+		if _plays_next:
+			toggle_play()
 
 
 func _show_film(plan: StageTimeline) -> void:
@@ -278,7 +311,11 @@ func _open_library() -> void:
 
 
 func _create_new() -> void:
-	add_script(ScreenplayShelf.TEMPLATE)
+	# In the frame of the film before: most writers keep to one.
+	var draft := ScreenplayDraft.new(ScreenplayShelf.TEMPLATE)
+	if screenplay != null:
+		_set_ratio(draft, screenplay.ratio_id)
+	add_script(draft.get_text())
 	edit()
 
 
@@ -315,6 +352,7 @@ func _open_games() -> void:
 
 
 func _pause() -> void:
+	_plays_next = false
 	stage.pause()
 	_update_playing()
 
@@ -333,8 +371,9 @@ func _add_header() -> void:
 	_title_button.tooltip_text = "STUDIO_LIBRARY"
 	_title_button.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
 	StudioKit.set_icon(_title_button, &"down", true)
+	_ratio_button = StudioKit.make_icon_button(&"tall", "STUDIO_CHANGE_RATIO", change_ratio)
 	_header = StudioKit.make_row([
-		_title_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
+		_title_button, _ratio_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
 	])
 	_rows.add_child(_header)
 
@@ -362,21 +401,10 @@ func _add_commands() -> void:
 		[&"script", "STUDIO_EDIT", edit], [&"template", "STUDIO_TEMPLATES", _open_templates], [&"import", "STUDIO_IMPORT", _open_import],
 		[&"agent", "STUDIO_AGENT", _open_agent_export], [&"film", "STUDIO_EXPORT", _open_export],
 	]:
-		_commands.add_child(_make_command(command[0], command[1], command[2]))
+		_commands.add_child(StudioKit.make_icon_button(command[0], command[1], command[2], 0.0))
 	# The one red light of the studio: this films.
 	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
 		(_commands.get_child(-1) as Button).add_theme_color_override(state, StudioTheme.TALLY)
-
-
-# Its icon above its name.
-func _make_command(icon_id: StringName, text_key: String, action: Callable) -> PressButton:
-	var button := StudioKit.make_button(text_key, action)
-	button.theme_type_variation = &"CommandButton"
-	button.icon = StudioIcons.get_icon(icon_id)
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	button.custom_minimum_size.y = COMMAND_HEIGHT
-	return button
 
 
 func _connect_controls() -> void:

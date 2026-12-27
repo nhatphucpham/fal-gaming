@@ -44,7 +44,7 @@ func _make_choice(phrase: String, value: Variant, selected: Variant) -> PressBut
 		if button.theme_type_variation == &"ChosenChip":
 			box.set_border_width_all(4)
 			box.border_color = StudioTheme.TEXT
-		var ink := StudioTheme.ON_LAMP if (value as Color).get_luminance() > 0.45 else StudioTheme.TEXT
+		var ink := StudioTheme.ON_LAMP if (value as Color).get_luminance() > 0.45 else StudioTheme.PANEL
 		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 			button.add_theme_stylebox_override(state, box)
 		for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:

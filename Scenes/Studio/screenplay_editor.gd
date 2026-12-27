@@ -18,11 +18,11 @@ const POLL_SEC: float = 0.2
 const OPEN_JS: String = """(function(text, done, heading, copy) {
 	window.falemagScript = null;
 	var page = document.createElement('div');
-	page.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#16252a;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))';
+	page.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#e8eff0;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))';
 	var box = document.createElement('textarea');
 	box.value = text;
 	box.spellcheck = false;
-	box.style.cssText = 'flex:1;width:100%;box-sizing:border-box;font:16px/1.6 system-ui,sans-serif;color:#eff4f0;background:#20343a;border:0;border-radius:12px;padding:12px;resize:none;outline:none';
+	box.style.cssText = 'flex:1;width:100%;box-sizing:border-box;font:16px/1.6 system-ui,sans-serif;color:#16252a;background:#ffffff;border:0;border-radius:12px;padding:12px;resize:none;outline:none';
 	var button = document.createElement('button');
 	button.textContent = done;
 	button.style.cssText = 'margin-bottom:10px;height:48px;flex:none;font:600 18px system-ui,sans-serif;color:#2b2107;background:#ffc857;border:0;border-radius:12px';
@@ -31,12 +31,12 @@ const OPEN_JS: String = """(function(text, done, heading, copy) {
 	if (heading) {
 		var label = document.createElement('div');
 		label.textContent = heading;
-		label.style.cssText = 'color:#a3b8b9;font:16px/1.4 system-ui,sans-serif;margin:0 4px 10px;flex:none';
+		label.style.cssText = 'color:#4f676d;font:16px/1.4 system-ui,sans-serif;margin:0 4px 10px;flex:none';
 		page.appendChild(label);
 	} else {
 		var copyButton = document.createElement('button');
 		copyButton.textContent = copy;
-		copyButton.style.cssText = 'margin-bottom:10px;height:44px;flex:none;font:600 16px system-ui,sans-serif;color:#eff4f0;background:#20343a;border:0;border-radius:12px';
+		copyButton.style.cssText = 'margin-bottom:10px;height:44px;flex:none;font:600 16px system-ui,sans-serif;color:#16252a;background:#ffffff;border:0;border-radius:12px';
 		copyButton.onclick = function() { box.focus(); box.select(); if (navigator.clipboard) { navigator.clipboard.writeText(box.value); } else { document.execCommand('copy'); } };
 		page.appendChild(copyButton);
 	}
@@ -71,13 +71,13 @@ func _ready() -> void:
 	if heading != "":
 		rows.add_child(StudioKit.make_label(heading, &"DimLabel", true))
 	else:
-		rows.add_child(StudioKit.make_icon_text_button(&"copy", "STUDIO_COPY_TEXT", func() -> void: DisplayServer.clipboard_set(_box.text)))
+		rows.add_child(StudioKit.make_tool_button(&"copy", "STUDIO_COPY_TEXT", func() -> void: DisplayServer.clipboard_set(_box.text)))
 	_box = TextEdit.new()
 	_box.text = text
 	_box.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rows.add_child(_box)
-	var done := StudioKit.make_icon_text_button(&"check", "STUDIO_DONE", func() -> void: _close(_box.text))
+	var done := StudioKit.make_tool_button(&"check", "STUDIO_DONE", func() -> void: _close(_box.text))
 	done.theme_type_variation = &"PrimaryButton"
 	rows.add_child(done)
 	_box.grab_focus()
