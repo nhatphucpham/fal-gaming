@@ -18,9 +18,10 @@ extends RefCounted
 ## the same clothes whole and closed. ELDER_COAT, ELDER_LONG_COAT: an old
 ## couple's wrapped coat over wide trousers, to the thigh or to the knee.
 enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, CHILD_COAT, CHILD_SHIRT, APRON, PLAIN_COAT, SILK, KASAYA, RAGS, HOMESPUN, ELDER_COAT, ELDER_LONG_COAT }
-## SHIELD: a sword with a round shield. STAFF: a mage's, taller than he is,
-## with a light on top. WAND: a short one with a crystal.
-enum Weapon { NONE, SWORD, SPEAR, CANE, BROOM, BOW, SHIELD, STAFF, TORCH, WAND }
+## SHIELD, SPEAR_SHIELD: a sword or a spear with a round shield; SLUNG: that
+## hangs on the back until there is a fight. STAFF: a mage's, taller than he
+## is, with a light on top. WAND: a short one with a crystal.
+enum Weapon { NONE, SWORD, SPEAR, CANE, BROOM, BOW, SHIELD, STAFF, SPEAR_SHIELD, SLUNG_SHIELD, SLUNG_SPEAR_SHIELD, TORCH, WAND }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
 ## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. PONYTAIL:
 ## tied high. HALF_UP: a knot on top, the rest down the back. BUNS: a girl's
@@ -35,6 +36,7 @@ enum Hat { NONE, CAP, TURBAN, RICH_CAP, KERCHIEF, CONE, CROWN, FEATHER, HELM, HO
 ## GHOST: only its colours tell. What the others have, see SideRace.
 enum Race { HUMAN, WOLF, FOX, DEMON, DRAGON, STONE, WOOD, GHOST }
 
+const SHIELDS: Array[Weapon] = [Weapon.SHIELD, Weapon.SPEAR_SHIELD, Weapon.SLUNG_SHIELD, Weapon.SLUNG_SPEAR_SHIELD]
 ## Nothing of it hangs.
 const CLOSE_CUTS: Array[Hair] = [Hair.CROPPED, Hair.TOPKNOT, Hair.SHAVED]
 const AFTERIMAGE_FADES: Array[float] = [0.3, 0.5, 0.68, 0.8]
@@ -74,7 +76,11 @@ func has_high_tail() -> bool:
 
 
 func has_sword() -> bool:
-	return weapon == Weapon.SWORD or weapon == Weapon.SHIELD
+	return weapon in [Weapon.SWORD, Weapon.SHIELD, Weapon.SLUNG_SHIELD]
+
+
+func has_shield() -> bool:
+	return SHIELDS.has(weapon)
 
 
 ## Colours of an afterimage, the older the paler (index 0 is the newest).

@@ -15,6 +15,7 @@ const WEAPONS: Dictionary[StringName, SideLook.Weapon] = {
 	&"class.cane": SideLook.Weapon.CANE, &"class.broom": SideLook.Weapon.BROOM,
 	&"class.archer": SideLook.Weapon.BOW, &"class.shield": SideLook.Weapon.SHIELD, &"class.mage": SideLook.Weapon.STAFF,
 	&"class.torch": SideLook.Weapon.TORCH, &"class.wand": SideLook.Weapon.WAND,
+	&"class.shield_spear": SideLook.Weapon.SPEAR_SHIELD, &"class.shield_back": SideLook.Weapon.SLUNG_SHIELD, &"class.shield_spear_back": SideLook.Weapon.SLUNG_SPEAR_SHIELD,
 }
 ## A headband is no hat, see SideLook.has_headband.
 const HATS: Dictionary[StringName, SideLook.Hat] = {
@@ -88,6 +89,8 @@ static func _dress(actor: ScreenplayActor, wardrobe: SideWardrobe) -> SideLook:
 	var look := SideLook.new(outfit, _get_weapon_kind(actor))
 	look.has_armor = has_armor
 	look.palette.dye(wardrobe.dyes.get(outfit, {}))
+	if _is_soldier(actor) and wardrobe.body == SideBodies.Kind.WOMAN:
+		look.palette.dye(SidePalette.SOLDIER_WOMAN)
 	return look
 
 
@@ -109,7 +112,7 @@ static func _put_hat(look: SideLook, actor: ScreenplayActor, wardrobe: SideWardr
 
 
 static func _is_soldier(actor: ScreenplayActor) -> bool:
-	return _get_weapon_kind(actor) == SideLook.Weapon.SHIELD and actor.dress_id == &"" and actor.coat_color.a <= 0.0
+	return SideLook.SHIELDS.has(_get_weapon_kind(actor)) and actor.dress_id == &"" and actor.coat_color.a <= 0.0
 
 
 # A man of no given type is slender: a swordsman when he is armed, but a

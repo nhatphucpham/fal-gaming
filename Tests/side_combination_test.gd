@@ -16,7 +16,7 @@ const FAR_GRIP_SLACK: float = 1.7
 const REACH_SLACK: float = 18.0
 const DEEPEST: float = 7.0 ## A toe may be this far under the ground line.
 const MOST_TRIANGLES: int = 9500
-const SOLDIERS_TRIANGLES: int = 1100 ## More, for a shield and armour.
+const SOLDIERS_TRIANGLES: int = 2700 ## More, for a shield and armour.
 const LIGHTS_TRIANGLES: int = 1100 ## More, for a flame or a staff and its glow.
 const PIXEL: float = 0.5
 
@@ -343,7 +343,7 @@ func _check_painting(look: SideLook, face: SideFace) -> void:
 			painter.paint(motion.frame, motion.strands.points, look, face)
 			var count := painter.canvas.get_triangle_count()
 			var what := "%s, outfit %d, hair %d, %s" % [_name(look), look.outfit, look.hair, clip_id]
-			var most := MOST_TRIANGLES + (SOLDIERS_TRIANGLES if look.weapon == SideLook.Weapon.SHIELD else 0)
+			var most := MOST_TRIANGLES + (SOLDIERS_TRIANGLES if look.has_shield() else 0)
 			most += LIGHTS_TRIANGLES if look.weapon in [SideLook.Weapon.TORCH, SideLook.Weapon.STAFF] else 0
 			_check(count > 1500 and count < most, "%s is %d triangles" % [what, count])
 			for point: Vector2 in painter.canvas.get_points():
@@ -360,7 +360,7 @@ func _check_weapon_is_seen(body: SideBodies.Kind, outfit: SideLook.Outfit, weapo
 	motion.play(motion.weapon.get_clip(&"act.block", motion.body))
 	motion.step(1.0)
 	_check_tip_is_painted(motion, look, face)
-	if weapon in [SideLook.Weapon.SPEAR, SideLook.Weapon.STAFF, SideLook.Weapon.TORCH, SideLook.Weapon.WAND]:
+	if weapon in [SideLook.Weapon.SPEAR, SideLook.Weapon.STAFF, SideLook.Weapon.TORCH, SideLook.Weapon.WAND] or look.has_shield():
 		motion = SideMotion.new(look)
 		for clip_id: StringName in [&"clip.turn_us", &"clip.turn_back"]:
 			motion.play(clip_id)

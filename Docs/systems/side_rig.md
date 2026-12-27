@@ -20,7 +20,7 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `ShapeCanvas` (`Native/src/shapes/`), which turns outlines into one
   triangle array.
 - The parts: `SideBody` and `SideBodies` (measures of each type),
-  `SideWeapon` with `SideSword`, `SideSpear`, `SideCane`, `SideBroom`,
+  `SideWeapon` with `SideSword`, `SideSpear`, `SideShield`, `SideCane`, `SideBroom`,
   `SideStaff` and `SideRod` (`SideTorch`, `SideWand`)
   (which clip an action is, how arms carry it), `SideShaft` (what is held
   along a shaft), `SideDress` with `SideRobeDress`, `SideBrawlerDress`,
@@ -30,7 +30,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   list of numbers), `SideKeys` (key lists to poses), `SideClips`,
   `SideGestures`, `SideFistClips`, `SideSpearClips`, `SideScholarClips`,
   `SideBladeClips` (the swordsman's cuts), `SideRangedClips` (shots with a bow),
-  `SideTorchClips`, `SideWandClips`, `SideStaffClips`, `SideStudyClips` with
+  `SideTorchClips`, `SideWandClips`, `SideStaffClips`,
+  `SideShieldClips` (sword or spear beside a shield), `SideStudyClips` with
   `SideWriting` (reading, writing, tea), `SideChildClips` (a child's, open
   to all), `SideStoutClips`, `SidePauperClips`, `SideCaneClips` and
   `SideLifeClips` (sitting, daily life, old people's gestures) (the clips), `SideGait`, `SideFighterGait`,
@@ -58,7 +59,9 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   round its hilt, except the strong man's: `SideGrip`; a spear:
   `SideSpearPainter`, a cane or broom: `SideCanePainter`; a
   torch, wand or staff: `SideRodPainter`, with `SideLight` (flame, glow, a
-  mage's dome) stepped by `SideFlame`. All draw through
+  mage's dome) stepped by `SideFlame`; a shield:
+  `SideShieldShape` (a dish in space) and `SideShieldPainter`, with
+  `SideCouchPainter` for the hand on a level spear beside it. All draw through
   `SideBrush`; `SideTraces` adds
   ground shade, sword trail and wind.
 - Things and effects: `SideProps` (book, fan, brush, cup, sheet in the
@@ -100,11 +103,16 @@ a headband too (`SideHeadband`).
 | `OLD_WOMAN` | the same, in her own colours (`SideElderColors`) | `BUN` |
 
 All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
-`BROOM`, `BOW`, `SHIELD` (a sword too), `STAFF` (a mage's), `TORCH` and `WAND`. What is
-strapped on rather than held (a shield, a quiver, the bow between shots, a
-beast's tail) is `SideLoadPainter`'s, before or after the whole figure by
-what is nearer. Armour (`SideArmorPainter`) lies over any coat: a dress calls
-`paint_chest` once its sash is on, the shoulders come last.
+`BROOM`, `BOW`, `STAFF` (a mage's), `TORCH`, `WAND` and the four with a shield
+(`SideLook.SHIELDS`): `SHIELD` with a sword, `SPEAR_SHIELD` with a short
+spear, and `SLUNG_SHIELD`, `SLUNG_SPEAR_SHIELD`, where it hangs on the back
+until there is a fight. What is strapped on rather than held (a shield, a
+quiver, the bow between shots, a beast's tail) is `SideLoadPainter`'s: before
+the whole figure, in profile between body and near arm, or after it, by what
+is nearer. Armour (`SideArmorPainter`) lies over any coat: a dress calls
+`paint_chest` once its sash is on. From front or back that paints the
+shoulders too, one with the chest and behind its bulge; in profile the near
+shoulder comes last.
 
 `race` changes the head and the colours, not the skeleton (`SideRace`):
 `WOLF` and `FOX` have a muzzle, ears on top and a tail, `DEMON` and `DRAGON`
@@ -179,6 +187,22 @@ What lets any weapon go with any body:
    `ScreenplayParser` tells the writer when a script arms a child or makes it
    fight.
 8. `SideBody.stoop` bends a chest further than every clip says.
+
+A shield has rules of its own, set by the project's owner (`SideShield`):
+one hand holds it, the other the weapon, which is always drawn, so there is
+no scabbard and neither hand helps the other. It parries *outwards*, showing
+us its inside, and stays open until the answer has landed; no clip pulls it
+in to the body. The weapon waits level at the waist and hardly rises over
+the shoulder. Out of a fight the shield faces ahead, nearly on its edge
+(`sk` -14), a sword hangs, and a spear stands upright before the figure, on
+top of the hand, the elbow at some 100 degrees; running, either points
+ahead. A sword that would go into the ground (on one's knees, on a bench,
+lying down) is turned up ahead by `SideFrame`. Hand places of these clips are `Vector3`s: ahead, down and out from
+the shoulder (`SideKeys.reach_out`). `sk` and `st` turn and tilt the shield,
+`slung` goes from hand (0) to back (1). `SideWeapon.turn` changes a pose for
+the side it is seen from: from front and back the arms are held away from
+the body, a level point goes up so it is not a stump, and in a guard one
+foot stays ahead of the other.
 
 Everyday clips (`SidePauperClips`: hunger, cough, cold, begging, eating,
 sitting, pleading, fainting, thanks) are for every body too. Two pose fields
@@ -289,6 +313,9 @@ what the poor man holds and rests in.
 or strikes, whatever is asked, that their arms rise in front, their pace and
 size.
 
+`Tests/side_shield_test.gd`: a shield's rules above, for every body with
+every weapon that goes with one.
+
 `Tests/side_stout_test.gd`: the words that dress a stout man, his clothes and
 hats in every view, a belly that swings and comes to rest, a raised arm that
 leaves his face free.
@@ -296,7 +323,8 @@ leaves his face free.
 ## Performance
 
 A figure is one draw call of 4,000 to 9,000 triangles; armour, helmet and
-shield add some 1,000, a torch or a staff too. Painting costs about
+shield add some 1,000, or 2,700 seen from the front, a torch or a staff
+1,000 too. Painting costs about
 1.6 ms (a child), 2 ms (the woman, the slender man, the stout man) to 3.6 ms (the
 bare-chested man; the old couple 3.1 to 3.5) on a desktop core and a
 1/30 s step of the motion 0.6 to 1.1 ms, so the stage repaints it 30 times a

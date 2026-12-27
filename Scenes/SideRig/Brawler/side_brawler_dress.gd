@@ -30,7 +30,7 @@ func _paint_side() -> void:
 	var is_scabbard_near := s.near == SideRig.FAR
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
-		if not s.is_front and not s.is_bare:
+		if not s.is_front and s.has_scabbard:
 			s.paint_far_arm(_brush, func() -> void: SideBrawlerArm.new(_brush, s, s.far, true).paint_hand())
 	SideBrawlerLeg.new(_brush, s, s.far, true).paint()
 	SideBrawlerLeg.new(_brush, s, s.near, false).paint()

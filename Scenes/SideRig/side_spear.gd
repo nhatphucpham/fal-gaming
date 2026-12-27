@@ -7,6 +7,8 @@ extends SideWeapon
 ## hand. HOLD 0 is a spear that was thrown.
 
 const LENGTH: float = 120.0
+## Of one that goes with a shield.
+const SHORT_LENGTH: float = 108.0
 ## How far before the figure the shaft passes.
 const _NEAR_DEPTH: float = 12.0
 ## Upright beside the figure, held in the near hand.
@@ -14,7 +16,7 @@ const _BESIDE: Dictionary = {"hold": 1, "two": 0, "sa": 180, "gF": 69}
 const _BESIDE_HAND := Vector2(22, 11)
 ## Common clips in which the whole body leaves the ground or turns over: the
 ## spear lies along the way instead.
-const _LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump", &"clip.child_trip"]
+const LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump", &"clip.child_trip"]
 const _LEVEL: Dictionary = {"hold": 1, "two": 0, "sa": 94, "gF": 52}
 const _LEVEL_HAND := Vector2(-7, 29)
 
@@ -32,7 +34,7 @@ func _init() -> void:
 func adapt(clip_id: StringName, keys: Array) -> Array:
 	if SideSpearClips.CLIPS.has(clip_id) or keys.is_empty():
 		return keys
-	var is_level := _LEVEL_CLIPS.has(clip_id)
+	var is_level := LEVEL_CLIPS.has(clip_id)
 	var held: Array = []
 	for key: Array in keys:
 		var changed := key.duplicate(true)
@@ -95,6 +97,8 @@ static func place(frame: SideFrame) -> void:
 	var hand := frame.local[SideRig.HA]
 	var lean := clampf(-24.0 / maxf(12.0, frame.spear_gap), -0.5, 0.5) if v[SidePose.TWO] > 0.5 else 0.0
 	var at := func(along: float) -> Vector2:
+		if v[SidePose.SHIELD] > 0.0:
+			return frame.project(hand + SideRig.dir(v[SidePose.SA], along), frame.aside[SideRig.HA] + along * sin(deg_to_rad(v[SidePose.FAN])) * absf(frame.sine))
 		return frame.project(hand + SideRig.dir(v[SidePose.SA], along), clampf(_NEAR_DEPTH + lean * along, -16.0, 16.0))
 	# Turned to or from us the arm opens: the shaft goes with the hand.
 	var open: Vector2 = (frame.at[SideRig.HA] - at.call(0.0)) * absf(frame.sine) * (1.0 - minf(1.0, v[SidePose.TWO] * 2.0))
@@ -104,5 +108,5 @@ static func place(frame: SideFrame) -> void:
 	if butt.y > 0.0 and hand_y < 0.0:
 		held *= hand_y / (hand_y - butt.y)
 	frame.at[SideRig.BUTT] = at.call(-held) + open
-	frame.at[SideRig.TIP] = at.call(LENGTH - held) + open
+	frame.at[SideRig.TIP] = at.call((SHORT_LENGTH if v[SidePose.SHIELD] > 0.0 else LENGTH) - held) + open
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)

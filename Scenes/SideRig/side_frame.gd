@@ -24,6 +24,12 @@ const CLASP: Dictionary[int, float] = {
 	SideRig.EL_B: -7.0, SideRig.WR_B: -1.5, SideRig.HA_B: 2.4, SideRig.FI_B: 2.4,
 }
 const FAR_ARM: Array[int] = [SideRig.SH_B, SideRig.EL_B, SideRig.WR_B, SideRig.HA_B, SideRig.FI_B]
+## With a shield, how far out arms and shoulders are held, seen from front or
+## back, and how far apart legs then stand.
+const HELD_OUT: Dictionary[int, float] = {SideRig.SH: 2.0, SideRig.EL: 6.4, SideRig.WR: 11.0, SideRig.HA: 11.6, SideRig.FI: 11.6}
+const STAGGER: Dictionary[int, float] = {SideRig.KN: 2.4, SideRig.AN: 3.6, SideRig.TOE: 3.6, SideRig.SOLE: 3.6}
+## With a shield the blade stays in the hand's plane, out from the body.
+const BLADE: Array[int] = [SideRig.TIP, SideRig.MID]
 const ARM_ENDS: Array[int] = [SideRig.WR, SideRig.WR_B, SideRig.HA, SideRig.HA_B, SideRig.FI, SideRig.FI_B]
 
 var pose: SidePose
@@ -33,6 +39,8 @@ var local := PackedVector2Array()
 var at := PackedVector2Array()
 ## Towards us is above 0.
 var depth := PackedFloat32Array()
+## The same before the figure is turned: how far to its own near side.
+var aside := PackedFloat32Array()
 var view: View = View.SIDE
 ## -1 when the spin shows its other side.
 var face: float = 1.0
@@ -72,6 +80,8 @@ var _spread: Dictionary[int, float] = {}
 var _hip := Vector2.ZERO
 var _spin := Vector2(1.0, 0.0)
 var _root := Vector2.ZERO
+# How far a shield opens the arms, 0..1.
+var _opened: float = 0.0
 
 
 func _init(solved_pose: SidePose, of_body: SideBody) -> void:
@@ -83,6 +93,7 @@ func _init(solved_pose: SidePose, of_body: SideBody) -> void:
 	local.resize(SideRig.JOINT_COUNT)
 	at.resize(SideRig.JOINT_COUNT)
 	depth.resize(SideRig.JOINT_COUNT)
+	aside.resize(SideRig.JOINT_COUNT)
 	_place_trunk()
 	_place_arms()
 	_place_legs()
@@ -91,10 +102,12 @@ func _init(solved_pose: SidePose, of_body: SideBody) -> void:
 	_find_view()
 	_adjust_for_view()
 	_stay_above_ground()
+	if pose.v[SidePose.SHIELD] > 0.0 and pose.v[SidePose.HOLD] <= 0.0:
+		_keep_blade_up()
 	_project_all()
 	if pose.v[SidePose.HOLD] > 0.0:
 		SideShaft.place(self)
-	else:
+	if pose.v[SidePose.HOLD] <= 0.0 or pose.v[SidePose.SHIELD] > 0.0:
 		_draw_in_far_arm()
 
 
@@ -260,7 +273,7 @@ func _adjust_for_view() -> void:
 	if not is_flat:
 		return
 	var v := pose.v
-	if v[SidePose.IN_PLACE] <= 0.0 and v[SidePose.BARE] <= 0.0:
+	if v[SidePose.IN_PLACE] <= 0.0 and v[SidePose.BARE] <= 0.0 and v[SidePose.SHIELD] <= 0.0:
 		grab = clampf(1.6 - local[SideRig.HA_B].distance_to(local[SideRig.MOUTH]) / 4.0, 0.0, 1.0)
 	if grab > 0.0 and sine < 0.0:
 		_hold_scabbard(grab * -sine)
@@ -302,26 +315,59 @@ func _stay_above_ground() -> void:
 	_root.y -= lowest - NEAR_LINE
 
 
+# Beside a shield the sword has no scabbard to go to: on one's knees, on a
+# bench or lying down it points ahead, only as low as the ground lets it.
+func _keep_blade_up() -> void:
+	const MARGIN: float = 1.0
+	const LEVEL: float = 94.0
+	const UPRIGHT: float = 10.0
+	const TIPPED: float = 60.0
+	const BEHIND: float = -60.0
+	var hand := local[SideRig.HA]
+	var tilt := rad_to_deg(rotation)
+	var held := SideRig.angle_of(local[SideRig.TIP] - hand)
+	var angle := lerpf(SideRig.wrap(held - tilt), LEVEL, smoothstep(UPRIGHT, TIPPED, absf(SideRig.wrap(tilt))))
+	var lowest := rad_to_deg(acos(clampf((-_project(hand, 0.0).y - MARGIN) / SideRig.BLADE, 0.0, 1.0)))
+	if absf(angle) < lowest:
+		angle = lowest if angle > BEHIND else -lowest
+	var turned := SideRig.wrap(angle + tilt - held)
+	for joint: int in BLADE:
+		local[joint] = hand + (local[joint] - hand).rotated(-deg_to_rad(turned))
+
+
 func _project_all() -> void:
 	var v := pose.v
-	var duo := v[SidePose.DUO]
+	if v[SidePose.SHIELD] > 0.0:
+		_opened = clampf((absf(sine) - 0.75) / 0.25, 0.0, 1.0) * (1.0 - 0.45 * v[SidePose.SLUNG])
 	for joint: int in SideRig.JOINT_COUNT:
-		var z: float = body.depth[joint] + _spread.get(joint, 0.0)
-		if duo > 0.0 and CLASP.has(joint):
-			z += (CLASP[joint] - z) * duo
-		if is_flat and body.wide[joint] != SideBody.NONE:
-			z += (_wide_of(joint) - body.depth[joint]) * absf(sine)
-			if body.tuck[joint] != 0.0:
-				z -= body.tuck[joint] * (sine if sine > 0.0 else -0.55 * sine) * clampf((v[SidePose.L + (joint - SideRig.SH) % 2] - 30.0) / 60.0, 0.0, 1.0)
-		if grab > 0.0:
-			z += _held_depth(joint) * grab * absf(sine)
-		if is_flat and sine < 0.0 and body.show_behind[joint] != 0.0:
-			# From behind, a hand swung ahead opens a little, or it vanishes.
-			var side := (joint - SideRig.SH) % 2
-			z += body.show_behind[joint] * clampf((v[SidePose.L + side] - 35.0) / 50.0, 0.0, 1.0) * -sine
+		var z := _get_aside(SideRig.HA if v[SidePose.SHIELD] > 0.0 and BLADE.has(joint) else joint)
+		aside[joint] = z
 		var seen := _project(local[joint], z)
 		at[joint] = Vector2(seen.x, seen.y)
 		depth[joint] = seen.z
+
+
+func _get_aside(joint: int) -> float:
+	var v := pose.v
+	var duo := v[SidePose.DUO]
+	var z: float = body.depth[joint] + _spread.get(joint, 0.0)
+	if duo > 0.0 and CLASP.has(joint):
+		z += (CLASP[joint] - z) * duo
+	if is_flat and body.wide[joint] != SideBody.NONE:
+		z += (_wide_of(joint) - body.depth[joint]) * absf(sine)
+		if body.tuck[joint] != 0.0:
+			z -= body.tuck[joint] * (sine if sine > 0.0 else -0.55 * sine) * clampf((v[SidePose.L + (joint - SideRig.SH) % 2] - 30.0) / 60.0, 0.0, 1.0)
+	if grab > 0.0:
+		z += _held_depth(joint) * grab * absf(sine)
+	if is_flat and sine < 0.0 and body.show_behind[joint] != 0.0:
+		# From behind, a hand swung ahead opens a little, or it vanishes.
+		var side := (joint - SideRig.SH) % 2
+		z += body.show_behind[joint] * clampf((v[SidePose.L + side] - 35.0) / 50.0, 0.0, 1.0) * -sine
+	if v[SidePose.SHIELD] > 0.0 and joint >= SideRig.SH and joint < SideRig.BUTT:
+		var pair := (joint - SideRig.SH) % 2
+		var out: float = HELD_OUT.get(joint - pair, 0.0) * _opened + STAGGER.get(joint - pair, 0.0) * v[SidePose.APART]
+		z += out if pair == SideRig.NEAR else -out
+	return z
 
 
 # Not for hands that meet, lie on the face or hold a weapon together.

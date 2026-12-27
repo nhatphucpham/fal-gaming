@@ -37,10 +37,10 @@ static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
 		var scripts: Dictionary[SideLook.Weapon, GDScript] = {
 			SideLook.Weapon.NONE: SideWeapon, SideLook.Weapon.SWORD: SideSword, SideLook.Weapon.SPEAR: SideSpear,
 			SideLook.Weapon.CANE: SideCane, SideLook.Weapon.BROOM: SideBroom,
-			SideLook.Weapon.BOW: SideBow, SideLook.Weapon.SHIELD: SideShield, SideLook.Weapon.STAFF: SideStaff,
+			SideLook.Weapon.BOW: SideBow, SideLook.Weapon.STAFF: SideStaff,
 			SideLook.Weapon.TORCH: SideTorch, SideLook.Weapon.WAND: SideWand,
 		}
-		_sets[kind] = scripts[kind].new()
+		_sets[kind] = SideShield.new(kind) if SideLook.SHIELDS.has(kind) else scripts[kind].new()
 	return _sets[kind]
 
 
@@ -55,6 +55,22 @@ func adapt(_clip_id: StringName, keys: Array) -> Array:
 	return keys
 
 
+## Writes what every pose with this weapon has in common.
+func mark(pose: SidePose) -> void:
+	pose.v[SidePose.BARE] = 0.0 if is_worn else 1.0
+
+
+## Changes a finished pose by where it is seen from; `going` is 1 on the way
+## and 0 in a clip.
+func turn(_pose: SidePose, _going: float) -> void:
+	pass
+
+
 ## Changes the arms of a step; `low` is the push off of a sprint, 0..1.
 func carry(_pose: SidePose, _body: SideBody, _phase: float, _is_running: bool, _low: float) -> void:
 	pass
+
+
+## The same for a walk that starts out of a guard.
+func carry_guarded(pose: SidePose, body: SideBody, phase: float) -> void:
+	carry(pose, body, phase, false, 0.0)

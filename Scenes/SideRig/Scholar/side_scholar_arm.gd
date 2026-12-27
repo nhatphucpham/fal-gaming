@@ -181,7 +181,7 @@ func paint_hand() -> void:
 		turn = -(signf(_s.at[SideRig.NECK].x - shoulder.x) if _s.at[SideRig.NECK].x != shoulder.x else 1.0) * (1.0 if palm.y >= wrist.y else -1.0)
 	var place := Transform2D(along, Vector2(along.y, -along.x) * turn, palm)
 	var base := SideBrush.limb(wrist, palm, 1.75, 2.05)
-	if side == SideRig.FAR and _s.v[SidePose.SHEATHED] <= 0.0 and not _s.is_bare and _s.v[SidePose.DUO] < 0.4:
+	if side == SideRig.FAR and _s.v[SidePose.SHEATHED] <= 0.0 and _s.has_scabbard and _s.v[SidePose.DUO] < 0.4:
 		_brush.add(SideBrush.limb(place * Vector2(0.6, 0.7), place * Vector2(6.4, 0.9), 0.95, 0.75), skin)
 		_brush.add(base, skin)
 		_brush.add(SideBrush.limb(palm, place * Vector2(1.2, -0.3), 2.0, 1.8), skin)

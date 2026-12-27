@@ -73,7 +73,7 @@ func carry(pose: SidePose, body: SideBody, phase: float, is_running: bool, low: 
 
 ## Half turned towards us one hand holds it well out on the near side, or it
 ## would stand before the face.
-static func turn(pose: SidePose) -> void:
+static func open_out(pose: SidePose) -> void:
 	const OUT := Vector2(36.0, 52.0)
 	var v := pose.v
 	var angle := deg_to_rad(v[SidePose.YAW] + v[SidePose.AIM])

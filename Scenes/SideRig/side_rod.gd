@@ -66,7 +66,7 @@ func carry(pose: SidePose, _body: SideBody, phase: float, is_running: bool, low:
 
 ## Turned to or from us the arm opens, so that neither hand nor light is
 ## before the face; half turned the arm rises and the rod leans back less.
-static func turn(pose: SidePose) -> void:
+static func open_out(pose: SidePose) -> void:
 	const FULL_OUT := Vector2(16.0, 24.0)
 	const HALF_OUT := Vector2(-14.0, -8.0)
 	const HALF_RISE := Vector2(12.0, -14.0)

@@ -19,10 +19,10 @@ const FREE_HAND: Array[String] = ["oF", "qF", "sketch"]
 ## Moves the arms so the hands are on it; returns how far apart they are.
 static func hold(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> float:
 	if RODS.has(int(pose.v[SidePose.HOLD])):
-		SideRod.turn(pose)
+		SideRod.open_out(pose)
 		return 0.0
 	if int(pose.v[SidePose.HOLD]) == STAFF:
-		SideStaff.turn(pose)
+		SideStaff.open_out(pose)
 	if not _is_held_by_butt(pose.v):
 		SideCane.stand(pose, trunk, body)
 		if pose.v[SidePose.LOOSE] > 0.0:

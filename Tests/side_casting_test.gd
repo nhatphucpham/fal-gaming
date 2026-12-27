@@ -172,6 +172,10 @@ Nhân vật Tướng: nam, võ sĩ, giáp, thương, mũ lông vũ
 Nhân vật Xạ: nữ, cung, mũ trùm
 Nhân vật Pháp: nam, trượng, áo dài
 Nhân vật Nhỏ: nam, kiếm, nhỏ bé
+Nhân vật Khiên: nữ, khiên
+Nhân vật Giáo: nam, thương khiên
+Nhân vật Lưng: nam, khiên sau lưng
+Nhân vật Gùi: nữ, thương khiên sau lưng
 Cảnh: rừng trúc
 Xạ bắn Lính
 Pháp đánh Lính
@@ -181,6 +185,12 @@ Pháp đánh Lính
 	_check(linh.weapon == SideLook.Weapon.SHIELD and linh.has_armor and linh.hat == SideLook.Hat.IRON, "a shield alone makes a soldier")
 	var ve := SideCasting.make_look(play.cast["Vệ"])
 	_check(ve.weapon == SideLook.Weapon.SHIELD and not ve.has_armor and ve.hat == SideLook.Hat.NONE, "a coat asked for is not hidden by armour")
+	var khien := SideCasting.make_look(play.cast["Khiên"])
+	_check(khien.has_armor and khien.palette.colors[SidePalette.COAT] == SidePalette.SOLDIER_WOMAN[SidePalette.COAT], "a woman soldier in blue")
+	var others: Dictionary[String, SideLook.Weapon] = {"Giáo": SideLook.Weapon.SPEAR_SHIELD, "Lưng": SideLook.Weapon.SLUNG_SHIELD, "Gùi": SideLook.Weapon.SLUNG_SPEAR_SHIELD}
+	for actor_name: String in others:
+		var look := SideCasting.make_look(play.cast[actor_name])
+		_check(look.weapon == others[actor_name] and look.has_armor and look.hat == SideLook.Hat.IRON, "%s is a soldier too" % actor_name)
 	var general := SideCasting.make_look(play.cast["Tướng"])
 	_check(general.body == SideBodies.Kind.FIGHTER and general.outfit == SideLook.Outfit.WRAP and general.has_armor and general.hat == SideLook.Hat.FEATHER, "armour over a coat, a feathered helmet")
 	_check(SideCasting.make_look(play.cast["Xạ"]).hat == SideLook.Hat.HOOD, "an archer's hood")

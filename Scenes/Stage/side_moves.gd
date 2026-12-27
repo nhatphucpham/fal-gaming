@@ -55,6 +55,8 @@ const LUNGES: Dictionary[StringName, Vector2] = {
 	&"clip.punch": Vector2(60.0, 44.0), &"clip.punches": Vector2(74.0, 44.0), &"clip.fist_critical": Vector2(78.0, 44.0),
 	&"clip.spear_thrust": Vector2(27.0, 124.0), &"clip.spear_thrusts": Vector2(32.0, 124.0), &"clip.spear_critical": Vector2(26.0, 124.0),
 	&"clip.spear_throw": Vector2(82.0, 82.0),
+	&"clip.shield_cut": Vector2(40.0, 70.0), &"clip.shield_cuts": Vector2(36.0, 70.0), &"clip.shield_critical": Vector2(60.0, 34.0),
+	&"clip.shield_spear_thrust": Vector2(30.0, 100.0), &"clip.shield_spear_thrusts": Vector2(30.0, 100.0), &"clip.shield_spear_critical": Vector2(60.0, 34.0),
 	&"clip.cane_tap": Vector2(30.0, 60.0), &"clip.cane_beat": Vector2(30.0, 60.0), &"clip.cane_critical": Vector2(40.0, 62.0),
 	&"clip.torch_strike": Vector2(24.0, 62.0), &"clip.torch_sweeps": Vector2(36.0, 46.0), &"clip.torch_critical": Vector2(40.0, 34.0),
 }
@@ -62,7 +64,7 @@ const LUNGES: Dictionary[StringName, Vector2] = {
 const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.
 const LOOP_SEC: Dictionary[StringName, float] = {
-	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.cane_guard": 0.9, &"clip.shield_guard": 0.9,
+	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.cane_guard": 0.9, &"clip.shield_guard": 0.9, &"clip.shield_spear_guard": 0.9,
 	&"clip.torch_guard": 0.9, &"clip.wand_guard": 1.0, &"clip.staff_guard": 1.0, &"clip.shy": 3.2,
 	&"clip.read": 3.4, &"clip.fan": 3.0, &"clip.drink": 4.6, &"clip.recite": 3.6,
 	&"clip.child_read": 3.4, &"clip.child_fan": 3.0, &"clip.huddle": 3.0,
@@ -76,7 +78,7 @@ const HOLD_SEC: Dictionary[StringName, float] = {
 ## Clips that look right turned to or from us; others turn sideways first.
 const FACING_CLIPS: Array[StringName] = [
 	&"clip.stand_facing", &"clip.shy", &"clip.nod", &"clip.shake_head", &"clip.bow", &"clip.scholar_bow", &"clip.look",
-	&"clip.turn_back", &"clip.turn_us", &"clip.turn_side",
+	&"clip.turn_back", &"clip.turn_us", &"clip.turn_side", &"clip.shield_guard", &"clip.shield_spear_guard",
 	&"clip.child_stand_facing", &"clip.child_bow", &"clip.child_wave", &"clip.child_spin",
 ]
 
