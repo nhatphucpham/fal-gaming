@@ -50,6 +50,7 @@ static func _make_fighter() -> SideBody:
 	body.scabbard_at = Vector2(8.5, -3.0)
 	body.belt = Vector2(4.4, -3.6)
 	body.hilt_length = 18.4
+	body.haft_clearance = 6.6
 	body.guard_at = Vector2(6.6, 6.6)
 	body.has_natural_arms = true
 	body.gait = SideFighterGait.new()
