@@ -222,9 +222,12 @@ holds.
    a staff's light to its foot; `SideShaft.get_aim` and `get_head` say where
    any shaft's working end is.
 11. Turned to or from us a light stays beside the face, not before it:
-   `SideRod.turn`, `SideStaff.turn` and `SideCane.place` move arm and shaft
+   `SideRod.open_out`, `SideStaff.open_out` and `SideCane.place` move arm and shaft
    once for every clip. From the front a staff and the hands on it are painted
    last, over the sleeves (`SideSubject.is_clasping`).
+   The far arm finds a staff by `SideStaff.hold_above`, its elbow out to its
+   own side. Timing, poses and the slender man's steps with a light
+   (`SideLightGait`) follow the drawing the owner approved frame by frame.
 12. How much of a hand's fingers is seen follows from the view
    (`SideGrip.get_shown`): from the side the back of the hand with only the
    finger ends, from the front all four and the thumb, from behind none.

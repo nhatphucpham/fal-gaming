@@ -90,6 +90,7 @@ var _effort: float = 0.0
 var _put_away: SideKeys
 var _put_away_frame: float = 0.0
 var _left: float = 0.0
+var _manner: SideGait ## How this body walks with this weapon.
 var _seen_travel: float = 0.0
 var _steps: int = 0
 ## Rig units a second.
@@ -100,6 +101,7 @@ var _blow_step: int = -99
 func _init(look: SideLook) -> void:
 	body = SideBodies.get_body(look.body)
 	weapon = SideWeapon.get_weapon(SideLook.Weapon.NONE if body.is_harmless else look.weapon)
+	_manner = weapon.get_gait(body)
 	_arms.is_firm = weapon.is_firm
 	play(&"clip.stand")
 	_pose = _keys.get_pose(0.0, PackedFloat32Array([0, 0]))
@@ -290,7 +292,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 	var pose: SidePose
 	if gait == Gait.WALK or gait == Gait.SNEAK:
 		_phase += absf(moved) / _get_stride()
-		pose = body.gait.make_walk(_phase) if gait == Gait.WALK else body.gait.make_sneak(_phase)
+		pose = _manner.make_walk(_phase) if gait == Gait.WALK else _manner.make_sneak(_phase)
 		weapon.mark(pose)
 		if _is_guarded:
 			weapon.carry_guarded(pose, body, _phase)
@@ -298,7 +300,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 			weapon.carry(pose, body, _phase, false, 0.0 if gait == Gait.WALK else 1.0)
 	elif gait == Gait.SKIP:
 		_phase += absf(moved) / _get_stride()
-		pose = body.gait.make_skip(_phase)
+		pose = _manner.make_skip(_phase)
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, 0.0)
 	else:
@@ -307,7 +309,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 		var low := 0.0
 		if effort_goal > 0.5 and _gait_time < PUSH_OFF_SEC:
 			low = pow(sin(PI * _gait_time / PUSH_OFF_SEC), 2.0)
-		pose = body.gait.make_run(_phase, _effort, low)
+		pose = _manner.make_run(_phase, _effort, low)
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, low)
 	if _gait_time < GAIT_FADE_SEC:
@@ -318,12 +320,12 @@ func _next_gait_pose(moved: float) -> SidePose:
 func _get_stride() -> float:
 	match gait:
 		Gait.WALK:
-			return body.gait.walk_stride * body.leg_scale
+			return _manner.walk_stride * body.leg_scale
 		Gait.SNEAK:
-			return body.gait.walk_stride * SideGait.SNEAK_SHARE * body.leg_scale
+			return _manner.walk_stride * SideGait.SNEAK_SHARE * body.leg_scale
 		Gait.SKIP:
-			return body.gait.get_skip_stride() * body.leg_scale
-	return body.gait.get_run_stride(_effort) * body.leg_scale
+			return _manner.get_skip_stride() * body.leg_scale
+	return _manner.get_run_stride(_effort) * body.leg_scale
 
 
 # Blades whirl round the shoulder on purpose; nothing else does on a body

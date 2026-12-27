@@ -10,7 +10,7 @@ extends SideWeapon
 const _LENGTH: float = 50.9
 const _KNOB: float = 7.66
 ## The other shafts that are held like one.
-const _LENGTHS: Dictionary[int, float] = {SideShaft.BROOM: 64.6, SideShaft.STAFF: 100.0}
+const _LENGTHS: Dictionary[int, float] = {SideShaft.BROOM: 64.6, SideShaft.STAFF: SideStaff.LENGTH}
 ## This much is always seen above the hand.
 const _LEAST_ABOVE: float = 3.0
 const _STANDING: Dictionary = {"hold": SideShaft.CANE, "two": 0, "plant": 1, "kx": 23, "ky": 0, "sa": 9, "gF": _KNOB}
@@ -108,12 +108,20 @@ static func stand(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> void:
 	var tip := Vector2(v[SidePose.KX], -v[SidePose.KY]) * body.leg_scale
 	var shoulder := trunk.shoulders[SideRig.NEAR]
 	var goal := tip - SideRig.dir(v[SidePose.SA], up * _get_size(v, body))
-	var bones := SideRig.two_bone(shoulder, goal, body.upper_arm, body.forearm + SideRig.HAND, 1.0)
+	# An arm that goes out to its own side looks shorter from there.
+	var arm := body.upper_arm * cos(deg_to_rad(v[SidePose.O]))
+	var fore := (body.forearm + SideRig.HAND) * cos(deg_to_rad(v[SidePose.Q]))
+	if int(v[SidePose.HOLD]) == SideShaft.STAFF:
+		# The fist is in line with the forearm, not with shoulder and goal.
+		var palm := fore - body.forearm * cos(deg_to_rad(v[SidePose.Q]))
+		goal -= (goal - shoulder).normalized() * palm
+		fore -= palm
+	var bones := SideRig.two_bone(shoulder, goal, arm, fore, 1.0)
 	var upper := SideKeys.get_natural(bones.x, trunk.lean)
 	v[SidePose.U] = lerpf(v[SidePose.U], upper, planted)
 	v[SidePose.L] = lerpf(v[SidePose.L], upper + bones.y - bones.x, planted)
 	v[SidePose.KF] = 1.0
-	var hand := shoulder + SideRig.dir(v[SidePose.U], body.upper_arm) + SideRig.dir(v[SidePose.L], body.forearm + SideRig.HAND)
+	var hand := shoulder + SideRig.dir(v[SidePose.U], arm) + SideRig.dir(v[SidePose.L], (body.forearm + SideRig.HAND) * cos(deg_to_rad(v[SidePose.Q])))
 	# It always goes through the hand, wherever the arm got to.
 	v[SidePose.SA] += SideRig.wrap(SideRig.angle_of(tip - hand) - v[SidePose.SA]) * planted
 

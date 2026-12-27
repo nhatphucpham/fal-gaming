@@ -192,6 +192,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: a hand on a weapon shows what the view lets us see of it: from the
   side the back of the hand and the ends of the fingers, from the front the
   whole grip, from behind no fingers.
+- Films: standing, walking, running and every move with a torch, a wand or a
+  mage's staff now go exactly as in the approved drawing.
 - Films: seen from the front or back, gowns, tunics and old people's coats
   hang from the sash instead of standing out beside it.
 - Films: "gậy phép" now gives a short wand; the tall staff is "trượng phép".

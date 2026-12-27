@@ -55,6 +55,11 @@ func adapt(_clip_id: StringName, keys: Array) -> Array:
 	return keys
 
 
+## How `body` walks and runs with it.
+func get_gait(body: SideBody) -> SideGait:
+	return body.gait
+
+
 ## Writes what every pose with this weapon has in common.
 func mark(pose: SidePose) -> void:
 	pose.v[SidePose.BARE] = 0.0 if is_worn else 1.0

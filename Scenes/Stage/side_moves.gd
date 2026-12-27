@@ -58,7 +58,7 @@ const LUNGES: Dictionary[StringName, Vector2] = {
 	&"clip.shield_cut": Vector2(40.0, 70.0), &"clip.shield_cuts": Vector2(36.0, 70.0), &"clip.shield_critical": Vector2(60.0, 34.0),
 	&"clip.shield_spear_thrust": Vector2(30.0, 100.0), &"clip.shield_spear_thrusts": Vector2(30.0, 100.0), &"clip.shield_spear_critical": Vector2(60.0, 34.0),
 	&"clip.cane_tap": Vector2(30.0, 60.0), &"clip.cane_beat": Vector2(30.0, 60.0), &"clip.cane_critical": Vector2(40.0, 62.0),
-	&"clip.torch_strike": Vector2(24.0, 62.0), &"clip.torch_sweeps": Vector2(36.0, 46.0), &"clip.torch_critical": Vector2(40.0, 34.0),
+	&"clip.torch_strike": Vector2(24.0, 62.0), &"clip.torch_sweeps": Vector2(16.0, 60.0), &"clip.torch_critical": Vector2(40.0, 34.0),
 }
 ## Clips that go past the target or far from their place, and how far.
 const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}

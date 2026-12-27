@@ -27,6 +27,8 @@ static func hold(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> float:
 		SideCane.stand(pose, trunk, body)
 		if pose.v[SidePose.LOOSE] > 0.0:
 			return 0.0
+	if int(pose.v[SidePose.HOLD]) == STAFF:
+		return SideStaff.hold_above(pose, trunk, body)
 	return SideSpear.hold(pose, trunk, body)
 
 

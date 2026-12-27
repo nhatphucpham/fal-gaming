@@ -42,9 +42,23 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		for field: String in SideShaft.FREE_HAND + ["hF", "aF", "inF", "open", "prop"]:
 			(changed[2] as Dictionary).erase(field)
 		held.append(changed)
+	if clip_id == &"clip.stand" or String(clip_id).ends_with("_stand"):
+		_let_far_hand_hang(held)
 	var arm := _LEVEL if _LEVEL_CLIPS.has(clip_id) else rest
 	(held[0][2] as Dictionary).merge({"hold": _kind, "two": 0, "open": 0, "gF": GRIP, "aF": [arm.x, arm.y, 1], "oF": ELBOW_OUT, "qF": WRIST_IN, "sa": arm.z}, true)
 	return held
+
+
+# Standing, that one is at ease too.
+static func _let_far_hand_hang(keys: Array) -> void:
+	for key: Array in keys:
+		(key[2] as Dictionary).erase("hB")
+		(key[2] as Dictionary).erase("aB")
+	(keys[0][2] as Dictionary).merge({"aB": [2, 8, 1], "oB": 3, "qB": 3}, true)
+
+
+func get_gait(body: SideBody) -> SideGait:
+	return SideLightGait.get_shared() if body.gait is SideScholarGait else body.gait
 
 
 # The hand stays where it is and only gives a little with each step.
@@ -52,6 +66,11 @@ func carry(pose: SidePose, _body: SideBody, phase: float, is_running: bool, low:
 	var v := pose.v
 	var arm := running if is_running else rest.lerp(creeping, low)
 	var give := 1.1 * cos((TAU * phase - 0.5) * 2.0)
+	if is_running:
+		lean_ahead(pose)
+	var aside := 10.0 if is_running else lerpf(5.0, 7.0, low)
+	v[SidePose.O_B] = aside
+	v[SidePose.Q_B] = 0.6 * aside
 	v[SidePose.HOLD] = _kind
 	v[SidePose.TWO] = 0.0
 	v[SidePose.GF] = GRIP
@@ -62,6 +81,16 @@ func carry(pose: SidePose, _body: SideBody, phase: float, is_running: bool, low:
 	v[SidePose.O] = ELBOW_OUT
 	v[SidePose.Q] = WRIST_IN
 	v[SidePose.SA] = arm.z + 2.0 * sin(TAU * phase * 2.0 - 1.0)
+
+
+## Running with a light: the body follows the hand that is held out.
+static func lean_ahead(pose: SidePose) -> void:
+	var v := pose.v
+	v[SidePose.SP] += 4.0
+	v[SidePose.BD] += 1.0
+	v[SidePose.HD] -= 3.0
+	v[SidePose.TW] *= 0.75
+	v[SidePose.MOOD] = maxf(v[SidePose.MOOD], 1.0)
 
 
 ## Turned to or from us the arm opens, so that neither hand nor light is

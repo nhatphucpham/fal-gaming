@@ -31,6 +31,8 @@ const SNEAK_SHARE: float = 0.72
 
 ## Length of a whole walking step.
 var walk_stride: float = 54.0
+## The swinging foot of a walk; its ends come from the ground.
+var walk_swing: Array[Vector4] = WALK_SWING
 ## The swinging foot of an easy run.
 var glide: Array[Vector4] = GLIDE
 ## Where a running foot lands, how far it then goes back on the ground, and
@@ -68,12 +70,16 @@ func make_walk(phase: float) -> SidePose:
 
 ## A walk bent low, with short steps.
 func make_sneak(phase: float) -> SidePose:
-	const FIELDS: Dictionary[int, float] = {SidePose.HY: -4.2, SidePose.SP: 14.0, SidePose.BD: 7.0, SidePose.HD: 1.0}
+	const FIELDS: Dictionary[int, float] = {SidePose.HY: -4.2, SidePose.SP: 16.0, SidePose.BD: 7.0, SidePose.HD: 6.0}
 	var pose := make_walk(phase)
 	for field: int in FIELDS:
 		pose.v[field] += FIELDS[field]
 	for side: int in 2:
 		pose.v[SidePose.FOOT_X + side] *= SNEAK_SHARE
+		# Bent arms that hardly swing.
+		var bend := pose.v[SidePose.L + side] - pose.v[SidePose.U + side]
+		pose.v[SidePose.U + side] = 4.5 + 0.46 * pose.v[SidePose.U + side]
+		pose.v[SidePose.L + side] = pose.v[SidePose.U + side] + 12.0 + 0.75 * bend
 	return pose
 
 
@@ -227,7 +233,7 @@ func _walk_foot(u: float) -> Vector3:
 		return _roll_foot(u)
 	var lift := _roll_foot(WALK_DOWN)
 	var land := _roll_foot(0.0)
-	var path := WALK_SWING.duplicate()
+	var path := walk_swing.duplicate()
 	path[0] = Vector4(WALK_DOWN, lift.x, lift.y, lift.z)
 	path[4] = Vector4(1.0, land.x, land.y, land.z)
 	return _glide(path, u, (lift - _roll_foot(WALK_DOWN - STEP)) / STEP, (_roll_foot(STEP) - land) / STEP)
