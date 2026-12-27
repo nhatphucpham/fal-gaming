@@ -22,3 +22,4 @@
 .DS_Store
 Thumbs.db
 override.cfg
+__pycache__/

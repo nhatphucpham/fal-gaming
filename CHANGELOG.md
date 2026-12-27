@@ -19,7 +19,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   and says where each mistake is. "Cho agent" gives the script as JSON and
   an English guide with every word the engine knows, for ChatGPT, Claude and other AI
   agents; on a computer with the source they can also write, check and save
-  scripts over MCP (`Tools/mcp_server.py`).
+  scripts and export the video over MCP (`Tools/mcp_server.py`).
 - A button beside the film's name changes its frame: tall 9:16, wide 16:9 or
   square. A new film starts in the frame of the one before.
 - Xưởng phim is now laid out like a film studio: a timeline shows the whole

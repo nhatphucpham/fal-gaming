@@ -68,6 +68,8 @@ Without the page, for a check on a machine with a screen:
 godot --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_cua_ai.txt films 720
 ```
 
+An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
+
 ## How to extend
 
 - Another platform: a `FilmEncoder` of its own, returned by

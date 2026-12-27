@@ -4,7 +4,8 @@
 
 Lets other programs, AI agents above all, write films for the studio: a
 [screenplay](screenplay.md) as JSON, templates to start from, a guide with
-every word the engine knows, and an MCP server that checks and saves scripts.
+every word the engine knows, and an MCP server that checks, saves and films
+scripts.
 
 ## Layer and files
 
@@ -16,7 +17,8 @@ every word the engine knows, and an MCP server that checks and saves scripts.
 - Pages: `TemplateSheet` ("Mẫu"), `ImportSheet` ("Nhập JSON"), `AgentSheet`
   ("Cho agent"); `TextFiles` opens and saves files on every platform.
 - MCP: `Tools/mcp_server.py` answers the agent and runs
-  `Tools/agent_bridge.gd` in Godot once for each call.
+  `Tools/agent_bridge.gd` in Godot once for each call. To film, it runs
+  `Tools/export_film.gd` beside itself (`Tools/film_job.py`).
 - Depends on: [Screenplay](screenplay.md); the bridge also on
   [Stage](stage.md)'s timeline, for a film's length.
 
@@ -100,6 +102,15 @@ Any other client, such as Claude Desktop (`claude_desktop_config.json`):
 | `check_screenplay` | Problems, or the length and the scenes' starts |
 | `list_screenplays`, `read_screenplay` | The studio's scripts on this computer |
 | `save_screenplay` | Saves a script without problems for the studio to show; an existing one only with `overwrite` |
+| `export_film` | Starts the video of a saved script, `size` 1080 (default), 720 or 360, and answers at once |
+| `check_export` | Waits up to 20 s for the end, then `state` and `percent`, or the file's `path` |
+| `cancel_export` | Stops the video and removes the unfinished file |
+
+A film is made as "Xuất phim" makes it ([Film export](film_export.md)) and
+lands in the same folder, `Falemag` among the person's videos, or in the one
+given with `--films`. It takes longer than a client waits for an answer, hence
+the three tools. One film at a time. `lines_without_voice` counts the lines no
+voice was found for.
 
 Resources: `falemag://guide`, `falemag://catalog`, `falemag://schema`.
 
@@ -134,11 +145,13 @@ without marks, digits, `_` and `-`, so that it stays in the studio's folder.
 `Tests/screenplay_json_test.gd`: there and back, every word by phrase and id,
 mistakes and their places, templates played to the end, catalog, kit, pages.
 `Tests/mcp_server_test.py`: the server with a real engine, both protocol eras,
-every tool. Not run by `Tools/build_and_test`, only by CI or by hand.
+every tool; with `--films`, also a film and a cancelled one, which CI does on
+Windows. Not run by `Tools/build_and_test`, only by CI or by hand.
 
 ## Known limits
 
 - MCP works only on the computer that has the project, not from a phone or the
   web build; there the kit and "Nhập JSON" do the work.
 - An MCP call starts Godot, about a second each on a fast computer.
-- MCP does not film; `Tools/render_screenplay.py` does.
+- Filming needs a screen to draw on: a small minimized window is open
+  meanwhile. When the client closes the server, a film begun goes on to its end.

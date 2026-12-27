@@ -232,10 +232,14 @@ jobs:
         run: |
           GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_win64_console.exe"
           "$GODOT" --rendering-driver opengl3_angle --audio-driver Dummy --resolution 90x160 --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_cua_ai.txt films 360
+      # As an agent does it, with the window minimized.
+      - name: Film over MCP
+        timeout-minutes: 10
+        run: python Tests/mcp_server_test.py --godot "$RUNNER_TEMP/Godot_v4.7.2-stable_win64_console.exe" --films films/mcp
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: falemag-windows-film
-          path: films/*.mp4
+          path: films/**/*.mp4
           retention-days: 7
           if-no-files-found: error
 
