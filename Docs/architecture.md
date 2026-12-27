@@ -7,7 +7,10 @@
   game column centred with the background filling the sides. Phones are held
   in portrait. Touch reaches the game as emulated mouse events
   (`emulate_mouse_from_touch`, on by default), so input has one code path.
-- `Scenes/main.tscn` is the main scene: a `Node2D` root `Main`
+- `Scenes/Boot/boot_screen.tscn` is the scene the project starts with: the
+  loading screen, which opens `Scenes/main.tscn` (see
+  [Studio](systems/studio.md)).
+- `Scenes/main.tscn` holds the app: a `Node2D` root `Main`
   (`Scenes/main.gd`) with the `SimClock` and a `CanvasLayer` `UI` holding the
   current screen. `Main` sets the locale, switches off the clock's own
   ticking, hands the clock to the screen and slides between screens (see
@@ -74,8 +77,8 @@
   `Data/Screenplay/vocabulary.tres` the words a screenplay can use.
 - `Systems/Screenplay/` reads screenplays (see
   [Screenplay](systems/screenplay.md)); `Scenes/Stage/` performs them and
-  `Scenes/Studio/` is the screen to play and edit them (see
-  [Stage](systems/stage.md)). `Scenes/SideRig/` is the side-view figure of
+  `Scenes/Studio/` is the studio to play and edit them, with its own theme,
+  icons and fonts (see [Studio](systems/studio.md)). `Scenes/SideRig/` is the side-view figure of
   films (see [Side rig](systems/side_rig.md)), drawn with the native
   `ShapeCanvas` (`Native/src/shapes/`).
   `Tools/render_screenplay.py` films them. JSON, templates and the MCP server
@@ -138,7 +141,7 @@
   registered in `project.godot`. The fallback locale is `vi`, and `Main`
   sets `vi` at start since Vietnamese is the only player language for now.
   Keys follow the data (`UNIT_*`, `CLASS_*`, `RACE_*`) or the screen
-  (`STUDIO_*`, `BUTTON_*`, `RESULT_*`, `INFO_*`, `STAGE_*`, `REWARD_*`, `END_*`,
+  (`BOOT_*`, `STUDIO_*`, `BUTTON_*`, `RESULT_*`, `INFO_*`, `STAGE_*`, `REWARD_*`, `END_*`,
   `FORMATION_*`, `MILESTONE_*`, `HOP_LUC*`, `SYNERGY_*`, `EPIPHANY_*`,
   `CUTSCENE_*`, `STORY_*`, `BOSS_*`, `HOWTO_*`, `SOUND_*`).
 - `export_presets.cfg` holds export presets. Each preset excludes `Tests/`,
@@ -147,7 +150,7 @@
 ## Screen flow
 
 `Main` starts in the studio ("Xưởng phim"): pick a screenplay, play it and
-edit it (see [Stage](systems/stage.md)). "Trò chơi" opens the title screen of
+edit it (see [Studio](systems/studio.md)). The gamepad button opens the title screen of
 the games, whose "Xưởng phim" leads back: "Ván mới" (new run), "Chơi tiếp" (only
 with a save), "Bàn thử" (the sandbox, which has a "Về" button back) and the
 preparation time setting. A run screen plays one stage after another on the

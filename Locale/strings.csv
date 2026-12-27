@@ -960,6 +960,12 @@ ROSTER_HIRED,Lính mộ,Hired
 MUSTER_PRESSURE_FORMAT,Sức ép %d/%d: địch +%d%% máu và công.,Pressure %d/%d: enemy +%d%% hp and attack.
 MUSTER_ITEMS_FORMAT,Dùng trận này: %s,Used this battle: %s
 MUSTER_WOUNDED_FORMAT,Nghỉ trận này vì bị thương: %d người.,"Out this battle, wounded: %d."
+BOOT_CAST,Đang gọi diễn viên,Calling the actors
+BOOT_STAGE,Đang dựng sân khấu,Building the stage
+BOOT_STUDIO,Đang mở bàn dựng phim,Opening the cutting room
+BOOT_GAMES,Đang nạp kho trò chơi,Loading the games
+BOOT_FILM,Đang mở phim,Opening the film
+BOOT_FAILED,"Không nạp được công cụ. Hãy tải lại trang hoặc cài lại.","The tool could not load. Reload the page or install it again."
 BUTTON_STUDIO,Xưởng phim,Studio
 STUDIO_PLAY,Diễn,Play
 STUDIO_PAUSE,Tạm dừng,Pause

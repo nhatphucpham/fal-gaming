@@ -23,14 +23,14 @@ var _length: String = ""
 
 
 func _init() -> void:
-	alignment = BoxContainer.ALIGNMENT_CENTER
 	add_theme_constant_override(&"separation", 6)
 	_clock.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_clock.custom_minimum_size.x = SIDE_WIDTH
 	_clock.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# As wide as the other side, so that play stands in the middle.
+	_clock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_clock.size_flags_vertical = Control.SIZE_FILL
 	add_child(_clock)
-	add_spacer(false)
 	_film_buttons.append(StudioKit.make_icon_button(&"replay", "STUDIO_REWIND", replay_pressed.emit, BUTTON_WIDTH))
 	_film_buttons.append(StudioKit.make_icon_button(&"previous", "STUDIO_PREVIOUS_SCENE", scene_step_pressed.emit.bind(-1), BUTTON_WIDTH))
 	_film_buttons.append(_play)
@@ -39,12 +39,12 @@ func _init() -> void:
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		add_child(button)
 	_set_up_play()
-	add_spacer(false)
 	_sound = StudioKit.make_icon_button(&"sound", "STUDIO_SOUND", _toggle_sound, BUTTON_WIDTH)
 	_expand = StudioKit.make_icon_button(&"expand", "STUDIO_EXPAND", expand_pressed.emit, BUTTON_WIDTH)
 	var side := StudioKit.make_row([_sound, _expand])
 	side.custom_minimum_size.x = SIDE_WIDTH
 	side.alignment = BoxContainer.ALIGNMENT_END
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(side)
 	_show_sound()
 

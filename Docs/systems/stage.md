@@ -24,7 +24,7 @@ does not use the battle simulation.
   `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`,
   `StageScreenFx`, `StageCaptions`, `StageCamera` with `StageShots` (which
   shot to take when the script does not say), `StageAudio`.
-- `StudioScreen` is the first screen: pick, play and edit scripts.
+- The [Studio](studio.md) plays it on screen.
   `ScreenplayEditor` is a text box of the web page in a browser, so a
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
 - `stage_movie.tscn` is the scene Movie Maker films.

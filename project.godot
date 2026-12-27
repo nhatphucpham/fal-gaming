@@ -5,9 +5,12 @@ config_version=5
 [application]
 
 config/name="Falemag"
-run/main_scene="res://Scenes/main.tscn"
+run/main_scene="res://Scenes/Boot/boot_screen.tscn"
 run/low_processor_mode=true
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.08627451, 0.14509805, 0.16470589, 1)
+boot_splash/image="res://Assets/Boot/boot_splash.png"
+config/icon="res://Assets/Boot/icon.svg"
 
 [audio]
 
@@ -23,8 +26,8 @@ AppLifecycle="*res://Systems/App/app_lifecycle.gd"
 
 window/size/viewport_width=720
 window/size/viewport_height=1280
-window/size/window_width_override=450
-window/size/window_height_override=800
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
