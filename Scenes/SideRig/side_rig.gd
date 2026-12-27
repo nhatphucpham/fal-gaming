@@ -54,7 +54,7 @@ static func wrap(angle: float) -> float:
 ## `bend` 1 bends like an elbow, -1 like a knee.
 static func two_bone(from: Vector2, to: Vector2, upper: float, lower: float, bend: float) -> Vector2:
 	var step := to - from
-	var dist := clampf(step.length(), absf(upper - lower) + 0.5, upper + lower - 0.05)
+	var dist := clampf(step.length(), absf(upper - lower) + 0.5, upper + lower - (0.012 if bend > 0.0 else 0.05))
 	var open := rad_to_deg(acos(clampf((upper * upper + dist * dist - lower * lower) / (2.0 * upper * dist), -1.0, 1.0)))
 	var flex := 180.0 - rad_to_deg(acos(clampf((upper * upper + lower * lower - dist * dist) / (2.0 * upper * lower), -1.0, 1.0)))
 	var first := angle_of(step) - bend * open
