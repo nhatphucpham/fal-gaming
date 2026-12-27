@@ -52,6 +52,7 @@ static func _make_fighter() -> SideBody:
 	body.scabbard_at = Vector2(8.5, -3.0)
 	body.belt = Vector2(4.4, -3.6)
 	body.hilt_length = 18.4
+	body.haft_clearance = 6.6
 	body.guard_at = Vector2(6.6, 6.6)
 	body.has_natural_arms = true
 	body.gait = SideFighterGait.new()
@@ -83,6 +84,7 @@ static func _make_scholar() -> SideBody:
 	body.foot = 6.6
 	body.leg_scale = SIZE
 	body.arm_scale = 1.044
+	body.haft_clearance = 4.1
 	body.shoulders = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
 	body.shoulder_drop = 5.4
 	body.slope = Vector2.ZERO
@@ -128,6 +130,7 @@ static func _make_stout() -> SideBody:
 	body.foot = 7.0
 	body.leg_scale = SIZE
 	body.overhead = Vector2(0.0, -31.5)
+	body.haft_clearance = 5.2
 	body.shoulders = [Vector4(-0.8, 4.0, -9.0, 9.0), Vector4(0.6, -4.0, -9.0, 9.0)]
 	body.shoulder_drop = 6.0
 	body.slope = Vector2.ZERO

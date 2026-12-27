@@ -39,10 +39,10 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideArmPainter`, `SideLegPainter`, `SideHipPainter`, `SideClothPainter`
   and `SideGearPainter`; the strong man's: `SideManHead`, `SideManFace`,
   `SideMuscle` and `Brawler/`; the slender man's: `Scholar/`, with
-  `SideTube` for limbs that bend like cloth and `SideGown`; the stout man's:
-  `Stout/`, where everything on the trunk lies on `SideStoutShape`, round
-  cross sections that are right from any side; every sword and the fists
-  round its hilt, except the strong man's: `SideGrip`; a spear:
+  `SideTube` for limbs that bend like cloth (`firm` in tight sleeves) and
+  `SideGown`; the stout man's: `Stout/`, where everything on the trunk lies
+  on `SideStoutShape`, round cross sections that are right from any side;
+  every sword and the fists round its hilt, except the strong man's: `SideGrip`; a spear:
   `SideSpearPainter`. All draw through
   `SideBrush`; `SideTraces` adds
   ground shade, sword trail and wind.
@@ -94,6 +94,11 @@ What lets any weapon go with any body:
    A sword's hilt is as long as the body asks (`hilt_length`, `guard_at`); a
    fist closes round it only when it is there, sheathed or drawn, and until
    then stays a plain hand.
+   Held in one hand, forearm and weapon make less than 160 degrees. When a
+   clip asks for a straighter line, `SideHaft` drops the palm below the
+   forearm, so the haft passes under the arm (`haft_clearance`) and never
+   through it; clips need not care. A blow looks firmest with the arm
+   stretched out and the blade some 12 degrees above the forearm.
 4. `adapt` makes the common clips playable with the weapon in hand, and
    `carry` says how the arms carry it when walking and running.
 5. Blows say when they land (`on`, `hit` keys) and `SideMoves.LUNGES` how far

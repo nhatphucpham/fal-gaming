@@ -2,7 +2,8 @@ class_name SideTube
 extends RefCounted
 ## Limbs drawn as one bent hose: through elbow or knee the outline curves
 ## instead of breaking, as cloth does. Widths are half widths at the start,
-## the joint and the end.
+## the joint and the end. `firm` 1 keeps the curve close to the joint, as a
+## tight sleeve shows the bones: a soft one makes the arm look limp.
 ## [codeblock]
 ## brush.draw(SideTube.make(shoulder, elbow, wrist, Vector3(3.7, 3.9, 2.9)), coat)
 ## [/codeblock]
@@ -10,9 +11,10 @@ extends RefCounted
 const _CURVE: int = 8
 
 
-static func make(from: Vector2, joint: Vector2, to: Vector2, widths: Vector3) -> PackedVector2Array:
+static func make(from: Vector2, joint: Vector2, to: Vector2, widths: Vector3, firm: float = 0.0) -> PackedVector2Array:
 	var bend := absf((joint - from).angle_to(to - joint))
 	var cut := 0.5 - 0.16 * minf(1.0, bend / 1.6)
+	cut *= 1.0 - 0.52 * firm
 	var start := joint.lerp(from, cut)
 	var end := joint.lerp(to, cut)
 	var control := joint + (joint - start.lerp(end, 0.5)) * 0.3
