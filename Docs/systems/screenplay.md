@@ -54,6 +54,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> (<cảm xúc>): <lời>` | A spoken line; `hét` and `thì thầm` change the voice |
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
+| `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like: an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái` |
 | `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |

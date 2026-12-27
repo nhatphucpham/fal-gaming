@@ -34,6 +34,7 @@ var _cues: Array[ScreenplayCue] = []
 var _chips: Dictionary[ScreenplayCue, PressButton] = {}
 var _repeats: int = 0
 var _is_playing: bool = false
+var _picture := StagePicture.new(stage)
 var _stage_box := Control.new()
 var _line := StudioKit.make_label("", &"DimLabel", true)
 var _name_button := StudioKit.make_field_button("", _open_picker)
@@ -52,11 +53,11 @@ func _init(cast: Array[ScreenplayActor]) -> void:
 	head.add_child(StudioKit.make_row([_name_button, _weapon_button, StudioKit.make_tool_button(&"edit", "STUDIO_CHANGE_LOOK", _open_look, 66.0)]))
 	_stage_box.clip_contents = true
 	_stage_box.gui_input.connect(_on_stage_input)
-	_stage_box.resized.connect(func() -> void: stage.size = _stage_box.size)
+	_stage_box.resized.connect(func() -> void: _picture.size = _stage_box.size)
 	stage.theme = StudioTheme.make_film_theme()
 	# Runs at this page's speed.
 	stage.set_process(false)
-	_stage_box.add_child(stage)
+	_stage_box.add_child(_picture)
 	head.add_child(_stage_box)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(_line)

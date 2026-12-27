@@ -15,6 +15,7 @@ const SECONDS: Array[float] = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 8.0]
 var words := ScreenplayVocabulary.load_default()
 var stage := StageView.new()
 
+var _picture := StagePicture.new(stage)
 var _stage_box := Control.new()
 var _notice := StudioKit.make_label("", &"DimLabel", true)
 var _done_button: PressButton
@@ -28,8 +29,8 @@ func _init(title: String) -> void:
 	_stage_box.custom_minimum_size.y = PREVIEW_HEIGHT
 	_stage_box.clip_contents = true
 	stage.theme = StudioTheme.make_film_theme()
-	_stage_box.add_child(stage)
-	_stage_box.resized.connect(func() -> void: stage.size = _stage_box.size)
+	_stage_box.add_child(_picture)
+	_stage_box.resized.connect(func() -> void: _picture.size = _stage_box.size)
 	_stage_box.gui_input.connect(_on_stage_input)
 	head.add_child(_stage_box)
 	head.add_child(_notice)
@@ -62,7 +63,7 @@ func refresh() -> void:
 		stage.open(preview)
 		stage.play()
 		AppLifecycleService.hold_full_frame_rate(self, true)
-	stage.visible = stage.timeline != null
+	_picture.visible = stage.timeline != null
 
 
 func _add_fields() -> void:

@@ -3,14 +3,13 @@ extends Control
 ## The studio, the first screen: a film on the picture, its scenes and
 ## tracks on a timeline below, and the commands of the studio. On a tall
 ## window the commands are a bar at the bottom, on a wide one a rail on the
-## left with the list of scenes on the right. The games built on this
-## engine are behind the gamepad.
+## left with the list of scenes on the right, until the writer drags them
+## elsewhere (StudioDesk). Characters are dragged on the picture
+## (StageHands). The games built on this engine are behind the gamepad.
 
 signal games_requested()
 
 const MARGIN: int = 16
-const GAP: int = 12
-const RAIL_WIDTH: float = 64.0
 const MAX_PROBLEMS: int = 4
 ## The frames a film can have, in the order the header's button goes through.
 const RATIO_ICONS: Dictionary[StringName, StringName] = {&"ratio.tall": &"tall", &"ratio.wide": &"wide", &"ratio.square": &"square"}
@@ -29,18 +28,24 @@ var is_opening: bool = false
 
 var _title_button: PressButton
 var _ratio_button: PressButton
+var _undo_button: PressButton
 var _status := Label.new()
 var _transport := StudioTransport.new()
 var _timeline := FilmTimeline.new()
 ## Only on a wide window.
 var _scene_list: SceneList
 var _stage_box := Control.new()
-var _rows := VBoxContainer.new()
-var _header: HBoxContainer
-var _middle := HBoxContainer.new()
+var _picture := StagePicture.new(stage)
+var _hands := StageHands.new(_picture)
+var _tray := CastTray.new()
+var _desk := StudioDesk.new()
 var _commands := BoxContainer.new()
 var _outline: FilmOutline
 var _voice: VoiceService
+## The voices of the script shown, in the order of its lines.
+var _voices: Array[AudioStream] = []
+## The script before each change made here, the latest last.
+var _undo: Array[String] = []
 var _is_ready_to_play: bool = false
 var _is_expanded: bool = false
 ## Raised with every script opened, so late voices of an old one are dropped.
@@ -57,15 +62,14 @@ func _ready() -> void:
 	ground.color = StudioTheme.GROUND
 	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(ground)
-	_rows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
-	_rows.add_theme_constant_override(&"separation", GAP)
-	add_child(_rows)
-	_add_header()
-	_add_middle()
-	_add_status()
-	_rows.add_child(_transport)
-	_rows.add_child(_timeline)
+	_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
+	add_child(_desk)
+	_set_up_picture()
 	_add_commands()
+	_timeline.add_grip(_desk.make_grip(DeskLayout.TIMELINE))
+	_desk.set_up(_make_header(), _stage_box, [_status, _tray], _transport)
+	_desk.commands = _commands
+	_desk.timeline = _timeline
 	_connect_controls()
 	resized.connect(_arrange)
 	_arrange()
@@ -95,6 +99,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo or _has_open_page():
 		return
 	match key.keycode:
+		KEY_Z when key.is_command_or_control_pressed() and not key.shift_pressed:
+			undo()
 		KEY_SPACE:
 			toggle_play()
 		KEY_LEFT:
@@ -110,6 +116,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func open_file(new_name: String) -> void:
 	file_name = new_name
+	_forget_changes()
 	_open_source(ScreenplayShelf.read(new_name))
 
 
@@ -117,6 +124,7 @@ func open_file(new_name: String) -> void:
 func add_script(text: String) -> void:
 	file_name = ScreenplayShelf.make_new_name()
 	ScreenplayShelf.save(file_name, text)
+	_forget_changes()
 	_open_source(text)
 
 
@@ -124,6 +132,7 @@ func add_script(text: String) -> void:
 func toggle_play() -> void:
 	if not _is_ready_to_play:
 		return
+	_hands.cancel()
 	if stage.is_playing:
 		stage.pause()
 	else:
@@ -138,6 +147,7 @@ func toggle_play() -> void:
 func go_to_scene(line_number: int) -> void:
 	if not _is_ready_to_play:
 		return
+	_hands.cancel()
 	var was_playing := stage.is_playing
 	stage.seek_scene(line_number)
 	# One moment of the scene, so that it is seen while stopped.
@@ -168,7 +178,7 @@ func change_ratio() -> void:
 	var ids := RATIO_ICONS.keys()
 	var draft := ScreenplayDraft.new(source)
 	_set_ratio(draft, ids[(ids.find(screenplay.ratio_id) + 1) % ids.size()])
-	ScreenplayShelf.save(file_name, draft.get_text())
+	_keep_change(draft.get_text())
 	# Pressed again while voices load, it is still the scene of before.
 	if _outline != null:
 		_open_source(draft.get_text(), _outline.find_at(stage.time) if stage.time > 0.0 else -1, stage.is_playing)
@@ -179,6 +189,95 @@ func change_ratio() -> void:
 func _set_ratio(draft: ScreenplayDraft, ratio_id: StringName) -> void:
 	var phrase: String = ScreenplayVocabulary.load_default().ratios.find_key(ratio_id)
 	draft.set_setting(&"command.ratio", "Khung: %s" % phrase)
+
+
+## Makes a character stand at `x` of the stage from the moment shown on, by
+## writing it into the script.
+func put_actor(actor_name: String, x: float) -> void:
+	if not _is_ready_to_play or not screenplay.cast.has(actor_name):
+		return
+	var draft := ScreenplayDraft.new(source)
+	# From the poster it is where they first stand in the film.
+	var time := stage.time if stage.time > 0.0 else StageBlocking.find_first_time(stage.timeline, actor_name)
+	var moment := StageMoment.new(source, stage.timeline, time if stage.time > 0.0 else time + SCENE_LOOK_SEC)
+	var line := StageBlocking.put(draft, stage.timeline, actor_name, x, time, stage.time <= 0.0)
+	_keep_change(draft.get_text())
+	_restage(draft.get_text())
+	stage.seek(moment.find_in(source, stage.timeline, StageBlocking.find_arrival(stage.timeline, line)))
+	_update_playing()
+	_show_time()
+	_say(tr("STUDIO_PUT_FORMAT") % [actor_name, draft.lines[line].trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges()])
+
+
+## Takes back the last change of the script, at the same moment of the film.
+func undo() -> void:
+	if _undo.is_empty():
+		return
+	var text: String = _undo.pop_back()
+	ScreenplayShelf.save(file_name, text)
+	_undo_button.visible = not _undo.is_empty()
+	var time := stage.time
+	if not _is_ready_to_play or not _has_same_lines(text):
+		_open_source(text, _outline.find_at(time) if _outline != null and time > 0.0 else -1)
+		return
+	var moment := StageMoment.new(source, stage.timeline, time)
+	_restage(text)
+	if time > 0.0:
+		stage.seek(moment.find_in(source, stage.timeline))
+	else:
+		stage.show_poster()
+	_update_playing()
+	_show_time()
+	_say("")
+
+
+# Saves a changed script and keeps the one before for undo().
+func _keep_change(text: String) -> void:
+	if text == source:
+		return
+	_undo.append(source)
+	if _undo.size() > ScreenplayDraft.MAX_UNDO:
+		_undo.pop_front()
+	_undo_button.visible = true
+	ScreenplayShelf.save(file_name, text)
+
+
+func _forget_changes() -> void:
+	_undo.clear()
+	_undo_button.visible = false
+
+
+# Whether the voices of the script shown fit another one.
+func _has_same_lines(text: String) -> bool:
+	var other := ScreenplayParser.parse(text)
+	return other.is_valid() and _describe_lines(text, other) == _describe_lines(source, screenplay)
+
+
+# All that a voice depends on: each spoken line as written, and the cast.
+static func _describe_lines(text: String, play: Screenplay) -> Array[String]:
+	var lines := text.split("\n")
+	var described: Array[String] = []
+	for cue: ScreenplayCue in play.get_spoken_cues():
+		described.append(lines[cue.line_number - 1].trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges())
+	for actor: ScreenplayActor in play.cast.values():
+		described.append(ScreenplayWriter.write_actor(actor))
+	return described
+
+
+# Shows a script with the same spoken lines at once, in the voices it has.
+func _restage(text: String) -> void:
+	source = text
+	screenplay = ScreenplayParser.parse(text)
+	_show_title()
+	StudioKit.set_icon(_ratio_button, RATIO_ICONS[screenplay.ratio_id])
+	_fit_stage()
+	var voices: Dictionary[ScreenplayCue, AudioStream] = {}
+	var spoken := screenplay.get_spoken_cues()
+	for index: int in spoken.size():
+		if _voices[index] != null:
+			voices[spoken[index]] = _voices[index]
+	stage.open(screenplay, voices)
+	_show_film(stage.timeline)
 
 
 ## Opens the script to be written; every change is saved at once.
@@ -215,7 +314,7 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 	_is_ready_to_play = false
 	is_opening = true
 	stage.pause()
-	_title_button.text = screenplay.title if screenplay.title != "" else file_name
+	_show_title()
 	StudioKit.set_icon(_ratio_button, RATIO_ICONS[screenplay.ratio_id])
 	_fit_stage()
 	_show_film(null)
@@ -230,6 +329,7 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 		voices = await ScreenplayCasting.gather(screenplay, _voice)
 	if opening != _opening or not is_inside_tree():
 		return
+	_voices.assign(screenplay.get_spoken_cues().map(func(cue: ScreenplayCue) -> AudioStream: return voices.get(cue)))
 	stage.open(screenplay, voices)
 	_is_ready_to_play = true
 	is_opening = false
@@ -246,12 +346,23 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 func _show_film(plan: StageTimeline) -> void:
 	_outline = FilmOutline.new(plan) if plan != null else null
 	# Not the film before, under the problems of this one.
-	stage.visible = plan != null
+	_picture.visible = plan != null
+	_hands.let_go()
+	_hands.is_enabled = plan != null
+	var names: Array[String] = []
+	if plan != null:
+		names.assign(screenplay.cast.keys())
+	_tray.show_cast(names)
+	_tray.visible = not names.is_empty() and not _is_expanded
 	_timeline.show_film(plan, _outline)
 	if _scene_list != null:
 		_scene_list.show_film(_outline)
 	_transport.set_length(plan.total_seconds if plan != null else 0.0)
 	_update_playing()
+
+
+func _show_title() -> void:
+	_title_button.text = screenplay.title if screenplay.title != "" else file_name
 
 
 func _say(text: String, is_problem: bool = false) -> void:
@@ -270,7 +381,7 @@ func _show_problems() -> void:
 # `scene_line` is the heading of the scene the writer asked to see, or 0.
 func _on_edited(text: String, scene_line: int) -> void:
 	if text != source:
-		ScreenplayShelf.save(file_name, text)
+		_keep_change(text)
 		var opening := _opening + 1
 		await _open_source(text)
 		# Another film or page may have been opened while voices loaded.
@@ -280,12 +391,6 @@ func _on_edited(text: String, scene_line: int) -> void:
 		stage.seek_scene(scene_line)
 		stage.play()
 		_update_playing()
-
-
-func _on_stage_input(event: InputEvent) -> void:
-	var tap := event as InputEventMouseButton
-	if tap != null and tap.pressed and tap.button_index == MOUSE_BUTTON_LEFT:
-		toggle_play()
 
 
 func _update_playing() -> void:
@@ -372,7 +477,7 @@ func _has_open_page() -> bool:
 
 # --- Layout ---
 
-func _add_header() -> void:
+func _make_header() -> HBoxContainer:
 	_title_button = StudioKit.make_field_button("", _open_library)
 	_title_button.clip_text = true
 	_title_button.add_theme_font_override(&"font", StudioTheme.BOLD)
@@ -380,31 +485,25 @@ func _add_header() -> void:
 	_title_button.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
 	StudioKit.set_icon(_title_button, &"down", true)
 	_ratio_button = StudioKit.make_icon_button(&"tall", "STUDIO_CHANGE_RATIO", change_ratio)
-	_header = StudioKit.make_row([
-		_title_button, _ratio_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
+	_undo_button = StudioKit.make_icon_button(&"undo", "STUDIO_UNDO", undo)
+	_undo_button.visible = false
+	return StudioKit.make_row([
+		_title_button, _undo_button, _ratio_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
 	])
-	_rows.add_child(_header)
 
 
-func _add_middle() -> void:
-	_middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_middle.add_theme_constant_override(&"separation", GAP)
-	_stage_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _set_up_picture() -> void:
 	stage.theme = StudioTheme.make_film_theme()
-	_stage_box.add_child(stage)
-	_middle.add_child(_stage_box)
-	_rows.add_child(_middle)
-
-
-func _add_status() -> void:
+	_stage_box.add_child(_picture)
+	_stage_box.add_child(_hands)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rows.add_child(_status)
 
 
 func _add_commands() -> void:
 	_commands.add_theme_constant_override(&"separation", 4)
+	_commands.add_child(_desk.make_grip(DeskLayout.COMMANDS))
 	for command: Array in [
 		[&"script", "STUDIO_EDIT", edit], [&"person", "STUDIO_VIEWER", open_viewer], [&"template", "STUDIO_TEMPLATES", _open_templates], [&"import", "STUDIO_IMPORT", _open_import],
 		[&"agent", "STUDIO_AGENT", _open_agent_export], [&"film", "STUDIO_EXPORT", _open_export],
@@ -417,7 +516,13 @@ func _add_commands() -> void:
 
 func _connect_controls() -> void:
 	_stage_box.resized.connect(_fit_stage)
-	_stage_box.gui_input.connect(_on_stage_input)
+	_hands.tapped.connect(toggle_play)
+	_hands.drag_begun.connect(_pause)
+	_hands.actor_put.connect(put_actor)
+	_tray.actor_moved.connect(func(_actor_name: String, at: Vector2) -> void: _hands.hover(at))
+	_tray.actor_dropped.connect(_hands.drop)
+	_tray.drag_cancelled.connect(_hands.cancel)
+	_tray.name_pressed.connect(func() -> void: _say(tr("STUDIO_DRAG_HINT")))
 	stage.finished.connect(_update_playing)
 	_transport.play_pressed.connect(toggle_play)
 	_transport.replay_pressed.connect(_replay)
@@ -426,37 +531,22 @@ func _connect_controls() -> void:
 	_timeline.scene_picked.connect(go_to_scene)
 
 
-# Puts the commands and the list where the window has room for them.
+# The list of scenes is there only where the window has room for it.
 func _arrange() -> void:
 	var is_wide := size.x > size.y
-	var home: Container = _middle if is_wide else _rows
-	if _commands.get_parent() != home:
-		if _commands.get_parent() != null:
-			_commands.get_parent().remove_child(_commands)
-		_commands.vertical = is_wide
-		_commands.custom_minimum_size.x = RAIL_WIDTH if is_wide else 0.0
-		home.add_child(_commands)
-		if is_wide:
-			_middle.move_child(_commands, 0)
-		_set_up_scene_list(is_wide)
-	_header.visible = not _is_expanded
-	_commands.visible = not _is_expanded
-	_timeline.visible = not _is_expanded
-	_status.visible = _status.text != "" and not _is_expanded
-	if _scene_list != null:
-		_scene_list.visible = not _is_expanded
-	_show_time()
-
-
-func _set_up_scene_list(is_wanted: bool) -> void:
-	if is_wanted:
+	if is_wide and _scene_list == null:
 		_scene_list = SceneList.new()
 		_scene_list.scene_picked.connect(go_to_scene)
-		_middle.add_child(_scene_list)
+		_scene_list.add_grip(_desk.make_grip(DeskLayout.SCENES))
 		_scene_list.show_film(_outline)
-	elif _scene_list != null:
+	_desk.scenes = _scene_list if is_wide else null
+	_desk.arrange(is_wide, _is_expanded)
+	if not is_wide and _scene_list != null:
 		_scene_list.queue_free()
 		_scene_list = null
+	_status.visible = _status.text != "" and not _is_expanded
+	_tray.visible = _tray.has_names() and not _is_expanded
+	_show_time()
 
 
 func _toggle_expanded() -> void:
@@ -469,5 +559,5 @@ func _toggle_expanded() -> void:
 func _fit_stage() -> void:
 	var frame := Vector2(screenplay.get_frame_size() if screenplay != null else Screenplay.FRAME_SIZES[&"ratio.tall"])
 	var fit := minf(_stage_box.size.x / frame.x, _stage_box.size.y / frame.y)
-	stage.size = (frame * fit).floor()
-	stage.position = ((_stage_box.size - stage.size) / 2.0).floor()
+	_picture.size = (frame * fit).floor()
+	_picture.position = ((_stage_box.size - _picture.size) / 2.0).floor()

@@ -21,6 +21,8 @@ const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.c
 ## Drawn for the stout man only.
 const STOUT_DRESSES: Array[StringName] = [&"build.apron", &"build.silk", &"build.monk"]
 const MAX_WAIT_SEC: float = 30.0
+## How far from the middle "chỗ" may put somebody.
+const MAX_PLACE_X: float = 110.0
 
 var _words: ScreenplayVocabulary
 var _traits: ScreenplayTraits
@@ -29,6 +31,7 @@ var _line: int = 0
 var _is_with_previous: bool = false
 var _commands: Dictionary[StringName, Callable] = {}
 var _seconds_pattern := RegEx.create_from_string("(?:trong |suốt )?(\\d+(?:[.,]\\d+)?) ?(?:giây|s)\\b")
+var _place_pattern := RegEx.create_from_string("^chỗ (-?\\d+(?:[.,]\\d+)?)(?= |$)")
 var _number_pattern := RegEx.create_from_string("^\\d+(?:[.,]\\d+)?")
 
 
@@ -206,16 +209,20 @@ func _read_action(actor_name: String, text: String) -> void:
 	_add(cue)
 
 
-# Reads "từ trái", "tới giữa", "vào Ba Khắc" off `text` into the cue and
+# Reads "từ trái", "tới giữa", "chỗ -30", "vào Ba Khắc" off `text` into the cue and
 # returns what is left.
 func _read_place_words(cue: ScreenplayCue, text: String) -> String:
 	var rest := text.strip_edges().trim_suffix(".").strip_edges()
 	while rest != "":
 		var actor := _match_actor(rest)
 		var spot := _words.match_start(_words.spots, rest)
+		var place := _place_pattern.search(rest.to_lower()) if cue.kind == ScreenplayCue.ACT else null
 		if actor != "":
 			cue.target = actor
 			rest = rest.substr(actor.length()).strip_edges()
+		elif place != null:
+			cue.asked_x = clampf(_to_seconds(place.get_string(1)), -MAX_PLACE_X, MAX_PLACE_X)
+			rest = rest.substr(place.get_end()).strip_edges()
 		elif not spot.is_empty():
 			cue.spot_id = spot["id"]
 			rest = spot["rest"]

@@ -86,9 +86,9 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 	match cue.id:
 		&"act.appear":
 			modulate.a = 0.0
-			create_tween().tween_property(self, "modulate:a", 1.0, FADE_SEC)
+			puppet.fades.start(self, ^"modulate:a", 1.0, FADE_SEC)
 		&"act.vanish":
-			create_tween().tween_property(self, "modulate:a", 0.0, FADE_SEC)
+			puppet.fades.start(self, ^"modulate:a", 0.0, FADE_SEC)
 		&"act.petrify", &"act.thaw":
 			puppet.set_stone(cue.id == &"act.petrify")
 	puppet.set_crying(cue.id == &"act.cry" or cue.id == &"act.plead")
@@ -194,6 +194,7 @@ func advance(delta: float) -> void:
 		position.x = lerpf(_move_from, _move_to, puppet.ease_move(part, _move_seconds))
 		if _move_time >= _move_seconds:
 			puppet.stop_moving()
+	puppet.fades.advance(delta)
 	puppet.advance(delta, position.x)
 
 
