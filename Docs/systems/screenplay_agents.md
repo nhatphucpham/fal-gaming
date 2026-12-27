@@ -14,7 +14,7 @@ every word the engine knows, and an MCP server that checks and saves scripts.
   `ScreenplayCatalog` (words and JSON Schema); `ScreenplayAgentKit` (the files
   and the `.zip`).
 - Pages: `TemplateSheet` ("Mẫu"), `ImportSheet` ("Nhập JSON"), `AgentSheet`
-  ("Xuất cho agent"); `TextFiles` opens and saves files on every platform.
+  ("Cho agent"); `TextFiles` opens and saves files on every platform.
 - MCP: `Tools/mcp_server.py` answers the agent and runs
   `Tools/agent_bridge.gd` in Godot once for each call.
 - Depends on: [Screenplay](screenplay.md); the bridge also on
@@ -64,7 +64,7 @@ change. The studio, the agent kit and MCP all list this folder.
 
 ## The agent kit
 
-"Xuất cho agent" saves `falemag_cho_agent.zip`: `huong_dan_agent.md` (enough on
+"Cho agent" saves `falemag_cho_agent.zip`: `huong_dan_agent.md` (enough on
 its own for a chat that takes one text), `danh_muc.json`,
 `kich_ban.schema.json` and `mau/*.json`. It is made from the engine each time,
 never stored, so it cannot be out of date.

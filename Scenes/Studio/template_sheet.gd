@@ -14,7 +14,7 @@ func _init() -> void:
 	super("STUDIO_TEMPLATES")
 	body.add_child(StudioKit.make_label("STUDIO_TEMPLATES_ABOUT"))
 	for template: ScreenplayTemplates.Template in ScreenplayTemplates.list():
-		var card := StudioKit.make_step_button("%s\n%s" % [template.title, template.about.left(1).to_upper() + template.about.substr(1)], Palette.GOLD, _choose.bind(template.text))
+		var card := StudioKit.make_step_button("%s\n%s" % [template.title, template.about.left(1).to_upper() + template.about.substr(1)], StudioTheme.LAMP, _choose.bind(template.text))
 		card.name = template.id
 		body.add_child(card)
 

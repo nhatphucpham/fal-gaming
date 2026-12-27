@@ -18,12 +18,12 @@ func _init(source: String, script_name: String = "kich_ban") -> void:
 	_script_name = script_name
 	body.add_child(StudioKit.make_label("STUDIO_AGENT_SCRIPT", &"Label"))
 	body.add_child(StudioKit.make_row([
-		StudioKit.make_button("STUDIO_AGENT_SHOW", _show.bind(func() -> String: return ScreenplayJsonWriter.write(_source))), StudioKit.make_button("STUDIO_AGENT_SAVE_JSON", _save_script),
+		StudioKit.make_icon_text_button(&"copy", "STUDIO_AGENT_SHOW", _show.bind(func() -> String: return ScreenplayJsonWriter.write(_source))), StudioKit.make_icon_text_button(&"import", "STUDIO_AGENT_SAVE_JSON", _save_script),
 	]))
 	body.add_child(StudioKit.make_label("STUDIO_AGENT_KIT", &"Label"))
 	body.add_child(StudioKit.make_label("STUDIO_AGENT_KIT_ABOUT"))
 	body.add_child(StudioKit.make_row([
-		StudioKit.make_button("STUDIO_AGENT_GUIDE", _show.bind(ScreenplayAgentKit.make_guide)), StudioKit.make_button("STUDIO_AGENT_SAVE_KIT", _save_kit),
+		StudioKit.make_icon_text_button(&"copy", "STUDIO_AGENT_GUIDE", _show.bind(ScreenplayAgentKit.make_guide)), StudioKit.make_icon_text_button(&"import", "STUDIO_AGENT_SAVE_KIT", _save_kit),
 	]))
 	body.add_child(StudioKit.make_label("STUDIO_AGENT_MCP"))
 	foot.add_child(_notice)

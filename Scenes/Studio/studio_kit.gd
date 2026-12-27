@@ -7,11 +7,13 @@ extends RefCounted
 const ROW_HEIGHT: float = 76.0
 const GAP: int = 10
 const KIND_COLORS: Dictionary[StringName, Color] = {
-	ScreenplayCue.SAY: Palette.GOLD, ScreenplayCue.NARRATE: Palette.PAPER_DARK, ScreenplayCue.ACT: Palette.JADE_LIGHT, ScreenplayCue.CAMERA: Palette.STEEL,
-	ScreenplayCue.EFFECT: Color("c78bff"), ScreenplayCue.SOUND: Palette.QI, ScreenplayCue.MUSIC: Palette.QI_GLOW, ScreenplayCue.CARD: Palette.CREAM, ScreenplayCue.WAIT: Palette.TEXT_DIM,
+	ScreenplayCue.SAY: StudioTheme.VOICE, ScreenplayCue.NARRATE: StudioTheme.VOICE, ScreenplayCue.ACT: StudioTheme.ACTING, ScreenplayCue.CAMERA: StudioTheme.PICTURE,
+	ScreenplayCue.EFFECT: StudioTheme.PICTURE, ScreenplayCue.CARD: StudioTheme.PICTURE, ScreenplayCue.SOUND: StudioTheme.SOUND, ScreenplayCue.MUSIC: StudioTheme.SOUND,
+	ScreenplayCue.WAIT: StudioTheme.TEXT_DIM,
 }
+const STRIP_PX: int = 6
 
-static var _step_boxes: Dictionary[Color, StyleBoxFlat] = {}
+static var _step_boxes: Dictionary[Color, Dictionary] = {}
 
 
 ## A button; `width` 0 fills the row.
@@ -30,34 +32,89 @@ static func make_button(text: String, action: Callable, width: float = 0.0, is_s
 	return button
 
 
-## A step of a scene: its line, wrapped, with a strip in its kind's colour.
-static func make_step_button(text: String, color: Color, action: Callable) -> PressButton:
-	var button := make_button(text, action, 0.0, true)
+## Gives a button one of StudioIcons, before its text or, for a button that
+## leads on, after it.
+static func set_icon(button: Button, icon_id: StringName, is_after_text: bool = false) -> void:
+	button.icon = StudioIcons.get_icon(icon_id)
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT if is_after_text else (HORIZONTAL_ALIGNMENT_CENTER if button.text == "" else HORIZONTAL_ALIGNMENT_LEFT)
+
+
+static func make_icon_text_button(icon_id: StringName, text: String, action: Callable, width: float = 0.0) -> PressButton:
+	var button := make_button(text, action, width)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.add_theme_font_size_override(&"font_size", 24)
-	if not _step_boxes.has(color):
-		var box := GameTheme.make_panel(Palette.PANEL, 12, 3)
-		box.border_width_left = 10
-		box.border_color = color.darkened(0.15)
-		box.border_width_top = 0
-		box.border_width_right = 0
-		box.border_width_bottom = 0
-		_step_boxes[color] = box
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-		button.add_theme_stylebox_override(state, _step_boxes[color])
+	set_icon(button, icon_id)
 	return button
 
 
-## A small button with a triangle, pointing up (-1) or down (1).
+## A button that is only an icon; `hint` says in words what it does.
+static func make_icon_button(icon_id: StringName, hint: String, action: Callable, width: float = ROW_HEIGHT) -> PressButton:
+	var button := make_button("", action, width)
+	button.theme_type_variation = &"QuietButton"
+	button.tooltip_text = hint
+	set_icon(button, icon_id)
+	return button
+
+
+## A field's value: written on the left, with a mark that it opens.
+static func make_field_button(text: String, action: Callable) -> PressButton:
+	var button := make_button(text, action, 0.0, true)
+	button.theme_type_variation = &"FieldButton"
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	set_icon(button, &"more", true)
+	return button
+
+
+## One of a few choices, the present one lit.
+static func make_chip(text: String, is_chosen: bool, action: Callable, width: float = 100.0) -> PressButton:
+	var button := make_button(text, action, width, true)
+	button.theme_type_variation = &"ChosenChip" if is_chosen else &"ChipButton"
+	return button
+
+
+## A step of a scene: its line, wrapped, with a strip in its kind's colour.
+static func make_step_button(text: String, color: Color, action: Callable) -> PressButton:
+	var button := make_button(text, action, 0.0, true)
+	button.theme_type_variation = &"StepButton"
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	set_step_color(button, color)
+	return button
+
+
+static func set_step_color(button: Button, color: Color) -> void:
+	if not _step_boxes.has(color):
+		_step_boxes[color] = {
+			&"normal": _make_step_box(StudioTheme.PANEL, color), &"hover": _make_step_box(StudioTheme.PANEL.lightened(0.05), color),
+			&"pressed": _make_step_box(StudioTheme.RAISED, color), &"hover_pressed": _make_step_box(StudioTheme.RAISED, color),
+		}
+	for state: StringName in _step_boxes[color]:
+		button.add_theme_stylebox_override(state, _step_boxes[color][state])
+
+
+static func _make_step_box(fill: Color, strip: Color) -> StyleBoxFlat:
+	var box := StudioTheme.make_box(fill, 8)
+	box.border_width_left = STRIP_PX
+	box.border_color = strip
+	return box
+
+
+## A narrow button that moves its row up (-1) or down (1).
 static func make_arrow(direction: int, is_enabled: bool, action: Callable) -> PressButton:
-	var button := make_button("", action, 60.0)
+	var button := make_icon_button(&"up" if direction < 0 else &"down", "STUDIO_MOVE_UP" if direction < 0 else "STUDIO_MOVE_DOWN", action, 56.0)
 	button.disabled = not is_enabled
-	button.draw.connect(func() -> void:
-		var middle := button.size / 2.0
-		var tip := Vector2(0, 11.0 * direction)
-		var color := Palette.TEXT if is_enabled else Color(Palette.TEXT_DIM, 0.25)
-		button.draw_colored_polygon(PackedVector2Array([middle + tip, middle + Vector2(13, 0) - tip * 0.7, middle - Vector2(13, 0) - tip * 0.7]), color))
+	return button
+
+
+## Yes or no, as a sliding switch with its name.
+static func make_switch(text: String, is_on: bool, action: Callable) -> CheckButton:
+	var button := CheckButton.new()
+	button.text = text
+	button.button_pressed = is_on
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.custom_minimum_size.y = ROW_HEIGHT
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.toggled.connect(action)
 	return button
 
 

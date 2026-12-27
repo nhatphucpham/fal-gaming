@@ -963,13 +963,33 @@ MUSTER_WOUNDED_FORMAT,Nghỉ trận này vì bị thương: %d người.,"Out th
 BUTTON_STUDIO,Xưởng phim,Studio
 STUDIO_PLAY,Diễn,Play
 STUDIO_PAUSE,Tạm dừng,Pause
-STUDIO_REWIND,Từ đầu,Restart
-STUDIO_EDIT,Sửa kịch bản,Edit script
-STUDIO_NEW,Mới,New
+STUDIO_REWIND,Diễn lại từ đầu,Play from the start
+STUDIO_EDIT,Kịch bản,Script
+STUDIO_NEW,Phim mới,New film
+STUDIO_LIBRARY,Phim của bạn,Your films
+STUDIO_FILM_SIZE_FORMAT,"%d cảnh, %d nhân vật","%d scenes, %d characters"
+STUDIO_FILM_FORMAT,"%s, khung %s","%s, %s frame"
+STUDIO_TEMPLATES,Mẫu,Templates
+STUDIO_IMPORT,Nhập JSON,Import JSON
+STUDIO_AGENT,Cho agent,For agents
+STUDIO_EXPORT,Xuất phim,Export film
+STUDIO_COMING,"Phần này đang được làm, sẽ mở ở bản sau.","Still being built, coming in a later version."
+STUDIO_VOICED_FORMAT,Mới có giọng %d/%d câu thoại,Voices for %d of %d lines so far
+STUDIO_PREVIOUS_SCENE,Cảnh trước,Previous scene
+STUDIO_NEXT_SCENE,Cảnh sau,Next scene
+STUDIO_SOUND,Bật hoặc tắt tiếng,Sound on or off
+STUDIO_EXPAND,Phóng to hoặc thu nhỏ khung phim,Enlarge or shrink the picture
+STUDIO_MOVE_UP,Đưa lên,Move up
+STUDIO_MOVE_DOWN,Đưa xuống,Move down
+STUDIO_SCENE_LIST,Các cảnh,Scenes
+STUDIO_TRACK_SCENES,Cảnh,Scenes
+STUDIO_TRACK_VOICE,Thoại,Lines
+STUDIO_TRACK_ACTING,Diễn,Acting
+STUDIO_TRACK_PICTURE,Hình,Picture
+STUDIO_TRACK_SOUND,Tiếng,Sound
 STUDIO_GAMES,Trò chơi,Games
 STUDIO_DONE,Xong,Done
 STUDIO_LOADING,Đang chuẩn bị giọng nói...,Preparing voices...
-STUDIO_READY_FORMAT,"Dài %s, có giọng %d/%d câu","Length %s, %d/%d lines voiced"
 STUDIO_MORE_FORMAT,Còn %d lỗi nữa.,%d more problems.
 STUDIO_EMPTY,Kịch bản chưa có cảnh nào.,The script has no scene yet.
 STUDIO_BACK,Quay lại,Back
@@ -983,18 +1003,18 @@ STUDIO_RATIO,Khung hình,Frame
 STUDIO_SUBTITLES,Phụ đề,Subtitles
 STUDIO_CAST,Nhân vật,Characters
 STUDIO_CHARACTER,Nhân vật,Character
-STUDIO_ADD_CHARACTER,+ Thêm,+ Add
+STUDIO_ADD_CHARACTER,Thêm,Add
 STUDIO_REMOVE_CHARACTER,Xóa nhân vật,Remove character
 STUDIO_USED_FORMAT,Có mặt trong %d bước nên chưa xóa được.,"In %d steps, so it cannot be removed yet."
 STUDIO_SCENES,"Các cảnh, theo thứ tự chiếu","Scenes, in order"
 STUDIO_BEFORE_SCENES,Trước cảnh đầu tiên,Before the first scene
-STUDIO_ADD_SCENE,+ Thêm cảnh,+ Add scene
+STUDIO_ADD_SCENE,Thêm cảnh,Add scene
 STUDIO_COPY_SCENE,Nhân đôi cảnh,Copy scene
 STUDIO_REMOVE_SCENE,Xóa cảnh,Remove scene
 STUDIO_WATCH_SCENE,Xem cảnh này,Watch this scene
 STUDIO_EDIT_PLACE,Sửa bối cảnh,Edit setting
-STUDIO_ADD_STEP,+ Thêm bước,+ Add step
-STUDIO_ADD_BELOW,+ Bước sau,+ Below
+STUDIO_ADD_STEP,Thêm bước,Add step
+STUDIO_ADD_BELOW,Bước sau,Step below
 STUDIO_COPY,Nhân đôi,Copy
 STUDIO_REMOVE,Xóa,Remove
 STUDIO_NEEDS_CAST,Thêm nhân vật trước để có lời thoại và hành động.,Add a character first to have lines and actions.
@@ -1018,8 +1038,6 @@ STUDIO_SECONDS,Trong bao lâu,For how long
 STUDIO_LEVEL,To hay nhỏ,Loudness
 STUDIO_TOGETHER,Cùng lúc với bước trước,Together with the step before
 STUDIO_USUAL,tự động,automatic
-STUDIO_YES,Có,Yes
-STUDIO_NO,Không,No
 STUDIO_TAP_TO_WRITE,Chạm để viết,Tap to write
 STUDIO_SCENE_NAME,Tên cảnh,Scene name
 STUDIO_PLACE,Nơi chốn,Place
@@ -1052,9 +1070,7 @@ STUDIO_ACTIONS_FEEL,Cảm xúc,Feelings
 STUDIO_ACTIONS_FIGHT,Giao đấu,Fighting
 STUDIO_ACTIONS_BODY,Tư thế,Postures
 STUDIO_ACTIONS_LIFE,Đời thường,Everyday
-STUDIO_TEMPLATES,Mẫu,Templates
 STUDIO_TEMPLATES_ABOUT,"Chọn một phim mẫu gần với ý của bạn, rồi đổi nhân vật và lời thoại.","Pick the film closest to your idea, then change its characters and lines."
-STUDIO_IMPORT,Nhập JSON,Import JSON
 STUDIO_IMPORT_ABOUT,"Dán kịch bản dạng JSON hoặc dạng chữ, hoặc chọn tệp .json, .txt.","Paste a script as JSON or text, or choose a .json or .txt file."
 STUDIO_IMPORT_PASTE,Dán,Paste
 STUDIO_IMPORT_PASTE_HERE,Dán kịch bản vào đây,Paste the script here
@@ -1063,7 +1079,6 @@ STUDIO_IMPORT_FOUND_FORMAT,"%s: %d nhân vật, %d cảnh","%s: %d characters, %
 STUDIO_IMPORT_OPEN,Mở trong Xưởng phim,Open in the studio
 STUDIO_IMPORT_OPEN_ANYWAY,Vẫn mở để sửa,Open anyway to mend it
 STUDIO_IMPORT_COPY_PROBLEMS,Xem và chép danh sách lỗi,View and copy the problems
-STUDIO_AGENT,Xuất cho agent,Export for agents
 STUDIO_AGENT_SCRIPT,Kịch bản này dạng JSON,This script as JSON
 STUDIO_AGENT_SHOW,Xem và chép,View and copy
 STUDIO_AGENT_SAVE_JSON,Tải tệp .json,Save .json

@@ -12,7 +12,7 @@ const PATTERNS: PackedStringArray = ["*.json,*.txt;Kịch bản"]
 ## file only for a tap on the page itself, not for one the game passes on.
 const OPEN_JS: String = """(function(title, pick, back) {
 	var page = document.createElement('div');
-	page.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;justify-content:center;gap:12px;background:#1b2035;padding:24px;font:600 18px system-ui,sans-serif;color:#f3e6c8;text-align:center';
+	page.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;justify-content:center;gap:12px;background:#16252a;padding:24px;font:600 18px system-ui,sans-serif;color:#eff4f0;text-align:center';
 	var heading = document.createElement('div');
 	heading.textContent = title;
 	var input = document.createElement('input');
@@ -21,11 +21,11 @@ const OPEN_JS: String = """(function(title, pick, back) {
 	input.style.display = 'none';
 	var button = document.createElement('label');
 	button.textContent = pick;
-	button.style.cssText = 'padding:16px;background:#d2462e;border-radius:10px;cursor:pointer';
+	button.style.cssText = 'padding:16px;color:#2b2107;background:#ffc857;border-radius:10px;cursor:pointer';
 	button.appendChild(input);
 	var cancel = document.createElement('button');
 	cancel.textContent = back;
-	cancel.style.cssText = 'padding:14px;font:inherit;color:inherit;background:#262d4a;border:0;border-radius:10px';
+	cancel.style.cssText = 'padding:14px;font:inherit;color:inherit;background:#2d474f;border:0;border-radius:10px';
 	cancel.onclick = function() { page.remove(); };
 	input.onchange = function() {
 		var file = input.files[0];
