@@ -45,6 +45,9 @@ var _is_ready_to_play: bool = false
 var _is_expanded: bool = false
 ## Raised with every script opened, so late voices of an old one are dropped.
 var _opening: int = 0
+## Where the script being opened goes once it is ready.
+var _next_scene: int = -1
+var _plays_next: bool = false
 
 
 func _ready() -> void:
@@ -165,12 +168,12 @@ func change_ratio() -> void:
 	var ids := RATIO_ICONS.keys()
 	var draft := ScreenplayDraft.new(source)
 	_set_ratio(draft, ids[(ids.find(screenplay.ratio_id) + 1) % ids.size()])
-	var scene := _outline.find_at(stage.time) if _outline != null and stage.time > 0.0 else -1
 	ScreenplayShelf.save(file_name, draft.get_text())
-	var opening := _opening + 1
-	await _open_source(draft.get_text())
-	if opening == _opening and is_inside_tree() and _is_ready_to_play and scene >= 0:
-		go_to_scene(_outline.scenes[scene].line)
+	# Pressed again while voices load, it is still the scene of before.
+	if _outline != null:
+		_open_source(draft.get_text(), _outline.find_at(stage.time) if stage.time > 0.0 else -1, stage.is_playing)
+	else:
+		_open_source(draft.get_text(), _next_scene, _plays_next)
 
 
 func _set_ratio(draft: ScreenplayDraft, ratio_id: StringName) -> void:
@@ -191,8 +194,11 @@ func edit() -> ScreenplayBuilder:
 	return builder
 
 
-func _open_source(text: String) -> void:
+# Shows the poster, or the scene `next_scene` when it is not below 0.
+func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) -> void:
 	source = text
+	_next_scene = next_scene
+	_plays_next = plays_next
 	screenplay = ScreenplayParser.parse(text)
 	_opening += 1
 	_is_ready_to_play = false
@@ -220,6 +226,10 @@ func _open_source(text: String) -> void:
 	var line_count := screenplay.get_spoken_cues().size()
 	_say("" if voices.size() == line_count else tr("STUDIO_VOICED_FORMAT") % [voices.size(), line_count])
 	_show_film(stage.timeline)
+	if next_scene >= 0 and next_scene < _outline.scenes.size():
+		go_to_scene(_outline.scenes[next_scene].line)
+		if plays_next:
+			toggle_play()
 
 
 func _show_film(plan: StageTimeline) -> void:
