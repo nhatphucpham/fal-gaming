@@ -10,7 +10,7 @@ signal released()
 const THICKNESS: float = 10.0
 const MARK_LENGTH: float = 44.0
 ## Around the edge, for a finger.
-const REACH: float = 12.0
+const REACH: float = 8.0
 
 ## Lies between two things side by side, and moves left and right.
 var _is_upright: bool

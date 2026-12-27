@@ -62,7 +62,7 @@ static func _put_one(draft: ScreenplayDraft, plan: StageTimeline, scene: int, ac
 	if mark.is_placed:
 		if cue.actor == actor_name and cue.id in [&"act.stand", &"act.appear"]:
 			return _write_place(draft, line, x)
-		if mark.time < cue.start or cues.find(cue) <= 1:
+		if mark.time < cue.start or _is_first_step(cues, cue):
 			return _stand_from_the_start(draft, cues, actor_name, x)
 		# Back after having left: just before what they do.
 		return _insert(draft, line, _make_step(&"act.stand", actor_name, x, cue.is_with_previous))
@@ -102,7 +102,7 @@ static func _keep_others(draft: ScreenplayDraft, scene: int, before: Array[Mark]
 			continue
 		var cues := _get_cues(plan, scene)
 		var at := cue.line_number - 1
-		if strayed.time < cue.start or cues.find(cue) <= 1:
+		if strayed.time < cue.start or _is_first_step(cues, cue):
 			at = _stand_from_the_start(draft, cues, strayed.actor, x)
 		else:
 			_insert(draft, at, _make_step(&"act.stand", strayed.actor, x, cue.is_with_previous))
@@ -201,6 +201,10 @@ static func _make_step(action_id: StringName, actor_name: String, x: float, is_w
 	cue.asked_x = x
 	cue.is_with_previous = is_with_previous
 	return ScreenplayWriter.write_cue(cue)
+
+
+static func _is_first_step(cues: Array[ScreenplayCue], cue: ScreenplayCue) -> bool:
+	return cues.find(cue) <= (1 if cues[0].kind == ScreenplayCue.SCENE else 0)
 
 
 # With the heading, so that nothing after it starts later than before.

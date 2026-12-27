@@ -21,6 +21,8 @@ var _gesture := DragGesture.new()
 ## Who is dragged, and the chip that follows the pointer.
 var _held: String = ""
 var _ghost: PressButton
+## The tray keeps still under a finger that drags a name.
+var _scroll_before: int = 0
 
 
 func _init() -> void:
@@ -31,6 +33,7 @@ func _init() -> void:
 	_chips.add_theme_constant_override(&"v_separation", ROW_GAP)
 	_chips.minimum_size_changed.connect(_fit)
 	add_child(_chips)
+	_gesture.begun.connect(func() -> void: _scroll_before = scroll_vertical)
 	_gesture.moved.connect(_move)
 	_gesture.dropped.connect(_drop)
 	_gesture.cancelled.connect(_cancel)
@@ -68,6 +71,7 @@ func _make_chip(actor_name: String) -> PressButton:
 
 
 func _move(to: Vector2) -> void:
+	scroll_vertical = _scroll_before
 	if _ghost == null:
 		_ghost = _make_chip(_held)
 		_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE

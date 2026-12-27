@@ -69,6 +69,7 @@ func _test_blocking() -> void:
 		["Cảnh: rừng trúc\nLan vào\nLan đi tới bên phải\nLan cúi chào", 3, "Lan", "Cảnh: rừng trúc\nLan vào\nLan đi tới chỗ 33\nLan cúi chào"],
 		["Cảnh: rừng trúc\nLan đứng sẵn giữa\nLan cúi chào", 2, "Lan", "Cảnh: rừng trúc\nLan đứng sẵn chỗ 33\nLan cúi chào"],
 		["Cảnh: rừng trúc\nChờ: 1\nLan cúi chào", 2, "Lan", "Cảnh: rừng trúc\n+ Lan đứng sẵn chỗ 33\nChờ: 1\nLan cúi chào"],
+		["Lan ra\nLan cười\nChờ: 1", 2, "Lan", "Lan ra\nLan đứng sẵn chỗ 33\nLan cười\nChờ: 1"],
 		["Lan cúi chào", 0, "Lan", "Lan đứng sẵn chỗ 33\nLan cúi chào"],
 		["Cảnh: rừng trúc\nLan cúi chào", 1, "Hùng", "Cảnh: rừng trúc\n+ Lan đứng sẵn chỗ -40\n+ Hùng đứng sẵn chỗ 33\nLan cúi chào"],
 		["Cảnh: rừng trúc\nLan cúi chào\nHùng vào\nHùng cười", 1, "Hùng", "Cảnh: rừng trúc\nLan cúi chào\nHùng vào chỗ 33\nHùng cười"],
