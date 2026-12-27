@@ -17,6 +17,7 @@ const STRAIGHTEST: float = 160.0
 const _DROOP: float = 17.0
 const _FREE: float = 27.0
 const _KEPT: float = 0.3
+const _AHEAD: float = 0.45
 
 
 ## How much the weapon turns (degrees) and how far the palm drops, for a
@@ -33,5 +34,6 @@ static func get_bend(lower: float, blade: float, behind: float, clearance: float
 	return Vector2(droop - kept, (clearance + behind * sin(deg_to_rad(droop * _KEPT))) * (1.0 - past))
 
 
+## Down and a little ahead, so that the wrist slopes instead of breaking.
 static func get_drop(lower: float, by: float) -> Vector2:
-	return SideRig.dir(lower - 90.0, by)
+	return SideRig.dir(lower - 90.0, by) + SideRig.dir(lower, by * _AHEAD)

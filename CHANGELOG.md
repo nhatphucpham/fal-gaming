@@ -36,6 +36,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: a swordsman ("kiếm khách") has cuts of his own: one hand on the sword
   and the other shaping the pose, two hands for the last blow; his "chí mạng"
   is a spinning leap whose cut hangs in the air as ink until the sword is home.
+  His arm folds cleanly at the elbow and is stretched out in one-handed blows,
+  with the blade a little above it, so neither elbow nor wrist looks limp.
 - Films: a woman holds her sword as a hand does: fingers round a longer hilt
   with a pommel, both fists apart in two-handed blows, the hand on the hilt
   when she draws and sheathes. A sword or spear in one hand passes under the

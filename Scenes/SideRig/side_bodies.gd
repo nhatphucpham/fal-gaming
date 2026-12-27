@@ -82,6 +82,7 @@ static func _make_scholar() -> SideBody:
 	body.foot = 6.6
 	body.leg_scale = SIZE
 	body.arm_scale = 1.044
+	body.haft_clearance = 4.1
 	body.shoulders = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
 	body.shoulder_drop = 5.4
 	body.slope = Vector2.ZERO
