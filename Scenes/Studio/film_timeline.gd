@@ -106,6 +106,8 @@ func _fit() -> void:
 	_strip.custom_minimum_size.x = floorf(_plan.total_seconds * _px_per_sec)
 	_strip.queue_redraw()
 	_is_scroll_due = true
+	# Even when nothing changed size, or it would wait for the user's scroll.
+	_scroll.queue_sort()
 	show_time(_time)
 
 
