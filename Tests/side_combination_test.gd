@@ -13,7 +13,7 @@ const GRIP_SLACK: float = 1.0
 const REACH_SLACK: float = 18.0
 const DEEPEST: float = 7.0 ## A toe may be this far under the ground line.
 const MOST_TRIANGLES: int = 9500
-const SOLDIERS_TRIANGLES: int = 2700 ## More, for a shield and armour.
+const SOLDIERS_TRIANGLES: int = 2900 ## More, for a shield and armour; clips that hide hairlines add 1%.
 const PIXEL: float = 0.5
 
 var _failures: int = 0
