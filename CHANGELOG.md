@@ -16,11 +16,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   a guide with every word the engine knows, for ChatGPT, Claude and other AI
   agents; on a computer with the source they can also write, check and save
   scripts over MCP (`Tools/mcp_server.py`).
+- A button beside the film's name changes its frame: tall 9:16, wide 16:9 or
+  square. A new film starts in the frame of the one before.
 - Xưởng phim is now laid out like a film studio: a timeline shows the whole
   film, its scenes and when people speak, act, and sounds play; tap a scene to
   go there. New controls: scene back and on, replay, sound, a large picture,
   and on a computer the keyboard (space, arrows). A wide window has the
-  commands on the left and the list of scenes on the right.
+  commands on the left and the list of scenes on the right. The studio is
+  bright, with small type, and its tools are icons; rest the mouse on one to
+  read what it does.
 - "Phim của bạn" lists every film with its scenes and characters.
 - Room for film export; its button says so until it is ready.
 - A loading screen of our own, a film's countdown, in place of Godot's logo,

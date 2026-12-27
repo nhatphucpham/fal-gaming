@@ -56,9 +56,7 @@ func take(source: String) -> void:
 
 func _show_problems(problems: Array[String]) -> void:
 	for problem: String in problems.slice(0, MAX_PROBLEMS):
-		var label := StudioKit.make_label(problem, &"DimLabel", true)
-		label.add_theme_color_override(&"font_color", StudioTheme.LAMP)
-		_result.add_child(label)
+		_result.add_child(StudioKit.make_label(problem, &"ProblemLabel", true))
 	if problems.size() > MAX_PROBLEMS:
 		_result.add_child(StudioKit.make_label(tr("STUDIO_MORE_FORMAT") % (problems.size() - MAX_PROBLEMS), &"DimLabel", true))
 	# To be sent back to whoever, or whatever, wrote it. On a page of its

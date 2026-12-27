@@ -1006,6 +1006,7 @@ STUDIO_FILM,Phim,Film
 STUDIO_TITLE,Tên phim,Title
 STUDIO_NO_TITLE,Chưa có tên,No title
 STUDIO_RATIO,Khung hình,Frame
+STUDIO_CHANGE_RATIO,"Đổi khung hình: dọc 9:16, ngang 16:9, vuông","Change the frame: tall 9:16, wide 16:9, square"
 STUDIO_SUBTITLES,Phụ đề,Subtitles
 STUDIO_CAST,Nhân vật,Characters
 STUDIO_CHARACTER,Nhân vật,Character

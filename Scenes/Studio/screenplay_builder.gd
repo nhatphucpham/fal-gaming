@@ -18,7 +18,6 @@ const STEP_KINDS: Array[StringName] = [
 	ScreenplayCue.SAY, ScreenplayCue.ACT, ScreenplayCue.NARRATE, ScreenplayCue.SOUND, ScreenplayCue.MUSIC, ScreenplayCue.CAMERA, ScreenplayCue.EFFECT,
 	ScreenplayCue.CARD, ScreenplayCue.WAIT,
 ]
-const SMALL_WIDTH: float = 150.0
 
 var draft: ScreenplayDraft
 ## The scene whose steps are shown; one at a time keeps the page short.
@@ -30,10 +29,10 @@ var _undo_button: PressButton
 func _init(source: String) -> void:
 	super()
 	draft = ScreenplayDraft.new(source)
-	_undo_button = StudioKit.make_icon_text_button(&"undo", "STUDIO_UNDO", _undo, 190.0)
-	var done := StudioKit.make_icon_text_button(&"check", "STUDIO_DONE", close)
+	_undo_button = StudioKit.make_tool_button(&"undo", "STUDIO_UNDO", _undo)
+	var done := StudioKit.make_tool_button(&"check", "STUDIO_DONE", close)
 	done.theme_type_variation = &"PrimaryButton"
-	head.add_child(StudioKit.make_row([done, _undo_button, StudioKit.make_icon_text_button(&"text", "STUDIO_AS_TEXT", _edit_text, 190.0)]))
+	head.add_child(StudioKit.make_row([done, _undo_button, StudioKit.make_tool_button(&"text", "STUDIO_AS_TEXT", _edit_text)]))
 
 
 func _ready() -> void:
@@ -61,7 +60,7 @@ func _refresh() -> void:
 	body.add_child(StudioKit.make_label("STUDIO_SCENES"))
 	for index: int in draft.scenes.size():
 		_add_scene(index)
-	body.add_child(StudioKit.make_icon_text_button(&"add", "STUDIO_ADD_SCENE", _add_new_scene))
+	body.add_child(StudioKit.make_tool_button(&"add_scene", "STUDIO_ADD_SCENE", _add_new_scene))
 
 
 # --- The film and its cast ---
@@ -80,9 +79,9 @@ func _add_cast() -> void:
 		var problem := _get_problem(draft.play.cast[actor_name].line_number - 1)
 		flow.add_child(button)
 		if problem != "":
-			button.add_theme_color_override(&"font_color", StudioTheme.LAMP)
+			button.add_theme_color_override(&"font_color", StudioTheme.ALERT)
 			body.add_child(_make_problem(problem))
-	var add := StudioKit.make_icon_text_button(&"add", "STUDIO_ADD_CHARACTER", _add_new_actor, 150.0)
+	var add := StudioKit.make_tool_button(&"add_person", "STUDIO_ADD_CHARACTER", _add_new_actor, StudioKit.ROW_HEIGHT)
 	add.theme_type_variation = &"QuietButton"
 	flow.add_child(add)
 
@@ -113,7 +112,7 @@ func _edit_actor(actor_name: String) -> void:
 	if uses > 0:
 		form.foot.add_child(StudioKit.make_label(tr("STUDIO_USED_FORMAT") % uses, &"DimLabel", true))
 	else:
-		form.foot.add_child(StudioKit.make_icon_text_button(&"remove", "STUDIO_REMOVE_CHARACTER", func() -> void:
+		form.foot.add_child(StudioKit.make_tool_button(&"remove", "STUDIO_REMOVE_CHARACTER", func() -> void:
 			draft.remove_line(actor.line_number - 1)
 			form.close()))
 	add_child(form)
@@ -139,7 +138,7 @@ func _add_scene(index: int) -> void:
 	if is_open:
 		heading.theme_type_variation = &"PrimaryButton"
 	elif _count_problems(scene) > 0:
-		heading.add_theme_color_override(&"font_color", StudioTheme.LAMP)
+		heading.add_theme_color_override(&"font_color", StudioTheme.ALERT)
 	body.add_child(StudioKit.make_row([
 		heading, StudioKit.make_arrow(-1, draft.can_move_scene(index, -1), _move_scene.bind(index, -1)),
 		StudioKit.make_arrow(1, draft.can_move_scene(index, 1), _move_scene.bind(index, 1)),
@@ -152,15 +151,15 @@ func _add_open_scene(scene: ScreenplayDraft.Scene, index: int) -> void:
 	if scene.heading >= 0:
 		if _get_problem(scene.heading) != "":
 			body.add_child(_make_problem(_get_problem(scene.heading)))
-		var watch := StudioKit.make_icon_text_button(&"play", "STUDIO_WATCH_SCENE", _watch.bind(scene.heading + 1))
+		var watch := StudioKit.make_tool_button(&"play", "STUDIO_WATCH_SCENE", _watch.bind(scene.heading + 1))
 		watch.disabled = not draft.play.is_valid()
-		body.add_child(StudioKit.make_row([StudioKit.make_icon_text_button(&"place", "STUDIO_EDIT_PLACE", _edit_line.bind(scene, scene.heading)), watch]))
+		body.add_child(StudioKit.make_row([StudioKit.make_tool_button(&"place", "STUDIO_EDIT_PLACE", _edit_line.bind(scene, scene.heading)), watch]))
 	for line: int in scene.steps:
 		_add_step(scene, line)
-	body.add_child(StudioKit.make_icon_text_button(&"add", "STUDIO_ADD_STEP", _pick_step.bind(scene, -1)))
+	body.add_child(StudioKit.make_tool_button(&"add", "STUDIO_ADD_STEP", _pick_step.bind(scene, -1)))
 	if scene.heading >= 0:
 		body.add_child(StudioKit.make_row([
-			StudioKit.make_icon_text_button(&"copy", "STUDIO_COPY_SCENE", draft.copy_scene.bind(index)), StudioKit.make_icon_text_button(&"remove", "STUDIO_REMOVE_SCENE", draft.remove_scene.bind(index)),
+			StudioKit.make_tool_button(&"copy", "STUDIO_COPY_SCENE", draft.copy_scene.bind(index)), StudioKit.make_tool_button(&"remove", "STUDIO_REMOVE_SCENE", draft.remove_scene.bind(index)),
 		]))
 
 
@@ -228,9 +227,9 @@ func _edit_line(scene: ScreenplayDraft.Scene, line: int) -> void:
 	form.closed.connect(_forget_form)
 	if line != scene.heading:
 		form.foot.add_child(StudioKit.make_row([
-			StudioKit.make_icon_text_button(&"add", "STUDIO_ADD_BELOW", _leave_for.bind(form, _pick_step.bind(scene, line))),
-			StudioKit.make_icon_text_button(&"copy", "STUDIO_COPY", _leave_for.bind(form, func() -> void: draft.add_line(scene, draft.lines[line], line))),
-			StudioKit.make_icon_text_button(&"remove", "STUDIO_REMOVE", _leave_for.bind(form, draft.remove_line.bind(line)), SMALL_WIDTH),
+			StudioKit.make_tool_button(&"add", "STUDIO_ADD_BELOW", _leave_for.bind(form, _pick_step.bind(scene, line))),
+			StudioKit.make_tool_button(&"copy", "STUDIO_COPY", _leave_for.bind(form, func() -> void: draft.add_line(scene, draft.lines[line], line))),
+			StudioKit.make_tool_button(&"remove", "STUDIO_REMOVE", _leave_for.bind(form, draft.remove_line.bind(line))),
 		]))
 	add_child(form)
 

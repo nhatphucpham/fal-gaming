@@ -4,7 +4,7 @@ extends RefCounted
 ## scroll past them, labels, rows and the colour of each kind of step.
 ## Texts that come from a script are never translated.
 
-const ROW_HEIGHT: float = 76.0
+const ROW_HEIGHT: float = 64.0
 const GAP: int = 10
 const KIND_COLORS: Dictionary[StringName, Color] = {
 	ScreenplayCue.SAY: StudioTheme.VOICE, ScreenplayCue.NARRATE: StudioTheme.VOICE, ScreenplayCue.ACT: StudioTheme.ACTING, ScreenplayCue.CAMERA: StudioTheme.PICTURE,
@@ -46,7 +46,15 @@ static func make_icon_text_button(icon_id: StringName, text: String, action: Cal
 	return button
 
 
-## A button that is only an icon; `hint` says in words what it does.
+## A tool: only an icon on a button's ground; `hint` says in words what it
+## does, `width` 0 fills the row.
+static func make_tool_button(icon_id: StringName, hint: String, action: Callable, width: float = 0.0) -> PressButton:
+	var button := make_icon_button(icon_id, hint, action, width)
+	button.theme_type_variation = &""
+	return button
+
+
+## A tool without a ground until touched; `hint` says in words what it does.
 static func make_icon_button(icon_id: StringName, hint: String, action: Callable, width: float = ROW_HEIGHT) -> PressButton:
 	var button := make_button("", action, width)
 	button.theme_type_variation = &"QuietButton"
@@ -84,7 +92,7 @@ static func make_step_button(text: String, color: Color, action: Callable) -> Pr
 static func set_step_color(button: Button, color: Color) -> void:
 	if not _step_boxes.has(color):
 		_step_boxes[color] = {
-			&"normal": _make_step_box(StudioTheme.PANEL, color), &"hover": _make_step_box(StudioTheme.PANEL.lightened(0.05), color),
+			&"normal": _make_step_box(StudioTheme.PANEL, color), &"hover": _make_step_box(StudioTheme.PANEL.darkened(0.04), color),
 			&"pressed": _make_step_box(StudioTheme.RAISED, color), &"hover_pressed": _make_step_box(StudioTheme.RAISED, color),
 		}
 	for state: StringName in _step_boxes[color]:
@@ -100,7 +108,7 @@ static func _make_step_box(fill: Color, strip: Color) -> StyleBoxFlat:
 
 ## A narrow button that moves its row up (-1) or down (1).
 static func make_arrow(direction: int, is_enabled: bool, action: Callable) -> PressButton:
-	var button := make_icon_button(&"up" if direction < 0 else &"down", "STUDIO_MOVE_UP" if direction < 0 else "STUDIO_MOVE_DOWN", action, 56.0)
+	var button := make_icon_button(&"up" if direction < 0 else &"down", "STUDIO_MOVE_UP" if direction < 0 else "STUDIO_MOVE_DOWN", action, 52.0)
 	button.disabled = not is_enabled
 	return button
 
