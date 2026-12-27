@@ -171,12 +171,27 @@ func _place_legs() -> void:
 # The sword sits in the fist, so it always turns with forearm and wrist.
 func _place_sword() -> void:
 	var v := pose.v
-	var hand := local[SideRig.HA]
 	var blade := v[SidePose.L] + v[SidePose.W] * 0.5 + v[SidePose.GRIP]
+	if v[SidePose.HOLD] > 0.0:
+		v[SidePose.SA] += _pass_haft_under(v[SidePose.SA], minf(v[SidePose.GF], body.forearm), v[SidePose.HOLD] * (1.0 - v[SidePose.TWO]))
+	elif v[SidePose.BARE] <= 0.0 and v[SidePose.SHEATHED] <= 0.0 and v[SidePose.PULL] <= 0.0:
+		blade += _pass_haft_under(blade, body.hilt_length - body.guard_at.x, 1.0 - v[SidePose.DUO])
+	var hand := local[SideRig.HA]
 	local[SideRig.TIP] = trunk.mouth if v[SidePose.PULL] > 0.0 else hand + SideRig.dir(blade, SideRig.BLADE)
 	local[SideRig.MID] = hand + SideRig.dir(blade, 15.0)
 	if v[SidePose.DUO] > 0.0:
 		_hold_with_both(hand + SideRig.dir(blade + 180.0, PAIR), v[SidePose.DUO])
+
+
+# Drops the palm so that the haft clears the forearm; returns how much the
+# weapon turns for it.
+func _pass_haft_under(blade: float, behind: float, weight: float) -> float:
+	var lower := pose.v[SidePose.L]
+	var bend := SideHaft.get_bend(lower, blade, behind, body.haft_clearance) * weight
+	var drop := SideHaft.get_drop(lower, bend.y)
+	local[SideRig.HA] += drop
+	local[SideRig.FI] += drop
+	return bend.x
 
 
 # The far hand takes the end of the hilt; its shoulder gives a little.

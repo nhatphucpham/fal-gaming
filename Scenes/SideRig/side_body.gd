@@ -56,6 +56,8 @@ var belt := Vector2(4.7, -4.4)
 ## hand and with two.
 var hilt_length: float = 17.0
 var guard_at := Vector2(5.2, 5.2)
+## Between the middle of the forearm and of a haft passing under it.
+var haft_clearance: float = 4.5
 ## Points of the head, from the neck: hair at the nape and before the ear,
 ## a knot high at the back, and the crown.
 var nape := Vector2(-8.6, -8.5)
