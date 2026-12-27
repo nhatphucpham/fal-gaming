@@ -29,6 +29,8 @@ func _initialize() -> void:
 			_test_actions(look)
 			_test_reach(look)
 			_test_gaits(look)
+			if weapon_kind != SideLook.Weapon.NONE:
+				_test_hafts(look)
 	_test_throw()
 	_test_effects()
 	_test_props()
@@ -109,6 +111,37 @@ func _check_grip(motion: SideMotion, what: String) -> void:
 		var near := Geometry2D.get_closest_point_to_segment(frame.at[joint], butt, tip)
 		var off := near.distance_to(frame.at[joint])
 		_check(off < GRIP_SLACK + absf(frame.sine) * 14.0, "%s at %.2f s keeps hand %d on the shaft: %.1f" % [what, motion._clip_frame / SideMotion.CLIP_FPS, joint, off])
+
+
+# Held in one hand, a haft passes under the forearm. Swinging past it may
+# cross it for a moment.
+func _test_hafts(look: SideLook) -> void:
+	const CROSSING_SEC: float = 0.09
+	const SPARE: float = 0.75
+	var motion := SideMotion.new(look)
+	for action_id: StringName in SideWeapon.REQUIRED:
+		var clip_id := SideMoves.find(action_id, motion.weapon, motion.body).clip_id
+		motion.play(clip_id)
+		var crossing := 0.0
+		var longest := 0.0
+		while not motion.has_ended() and motion._clip_frame < SideClips.get_frames(clip_id):
+			motion.step(SideMotion.STEP_SEC)
+			crossing = crossing + SideMotion.STEP_SEC if _get_haft_gap(motion.frame) < motion.body.haft_clearance * SPARE else 0.0
+			longest = maxf(longest, crossing)
+		_check(longest < CROSSING_SEC, "%s in %s keeps the haft out of the arm: %.2f s in it" % [_name(look), clip_id, longest])
+
+
+# From the haft's end, or from beside the elbow, to the forearm's line.
+func _get_haft_gap(frame: SideFrame) -> float:
+	var v := frame.pose.v
+	var is_shaft := v[SidePose.HOLD] > 0.0
+	if (SideShaft.get_swung(v) < 1.0 if is_shaft else v[SidePose.DUO] > 0.0) or frame.is_weapon_free or v[SidePose.PULL] > 0.0 or v[SidePose.BARE] > 0.0 or (not is_shaft and v[SidePose.SHEATHED] > 0.0):
+		return INF
+	var hand := frame.local[SideRig.HA]
+	var ahead := SideRig.dir(v[SidePose.SA], 1.0) if is_shaft else (frame.local[SideRig.TIP] - hand).normalized()
+	var behind := SideShaft.get_behind(v, frame.body) if is_shaft else frame.body.hilt_length - frame.body.guard_at.x
+	var end := hand - ahead * behind
+	return end.distance_to(Geometry2D.get_closest_point_to_segment(end, frame.local[SideRig.EL], frame.local[SideRig.WR]))
 
 
 # Every effect a clip asks for is known, comes at its time and goes away.

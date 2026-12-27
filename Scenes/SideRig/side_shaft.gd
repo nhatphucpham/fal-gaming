@@ -24,3 +24,18 @@ static func place(frame: SideFrame) -> void:
 		SideSpear.place(frame)
 	else:
 		SideCane.place(frame)
+
+
+## How far it reaches back past the near hand, as far as the elbow.
+static func get_behind(v: PackedFloat32Array, body: SideBody) -> float:
+	if int(v[SidePose.HOLD]) == SPEAR:
+		return minf(v[SidePose.GF], body.forearm)
+	return minf(SideCane.get_above(v, body), body.forearm)
+
+
+## 1 where one hand alone swings it: SideHaft then keeps it out of the
+## forearm. A planted shaft stands as the ground has it.
+static func get_swung(v: PackedFloat32Array) -> float:
+	if v[SidePose.HOLD] <= 0.0 or v[SidePose.LOOSE] > 0.0:
+		return 0.0
+	return minf(v[SidePose.HOLD], 1.0) * (1.0 - v[SidePose.TWO]) * (1.0 - v[SidePose.PLANT])

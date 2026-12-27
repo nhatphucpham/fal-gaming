@@ -8,8 +8,8 @@ enum Part { ALL, FORE }
 
 const _TOP: float = 3.7
 const _ELBOW: float = 3.9
-const _TOP_SLIM: float = 3.5
-const _ELBOW_SLIM: float = 3.1
+const _TOP_SLIM: float = 3.8
+const _ELBOW_SLIM: float = 3.25
 const _WRIST_SLIM: float = 2.5
 ## A sleeve that hangs with its mouth closer than this is a bell.
 const _BELL: float = 6.5
@@ -65,7 +65,7 @@ func is_behind() -> bool:
 
 func _shape_slim(part: Part) -> void:
 	if part == Part.ALL:
-		outline = SideTube.make(shoulder, elbow, wrist, Vector3(_TOP_SLIM, _ELBOW_SLIM, _WRIST_SLIM))
+		outline = SideTube.make(shoulder, elbow, wrist, Vector3(_TOP_SLIM, _ELBOW_SLIM, _WRIST_SLIM), 1.0)
 	else:
 		outline = SideBrush.limb(elbow, wrist, _ELBOW_SLIM, _WRIST_SLIM, 0.2)
 

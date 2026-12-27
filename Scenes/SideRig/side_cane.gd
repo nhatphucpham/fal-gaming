@@ -139,6 +139,11 @@ static func place(frame: SideFrame) -> void:
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)
 
 
+## From the near hand back to the knob.
+static func get_above(v: PackedFloat32Array, body: SideBody) -> float:
+	return _get_held(v) * _get_size(body)
+
+
 static func _get_size(body: SideBody) -> float:
 	return body.leg_scale * body.cane
 
