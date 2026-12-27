@@ -116,11 +116,6 @@ func set_eyes(_eyes_id: StringName) -> void:
 	pass
 
 
-## The middle and radius (z) of each open eye that shows, from its feet.
-func get_eye_spots() -> PackedVector3Array:
-	return PackedVector3Array()
-
-
 ## Of its skin, the skin's shade, its hair and its eyes.
 func get_tones() -> PackedColorArray:
 	return PackedColorArray([Color("f7d3b5"), Color("dda383"), Color("2b1f33"), Color("5a3a2a")])

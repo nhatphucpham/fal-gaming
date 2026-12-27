@@ -60,8 +60,9 @@ does not use the battle simulation.
   `launch_sec`, and it lands after the distance at 390 units a second.
   "Hiệu ứng: kiếm khí ở Lan" is the same action.
 - Changed eyes (`SideEyes`) stay until "mắt thường" or the next scene; the
-  camera looks into them unless the script holds it. A rider's face is on the
-  board's rig and only gets the glow.
+  camera looks into them. Only the iris changes: nothing shines or burns
+  around an eye. A rider's face is on the board's rig and only gets the
+  close-up.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
 - Leaving the camera alone: whoever speaks is framed closer, an action

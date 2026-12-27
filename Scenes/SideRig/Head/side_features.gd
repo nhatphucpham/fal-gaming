@@ -117,8 +117,7 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 		glint = iris + Vector2(-0.4, -0.6)
 		size = Vector2(1.05, 1.6) * small
 	var eyes_id := _s.face.eyes_id
-	_note_eye(place * iris, size.y)
-	_brush.fill(white, SideEyes.get_colors(eyes_id)[SideEyes.WHITE] if eyes_id != &"" else SidePalette.EYE_WHITE)
+	_brush.fill(white, SidePalette.EYE_WHITE)
 	_brush.canvas.push_clip(white)
 	if eyes_id != &"":
 		_paint_strange_iris(place * Transform2D(0.0, size, 0.0, iris))
@@ -133,12 +132,6 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 	_line(lid, lids, _INK, 1.0)
 	if is_wide:
 		_brush.line(white, _INK, 0.6, true)
-
-
-# For the light the stage puts around an eye.
-func _note_eye(center: Vector2, radius: float) -> void:
-	var spot := _brush.canvas.transform * center
-	_s.face.eye_spots.append(Vector3(spot.x, spot.y, radius))
 
 
 func _paint_strange_iris(place: Transform2D) -> void:

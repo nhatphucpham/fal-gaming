@@ -197,14 +197,6 @@ func set_eyes(eyes_id: StringName) -> void:
 	_is_dirty = true
 
 
-func get_eye_spots() -> PackedVector3Array:
-	var spots := PackedVector3Array()
-	for spot: Vector3 in figure.face.eye_spots:
-		var at := figure.transform * Vector2(spot.x, spot.y)
-		spots.append(Vector3(at.x, at.y, spot.z * absf(figure.scale.y)))
-	return spots
-
-
 func get_tones() -> PackedColorArray:
 	var colors := figure.look.palette.colors
 	return PackedColorArray([colors[SidePalette.SKIN], colors[SidePalette.SKIN_DARK], colors[SidePalette.HAIR], colors[SidePalette.IRIS]])

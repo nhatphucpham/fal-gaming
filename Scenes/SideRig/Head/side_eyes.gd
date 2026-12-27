@@ -1,8 +1,9 @@
 class_name SideEyes
 extends RefCounted
 ## Eyes that are no longer a person's: a beast's, a demon's, burning, the
-## eight trigrams... Each paints its iris in a circle of radius 1, so the
-## small eye on a figure and the close-up of the stage show the same one.
+## eight trigrams... Only the iris is strange, never what is around it. Each
+## is painted in a circle of radius 1, so the small eye on a figure and the
+## close-up of the stage show the same one.
 ## A new kind is an entry in KINDS and a painter.
 ## [codeblock]
 ## canvas.transform = Transform2D(0.0, Vector2(1.3, 1.7), 0.0, eye)
@@ -10,16 +11,16 @@ extends RefCounted
 ## [/codeblock]
 
 const SOULLESS: StringName = &"eyes.soulless"
-enum { WHITE, EDGE, MAIN, LIGHT, PUPIL, GLOW }
+enum { EDGE, MAIN, LIGHT, PUPIL }
 ## By kind: the painter of what is inside the iris, and its colours.
 const KINDS: Dictionary[StringName, Array] = {
-	&"eyes.beast": [&"_beast", [Color("fff1b8"), Color("7a3d0a"), Color("f0a01c"), Color("ffe25e"), Color("1c1016"), Color("ffc23a")]],
-	&"eyes.demon": [&"_demon", [Color("1b0d16"), Color("5e0716"), Color("d8152f"), Color("ff6a4d"), Color("ffe9d6"), Color("ff2b3f")]],
-	&"eyes.fire": [&"_fire", [Color("fff0cf"), Color("8a1e12"), Color("f2541e"), Color("ffd23f"), Color("fff8dc"), Color("ff7a26")]],
-	&"eyes.trigrams": [&"_trigrams", [Color("fff8e0"), Color("6b4310"), Color("e2aa2a"), Color("fff0a6"), Color("3a2208"), Color("ffd65a")]],
-	&"eyes.blossom": [&"_blossom", [Color("fff4f6"), Color("8c1f4e"), Color("f0568c"), Color("ffc0d4"), Color("5c0f35"), Color("ff7fae")]],
-	&"eyes.magic": [&"_magic", [Color("d8f6ff"), Color("1c5fae"), Color("48b8f5"), Color("b9f0ff"), Color("ffffff"), Color("5cc8ff")]],
-	SOULLESS: [&"_soulless", [Color("f1eef2"), Color("8d8798"), Color("b9b4c4"), Color("d6d2de"), Color("a39dae"), Color("b8b2d0")]],
+	&"eyes.beast": [&"_beast", [Color("7a3d0a"), Color("f0a01c"), Color("ffe25e"), Color("1c1016")]],
+	&"eyes.demon": [&"_demon", [Color("5e0716"), Color("d8152f"), Color("ff6a4d"), Color("ffe9d6")]],
+	&"eyes.fire": [&"_fire", [Color("8a1e12"), Color("f2541e"), Color("ffd23f"), Color("fff8dc")]],
+	&"eyes.trigrams": [&"_trigrams", [Color("6b4310"), Color("e2aa2a"), Color("fff0a6"), Color("3a2208")]],
+	&"eyes.blossom": [&"_blossom", [Color("8c1f4e"), Color("f0568c"), Color("ffc0d4"), Color("5c0f35")]],
+	&"eyes.magic": [&"_magic", [Color("1c5fae"), Color("48b8f5"), Color("b9f0ff"), Color("ffffff")]],
+	SOULLESS: [&"_soulless", [Color("8d8798"), Color("b9b4c4"), Color("d6d2de"), Color("a39dae")]],
 }
 ## Three lines each; a set bit is an unbroken line.
 const _TRIGRAMS: PackedInt32Array = [7, 3, 5, 1, 0, 4, 2, 6]
@@ -82,13 +83,15 @@ func _demon() -> void:
 
 
 func _fire() -> void:
+	_canvas.push_clip(SideBrush.dot(Vector2.ZERO, 1.0))
 	var count := 5 if _is_detailed else 3
 	for layer: Array in [[1.0, Color("ff8a26")], [0.74, _colors[LIGHT]], [0.44, _colors[PUPIL]]]:
 		var share: float = layer[0]
 		for index: int in count:
 			var aside := index - (count - 1) / 2.0
-			var tall := (1.45 - absf(aside) * 0.3) * share * (1.0 + 0.12 * sin(_time * 9.0 + index * 2))
-			_flame(Vector2(aside * 1.5 / count * share, 0.72), tall, 1.35 / count * share, _time * 9.0 + index * 1.7, layer[1])
+			var tall := (1.75 - absf(aside) * 0.3) * share * (1.0 + 0.12 * sin(_time * 9.0 + index * 2))
+			_flame(Vector2(aside * 1.5 / count * share, 1.05), tall, 1.35 / count * share, _time * 9.0 + index * 1.7, layer[1])
+	_canvas.pop_clip(1)
 
 
 func _flame(root: Vector2, tall: float, half: float, phase: float, color: Color) -> void:

@@ -184,14 +184,6 @@ func get_chest() -> Vector2:
 	return position + Vector2(0.0, puppet.get_chest_y())
 
 
-## The open eyes that show, on the stage: middle and radius (z).
-func get_eye_spots() -> PackedVector3Array:
-	var spots := puppet.get_eye_spots()
-	for index: int in spots.size():
-		spots[index] += Vector3(position.x, position.y, 0.0)
-	return spots
-
-
 func get_launch() -> Vector2:
 	return position + puppet.get_launch()
 

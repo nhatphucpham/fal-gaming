@@ -49,7 +49,6 @@ func record() -> void:
 	var canvas := _painter.canvas
 	canvas.clear()
 	face.is_mirrored = scale.x < 0.0
-	face.eye_spots.clear()
 	var pixel := 1.0 / maxf(_get_pixels_per_unit(), 0.01)
 	canvas.feather = FEATHER_PX * pixel
 	canvas.transform = Transform2D()
