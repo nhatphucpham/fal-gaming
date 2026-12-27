@@ -25,6 +25,9 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.read", &"act.write", &"act.fan", &"act.drink", &"act.recite", &"act.eat", &"act.chew", &"act.thread", &"act.sweep", &"act.pray", &"act.stroke_beard",
 		&"act.spin", &"act.hop", &"act.hide", &"act.draw", &"act.pinwheel",
 	],
+	"STUDIO_ACTIONS_BEAST": [
+		&"act.voice", &"act.graze", &"act.lie", &"act.trot", &"act.creep", &"act.pounce", &"act.rear", &"act.fly", &"act.flap",
+	],
 }
 const NONE: String = "không"
 
@@ -48,10 +51,19 @@ static func get_actions(words: ScreenplayVocabulary, actor: ScreenplayActor) -> 
 	for title: String in ACTION_GROUPS:
 		var choices: Dictionary[String, Variant] = {}
 		for action_id: StringName in ACTION_GROUPS[title]:
-			if actor == null or actor.body_id != &"body.child" or not ScreenplayParser.VIOLENT_ACTIONS.has(action_id):
+			if _can_do(actor, action_id):
 				choices[words.actions.find_key(action_id)] = action_id
-		groups.append(ChoiceSheet.Group.new(title, choices))
+		if not choices.is_empty():
+			groups.append(ChoiceSheet.Group.new(title, choices))
 	return groups
+
+
+static func _can_do(actor: ScreenplayActor, action_id: StringName) -> bool:
+	if actor == null:
+		return true
+	if actor.body_id == &"body.child" and ScreenplayParser.VIOLENT_ACTIONS.has(action_id):
+		return false
+	return ScreenplayBeasts.find_problem(actor, action_id, "") == ""
 
 
 static func get_voices(words: ScreenplayVocabulary) -> Array[ChoiceSheet.Group]:

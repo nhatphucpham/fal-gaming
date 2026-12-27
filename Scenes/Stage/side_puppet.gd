@@ -17,7 +17,6 @@ const SEATED_LOW: float = 13.0
 const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm.
 const CALM_STEPS: int = 2
-const STONE_SHADER: Shader = preload("res://Scenes/Stage/stone.gdshader")
 const GET_UP: StringName = &"clip.get_up"
 
 var figure: SideFigure
@@ -99,15 +98,8 @@ func stop_moving() -> void:
 		_pending = SideMoves.Move.new()
 
 
-# Up to speed and down again over StageActions.RAMP_SEC each.
 func ease_move(part: float, seconds: float) -> float:
-	var ramp := minf(StageActions.RAMP_SEC / seconds, 0.5)
-	var end := 1.0 - ramp
-	if part < ramp:
-		return part * part / (2.0 * ramp * end)
-	if part > end:
-		return 1.0 - (1.0 - part) * (1.0 - part) / (2.0 * ramp * end)
-	return (part - ramp / 2.0) / end
+	return ease_ramps(part, seconds)
 
 
 func arrive(x: float) -> void:
@@ -172,14 +164,7 @@ func set_crying(is_crying: bool) -> void:
 
 func set_stone(is_stone: bool) -> void:
 	figure.motion.is_frozen = is_stone
-	if figure.material == null:
-		if not is_stone:
-			return
-		var stone := ShaderMaterial.new()
-		stone.shader = STONE_SHADER
-		stone.set_shader_parameter(&"amount", 0.0)
-		figure.material = stone
-	create_tween().tween_property(figure.material, "shader_parameter/amount", 1.0 if is_stone else 0.0, STONE_SEC)
+	turn_to_stone(figure, is_stone)
 
 
 func get_coat_color() -> Color:

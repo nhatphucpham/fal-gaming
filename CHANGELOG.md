@@ -9,6 +9,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: nineteen animals from the side: horses (brown, white, black),
+  buffalo, cow, pig, tiger, white tiger, cat, two dogs, wolf, fox, the
+  nine-tailed white fox, rooster, hen, two ducks and heron ("Nhân vật Hổ: con
+  hổ"). They walk, run, call, fight, lie down, get hurt and can speak lines.
+- Nine actions only animals do: "gầm" (or "hí", "sủa", "gáy"...), "gặm cỏ",
+  "nằm", "rình", "chạy kiệu", "bay", "vỗ cánh", "chồm" and "vồ".
+- Films: anyone can ride a brown, white or black horse ("cưỡi ngựa trắng") with
+  their own body, clothes and weapon.
+- Films: the strong man's spear "chí mạng" now calls up its tiger of flame.
 - Xưởng phim (studio), now the first screen: characters perform a script
   written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
@@ -168,11 +177,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: archers, mages with a glowing staff, shield bearers, armour ("giáp"),
   helmets, hoods, crowns, cone and wizard's hats, men in modern clothes, strong,
   stout and poor women, small men, and the wolf, fox, demon, dragon, stone,
-  wood and ghost peoples are now played by the side-view figures too. Only
-  riders keep the old one. Any hat goes on anyone, children included.
+  wood and ghost peoples are now played by the side-view figures too. Any hat
+  goes on anyone, children included.
 
 ### Changed
 
+- Films: riders are the same side-view figures as everyone else, on a horse of
+  their own; the camera leaves room for a horse, and figures are drawn faster.
 - Films: every side-view figure has a newly drawn head and neck, the same
   proportions from the side, three quarters, front and back; robes, girls' coats and
   old women's coats close round the legs; the far arm is slimmer when a

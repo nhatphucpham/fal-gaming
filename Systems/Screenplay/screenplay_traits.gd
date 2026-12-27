@@ -38,6 +38,14 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 	if bare_hat != null:
 		actor.hat_id = bare_hat
 		return true
+	var beast: Variant = _words.find(_words.beasts, text)
+	if beast != null:
+		actor.beast_id = beast
+		return true
+	var mount: Variant = _words.find(_words.mounts, text)
+	if mount != null:
+		actor.mount_id = mount
+		return true
 	var weapon: Variant = _words.find(_words.weapons, text)
 	if weapon != null:
 		actor.class_id = weapon

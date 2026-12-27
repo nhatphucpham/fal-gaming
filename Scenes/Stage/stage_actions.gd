@@ -2,13 +2,12 @@ class_name StageActions
 extends RefCounted
 ## What the timeline needs to know about each action a screenplay may use:
 ## how long it takes besides walking, how it moves its actor and when its
-## blows land. The moves themselves are key-pose clips: StageClips for the
-## board's figures, and SideMoves for actors of the side-view rig, which
-## brings its own times.
+## blows land. The moves themselves are key-pose clips with times of their
+## own: SideMoves for people, BeastCasting for animals and riders.
 
 ## How an action moves its actor: nowhere, in from a wing, out to a wing,
 ## to a spot or another actor, or up to its target to strike.
-enum Move { NONE, ENTER, EXIT, GO, STRIKE, BACK_OFF }
+enum Move { NONE, ENTER, EXIT, GO, STRIKE }
 
 const SECONDS: String = "seconds"
 const MOVE: String = "move"
@@ -36,7 +35,7 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.gather": {"seconds": 1.4},
 	&"act.hit": {"seconds": 0.6},
 	&"act.block": {"seconds": 0.35},
-	&"act.dodge": {"seconds": 0.45, "move": Move.BACK_OFF},
+	&"act.dodge": {"seconds": 0.45},
 	&"act.roll": {"seconds": 0.7},
 	&"act.fall": {"seconds": 1.3},
 	&"act.rise": {"seconds": 0.9},
@@ -92,29 +91,24 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.stroke_beard": {"seconds": 1.4},
 	&"act.scold": {"seconds": 0.8},
 	&"act.sweep": {"seconds": 1.4},
+	&"act.voice": {"seconds": 1.5},
+	&"act.graze": {"seconds": 3.0},
+	&"act.lie": {"seconds": 1.4},
+	&"act.creep": {"seconds": 0.15, "move": Move.GO},
+	&"act.trot": {"seconds": 0.15, "move": Move.GO},
+	&"act.fly": {"seconds": 0.15, "move": Move.GO},
+	&"act.flap": {"seconds": 1.0},
+	&"act.rear": {"seconds": 1.5},
+	&"act.pounce": {"seconds": 1.0, "move": Move.STRIKE, "strikes": 1},
 	&"act.petrify": {"seconds": 0.8},
 	&"act.thaw": {"seconds": 0.5},
 }
-## Seconds from the start of a strike to the blow, by class; arrows and
-## bolts add their flight.
-const IMPACT_SEC: Dictionary[StringName, float] = {
-	&"class.sword": 0.24, &"class.shield": 0.3, &"class.spear": 0.22, &"class.archer": 0.56, &"class.mage": 0.66, &"class.cavalry": 0.22,
-}
-## How far from the target a blow is struck; long weapons stand off.
-const STRIKE_GAPS: Dictionary[StringName, float] = {&"class.spear": 42.0, &"class.cavalry": 56.0}
-const DEFAULT_STRIKE_GAP: float = 31.0
-const DEFAULT_IMPACT_SEC: float = 0.24
 const FLIGHT_SEC: float = 0.22
 const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom"]
 const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage"]
-## Seconds between the blows of a combo.
-const COMBO_STEP_SEC: float = 0.5
-
-
 ## Walking, running, sprinting: stage units a second.
-const BOARD_SPEEDS := Vector3(48.0, 105.0, 150.0)
-const SIDE_SPEEDS := Vector3(36.0, 84.0, 186.0)
-## A side-view actor gets up to speed, and down again, over this long.
+const SPEEDS := Vector3(36.0, 84.0, 186.0)
+## An actor gets up to speed, and down again, over this long.
 const RAMP_SEC: float = 0.25
 
 
@@ -122,59 +116,67 @@ static func get_move(action_id: StringName) -> Move:
 	return ACTIONS[action_id].get(MOVE, Move.NONE)
 
 
-## The board's figures: seconds from the start of a strike to its blow.
-static func get_impact_sec(class_id: StringName) -> float:
-	return IMPACT_SEC.get(class_id, DEFAULT_IMPACT_SEC)
-
-
 ## How long an action takes besides walking.
 static func get_seconds(action_id: StringName, actor: ScreenplayActor) -> float:
-	if SideCasting.fits(actor) and SideMoves.has_move(action_id):
-		return SideCasting.find_move(action_id, actor).seconds
-	return ACTIONS[action_id][SECONDS]
+	var move := find_move(action_id, actor)
+	return move.seconds if move != null else ACTIONS[action_id][SECONDS]
 
 
 ## When each blow of an action lands, from the action's start after walking.
 static func get_impacts(action_id: StringName, actor: ScreenplayActor) -> PackedFloat32Array:
-	if SideCasting.fits(actor) and SideMoves.has_move(action_id):
-		return SideCasting.find_move(action_id, actor).impacts
-	var impacts := PackedFloat32Array()
-	for blow: int in ACTIONS[action_id].get(STRIKES, 0):
-		impacts.append(get_impact_sec(actor.class_id) + blow * COMBO_STEP_SEC)
-	return impacts
+	var move := find_move(action_id, actor)
+	return move.impacts if move != null else PackedFloat32Array()
 
 
-static func get_strike_gap(actor: ScreenplayActor) -> float:
-	if SideCasting.fits(actor):
-		return SideCasting.get_weapon(actor).gap * SidePuppet.UNIT
-	return STRIKE_GAPS.get(actor.class_id, DEFAULT_STRIKE_GAP)
+## The clip and its times; null for actions without one.
+static func find_move(action_id: StringName, actor: ScreenplayActor) -> SideMoves.Move:
+	if BeastCasting.fits(actor):
+		return BeastCasting.find_move(action_id, actor)
+	return SideCasting.find_move(action_id, actor) if SideMoves.has_move(action_id) else null
+
+
+static func get_strike_gap(action_id: StringName, actor: ScreenplayActor) -> float:
+	if BeastCasting.fits(actor):
+		return BeastCasting.get_strike_gap(action_id, actor)
+	return SideCasting.get_weapon(actor).gap * SidePuppet.UNIT
+
+
+## How close two get to talk: noses do not touch.
+static func get_talk_gap(actor: ScreenplayActor, other: ScreenplayActor) -> float:
+	const TALK_GAP: float = 44.0
+	const AIR: float = 10.0
+	return maxf(TALK_GAP, BeastCasting.get_gap_ahead(actor) + BeastCasting.get_gap_ahead(other) + AIR)
 
 
 ## Its blows leave a slash.
-static func has_blade(actor: ScreenplayActor) -> bool:
-	return not BLUNT_CLASSES.has(actor.class_id)
+static func has_blade(action_id: StringName, actor: ScreenplayActor) -> bool:
+	return not is_animals(action_id, actor) and not BLUNT_CLASSES.has(actor.class_id)
+
+
+## An animal does it, alone or under its rider.
+static func is_animals(action_id: StringName, actor: ScreenplayActor) -> bool:
+	return BeastCasting.fits(actor) and BeastCasting.is_animals(action_id, actor)
 
 
 ## Strikes from where it stands, with something that flies.
 static func is_ranged(action_id: StringName, actor: ScreenplayActor) -> bool:
-	return RANGED_CLASSES.has(actor.class_id) or (action_id == SideMoves.SHOOT and SideCasting.fits(actor))
+	return not is_animals(action_id, actor) and (RANGED_CLASSES.has(actor.class_id) or action_id == SideMoves.SHOOT)
 
 
 ## The stage lets something fly for it: not when it throws its own weapon.
 static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
-	if SideCasting.fits(actor) and SideMoves.has_move(action_id):
-		return SideMoves.MISSILES.has(SideCasting.find_move(action_id, actor).clip_id)
-	return is_ranged(action_id, actor)
+	if is_animals(action_id, actor):
+		return false
+	return SideMoves.has_move(action_id) and SideMoves.MISSILES.has(SideCasting.find_move(action_id, actor).clip_id)
 
 
 ## How long the actor needs for `distance` stage units, going the way of `cue`.
 static func get_travel_sec(distance: float, actor: ScreenplayActor, cue: ScreenplayCue) -> float:
 	if distance <= 0.0:
 		return 0.0
-	var is_side := SideCasting.fits(actor)
-	var speeds := SIDE_SPEEDS if is_side else BOARD_SPEEDS
-	var speed := speeds.z if cue.is_sprinting else (speeds.y if cue.is_running else speeds.x)
-	if is_side:
-		var pace := SideCasting.get_body(actor).pace
-		speed *= pace.z if cue.is_skipping else (pace.y if cue.is_sprinting else pace.x)
-	return distance / speed + (RAMP_SEC if is_side else 0.0)
+	if BeastCasting.fits(actor):
+		return distance / BeastCasting.get_speed(cue, actor) + RAMP_SEC
+	var speed := SPEEDS.z if cue.is_sprinting else (SPEEDS.y if cue.is_running else SPEEDS.x)
+	var pace := SideCasting.get_body(actor).pace
+	speed *= pace.z if cue.is_skipping else (pace.y if cue.is_sprinting else pace.x)
+	return distance / speed + RAMP_SEC

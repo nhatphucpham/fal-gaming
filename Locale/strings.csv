@@ -1027,6 +1027,7 @@ STUDIO_TIME,Thời gian,Time of day
 STUDIO_WEATHER,Thời tiết,Weather
 STUDIO_TRANSITION,Chuyển cảnh,Transition
 STUDIO_NAME,Tên,Name
+STUDIO_BEAST,Con vật,Animal
 STUDIO_GENDER,Giới tính,Gender
 STUDIO_BODY,Dáng người,Body
 STUDIO_WEAPON,Cầm gì,Carries
@@ -1046,9 +1047,11 @@ STUDIO_SKIN,Màu da,Skin
 STUDIO_EYES,Màu mắt,Eyes
 STUDIO_SIZE,Tầm vóc,Size
 STUDIO_RACE,Chủng tộc,Race
+STUDIO_MOUNT,Cưỡi,Rides
 STUDIO_ACTIONS_COME,Đi lại,Coming and going
 STUDIO_ACTIONS_MEET,Với người khác,With others
 STUDIO_ACTIONS_FEEL,Cảm xúc,Feelings
 STUDIO_ACTIONS_FIGHT,Giao đấu,Fighting
 STUDIO_ACTIONS_BODY,Tư thế,Postures
 STUDIO_ACTIONS_LIFE,Đời thường,Everyday
+STUDIO_ACTIONS_BEAST,Con vật,Animals

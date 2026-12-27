@@ -36,6 +36,7 @@ enum {
 	LIPS, BROW, TEAR, LOOK_X, LOOK_Y, PUFF, JAW, ## A face a clip makes, see SideChildFace and SideElderFace; EYES says more there too.
 	WHIRL, SKETCH, FLARE, ## How far a pinwheel has turned and a drawing on the ground has come, see SideToys; the skirt spread by a spin.
 	SHAKE, ## How hard it shivers.
+	ASTRIDE, ## In the saddle: the far leg is behind the horse. SideSeat sets it.
 	COUNT,
 }
 

@@ -10,6 +10,10 @@ extends RefCounted
 var canvas: ShapeCanvas:
 	get:
 		return _brush.canvas
+	set(value):
+		_brush.canvas = value
+## Where the whole figure stands on its canvas.
+var base := Transform2D()
 
 var _brush := SideBrush.new()
 
@@ -18,7 +22,7 @@ var _brush := SideBrush.new()
 ## `ahead` rig units from the figure.
 func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook, face: SideFace, ghost_age: int = -1, ahead: float = 0.0) -> void:
 	var is_plain := ghost_age >= 0
-	_brush.place = Transform2D(0.0, Vector2(ahead, 0.0))
+	_brush.place = base * Transform2D(0.0, Vector2(ahead, 0.0))
 	canvas.transform = _brush.place
 	_brush.is_plain = is_plain
 	var subject := SideSubject.new(frame, strands, look, face, look.get_faded(ghost_age) if is_plain else look.palette, is_plain)

@@ -70,6 +70,8 @@ var trail: Array[TrailPoint] = []
 var afterimages: Array[Afterimage] = []
 var fx := SideFxPlayer.new()
 var is_frozen: bool = false
+## On horseback: holds the figure in the saddle.
+var seat: SideSeat
 
 var _pose := SidePose.new() ## Before arms and reach: what the next move starts from.
 var _arms := SideArms.new()
@@ -232,6 +234,8 @@ func _tick(moved: float) -> void:
 		_shiver(shown)
 	shown.v[SidePose.X] *= reach * body.way_scale
 	shown.v[SidePose.Y] *= body.way_scale
+	if seat != null:
+		seat.lay(shown, body, STEP_SEC)
 	_shown_reach = reach
 	var before := frame
 	frame = SideFrame.new(shown, body)

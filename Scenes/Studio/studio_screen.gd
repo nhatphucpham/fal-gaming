@@ -56,7 +56,6 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	AppLifecycleService.hold_full_frame_rate(self, false)
-	StageLook.forget_all()
 
 
 func _input(event: InputEvent) -> void:

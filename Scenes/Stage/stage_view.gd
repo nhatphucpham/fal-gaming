@@ -19,6 +19,7 @@ const SCENE_FADE_SEC: float = 0.7
 ## stage they are this many units per pixel.
 const SKILL_SCALE: float = 1.0 / 2.0
 const POSTER_CAST: int = 4
+const POSTER_GAP: float = 70.0
 const NARRATOR_COLOR := Color("d9cfba")
 const PLAIN_PLACES: Dictionary[StringName, Color] = StagePlaces.PLAIN
 
@@ -106,7 +107,7 @@ func show_poster() -> void:
 	_screen_fx.clear()
 	var names := _play.cast.keys().slice(0, POSTER_CAST)
 	for index: int in names.size():
-		var x := (index - (names.size() - 1) / 2.0) * StageTimeline.TALK_GAP * 1.6
+		var x := (index - (names.size() - 1) / 2.0) * POSTER_GAP
 		var actor := _get_actor(names[index])
 		actor.place(x, -1.0 if x > 0.0 else 1.0)
 		actor.advance(1.0)
@@ -391,14 +392,15 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 				var far := actor.get_chest() + Vector2(actor.facing * 120.0, 0)
 				_fx.play(&"fx.bolt" if actor.actor.class_id == &"class.mage" else &"fx.arrow", actor.get_launch(), 1.0, target.get_chest() if target != null else far)])
 		_later.append([lands, _land_blow.bind(cue, actor, target, blow == blows - 1)])
-	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5:
+	# An animal's leap ends there by itself.
+	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5 and not BeastCasting.fits(actor.actor):
 		_later.append([cue.get_end() - 0.45, func() -> void:
 			if is_instance_valid(actor):
 				actor.glide(cue.rest_x, 0.3)])
 
 
 func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_last: bool) -> void:
-	var is_cut := StageActions.has_blade(actor.actor) and not StageActions.is_ranged(cue.id, actor.actor)
+	var is_cut := StageActions.has_blade(cue.id, actor.actor) and not StageActions.is_ranged(cue.id, actor.actor)
 	if target == null or not is_instance_valid(target):
 		if is_cut:
 			_fx.play(&"fx.slash", actor.position + Vector2(actor.facing * 12.0, 0), 1.0, actor.position + Vector2(actor.facing * 60.0, 0))

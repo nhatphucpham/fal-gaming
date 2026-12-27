@@ -77,7 +77,8 @@ func aim() -> void:
 	var tall := FIGURE_TALL
 	for actor: StageActor in _cast:
 		if is_instance_valid(actor) and actor.visible and not actor.is_queued_for_deletion():
-			spots.append(actor.get_mark_x())
+			var extra := actor.puppet.get_extra_length()
+			spots.append_array([actor.get_mark_x() - extra, actor.get_mark_x() + extra] as Array[float])
 			tall = maxf(tall, FIGURE_TALL * actor.get_scale_factor())
 	if not spots.is_empty() and not is_nan(_far_x):
 		spots.append(_far_x)
@@ -85,7 +86,7 @@ func aim() -> void:
 		var middle := 0.0 if spots.is_empty() else (float(spots.min()) + float(spots.max())) / 2.0
 		camera.show_wide(middle)
 	elif _kind == Kind.CLOSE:
-		camera.show_close(spots[0], _cast[0].get_head_y(), _cast[0].get_scale_factor())
+		camera.show_close(_cast[0].get_mark_x() + _cast[0].facing * _cast[0].puppet.get_head_x(), _cast[0].get_head_y(), _cast[0].get_frame_scale())
 	else:
 		camera.show_group(spots, tall)
 
