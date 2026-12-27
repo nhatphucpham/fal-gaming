@@ -37,6 +37,7 @@ func _paint_side() -> void:
 	_brush.flush(SidePauperArm.LINE)
 	trunk.paint_details()
 	trunk.paint_belt()
+	SideArmorPainter.paint_chest(_brush, s, trunk.outline)
 	if s.is_front:
 		far.paint()
 		far.paint_hand()
@@ -101,6 +102,7 @@ func _paint_full() -> void:
 		arm.finish_sleeve()
 	trunk.paint_details()
 	trunk.paint_belt()
+	SideArmorPainter.paint_chest(_brush, s, trunk.outline)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	else:

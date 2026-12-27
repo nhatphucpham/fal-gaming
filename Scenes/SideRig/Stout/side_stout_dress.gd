@@ -32,7 +32,7 @@ func _paint_side() -> void:
 	var is_scabbard_near := s.near == SideRig.FAR
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
-		if not s.is_bare:
+		if s.has_scabbard:
 			s.paint_far_arm(_brush, func() -> void: SideStoutArm.new(_brush, s, _tones, s.far, true).paint_hand())
 	_paint_legs([SideStoutLeg.new(_brush, s, _tones, s.far, 1.0), SideStoutLeg.new(_brush, s, _tones, s.near, 0.0)])
 	for part: PackedVector2Array in _coat.neck:
