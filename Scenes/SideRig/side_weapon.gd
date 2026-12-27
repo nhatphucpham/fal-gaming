@@ -34,6 +34,7 @@ static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
 	if not _sets.has(kind):
 		var scripts: Dictionary[SideLook.Weapon, GDScript] = {
 			SideLook.Weapon.NONE: SideWeapon, SideLook.Weapon.SWORD: SideSword, SideLook.Weapon.SPEAR: SideSpear,
+			SideLook.Weapon.CANE: SideCane, SideLook.Weapon.BROOM: SideBroom,
 		}
 		_sets[kind] = scripts[kind].new()
 	return _sets[kind]

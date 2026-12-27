@@ -7,8 +7,10 @@ that know nothing of each other: a body (one per TYPE of character: its
 bones, build and way of walking), an outfit, hair, and a weapon with its
 moves. Four bodies so far: a grown woman (Liễu Mi), a strong man who
 fights with fists or a spear (Thạch Hổ), a slender man, who is a scholar
-(Văn An) or a swordsman (Lục Phong) by his clothes and weapon, and a poor,
-weak man (Tư Còm). A similar character takes a body
+(Văn An) or a swordsman (Lục Phong) by his clothes and weapon, a child
+(Bé Đậu, Cu Tí, Bé Na), who never fights, a stout man (Bác Thịnh), an
+innkeeper, a rich man or a monk by his clothes, and a poor, weak man (Tư
+Còm). A similar character takes a body
 and its moves as they are and changes only clothes, hair and colours. The
 rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
 
@@ -18,20 +20,24 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `ShapeCanvas` (`Native/src/shapes/`), which turns outlines into one
   triangle array.
 - The parts: `SideBody` and `SideBodies` (measures of each type),
-  `SideWeapon` with `SideSword` and `SideSpear` (which clip an action is,
-  how arms carry it), `SideDress` with `SideRobeDress`, `SideBrawlerDress`,
-  `SideScholarDress` and `SidePauperDress` (who paints an outfit), `SideHeads` (whose head),
+  `SideWeapon` with `SideSword`, `SideSpear`, `SideCane` and `SideBroom`
+  (which clip an action is, how arms carry it), `SideShaft` (what is held
+  along a shaft), `SideDress` with `SideRobeDress`, `SideBrawlerDress`,
+  `SideScholarDress`, `SideStoutDress`, `SidePauperDress` and `SideElderDress` (who paints an outfit), `SideHeads` (whose head),
   `SideCords` (what hangs loose from a look).
 - The moves: `SideRig` (joints and the maths), `SidePose` (one pose as a flat
   list of numbers), `SideKeys` (key lists to poses), `SideClips`,
-  `SideGestures`, `SideFistClips`, `SideSpearClips`,
-  `SideScholarClips`, `SideBladeClips` (the swordsman's cuts),
-  `SideStudyClips` with `SideWriting` (reading, writing, tea) and
-  `SidePauperClips` (the clips), `SideGait`, `SideFighterGait`,
-  `SideScholarGait` and `SidePauperGait` (walk, run, sprint).
+  `SideGestures`, `SideFistClips`, `SideSpearClips`, `SideScholarClips`,
+  `SideBladeClips` (the swordsman's cuts), `SideStudyClips` with
+  `SideWriting` (reading, writing, tea), `SideChildClips` (a child's, open
+  to all), `SideStoutClips`, `SidePauperClips`, `SideCaneClips` and
+  `SideLifeClips` (sitting, daily life, old people's gestures) (the clips), `SideGait`, `SideFighterGait`,
+  `SideScholarGait`, `SideChildGait`, `SideStoutGait`, `SidePauperGait` and `SideElderGait` (walk, run, sprint;
+  a child also skips).
 - One moment: `SideMotion` steps the clip or gait, with `SideArms` (supple
   arms), `SideStrands` (hair, ribbons, coat tails, wide
-  sleeves with `SideCuff`), `SideScabbard`, `SideFlight` (a spear in the air), and
+  sleeves with `SideCuff`), `SideScabbard`, `SideFlight` (a spear in the air),
+  `SideBelly` (a heavy belly on springs), and
   gives a `SideFrame` with every joint solved.
 - The picture: `SideFigure` is the node; `SidePainter` hands over to the
   outfit's dress, which goes back to front. The woman's:
@@ -39,14 +45,22 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideArmPainter`, `SideLegPainter`, `SideHipPainter`, `SideClothPainter`
   and `SideGearPainter`; the strong man's: `SideManHead`, `SideManFace`,
   `SideMuscle` and `Brawler/`; the slender man's: `Scholar/`, with
-  `SideTube` for limbs that bend like cloth (`firm` in tight sleeves) and
-  `SideGown`; the poor man's: `Pauper/`; every sword and the fists round its
-  hilt, but for the strong man's: `SideGrip`; a spear: `SideSpearPainter`.
-  All draw through
+  `SideTube` for limbs that bend like cloth (`firm` in
+  tight sleeves) and `SideGown`; the stout man's:
+  `Stout/`, where everything on the trunk lies on `SideStoutShape`, round
+  cross sections that are right from any side; a child's: `Child/`, measures
+  (`SideChild`), gait and clips included; the poor
+  man's: `Pauper/`; the old couple's: `Elder/`; every sword and the fists
+  round its hilt, except the strong man's: `SideGrip`; a spear:
+  `SideSpearPainter`, a cane or broom: `SideCanePainter`. All draw through
   `SideBrush`; `SideTraces` adds
   ground shade, sword trail and wind.
 - Things and effects: `SideProps` (book, fan, brush, cup, sheet in the
-  near hand; bowl and bun by `SideFood`) with `SideFurniture` (desk, tea table, stool); `Fx/`:
+  near hand; the stick and pinwheel of `SideToys`, which also draws a flower
+  on the ground; bowl and bun by
+  `SideFood`; leaf fan, incense, betel, needle and handkerchief by
+  `SideHousewares`) with `SideFurniture` (desk, tea table, stool) and
+  `SideBench`; `Fx/`:
   `SideFxPlayer` starts what the keys ask for, `SideFx` is one effect and
   the table of kinds, painted by `SidePuffFx`, `SideGlintFx`, `SideStoneFx`,
   `SideStoneFist` (both from `SideStone`); `SideInk` keeps the swordsman's
@@ -70,9 +84,21 @@ not drawn on a woman's head.
 | `WOMAN` | `ROBE`, `MODERN` (sweater and jeans) | `LONG`, `SHORT`, `BUN` |
 | `FIGHTER` | `BARE_CHEST`, `WRAP` (short wrapped coat) | `CROPPED`, `TOPKNOT`, `SHAVED` |
 | `SCHOLAR` | `GOWN` (long, wide sleeves), `TUNIC` (to the knees, bracers, boots) | `TOPKNOT`, `HALF_UP`, `PONYTAIL`, `CROPPED`, `SHAVED`; hats `CAP`, `TURBAN` |
+| `CHILD` | `CHILD_COAT` (to the knee, cloth shoes), `CHILD_SHIRT` (short, barefoot) | `BUNS`, `SHORT` (with a flower), `TUFT`, `SHAVED` |
+| `STOUT` | `APRON`, `PLAIN_COAT`, `SILK` (jade pendant, embroidered back), `KASAYA` (a monk's robe) | `TOPKNOT`, `CROPPED`, `SHAVED`; hat `RICH_CAP`; the headband is a headcloth |
 | `PAUPER` | `RAGS` (torn and patched), `HOMESPUN` (the same clothes whole), `GOWN`, `TUNIC` | `TOPKNOT`, `CROPPED`, `LONG`, `SHAVED` |
+| `OLD_MAN` | `ELDER_COAT` (short), `ELDER_LONG_COAT` | `TOPKNOT`, `SHAVED`; hat `TURBAN`; a beard unless told otherwise |
+| `OLD_WOMAN` | the same, in her own colours (`SideElderColors`) | `BUN`; hats `KERCHIEF`, `TURBAN` |
 
-All take every weapon: `NONE`, `SWORD`, `SPEAR`.
+All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
+`BROOM`. The old couple's coats are cut to a `SideElderBody` (hump,
+thickness of the limbs) and are worn by those two only.
+
+A small body scales more than its limbs: `way_scale` how far and high a clip
+goes, `hand_scale`, `stature` (shade, head height, camera), `pace` (how fast
+it goes on stage). A pose can spread each arm sideways (`oF`, `qF`), and make
+a face of its own (`eyes`, `lips`, `brow`), which so far only a child's and
+an old head show; without one the mood of the script shows.
 
 ### The weapon standard
 
@@ -104,14 +130,24 @@ What lets any weapon go with any body:
    they go, so that `SideMotion.reach` brings them to the target.
 6. A body may have its own manner: `SideBody.manners` puts a clip of its own
    in place of one (the woman strikes with the palm, the fighter's fists
-   stay up, the slender man bows deeply and laughs behind his sleeve).
-   `stoop` bends its chest further than every clip says, and `pace`
-   makes it slower on its way. `SideBody.is_harmless` is for children: no weapon, no blow.
+   stay up, the slender man bows deeply and laughs behind his sleeve, the
+   stout man holds his belly). `SideBody.overhead` moves a hand held up over the
+   head where a short arm would hide the face.
+7. `SideBody.is_harmless` is for children: `SideMotion` and `SideCasting` give
+   it no weapon, `SideMoves.CALM` a calm clip in place of every fight, and
+   `ScreenplayParser` tells the writer when a script arms a child or makes it
+   fight.
+8. `SideBody.stoop` bends a chest further than every clip says.
 
 Everyday clips (`SidePauperClips`: hunger, cough, cold, begging, eating,
 sitting, pleading, fainting, thanks) are for every body too. Two pose fields
 serve them: `shake`, how hard one shivers, and `prop`, what the near hand
 holds.
+
+9. A cane or broom can be *planted* (`plant`): its tip stands at `kx`, `ky`
+   on the ground and the arm is solved onto it on every frame, so neither
+   slips. Out of the arm's reach the tip lifts. `loose` leaves it standing
+   alone while the hands are busy. `SideBody.cane` makes it to measure.
 
 `Tests/side_combination_test.gd` holds every body with every weapon to this.
 
@@ -134,14 +170,20 @@ The pose's `prop` puts a thing in the near hand, along the line a blade
 would have; `use` opens, tips or turns it. `table` and `set` bring the
 furniture, made to the body's measure. A hand key `{"at": point}` is a place on
 that furniture, so every body writes on the paper. A figure with a spear
-keeps the spear.
+keeps the spear; a cane is put aside.
+
+Other places for a hand: `{"hip": point}`, `{"knee": point}` and
+`{"head": point}`, each from that part of the body, whatever its size.
+`Table.BENCH` is a bench while `set` goes to 1, and gets a table with a
+teapot as it goes on to 2. Gestures of `SideGestures.SEATED` can be made
+there (`SideMotion.Posture`).
 
 ## Public API
 
 | Member | Kind | Description |
 | --- | --- | --- |
 | `SideFigure.new(look)` | node | `motion`, `look`, `face`; draws only on `refresh()` |
-| `SideMotion.play(id, keeps_facing := true)` | method | Eases into a clip; with `false` it turns to the side first |
+| `SideMotion.play(id, keeps_facing := true, posture := STANDING)` | method | Eases into a clip; with `false` it turns to the side first; `posture`: made on the knees or on a bench |
 | `SideMotion.go(gait)` | method | `travel` (rig units) drives the feet, so a standing foot never slides |
 | `SideMotion.step(seconds)` | method | The only source of time |
 | `SideMotion.reach` | property | Stretches a clip's way ahead so that blows land at any distance |
@@ -160,7 +202,8 @@ keeps the spear.
 | A move | a key list in one of the clip files and, for scripts, an entry in `SideMoves` |
 | An effect | a row in `SideFx`'s table and a function that paints it, its name in a key's `fx` |
 | A thing to hold | an entry in `SideProps.Held` and its painter, `prop` in a clip |
-| Another type (a child, an old man) | an entry in `SideBodies` with its measures and gait, a head and a dress, a `Wardrobe` under its body word |
+| A shaft that is no spear | a constant in `SideShaft`, a `SideCane` of its own |
+| Another type | an entry in `SideBodies` with its measures and gait, a head and a dress, a `Wardrobe` under its body word |
 
 ## Tests
 
@@ -172,15 +215,26 @@ who is cast.
 
 `Tests/side_combination_test.gd`: the weapon standard for every body with
 every weapon (a clip for each action, blows that reach, hands that stay on
-the shaft, feet on the ground, no jumps), a thrown spear, effects that come
+the shaft, feet on the ground, no jumps), a cane that does not slide,
+a thrown spear, effects that come
 and end, a brush that stays on the paper, every outfit and hair of every
-wardrobe, the words that dress a fighter, a scholar, a swordsman or a poor
-man, and what the poor man holds and rests in.
+wardrobe, the words that dress a fighter, a scholar, a swordsman, a poor
+man or the old, and what the poor man holds and rests in. `-- --body=OLD_MAN`
+tests one body, `-- --body=NONE` the rest, so they can run side by side.
+
+`Tests/side_child_test.gd`: the words for children, that none holds a weapon
+or strikes, whatever is asked, that their arms rise in front, their pace and
+size.
+
+`Tests/side_stout_test.gd`: the words that dress a stout man, his clothes and
+hats in every view, a belly that swings and comes to rest, a raised arm that
+leaves his face free.
 
 ## Performance
 
-A figure is one draw call of 5,000 to 9,000 triangles. Painting costs about
-2 ms (the woman, the slender man) to 3.6 ms (the bare-chested man) on a desktop core and a
+A figure is one draw call of 4,000 to 9,000 triangles. Painting costs about
+1.6 ms (a child), 2 ms (the woman, the slender man, the stout man) to 3.6 ms (the
+bare-chested man; the old couple 3.1 to 3.5) on a desktop core and a
 1/30 s step of the motion 0.6 to 1.1 ms, so the stage repaints it 30 times a
 second in action and 15 at rest, and the curves are only as fine as the
 pixels need.
@@ -193,8 +247,15 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.
 - A figure that fades in shows its overlapping pieces.
-- Four types so far: old, fat people, children and other races keep
+- Eight types so far: other races keep
   the board's figure, and so do men in modern clothes or armour.
+- A child's butterfly, kite, chalk squares and tree of the reference are not
+  ported, nor are hats: a child with a hat keeps the board's figure. Clips
+  written for a child look plainer on grown figures, whose faces do not
+  follow them.
+- The stout man's everyday scenes of the reference (eating, carrying
+  a tray, sleeping, picking up a coin) are not script
+  actions yet.
 - Of the swordsman's preview, the dash through bamboo, the leap, and the
   paper background and seal of his critical are not ported.
 - The spear critical's tiger is not drawn; it breaks stone like the fists'.
@@ -202,3 +263,7 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
   shown at the end always reads right.
 - The poor man of the reference also carries a sack of rice; that needs
   things that lie on the stage, which there are none of yet.
+- The bench and its table are seen from the side only. An old man's beard is
+  long or not there; the old have no modern clothes, armour or bare chest.
+- Of the old couple's preview, leaves under the broom and words in the air
+  are not ported.

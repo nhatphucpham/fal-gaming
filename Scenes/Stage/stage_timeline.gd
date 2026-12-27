@@ -106,6 +106,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	var action: Dictionary = StageActions.ACTIONS[cue.id]
 	var performer := _play.cast[cue.actor]
 	cue.is_sprinting = action.get(StageActions.IS_SPRINT, false)
+	cue.is_skipping = action.get(StageActions.IS_SKIP, false)
 	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER
 	if move == StageActions.Move.ENTER:
 		_plan_entrance(cue)
@@ -126,7 +127,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 				cue.to_x = cue.from_x + BACK_OFF * (signf(cue.from_x) if cue.from_x != 0.0 else -1.0)
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
 	if move != StageActions.Move.BACK_OFF:
-		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue.is_running, cue.is_sprinting)
+		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
 		if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
 			cue.move_seconds = cue.asked_seconds
 	_plan_blows(cue)

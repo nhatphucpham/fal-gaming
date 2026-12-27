@@ -4,7 +4,9 @@ extends SceneTree
 # freely on the side-view rig: every body with every weapon has a sound clip
 # for every action, keeps the weapon in its hands, reaches its target and
 # keeps its feet on the ground; and every wardrobe of the casting is drawn.
-# A new body, weapon, outfit or hair is tested by being in its enum.
+# A new body, weapon, outfit or hair is tested by being in its enum. The
+# bodies can be tested side by side, each in a process of its own:
+# `-- --body=OLD_MAN`; `-- --body=NONE` is what is left without them.
 
 const FASTEST: float = 60.0 ## Rig units a step of 1/120 s.
 const GRIP_SLACK: float = 1.0
@@ -14,16 +16,19 @@ const MOST_TRIANGLES: int = 9500
 const PIXEL: float = 0.5
 
 var _failures: int = 0
+var _bodies: Array[SideBodies.Kind] = []
 
 
 func _initialize() -> void:
-	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
+	_read_arguments()
+	for body_kind: SideBodies.Kind in _bodies:
 		for weapon_kind: SideLook.Weapon in SideLook.Weapon.values():
 			var look := SideLook.new(SideLook.Outfit.ROBE, weapon_kind)
 			look.body = body_kind
-			_test_standard(look)
+			if not SideBodies.get_body(body_kind).is_harmless:
+				_test_standard(look)
+				_test_reach(look)
 			_test_actions(look)
-			_test_reach(look)
 			_test_gaits(look)
 			if weapon_kind != SideLook.Weapon.NONE:
 				_test_hafts(look)
@@ -35,9 +40,20 @@ func _initialize() -> void:
 	_test_slender_words()
 	_test_poor_words()
 	_test_poor_clips()
+	_test_elder_words()
+	_test_cane()
 	if _failures == 0:
 		print("side_combination_test: OK")
 	quit(1 if _failures > 0 else 0)
+
+
+func _read_arguments() -> void:
+	_bodies.assign(SideBodies.Kind.values())
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--body="):
+			_bodies.clear()
+			if argument != "--body=NONE":
+				_bodies.append(SideBodies.Kind[argument.trim_prefix("--body=")])
 
 
 func _check(condition: bool, what: String) -> void:
@@ -83,10 +99,11 @@ func _test_actions(look: SideLook) -> void:
 		_check(lowest < DEEPEST, "%s stays on the ground: %.1f" % [what, lowest])
 
 
-# The hand is on the weapon, wherever along it.
+# The hand is on the shaft, wherever along it, unless it lets go or is on its
+# way from the belly.
 func _check_grip(motion: SideMotion, what: String) -> void:
 	var frame := motion.frame
-	if motion.weapon != SideWeapon.get_weapon(SideLook.Weapon.SPEAR) or frame.is_weapon_free or frame.pose.v[SidePose.HOLD] < 0.99:
+	if frame.is_weapon_free or frame.pose.v[SidePose.HOLD] < 0.99 or frame.pose.v[SidePose.LOOSE] > 0.0 or frame.pose.v[SidePose.IN] > 0.0:
 		return
 	var butt := frame.at[SideRig.BUTT]
 	var tip := frame.at[SideRig.TIP]
@@ -125,7 +142,7 @@ func _get_haft_gap(frame: SideFrame) -> float:
 		return INF
 	var hand := frame.local[SideRig.HA]
 	var ahead := SideRig.dir(v[SidePose.SA], 1.0) if is_spear else (frame.local[SideRig.TIP] - hand).normalized()
-	var behind := frame.body.forearm if is_spear else frame.body.hilt_length - frame.body.guard_at.x
+	var behind := minf(v[SidePose.GF], frame.body.forearm) if is_spear else frame.body.hilt_length - frame.body.guard_at.x
 	var end := hand - ahead * behind
 	return end.distance_to(Geometry2D.get_closest_point_to_segment(end, frame.local[SideRig.EL], frame.local[SideRig.WR]))
 
@@ -219,6 +236,8 @@ func _test_gaits(look: SideLook) -> void:
 # A thrown spear leaves the hand, flies ahead and is in the hand at the end.
 func _test_throw() -> void:
 	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
+		if SideBodies.get_body(body_kind).is_harmless:
+			continue
 		var look := SideLook.new(SideLook.Outfit.ROBE, SideLook.Weapon.SPEAR)
 		look.body = body_kind
 		var motion := SideMotion.new(look)
@@ -236,6 +255,8 @@ func _test_throw() -> void:
 func _test_wardrobes() -> void:
 	var face := SideFace.new()
 	for wardrobe: SideCasting.Wardrobe in SideCasting.get_wardrobes():
+		if not _bodies.has(wardrobe.body):
+			continue
 		for outfit: SideLook.Outfit in _unique(wardrobe.dresses.values()):
 			for hair: SideLook.Hair in _unique(wardrobe.hairs.values()):
 				for weapon: SideLook.Weapon in SideLook.Weapon.values():
@@ -245,6 +266,7 @@ func _test_wardrobes() -> void:
 					look.has_headband = wardrobe.hats.has(&"hat.band")
 					look.has_beard = wardrobe.takes_beard
 					look.has_beads = wardrobe.takes_beads
+					look.has_flower = wardrobe.has_flower
 					_check_painting(look, face)
 			for hat_id: StringName in wardrobe.hats:
 				var look := SideLook.new(outfit)
@@ -252,6 +274,8 @@ func _test_wardrobes() -> void:
 				look.hair = wardrobe.hairs[&""]
 				look.hat = SideCasting.HATS.get(hat_id, SideLook.Hat.NONE)
 				_check_painting(look, face)
+			if SideBodies.get_body(wardrobe.body).is_harmless:
+				continue
 			for weapon: SideLook.Weapon in SideLook.Weapon.values():
 				_check_weapon_is_seen(wardrobe.body, outfit, weapon, face)
 
@@ -413,3 +437,59 @@ func _test_poor_clips() -> void:
 			puppet.advance(0.1, 0.0)
 			_check(not puppet.is_down(), "he gets up again")
 	puppet.free()
+
+
+# The words of a script that dress the old.
+func _test_elder_words() -> void:
+	var play := ScreenplayParser.parse("""Nhân vật Ông Bách: ông lão
+Nhân vật Bà Mận: bà lão, áo đỏ
+Nhân vật Ông Lang: nam, người già, áo dài, khăn xếp, tay không
+Nhân vật Bà Tú: cụ bà, áo dài, khăn mỏ quạ, chổi
+Nhân vật Cụ Tổ: ông cụ, thương, đầu trọc
+Nhân vật Mi: nữ, gậy
+Cảnh: rừng trúc
+Ông Bách ngồi xuống
+Bà Mận nhai trầu
+Ông Bách vuốt râu
+Bà Tú quét sân
+Ông Bách mắng Bà Mận
+Bà Mận: Ông ngồi xuống đi.
+""")
+	_check(play.is_valid(), "the cast reads: %s" % ", ".join(play.problems))
+	for actor_name: String in play.cast:
+		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
+	var bach := SideCasting.make_look(play.cast["Ông Bách"])
+	_check(bach.body == SideBodies.Kind.OLD_MAN and bach.weapon == SideLook.Weapon.CANE and bach.hair == SideLook.Hair.TOPKNOT and bach.has_beard, "white topknot, beard and cane")
+	var man := SideCasting.make_look(play.cast["Bà Mận"])
+	_check(man.body == SideBodies.Kind.OLD_WOMAN and man.weapon == SideLook.Weapon.NONE and man.hair == SideLook.Hair.BUN and not man.has_beard, "a bun and empty hands")
+	var lang := SideCasting.make_look(play.cast["Ông Lang"])
+	_check(lang.outfit == SideLook.Outfit.ELDER_LONG_COAT and lang.hat == SideLook.Hat.TURBAN and lang.weapon == SideLook.Weapon.NONE, "a long coat, a turban, bare hands")
+	var tu := SideCasting.make_look(play.cast["Bà Tú"])
+	_check(tu.outfit == SideLook.Outfit.ELDER_LONG_COAT and tu.hat == SideLook.Hat.KERCHIEF and tu.weapon == SideLook.Weapon.BROOM, "a long coat, a kerchief, a broom")
+	var founder := SideCasting.make_look(play.cast["Cụ Tổ"])
+	_check(founder.weapon == SideLook.Weapon.SPEAR and founder.hair == SideLook.Hair.SHAVED, "an old man takes any weapon")
+	_check(SideCasting.make_look(play.cast["Mi"]).weapon == SideLook.Weapon.CANE, "anybody takes a cane")
+
+
+# A cane on the ground stays where it is while its owner walks past it.
+func _test_cane() -> void:
+	const SLOW: float = 60.0
+	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
+		if SideBodies.get_body(body_kind).is_harmless:
+			continue
+		var look := SideLook.new(SideLook.Outfit.ROBE, SideLook.Weapon.CANE)
+		look.body = body_kind
+		var motion := SideMotion.new(look)
+		motion.go(SideMotion.Gait.WALK)
+		motion.step(0.5)
+		var slid := 0.0
+		var last := Vector2.INF
+		for _step: int in 160:
+			motion.travel += SLOW * SideMotion.STEP_SEC
+			motion.step(SideMotion.STEP_SEC)
+			var tip := motion.frame.at[SideRig.TIP] + Vector2(motion.travel, 0.0)
+			var is_planted := tip.y > -0.05
+			if is_planted and last != Vector2.INF:
+				slid = maxf(slid, absf(tip.x - last.x))
+			last = tip if is_planted else Vector2.INF
+		_check(slid < 0.6, "%s: the cane slides %.2f a step" % [_name(look), slid])

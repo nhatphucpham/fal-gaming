@@ -19,8 +19,11 @@ const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.laugh": &"mood.happy", &"act.cheer": &"mood.happy", &"act.cry": &"mood.sad", &"act.rage": &"mood.angry", &"act.attack": &"mood.angry",
 	&"act.combo": &"mood.angry", &"act.critical": &"mood.angry", &"act.skill": &"mood.angry", &"act.tremble": &"mood.fear", &"act.fall": &"mood.hurt",
 	&"act.kneel": &"mood.hurt", &"act.block": &"mood.cold", &"act.bow": &"mood.cold", &"act.shoot": &"mood.cold", &"act.shy": &"mood.happy",
+	&"act.wave": &"mood.happy", &"act.clap": &"mood.happy", &"act.skip": &"mood.happy", &"act.hop": &"mood.happy", &"act.spin": &"mood.happy",
+	&"act.draw": &"mood.happy", &"act.pinwheel": &"mood.happy", &"act.sulk": &"mood.angry", &"act.trip": &"mood.hurt", &"act.hide": &"mood.cold",
 	&"act.hungry": &"mood.hurt", &"act.cough": &"mood.hurt", &"act.shiver": &"mood.hurt", &"act.beg": &"mood.sad", &"act.eat": &"mood.happy",
 	&"act.huddle": &"mood.sad", &"act.plead": &"mood.sad", &"act.faint": &"mood.hurt", &"act.thank": &"mood.happy",
+	&"act.scold": &"mood.angry", &"act.tell": &"mood.happy",
 }
 
 var actor: ScreenplayActor
@@ -28,6 +31,7 @@ var puppet: StagePuppet
 ## 1 looks right, -1 left.
 var facing: float = 1.0
 
+## Beside a grown figure: for the camera and the effects.
 var _body_scale: float = 1.0
 var _move_from: float = 0.0
 var _move_to: float = 0.0
@@ -38,8 +42,12 @@ var _is_speaking: bool = false
 
 func _init(cast_actor: ScreenplayActor, clock: Callable) -> void:
 	actor = cast_actor
-	_body_scale = BIG_SCALE if cast_actor.is_big else (SMALL_SCALE if cast_actor.is_small else 1.0)
+	var is_side := SideCasting.fits(cast_actor)
+	# The side rig has bodies that are small by themselves.
+	_body_scale = BIG_SCALE if cast_actor.is_big else (SMALL_SCALE if cast_actor.is_small and not is_side else 1.0)
 	puppet = StagePuppet.make(cast_actor, clock, _body_scale)
+	if is_side:
+		_body_scale *= SideCasting.get_body(cast_actor).stature
 	add_child(puppet)
 
 
