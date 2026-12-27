@@ -44,7 +44,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Tên:` | The film's title, also on the poster |
 | `Khung:` | `dọc` (9:16, the default), `ngang` (16:9), `vuông` |
 | `Phụ đề: tắt` | No subtitles |
-| `Nhân vật <tên>:` | Gender, weapon, race, build, body (`võ sĩ`, `lực lưỡng`, `thư sinh`, `kiếm khách`), clothes (`mình trần`, `võ phục`, `áo dài`, `áo ngắn`, `đồ hiện đại`), `khăn nho`, `khăn xếp`, `chuỗi hạt`, `tóc`, `áo`, `da`, `mắt`, `mũ`, `râu`, `giọng <tên giọng> <trầm/cao/chậm/nhanh/già>`; commas between, any order |
+| `Nhân vật <tên>:` | Gender, weapon, race, build, body (`võ sĩ`, `lực lưỡng`, `thư sinh`, `kiếm khách`, `bé gái`, `bé trai`, `trẻ con`), clothes (`mình trần`, `võ phục`, `áo dài`, `áo ngắn`, `đồ hiện đại`), `khăn nho`, `khăn xếp`, `chuỗi hạt`, `tóc`, `áo`, `da`, `mắt`, `mũ`, `râu`, `giọng <tên giọng> <trầm/cao/chậm/nhanh/già>`; commas between, any order |
 | `Cảnh:` | A new place, with a time of day and weather |
 | `<tên> (<cảm xúc>): <lời>` | A spoken line; `hét` and `thì thầm` change the voice |
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
@@ -99,5 +99,7 @@ saving, a performance of every action and effect, and the studio.
 ## Known limits
 
 - Vietnamese only.
+- A child (`bé gái`, `trẻ con`...) with a weapon, or told to fight, is a problem
+  for the writer (`ScreenplayParser.VIOLENT_ACTIONS`).
 - No branches, variables or loops: a film is one line of time.
 - The web plays only baked voices; other lines move the mouth in silence.

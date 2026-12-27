@@ -12,7 +12,10 @@ const STEP_SEC: float = 0.26
 const SHADOW := Color(0.05, 0.05, 0.1, 0.28)
 ## Actions played as another one.
 const STAND_INS: Dictionary[StringName, StringName] = {
-	&"act.roll": &"act.jump", &"act.shy": &"act.nod", &"act.read": &"act.think", &"act.write": &"act.think",
+	&"act.roll": &"act.jump", &"act.shy": &"act.nod", &"act.wave": &"act.cheer", &"act.clap": &"act.cheer", &"act.hop": &"act.jump",
+	&"act.spin": &"act.jump", &"act.sulk": &"act.rage", &"act.trip": &"act.stagger", &"act.hide": &"act.cry", &"act.draw": &"act.think",
+	&"act.pinwheel": &"act.nod",
+	&"act.read": &"act.think", &"act.write": &"act.think",
 	&"act.fan": &"act.nod", &"act.drink": &"act.nod", &"act.recite": &"act.think",
 }
 

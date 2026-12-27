@@ -9,7 +9,6 @@ extends StagePuppet
 ## Stage units to a rig unit: the rig is 100 tall, stage figures 60.
 const UNIT: float = 0.6
 const HEAD_Y: float = -52.0
-const CHEST_Y: float = -41.0
 const DOWN_LOW: float = 42.0
 const KNEELING_LOW: float = 14.0
 ## Repaints on one of this many shared steps while calm.
@@ -77,7 +76,10 @@ func start_moving(cue: ScreenplayCue) -> void:
 	_rest_id = &"clip.stand"
 	_reach = 1.0
 	figure.motion.reach = 1.0
-	figure.motion.go(SideMotion.Gait.RUN if cue.is_running else SideMotion.Gait.WALK)
+	if cue.is_skipping:
+		figure.motion.go(SideMotion.Gait.SKIP)
+	else:
+		figure.motion.go(SideMotion.Gait.RUN if cue.is_running else SideMotion.Gait.WALK)
 	figure.motion.effort_goal = 1.0 if cue.is_sprinting else 0.0
 
 
@@ -174,11 +176,11 @@ func get_head_y() -> float:
 		low = DOWN_LOW
 	elif _is_kneeling:
 		low = KNEELING_LOW
-	return (HEAD_Y + low) * body_scale
+	return (HEAD_Y + low) * figure.motion.body.stature * body_scale
 
 
 func get_chest_y() -> float:
-	return CHEST_Y * body_scale
+	return -figure.motion.body.chest_height * UNIT * body_scale
 
 
 func advance(delta: float, x: float) -> void:
@@ -231,7 +233,7 @@ func _refresh_when_due() -> void:
 		return
 	_is_dirty = false
 	figure.face.is_blinking = _redraws.get_blink() == 1
-	if figure.face.is_crying:
+	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY:
 		figure.face.tear_phase = fposmod(_clock.call() * 0.8, 1.0)
 	figure.scale = Vector2(facing, 1.0) * UNIT * body_scale
 	_painted_x = _x
