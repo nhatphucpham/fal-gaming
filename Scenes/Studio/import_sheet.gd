@@ -21,7 +21,7 @@ func _init() -> void:
 	super("STUDIO_IMPORT")
 	body.add_child(StudioKit.make_label("STUDIO_IMPORT_ABOUT"))
 	body.add_child(StudioKit.make_row([
-		StudioKit.make_icon_text_button(&"text", "STUDIO_IMPORT_PASTE", _paste), StudioKit.make_icon_text_button(&"import", "STUDIO_IMPORT_FILE", func() -> void: TextFiles.open(self, take)),
+		StudioKit.make_tool_button(&"text", "STUDIO_IMPORT_PASTE", _paste), StudioKit.make_tool_button(&"import", "STUDIO_IMPORT_FILE", func() -> void: TextFiles.open(self, take)),
 	]))
 	body.add_child(_result)
 
@@ -61,7 +61,7 @@ func _show_problems(problems: Array[String]) -> void:
 		_result.add_child(StudioKit.make_label(tr("STUDIO_MORE_FORMAT") % (problems.size() - MAX_PROBLEMS), &"DimLabel", true))
 	# To be sent back to whoever, or whatever, wrote it. On a page of its
 	# own, whose copy button a phone's browser obeys.
-	_result.add_child(StudioKit.make_icon_text_button(&"copy", "STUDIO_IMPORT_COPY_PROBLEMS", _write_page.bind("\n".join(problems), "", func(_text: String) -> void: pass)))
+	_result.add_child(StudioKit.make_tool_button(&"copy", "STUDIO_IMPORT_COPY_PROBLEMS", _write_page.bind("\n".join(problems), "", func(_text: String) -> void: pass)))
 
 
 func _paste() -> void:
