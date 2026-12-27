@@ -9,6 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: "Xuất phim" makes the video right in the app, 1080p or 720p,
+  with voices, music and sounds. On Windows it lands in the Videos folder; in
+  a browser (Chrome, Edge, Safari on iPhones from iOS 16.4) it is saved or
+  shared from the page. Nothing needs to be installed.
 - Xưởng phim is now laid out like a film studio: a timeline shows the whole
   film, its scenes and when people speak, act, and sounds play; tap a scene to
   go there. New controls: scene back and on, replay, sound, a large picture,

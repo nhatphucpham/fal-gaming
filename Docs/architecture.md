@@ -80,7 +80,9 @@
   icons and fonts (see [Studio](systems/studio.md)). `Scenes/SideRig/` is the side-view figure of
   films (see [Side rig](systems/side_rig.md)), drawn with the native
   `ShapeCanvas` (`Native/src/shapes/`).
-  `Tools/render_screenplay.py` films them.
+  `Systems/Film/` and `Native/src/film/` make video files of them inside the
+  app (see [Film export](systems/film_export.md)), and
+  `Tools/render_screenplay.py` on a server.
 - `Systems/` holds GDScript bridge services and data scripts, one folder per
   system. `Systems/Content/` has `Catalog` (lookup and validation),
   `SandboxData`, `UnitStats` (player-facing stats, derived through

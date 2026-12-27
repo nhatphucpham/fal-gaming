@@ -35,7 +35,8 @@ does not use the battle simulation.
 ## Behaviour
 
 - Time comes only from `StageView.advance(delta)`, so a film drawn slower
-  than real time is the same as the preview.
+  than real time is the same as the preview. Fades go through `StageFades`
+  and the riders' `PoseAnimator` is stepped by its puppet, never by the tree.
 - A melee action runs up to its target, lands its blows at `impacts` (one
   or several) and steps back; ranged ones stay. How long an action takes,
   when it lands and how close it starts are the actor's own: the timeline
@@ -63,6 +64,9 @@ does not use the battle simulation.
 | `finished` | signal | At the end, once |
 
 ## Filming
+
+The app films by itself: see [Film export](film_export.md). On a server
+without a screen:
 
 ```
 python3 Tools/render_screenplay.py Screenplays/ke_giu_cua_ai.txt film.mp4
@@ -96,8 +100,6 @@ Then add its words to the vocabulary.
 
 ## Known limits
 
-- Films are made on a computer with the tool; the app itself, and the web
-  page, only preview.
 - Pausing starts the music over; the voice goes on where it was.
 - Riders are still the board's figures, everyone else is the side rig's.
   Modern clothes are cut for grown women and slender men; the parser says so

@@ -285,7 +285,11 @@ func _open_agent_export() -> void:
 
 
 func _open_export() -> void:
-	_say(tr("STUDIO_COMING"))
+	if not _is_ready_to_play:
+		# The page already says what is wrong, or that it is loading.
+		return
+	_pause()
+	add_child(ExportSheet.new(screenplay))
 
 
 func _open_games() -> void:

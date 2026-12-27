@@ -1,0 +1,91 @@
+# Film export
+
+## Purpose
+
+Turns the open screenplay into a video file inside the running app ("Xuất
+phim" in the studio): nothing to install, no command to type. What is
+filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
+
+| Runs on | Encoder | File |
+| --- | --- | --- |
+| Windows app and editor | Media Foundation, part of Windows 10 and 11 (the N editions need Microsoft's Media Feature Pack) | MP4, H.264 and AAC, in the person's Videos folder under `Falemag` |
+| Web, Chrome and Edge, Safari 26 or later | the browser's WebCodecs | MP4, H.264 and AAC (Opus where the browser has no AAC), saved or shared from the page |
+| Web, iPhone with iOS 16.4 to 18 | WebCodecs for the pictures; it encodes no sound there, so that stays PCM | `.mov`, H.264 and PCM, a bit larger |
+| Linux, macOS | `ffmpeg`, when it is on the PATH | MP4, H.264 and AAC |
+| Android app | none yet: the page says so | |
+
+`Tools/render_screenplay.py` stays for servers without a screen.
+
+## Layer and files
+
+- `Native/src/film/`: `FilmTools` (RGBA to I420, sound mix, bytes to the web
+  page) and `WindowsFilmWriter` (the MP4 on Windows). Media Foundation is
+  looked up at run time, so a Windows without it still starts the app.
+- `Systems/Film/`: `FilmEncoder` with `WindowsFilmEncoder`, `WebFilmEncoder`
+  and `FfmpegFilmEncoder`; `film_page.js` (WebCodecs and the MP4 writer, put
+  into the page when a film starts); `FilmSound`, the sound track;
+  `FilmFiles`, names and folders.
+- `Scenes/Stage/film_export.gd` (`FilmExport`) films; `Scenes/Studio/export_sheet.gd`
+  (`ExportSheet`) is the page.
+- Depends on: [Stage](stage.md), [Audio](audio.md), [Voice](voice.md),
+  [App lifecycle](app_lifecycle.md).
+
+## Behaviour
+
+- `FilmExport` opens the screenplay on a `StageView` of its own in a
+  `SubViewport` of the film's size and moves it 1/30 s at a time with
+  `StageView.advance()`. Each step gives one picture and 1600 samples of
+  sound, so a slow device takes longer and makes the same film.
+- During a step `AudioService.film` is set, and everything played goes to
+  `FilmSound` instead of the speakers: voice, effects and music with the
+  levels of their buses, music turned down under a voice, then 4.5 dB louder
+  with rounded peaks (about -16 LUFS for the sample). A muted app still
+  makes a film with sound. A sound played outside a step, like a button's,
+  is not in the film.
+- Colours are BT.709, limited range, converted here for every encoder.
+- The page (`film_page.js`) keeps the film in memory until it is saved, and
+  a browser tab in the background stops: the page asks to stay open. It
+  holds the screen awake where the browser lets it.
+- On Windows the film is `<name>.part.mp4` until it is done; cancelling
+  removes it. Vsync is off meanwhile, and a minimized app goes on filming.
+
+## Public API
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `FilmExport.is_available()` | static | Whether this device can film |
+| `FilmExport.get_film_size(screenplay, short_side)` | static | The film's pixels |
+| `start(screenplay, voices, short_side)` | method | Films; add the node to the tree first |
+| `cancel()` | method | Stops and removes what was written; so does freeing the node |
+| `get_picture()` | method | The picture being filmed, as a texture |
+| `progressed(share)`, `finished()`, `failed(reason)` | signals | |
+| `encoder.path` | property | The finished file; empty on the web |
+| `encoder.open()`, `encoder.reveal()` | methods | Open or share it; show its folder or download it |
+
+Without the page, for a check on a machine with a screen:
+
+```bash
+godot --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_cua_ai.txt films 720
+```
+
+## How to extend
+
+- Another platform: a `FilmEncoder` of its own, returned by
+  `FilmEncoder.make()`. Its steps must not be coroutines (see the class).
+- Another size: `ExportSheet.SHORT_SIDES`.
+- Something on the stage that moves by itself must move in `advance()`, not
+  in `_process()`, a `Tween` or a `Timer`, which run by the clock on the
+  wall; for a slow change of colour use `StageFades`.
+
+## Tests
+
+`Tests/film_test.gd`: colours, mix, the sample's sound track, names, fades,
+and a two-second film through this machine's encoder. CI runs it on Linux
+and, with the encoder required, on Windows, where it also films the sample
+and keeps the file as the artifact `falemag-windows-film`.
+
+## Known limits
+
+- The browsers' part is tried by hand only (CI has none).
+- 30 pictures a second; no choice of folder.
+- The whole film is in the browser's memory: about 42 MB a minute at 1080p.

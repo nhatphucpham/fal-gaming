@@ -1,0 +1,189 @@
+class_name FilmExport
+extends Node
+## Films a screenplay inside the running app: a stage of its own in a
+## SubViewport, stepped one film frame at a time, its pictures and its
+## sound given to the device's FilmEncoder. A slow device takes longer and
+## makes the same film. Add it to the tree, then start().
+## [codeblock]
+## var film := FilmExport.new()
+## add_child(film)
+## film.finished.connect(func() -> void: film.encoder.open())
+## film.start(screenplay, voices, 1080)
+## [/codeblock]
+
+signal progressed(share: float)
+signal finished()
+## `reason` is technical, for a log or small print.
+signal failed(reason: String)
+
+const FPS: int = 30
+## How often progressed is emitted, in film frames.
+const PROGRESS_FRAMES: int = 6
+
+var encoder: FilmEncoder
+var stage: StageView
+
+var _viewport: SubViewport
+var _sound: FilmSound
+var _is_running: bool = false
+var _frame_count: int = 0
+var _sample_count: int = 0
+var _old_vsync: DisplayServer.VSyncMode
+
+
+## Whether this device can make films at all.
+static func is_available() -> bool:
+	return DisplayServer.get_name() != "headless" and FilmEncoder.make() != null
+
+
+## The film's pixels when its shorter side has `short_side`, both even.
+static func get_film_size(screenplay: Screenplay, short_side: int) -> Vector2i:
+	var frame := screenplay.get_frame_size()
+	var scale := float(short_side) / mini(frame.x, frame.y)
+	return Vector2i(roundi(frame.x * scale / 2.0) * 2, roundi(frame.y * scale / 2.0) * 2)
+
+
+func _exit_tree() -> void:
+	cancel()
+	if encoder != null:
+		# Frees a finished film the page still holds.
+		encoder.cancel()
+
+
+## Makes the film; ends with finished or failed, unless cancelled.
+func start(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream], short_side: int) -> void:
+	assert(not _is_running, "Film: already filming")
+	_is_running = true
+	_old_vsync = DisplayServer.window_get_vsync_mode()
+	var size := get_film_size(screenplay, short_side)
+	encoder = FilmEncoder.make()
+	if encoder == null:
+		_fail("no encoder on this device")
+		return
+	_set_stage(screenplay, voices, size)
+	AppLifecycleService.hold_full_frame_rate(self, true)
+	if not OS.has_feature("web"):
+		# As fast as the machine can, not as fast as the screen shows.
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	encoder.start(screenplay.title, size, FPS)
+	if not await _is_ready():
+		return
+	stage.play()
+	while stage.is_playing:
+		if not await _film_frame(size) or not await _is_ready():
+			return
+	progressed.emit(1.0)
+	# Shown before a finish that may hold the app for a moment.
+	await get_tree().process_frame
+	if not _is_running:
+		return
+	encoder.finish()
+	if not await _is_ready():
+		return
+	_clear_stage()
+	finished.emit()
+
+
+## Stops filming and leaves nothing behind. A finished film stays.
+func cancel() -> void:
+	if not _is_running:
+		return
+	_clear_stage()
+	if encoder != null:
+		encoder.cancel()
+
+
+func is_running() -> bool:
+	return _is_running
+
+
+## What is being filmed, to show meanwhile.
+func get_picture() -> Texture2D:
+	return _viewport.get_texture() if _viewport != null else null
+
+
+# Waits for the encoder; false once the film has failed or was cancelled.
+func _is_ready() -> bool:
+	while _is_running and encoder.problem == "" and encoder.is_busy():
+		await get_tree().process_frame
+	if _is_running and encoder.problem != "":
+		_fail(encoder.problem)
+	return _is_running
+
+
+# The next picture and its sound, to the encoder; false when cancelled.
+func _film_frame(size: Vector2i) -> bool:
+	await get_tree().process_frame
+	if not _is_running:
+		return false
+	_step()
+	if DisplayServer.window_can_draw():
+		await RenderingServer.frame_post_draw
+	else:
+		# Minimized: the app draws nothing by itself, the film goes on.
+		RenderingServer.force_draw(false)
+	if not _is_running:
+		return false
+	var picture := _viewport.get_texture().get_image()
+	if picture == null or picture.is_empty():
+		_fail("no picture")
+		return false
+	if picture.get_format() != Image.FORMAT_RGBA8:
+		picture.convert(Image.FORMAT_RGBA8)
+	encoder.add_frame(FilmTools.to_i420(picture.get_data(), size.x, size.y))
+	_frame_count += 1
+	# Whole samples that never drift from the pictures.
+	var due := _frame_count * FilmEncoder.SOUND_RATE / FPS
+	var samples := _sound.take(due - _sample_count)
+	_sample_count = due
+	if encoder.problem == "":
+		encoder.add_sound(samples)
+	if _frame_count % PROGRESS_FRAMES == 0:
+		progressed.emit(clampf(stage.time / stage.timeline.total_seconds, 0.0, 1.0))
+	return true
+
+
+# One film frame of the stage, its sounds caught for the film.
+func _step() -> void:
+	Sound.set_film(_sound)
+	stage.advance(1.0 / FPS)
+	Sound.set_film(null)
+
+
+func _set_stage(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream], size: Vector2i) -> void:
+	_frame_count = 0
+	_sample_count = 0
+	_sound = FilmSound.new()
+	_viewport = SubViewport.new()
+	_viewport.size = size
+	# The stage is laid out in design pixels and drawn at the film's.
+	_viewport.size_2d_override = screenplay.get_frame_size()
+	_viewport.size_2d_override_stretch = true
+	_viewport.disable_3d = true
+	_viewport.gui_disable_input = true
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	stage = StageView.new()
+	stage.size = Vector2(screenplay.get_frame_size())
+	_viewport.add_child(stage)
+	add_child(_viewport)
+	# Stepped by _film(), not by the tree, which turns this on as it enters.
+	stage.set_process(false)
+	stage.open(screenplay, voices)
+
+
+func _clear_stage() -> void:
+	_is_running = false
+	AppLifecycleService.hold_full_frame_rate(self, false)
+	if not OS.has_feature("web"):
+		DisplayServer.window_set_vsync_mode(_old_vsync)
+	_sound = null
+	stage = null
+	if _viewport != null:
+		_viewport.queue_free()
+		_viewport = null
+
+
+func _fail(reason: String) -> void:
+	push_warning("Film: %s" % reason)
+	cancel()
+	failed.emit(reason)

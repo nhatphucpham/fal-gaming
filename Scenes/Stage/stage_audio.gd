@@ -44,13 +44,16 @@ func _exit_tree() -> void:
 
 
 func speak(stream: AudioStream) -> void:
+	if Sound.get_film() != null:
+		Sound.get_film().speak(stream)
+		return
 	_voice.stream = stream
 	if stream != null:
 		_voice.play()
 
 
 func is_speaking() -> bool:
-	return _voice.playing
+	return Sound.get_film().is_speaking() if Sound.get_film() != null else _voice.playing
 
 
 func play_music(music_id: StringName, level_id: StringName = &"level.normal") -> void:
@@ -72,6 +75,8 @@ func set_paused(is_paused: bool) -> void:
 
 ## Ends the voice and the stage's own music (never another screen's).
 func stop() -> void:
+	if Sound.get_film() != null:
+		Sound.get_film().speak(null)
 	_voice.stop()
 	_voice.stream_paused = false
 	if _music_id != &"":
@@ -79,9 +84,13 @@ func stop() -> void:
 
 
 func advance(delta: float) -> void:
-	var to_db := DUCK_DB if _voice.playing else 0.0
-	if _music_bus >= 0 and _duck != to_db:
-		_duck = move_toward(_duck, to_db, DUCK_PER_SEC * delta)
+	var to_db := DUCK_DB if is_speaking() else 0.0
+	if _duck == to_db:
+		return
+	_duck = move_toward(_duck, to_db, DUCK_PER_SEC * delta)
+	if Sound.get_film() != null:
+		Sound.get_film().set_duck(_duck)
+	elif _music_bus >= 0:
 		AudioServer.set_bus_volume_db(_music_bus, _music_db + _duck)
 
 
