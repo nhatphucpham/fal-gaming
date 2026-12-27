@@ -70,8 +70,11 @@ func start() -> void:
 	if not is_inside_tree() or film == null:
 		return
 	_started_msec = Time.get_ticks_msec()
+	var picture := body.get_child(0) as TextureRect
 	film.start(_screenplay, _voices, short_side)
-	(body.get_child(0) as TextureRect).texture = film.get_picture()
+	# An encoder that refuses at once has already led to the failure page.
+	if film != null:
+		picture.texture = film.get_picture()
 
 
 func _show_filming() -> void:

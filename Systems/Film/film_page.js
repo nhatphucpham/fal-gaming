@@ -81,7 +81,8 @@ window.falemagFilm = (function () {
 			const skip = head ? head.getUint16(10, true) : 312;
 			return box('Opus', ...start, box('dOps', u8(0, 2), u16(skip), u32(film.soundRate), u16(0), u8(0)));
 		}
-		const setup = track.setup;
+		// AAC-LC, 48 kHz, stereo, should the encoder not describe itself.
+		const setup = track.setup || u8(0x11, 0x90);
 		const tag = (id, ...parts) => { const body = join(parts); return join([u8(id, 0x80, 0x80, 0x80, body.length), body]); };
 		return box('mp4a', ...start, fullBox('esds', 0, 0, tag(3, u16(1), u8(0),
 			tag(4, u8(0x40, 0x15, 0, 0, 0), u32(SOUND_BITS_PER_SEC), u32(SOUND_BITS_PER_SEC), tag(5, setup)), tag(6, u8(2)))));
