@@ -80,7 +80,10 @@ func cancel() -> void:
 
 
 func _join() -> void:
-	if OS.get_process_exit_code(_process_id) != 0:
+	var made := OS.get_process_exit_code(_process_id)
+	# Another program may get this number from now on.
+	_process_id = -1
+	if made != 0:
 		problem = "%s could not finish the pictures" % PROGRAM
 		return
 	var said: Array = []

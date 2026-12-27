@@ -82,6 +82,10 @@ func _check_sound_track() -> bool:
 	track.play_music(sound, 0.0)
 	track.take(160)
 	var music := _loudness(track.take(160))
+	track.play_music(sound, -6.0)
+	track.take(160)
+	var softer := _loudness(track.take(160))
+	ok = _expect(softer < music * 0.6 and softer > music * 0.4, "the same music should go on at its new level") and ok
 	track.set_duck(-20.0)
 	track.take(160)
 	ok = _expect(_loudness(track.take(160)) < music * 0.2, "music should go down under a voice") and ok

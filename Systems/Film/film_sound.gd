@@ -19,7 +19,7 @@ const GAIN_DB: float = 4.5
 
 ## One sound that is playing.
 class Part extends RefCounted:
-	## Empty for the voice and the music.
+	## Empty for the voice.
 	var id: StringName = &""
 	var playback: AudioStreamPlayback
 	var gain: float = 1.0
@@ -52,19 +52,20 @@ func play(sound: SoundData, extra_db: float) -> void:
 	_effects.append(part)
 
 
-## Starts a music loop; null ends the music.
+## Starts a music loop; one that already plays goes on, at its new level.
+## Null ends the music.
 func play_music(sound: SoundData, extra_db: float) -> void:
+	if sound != null:
+		# Not the bus's own level: a preview may have left it turned down.
+		_music_db = sound.volume_db + extra_db + AudioService.MUSIC_DB
+		if _music != null and _music.id == sound.id:
+			return
 	_end(_music)
 	_music = null
 	if sound == null:
 		return
-	# Not the bus's own level: a preview may have left it turned down.
-	_music_db = sound.volume_db + extra_db + AudioService.MUSIC_DB
 	_music = _begin(sound.stream, _music_db + _duck_db)
-
-
-func set_music_level(sound: SoundData, extra_db: float) -> void:
-	_music_db = sound.volume_db + extra_db + AudioService.MUSIC_DB
+	_music.id = sound.id
 
 
 ## Turns the music down under a voice.
