@@ -174,6 +174,7 @@ static func _make_pauper() -> SideBody:
 	body.foot = 6.6
 	body.leg_scale = 47.0 / 45.5
 	body.arm_scale = 32.0 / 29.5
+	body.haft_clearance = 3.9
 	body.shoulders = [Vector4(-0.4, 3.0, -20.0, 20.0), Vector4(0.6, -3.0, -20.0, 20.0)]
 	body.slope = Vector2.ZERO
 	body.hips = Vector2(-1.0, 1.0)
