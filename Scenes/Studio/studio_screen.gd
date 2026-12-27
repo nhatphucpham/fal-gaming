@@ -13,8 +13,10 @@ const GAP: int = 12
 const COMMAND_HEIGHT: float = 96.0
 const RAIL_WIDTH: float = 150.0
 const MAX_PROBLEMS: int = 4
-## How far into a scene a jump goes: past the fade it opens with.
-const SCENE_LOOK_SEC: float = StageView.SCENE_FADE_SEC
+## How far into a scene a jump goes: out of the fade it opens with, but short
+## of its first step, whose sound would be heard while stopped.
+const SCENE_LOOK_SEC: float = StageView.SCENE_FADE_SEC - 0.02
+const SCENE_END_MARGIN_SEC: float = 0.01
 
 var stage := StageView.new()
 var file_name: String = ""
@@ -135,17 +137,21 @@ func go_to_scene(line_number: int) -> void:
 	stage.seek_scene(line_number)
 	# One moment of the scene, so that it is seen while stopped.
 	stage.play()
-	stage.advance(SCENE_LOOK_SEC)
+	var scene := _outline.scenes[_outline.find_at(stage.time)]
+	stage.advance(minf(SCENE_LOOK_SEC, scene.end - scene.start - SCENE_END_MARGIN_SEC))
 	if not was_playing:
 		stage.pause()
 	_update_playing()
 	_show_time()
 
 
-## The scene before (-1) or after (1) the one shown.
+## The scene before (-1) or after (1) the one shown. Before the first is its
+## own beginning; after the last there is nothing.
 func step_scene(by: int) -> void:
-	if _is_ready_to_play and not _outline.scenes.is_empty():
-		var index := clampi(_outline.find_at(stage.time) + by, 0, _outline.scenes.size() - 1)
+	if not _is_ready_to_play:
+		return
+	var index := maxi(0, _outline.find_at(stage.time) + by)
+	if index < _outline.scenes.size():
 		go_to_scene(_outline.scenes[index].line)
 
 
@@ -220,8 +226,10 @@ func _show_problems() -> void:
 func _on_edited(text: String, scene_line: int) -> void:
 	if text != source:
 		ScreenplayShelf.save(file_name, text)
+		var opening := _opening + 1
 		await _open_source(text)
-		if not is_inside_tree():
+		# Another film or page may have been opened while voices loaded.
+		if opening != _opening or not is_inside_tree() or _has_open_page():
 			return
 	if scene_line > 0 and _is_ready_to_play:
 		stage.seek_scene(scene_line)
@@ -273,19 +281,25 @@ func _create_new() -> void:
 
 
 func _open_templates() -> void:
-	_say(tr("STUDIO_COMING"))
+	_say_coming()
 
 
 func _open_import() -> void:
-	_say(tr("STUDIO_COMING"))
+	_say_coming()
 
 
 func _open_agent_export() -> void:
-	_say(tr("STUDIO_COMING"))
+	_say_coming()
 
 
 func _open_export() -> void:
-	_say(tr("STUDIO_COMING"))
+	_say_coming()
+
+
+func _say_coming() -> void:
+	# What is wrong with the script matters more.
+	if screenplay != null and screenplay.is_valid():
+		_say(tr("STUDIO_COMING"))
 
 
 func _open_games() -> void:
@@ -300,7 +314,8 @@ func _pause() -> void:
 
 
 func _has_open_page() -> bool:
-	return get_children().any(func(child: Node) -> bool: return child is StudioSheet)
+	return get_children().any(func(child: Node) -> bool:
+		return child is StudioSheet and not child.is_queued_for_deletion())
 
 
 # --- Layout ---

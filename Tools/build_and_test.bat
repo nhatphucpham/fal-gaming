@@ -105,10 +105,10 @@ rem The smoke test checks that the extension loads, so it goes first.
 call :run_test smoke_test
 if defined FAILED call :fail "The smoke test failed, so the C++ extension did not load. Read the errors above." & goto end
 for %%T in (Tests\*_test.gd) do if /i not "%%~nT"=="smoke_test" call :run_test %%~nT
-rem Like CI, also start the main scene for two frames.
+rem Like CI, also start the main scene for long enough to load the studio.
 echo.
 echo ---- main scene start
-"%GODOT%" --headless --path "%ROOT%" --quit-after 2
+"%GODOT%" --headless --path "%ROOT%" --quit-after 60
 if not "%ERRORLEVEL%"=="0" (set "FAILED=%FAILED% main_scene_start") else (set /a PASSED+=1 >nul)
 echo.
 echo Passed: %PASSED%

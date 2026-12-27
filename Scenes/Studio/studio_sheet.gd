@@ -57,5 +57,6 @@ func _fit_rows() -> void:
 
 
 func close() -> void:
-	closed.emit()
+	# Who hears of it must not count this page as still open.
 	queue_free()
+	closed.emit()
