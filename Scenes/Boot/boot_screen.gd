@@ -92,7 +92,9 @@ func _wait_for_film(main: Node) -> void:
 
 
 func _leave() -> void:
+	# The studio is already there for the first tap.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	var tween := create_tween()
 	tween.tween_property(_leader, ^"progress", 1.0, FADE_SEC)
 	tween.tween_property(self, ^"modulate:a", 0.0, FADE_SEC)

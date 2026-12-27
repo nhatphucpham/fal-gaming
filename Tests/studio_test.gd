@@ -83,6 +83,8 @@ func _test_desk() -> void:
 	_check(studio._outline.find_at(studio.stage.time) == 2 and not studio.stage.is_playing, "the arrows change scene and stay stopped")
 	_tap_timeline(studio, 3)
 	_check(studio._outline.find_at(studio.stage.time) == 3, "a tap on the timeline goes there")
+	studio.step_scene(1)
+	_check(studio._outline.find_at(studio.stage.time) == 3, "after the last scene there is nothing")
 	for window: Vector2 in [Vector2(720, 1280), Vector2(720, 1560), Vector2(2275, 1280)]:
 		studio.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		studio.size = window
@@ -90,10 +92,20 @@ func _test_desk() -> void:
 		await process_frame
 		_check(studio._commands.vertical == (window.x > window.y), "commands stand at the side only on a wide window")
 		_check(studio._rows.get_combined_minimum_size().x <= window.x - StudioScreen.MARGIN * 2.0, "nothing runs off a %s window" % window)
+		var playhead := roundf(studio.stage.time * studio._timeline._px_per_sec)
+		_check(studio._timeline._playhead.position.x == playhead, "the playhead keeps its time on a %s window" % window)
 		_check(studio.stage.size.y > window.y * 0.35, "the picture stays large on a %s window: %s" % [window, studio.stage.size])
 	_check(studio._scene_list._buttons.size() == 4, "beside the picture is every scene")
 	studio._toggle_expanded()
 	_check(not studio._timeline.visible and studio._transport.visible, "the picture alone, with its controls")
+	studio.add_script("Nhân vật Lan: nữ\nCảnh: làng quê\nLan cười\nCảnh: rừng trúc\nCảnh: đèo núi\nLan cười")
+	await process_frame
+	for expected: int in [1, 2]:
+		studio.step_scene(1)
+		_check(studio._outline.find_at(studio.stage.time) == expected, "a scene without steps can be stepped into and out of")
+	studio.step_scene(-1)
+	studio.step_scene(-1)
+	_check(studio._outline.find_at(studio.stage.time) == 0, "and passed on the way back")
 	studio.queue_free()
 	await process_frame
 

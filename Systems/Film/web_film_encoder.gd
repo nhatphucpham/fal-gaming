@@ -60,4 +60,3 @@ func open() -> void:
 
 func reveal() -> void:
 	_page.download()
-

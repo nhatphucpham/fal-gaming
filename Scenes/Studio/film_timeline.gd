@@ -36,6 +36,7 @@ var _plan: StageTimeline
 var _outline: FilmOutline
 var _px_per_sec: float = 1.0
 var _current: int = -1
+var _time: float = 0.0
 var _pressed_at := Vector2.INF
 
 var _gutter := Control.new()
@@ -72,18 +73,19 @@ func _init() -> void:
 func show_film(plan: StageTimeline, outline: FilmOutline) -> void:
 	_plan = plan
 	_outline = outline
-	_current = 0
+	_current = -1
+	_time = 0.0
 	_playhead.visible = plan != null
 	_scroll.scroll_horizontal = 0
 	_fit()
 	_strip.queue_redraw()
-	show_time(0.0)
 
 
 ## Moves the playhead; the strip itself is redrawn only in a new scene.
 func show_time(time: float) -> void:
 	if _plan == null:
 		return
+	_time = time
 	var x := roundf(minf(time, _plan.total_seconds) * _px_per_sec)
 	if _playhead.position.x != x:
 		_playhead.position.x = x
@@ -101,6 +103,7 @@ func _fit() -> void:
 	_px_per_sec = maxf(_scroll.size.x / _plan.total_seconds, MIN_PX_PER_SEC)
 	_strip.custom_minimum_size.x = floorf(_plan.total_seconds * _px_per_sec)
 	_strip.queue_redraw()
+	show_time(_time)
 
 
 # On release, so that a drag scrolls instead.
