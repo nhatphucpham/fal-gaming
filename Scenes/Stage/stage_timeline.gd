@@ -72,6 +72,10 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 	total_seconds = cursor + END_SEC
 
 
+func get_actor(actor_name: String) -> ScreenplayActor:
+	return _play.cast.get(actor_name)
+
+
 func _plan(cue: ScreenplayCue) -> void:
 	var asked := cue.asked_seconds
 	match cue.kind:

@@ -2,15 +2,19 @@ class_name DeskSplitter
 extends Control
 ## The edge between a panel and the picture: dragged, it says how far.
 
-## `by`: pixels moved since the last time.
+signal pressed()
+## `by`: pixels moved since it was pressed.
 signal dragged(by: Vector2)
 signal released()
 
 const THICKNESS: float = 10.0
 const MARK_LENGTH: float = 44.0
+## Around the edge, for a finger.
+const REACH: float = 12.0
 
 ## Lies between two things side by side, and moves left and right.
 var _is_upright: bool
+var _pressed_at := Vector2.INF
 
 
 func _init(is_upright: bool) -> void:
@@ -20,13 +24,21 @@ func _init(is_upright: bool) -> void:
 	tooltip_text = "STUDIO_RESIZE_PANEL"
 
 
+func _has_point(point: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).grow(REACH).has_point(point)
+
+
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
-	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		dragged.emit(motion.relative)
+	if motion != null and motion.button_mask & MOUSE_BUTTON_MASK_LEFT and _pressed_at != Vector2.INF:
+		dragged.emit(motion.global_position - _pressed_at)
 	var button := event as InputEventMouseButton
-	if button != null and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
-		released.emit()
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		_pressed_at = button.global_position if button.pressed else Vector2.INF
+		if button.pressed:
+			pressed.emit()
+		else:
+			released.emit()
 
 
 func _draw() -> void:

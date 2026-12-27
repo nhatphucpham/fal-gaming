@@ -18,6 +18,8 @@ const TRACK_HEIGHT: float = 18.0
 const GAP: float = 5.0
 ## At its smallest.
 const HEIGHT: float = 178.0
+## What of it grows with the scale: the scenes and four tracks.
+const GROWING_HEIGHT: float = SCENE_HEIGHT + TRACK_HEIGHT * 4.0
 const GUTTER_WIDTH: float = 68.0
 const RULER_FONT_SIZE: int = 15
 const SCENE_FONT_SIZE: int = 17

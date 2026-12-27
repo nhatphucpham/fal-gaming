@@ -101,11 +101,17 @@ func _add_action_fields() -> void:
 	else:
 		_add_target_field("STUDIO_WITH_WHOM")
 	var moves := StageActions.get_move(cue.id)
+	if moves == StageActions.Move.EXIT:
+		cue.asked_x = NAN
 	if cue.id == &"act.stand" or (moves in [StageActions.Move.ENTER, StageActions.Move.EXIT, StageActions.Move.GO] and cue.target == ""):
 		_add_spot_field()
 	else:
 		cue.spot_id = &""
-		cue.asked_x = NAN
+		if cue.id == &"act.appear" or moves in [StageActions.Move.ENTER, StageActions.Move.GO]:
+			if not is_nan(cue.asked_x):
+				_add_spot_field(true)
+		else:
+			cue.asked_x = NAN
 	if cue.id != &"act.stand":
 		add_seconds(cue.asked_seconds, true, _set_seconds)
 
@@ -128,17 +134,22 @@ func _add_actor_field() -> void:
 func _add_target_field(label: String) -> void:
 	var choices: Dictionary[String, Variant] = {StudioChoices.NONE: ""}
 	choices.merge(_name_cast(cue.actor))
-	add_choice(label, [ChoiceSheet.Group.new("", choices)], cue.target, func(target: String) -> void: cue.target = target)
+	add_choice(label, [ChoiceSheet.Group.new("", choices)], cue.target, func(target: String) -> void:
+		if target != cue.target:
+			cue.asked_x = NAN
+		cue.target = target)
 
 
 func _add_mood_field() -> void:
 	add_choice("STUDIO_MOOD", StudioChoices.from_table(words.moods), cue.mood_id, func(id: StringName) -> void: cue.mood_id = id)
 
 
-func _add_spot_field() -> void:
+# Beside a target there is only the usual place or an exact one.
+func _add_spot_field(is_beside: bool = false) -> void:
 	var choices: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): &""}
-	for phrase: String in ["sát trái", "bên trái", "giữa", "bên phải", "sát phải"]:
-		choices[phrase] = words.spots[phrase]
+	if not is_beside:
+		for phrase: String in ["sát trái", "bên trái", "giữa", "bên phải", "sát phải"]:
+			choices[phrase] = words.spots[phrase]
 	var is_exact := not is_nan(cue.asked_x)
 	if is_exact:
 		choices["chỗ %d" % roundi(cue.asked_x)] = EXACT

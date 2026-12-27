@@ -50,7 +50,8 @@ plays, writes and hands out films. It performs nothing itself (see
   picture, stands there: the script's step that brought them gets `chỗ N`
   ("Lan vào từ trái tới chỗ 25"), or a new step is written ("+ Lan đứng sẵn
   chỗ 25", "Lan đi tới chỗ 25"). They move along the ground only. The film stays
-  at that moment, stopped, in the voices it has. On the poster it is where they
+  at that step (`StageMoment`), stopped, in the voices it has. Whoever had no
+  place in writing and would make room gets theirs written too. On the poster it is where they
   first stand in the film.
 - Dots on a panel drag it: commands to any side (top or bottom on a tall
   window), scenes left or right, timeline top or bottom. The bar at the edge
@@ -63,7 +64,8 @@ plays, writes and hands out films. It performs nothing itself (see
 - The picture is drawn at twice its size and scaled down (`StagePicture`),
   because films matter more here than speed: figures are filled shapes with
   jagged edges, and the Compatibility renderer has no 2D antialiasing. That is
-  four times the pixels while playing, at most 4K, and none while stopped.
+  four times the pixels while playing, at most 4K. A stopped film is drawn
+  again only when something else on the screen changes.
 - Space plays, left and right change scene, Escape ends the large picture;
   not while a page lies on top.
 - The stage inside the studio has the engine's font

@@ -132,6 +132,7 @@ func add_script(text: String) -> void:
 func toggle_play() -> void:
 	if not _is_ready_to_play:
 		return
+	_hands.cancel()
 	if stage.is_playing:
 		stage.pause()
 	else:
@@ -146,6 +147,7 @@ func toggle_play() -> void:
 func go_to_scene(line_number: int) -> void:
 	if not _is_ready_to_play:
 		return
+	_hands.cancel()
 	var was_playing := stage.is_playing
 	stage.seek_scene(line_number)
 	# One moment of the scene, so that it is seen while stopped.
@@ -196,11 +198,12 @@ func put_actor(actor_name: String, x: float) -> void:
 		return
 	var draft := ScreenplayDraft.new(source)
 	# From the poster it is where they first stand in the film.
-	var time := stage.time if stage.time > 0.0 else StageBlocking.find_first_time(stage.timeline, actor_name) + SCENE_LOOK_SEC
-	var line := StageBlocking.put(draft, stage.timeline, actor_name, x, time)
+	var time := stage.time if stage.time > 0.0 else StageBlocking.find_first_time(stage.timeline, actor_name)
+	var moment := StageMoment.new(source, stage.timeline, time if stage.time > 0.0 else time + SCENE_LOOK_SEC)
+	var line := StageBlocking.put(draft, stage.timeline, actor_name, x, time, stage.time <= 0.0)
 	_keep_change(draft.get_text())
 	_restage(draft.get_text())
-	stage.seek(maxf(time, StageBlocking.find_arrival(stage.timeline, line)))
+	stage.seek(moment.find_in(source, stage.timeline, StageBlocking.find_arrival(stage.timeline, line)))
 	_update_playing()
 	_show_time()
 	_say(tr("STUDIO_PUT_FORMAT") % [actor_name, draft.lines[line].trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges()])
@@ -214,12 +217,13 @@ func undo() -> void:
 	ScreenplayShelf.save(file_name, text)
 	_undo_button.visible = not _undo.is_empty()
 	var time := stage.time
-	if not _is_ready_to_play or not _has_same_lines(ScreenplayParser.parse(text)):
+	if not _is_ready_to_play or not _has_same_lines(text):
 		_open_source(text, _outline.find_at(time) if _outline != null and time > 0.0 else -1)
 		return
+	var moment := StageMoment.new(source, stage.timeline, time)
 	_restage(text)
 	if time > 0.0:
-		stage.seek(time)
+		stage.seek(moment.find_in(source, stage.timeline))
 	else:
 		stage.show_poster()
 	_update_playing()
@@ -244,21 +248,27 @@ func _forget_changes() -> void:
 
 
 # Whether the voices of the script shown fit another one.
-func _has_same_lines(other: Screenplay) -> bool:
-	return other.is_valid() and _describe_lines(other) == _describe_lines(screenplay)
+func _has_same_lines(text: String) -> bool:
+	var other := ScreenplayParser.parse(text)
+	return other.is_valid() and _describe_lines(text, other) == _describe_lines(source, screenplay)
 
 
-static func _describe_lines(play: Screenplay) -> Array:
-	var lines: Array = play.get_spoken_cues().map(func(cue: ScreenplayCue) -> Array: return [cue.actor, cue.text, cue.mood_id])
+# All that a voice depends on: each spoken line as written, and the cast.
+static func _describe_lines(text: String, play: Screenplay) -> Array[String]:
+	var lines := text.split("\n")
+	var described: Array[String] = []
+	for cue: ScreenplayCue in play.get_spoken_cues():
+		described.append(lines[cue.line_number - 1].trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges())
 	for actor: ScreenplayActor in play.cast.values():
-		lines.append(ScreenplayWriter.write_actor(actor))
-	return lines
+		described.append(ScreenplayWriter.write_actor(actor))
+	return described
 
 
 # Shows a script with the same spoken lines at once, in the voices it has.
 func _restage(text: String) -> void:
 	source = text
 	screenplay = ScreenplayParser.parse(text)
+	_show_title()
 	StudioKit.set_icon(_ratio_button, RATIO_ICONS[screenplay.ratio_id])
 	_fit_stage()
 	var voices: Dictionary[ScreenplayCue, AudioStream] = {}
@@ -292,7 +302,7 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 	_is_ready_to_play = false
 	is_opening = true
 	stage.pause()
-	_title_button.text = screenplay.title if screenplay.title != "" else file_name
+	_show_title()
 	StudioKit.set_icon(_ratio_button, RATIO_ICONS[screenplay.ratio_id])
 	_fit_stage()
 	_show_film(null)
@@ -337,6 +347,10 @@ func _show_film(plan: StageTimeline) -> void:
 		_scene_list.show_film(_outline)
 	_transport.set_length(plan.total_seconds if plan != null else 0.0)
 	_update_playing()
+
+
+func _show_title() -> void:
+	_title_button.text = screenplay.title if screenplay.title != "" else file_name
 
 
 func _say(text: String, is_problem: bool = false) -> void:
@@ -519,7 +533,7 @@ func _arrange() -> void:
 		_scene_list.queue_free()
 		_scene_list = null
 	_status.visible = _status.text != "" and not _is_expanded
-	_tray.visible = _tray.get_child_count() > 0 and not _is_expanded
+	_tray.visible = _tray.has_names() and not _is_expanded
 	_show_time()
 
 

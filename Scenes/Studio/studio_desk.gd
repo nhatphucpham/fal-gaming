@@ -27,6 +27,9 @@ var _transport: Control
 var _scenes_edge := DeskSplitter.new(true)
 var _timeline_edge := DeskSplitter.new(false)
 var _zones: DropZones
+## The list's width and the timeline's scale when an edge was pressed.
+var _width_before: float = 0.0
+var _scale_before: float = 0.0
 
 
 func _init() -> void:
@@ -41,6 +44,8 @@ func _init() -> void:
 	_middle.add_child(_centre)
 	_scenes_edge.dragged.connect(_resize_scenes)
 	_timeline_edge.dragged.connect(_resize_timeline)
+	_scenes_edge.pressed.connect(func() -> void: _width_before = scenes.custom_minimum_size.x)
+	_timeline_edge.pressed.connect(func() -> void: _scale_before = _get_timeline_scale())
 	_scenes_edge.released.connect(layout.save)
 	_timeline_edge.released.connect(layout.save)
 
@@ -67,6 +72,8 @@ func set_up(header: Control, picture: Control, below: Array[Control], transport:
 
 ## `is_expanded` leaves only the picture and its transport.
 func arrange(is_wide: bool, is_expanded: bool) -> void:
+	# A drag does not outlive the panels it was between.
+	_close_zones()
 	_is_wide = is_wide
 	_is_expanded = is_expanded
 	_header.visible = not is_expanded
@@ -87,7 +94,7 @@ func make_grip(panel: String) -> PanelGrip:
 	var grip := PanelGrip.new(panel)
 	grip.reset_requested.connect(reset)
 	grip.gesture.begun.connect(_open_zones.bind(panel))
-	grip.gesture.moved.connect(func(to: Vector2) -> void: _zones.hover(to))
+	grip.gesture.moved.connect(_hover_zones)
 	grip.gesture.dropped.connect(_drop_panel.bind(panel))
 	grip.gesture.cancelled.connect(_close_zones)
 	return grip
@@ -158,19 +165,25 @@ func _get_timeline_scale() -> float:
 
 func _resize_scenes(by: Vector2) -> void:
 	var outwards := 1.0 if layout.get_side(true, DeskLayout.SCENES) == SIDE_LEFT else -1.0
-	layout.set_scenes_width(scenes.custom_minimum_size.x + by.x * outwards)
+	layout.set_scenes_width(_width_before + by.x * outwards)
 	arrange(_is_wide, _is_expanded)
 
 
 func _resize_timeline(by: Vector2) -> void:
 	var outwards := 1.0 if layout.get_side(_is_wide, DeskLayout.TIMELINE) == SIDE_TOP else -1.0
-	layout.set_timeline_scale(_get_timeline_scale() + by.y * outwards / FilmTimeline.HEIGHT)
+	layout.set_timeline_scale(_scale_before + by.y * outwards / FilmTimeline.GROWING_HEIGHT)
 	arrange(_is_wide, _is_expanded)
 
 
 func _open_zones(panel: String) -> void:
+	_close_zones()
 	_zones = DropZones.new(DeskLayout.get_choices(_is_wide)[panel])
 	add_child(_zones)
+
+
+func _hover_zones(to: Vector2) -> void:
+	if _zones != null:
+		_zones.hover(to)
 
 
 func _close_zones() -> void:
@@ -180,6 +193,8 @@ func _close_zones() -> void:
 
 
 func _drop_panel(at: Vector2, panel: String) -> void:
+	if _zones == null:
+		return
 	var side := _zones.find_side(at)
 	_close_zones()
 	if side >= 0:

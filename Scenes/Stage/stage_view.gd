@@ -149,6 +149,8 @@ func rewind() -> void:
 ## stopped, with the music that plays by then.
 func seek_scene(line_number: int) -> void:
 	rewind()
+	# The last asked for, and by when the scene begins.
+	var asked: ScreenplayCue
 	var music: ScreenplayCue
 	var scenes := 0
 	for index: int in _play.cues.size():
@@ -156,15 +158,16 @@ func seek_scene(line_number: int) -> void:
 		if cue.line_number > line_number:
 			break
 		if cue.kind == ScreenplayCue.MUSIC:
-			music = cue
+			asked = cue
 		elif cue.kind == ScreenplayCue.SCENE:
 			time = cue.start
+			music = asked
 			_next_cue = index
 			_scene_count = scenes
 			scenes += 1
 	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].scene <= _scene_count and scenes > 0:
 		_next_placement += 1
-	if music != null and music.start < time:
+	if music != null:
 		_audio.play_music(music.id, music.level_id)
 		_audio.set_paused(true)
 

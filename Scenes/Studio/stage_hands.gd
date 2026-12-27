@@ -35,7 +35,9 @@ func _init(picture: StagePicture) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
-		if button.pressed:
+		if button.canceled:
+			cancel()
+		elif button.pressed:
 			_press(button.position)
 		else:
 			_release()
@@ -58,7 +60,7 @@ func drop(actor_name: String, at: Vector2) -> void:
 
 ## Lets go of whoever is held, back where they were.
 func cancel() -> void:
-	if _is_dragging:
+	if _is_dragging and _stage.has_actor(_held):
 		_stage.hold_actor(_held, _from_x)
 	let_go()
 
@@ -78,13 +80,13 @@ func _move(at: Vector2) -> void:
 		return
 	if _held == "":
 		return
+	if not _stage.has_actor(_held):
+		# The scene changed under the finger.
+		let_go()
+		return
 	if not _is_dragging and _pressed_at.distance_to(at) > DragGesture.SLOP_PX:
 		_is_dragging = true
 		drag_begun.emit()
-		if not _stage.has_actor(_held):
-			# The scene changed under the finger.
-			let_go()
-			return
 		# They walked on between the press and now.
 		_from_x = _stage.get_actor_x(_held)
 	if _is_dragging:
@@ -100,9 +102,9 @@ func _release() -> void:
 	var actor_name := _held
 	var was_dragging := _is_dragging
 	let_go()
-	if was_dragging:
+	if was_dragging and _stage.has_actor(actor_name):
 		actor_put.emit(actor_name, _stage.get_actor_x(actor_name))
-	elif was_pressed:
+	elif was_pressed and not was_dragging:
 		tapped.emit()
 
 

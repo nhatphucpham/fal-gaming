@@ -12,7 +12,7 @@ signal begun()
 ## Positions are global, those of the window.
 signal moved(to: Vector2)
 signal dropped(at: Vector2)
-## The release was never seen.
+## The release was never seen, or the system took the finger away.
 signal cancelled()
 
 const SLOP_PX: float = 8.0
@@ -21,13 +21,21 @@ var _pressed_at := Vector2.INF
 var _is_dragging: bool = false
 
 
+## Forgets the press, as when its control is taken away.
+func forget() -> void:
+	_pressed_at = Vector2.INF
+	_is_dragging = false
+
+
 func feed(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		var was_dragging := _is_dragging
 		_pressed_at = button.global_position if button.pressed else Vector2.INF
 		_is_dragging = false
-		if was_dragging:
+		if was_dragging and button.canceled:
+			cancelled.emit()
+		elif was_dragging:
 			dropped.emit(button.global_position)
 		return
 	var motion := event as InputEventMouseMotion

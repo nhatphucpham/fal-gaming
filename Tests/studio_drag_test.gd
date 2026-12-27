@@ -70,9 +70,15 @@ func _test_blocking() -> void:
 		["Cảnh: rừng trúc\nLan đứng sẵn giữa\nLan cúi chào", 2, "Lan", "Cảnh: rừng trúc\nLan đứng sẵn chỗ 33\nLan cúi chào"],
 		["Cảnh: rừng trúc\nChờ: 1\nLan cúi chào", 2, "Lan", "Cảnh: rừng trúc\n+ Lan đứng sẵn chỗ 33\nChờ: 1\nLan cúi chào"],
 		["Lan cúi chào", 0, "Lan", "Lan đứng sẵn chỗ 33\nLan cúi chào"],
-		["Cảnh: rừng trúc\nLan cúi chào", 1, "Hùng", "Cảnh: rừng trúc\n+ Hùng đứng sẵn chỗ 33\nLan cúi chào"],
+		["Cảnh: rừng trúc\nLan cúi chào", 1, "Hùng", "Cảnh: rừng trúc\n+ Lan đứng sẵn chỗ -40\n+ Hùng đứng sẵn chỗ 33\nLan cúi chào"],
 		["Cảnh: rừng trúc\nLan cúi chào\nHùng vào\nHùng cười", 1, "Hùng", "Cảnh: rừng trúc\nLan cúi chào\nHùng vào chỗ 33\nHùng cười"],
-		["Cảnh: rừng trúc\nLan vào\nLan ra\nChờ: 2", 3, "Lan", "Cảnh: rừng trúc\nLan vào\nLan ra\nLan vào chỗ 33\nChờ: 2"],
+		["Cảnh: rừng trúc\nLan vào\nLan ra\nChờ: 2", 3, "Lan", "Cảnh: rừng trúc\nLan vào\nLan ra\nChờ: 2\nLan vào chỗ 33"],
+		["Cảnh: rừng trúc\nLan vào\nLan ra\nHùng cười\nLan vào từ phải", 3, "Lan", "Cảnh: rừng trúc\nLan vào\nLan ra\nHùng cười\nLan vào từ phải tới chỗ 33"],
+		["Cảnh: rừng trúc\nLan vào\nLan ra\nHùng cười", 2, "Lan", "Cảnh: rừng trúc\n+ Hùng đứng sẵn chỗ -40\nLan vào\nLan đi tới chỗ 33\nHùng cười"],
+		["Cảnh: rừng trúc\nHùng: Ai đó?\nLan: Ta đây.", 2, "Lan", "Cảnh: rừng trúc\n+ Hùng đứng sẵn chỗ -40\n+ Lan đứng sẵn chỗ 33\nHùng: Ai đó?\nLan: Ta đây."],
+		["Cảnh: rừng trúc\nHùng vào\nLan vào\nLan cười", 1, "Hùng", "Cảnh: rừng trúc\nHùng vào chỗ 33\nLan vào chỗ 40\nLan cười"],
+		["Lan vào từ trái\nLan cúi chào\nCảnh: làng quê\nHùng: Chào.", 1, "Lan", "Lan vào từ trái tới chỗ 33\nLan cúi chào\nCảnh: làng quê\nHùng: Chào."],
+		["Cảnh: rừng trúc\nHùng đứng sẵn bên phải\nLan đứng sẵn chỗ 0\nLan chém Hùng\nChờ: 2", 4, "Lan", "Cảnh: rừng trúc\nHùng đứng sẵn bên phải\nLan đứng sẵn chỗ 0\nLan chém Hùng\nLan đi tới chỗ 33\nChờ: 2"],
 		["Cảnh: rừng trúc\nHùng đứng sẵn sát phải\nLan đứng sẵn bên trái\nLan chém Hùng\n+ Âm thanh: sấm\nChờ: 2", 5, "Lan", "Cảnh: rừng trúc\nHùng đứng sẵn sát phải\nLan đứng sẵn bên trái\nLan chém Hùng\n+ Âm thanh: sấm\nLan đi tới chỗ 33\nChờ: 2"],
 	]
 	for case: Array in cases:
@@ -85,6 +91,11 @@ func _test_blocking() -> void:
 		_check(_simplify(got) == _simplify(case[3]), "moved in\n%s\nwanted\n%s" % [got, case[3]])
 		var next := _plan(draft.get_text())
 		_check(_find_x(next, case[2], StageBlocking.find_arrival(next, line) + 0.01) == 33.0, "stands where put: %s" % got)
+		var other := "Hùng" if case[2] == "Lan" else "Lan"
+		if not String(case[0]).contains("chém"):
+			var old := _plan(CAST + case[0])
+			var was := _find_x(old, other, old.total_seconds)
+			_check(is_nan(was) or _find_x(next, other, next.total_seconds) == was, "nobody else moves: %s" % got)
 
 
 # Words that mean the same are written as the vocabulary prefers.
@@ -161,11 +172,21 @@ func _test_hands() -> void:
 	_check(not stage.is_playing and studio.source == FILM, "and pauses")
 
 	studio.go_to_scene(studio._outline.scenes[1].line)
-	var at := (studio._tray.get_child(1) as Control).get_global_rect().get_center()
+	var at := (studio._tray._chips.get_child(1) as Control).get_global_rect().get_center()
 	await _drag(at, studio._picture.global_position + stage.size * Vector2(0.7, 0.6))
 	_check(studio.source.contains("+ Hùng đứng sẵn chỗ") and stage.find_actor_at(_find_feet(studio, "Hùng") - studio._picture.global_position - Vector2(0, 40)) == "Hùng", "one from the cast comes into the scene: %s" % studio.source)
 	await _drag(at, studio._timeline.get_global_rect().get_center())
 	_check(studio._undo.size() == 1, "dropped beside the picture nothing happens")
+	# A key under a held character lets them go.
+	studio.go_to_scene(studio._outline.scenes[1].line)
+	var text := studio.source
+	from = _find_feet(studio, "Lan") - Vector2(0, 60)
+	_send_button(from, true)
+	_send_motion(from, from + Vector2(50, 0))
+	studio.step_scene(-1)
+	_send_motion(from, from + Vector2(80, 0))
+	_send_button(from + Vector2(80, 0), false)
+	_check(studio.source == text and not stage.is_playing, "a scene changed under the hand changes nothing in the script")
 	studio.stage.seek(stage.timeline.total_seconds)
 	studio.put_actor("Lan", 60.0)
 	_check(stage.time < stage.timeline.total_seconds - StageView.END_FADE_SEC and stage.get_actor_x("Lan") == 60.0, "moved at the end, the film is not dark")
@@ -178,8 +199,48 @@ func _test_hands() -> void:
 	await process_frame
 	studio.undo()
 	_check(studio.screenplay.ratio_id == &"ratio.tall" and stage.get_actor_x("Hùng") == -70.0, "undo gives the frame back too")
+	await _test_moments(studio)
 	studio.queue_free()
 	await process_frame
+
+
+func _test_moments(studio: StudioScreen) -> void:
+	studio.add_script(CAST + "Nhạc: căng thẳng\nCảnh: rừng trúc\nLan vào từ trái tới chỗ 100\nLan cúi chào\nCảnh: làng quê\nHùng: Chào.\nCảnh: đèo núi\nHùng cười")
+	await process_frame
+	var bow := studio.stage.timeline.cues[3]
+	studio.stage.seek(bow.get_end() - 0.1)
+	studio.put_actor("Lan", -90.0)
+	_check(studio._outline.find_at(studio.stage.time) == 0 and studio.stage.get_actor_x("Lan") == -90.0, "a shorter walk stays in its scene")
+	_check(studio.stage._audio._music_id == &"music_tense", "with the music from before the first scene")
+	studio.step_scene(1)
+	studio.undo()
+	_check(studio._outline.find_at(studio.stage.time) == 1, "undo stays in the scene shown, though the one before is longer again")
+	studio.add_script(CAST + "Cảnh: rừng trúc\nHùng cười\nLan hiện ra\nChờ: 1")
+	await process_frame
+	studio.go_to_scene(studio._outline.scenes[0].line)
+	studio.put_actor("Lan", 20.0)
+	_check(studio.stage._cast["Lan"].puppet.modulate.a > 0.9 or studio.stage._cast["Lan"].modulate.a > 0.9, "one who appears later is seen where put")
+	studio.add_script(CAST + "Lan đứng sẵn bên trái\nLan đi tới bên phải")
+	await process_frame
+	studio.put_actor("Lan", -70.0)
+	_check(studio.source.contains("Lan đứng sẵn chỗ -70"), "from the poster without scenes it is the first place: %s" % studio.source)
+	studio._keep_change(studio.source.replace("Lan đứng", "Tên: Khác\nLan đứng"))
+	_check(studio._has_same_lines(studio.source) and not studio._has_same_lines(CAST + "Lan (giọng Mai Anh): Chào."), "other voices are gathered again")
+	var crowd := ""
+	for number: int in 14:
+		crowd += "Nhân vật Trưởng Lão %s: nam\n" % ("Áo Xanh Núi Bắc Rất Xa Xôi Kia".left(6 + number * 2) + char(65 + number))
+	studio.add_script(crowd + "Cảnh: làng quê")
+	await process_frame
+	await process_frame
+	var tray := studio._tray
+	_check(tray._chips.get_child_count() == 14 and tray.size.y > CastTray.CHIP_HEIGHT * 2.0 and tray.size.y < CastTray.CHIP_HEIGHT * 2.5, "a large cast keeps to two rows: %s" % tray.size)
+	_check((tray._chips.get_child(0) as Button).size.x > 90.0 and studio._desk._rows.get_combined_minimum_size().x <= studio._desk.size.x, "its names are read, none is too long for the window")
+	studio.add_script(CAST + "Lan cười")
+	await process_frame
+	var form := StepForm.new(ScreenplayParser.parse(CAST + "Lan đi tới Hùng chỗ 25").cues[0], "", studio.screenplay.cast, "")
+	studio.add_child(form)
+	_check(form._write().contains("chỗ 25"), "the form keeps an exact place: %s" % form._write())
+	form.queue_free()
 
 
 func _test_panels() -> void:
@@ -196,7 +257,7 @@ func _test_panels() -> void:
 	edge = desk._timeline_edge.get_global_rect().get_center()
 	var before := studio._timeline.size.y
 	await _drag(edge, edge - Vector2(0, 80))
-	_check(studio._timeline.size.y > before + 40.0, "and the timeline taller: %s" % studio._timeline.size.y)
+	_check(absf(studio._timeline.size.y - before - 80.0) < 1.0, "and the timeline taller: %s" % studio._timeline.size.y)
 	_check(studio._desk._rows.get_combined_minimum_size().y <= desk.size.y, "with room for all")
 	studio.queue_free()
 	await process_frame
@@ -230,17 +291,21 @@ func _drag(from: Vector2, to: Vector2) -> void:
 	_send_button(from, true)
 	var before := from
 	for step: int in range(1, 9):
-		var motion := InputEventMouseMotion.new()
-		motion.position = from.lerp(to, step / 8.0)
-		motion.global_position = motion.position
-		motion.relative = motion.position - before
-		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-		before = motion.position
-		root.push_input(motion)
+		_send_motion(before, from.lerp(to, step / 8.0))
+		before = from.lerp(to, step / 8.0)
 		await process_frame
 	_send_button(to, false)
 	await process_frame
 	await process_frame
+
+
+func _send_motion(from: Vector2, to: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = to
+	motion.global_position = to
+	motion.relative = to - from
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(motion)
 
 
 func _send_button(at: Vector2, is_pressed: bool) -> void:

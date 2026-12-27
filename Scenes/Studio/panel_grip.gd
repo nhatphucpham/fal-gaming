@@ -8,6 +8,8 @@ signal reset_requested()
 const DOT_RADIUS: float = 2.2
 const DOT_GAP: float = 8.0
 const SIZE := Vector2(28, 28)
+## Around the dots, for a finger.
+const REACH: float = 10.0
 
 var panel: String
 var gesture := DragGesture.new()
@@ -20,6 +22,15 @@ func _init(panel_id: String) -> void:
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_default_cursor_shape = Control.CURSOR_MOVE
 	tooltip_text = "STUDIO_MOVE_PANEL"
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_EXIT_TREE:
+		gesture.forget()
+
+
+func _has_point(point: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).grow(REACH).has_point(point)
 
 
 func _gui_input(event: InputEvent) -> void:
