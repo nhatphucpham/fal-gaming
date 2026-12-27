@@ -121,22 +121,38 @@ const CLIPS: Dictionary[StringName, Array] = {
 	&"clip.turn_side": [[17, "io", {"aim": 0, "turns": 1, "hz": 0}], [1, "l", {"turns": 0}]],
 }
 ## The figure stays in the last pose of these.
-const RESTS: Array[StringName] = [&"clip.kneel", &"clip.fall", &"clip.gather"]
+const RESTS: Array[StringName] = [&"clip.kneel", &"clip.fall", &"clip.faint", &"clip.gather"]
 ## Gestures that can be made on one's knees.
 const KNEELING: Array[StringName] = [
 	&"clip.kneel", &"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.raise", &"clip.cheer",
 	&"clip.laugh", &"clip.cry", &"clip.rage", &"clip.tremble", &"clip.think", &"clip.look",
 	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think", &"clip.scholar_rage",
 ]
+## Gestures that can be made on a bench, besides SideLifeClips.SEATED.
+const SEATED: Array[StringName] = [
+	&"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.laugh", &"clip.cry", &"clip.think", &"clip.look",
+	&"clip.elder_laugh", &"clip.elder_cry", &"clip.cough", &"clip.elder_cough", &"clip.stroke_beard", &"clip.scold",
+	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think",
+]
 ## Hip and feet of the kneeling pose; `y` and the turns stay out of it.
 const _KNEES: Dictionary[String, float] = {"y": 0, "hy": 26.4, "hx": -1, "fx": -24, "fy": 2, "fa": 62, "gx": 15, "gy": 0, "ga": 0}
+const _BENCH: Dictionary[String, float] = {"y": 0, "hy": 27.8, "hx": -5.47, "fx": 15.3, "fy": 0, "fa": 0, "gx": 19.1, "gy": 0, "ga": 0, "table": 3, "set": 1}
 
 
 ## The same keys played on one's knees: only what is above the hip moves.
 static func make_kneeling(keys: Array) -> Array:
-	var kneeling: Array = []
+	return _keep_low(keys, _KNEES)
+
+
+## The same keys played on a bench.
+static func make_seated(keys: Array) -> Array:
+	return _keep_low(keys, _BENCH)
+
+
+static func _keep_low(keys: Array, low: Dictionary) -> Array:
+	var changed: Array = []
 	for key: Array in keys:
-		var changed := key.duplicate(true)
-		(changed[2] as Dictionary).merge(_KNEES, true)
-		kneeling.append(changed)
-	return kneeling
+		var copy := key.duplicate(true)
+		(copy[2] as Dictionary).merge(low, true)
+		changed.append(copy)
+	return changed

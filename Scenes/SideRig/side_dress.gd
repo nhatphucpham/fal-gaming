@@ -20,12 +20,18 @@ static func get_dress(outfit: SideLook.Outfit) -> SideDress:
 		var robe := SideRobeDress.new()
 		var scholar := SideScholarDress.new()
 		var brawler := SideBrawlerDress.new()
+		var child := SideChildDress.new()
 		var stout := SideStoutDress.new()
+		var pauper := SidePauperDress.new()
+		var elder := SideElderDress.new()
 		_dresses = {
 			SideLook.Outfit.ROBE: robe, SideLook.Outfit.MODERN: robe,
 			SideLook.Outfit.BARE_CHEST: brawler, SideLook.Outfit.WRAP: brawler,
 			SideLook.Outfit.GOWN: scholar, SideLook.Outfit.TUNIC: scholar,
+			SideLook.Outfit.CHILD_COAT: child, SideLook.Outfit.CHILD_SHIRT: child,
 			SideLook.Outfit.APRON: stout, SideLook.Outfit.PLAIN_COAT: stout, SideLook.Outfit.SILK: stout, SideLook.Outfit.KASAYA: stout,
+			SideLook.Outfit.RAGS: pauper, SideLook.Outfit.HOMESPUN: pauper,
+			SideLook.Outfit.ELDER_COAT: elder, SideLook.Outfit.ELDER_LONG_COAT: elder,
 		}
 	return _dresses[outfit]
 

@@ -9,7 +9,7 @@ extends RefCounted
 enum {
 	PELVIS, WAIST, NECK, MOUTH, HILT, SCABBARD_END, TIP, MID, NAPE, TEMPLE, CROWN, BELT_F, BELT_B,
 	SH, SH_B, EL, EL_B, WR, WR_B, HA, HA_B, FI, FI_B, HIP, HIP_B, KN, KN_B, AN, AN_B, TOE, TOE_B, SOLE, SOLE_B,
-	BUTT, KNOT,
+	BUTT, KNOT, CHIN,
 	JOINT_COUNT,
 }
 const NEAR: int = 0
@@ -27,8 +27,11 @@ class Trunk:
 	extends RefCounted
 	var pelvis: Vector2
 	var waist: Vector2
+	## Where the back ends and the shoulders hang; the neck starts here.
+	var nape: Vector2
 	var neck: Vector2
 	var lean: float
+	var head_lean: float
 	var shoulders: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 	var mouth: Vector2
 	var hilt: Vector2
@@ -67,19 +70,31 @@ static func wrist_for(shoulder: Vector2, grip: Vector2) -> Vector2:
 	return grip + dir(angle_of(grip - shoulder) + 180.0, 2.0)
 
 
+## Hip, knee and ankle of one leg.
+static func leg(pose: SidePose, body: SideBody, pelvis: Vector2, side: int) -> PackedVector2Array:
+	var v := pose.v
+	var hip := pelvis + Vector2(body.hips[side], 1.5)
+	var foot := Vector2(v[SidePose.FOOT_X + side], -v[SidePose.FOOT_Y + side]) * body.leg_scale - Vector2(0.0, body.ankle)
+	var bones := two_bone(hip, foot, body.thigh, body.shin, -1.0)
+	var knee := hip + dir(bones.x, body.thigh)
+	return PackedVector2Array([hip, knee, knee + dir(bones.y, body.shin)])
+
+
 static func trunk(pose: SidePose, body: SideBody) -> Trunk:
 	var v := pose.v
 	var out := Trunk.new()
 	var spine := v[SidePose.SP]
 	out.pelvis = Vector2(v[SidePose.HX], -v[SidePose.HY]) * body.leg_scale
 	out.waist = out.pelvis + dir(180.0 - spine, body.abdomen)
-	out.lean = spine + v[SidePose.BD]
-	out.neck = out.waist + dir(180.0 - out.lean, body.chest)
+	out.lean = spine + v[SidePose.BD] + body.stoop + body.hump
+	out.head_lean = (spine + v[SidePose.BD]) * 0.45 + v[SidePose.HD]
+	out.nape = out.waist + dir(180.0 - out.lean, body.chest)
+	out.neck = out.nape + dir(180.0 - out.lean - body.neck_jut, body.neck_length)
 	var front := dir(90.0 - out.lean, 1.0)
 	var down := dir(-out.lean, body.shoulder_drop)
 	for side: int in 2:
 		var at := body.shoulders[side]
-		out.shoulders[side] = out.neck + front * clampf(at.x + v[SidePose.TW] * at.y, at.z, at.w) + down
+		out.shoulders[side] = out.nape + front * clampf(at.x + v[SidePose.TW] * at.y, at.z, at.w) + down
 	out.scabbard_angle = -64.0 - spine * 0.35 + v[SidePose.SC]
 	out.mouth = out.pelvis + Vector2(0.0, body.scabbard_at.y) + Vector2(body.scabbard_at.x, 0.0).rotated(deg_to_rad(spine)) + dir(out.scabbard_angle, v[SidePose.SB])
 	out.hilt = out.mouth + dir(out.scabbard_angle + 180.0, 5.5)

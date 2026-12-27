@@ -27,11 +27,13 @@ var has_long_beard: bool = false
 var has_beads: bool = false
 ## Which type of person, where a script says so; `body.fighter`: strong
 ## and broad, `body.scholar`: slender, `body.swordsman`: the same, trained,
-## `body.stout`: with a big belly.
+## `body.stout`: with a big belly, `body.poor`: thin and
+## bent, `body.elder`: old, `body.child`: never armed, never fights.
 var body_id: StringName = &""
 ## Empty: the class's own dress; else `build.robe`, `build.armor`,
 ## `build.modern`, `build.bare`, `build.wrap`, `build.tunic`,
-## `build.apron`, `build.silk` or `build.monk`.
+## `build.apron`, `build.silk`, `build.monk`, `build.rags` or
+## `build.homespun`.
 var dress_id: StringName = &""
 var voice: String = ""
 var voice_tones: Array[StringName] = []

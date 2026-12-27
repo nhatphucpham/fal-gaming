@@ -6,7 +6,7 @@ extends RefCounted
 ## look.body = SideBodies.Kind.FIGHTER
 ## [/codeblock]
 
-enum Kind { WOMAN, FIGHTER, SCHOLAR, STOUT }
+enum Kind { WOMAN, FIGHTER, SCHOLAR, CHILD, STOUT, PAUPER, OLD_MAN, OLD_WOMAN }
 
 static var _bodies: Dictionary[Kind, SideBody] = {}
 
@@ -14,7 +14,9 @@ static var _bodies: Dictionary[Kind, SideBody] = {}
 static func get_body(kind: Kind) -> SideBody:
 	if not _bodies.has(kind):
 		var makers: Dictionary[Kind, Callable] = {
-			Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter, Kind.SCHOLAR: _make_scholar, Kind.STOUT: _make_stout,
+			Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter, Kind.SCHOLAR: _make_scholar,
+			Kind.CHILD: SideChild.make_body, Kind.STOUT: _make_stout, Kind.PAUPER: _make_pauper,
+			Kind.OLD_MAN: SideElderBody.make_man, Kind.OLD_WOMAN: SideElderBody.make_woman,
 		}
 		_bodies[kind] = makers[kind].call()
 	return _bodies[kind]
@@ -37,6 +39,7 @@ static func _make_fighter() -> SideBody:
 	body.head = SideBody.Head.MAN
 	body.abdomen = 14.0
 	body.chest = 22.0
+	body.cane = 1.2
 	body.upper_arm = 18.2
 	body.forearm = 16.4
 	body.thigh = 23.0 * SIZE
@@ -150,6 +153,47 @@ static func _make_stout() -> SideBody:
 	body.wide = SideBody.make_joints(arms.merged(legs), {SideRig.MOUTH: -19.0, SideRig.HILT: -17.8, SideRig.SCABBARD_END: -29.0}, SideBody.NONE)
 	body.narrow = SideBody.make_joints({SideRig.EL: 21.5, SideRig.WR: 14.0, SideRig.HA: 11.5, SideRig.FI: 9.0}, {}, SideBody.NONE)
 	body.tuck = SideBody.make_joints({SideRig.WR: 5.0, SideRig.HA: 7.0, SideRig.FI: 7.6}, {}, 0.0)
+	body.walk.fill(SideBody.NONE)
+	body.run.fill(SideBody.NONE)
+	body.show_behind.fill(0.0)
+	return body
+
+
+# A starved man of forty: long thin bones, narrow shoulders, a bent back and
+# a head that looks big on its thin neck.
+static func _make_pauper() -> SideBody:
+	var body := SideBody.new()
+	body.head = SideBody.Head.GAUNT
+	body.abdomen = 12.0
+	body.chest = 17.5
+	body.upper_arm = 16.5
+	body.forearm = 15.5
+	body.thigh = 23.5
+	body.shin = 23.5
+	body.ankle = 3.0
+	body.foot = 6.6
+	body.leg_scale = 47.0 / 45.5
+	body.arm_scale = 32.0 / 29.5
+	body.shoulders = [Vector4(-0.4, 3.0, -20.0, 20.0), Vector4(0.6, -3.0, -20.0, 20.0)]
+	body.slope = Vector2.ZERO
+	body.hips = Vector2(-1.0, 1.0)
+	body.stoop = 9.0
+	body.pace = Vector3(0.65, 0.65, 0.65)
+	body.scabbard_at = Vector2(7.0, -2.4)
+	body.belt = Vector2(4.0, -2.0)
+	body.nape = Vector2(-6.1, -6.8)
+	body.temple = Vector2(-1.0, -12.4)
+	body.knot = Vector2(-7.4, -13.4)
+	body.crown = Vector2(2.2, -12.3)
+	body.has_natural_arms = true
+	body.gait = SidePauperGait.new()
+	body.manners = {
+		&"clip.stand": &"clip.pauper_stand", &"clip.tremble": &"clip.cower",
+	}
+	body.depth = SideBody.make_joints({SideRig.SH: 6.4, SideRig.EL: 7.9, SideRig.WR: 9.0, SideRig.HA: 9.2, SideRig.FI: 9.3, SideRig.HIP: 2.7, SideRig.KN: 3.3, SideRig.AN: 3.4, SideRig.TOE: 4.0, SideRig.SOLE: 3.4},
+		{SideRig.TIP: 9.2, SideRig.MID: 9.2, SideRig.BUTT: 9.2, SideRig.MOUTH: -5.0, SideRig.HILT: -5.0, SideRig.SCABBARD_END: -7.0}, 0.0)
+	body.wide = SideBody.make_joints({SideRig.SH: 7.0, SideRig.EL: 11.1, SideRig.WR: 13.6, SideRig.HA: 14.2, SideRig.FI: 14.3, SideRig.HIP: 3.1, SideRig.KN: 4.3, SideRig.AN: 4.8, SideRig.TOE: 4.8, SideRig.SOLE: 4.8},
+		{SideRig.MOUTH: -9.6, SideRig.HILT: -8.4, SideRig.SCABBARD_END: -20.0}, SideBody.NONE)
 	body.walk.fill(SideBody.NONE)
 	body.run.fill(SideBody.NONE)
 	body.show_behind.fill(0.0)

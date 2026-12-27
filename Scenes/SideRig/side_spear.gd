@@ -13,7 +13,7 @@ const _BESIDE: Dictionary = {"hold": 1, "two": 0, "sa": 180, "gF": 69}
 const _BESIDE_HAND := Vector2(22, 11)
 ## Common clips in which the whole body leaves the ground or turns over: the
 ## spear lies along the way instead.
-const _LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump"]
+const _LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump", &"clip.child_trip"]
 const _LEVEL: Dictionary = {"hold": 1, "two": 0, "sa": 94, "gF": 52}
 const _LEVEL_HAND := Vector2(-7, 29)
 
@@ -36,8 +36,10 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	for key: Array in keys:
 		var changed := key.duplicate(true)
 		var fields: Dictionary = changed[2]
-		fields.erase("aF")
-		fields.erase("inF")
+		for field: String in SideShaft.FREE_HAND:
+			fields.erase(field)
+		for field: String in ["aF", "inF", "prop"]:
+			fields.erase(field)
 		fields["hF"] = _LEVEL_HAND if is_level else _BESIDE_HAND
 		held.append(changed)
 	(held[0][2] as Dictionary).merge(_LEVEL if is_level else _BESIDE, true)

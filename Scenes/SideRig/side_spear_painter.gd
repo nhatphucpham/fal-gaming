@@ -21,7 +21,11 @@ static func paint_with_far_hand(brush: SideBrush, s: SideSubject, paint_hand: Ca
 		paint_hand.call()
 
 
+## Whatever shaft it is: canes and brooms are SideCanePainter's.
 static func paint(brush: SideBrush, s: SideSubject) -> void:
+	if int(s.v[SidePose.HOLD]) > SideShaft.SPEAR:
+		SideCanePainter.paint(brush, s)
+		return
 	paint_at(brush, s.at[SideRig.BUTT], s.at[SideRig.TIP], s.colors)
 
 

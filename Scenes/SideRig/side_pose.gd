@@ -26,10 +26,16 @@ enum {
 	FEM, SWAY, ROLL, ## Gait dress: 1 walk, 2 run; hip sway and roll.
 	TILT, GAZE, NOD, BLUSH, ## The face seen from the front.
 	IN_PLACE, RUSH, ## A gait seen from front or back; how hard it sprints.
-	HOLD, TWO, SA, GF, SPAN, ## A spear in the near hand; the far hand on it too; where it points; how far the hands are from its butt and from each other.
+	HOLD, TWO, SA, GF, SPAN, ## A shaft in the near hand (1 spear, 2 cane, 3 broom); the far hand on it too; where it points; how far the hands are from its butt and from each other.
+	PLANT, LOOSE, KX, KY, ## A cane or broom whose tip stands at KX, KY and the hands follow it; it stands there alone.
 	PROP, USE, ## SideProps in the near hand; how far it is opened, tipped or turned.
 	TABLE, SET, WORD, ## SideProps furniture; how far it stands there; how much is written.
+	OVER, ## The far hand passes before the body.
 	JET, ## The hand that strikes just now: 0 none, 1 near, 2 far.
+	O, O_B, Q, Q_B, ## Upper arm and forearm away to their own side, in degrees; below 0 across the body.
+	LIPS, BROW, TEAR, LOOK_X, LOOK_Y, PUFF, JAW, ## A face a clip makes, see SideChildFace and SideElderFace; EYES says more there too.
+	WHIRL, SKETCH, FLARE, ## How far a pinwheel has turned and a drawing on the ground has come, see SideToys; the skirt spread by a spin.
+	SHAKE, ## How hard it shivers.
 	COUNT,
 }
 
@@ -41,11 +47,16 @@ const NAMES: Dictionary[String, int] = {
 	"hz": HZ, "aim": AIM, "turns": TURNS, "bow": BOW, "draw": DRAW, "ghost": GHOST, "quiet": QUIET, "mood": MOOD, "eyes": EYES,
 	"bare": BARE, "inF": IN, "inB": IN_B, "knee": KNEE, "fem": FEM, "sway": SWAY, "roll": ROLL,
 	"tilt": TILT, "gaze": GAZE, "nod": NOD, "blush": BLUSH,
-	"prop": PROP, "use": USE, "table": TABLE, "set": SET, "word": WORD,
+	"oF": O, "oB": O_B, "qF": Q, "qB": Q_B, "lips": LIPS, "brow": BROW, "tear": TEAR, "look_x": LOOK_X, "look_y": LOOK_Y, "puff": PUFF,
+	"prop": PROP, "use": USE, "table": TABLE, "set": SET, "word": WORD, "whirl": WHIRL, "sketch": SKETCH, "flare": FLARE,
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
+	"shake": SHAKE,
+	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW,
 }
 ## These jump to the new value instead of blending.
-const STEPPED: Array[int] = [FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, PROP, TABLE]
+const STEPPED: Array[int] = [
+	FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, LIPS, BROW, TEAR, PROP, TABLE, LOOSE, OVER,
+]
 const BASE: Dictionary[int, float] = {HY: 50.1, SP: 3.0, KF: 1.0, GRIP: 60.0, SHEATHED: 1.0, FOOT_X: -6.0, FOOT_X_B: 7.0, SA: 180.0, GF: 60.0, SPAN: 30.0}
 
 var v := PackedFloat32Array()

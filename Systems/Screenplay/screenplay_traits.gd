@@ -72,8 +72,17 @@ func _read_build(actor: ScreenplayActor, text: String) -> bool:
 				actor.has_long_beard = true
 			&"build.beads":
 				actor.has_beads = true
-			&"body.fighter", &"body.scholar", &"body.swordsman", &"body.stout":
+			&"body.old_man", &"body.old_woman":
+				actor.body_id = &"body.elder"
+				actor.gender = &"gender.male" if build["id"] == &"body.old_man" else &"gender.female"
+			&"body.fighter", &"body.scholar", &"body.swordsman", &"body.stout", &"body.poor", &"body.elder":
 				actor.body_id = build["id"]
+			&"body.child", &"body.girl", &"body.boy":
+				# Small too, for those whom the side rig does not play.
+				actor.body_id = &"body.child"
+				actor.is_small = true
+				if build["id"] != &"body.child":
+					actor.gender = &"gender.female" if build["id"] == &"body.girl" else &"gender.male"
 			_:
 				actor.dress_id = build["id"]
 	elif text.to_lower().begins_with("áo "):
