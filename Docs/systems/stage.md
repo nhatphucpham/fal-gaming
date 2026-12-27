@@ -58,6 +58,8 @@ does not use the battle simulation.
 | `StageView.open(screenplay, voices := {})` | method | Ready at the beginning, stopped |
 | `play()`, `pause()`, `rewind()` | methods | |
 | `seek_scene(line_number)` | method | To the start of the scene that line of the script is in, stopped |
+| `seek(to: float)` | method | To any moment, stopped: performs its scene that far without a sound |
+| `find_actor_at(point)`, `has_actor(name)`, `get_actor_x(name)`, `get_ground_x(point)`, `get_ground_point(x)`, `hold_actor(name, x)` | methods | For a hand on the picture: who is there, where the ground is, and holding somebody at a place while stopped |
 | `show_poster()` | method | A still with the cast and the title; `rewind()` before playing |
 | `advance(delta: float)` | method | Steps by hand (tests, films) |
 | `time`, `timeline.total_seconds` | properties | Seconds |

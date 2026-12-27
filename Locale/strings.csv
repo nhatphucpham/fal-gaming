@@ -1115,6 +1115,10 @@ STUDIO_AGENT_KIT,Bộ tài liệu cho AI viết kịch bản,Files for an AI to 
 STUDIO_AGENT_KIT_ABOUT,"Gửi hướng dẫn này cho ChatGPT, Claude hay agent khác, nhờ viết kịch bản, rồi dán kết quả vào Nhập JSON.","Give this guide to ChatGPT, Claude or another agent, ask for a script, then paste the result into Import JSON."
 STUDIO_AGENT_GUIDE,Xem và chép hướng dẫn,View and copy guide
 STUDIO_AGENT_SAVE_KIT,Tải cả bộ (.zip),Save all (.zip)
-STUDIO_AGENT_MCP,"Trên máy tính có mã nguồn, agent có thể tự viết, kiểm tra và lưu kịch bản qua MCP: Tools/mcp_server.py.","On a computer with the source code, agents can write, check and save scripts themselves over MCP: Tools/mcp_server.py."
+STUDIO_AGENT_MCP,"Trên máy tính có mã nguồn, agent có thể tự viết, kiểm tra, lưu và quay phim qua MCP: Tools/mcp_server.py.","On a computer with the source code, agents can write, check, save and film scripts themselves over MCP: Tools/mcp_server.py."
 STUDIO_SAVED,Đã lưu tệp.,File saved.
 STUDIO_NOT_SAVED,Không lưu được tệp trên máy này.,This device could not save the file.
+STUDIO_MOVE_PANEL,Kéo để dời bảng. Bấm đúp để về bố cục đầu,Drag to move the panel. Double-click for the first layout
+STUDIO_RESIZE_PANEL,Kéo để chỉnh cỡ,Drag to resize
+STUDIO_DRAG_HINT,Kéo tên vào khung hình để đặt chỗ đứng,Drag the name into the picture to place them
+STUDIO_PUT_FORMAT,Đã đặt %s. Kịch bản: %s,Placed %s. Script: %s

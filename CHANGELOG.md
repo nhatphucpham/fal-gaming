@@ -10,9 +10,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Xưởng phim: "Xuất phim" makes the video right in the app, 1080p or 720p,
-  with voices, music and sounds, and smooth outlines. On Windows it lands in the Videos folder; in
-  a browser (Chrome, Edge, Safari on iPhones from iOS 16.4) it is saved or
-  shared from the page. Nothing needs to be installed.
+  with voices, music and sounds, and smooth outlines. On Windows it lands in
+  the Videos folder; in a browser (Chrome, Edge, Safari on iPhones from iOS
+  16.4) it is saved or shared from the page. Nothing needs to be installed.
 - Xưởng phim: "Mẫu" starts a film from one of six finished templates (duel,
   narrated tale, karma story, short dialogue, character introduction, story
   trailer). "Nhập JSON" takes a script as JSON or text, pasted or from a file,
@@ -20,6 +20,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   an English guide with every word the engine knows, for ChatGPT, Claude and other AI
   agents; on a computer with the source they can also write, check and save
   scripts and export the video over MCP (`Tools/mcp_server.py`).
+- Xưởng phim: drag a character on the picture, or from the names below it, to
+  where they should stand; the script is written for you ("chỗ 25"). Drag the
+  dots of the commands, the scenes or the timeline to put them at another side,
+  and their edge to change their size; the studio remembers it. Undo takes a
+  change back.
+- The studio's picture has smooth outlines instead of jagged ones.
 - A button beside the film's name changes its frame: tall 9:16, wide 16:9 or
   square. A new film starts in the frame of the one before.
 - Xưởng phim is now laid out like a film studio: a timeline shows the whole

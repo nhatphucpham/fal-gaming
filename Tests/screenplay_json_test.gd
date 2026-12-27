@@ -65,7 +65,7 @@ func _describe(source: String) -> Array:
 	var cues := play.cues.map(func(cue: ScreenplayCue) -> Array:
 		var style := cue.voice_style
 		return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.spot_id, cue.text, cue.mood_id, cue.voice, cue.asked_seconds,
-			cue.level_id, cue.transition_id, cue.is_with_previous, [style.speed, style.pitch, style.volume, style.effort] if style != null else []])
+			cue.level_id, str(cue.asked_x), cue.transition_id, cue.is_with_previous, [style.speed, style.pitch, style.volume, style.effort] if style != null else []])
 	var cast := play.cast.values().map(func(actor: ScreenplayActor) -> Array: return [actor.name, actor.get_look_key(), actor.is_big, actor.is_small, actor.voice, actor.voice_tones])
 	return [play.title, play.ratio_id, play.has_subtitles, cast, cues, play.problems.size()]
 
@@ -85,6 +85,9 @@ func _test_round_trip() -> void:
 	_check(_count_remarks(reading.text) == _count_remarks(SCRIPT_TEXT), "with its remarks: %s" % reading.text)
 	_check(reading.problems.size() == 1 and reading.problems[0].begins_with("scenes[1].steps["), "the mistake is on its step: %s" % [reading.problems])
 	_check(ScreenplayJsonWriter.write(reading.text) == json_text, "and the same JSON again")
+	var placed := "Tên: Thử\nNhân vật Lan: nữ\n\nCảnh: đồng cỏ\nLan vào từ trái tới chỗ 25\n"
+	_check(ScreenplayParser.parse(placed).cues[-1].asked_x == 25.0, "an exact place is read")
+	_check(_describe(ScreenplayJsonReader.read(ScreenplayJsonWriter.write(placed)).text) == _describe(placed), "an exact place is kept")
 	for sample: String in DirAccess.get_files_at(ScreenplayShelf.SAMPLES_DIR):
 		var source := ScreenplayShelf.read(sample)
 		if source != "":

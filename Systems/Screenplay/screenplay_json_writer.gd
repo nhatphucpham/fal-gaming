@@ -99,7 +99,12 @@ func _keep_what_is_lost() -> void:
 static func _is_same(one: ScreenplayCue, other: ScreenplayCue) -> bool:
 	return one.get_property_list().all(func(property: Dictionary) -> bool:
 		var is_told: bool = property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and property["type"] != TYPE_OBJECT and property["name"] != "line_number"
-		return not is_told or one.get(property["name"]) == other.get(property["name"]))
+		if not is_told:
+			return true
+		var value: Variant = one.get(property["name"])
+		var other_value: Variant = other.get(property["name"])
+		# "None" is NAN for some numbers, and never equal to itself.
+		return value == other_value or (value is float and is_nan(value) and is_nan(other_value)))
 
 
 func _write_line(line: String, cue: ScreenplayCue, has_problem: bool) -> void:
