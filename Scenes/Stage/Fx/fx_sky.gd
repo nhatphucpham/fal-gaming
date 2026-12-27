@@ -71,7 +71,8 @@ func _paint_rain(pen: FxPen, p: FxShot, t: float, count: int, slant: float, leng
 			var turn := t * (1.9 + 0.7 * FxPen.rnd(index + depth * 50.0)) * depth + FxPen.rnd(index * 3 + depth * 9.0)
 			var fallen := fposmod(turn, 1.0) * (p.frame.size.y + 2.0 * tall) - tall
 			var x := p.frame.position.x - 40.0 + FxPen.rnd(index + floorf(turn) * 17.0 + depth * 31.0) * (p.frame.size.x + 80.0 + p.frame.size.y * absf(slant)) + fallen * slant
-			pen.streak(Vector2(x, p.frame.position.y + fallen), Vector2(-slant, -1.0) * tall, sheet[1] * 0.6, sheet[2])
+			var foot := Vector2(x, p.frame.position.y + fallen)
+			pen.line(PackedVector2Array([foot, foot + Vector2(-slant, -1.0) * tall]), sheet[2], sheet[1])
 
 
 func _paint_ripples(pen: FxPen, p: FxShot, t: float, count: int) -> void:
@@ -98,17 +99,17 @@ func snow_over(pen: FxPen, p: FxShot) -> void:
 		var x := fposmod(FxPen.rnd(index + 8) * (p.frame.size.x + 20.0) + sin(t * 0.9 + index) * 6.0 * depth - t * 5.0 * depth, p.frame.size.x + 20.0)
 		var spot := p.frame.position + Vector2(x - 10.0, s * (p.frame.size.y + 12.0) - 6.0)
 		if is_near:
-			pen.glow(spot, 6.5, Color.WHITE, 0.9)
+			pen.glow(spot, 6.5, Color.WHITE, 0.75)
 		else:
 			pen.dot(spot, 1.15 * depth, Color(1, 1, 1, 0.92))
 
 
 func fog_behind(pen: FxPen, p: FxShot) -> void:
-	_paint_banks(pen, p, 0.85, -28.0, 0)
+	_paint_banks(pen, p, 0.5, -28.0, 0)
 
 
 func fog_over(pen: FxPen, p: FxShot) -> void:
-	_paint_banks(pen, p, 0.9, -4.0, 9)
+	_paint_banks(pen, p, 0.6, -4.0, 9)
 	pen.rect(p.frame, Color(0.8, 0.85, 0.92, 0.1))
 
 
@@ -116,7 +117,7 @@ func _paint_banks(pen: FxPen, p: FxShot, strength: float, y: float, seed: int) -
 	for index: int in 9:
 		var half := 70.0 + 70.0 * FxPen.rnd(index + seed)
 		var x := p.frame.position.x - half + fposmod(FxPen.rnd(index + seed + 20) * (p.frame.size.x + 2.0 * half) + p.time * (5.0 + 9.0 * FxPen.rnd(index + seed + 5)), p.frame.size.x + 2.0 * half)
-		pen.glow(Vector2(x, y + (FxPen.rnd(index + seed + 9) - 0.5) * 44.0), half, _MIST, strength * (0.75 + 0.25 * sin(p.time * 0.7 + index)), 0.24)
+		pen.haze(Vector2(x, y + (FxPen.rnd(index + seed + 9) - 0.5) * 44.0), half, _MIST, strength * (0.75 + 0.25 * sin(p.time * 0.7 + index)), 0.24)
 
 
 func falling_petals_over(pen: FxPen, p: FxShot) -> void:
@@ -184,9 +185,9 @@ func sunbeams_over(pen: FxPen, p: FxShot) -> void:
 	for index: int in 6:
 		var x := p.frame.position.x + p.frame.size.x * (0.05 + index * 0.2) + 5.0 * sin(t * 0.3 + index)
 		var wide := 6.0 + 17.0 * FxPen.rnd(index + 2)
-		var strength := 0.42 * clampf(0.55 + 0.35 * sin(t * 0.6 + index * 1.9), 0.0, 1.0) * pen.alpha
+		var strength := 0.5 * clampf(0.55 + 0.35 * sin(t * 0.6 + index * 1.9), 0.0, 1.0) * pen.alpha
 		var beam := PackedVector2Array([Vector2(x, top - 5.0), Vector2(x + wide, top - 5.0), Vector2(x + wide * 2.0 - slope, p.frame.end.y), Vector2(x - wide * 0.6 - slope, p.frame.end.y)])
-		pen.canvas.fill_gradient(beam, Vector2(0, top), Vector2(0, top + p.frame.size.y * 0.95), PackedFloat32Array([0.0, 1.0]), PackedColorArray([Color(p.colors[3], strength), Color(p.colors[3], 0.0)]))
+		pen.canvas.fill_gradient(beam, Vector2(0, top), Vector2(0, top + p.frame.size.y * 0.95), PackedFloat32Array([0.0, 1.0]), PackedColorArray([Color(FxPen.lit(p.colors[3]), strength), Color(FxPen.lit(p.colors[2]), 0.0)]))
 	for index: int in _count(p, 26):
 		var spot := p.frame.position + Vector2(fposmod(FxPen.rnd(index) * p.frame.size.x + t * 3.0 * FxPen.rnd(index + 5) + 6.0 * sin(t * 0.6 + index), p.frame.size.x), fposmod(FxPen.rnd(index + 3) * p.frame.size.y - t * 2.4, p.frame.size.y))
 		pen.dot(spot, 0.5 + 0.7 * FxPen.rnd(index + 7), Color(p.colors[4], 0.25 + 0.6 * maxf(0.0, sin(t + index * 2))))

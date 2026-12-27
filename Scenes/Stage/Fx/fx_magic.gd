@@ -23,7 +23,7 @@ func sigil_behind(pen: FxPen, p: FxShot) -> void:
 	pen.oval(Vector2.ZERO, FLAT * radius, Color(p.colors[1], 0.28))
 	var drawn := FxPen.part(t, 0.1, 0.8)
 	for ring: Array in [[1.0, 6.0, 1], [1.0, 3.0, 4], [0.74, 2.4, 3], [0.4, 2.4, 3]]:
-		pen.hoop(Vector2.ZERO, FLAT * radius * float(ring[0]), ring[1], p.colors[ring[2]], -0.25, -0.25 + drawn)
+		pen.hoop(Vector2.ZERO, FLAT * radius * float(ring[0]), ring[1], p.colors[ring[2]], -0.25, -0.25 + drawn, true)
 	pen.alpha = opacity * fade * FxPen.part(t, 0.45, 0.9)
 	for layer: int in 2:
 		var square := PackedVector2Array()
@@ -96,7 +96,7 @@ func aura(pen: FxPen, p: FxShot) -> void:
 
 
 func dark_aura_behind(pen: FxPen, p: FxShot) -> void:
-	pen.glow(Vector2(0, -55), 120.0, Color("1c0f2e"), 0.75, 0.8)
+	pen.haze(Vector2(0, -55), 120.0, Color("120c26"), 0.5, 0.8)
 	_paint_tentacles(pen, p.time, p.colors, 1.0, 9, false)
 
 
@@ -345,10 +345,12 @@ func barrier(pen: FxPen, p: FxShot) -> void:
 	var foot := asin(clampf((1.5 - _DOME_Y) / radius.y, -1.0, 1.0))
 	for step: int in 41:
 		dome.append(Vector2(0, _DOME_Y) + Vector2.from_angle(lerpf(-PI - foot, foot, step / 40.0)) * radius)
-	pen.fill(dome, Color(p.colors[2], 0.12))
-	for rim: float in [0.95, 0.9, 0.82]:
-		pen.hoop(Vector2(0, _DOME_Y), radius * rim, radius.x * (1.0 - rim) * 2.0, Color(p.colors[2], 0.14), -0.5 - foot / TAU, foot / TAU)
+	pen.fill(dome, Color(p.colors[2], 0.08))
+	for rim: float in [0.96, 0.91, 0.85]:
+		pen.hoop(Vector2(0, _DOME_Y), radius * rim, radius.x * (1.0 - rim) * 2.0, Color(p.colors[2], 0.13), -0.5 - foot / TAU, foot / TAU)
+	pen.canvas.push_clip(dome)
 	_paint_cells(pen, p, grown)
+	pen.canvas.pop_clip()
 	pen.line(dome, p.colors[1], 4.4)
 	pen.line(dome, p.colors[4], 2.0)
 	pen.hoop(Vector2(0, _DOME_Y), radius * 0.88, 3.4, Color(1, 1, 1, 0.85), -0.414, -0.326)
@@ -379,13 +381,13 @@ static func _get_hits(t: float, grown: float) -> PackedVector3Array:
 func _paint_cells(pen: FxPen, p: FxShot, grown: float) -> void:
 	const CELL: float = 10.5
 	var hits := _get_hits(p.time, grown)
-	for row: int in range(-7, 7):
+	for row: int in range(-7, 8):
 		for column: int in range(-4, 5):
 			var flat := Vector2((column + (row & 1) / 2.0) * CELL * 1.732, row * CELL * 1.5)
 			var away := (flat / _DOME).length()
 			var bulge := (1.0 + 0.18 * (1.0 - away * away)) * grown
 			var center := Vector2(0, _DOME_Y) + flat * bulge * 0.95
-			if away > 0.97 or center.y > -4.0:
+			if away > 1.15 or center.y > 10.0:
 				continue
 			var light := 0.1 + 0.5 * away * away * away + 0.3 * pow(maxf(0.0, sin(p.time * 3.0 - flat.y * 0.06)), 6.0)
 			for hit: Vector3 in hits:

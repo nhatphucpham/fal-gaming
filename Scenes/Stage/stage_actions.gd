@@ -108,7 +108,7 @@ const DEFAULT_IMPACT_SEC: float = 0.24
 const FLIGHT_SEC: float = 0.22
 ## A sword wave leaves this far before its sender, and its stage units a
 ## second.
-const WAVE_AHEAD: float = 42.0
+const WAVE_AHEAD: float = 50.0
 const WAVE_SPEED: float = FxFight.WAVE_SPEED * SidePuppet.UNIT
 const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom"]
 const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage"]

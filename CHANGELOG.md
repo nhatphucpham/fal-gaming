@@ -27,6 +27,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   effect by itself ("Hiệu ứng cảm xúc: tắt" turns that off).
 - "Kiếm khí" is now thrown by drawing the sword ("Lan phóng kiếm khí Hùng",
   or "Hiệu ứng: kiếm khí ở Lan") and is across the stage in a blink.
+- Every film effect and the draw cut now look like the preview page they were
+  designed on: paler glows, steady rain, a finer dome, the rims of "hồi ức"
+  and "nguy kịch", the blade's own trail. The page's names work in scripts.
 - Two more weathers: "đom đóm" and "nắng xiên".
 - Xưởng phim (studio), now the first screen: characters perform a script
   written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5

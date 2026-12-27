@@ -12,7 +12,8 @@ extends RefCounted
 
 const INK := FxPalette.INK
 ## How far a curve may stray, in soft edges (one screen pixel each).
-const STRAY: float = 0.36
+## Small: films are looked at closely, and quality goes before cost there.
+const STRAY: float = 0.2
 
 static var _circles: Dictionary[int, PackedVector2Array] = {}
 
@@ -85,19 +86,20 @@ func oval(center: Vector2, radius: Vector2, color: Color) -> void:
 		canvas.fill(Transform2D(0.0, radius, 0.0, center) * _circle(_sides(maxf(radius.x, radius.y))), _faded(color))
 
 
-## A flat ring, its line thinner where it is seen from the side. `from` and
-## `to` are parts of the turn.
-func hoop(center: Vector2, radius: Vector2, width: float, color: Color, from: float = 0.0, to: float = 1.0) -> void:
+## A ring; its line is as wide all round, or, when it `is_lying` on the
+## ground, thinner where it is seen from the side. `from` and `to` are parts
+## of the turn.
+func hoop(center: Vector2, radius: Vector2, width: float, color: Color, from: float = 0.0, to: float = 1.0, is_lying: bool = false) -> void:
 	if width <= 0.02 or radius.x <= 0.1 or to <= from:
 		return
 	var steps := maxi(roundi(_sides(radius.x) * 1.5 * (to - from)), 3)
 	var outer := PackedVector2Array()
 	var inner := PackedVector2Array()
-	var out := radius * (1.0 + width / 2.0 / radius.x)
-	var within := radius * maxf(1.0 - width / 2.0 / radius.x, 0.0)
+	var half := Vector2(width, width * radius.y / radius.x if is_lying else width) / 2.0
+	var within := (radius - half).max(Vector2.ZERO)
 	for step: int in steps + 1:
 		var way := Vector2.from_angle(TAU * lerpf(from, to, float(step) / steps))
-		outer.append(center + way * out)
+		outer.append(center + way * (radius + half))
 		inner.append(center + way * within)
 	strip(outer, inner, color)
 
@@ -105,14 +107,28 @@ func hoop(center: Vector2, radius: Vector2, width: float, color: Color, from: fl
 ## Light that fades outwards, bright only near its middle; `flat` squashes
 ## it.
 func glow(center: Vector2, radius: float, color: Color, strength: float, flat: float = 1.0) -> void:
-	var light := clampf(strength, 0.0, 1.0) * alpha
-	if light <= 0.004 or radius <= 0.0:
+	haze(center, radius, lit(color), strength, flat)
+
+
+## Like glow, for what is no light: mist, a shadow.
+func haze(center: Vector2, radius: float, color: Color, strength: float, flat: float = 1.0) -> void:
+	# Three cones, one on the other, fall off like the design's glow.
+	const CONES: PackedVector2Array = [Vector2(1.0, 0.22), Vector2(0.72, 0.34), Vector2(0.45, 0.7)]
+	var density := clampf(strength, 0.0, 1.0) * alpha
+	if density <= 0.004 or radius <= 0.0:
 		return
 	var before := canvas.transform
 	canvas.transform = before * Transform2D(0.0, Vector2(1.0, flat), 0.0, center)
-	canvas.fill_glow(Vector2.ZERO, radius * 0.92, Color(color, light * 0.36))
-	canvas.fill_glow(Vector2.ZERO, radius * 0.46, Color(color, light * 0.6))
+	for cone: Vector2 in CONES:
+		canvas.fill_glow(Vector2.ZERO, radius * cone.x, Color(color, density * cone.y))
 	canvas.transform = before
+
+
+## `color` as light: it adds to what is behind it, so it comes out paler
+## than paint of that colour would.
+static func lit(color: Color) -> Color:
+	const BEHIND: float = 0.35
+	return color.lerp(Color(1, 1, 1, color.a), BEHIND)
 
 
 func star(center: Vector2, radius: float, points: int, waist: float, turn: float, color: Color) -> void:
@@ -131,7 +147,7 @@ func streak(from: Vector2, way: Vector2, half: float, color: Color) -> void:
 		return
 	var side := way.normalized().orthogonal() * half
 	var belly := from + way * 0.7
-	fill(PackedVector2Array([from, belly - side, from + way, belly + side]), color)
+	strip(PackedVector2Array([from, belly - side, from + way]), PackedVector2Array([from, belly + side, from + way]), color)
 
 
 ## Smoke, dust, fire balls: `puffs` (x, y, radius) share one line around
@@ -243,7 +259,7 @@ func _faded(color: Color) -> Color:
 # So many that the sides stray no more than STRAY from the round.
 func _sides(radius: float) -> int:
 	var seen := radius * canvas.transform.x.length() * _pixels
-	return clampi(ceili(PI * sqrt(seen / (2.0 * STRAY))), 6, 48) / 2 * 2
+	return clampi(ceili(PI * sqrt(seen / (2.0 * STRAY))), 6, 96) / 2 * 2
 
 
 static func _circle(sides: int) -> PackedVector2Array:

@@ -53,6 +53,10 @@ does not use the battle simulation.
   the cast, `x` before it, `x_over` the whole frame, `x_grade` its colours.
   Each layer is one `ShapeCanvas`, so one draw call, and draws nothing when
   nothing plays.
+- The preview page of the effects is the design: a painter must look like it
+  at the same second. The page blends light by "screen"; `FxPen.glow` comes
+  close with a paler colour (`FxPen.lit`), and `FxPen.haze` is for mist and
+  shadow.
 - An effect takes a colour ("màu xanh"), a length ("trong 3 giây") and a
   place. One with `needs_actor()` (eyes, ashes, afterimages) is refused
   without a character.

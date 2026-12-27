@@ -20,6 +20,8 @@ const SCENE_FADE_SEC: float = 0.7
 const SKILL_SCALE: float = 1.0 / 2.0
 const POSTER_CAST: int = 4
 const NARRATOR_COLOR := Color("d9cfba")
+## How soon a camera going over to someone has them in the picture.
+const _CAMERA_COMES_SEC: float = 0.6
 const PLAIN_PLACES: Dictionary[StringName, Color] = StagePlaces.PLAIN
 
 var timeline: StageTimeline
@@ -338,8 +340,19 @@ func _show_mood_effect(actor: StageActor, effect_id: StringName) -> void:
 	if not _play.has_mood_effects or _mood_effects.get(actor, &"") == effect_id:
 		return
 	_mood_effects[actor] = effect_id
-	if effect_id != &"":
-		_fx.play(effect_id, actor.position, actor.get_scale_factor(), Vector2.ZERO, 0.0, actor)
+	if effect_id == &"":
+		return
+	# Short as they are, they wait for a camera still on its way.
+	var wait := 0.0 if _is_in_frame(actor) else _CAMERA_COMES_SEC
+	_later.append([time + wait, func() -> void:
+		if is_instance_valid(actor) and _mood_effects.get(actor, &"") == effect_id:
+			_fx.play(effect_id, actor.position, actor.get_scale_factor(), Vector2.ZERO, 0.0, actor)])
+
+
+func _is_in_frame(actor: StageActor) -> bool:
+	const MARGIN: float = 0.12
+	var x := (_camera.get_transform() * actor.get_chest()).x / size.x
+	return x > MARGIN and x < 1.0 - MARGIN
 
 
 func _end_line() -> void:
@@ -445,13 +458,25 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 		target.take_blocked_hit()
 		_camera.shake(0.45)
 		return
-	_fx.play(&"fx.hit", target.position, target.get_scale_factor())
+	var is_wave := cue.id == SideMoves.SWORD_WAVE
+	if is_wave:
+		_burst_wave(target)
+	else:
+		_fx.play(&"fx.hit", target.position, target.get_scale_factor())
 	Sound.play(&"hit_heavy")
 	target.take_hit()
 	target.set_mood(&"mood.hurt")
 	_camera.shake(1.0 if is_last else 0.7)
-	if is_last:
+	if is_last and not is_wave:
 		_screen_fx.flash(Color.WHITE, 0.28)
+
+
+# A smaller burst than a blade's, as cold as the wave itself.
+func _burst_wave(target: StageActor) -> void:
+	const PART: float = 0.7
+	var size := target.get_scale_factor()
+	var up := StageEffects.find(&"fx.hit").lift * StageFx.UNIT * size * (1.0 - PART)
+	_fx.play(&"fx.hit", target.position - Vector2(0, up), size * PART).colors = FxPalette.get_set(&"ice")
 
 
 func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:

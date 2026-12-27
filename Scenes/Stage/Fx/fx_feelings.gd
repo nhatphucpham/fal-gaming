@@ -77,7 +77,7 @@ func hearts(pen: FxPen, p: FxShot) -> void:
 
 
 func gloom_behind(pen: FxPen, _p: FxShot) -> void:
-	pen.glow(Vector2(0, 13), 75.0, Color("241f52"), 0.9)
+	pen.haze(Vector2(0, 13), 75.0, Color("171635"), 0.85)
 
 
 func gloom(pen: FxPen, p: FxShot) -> void:

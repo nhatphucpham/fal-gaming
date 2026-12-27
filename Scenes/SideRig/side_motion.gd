@@ -392,7 +392,7 @@ func _leave_traces() -> void:
 	var point := TrailPoint.new()
 	point.tip = frame.at[SideRig.TIP]
 	point.middle = frame.at[SideRig.MID]
-	var is_out := (v[SidePose.SHEATHED] <= 0.0 or v[SidePose.HOLD] > 0.0) and v[SidePose.PULL] <= 0.0 and v[SidePose.QUIET] <= 0.0
+	var is_out := (v[SidePose.SHEATHED] <= 0.0 or v[SidePose.HOLD] > 0.0) and v[SidePose.PULL] < 0.5 and v[SidePose.QUIET] <= 0.0
 	_blow_step = _steps if v[SidePose.GHOST] > 0.0 else _blow_step
 	point.is_cutting = is_out and _steps - _blow_step <= AFTER_BLOW_STEPS
 	trail.append(point)

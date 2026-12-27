@@ -27,6 +27,9 @@ class Grade:
 	## corners).
 	var rim := Color.TRANSPARENT
 	var rim_from: float = 0.5
+	## A second one over it.
+	var edge := Color.TRANSPARENT
+	var edge_from: float = 0.5
 
 
 	## Only `part` (0..1) of it.
@@ -36,6 +39,7 @@ class Grade:
 		tint = Color.WHITE.lerp(tint, part)
 		lift = Color.BLACK.lerp(lift, part)
 		rim.a *= part
+		edge.a *= part
 
 
 	func is_seen() -> bool:
@@ -68,7 +72,8 @@ func _paint_focus(pen: FxPen, p: FxShot, beat: float, strength: float) -> void:
 			var angle := (index + FxPen.rnd(index + beat * 13.0 + layer[1])) / count * TAU
 			var wide := (0.006 + 0.024 * FxPen.rnd(index + beat * 7.0 + layer[1])) * strength
 			var from := clear * (1.0 + 0.5 * FxPen.rnd(index + beat * 3.0 + layer[1]))
-			pen.fill(PackedVector2Array([p.focus + Vector2.from_angle(angle) * from * Vector2(1.0, 1.15), p.focus + Vector2.from_angle(angle - wide) * far, p.focus + Vector2.from_angle(angle + wide) * far]), layer[0])
+			var tip := p.focus + Vector2.from_angle(angle) * from * Vector2(1.0, 1.15)
+			pen.strip(PackedVector2Array([tip, p.focus + Vector2.from_angle(angle - wide) * far]), PackedVector2Array([tip, p.focus + Vector2.from_angle(angle + wide) * far]), layer[0])
 
 
 const _NEGATIVE_SEC: float = 0.13
@@ -117,11 +122,11 @@ func whip_pan_over(pen: FxPen, p: FxShot) -> void:
 	for row: int in ROWS:
 		var y := p.frame.position.y + row * tall
 		var color := _WHIP_COLORS[int(FxPen.rnd(row + 3) * _WHIP_COLORS.size())]
-		pen.rect(Rect2(p.frame.position.x, y, p.frame.size.x, tall + 0.6), Color(color, clampf(strength * 1.3 - 0.3, 0.0, 1.0)))
 		var length := p.frame.size.x * (0.7 + 0.8 * FxPen.rnd(row + 8))
 		var s := fposmod(p.time * 2.6 + FxPen.rnd(row), 1.0)
 		var x := p.frame.position.x - length + (p.frame.size.x + length) * (1.0 - s if p.side > 0.0 else s)
-		pen.streak(Vector2(x, y + tall / 2.0), Vector2(length, 0), tall * 0.8, Color(color.lightened(0.25), clampf(strength * 1.25 - 0.35 * FxPen.rnd(row), 0.0, 1.0)))
+		pen.rect(Rect2(x, y, length, tall + 0.6), Color(color, clampf(strength * 1.25 - 0.35 * FxPen.rnd(row), 0.0, 1.0)))
+		pen.rect(Rect2(p.frame.position.x, y, p.frame.size.x, tall + 0.6), Color(color, clampf(strength * 1.1 - 0.4, 0.0, 1.0)))
 
 
 ## Dust and scratches of an old film; the faded colours are the grade.
@@ -138,8 +143,8 @@ func memory_over(pen: FxPen, p: FxShot) -> void:
 func memory_grade(_p: FxShot) -> Grade:
 	var grade := Grade.new()
 	grade.grey = 0.8
-	grade.tint = Color("f5dcb5")
-	grade.lift = Color(0.16, 0.11, 0.07)
+	grade.tint = Color(0.81, 0.764, 0.658)
+	grade.lift = Color(0.159, 0.113, 0.071)
 	grade.rim = Color("fff3d8", 0.95)
 	grade.rim_from = 0.45
 	return grade
@@ -151,6 +156,8 @@ func danger_grade(p: FxShot) -> Grade:
 	var beat := exp(-pow((s - 0.12) / 0.07, 2.0)) + 0.65 * exp(-pow((s - 0.34) / 0.08, 2.0))
 	var grade := Grade.new()
 	grade.grey = 0.45
-	grade.rim = Color(p.colors[0].lerp(p.colors[1], 0.35 + 0.5 * beat), 0.8 + 0.2 * beat)
+	grade.rim = Color(p.colors[0], minf(0.75 + 0.25 * beat, 1.0))
 	grade.rim_from = 0.42 - 0.1 * beat
+	grade.edge = Color(p.colors[1], minf(0.25 + 0.6 * beat, 1.0))
+	grade.edge_from = 0.62 - 0.12 * beat
 	return grade

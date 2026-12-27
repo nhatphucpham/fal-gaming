@@ -55,5 +55,6 @@ func _show_grade(grade: FxFrame.Grade) -> void:
 	_glass.visible = grade != null and grade.is_seen()
 	if not _glass.visible:
 		return
-	for field: StringName in [&"grey", &"negative", &"tint", &"lift", &"rim", &"rim_from"]:
+	_grade.set_shader_parameter(&"size", _glass.size)
+	for field: StringName in [&"grey", &"negative", &"tint", &"lift", &"rim", &"rim_from", &"edge", &"edge_from"]:
 		_grade.set_shader_parameter(field, grade.get(field))
