@@ -26,7 +26,7 @@ class Kind:
 static var _kinds: Dictionary[StringName, Kind] = {
 	&"dust": Kind.new(20.0, SidePuffFx.paint), &"puff": Kind.new(20.0, SidePuffFx.paint),
 	&"gust": Kind.new(18.0, SidePuffFx.paint), &"stomp": Kind.new(16.0, SidePuffFx.paint_stomp),
-	&"swing": Kind.new(8.0, SideGlintFx.paint_swing), &"click": Kind.new(12.0, SideGlintFx.paint_click), &"clang": Kind.new(12.0, SideGlintFx.paint_click), &"glint": Kind.new(22.0, SideGlintFx.paint_glint),
+	&"swing": Kind.new(8.0, SideGlintFx.paint_swing), &"click": Kind.new(12.0, SideGlintFx.paint_click), &"clang": Kind.new(18.0, SideGlintFx.paint_clang), &"pierce": Kind.new(9.0, SideGlintFx.paint_pierce), &"glint": Kind.new(22.0, SideGlintFx.paint_glint),
 	&"steam": Kind.new(54.0, SideGlintFx.paint_steam),
 	&"blow": Kind.new(60.0, SideStoneFx.paint_blow), &"gravity": Kind.new(60.0, SideStoneFx.paint_gravity),
 	&"spikes": Kind.new(42.0, SideStoneFx.paint_spikes), &"pillar": Kind.new(42.0, SideStoneFx.paint_pillar),

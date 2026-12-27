@@ -8,9 +8,21 @@ const _WALK_BEAT: float = 1.6
 const _RUN_BEAT: float = 1.05
 const _HIP_WALK: float = 1.4
 const _HIP_RUN: float = 1.0
+## The walking foot at the design's own size, which the clips' is smaller
+## than by `_SIZE`: how far ahead it lands, and on the ground its height and
+## how far heel and toe reach from the ankle.
+const _SIZE: float = 1.04
+const _STRIDE: float = 60.0
+const _LANDS: float = 0.27
+const _SOLE: float = 3.2
+const _HEEL: float = -2.6
+const _TOE: float = 6.6
+const _STEP: float = 0.03
+const _WALK: Array[Vector4] = [Vector4(0.7, -10, 6, 48), Vector4(0.82, 3, 3.4, 12), Vector4(0.92, 13, 2, -11)]
 
 
 func _init() -> void:
+	walk_stride = _STRIDE / _SIZE
 	glide = _RUN
 	run_ahead = Vector2(14.0, 18.0)
 	run_back = Vector2(34.0, 44.0)
@@ -63,3 +75,34 @@ func make_run(phase: float, effort: float, low: float) -> SidePose:
 
 func make_run_facing(phase: float, aim: float) -> SidePose:
 	return _turn(make_run(phase, 0.0, 0.0), phase, aim, _HIP_RUN)
+
+
+# A longer step than a woman's, the heel lifting less.
+func _walk_foot(u: float) -> Vector3:
+	var foot := _stand_on(u)
+	if u > WALK_DOWN:
+		var path: Array[Vector4] = [_key(WALK_DOWN - _STEP, 0.0), _key(WALK_DOWN, 0.0)]
+		path.append_array(_WALK)
+		path.append_array([_key(0.0, 1.0), _key(_STEP, 1.0)])
+		var i := 2
+		while path[i].x < u:
+			i += 1
+		var span := path[i].x - path[i - 1].x
+		foot = _hermite(_point(path[i - 1]), _point(path[i]), _slope(path[i - 2], path[i]) * span, _slope(path[i - 1], path[i + 1]) * span, (u - path[i - 1].x) / span)
+	return Vector3(foot.x / _SIZE, foot.y / _SIZE, foot.z)
+
+
+func _key(u: float, later: float) -> Vector4:
+	var foot := _stand_on(u)
+	return Vector4(u + later, foot.x, foot.y, foot.z)
+
+
+func _stand_on(u: float) -> Vector3:
+	var toe := 0.0
+	if u < 0.09:
+		toe = -15.0 * pow(1.0 - u / 0.09, 1.5)
+	elif u > 0.38:
+		toe = 42.0 * pow((u - 0.38) / 0.22, 2.0)
+	var turned := deg_to_rad(toe)
+	var pivot := _HEEL if toe < 0.0 else _TOE
+	return Vector3(_STRIDE * (_LANDS - u) + pivot - (pivot * cos(turned) - _SOLE * sin(turned)), pivot * sin(turned) + _SOLE * cos(turned) - _SOLE, toe)

@@ -66,6 +66,9 @@ var effort_goal: float = 0.0
 var travel: float = 0.0
 ## Stretches a clip's own way ahead, to meet a target at any distance.
 var reach: float = 1.0
+## Or goes up to the target first, in rig units, so that the clip itself is
+## played as it was drawn: for clips with a "close" field.
+var approach: float = 0.0
 var trail: Array[TrailPoint] = []
 var afterimages: Array[Afterimage] = []
 var fx := SideFxPlayer.new()
@@ -76,6 +79,7 @@ var _arms := SideArms.new()
 var _scabbard := SideScabbard.new()
 var _belly := SideBelly.new()
 var _shown_reach: float = 1.0 ## Of the last step.
+var _shown_approach: float = 0.0
 var _keys: SideKeys
 var _loop_frames: float = 0.0
 var _flight: SideFlight
@@ -237,7 +241,9 @@ func _tick(moved: float) -> void:
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	shown.v[SidePose.X] *= reach * body.way_scale
 	shown.v[SidePose.Y] *= body.way_scale
+	_close_in(shown)
 	_shown_reach = reach
+	_shown_approach = approach
 	var before := frame
 	frame = SideFrame.new(shown, body)
 	_follow_throw(before)
@@ -248,6 +254,15 @@ func _tick(moved: float) -> void:
 	_steps += 1
 	_leave_traces()
 	_play_fx()
+
+
+# A low leap to the target and, after the blows, back.
+func _close_in(shown: SidePose) -> void:
+	const LEAP: float = 6.0
+	const LONG_WAY: float = 30.0
+	var share := shown.v[SidePose.CLOSE]
+	shown.v[SidePose.X] += approach * share
+	shown.v[SidePose.Y] += LEAP * sin(PI * share) * minf(absf(approach) / LONG_WAY, 1.0)
 
 
 # Two waves that never quite meet, so it does not look like a machine.
@@ -323,7 +338,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 func _get_stride() -> float:
 	match gait:
 		Gait.WALK:
-			return body.gait.walk_stride * body.leg_scale
+			return body.gait.walk_stride * body.leg_scale * (weapon.guarded_step if _is_guarded else 1.0)
 		Gait.SKIP:
 			return body.gait.get_skip_stride() * body.leg_scale
 	return body.gait.get_run_stride(_effort) * body.leg_scale
@@ -361,7 +376,8 @@ func _lay_putting_away(shown: SidePose) -> void:
 # Where the next move starts: here, whatever its own reach is.
 func _get_start() -> SidePose:
 	var start := _settled(_pose)
-	start.v[SidePose.X] *= _shown_reach / reach
+	start.v[SidePose.X] = start.v[SidePose.X] * _shown_reach / reach + start.v[SidePose.CLOSE] * _shown_approach / (reach * body.way_scale)
+	start.v[SidePose.CLOSE] = 0.0
 	if start.v[SidePose.PLANT] > 0.0:
 		# From where the shaft had the arms, not from where the clip did.
 		_arms.reset()

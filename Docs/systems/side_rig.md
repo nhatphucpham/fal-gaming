@@ -199,6 +199,18 @@ the side it is seen from: from front and back the arms are held away from
 the body, a level point goes up so it is not a stump, and in a guard one
 foot stays ahead of the other.
 
+**A figure moves exactly as its approved preview does.** The owner approves a
+preview page first; every pose, easing and moment of a clip is then taken from
+it, not made up here. For the shield `Tests/side_shield_reference.json` holds
+joints of that preview (`Tests/side_shield_test.gd` compares them), in the
+scholar's body, whose units are the preview's own; other bodies scale it.
+Lengths along the ground in a clip are divided by that body's `leg_scale`,
+hand places by its `arm_scale`. The easing `"s"` is the preview's smooth one
+(`"io"` is steeper). A preview has no opponent, so the way to one is not in
+the clip: `SideMoves.get_approach` gives what is left of it, and the pose
+field `close` (0..1) says how much of it is behind us; the figure leaps it
+low before the blow and hops back after.
+
 Everyday clips (`SidePauperClips`: hunger, cough, cold, begging, eating,
 sitting, pleading, fainting, thanks) are for every body too. Two pose fields
 serve them: `shake`, how hard one shivers, and `prop`, what the near hand

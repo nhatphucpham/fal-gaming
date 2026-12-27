@@ -148,7 +148,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 		_x.erase(cue.actor)
 	if cue.id == &"act.vanish":
 		_x.erase(cue.actor)
-	_guards[cue.actor] = cue.id == &"act.block"
+	_guards[cue.actor] = cue.id == &"act.block" or cue.id == &"act.parry"
 
 
 # Where a move without a spot or a target goes: a dash across the stage,

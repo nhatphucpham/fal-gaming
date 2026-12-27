@@ -32,6 +32,7 @@ var _rest_id: StringName = &"clip.stand"
 ## What it does once it gets where it is going.
 var _pending := SideMoves.Move.new()
 var _reach: float = 1.0
+var _approach: float = 0.0
 var _is_dirty: bool = true
 ## On the knees or a bench until something makes the figure stand.
 var _posture := SideMotion.Posture.STANDING
@@ -67,6 +68,7 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	_posture = _get_posture(move.clip_id)
 	_rest_id = _get_rest(move.clip_id)
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
+	_approach = SideMoves.get_approach(move.clip_id, distance / (UNIT * body_scale), figure.motion.body)
 	if _is_going() and cue.id != &"act.fall" and cue.id != &"act.faint":
 		_pending = move
 	else:
@@ -227,6 +229,7 @@ func _play(clip_id: StringName) -> void:
 	if clip_id == &"clip.stand" and motion.is_facing():
 		clip_id = &"clip.stand_facing"
 	motion.reach = _reach if SideMoves.LUNGES.has(clip_id) else 1.0
+	motion.approach = _approach if SideMoves.APPROACHES.has(clip_id) else 0.0
 	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), _posture)
 	_is_dirty = true
 
@@ -251,6 +254,8 @@ func _get_rest(clip_id: StringName) -> StringName:
 	if _posture != SideMotion.Posture.STANDING:
 		return &"clip.kneel" if _posture == SideMotion.Posture.KNEELING else &"clip.seated"
 	var motion := figure.motion
+	if SideMoves.GUARDED.has(clip_id):
+		return motion.weapon.get_clip(&"act.block", motion.body)
 	return clip_id if SideMoves.LASTING.has(clip_id) or clip_id == motion.weapon.get_clip(&"act.block", motion.body) else &"clip.stand"
 
 
