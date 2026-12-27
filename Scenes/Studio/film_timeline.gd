@@ -37,6 +37,7 @@ var _outline: FilmOutline
 var _px_per_sec: float = 1.0
 var _current: int = -1
 var _time: float = 0.0
+var _is_scroll_due: bool = false
 var _pressed_at := Vector2.INF
 
 var _gutter := Control.new()
@@ -57,6 +58,7 @@ func _init() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_scroll.scroll_deadzone = int(TAP_SLOP_PX)
 	_scroll.resized.connect(_fit)
+	_scroll.sort_children.connect(_scroll_after_fit)
 	add_child(_scroll)
 	_strip.custom_minimum_size.y = height
 	_strip.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -103,7 +105,17 @@ func _fit() -> void:
 	_px_per_sec = maxf(_scroll.size.x / _plan.total_seconds, MIN_PX_PER_SEC)
 	_strip.custom_minimum_size.x = floorf(_plan.total_seconds * _px_per_sec)
 	_strip.queue_redraw()
+	_is_scroll_due = true
+	# Even when nothing changed size, or it would wait for the user's scroll.
+	_scroll.queue_sort()
 	show_time(_time)
+
+
+# Only once the strip is laid out can the view scroll as far as the playhead.
+func _scroll_after_fit() -> void:
+	if _is_scroll_due and _strip.size.x >= _strip.custom_minimum_size.x:
+		_is_scroll_due = false
+		show_time(_time)
 
 
 # On release, so that a drag scrolls instead.
