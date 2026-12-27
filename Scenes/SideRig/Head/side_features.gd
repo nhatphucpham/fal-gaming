@@ -106,7 +106,7 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 	var is_wide := openness > WIDE
 	var lids := place * _stretch(center, Vector2(openness if is_wide else 1.0, openness))
 	var white := lids * SideOutline.read_shape(path)
-	var small := 0.8 if is_wide else 1.0
+	var small := (0.8 if is_wide else 1.0) * _face.iris
 	var iris := Vector2(center.x + gaze * 0.7, center.y + clampf(_face.gaze.y, -1.0, 1.2) * 0.6)
 	var pupil := iris + Vector2(0.0, -0.1)
 	var glint := iris + Vector2(side * 0.45, -0.65)

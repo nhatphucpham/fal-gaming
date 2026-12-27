@@ -30,6 +30,9 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.huddle": &"clip.huddle", &"act.plead": &"clip.plead", &"act.faint": &"clip.faint", &"act.thank": &"clip.thank",
 	&"act.sit": &"clip.sit", &"act.tell": &"clip.tell", &"act.chew": &"clip.chew", &"act.thread": &"clip.thread",
 	&"act.back_ache": &"clip.pound_back", &"act.call": &"clip.call", &"act.pray": &"clip.pray",
+	&"act.hit_face": &"clip.hit_face", &"act.hit_belly": &"clip.hit_belly", &"act.hit_back": &"clip.hit_back", &"act.knocked_back": &"clip.knocked_back", &"act.wounded": &"clip.wounded",
+	&"act.shock": &"clip.shock", &"act.gasp": &"clip.gasp", &"act.collapse": &"clip.collapse",
+	&"act.grieve": &"clip.grieve", &"act.clutch_head": &"clip.clutch_head", &"act.wail": &"clip.wail",
 	&"act.stroke_beard": &"clip.stroke_beard", &"act.scold": &"clip.scold", &"act.sweep": &"clip.sweep",
 }
 ## What a harmless body (SideBody.is_harmless) does instead of a fight: no
@@ -38,6 +41,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 const CALM: Dictionary[StringName, StringName] = {
 	&"act.attack": &"clip.rage", &"act.combo": &"clip.rage", &"act.critical": &"clip.rage", &"act.shoot": &"clip.point",
 	&"act.block": &"clip.tremble", &"act.dodge": &"clip.tremble", &"act.raise": &"clip.cheer",
+	&"act.hit_face": &"clip.shock", &"act.hit_belly": &"clip.shock", &"act.hit_back": &"clip.shock", &"act.knocked_back": &"clip.child_trip", &"act.wounded": &"clip.collapse",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
 ## its way is stretched so that blows land at any distance. In rig units.
@@ -59,12 +63,13 @@ const LOOP_SEC: Dictionary[StringName, float] = {
 	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.cane_guard": 0.9, &"clip.shield_guard": 0.9, &"clip.shield_spear_guard": 0.9, &"clip.shy": 3.2,
 	&"clip.read": 3.4, &"clip.fan": 3.0, &"clip.drink": 4.6, &"clip.recite": 3.6,
 	&"clip.child_read": 3.4, &"clip.child_fan": 3.0, &"clip.huddle": 3.0,
+	&"clip.wounded": 2.6, &"clip.collapse": 3.2, &"clip.grieve": 2.4, &"clip.clutch_head": 2.4, &"clip.wail": 4.4,
 }
 ## Loops that go on, whatever is said meanwhile, until the next action.
-const LASTING: Array[StringName] = [&"clip.read", &"clip.fan", &"clip.drink", &"clip.recite", &"clip.child_read", &"clip.child_fan", &"clip.huddle"]
+const LASTING: Array[StringName] = [&"clip.read", &"clip.fan", &"clip.drink", &"clip.recite", &"clip.child_read", &"clip.child_fan", &"clip.huddle", &"clip.collapse", &"clip.grieve", &"clip.clutch_head", &"clip.wail"]
 ## How long some clips' last pose is held before the next cue.
 const HOLD_SEC: Dictionary[StringName, float] = {
-	&"clip.fall": 0.6, &"clip.faint": 0.4, &"clip.kneel": 0.5, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3, &"clip.sit": 0.3,
+	&"clip.fall": 0.6, &"clip.faint": 0.4, &"clip.kneel": 0.5, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3, &"clip.sit": 0.3, &"clip.knocked_back": 0.4,
 }
 ## Clips that look right turned to or from us; others turn sideways first.
 const FACING_CLIPS: Array[StringName] = [

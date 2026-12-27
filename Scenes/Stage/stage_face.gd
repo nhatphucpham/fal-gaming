@@ -24,6 +24,7 @@ const MOODS: Dictionary[StringName, Array] = {
 	&"mood.neutral": [1.0, 0.0, 0.0, 0.15], &"mood.happy": [0.95, -0.2, 0.4, 1.0], &"mood.angry": [0.8, 1.1, -0.3, -0.8],
 	&"mood.sad": [0.75, -0.9, 0.2, -0.8], &"mood.fear": [1.2, -0.9, 0.7, -0.5], &"mood.surprise": [1.3, -0.2, 1.1, 0.0],
 	&"mood.cold": [0.65, 0.35, -0.2, -0.2], &"mood.smirk": [0.7, 0.5, 0.1, 0.8], &"mood.hurt": [0.5, -0.7, -0.1, -0.7],
+	&"mood.shock": [1.35, -0.5, 1.2, -0.5], &"mood.grief": [0.55, -1.0, 0.1, -1.0],
 	&"mood.shout": [1.05, 1.2, -0.1, -0.6], &"mood.whisper": [0.8, -0.1, 0.0, 0.0],
 }
 

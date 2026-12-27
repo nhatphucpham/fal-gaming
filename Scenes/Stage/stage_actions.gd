@@ -7,8 +7,9 @@ extends RefCounted
 ## brings its own times.
 
 ## How an action moves its actor: nowhere, in from a wing, out to a wing,
-## to a spot or another actor, or up to its target to strike.
-enum Move { NONE, ENTER, EXIT, GO, STRIKE, BACK_OFF }
+## to a spot or another actor, up to its target to strike, a step back, or
+## thrown backwards by a blow.
+enum Move { NONE, ENTER, EXIT, GO, STRIKE, BACK_OFF, THROWN }
 
 const SECONDS: String = "seconds"
 const MOVE: String = "move"
@@ -16,6 +17,11 @@ const IS_RUN: String = "is_run"
 const IS_SPRINT: String = "is_sprint"
 const IS_SKIP: String = "is_skip"
 const STRIKES: String = "strikes"
+
+## Ways to take a blow: after one, its target does this the moment it lands.
+const STRUCK: Array[StringName] = [
+	&"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded",
+]
 
 const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.stand": {"seconds": 0.0},
@@ -35,6 +41,17 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.skill": {"seconds": 0.0},
 	&"act.gather": {"seconds": 1.4},
 	&"act.hit": {"seconds": 0.6},
+	&"act.hit_face": {"seconds": 0.6},
+	&"act.hit_belly": {"seconds": 0.8},
+	&"act.hit_back": {"seconds": 0.6},
+	&"act.knocked_back": {"seconds": 1.3, "move": Move.THROWN},
+	&"act.wounded": {"seconds": 1.3},
+	&"act.shock": {"seconds": 1.3},
+	&"act.gasp": {"seconds": 1.3},
+	&"act.collapse": {"seconds": 1.3},
+	&"act.grieve": {"seconds": 1.8},
+	&"act.clutch_head": {"seconds": 1.3},
+	&"act.wail": {"seconds": 1.8},
 	&"act.block": {"seconds": 0.35},
 	&"act.dodge": {"seconds": 0.45, "move": Move.BACK_OFF},
 	&"act.roll": {"seconds": 0.7},

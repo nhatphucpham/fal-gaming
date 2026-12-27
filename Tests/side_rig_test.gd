@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_test_modern_cast()
 	_test_puppet_states()
 	_test_interruptions()
+	_test_pain()
 	if _failures == 0:
 		print("side_rig_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -369,6 +370,34 @@ func _test_interruptions() -> void:
 	for _step: int in 90:
 		puppet.advance(1.0 / 30.0, 0.0)
 	_check(motion.clip_id == &"clip.stand", "stands after a skill: %s" % motion.clip_id)
+	puppet.free()
+
+
+# Hurt and grief: what lasts, who weeps, and who is on the ground already.
+func _test_pain() -> void:
+	var puppet := _make_puppet()
+	var motion := puppet.figure.motion
+	for action_id: StringName in [&"act.wounded", &"act.collapse", &"act.grieve", &"act.clutch_head", &"act.wail"]:
+		_act(puppet, action_id, 15.0)
+		_check(motion.clip_id == SideMoves.CLIPS[action_id], "%s goes on: %s" % [action_id, motion.clip_id])
+	_check(puppet._is_weeping(), "who wails weeps")
+	_act(puppet, &"act.collapse", 3.0)
+	_act(puppet, &"act.wail", 0.0)
+	var highest := 0.0
+	for _step: int in 60:
+		puppet.advance(1.0 / 30.0, 0.0)
+		highest = minf(highest, _get_hip(puppet))
+	_check(highest > -22.0, "wails without standing up first: %.1f" % highest)
+	_act(puppet, &"act.knocked_back", 1.5)
+	_check(puppet.is_down(), "a blow that throws leaves her on the ground")
+	puppet.take_hit()
+	_check(puppet.is_down(), "where another changes nothing")
+	_act(puppet, &"act.rise")
+	_check(not puppet.is_down() and _get_hip(puppet) < -44.0, "until she rises")
+	_act(puppet, &"act.shock", 0.5)
+	_check(int(motion.frame.pose.v[SidePose.FEEL]) == SideFeeling.Kind.SHOCK, "shock shows on the face")
+	_act(puppet, &"act.shock")
+	_check(motion.clip_id == &"clip.stand" and motion.frame.pose.v[SidePose.FEEL] == 0.0, "and passes")
 	puppet.free()
 
 

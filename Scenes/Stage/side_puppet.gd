@@ -18,6 +18,9 @@ const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm.
 const CALM_STEPS: int = 2
 const STONE_SHADER: Shader = preload("res://Scenes/Stage/stone.gdshader")
+## Lying on the ground, and sitting on the heels.
+const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back"]
+const LOW_CLIPS: Array[StringName] = [&"clip.huddle", &"clip.collapse", &"clip.wail"]
 const GET_UP: StringName = &"clip.get_up"
 
 var figure: SideFigure
@@ -67,7 +70,7 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	_posture = _get_posture(move.clip_id)
 	_rest_id = _get_rest(move.clip_id)
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
-	if _is_going() and cue.id != &"act.fall" and cue.id != &"act.faint":
+	if _is_going() and not DOWN_CLIPS.has(move.clip_id):
 		_pending = move
 	else:
 		_play(move.clip_id)
@@ -148,7 +151,7 @@ func is_acting() -> bool:
 
 
 func is_down() -> bool:
-	return figure.motion.clip_id == &"clip.fall" or figure.motion.clip_id == &"clip.faint"
+	return DOWN_CLIPS.has(figure.motion.clip_id)
 
 
 func get_step_sec() -> float:
@@ -194,7 +197,7 @@ func get_head_y() -> float:
 		low = KNEELING_LOW
 	elif _posture == SideMotion.Posture.SEATED:
 		low = SEATED_LOW
-	elif figure.motion.clip_id == &"clip.huddle":
+	elif LOW_CLIPS.has(figure.motion.clip_id):
 		low = SITTING_LOW
 	return (HEAD_Y * _tallness + low * figure.motion.body.stature) * body_scale
 
@@ -227,7 +230,9 @@ func _play(clip_id: StringName) -> void:
 	if clip_id == &"clip.stand" and motion.is_facing():
 		clip_id = &"clip.stand_facing"
 	motion.reach = _reach if SideMoves.LUNGES.has(clip_id) else 1.0
-	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), _posture)
+	# It goes down on its knee by itself.
+	var posture := SideMotion.Posture.STANDING if clip_id == &"clip.wounded" else _posture
+	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), posture)
 	_is_dirty = true
 
 
@@ -238,7 +243,7 @@ func _stand() -> void:
 
 # Knees and bench last through the gestures that can be made there.
 func _get_posture(clip_id: StringName) -> SideMotion.Posture:
-	if clip_id == &"clip.kneel" or (_posture == SideMotion.Posture.KNEELING and SideGestures.KNEELING.has(clip_id)):
+	if clip_id == &"clip.kneel" or clip_id == &"clip.wounded" or (_posture == SideMotion.Posture.KNEELING and SideGestures.KNEELING.has(clip_id)):
 		return SideMotion.Posture.KNEELING
 	if SideLifeClips.SEATED.has(clip_id) or (_posture == SideMotion.Posture.SEATED and SideGestures.SEATED.has(clip_id)):
 		return SideMotion.Posture.SEATED
@@ -263,6 +268,11 @@ func _is_helpless() -> bool:
 	return is_down() or figure.motion.is_frozen
 
 
+func _is_weeping() -> bool:
+	var feeling := int(figure.motion.frame.pose.v[SidePose.FEEL]) as SideFeeling.Kind
+	return SideFeeling.WEEPING.has(feeling) or SideFeeling.WEEPING.has(SideFeeling.MOODS.get(figure.face.mood_id, SideFeeling.Kind.NONE))
+
+
 func _refresh_when_due() -> void:
 	if not _redraws.is_idle_due():
 		return
@@ -273,7 +283,7 @@ func _refresh_when_due() -> void:
 		return
 	_is_dirty = false
 	figure.face.is_blinking = _redraws.get_blink() == 1
-	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY:
+	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY or _is_weeping():
 		figure.face.tear_phase = fposmod(_clock.call() * 0.8, 1.0)
 	figure.scale = Vector2(facing, 1.0) * UNIT * body_scale
 	_painted_x = _x

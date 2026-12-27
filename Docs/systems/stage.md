@@ -41,7 +41,15 @@ does not use the battle simulation.
   when it lands and how close it starts are the actor's own: the timeline
   asks `StageActions`, which asks `SideMoves` for the side rig. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
-  the next one. `đỡ` guards against the next blow only.
+  the next one, and so do a wound and grief. `đỡ` guards against the next
+  blow only.
+- An action of `StageActions.STRUCK` right after a blow, by who it was aimed
+  at, is how that blow is taken: it starts as the last blow lands, instead of
+  the usual flinch (`ScreenplayCue.answer_id`). `trúng lưng` turns its actor
+  away before the blow comes.
+- `bị đánh văng` throws its actor back from who stands nearest (or from its
+  target), at most `StageTimeline.THROWN`, never off the stage; it stays down
+  until `đứng dậy`.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.

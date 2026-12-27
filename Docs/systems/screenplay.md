@@ -53,6 +53,8 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Cảnh:` | A new place, with a time of day, weather and a way in (`chuyển mờ`, the default, `cắt thẳng`, `chớp sáng`). `Cảnh (Gặp nhau): ...` gives it a name only the writer sees |
 | `<tên> (<cảm xúc>): <lời>` | A spoken line; `hét` and `thì thầm` change the voice |
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
+| `<tên> trúng mặt`, `trúng bụng`, `trúng lưng`, `bị đánh văng`, `trọng thương` | Right after `Lan chém Hùng`: how `Hùng` takes that blow. Alone: struck by something unseen |
+| `<tên> sốc`, `bịt miệng`, `khuỵu xuống`, `đau khổ`, `ôm đầu`, `gào khóc` | Shock and grief; the last four go on until the next action. `(sốc)` and `(tuyệt vọng)` are moods of a line |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái` |

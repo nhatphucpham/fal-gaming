@@ -9,6 +9,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: eleven ways to be struck, shocked or heartbroken, each with a face of
+  its own, for every character: "trúng mặt", "trúng bụng", "trúng lưng", "bị
+  đánh văng", "trọng thương", "sốc", "bịt miệng", "khuỵu xuống", "đau khổ",
+  "ôm đầu", "gào khóc". Written right after a blow, the first five are how
+  that blow is taken. "sốc" and "tuyệt vọng" are moods of a line too.
+  Children are shocked and sad but never struck. "bị thương" now holds the
+  wound on one knee instead of only flinching.
 - Xưởng phim (studio), now the first screen: characters perform a script
   written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose

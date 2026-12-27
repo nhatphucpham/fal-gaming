@@ -381,6 +381,9 @@ static func _get_far_x(cue: ScreenplayCue, actor: StageActor) -> float:
 
 
 func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
+	if cue.answer_id == &"act.hit_back" and target != null:
+		# It sees nothing coming.
+		target.face_toward(2.0 * target.position.x - cue.to_x)
 	var blows := cue.impacts.size() if StageActions.ACTIONS[cue.id].has(StageActions.STRIKES) else 0
 	var is_ranged := StageActions.is_ranged(cue.id, actor.actor)
 	for blow: int in blows:
@@ -403,19 +406,23 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 		if is_cut:
 			_fx.play(&"fx.slash", actor.position + Vector2(actor.facing * 12.0, 0), 1.0, actor.position + Vector2(actor.facing * 60.0, 0))
 		return
-	target.face_toward(actor.position.x)
+	var is_answered := is_last and cue.answer_id != &""
+	if cue.answer_id != &"act.hit_back":
+		target.face_toward(actor.position.x)
 	if is_cut:
 		_fx.play(&"fx.slash", target.position - Vector2(actor.facing * 10.0, 0), 0.9, target.position + Vector2(actor.facing * 60.0, 0))
 	if cue.is_blocked:
 		_fx.play(&"fx.sparks", target.position - Vector2(actor.facing * 12.0, 0), target.get_scale_factor())
 		Sound.play(&"clash")
-		target.take_blocked_hit()
+		if not is_answered:
+			target.take_blocked_hit()
 		_camera.shake(0.45)
 		return
 	_fx.play(&"fx.hit", target.position, target.get_scale_factor())
 	Sound.play(&"hit_heavy")
-	target.take_hit()
-	target.set_mood(&"mood.hurt")
+	if not is_answered:
+		target.take_hit()
+		target.set_mood(&"mood.hurt")
 	_camera.shake(1.0 if is_last else 0.7)
 	if is_last:
 		_screen_fx.flash(Color.WHITE, 0.28)
@@ -439,7 +446,7 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 		for effect_id: StringName in extra:
 			_fx.play(effect_id, feet if not StageSkills.is_on_caster(cue.skill_id) else actor.position)
 			_audio.play_for_effect(effect_id)
-		if target != null and is_instance_valid(target):
+		if target != null and is_instance_valid(target) and cue.answer_id == &"":
 			target.take_hit()
 			target.set_mood(&"mood.hurt")])
 

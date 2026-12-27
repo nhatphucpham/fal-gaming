@@ -9,7 +9,7 @@ const MOODS: Dictionary[StringName, Array] = {
 	&"mood.happy": [1.05, 1.0, 1.0, 0.0], &"mood.angry": [1.1, 0.0, 1.2, 1.2], &"mood.sad": [0.88, -1.0, 0.9, 0.0],
 	&"mood.fear": [1.12, 1.0, 0.95, 0.4], &"mood.surprise": [1.1, 1.5, 1.1, 0.6], &"mood.cold": [0.94, -1.0, 1.0, 0.0],
 	&"mood.smirk": [0.95, 0.5, 1.0, 0.0], &"mood.hurt": [0.85, -0.5, 0.85, 0.3], &"mood.shout": [1.05, 0.0, 1.3, 2.0],
-	&"mood.whisper": [0.92, 0.0, 0.7, 0.0],
+	&"mood.whisper": [0.92, 0.0, 0.7, 0.0], &"mood.shock": [1.08, 1.5, 1.0, 0.6], &"mood.grief": [0.82, -0.5, 0.95, 0.5],
 }
 const TONES: Dictionary[StringName, Array] = {
 	&"tone.low": [1.0, -3.0], &"tone.high": [1.0, 2.5], &"tone.slow": [0.85, 0.0], &"tone.fast": [1.2, 0.0], &"tone.old": [0.88, -2.0],
