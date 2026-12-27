@@ -4,8 +4,6 @@ extends SideDress
 ## trousers, a crossed coat to the thigh and what his outfit adds
 ## (SideStoutCoat). They lie on SideStoutShape, so they want his body.
 
-## From here on both hands are on the hilt.
-const _DUO_GRIP: float = 0.6
 const _DEEPEST: float = 22.0
 const _HEM_SHADOW: float = 0.7
 
@@ -52,12 +50,11 @@ func _paint_near_arm(far: SideStoutArm) -> void:
 	var near := SideStoutArm.new(_brush, _s, _tones, _s.near, false)
 	_brush.cast([_coat.outline], near.get_shadow(), Vector2(1.8, 2.6), 0.7)
 	SideProps.paint_middle(_brush, _s)
-	_paint_blade()
+	_paint_sword()
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)
 	near.paint_near(_coat.outline)
-	_paint_hilt()
-	if _s.v[SidePose.DUO] > _DUO_GRIP:
+	if SideGrip.holds(_s, _s.far):
 		far.paint_hand()
 	near.paint_hand()
 
@@ -78,7 +75,7 @@ func _paint_full() -> void:
 	if s.is_front:
 		SideGearPainter.paint_scabbard_end(_brush, s)
 	if is_blade_behind:
-		_paint_blade()
+		_paint_sword()
 	for arm: SideStoutArm in arms:
 		if not arm.is_ahead():
 			arm.paint_fore(false)
@@ -95,8 +92,7 @@ func _paint_full() -> void:
 	for arm: SideStoutArm in arms:
 		if arm.is_ahead():
 			if arm.side == SideRig.NEAR:
-				_paint_blade()
-				_paint_hilt()
+				_paint_sword()
 			_brush.cast([_coat.outline], arm.get_shadow(), Vector2(2.0, 3.0), 0.7)
 			arm.paint_fore(true)
 	if s.is_back:

@@ -43,6 +43,10 @@ var hips := Vector2(-1.6, 1.6)
 ## from the pelvis.
 var scabbard_at := Vector2(8.0, -2.0)
 var belt := Vector2(4.7, -4.4)
+## A sword's hilt, and how far ahead of the palm its guard is, held with one
+## hand and with two.
+var hilt_length: float = 17.0
+var guard_at := Vector2(5.2, 5.2)
 ## Points of the head, from the neck: hair at the nape and before the ear,
 ## a knot high at the back, and the crown.
 var nape := Vector2(-8.6, -8.5)
