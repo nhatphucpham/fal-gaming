@@ -4,8 +4,6 @@ extends SideDress
 ## wide straight trousers and cloth shoes. It measures cloth by the thickness
 ## a SideElderBody gives, so it is worn by those bodies only.
 
-const _DUO_GRIP: float = 0.6
-
 var _body: SideElderBody
 
 
@@ -41,7 +39,9 @@ func _paint_side() -> void:
 	SideHeads.paint(_brush, s)
 	if s.v[SidePose.OVER] > 0.0:
 		far.paint_fore()
-	_paint_blade()
+	_paint_sword()
+	if SideGrip.holds(s, s.far):
+		far.paint_fore()
 	if s.has_spear:
 		SideSpearPainter.paint(_brush, s)
 		if holds:
@@ -50,9 +50,6 @@ func _paint_side() -> void:
 		SideGearPainter.paint_string(_brush, s)
 	SideProps.paint_middle(_brush, s)
 	near.paint_near(torso.outline)
-	_paint_hilt()
-	if s.v[SidePose.DUO] > _DUO_GRIP:
-		far.paint_fore()
 
 
 # Seated the coat covers hip and thigh.

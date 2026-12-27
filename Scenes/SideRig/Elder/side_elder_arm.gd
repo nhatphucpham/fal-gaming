@@ -150,6 +150,13 @@ func _coat_dark() -> Color:
 	return _s.colors[SidePalette.COAT_DARK].lerp(SidePalette.INK, _dim * 0.18)
 
 
+# On a hilt the fingers close round it, as SideGrip draws them.
+func _is_on_hilt() -> bool:
+	if _s.is_full:
+		return false
+	return SideGrip.holds(_s, side) or side == SideRig.NEAR and SideGrip.rests(_s)
+
+
 func _paint_hand() -> void:
 	var skin := _s.colors[SidePalette.SKIN].lerp(_s.colors[SidePalette.SKIN_FAR], _dim)
 	var size := _body.hand
@@ -157,6 +164,10 @@ func _paint_hand() -> void:
 	var is_open := _s.v[SidePose.OPEN + side] > 0.5
 	_brush.add(SideBrush.limb(elbow, wrist, thin.x, thin.y), skin)
 	_brush.shade_area(SideSubject.form(elbow, wrist, thin.x, thin.y), _s.colors[SidePalette.SKIN_DARK])
+	if _is_on_hilt():
+		_brush.flush()
+		SideGrip.paint_fist(_brush, _s, side)
+		return
 	_brush.add(SideBrush.limb(hand, finger, size * 0.95, size * 0.62, 0.15) if is_open else SideBrush.limb(wrist, hand, thin.y, size * 1.08), skin)
 	_brush.flush()
 	if _brush.is_plain:

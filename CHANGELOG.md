@@ -36,6 +36,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: a swordsman ("kiếm khách") has cuts of his own: one hand on the sword
   and the other shaping the pose, two hands for the last blow; his "chí mạng"
   is a spinning leap whose cut hangs in the air as ink until the sword is home.
+- Films: a woman holds her sword as a hand does: fingers round a longer hilt
+  with a pommel, both fists apart in two-handed blows, the hand on the hilt
+  when she draws and sheathes.
 - Films: a strong man's "chí mạng" lifts stones, cracks the ground and ends
   with a fist of rock; steps, kicks and landings raise dust.
 - Five more things a script can ask for: "đọc sách", "viết chữ", "phe phẩy

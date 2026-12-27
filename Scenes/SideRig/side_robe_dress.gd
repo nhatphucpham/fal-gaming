@@ -3,7 +3,6 @@ extends SideDress
 ## The slender dresses: a long coat with sash and boots, or a sweater with
 ## jeans. Drawn for the woman's body, they follow the joints of any other.
 
-const _DUO_GRIP: float = 0.6
 ## Behind (below) and ahead (above) of the elbow, how far a forearm goes
 ## before it passes the upper arm.
 const _FORE_BEHIND: float = -4.0
@@ -21,7 +20,7 @@ func _paint_side() -> void:
 	var is_scabbard_near := s.near == SideRig.FAR
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
-	if s.v[SidePose.BOW] <= 0.0 and not s.is_front:
+	if s.v[SidePose.BOW] <= 0.0 and not s.is_front and not SideGrip.holds(s, s.far):
 		SideArmPainter.paint_fist(_brush, s, s.far, true)
 	if not s.is_back:
 		if s.is_front:
@@ -51,25 +50,31 @@ func _paint_side() -> void:
 
 # Seen from behind in a spin, the sword arm is on the far side.
 func _paint_sword_arm() -> void:
-	_paint_blade()
+	_paint_sword()
 	SideArmPainter.paint(_brush, _s, SideRig.NEAR, false)
-	_paint_hilt()
-	SideArmPainter.paint_fist(_brush, _s, SideRig.NEAR, false)
+	_paint_hand(SideRig.NEAR)
 
 
 func _paint_near_arm(torso: PackedVector2Array) -> void:
 	SideProps.paint_middle(_brush, _s)
-	_paint_blade()
+	_paint_sword()
+	if SideGrip.holds(_s, _s.far):
+		SideGrip.paint_fist(_brush, _s, _s.far)
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)
 	if _s.is_side and not _s.is_plain:
 		_blend_shoulder(torso)
 	SideArmPainter.paint(_brush, _s, _s.near, false)
 	_brush.bare_areas.clear()
-	_paint_hilt()
-	if _s.v[SidePose.DUO] > _DUO_GRIP:
-		SideArmPainter.paint_fist(_brush, _s, _s.far, true)
-	SideArmPainter.paint_fist(_brush, _s, _s.near, false)
+	_paint_hand(_s.near)
+
+
+# On a hilt the fingers close round it; the near fist lies over everything.
+func _paint_hand(side: int) -> void:
+	if SideGrip.holds(_s, side) or side == SideRig.NEAR and SideGrip.rests(_s):
+		SideGrip.paint_fist(_brush, _s, side)
+	else:
+		SideArmPainter.paint_fist(_brush, _s, side, false)
 
 
 # The shoulder is one with the body: a soft shade in place of ink, and the
