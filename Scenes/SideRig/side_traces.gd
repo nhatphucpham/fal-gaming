@@ -1,0 +1,87 @@
+class_name SideTraces
+extends RefCounted
+## What a side-view figure leaves around itself: the shade under its feet,
+## the crescent its sword sweeps and the lines of wind in a sprint.
+## [codeblock]
+## SideTraces.paint_trail(canvas, motion.trail)
+## [/codeblock]
+
+const _EDGE := Color("a9c8f6")
+const _WIND := Color("dfe6ff")
+const _WIND_LINES: int = 7
+const _WIND_SEC: float = 0.217
+
+
+## The body's shade; turned to or from us, each foot has its own, paler and
+## smaller the higher it is lifted.
+static func paint_shade(canvas: ShapeCanvas, frame: SideFrame, color: Color) -> void:
+	var v := frame.pose.v
+	var turned := absf(frame.sine) if frame.is_flat else 0.0
+	var size := clampf(1.0 - v[SidePose.Y] / 110.0, 0.35, 1.0)
+	var body := Vector2(frame.at[SideRig.PELVIS].x - 3.0 * turned, 1.6)
+	canvas.fill(SideBrush.ellipse(body, Vector2((21.0 - 4.0 * turned) * size, 3.8 * size)), color)
+	if turned < 0.2:
+		return
+	for side: int in 2:
+		var ankle := frame.local[SideRig.AN + side]
+		var lift := maxf(0.0, -ankle.y - frame.body.ankle + v[SidePose.Y])
+		var near := clampf(1.0 - lift / 34.0, 0.3, 1.0)
+		var at := Vector2(frame.at[SideRig.AN + side].x - 1.6 - lift * 0.22, 0.6)
+		canvas.fill(SideBrush.ellipse(at, Vector2(6.6, 2.3) * near), Color(color, color.a * turned * near))
+
+
+## A crescent along the way the tip just went: pointed at its tail, widest
+## near the blade.
+static func paint_trail(canvas: ShapeCanvas, trail: Array[SideMotion.TrailPoint]) -> void:
+	const SLOW: float = 3.6
+	const STEPS: int = 3
+	var tips := PackedVector2Array()
+	var middles := PackedVector2Array()
+	var newest := 0
+	for index: int in trail.size():
+		var point := trail[index]
+		if not point.is_cutting:
+			tips.clear()
+			middles.clear()
+		elif index > 0 and trail[index - 1].is_cutting and point.tip.distance_to(trail[index - 1].tip) > SLOW:
+			if tips.is_empty():
+				tips.append(trail[index - 1].tip)
+				middles.append(trail[index - 1].middle)
+			tips.append(point.tip)
+			middles.append(point.middle)
+			newest = index
+	var age := (trail.size() - 1 - newest) / 2.0
+	var fade := clampf(1.15 - age / 5.0, 0.0, 1.0)
+	if tips.size() < 3 or fade <= 0.0:
+		return
+	tips = ShapeCanvas.smooth(tips, STEPS)
+	middles = ShapeCanvas.smooth(middles, STEPS)
+	var start := floori((1.0 - fade) * (tips.size() - 1) * 0.7)
+	var outer := tips.slice(start)
+	canvas.fill_strip(outer, _inner_edge(tips, middles, fade).slice(start), _EDGE)
+	canvas.fill_strip(outer, _inner_edge(tips, middles, fade * 0.62).slice(start), Color.WHITE)
+
+
+static func _inner_edge(tips: PackedVector2Array, middles: PackedVector2Array, width: float) -> PackedVector2Array:
+	var edge := PackedVector2Array()
+	for index: int in tips.size():
+		var along := minf(1.0, float(index) / (tips.size() - 1) * 1.06)
+		edge.append(tips[index].lerp(middles[index], pow(sin(along * PI * 0.62), 1.3) * width))
+	return edge
+
+
+## Thin lines of wind sliding back while it sprints.
+static func paint_rush(canvas: ShapeCanvas, frame: SideFrame, seconds: float) -> void:
+	var weight := clampf((frame.pose.v[SidePose.RUSH] - 0.3) / 0.5, 0.0, 1.0)
+	if weight <= 0.0:
+		return
+	for line: int in _WIND_LINES:
+		var along := fposmod(seconds / _WIND_SEC + _scatter(line), 1.0)
+		var from := Vector2(frame.at[SideRig.PELVIS].x + 40.0 - 150.0 * along, -10.0 - 74.0 * _scatter(line + 20))
+		var length := 16.0 + 22.0 * _scatter(line + 40)
+		canvas.stroke(PackedVector2Array([from, from - Vector2(length, 0.0)]), false, Color(_WIND, 0.55 * weight * sin(PI * along)), 0.7 + 0.7 * _scatter(line + 60))
+
+
+# The same number between 0 and 1 for the same line, always.
+static func _scatter(seed_number: int) -> float:
+	return fposmod(sin(seed_number * 12.9898) * 43758.5453, 1.0)

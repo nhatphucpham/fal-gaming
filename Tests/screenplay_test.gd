@@ -69,12 +69,28 @@ func _test_timeline() -> void:
 	_check(is_equal_approx(cues[3].seconds, 2.0 + StageTimeline.LINE_PAUSE_SEC), "a line lasts as long as its voice")
 	_check(cues[4].start >= cues[3].get_end() - 0.001, "one thing after another")
 	_check(absf(cues[4].to_x - cues[2].to_x) >= StageTimeline.MIN_GAP, "a swordsman stops before the target")
-	_check(cues[4].impact_at > cues[4].move_seconds, "the blow lands after the run")
+	_check(cues[4].impacts[0] > cues[4].move_seconds, "the blow lands after the run")
 	_check(not cues[4].is_blocked and cues[6].is_blocked, "a guard blocks the next blow only")
 	_check(plan.total_seconds > cues[-1].get_end(), "the film runs a little past the last cue")
+	_test_side_moves()
 	var staging := StageTimeline.new(ScreenplayParser.parse(CAST + "Chờ: 2\nLan hiện ra\nHùng: Ta ở đây từ đầu.\nHùng ra\nHùng: Ta quay lại.\n"), func(_cue: ScreenplayCue) -> float: return 1.0)
 	var times := staging.placements.map(func(placement: StageTimeline.Placement) -> String: return "%s %s" % [placement.actor, "at once" if placement.time == 0.0 else "later"])
 	_check(times == ["Hùng at once", "Lan later", "Hùng later"], "who speaks was there, who appears or returns was not: %s" % [times])
+
+
+# Actors of the side-view rig bring their own times, distances and speeds.
+func _test_side_moves() -> void:
+	var play := ScreenplayParser.parse(CAST + "Lan chí mạng Hùng\nLan bắn cung Hùng\nHùng chí mạng Lan\nLan bứt tốc\nLan né\nHùng né\nLan e thẹn\n")
+	_check(play.is_valid(), "the new actions read: %s" % ", ".join(play.problems))
+	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
+	var cues := play.cues
+	var critical := SideMoves.find(&"act.critical", SideWeapon.get_weapon(SideLook.Weapon.SWORD), SideBodies.get_body(SideBodies.Kind.WOMAN))
+	_check(cues[1].impacts.size() == critical.impacts.size() and cues[1].seconds >= critical.impacts[-1], "every blow of the critical chain lands within it")
+	_check(cues[2].impacts.size() == 1 and cues[2].move_seconds == 0.0, "a bow is shot from where one stands")
+	_check(cues[3].impacts.size() == 5, "the board's figures have a critical too")
+	_check(cues[4].is_sprinting and absf(cues[4].to_x - cues[4].from_x) > 60.0, "a dash without a goal crosses the stage")
+	_check(cues[5].to_x == cues[5].from_x and cues[6].to_x != cues[6].from_x, "the side rig's dodge comes back by itself")
+	_check(cues[7].seconds > 2.0, "being shy takes its time")
 
 
 # Every word a writer can use must have something behind it.
@@ -151,8 +167,9 @@ func _test_performance() -> void:
 	while stage.is_playing and stage.time < stage.timeline.total_seconds + 5.0:
 		stage.advance(STEP_SEC)
 		for actor: StageActor in stage._get_troupe():
-			actor.animator._process(STEP_SEC)
-			widest_mouth = maxi(widest_mouth, actor.look.face.mouth)
+			if actor.puppet is BoardPuppet:
+				(actor.puppet as BoardPuppet).animator._process(STEP_SEC)
+			widest_mouth = maxi(widest_mouth, _get_mouth(actor.puppet))
 		if int(stage.time / STEP_SEC) % 20 == 0:
 			await process_frame
 	_check(ends[0] == 1, "the stage finishes once")
@@ -196,3 +213,7 @@ func _test_studio() -> void:
 	ScreenplayShelf.user_dir = usual
 	studio.queue_free()
 	await process_frame
+
+
+static func _get_mouth(puppet: StagePuppet) -> int:
+	return (puppet as SidePuppet).figure.face.mouth if puppet is SidePuppet else (puppet as BoardPuppet).look.face.mouth

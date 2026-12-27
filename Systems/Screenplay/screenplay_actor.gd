@@ -10,6 +10,8 @@ var name: String = ""
 var gender: StringName = &"gender.male"
 var race_id: StringName = &"race.human"
 var class_id: StringName = &"class.sword"
+## The script names a weapon, or bare hands.
+var is_armed_by_script: bool = false
 var hair_id: StringName = &""
 ## Empty: the class's own headgear; `hat.none` shows the hair.
 var hat_id: StringName = &""
@@ -20,7 +22,12 @@ var eye_color := NO_COLOR
 var is_big: bool = false
 var is_small: bool = false
 var has_beard: bool = false
-## Empty: the class's own dress; `build.robe` or `build.armor`.
+var has_beads: bool = false
+## Which type of person, where a script says so; `body.fighter`: strong
+## and broad, `body.scholar`: slender, `body.swordsman`: the same, trained.
+var body_id: StringName = &""
+## Empty: the class's own dress; else `build.robe`, `build.armor`,
+## `build.modern`, `build.bare`, `build.wrap` or `build.tunic`.
 var dress_id: StringName = &""
 var voice: String = ""
 var voice_tones: Array[StringName] = []
@@ -34,4 +41,4 @@ func get_voice() -> String:
 ## Every look field as text: the same text looks the same.
 func get_look_key() -> String:
 	return "|".join([gender, race_id, class_id, hair_id, hat_id, hair_color.to_html(), skin_color.to_html(),
-		coat_color.to_html(), eye_color.to_html(), str(has_beard), dress_id])
+		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id])

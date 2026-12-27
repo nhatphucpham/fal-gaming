@@ -1,0 +1,64 @@
+class_name SideDress
+extends RefCounted
+## An outfit as something that paints a whole figure back to front: body,
+## cloth, and in between them the head (SideHeads) and the weapon in their
+## right order. It measures everything from the joints it is given, so it
+## goes with any adult body. A new outfit is one class and one entry in
+## get_dress().
+## [codeblock]
+## SideDress.get_dress(look.outfit).paint(brush, subject)
+## [/codeblock]
+
+static var _dresses: Dictionary[SideLook.Outfit, SideDress] = {}
+
+var _brush: SideBrush
+var _s: SideSubject
+
+
+static func get_dress(outfit: SideLook.Outfit) -> SideDress:
+	if _dresses.is_empty():
+		var robe := SideRobeDress.new()
+		var scholar := SideScholarDress.new()
+		var brawler := SideBrawlerDress.new()
+		_dresses = {
+			SideLook.Outfit.ROBE: robe, SideLook.Outfit.MODERN: robe,
+			SideLook.Outfit.BARE_CHEST: brawler, SideLook.Outfit.WRAP: brawler,
+			SideLook.Outfit.GOWN: scholar, SideLook.Outfit.TUNIC: scholar,
+		}
+	return _dresses[outfit]
+
+
+func paint(brush: SideBrush, subject: SideSubject) -> void:
+	_brush = brush
+	_s = subject
+	if _s.is_full:
+		_paint_full()
+	else:
+		_paint_side()
+
+
+## In profile and up to a good half turn away from it.
+func _paint_side() -> void:
+	pass
+
+
+## From front or back.
+func _paint_full() -> void:
+	pass
+
+
+# A drawn sword; at the hip its blade lies behind the body, with the
+# scabbard.
+func _paint_sword() -> void:
+	if not SideGrip.holds(_s, SideRig.NEAR):
+		return
+	if SideGearPainter.is_at_hip(_s):
+		SideGrip.paint_hilt(_brush, _s)
+	else:
+		SideGrip.paint_sword(_brush, _s)
+
+
+# Turned to or from us a figure holds its spear before itself.
+func _paint_upright_spear() -> void:
+	if _s.has_spear:
+		SideSpearPainter.paint(_brush, _s)

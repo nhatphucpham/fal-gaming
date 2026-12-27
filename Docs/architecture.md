@@ -74,7 +74,10 @@
 - `Systems/Screenplay/` reads screenplays (see
   [Screenplay](systems/screenplay.md)); `Scenes/Stage/` performs them and
   `Scenes/Studio/` is the screen to play and edit them (see
-  [Stage](systems/stage.md)). `Tools/render_screenplay.py` films them.
+  [Stage](systems/stage.md)). `Scenes/SideRig/` is the side-view figure of
+  films (see [Side rig](systems/side_rig.md)), drawn with the native
+  `ShapeCanvas` (`Native/src/shapes/`).
+  `Tools/render_screenplay.py` films them.
 - `Systems/` holds GDScript bridge services and data scripts, one folder per
   system. `Systems/Content/` has `Catalog` (lookup and validation),
   `SandboxData`, `UnitStats` (player-facing stats, derived through

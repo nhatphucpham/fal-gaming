@@ -42,8 +42,8 @@ var asked_seconds: float = -1.0
 # Set by StageTimeline.
 var start: float = 0.0
 var seconds: float = 0.0
-## When a blow lands, from the cue's start.
-var impact_at: float = 0.0
+## When each blow lands, from the cue's start.
+var impacts := PackedFloat32Array()
 ## Where the actor goes, in stage units.
 var from_x: float = 0.0
 var to_x: float = 0.0
@@ -52,6 +52,7 @@ var rest_x: float = 0.0
 ## Seconds of walking or running at the cue's beginning.
 var move_seconds: float = 0.0
 var is_running: bool = false
+var is_sprinting: bool = false
 ## The target was on guard: the blow clashes instead of hurting.
 var is_blocked: bool = false
 

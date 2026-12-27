@@ -10,11 +10,42 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Xưởng phim (studio), now the first screen: characters perform a script
-  written in plain Vietnamese, with 35 actions, 11 moods, 20 effects, 5
+  written in plain Vietnamese, with 46 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
   the games.
+- Films: women with a sword, with bare hands ("tay không") or in modern
+  clothes ("đồ hiện đại") are played by a new side-view figure with bending
+  knees, supple arms, moving hair and cloth, long, short or tied-up hair ("tóc
+  ngắn", "tóc búi"). Its cuts, two-handed blows, critical chain, bow, roll, dodge,
+  guard, walk, run and sprint are its own.
+- Seven new things a script can ask for: "chí mạng", "bắn cung", "nhào lộn",
+  "bứt tốc", "e thẹn", "quay ra trước" and modern clothes. Other characters
+  understand them too, with the moves they have.
+- Films: strong men ("võ sĩ", "đô vật", "lực lưỡng") are played by a side-view
+  figure of their own, bare-chested ("mình trần") or in a wrapped coat ("võ
+  phục"), with cropped, tied-up or shaved hair, headband ("băng trán"), beard
+  and prayer beads ("chuỗi hạt"). They fight with fists, a sword or a spear,
+  and so do the women: the spear thrusts, sweeps, guards and is thrown.
+- Films: every other man is a side-view figure too: a scholar ("thư sinh") in a
+  long gown with wide sleeves, or, when armed, a swordsman ("kiếm khách") in a
+  tunic ("áo ngắn") with bracers and boots. Topknot, hair half up, high tail,
+  scholar's cap ("khăn nho"), turban ("khăn xếp"), beard. He bows with joined
+  hands, laughs behind his sleeve and flings it in anger.
+- Films: a swordsman ("kiếm khách") has cuts of his own: one hand on the sword
+  and the other shaping the pose, two hands for the last blow; his "chí mạng"
+  is a spinning leap whose cut hangs in the air as ink until the sword is home.
+  His arm folds cleanly at the elbow and is stretched out in one-handed blows,
+  with the blade a little above it, so neither elbow nor wrist looks limp.
+- Films: a woman holds her sword as a hand does: fingers round a longer hilt
+  with a pommel, both fists apart in two-handed blows, the hand on the hilt
+  when she draws and sheathes. A sword or spear in one hand passes under the
+  forearm, not through it, whoever holds it.
+- Films: a strong man's "chí mạng" lifts stones, cracks the ground and ends
+  with a fist of rock; steps, kicks and landings raise dust.
+- Five more things a script can ask for: "đọc sách", "viết chữ", "phe phẩy
+  quạt", "uống trà", "ngâm thơ". Whoever does them goes on until told otherwise.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

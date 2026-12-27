@@ -20,8 +20,6 @@ const WING_X: float = 165.0
 const MIN_GAP: float = 27.0
 const TALK_GAP: float = 44.0
 const BACK_OFF: float = 24.0
-const WALK_SPEED: float = 48.0
-const RUN_SPEED: float = 105.0
 const CHARS_PER_SEC: float = 13.0
 const LINE_PAUSE_SEC: float = 0.35
 const SCENE_SEC: float = 0.7
@@ -105,6 +103,9 @@ func _line_seconds(cue: ScreenplayCue) -> float:
 
 func _plan_action(cue: ScreenplayCue) -> void:
 	var move := StageActions.get_move(cue.id)
+	var action: Dictionary = StageActions.ACTIONS[cue.id]
+	var performer := _play.cast[cue.actor]
+	cue.is_sprinting = action.get(StageActions.IS_SPRINT, false)
 	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER
 	if move == StageActions.Move.ENTER:
 		_plan_entrance(cue)
@@ -117,19 +118,18 @@ func _plan_action(cue: ScreenplayCue) -> void:
 				var to_left := cue.spot_id == &"spot.left" or cue.spot_id == &"spot.far_left" or (cue.spot_id == &"" and cue.from_x < 0.0)
 				cue.to_x = -WING_X if to_left else WING_X
 			StageActions.Move.GO:
-				cue.to_x = _x_beside(cue, TALK_GAP) if cue.target != "" else _free_x(SPOTS.get(cue.spot_id, 0.0), cue.actor)
+				cue.to_x = _x_beside(cue, TALK_GAP) if cue.target != "" else _free_x(_get_goal(cue), cue.actor)
 			StageActions.Move.STRIKE:
-				if cue.target != "" and not StageActions.is_ranged(_play.cast[cue.actor].class_id):
-					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(_play.cast[cue.actor].class_id))
-			StageActions.Move.BACK_OFF:
+				if cue.target != "" and not StageActions.is_ranged(cue.id, performer):
+					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(performer))
+			StageActions.Move.BACK_OFF when not SideCasting.fits(performer):
 				cue.to_x = cue.from_x + BACK_OFF * (signf(cue.from_x) if cue.from_x != 0.0 else -1.0)
-	var action: Dictionary = StageActions.ACTIONS[cue.id]
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
 	if move != StageActions.Move.BACK_OFF:
-		cue.move_seconds = absf(cue.to_x - cue.from_x) / (RUN_SPEED if cue.is_running else WALK_SPEED)
+		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue.is_running, cue.is_sprinting)
 		if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
 			cue.move_seconds = cue.asked_seconds
-	_plan_blow(cue, action)
+	_plan_blows(cue)
 	cue.rest_x = cue.to_x
 	if move == StageActions.Move.STRIKE and cue.to_x != cue.from_x:
 		# A step back after the blow, so blades and faces do not overlap.
@@ -142,16 +142,25 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	_guards[cue.actor] = cue.id == &"act.block"
 
 
-func _plan_blow(cue: ScreenplayCue, action: Dictionary) -> void:
-	cue.seconds = cue.move_seconds + float(action[StageActions.SECONDS])
+# Where a move without a spot or a target goes: a dash across the stage,
+# any other to the middle.
+func _get_goal(cue: ScreenplayCue) -> float:
+	if cue.is_sprinting and cue.spot_id == &"":
+		return SPOTS[&"spot.far_left"] if cue.from_x > 0.0 else SPOTS[&"spot.far_right"]
+	return SPOTS.get(cue.spot_id, 0.0)
+
+
+func _plan_blows(cue: ScreenplayCue) -> void:
+	var performer := _play.cast[cue.actor]
+	cue.seconds = cue.move_seconds + StageActions.get_seconds(cue.id, performer)
 	if cue.asked_seconds > 0.0 and cue.move_seconds <= 0.0:
 		cue.seconds = maxf(cue.asked_seconds, cue.seconds)
 	cue.is_blocked = _guards.get(cue.target, false)
-	if action.has(StageActions.STRIKES):
-		cue.impact_at = cue.move_seconds + StageActions.get_impact_sec(_play.cast[cue.actor].class_id)
+	for impact: float in StageActions.get_impacts(cue.id, performer):
+		cue.impacts.append(cue.move_seconds + impact)
 	if cue.id == &"act.skill":
 		var look := StageSkills.get_look(cue.skill_id)
-		cue.impact_at = look.get_impact_start()
+		cue.impacts = [look.get_impact_start()]
 		cue.seconds = look.get_total_sec()
 
 

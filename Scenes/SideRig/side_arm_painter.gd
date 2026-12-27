@@ -1,0 +1,181 @@
+class_name SideArmPainter
+extends RefCounted
+## An arm with sleeve, bracer and hand, slender from every side. Seen from
+## the side in an easy pose it is one ribbon through the elbow; bent hard,
+## or seen from front and back, upper arm and forearm are two pieces that
+## can lie before and behind each other.
+
+enum Part { WHOLE, UPPER, FORE }
+
+const _BEHIND_ELBOW: float = -4.0
+
+
+static func paint(brush: SideBrush, s: SideSubject, side: int, is_far: bool, part: Part = Part.WHOLE) -> void:
+	if not s.is_full and (s.is_modern or (s.v[SidePose.FEM] > 0.0 and part == Part.WHOLE)):
+		_paint_soft(brush, s, side, is_far)
+		return
+	match part:
+		Part.UPPER:
+			_add_upper(brush, s, side, is_far)
+			brush.flush()
+			return
+		Part.FORE:
+			_paint_fore(brush, s, side, is_far)
+			return
+	if not is_far and side == SideRig.NEAR and s.v[SidePose.KF] < 0.0:
+		# Elbow drawn back past the shoulder: the forearm comes over it.
+		_add_upper(brush, s, side, is_far)
+		brush.flush()
+		_paint_fore(brush, s, side, is_far)
+	elif s.is_full and not is_straight(s, side) and s.get_lead(SideRig.EL, SideRig.HA, side) < _BEHIND_ELBOW:
+		_paint_fore(brush, s, side, is_far)
+		_add_upper(brush, s, side, is_far)
+		brush.flush()
+	else:
+		_add_fore(brush, s, side, is_far)
+		_add_upper(brush, s, side, is_far)
+		brush.flush()
+		_trim_cuffs(brush, s, side, is_far)
+
+
+static func paint_fist(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
+	var hand := s.joint(SideRig.HA, side)
+	var open := s.v[SidePose.OPEN + side]
+	var skin := _get_skin(s, side, is_far)
+	var fingers := hand.lerp(s.joint(SideRig.FI, side), open)
+	brush.draw(SideBrush.limb(hand, fingers, 2.7 - open * 0.4 - 0.35 * s.arm_width, 2.7 - open * 1.2 - 0.2 * s.arm_width), skin)
+	brush.fill(SideBrush.limb(s.joint(SideRig.WR, side), hand, 1.7, 2.0), skin)
+
+
+## A knitted sleeve hanging down is drawn whole even from front and back.
+static func is_straight(s: SideSubject, side: int) -> bool:
+	return s.is_modern and s.joint(SideRig.WR, side).y > s.joint(SideRig.EL, side).y + 6.0
+
+
+## Forearm and hand as one shadow caster.
+static func get_fore_shapes(s: SideSubject, side: int) -> Array[PackedVector2Array]:
+	var wrist := s.joint(SideRig.WR, side)
+	var hand := s.joint(SideRig.HA, side)
+	var fingers := hand.lerp(s.joint(SideRig.FI, side), s.v[SidePose.OPEN + side])
+	return [SideBrush.limb(s.joint(SideRig.EL, side), wrist, 2.45, 1.9), SideBrush.limb(wrist, hand, 1.8, 2.2), SideBrush.limb(hand, fingers, 2.3, 2.0)]
+
+
+## Upper arm outline as drawn from front or back.
+static func get_upper_shape(s: SideSubject, side: int) -> PackedVector2Array:
+	var slim := s.arm_width
+	return SideBrush.limb(s.joint(SideRig.SH, side), s.joint(SideRig.EL, side), 4.1 - 1.2 * slim, 3.2 - 1.05 * slim, 0.2 - 1.7 * slim)
+
+
+## The dark side of the upper arm; the arm on the lit side grows it only
+## below the shoulder, so shoulder and body stay one.
+static func get_upper_shade(s: SideSubject, side: int) -> PackedVector2Array:
+	var shoulder := s.joint(SideRig.SH, side)
+	return SideSubject.form(shoulder, s.joint(SideRig.EL, side), 2.9, 2.45, 0.3 if shoulder.x > s.at[SideRig.NECK].x else 0.0)
+
+
+## Sleeve colour at the elbow; at the shoulder it is the coat's.
+static func get_sleeve_end(s: SideSubject, side: int) -> Color:
+	var coat := s.colors[SidePalette.COAT]
+	if not s.is_full or s.is_modern:
+		return coat
+	return coat.lerp(s.colors[SidePalette.COAT_FAR], clampf(-s.get_lead(SideRig.SH, SideRig.EL, side) / 14.0, 0.0, 0.6))
+
+
+static func _get_dimness(s: SideSubject, side: int) -> float:
+	return clampf(-s.get_lead(SideRig.SH, SideRig.WR, side) / 22.0, 0.0, 0.7)
+
+
+static func _get_skin(s: SideSubject, side: int, is_far: bool) -> Color:
+	if is_far:
+		return s.colors[SidePalette.SKIN_FAR]
+	if not s.is_full:
+		return s.colors[SidePalette.SKIN]
+	return s.colors[SidePalette.SKIN].lerp(s.colors[SidePalette.SKIN_SHADE], _get_dimness(s, side))
+
+
+static func _add_upper(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
+	var shoulder := s.joint(SideRig.SH, side)
+	var elbow := s.joint(SideRig.EL, side)
+	brush.add(get_upper_shape(s, side), s.colors[SidePalette.COAT_FAR if is_far else SidePalette.COAT])
+	if s.is_full:
+		if not is_far:
+			brush.fade_piece(shoulder, elbow, get_sleeve_end(s, side))
+		brush.shade_area(get_upper_shade(s, side), s.colors[SidePalette.COAT_DARK])
+	else:
+		brush.shade_under(shoulder, elbow, 3.6 - 1.1 * s.arm_width, s.colors[SidePalette.COAT_DARK], s.frame.face)
+
+
+static func _add_fore(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
+	var slim := s.arm_width
+	var elbow := s.joint(SideRig.EL, side)
+	var wrist := s.joint(SideRig.WR, side)
+	brush.add(SideBrush.limb(wrist, s.joint(SideRig.HA, side), 1.9 - 0.2 * slim, 2.3 - 0.2 * slim), _get_skin(s, side, is_far))
+	brush.add(SideBrush.limb(elbow, wrist, 3.0 - 0.8 * slim, 2.2 - 0.35 * slim, 0.3), _get_bracer(s, side, is_far))
+	if s.is_full:
+		brush.shade_area(SideSubject.form(elbow, wrist, 2.45, 1.9), s.colors[SidePalette.SASH_SHADE])
+	else:
+		brush.shade_under(elbow, wrist, 2.6 - 0.5 * slim, s.colors[SidePalette.SASH_DARK], s.frame.face)
+
+
+static func _get_bracer(s: SideSubject, side: int, is_far: bool) -> Color:
+	if s.is_modern:
+		return s.colors[SidePalette.COAT_FAR] if is_far else get_sleeve_end(s, side)
+	if not s.is_full:
+		return s.colors[SidePalette.SASH]
+	return s.colors[SidePalette.SASH].lerp(s.colors[SidePalette.SASH_FAR], _get_dimness(s, side))
+
+
+static func _paint_fore(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
+	_add_fore(brush, s, side, is_far)
+	brush.flush()
+	_trim_cuffs(brush, s, side, is_far)
+
+
+static func _trim_cuffs(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
+	if s.is_plain:
+		return
+	var elbow := s.joint(SideRig.EL, side)
+	var wrist := s.joint(SideRig.WR, side)
+	if s.is_modern and s.is_full:
+		var color := s.colors[SidePalette.COAT_FAR] if is_far else get_sleeve_end(s, side)
+		brush.fill(SideBrush.limb(s.joint(SideRig.SH, side).lerp(elbow, 0.62), elbow, 2.1, 2.1), color)
+	var gold := s.colors[SidePalette.GOLD]
+	if not s.is_modern:
+		brush.trim(SideBrush.across(elbow.lerp(wrist, 0.24), elbow, wrist, 2.8 - 0.45 * s.arm_width), gold, 1.1)
+	brush.trim(SideBrush.across(elbow.lerp(wrist, 0.94), elbow, wrist, 2.2 - 0.45 * s.arm_width), gold, 1.5 if s.is_modern else 1.1)
+
+
+static func _paint_soft(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
+	const ELBOW_AT: int = 11
+	var shoulder := s.joint(SideRig.SH, side)
+	var elbow := s.joint(SideRig.EL, side)
+	var wrist := s.joint(SideRig.WR, side)
+	var coat := s.colors[SidePalette.COAT_FAR if is_far else SidePalette.COAT]
+	var bend := elbow.lerp(shoulder.lerp(wrist, 0.5), 0.16)
+	var sleeve := SideBrush.band(PackedVector2Array([shoulder, shoulder.lerp(bend, 0.55), bend, bend.lerp(wrist, 0.45), wrist]), _sleeve_width, _sleeve_width)
+	var dark_by := Vector2(-2.4 * s.frame.face, 1.2)
+	brush.add(SideBrush.limb(wrist, s.joint(SideRig.HA, side), 1.7, 2.1), _get_skin(s, side, is_far))
+	brush.add(SideBrush.dot(shoulder, 3.0), coat)
+	brush.add(SideBrush.dot(wrist, 1.85), coat)
+	brush.add(sleeve.get_outline(), coat)
+	brush.shade_line(SideBrush.shifted(sleeve.spine, dark_by), 2.1, s.colors[SidePalette.COAT_FAR if is_far else SidePalette.COAT_DARK])
+	brush.flush()
+	if s.is_modern:
+		_trim_cuffs(brush, s, side, is_far)
+		return
+	var spine := sleeve.spine.slice(ELBOW_AT)
+	var bracer := SideBrush.band(spine, _bracer_width, _bracer_width)
+	brush.add(bracer.get_outline(), s.colors[SidePalette.SASH])
+	brush.shade_line(SideBrush.shifted(spine, dark_by), 1.6, s.colors[SidePalette.SASH_DARK])
+	brush.flush()
+	var last := spine.size() - 2
+	brush.trim(SideBrush.across(spine[0], spine[0], spine[1], 2.3), s.colors[SidePalette.GOLD], 1.2)
+	brush.trim(SideBrush.across(spine[last], spine[last], spine[last + 1], 1.8), s.colors[SidePalette.GOLD], 1.2)
+
+
+static func _sleeve_width(t: float) -> float:
+	return 3.0 - 1.15 * t
+
+
+static func _bracer_width(t: float) -> float:
+	return 2.45 - 0.5 * t

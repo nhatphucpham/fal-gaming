@@ -1,0 +1,155 @@
+class_name SidePalette
+extends RefCounted
+## The colours of a side-view figure, one per use. FAR names are the limb
+## away from us, DARK the side away from the light, MID the leg behind seen
+## from the front. Made from the few colours a script names; without them it
+## is the reference look: red coat, cream trousers, dark hair.
+## [codeblock]
+## var palette := SidePalette.make_coat(Color("3a6ea5"))
+## brush.fill(points, palette.colors[SidePalette.COAT])
+## [/codeblock]
+
+enum {
+	SKIN, SKIN_DARK, SKIN_FAR, SKIN_SHADE, COAT, COAT_DARK, COAT_LIGHT, COAT_FAR, COAT_LIT, TAIL_FAR, GOLD, GOLD_SHADE,
+	PANTS, PANTS_DARK, PANTS_FAR, PANTS_FAR_DARK, PANTS_MID, PANTS_MID_DARK, KNEE_SHADE, SEAM,
+	BOOT, BOOT_DARK, BOOT_LIGHT, BOOT_FAR, BOOT_FAR_DARK, SHOE, SHOE_DARK, SHOE_FAR, SHOE_MID, SHOE_MID_DARK, SOLE, SOLE_FAR,
+	SASH, SASH_DARK, SASH_SHADE, SASH_FAR, SASH_FOLD, HAIR, HAIR_LIGHT, IRIS, STEEL, STEEL_DARK, WOOD, RIBBON,
+	SKIN_LIGHT, SKIN_MID, STUBBLE, WRAP, WRAP_DARK, KNOT, BEADS,
+	TRIM, TRIM_LIGHT, LINING, JADE, GUARD, HAT, HAT_DARK, HAT_LIGHT, COUNT,
+}
+
+const INK := Color("21162b")
+const EYE_WHITE := Color("fffaf2")
+const BLUSH := Color("ec5c5c")
+const CAST := Color("210e32")
+const MOUTH := Color("7c2233")
+const TONGUE := Color("d9736f")
+const TEAR := Color("a8dcf5")
+const _REFERENCE: Dictionary[int, Color] = {
+	SKIN: Color("f4c4a0"), SKIN_DARK: Color("d8906f"), SKIN_FAR: Color("dda184"), SKIN_SHADE: Color("cf8f78"),
+	COAT: Color("cf3430"), COAT_DARK: Color("97203a"), COAT_LIGHT: Color("ec6a50"), COAT_FAR: Color("a92a35"), COAT_LIT: Color("ff8062"), TAIL_FAR: Color("b12b34"),
+	GOLD: Color("f3c35a"), GOLD_SHADE: Color("b98f4c"),
+	PANTS: Color("f1e6d6"), PANTS_DARK: Color("bfa9ae"), PANTS_FAR: Color("cdbcc0"), PANTS_FAR_DARK: Color("a08c9c"), PANTS_MID: Color("c9b4ba"), PANTS_MID_DARK: Color("9c8595"),
+	KNEE_SHADE: Color("b7a0aa"), SEAM: Color("8d7683"),
+	BOOT: Color("4b2f3f"), BOOT_DARK: Color("33202f"), BOOT_LIGHT: Color("6b4553"), BOOT_FAR: Color("3f2836"), BOOT_FAR_DARK: Color("2e1c2a"),
+	SHOE: Color("94503f"), SHOE_DARK: Color("673338"), SHOE_FAR: Color("743f39"), SHOE_MID: Color("6c3936"), SHOE_MID_DARK: Color("4e2830"), SOLE: Color("dcb88e"), SOLE_FAR: Color("a98a72"),
+	SASH: Color("34305e"), SASH_DARK: Color("25213f"), SASH_SHADE: Color("211d3b"), SASH_FAR: Color("211c40"), SASH_FOLD: Color("5f58a0"),
+	HAIR: Color("2c2238"), HAIR_LIGHT: Color("5a4a72"), IRIS: Color("7a2f35"), STEEL: Color("eef4fb"), STEEL_DARK: Color("9fb2cf"), WOOD: Color("5a3340"), RIBBON: Color("ff7a4d"),
+	SKIN_LIGHT: Color("ffe3cc"), SKIN_MID: Color("ecb592"), STUBBLE: Color("e2a784"), WRAP: Color("f3e8d6"), WRAP_DARK: Color("c3aeae"), KNOT: Color("f3c35a"), BEADS: Color("7d3b2a"),
+	TRIM: Color("27406f"), TRIM_LIGHT: Color("4c6da6"), LINING: Color("fffaf0"), JADE: Color("5cc49a"), GUARD: Color("5a4256"),
+	HAT: Color("2c3a63"), HAT_DARK: Color("1d2748"), HAT_LIGHT: Color("506399"),
+}
+## Cropped knit sweater with a coral hem, jeans, white sneakers.
+const _MODERN: Dictionary[int, Color] = {
+	COAT: Color("f4e4d0"), COAT_DARK: Color("cfa79b"), COAT_LIGHT: Color("fffaf1"), COAT_FAR: Color("dcc3b2"), COAT_LIT: Color("fffaf1"), GOLD: Color("ee6d5a"),
+	SASH: Color("f4e4d0"), SASH_DARK: Color("cfa79b"), SASH_SHADE: Color("cfa79b"), SASH_FAR: Color("d2b6a8"),
+	PANTS: Color("5476b5"), PANTS_DARK: Color("39508c"), PANTS_FAR: Color("415f99"), PANTS_FAR_DARK: Color("2f4377"), PANTS_MID: Color("46659f"), PANTS_MID_DARK: Color("2f4377"),
+	KNEE_SHADE: Color("415f99"), SEAM: Color("33477c"), BOOT: Color("5476b5"), BOOT_DARK: Color("39508c"), BOOT_LIGHT: Color("5476b5"), BOOT_FAR: Color("415f99"), BOOT_FAR_DARK: Color("2f4377"),
+	SHOE: Color("fdf8f0"), SHOE_DARK: Color("cbbccb"), SHOE_FAR: Color("ddd0d6"), SHOE_MID: Color("ddd0d6"), SHOE_MID_DARK: Color("b3a3b8"), SOLE: Color("ee6d5a"), SOLE_FAR: Color("b8554e"),
+}
+## Sun-tanned skin, ochre knee trousers, dark red sash.
+const _BARE_CHEST: Dictionary[int, Color] = {
+	PANTS: Color("dba04a"), PANTS_DARK: Color("a8662f"), SASH: Color("8f2b3d"), SASH_DARK: Color("5c1a33"), SASH_SHADE: Color("5c1a33"), SASH_FOLD: Color("c4596a"),
+	HAIR: Color("2a2028"), HAIR_LIGHT: Color("5d4a55"), IRIS: Color("4a2c22"), RIBBON: Color("e8492f"),
+}
+const _WRAP: Dictionary[int, Color] = {
+	COAT: Color("f0eadb"), COAT_DARK: Color("b7a9a8"), GOLD: Color("8c2f3a"), PANTS: Color("6f4a4a"), PANTS_DARK: Color("4b303a"), BOOT: Color("33262f"), BOOT_DARK: Color("221821"),
+	SASH: Color("c23b3b"), SASH_DARK: Color("7f2436"), SASH_SHADE: Color("7f2436"), SASH_FOLD: Color("ec7a66"), WRAP: Color("d9b27a"), WRAP_DARK: Color("a77d4e"),
+	HAIR: Color("2a2028"), HAIR_LIGHT: Color("5d4a55"), IRIS: Color("4a2c22"), RIBBON: Color("c23b3b"),
+}
+## Sky-blue gown with navy hems, pale trousers, cloth shoes.
+const _GOWN: Dictionary[int, Color] = {
+	SKIN: Color("ffdcbd"), SKIN_DARK: Color("e0a188"), SKIN_FAR: Color("efbd9f"),
+	COAT: Color("8fc3e6"), COAT_DARK: Color("5f93c4"), COAT_LIGHT: Color("c3e3f5"), COAT_FAR: Color("74a9d2"),
+	PANTS: Color("f4efe6"), PANTS_DARK: Color("cdc3cf"), PANTS_FAR: Color("d5cdd6"), PANTS_FAR_DARK: Color("b0a5b8"), SHOE: Color("2f3354"), SHOE_DARK: Color("1f2140"), SOLE: Color("f6efe0"),
+	SASH: Color("27406f"), SASH_DARK: Color("192b50"), HAIR: Color("2a2433"), HAIR_LIGHT: Color("5f5873"), IRIS: Color("463049"), RIBBON: Color("3a4f84"), GOLD: Color("e9bd5b"),
+}
+## Jade-green coat with gold lines, red sash, leather boots.
+const _TUNIC: Dictionary[int, Color] = {
+	SKIN: Color("fbd0aa"), SKIN_DARK: Color("d9957a"), SKIN_FAR: Color("e6b08f"),
+	COAT: Color("4d9088"), COAT_DARK: Color("2f6569"), COAT_LIGHT: Color("8cc4b4"), COAT_FAR: Color("3d7a77"), TRIM: Color("20404a"), TRIM_LIGHT: Color("c9a25a"), LINING: Color("f6efe0"),
+	PANTS: Color("6a6480"), PANTS_DARK: Color("4c4766"), PANTS_FAR: Color("57516e"), PANTS_FAR_DARK: Color("3f3a57"), BOOT: Color("4a3a4e"), SHOE: Color("4a3a4e"), SHOE_DARK: Color("35293a"), SOLE: Color("c9b7a2"),
+	SASH: Color("c9483f"), SASH_DARK: Color("8f2c33"), HAIR: Color("2f2833"), HAIR_LIGHT: Color("6d6070"), IRIS: Color("463049"), RIBBON: Color("c9483f"), GOLD: Color("d9a94e"), WOOD: Color("3a3350"),
+}
+const _TANNED: Dictionary[int, Color] = {
+	SKIN: Color("e6a77c"), SKIN_DARK: Color("b96f52"), SKIN_FAR: Color("c88b67"), SKIN_SHADE: Color("c47a5d"), SKIN_LIGHT: Color("f6d3b4"),
+	SKIN_MID: Color("d99770"), STUBBLE: Color("c98f70"),
+}
+## Skin colours besides the skin itself, by how much of it is left.
+const _SKIN_TONES: Dictionary[int, Color] = {
+	SKIN_DARK: Color(0.885, 0.735, 0.694), SKIN_FAR: Color(0.906, 0.82, 0.825), SKIN_SHADE: Color(0.848, 0.73, 0.75),
+	SKIN_MID: Color(0.945, 0.906, 0.904), STUBBLE: Color(0.874, 0.856, 0.903),
+}
+const _SHADE := Color("4a0848")
+const _WARM_LIGHT := Color("ffcf96")
+const _MOONLIGHT := Color("c4d6f6")
+## Drawn alike in an afterimage, which has no shading.
+const _PLAIN: Dictionary[int, int] = {
+	SKIN_DARK: SKIN, SKIN_FAR: SKIN, SKIN_SHADE: SKIN, COAT_DARK: COAT, COAT_FAR: COAT, TAIL_FAR: COAT, COAT_LIT: COAT, GOLD_SHADE: GOLD,
+	PANTS_DARK: PANTS, PANTS_FAR: PANTS, PANTS_FAR_DARK: PANTS, PANTS_MID: PANTS, PANTS_MID_DARK: PANTS, KNEE_SHADE: PANTS,
+	BOOT_DARK: BOOT, BOOT_LIGHT: BOOT, BOOT_FAR: BOOT, BOOT_FAR_DARK: BOOT, SHOE_DARK: SHOE, SHOE_FAR: SHOE, SHOE_MID: SHOE, SHOE_MID_DARK: SHOE,
+	SOLE: SHOE, SOLE_FAR: SHOE, SASH_DARK: SASH, SASH_SHADE: SASH, SASH_FAR: SASH, HAIR_LIGHT: HAIR, STEEL_DARK: STEEL,
+	SKIN_LIGHT: SKIN, SKIN_MID: SKIN, STUBBLE: SKIN, WRAP_DARK: WRAP, HAT_DARK: HAT, HAT_LIGHT: HAT,
+}
+const _DARK_LUMINANCE: float = 0.16
+
+var colors := PackedColorArray()
+
+
+func _init(outfit: SideLook.Outfit = SideLook.Outfit.ROBE) -> void:
+	colors.resize(COUNT)
+	for id: int in _REFERENCE:
+		colors[id] = _REFERENCE[id]
+	var presets: Dictionary[SideLook.Outfit, Dictionary] = {
+		SideLook.Outfit.MODERN: _MODERN, SideLook.Outfit.BARE_CHEST: _BARE_CHEST, SideLook.Outfit.WRAP: _WRAP,
+		SideLook.Outfit.GOWN: _GOWN, SideLook.Outfit.TUNIC: _TUNIC,
+	}
+	var preset: Dictionary = presets.get(outfit, {})
+	if outfit == SideLook.Outfit.BARE_CHEST or outfit == SideLook.Outfit.WRAP:
+		preset = preset.merged(_TANNED)
+	for id: int in preset:
+		colors[id] = preset[id]
+
+
+## A coat of another colour, with its own shade, light and far side.
+func dye_coat(coat: Color, is_modern: bool) -> void:
+	# Light cloth needs less purple in its shade.
+	var depth := 1.0 - 0.4 * coat.get_luminance()
+	colors[COAT] = coat
+	colors[COAT_DARK] = coat.lerp(_SHADE, 0.42 * depth)
+	colors[COAT_FAR] = coat.lerp(_SHADE, 0.28 * depth)
+	colors[TAIL_FAR] = coat.lerp(_SHADE, 0.22 * depth)
+	colors[COAT_LIGHT] = coat.lerp(_WARM_LIGHT, 0.36)
+	colors[COAT_LIT] = coat.lerp(_WARM_LIGHT, 0.55)
+	colors[TRIM] = coat.lerp(Color("1d1838"), 0.72)
+	if is_modern:
+		for id: int in [SASH, SASH_DARK, SASH_SHADE, SASH_FAR]:
+			colors[id] = colors[{SASH: COAT, SASH_DARK: COAT_DARK, SASH_SHADE: COAT_DARK, SASH_FAR: COAT_FAR}[id]]
+	elif coat.get_luminance() < _DARK_LUMINANCE:
+		# A dark sash and dark hems would vanish on a dark coat.
+		colors[TRIM] = Color("c9a25a")
+		colors[SASH] = Color("8c3140")
+		colors[SASH_DARK] = Color("64203a")
+		colors[SASH_SHADE] = Color("5a1c36")
+		colors[SASH_FAR] = Color("64203a")
+		colors[SASH_FOLD] = Color("c06a6a")
+
+
+func dye_hair(hair: Color) -> void:
+	colors[HAIR] = hair
+	colors[HAIR_LIGHT] = hair.lerp(Color("b9a4d8"), 0.32)
+
+
+func tint_skin(skin: Color) -> void:
+	colors[SKIN] = skin
+	for id: int in _SKIN_TONES:
+		colors[id] = skin * _SKIN_TONES[id]
+	colors[SKIN_LIGHT] = skin.lerp(Color.WHITE, 0.42)
+
+
+## Few colours, faded towards moonlight by `fade`: an afterimage.
+func make_faded(fade: float) -> SidePalette:
+	var out := SidePalette.new()
+	for id: int in COUNT:
+		out.colors[id] = colors[_PLAIN.get(id, id)].lerp(_MOONLIGHT, fade)
+	return out

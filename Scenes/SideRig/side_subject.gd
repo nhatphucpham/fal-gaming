@@ -1,0 +1,97 @@
+class_name SideSubject
+extends RefCounted
+## One figure at one moment, as the painters of its parts need it.
+
+var frame: SideFrame
+## Shown pose fields, joints as seen and their depth, straight from `frame`.
+var v: PackedFloat32Array
+var at: PackedVector2Array
+var depth: PackedFloat32Array
+var strands: Array[PackedVector2Array]
+var look: SideLook
+var face: SideFace
+var colors: PackedColorArray
+var is_plain: bool
+var is_modern: bool
+var is_short_haired: bool
+var is_hair_up: bool
+## No sword on it.
+var is_bare: bool
+## A spear in its hands; not while it flies.
+var has_spear: bool
+## Seen from front or back; `is_side` is neither.
+var is_full: bool
+var is_front: bool
+var is_back: bool
+var is_side: bool
+## The limb nearer to us, and the other.
+var near: int
+var far: int
+## 1 for a full arm, less for the slender one.
+var arm_width: float
+## The coat's tails are left out, to look at the legs.
+var has_tails: bool
+
+
+func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: SideLook, shown_face: SideFace, palette: SidePalette, plain: bool) -> void:
+	frame = shown
+	v = shown.pose.v
+	at = shown.at
+	depth = shown.depth
+	strands = strand_points
+	look = worn
+	face = shown_face
+	colors = palette.colors
+	is_plain = plain
+	is_modern = worn.is_modern()
+	is_short_haired = worn.hair == SideLook.Hair.SHORT or worn.hair == SideLook.Hair.CROPPED
+	is_hair_up = worn.hair in [SideLook.Hair.BUN, SideLook.Hair.TOPKNOT, SideLook.Hair.SHAVED]
+	is_bare = v[SidePose.BARE] > 0.0
+	has_spear = v[SidePose.HOLD] > 0.0
+	is_full = shown.is_full
+	is_front = shown.view == SideFrame.View.FRONT
+	is_back = shown.view == SideFrame.View.BACK
+	is_side = shown.view == SideFrame.View.SIDE
+	near = SideRig.FAR if shown.is_flat and shown.cosine < 0.0 else SideRig.NEAR
+	far = SideRig.FAR - near
+	has_tails = not is_modern
+	# `slim` of the reference: how much of a full arm's flesh is gone.
+	arm_width = maxf(0.88, clampf((absf(shown.sine) - 0.6) / 0.25, 0.0, 1.0)) if shown.is_flat else 0.88
+
+
+func joint(first: int, side: int) -> Vector2:
+	return at[first + side]
+
+
+## How far the limb's end reaches towards us from its start.
+func get_lead(from: int, to: int, side: int) -> float:
+	return depth[to + side] - depth[from + side]
+
+
+## A bone leaning away from us faces the ground and is darker, 0..1.
+func get_slope(from: int, to: int, side: int, length: float) -> float:
+	return clampf(-get_lead(from, to, side) / length, 0.0, 1.0)
+
+
+## The dark side of a bone seen from front or back: the light stands above
+## on the right, and the dark ends before the joint, so knees, elbows and
+## ankles stay apart. `from`: it begins only there, growing out of the edge.
+static func form(a: Vector2, b: Vector2, start: float, end: float, from: float = 0.0) -> PackedVector2Array:
+	var side := (b - a).normalized().orthogonal() * -1.0
+	var light := side.x * 0.8 - side.y * 0.6
+	var dark := side * (-1.0 if light > 0.0 else 1.0)
+	var depth_share := 0.72 - 0.3 * absf(light)
+	var middle := (start + end) / 2.0
+	var steps: Array[Vector2] = [
+		Vector2(-0.25, start * 1.6), Vector2(-0.25, start * depth_share), Vector2(0.25, start * depth_share),
+		Vector2(0.6, middle * (depth_share + 0.16)), Vector2(0.86, end * 1.12), Vector2(0.86, end * 1.6),
+	]
+	if from > 0.0:
+		steps = [
+			Vector2(from, start * 1.7), Vector2(from, start * 1.1), Vector2((from + 0.7) / 2.0, middle * (depth_share + 0.12)),
+			Vector2(0.72, middle * (depth_share + 0.16)), Vector2(0.9, end * 1.12), Vector2(0.9, end * 1.6),
+		]
+	var points := PackedVector2Array()
+	for step: Vector2 in steps:
+		points.append(a.lerp(b, step.x) + dark * step.y)
+	return ShapeCanvas.smooth(points, 4)
