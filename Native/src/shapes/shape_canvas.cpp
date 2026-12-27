@@ -185,14 +185,16 @@ bool ShapeCanvas::fill_simple(const Line &p_outline, const Color &p_color) {
 
 void ShapeCanvas::fill_strip(const PackedVector2Array &p_left, const PackedVector2Array &p_right, const Color &p_color) {
 	ERR_FAIL_COND_MSG(p_left.size() != p_right.size(), vformat("ShapeCanvas: a strip needs two equal edges, got %d and %d points", p_left.size(), p_right.size()));
-	const Line left = placed(p_left);
-	const Line right = placed(p_right);
+	Line left = placed(p_left);
+	Line right = placed(p_right);
+	thin_strip(left, right);
 	Line outline = left;
 	for (size_t i = 0; i + 1 < left.size(); i++) {
 		add_quad({ left[i], p_color }, { left[i + 1], p_color }, { right[i + 1], p_color }, { right[i], p_color });
 	}
 	outline.insert(outline.end(), right.rbegin(), right.rend());
-	add_ring(thinned(outline, true), p_color);
+	// Not thinned any further, or its soft edge would leave the fill's.
+	add_ring(outline, p_color);
 }
 
 void ShapeCanvas::fill_gradient(const PackedVector2Array &p_points, const Vector2 &p_from, const Vector2 &p_to, const PackedFloat32Array &p_offsets, const PackedColorArray &p_colors) {
@@ -657,6 +659,35 @@ ShapeCanvas::Line ShapeCanvas::placed(const PackedVector2Array &p_points) const 
 	return out;
 }
 
+void ShapeCanvas::thin_strip(Line &p_left, Line &p_right) const {
+	const int count = int(p_left.size());
+	Line left, right;
+	int kept = 0;
+	for (int i = 0; i < count; i++) {
+		if (i > 0 && i + 1 < count && i - kept < LONGEST_THINNED && lies_between(p_left, kept, i) && lies_between(p_right, kept, i)) {
+			continue;
+		}
+		left.push_back(p_left[i]);
+		right.push_back(p_right[i]);
+		kept = i;
+	}
+	p_left = left;
+	p_right = right;
+}
+
+// Whether all points after `p_kept` up to `p_last` lie close to the line
+// from there to the one after `p_last`.
+bool ShapeCanvas::lies_between(const Line &p_points, int p_kept, int p_last) const {
+	const Vector2 along = p_points[p_last + 1] - p_points[p_kept];
+	const float length = along.length();
+	bool is_close = length > MERGE_DISTANCE;
+	for (int k = p_kept + 1; k <= p_last && is_close; k++) {
+		const Vector2 step = p_points[k] - p_points[p_kept];
+		is_close = Math::abs(along.cross(step)) <= tolerance * length && along.dot(step) >= 0.0f && step.length_squared() <= length * length;
+	}
+	return is_close;
+}
+
 ShapeCanvas::Line ShapeCanvas::thinned(const Line &p_points, bool p_closed) const {
 	Line out;
 	const Vector2 *source = p_points.data();
@@ -667,19 +698,8 @@ ShapeCanvas::Line ShapeCanvas::thinned(const Line &p_points, bool p_closed) cons
 		if (i > 0 && source[i].distance_to(source[kept]) <= MERGE_DISTANCE) {
 			continue;
 		}
-		if (i > 0 && i + 1 < count && i - kept < LONGEST_THINNED) {
-			// Left out when it and all since the last kept point lie close to
-			// the line to the next one.
-			const Vector2 along = source[i + 1] - source[kept];
-			const float length = along.length();
-			bool is_close = length > MERGE_DISTANCE;
-			for (int k = kept + 1; k <= i && is_close; k++) {
-				const Vector2 step = source[k] - source[kept];
-				is_close = Math::abs(along.cross(step)) <= tolerance * length && along.dot(step) >= 0.0f && step.length_squared() <= length * length;
-			}
-			if (is_close) {
-				continue;
-			}
+		if (i > 0 && i + 1 < count && i - kept < LONGEST_THINNED && lies_between(p_points, kept, i)) {
+			continue;
 		}
 		out.push_back(source[i]);
 		kept = i;
