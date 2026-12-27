@@ -95,6 +95,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   with bent backs and slow steps: he with a white topknot or shaved head,
   beard, turban ("khăn xếp") and cane, she with a bun or a kerchief ("khăn mỏ
   quạ"), both in a short or a long coat ("áo dài"). They take every weapon.
+- Films: shield bearers are drawn anew, men and women: a round shield of
+  planks beside a sword ("khiên") or a short spear ("thương khiên"), or on
+  the back until a fight starts ("khiên sau lưng", "thương khiên sau lưng").
+  They parry by swinging the shield outwards, then cut or thrust past it,
+  guard behind it from every side, and push with it in their "chí mạng".
+  Armour bulges over the chest, its shoulders are one with it; a woman
+  soldier wears blue unless told otherwise, and any woman's long hair
+  shows, tied, below an iron helmet.
 - A cane ("gậy") and a broom ("chổi") that anybody can carry, lean on and
   strike with.
 - Eleven more things a script can ask for: "ngồi", "kể chuyện", "nhai trầu",

@@ -83,6 +83,8 @@ var _clip_frame: float = 0.0
 var _gait_from: SidePose
 var _gait_time: float = 0.0
 var _phase: float = 0.0
+var _going: float = 0.0 ## 1 on the way, 0 in a clip, eased between them.
+var _is_guarded: bool = false ## The walk came out of a guard.
 var _effort: float = 0.0
 var _put_away: SideKeys
 var _put_away_frame: float = 0.0
@@ -153,6 +155,7 @@ func go(kind: Gait) -> void:
 	if gait == Gait.NONE:
 		_phase = 0.1
 		_effort = 0.0
+	_is_guarded = gait == Gait.NONE and clip_id == weapon.get_clip(&"act.block", body)
 	_gait_from = _get_start()
 	_gait_time = 0.0
 	gait = kind
@@ -176,7 +179,7 @@ func is_facing() -> bool:
 
 
 func is_sword_out() -> bool:
-	return _pose.v[SidePose.SHEATHED] <= 0.0 or (_put_away != null and _put_away_frame < _put_away.total_frames - 1.0)
+	return weapon.is_worn and _pose.v[SidePose.SHEATHED] <= 0.0 or (_put_away != null and _put_away_frame < _put_away.total_frames - 1.0)
 
 
 ## Still inside a clip that ends; loops and rests are not.
@@ -230,6 +233,8 @@ func _tick(moved: float) -> void:
 		_arms.reset()
 	if shown.v[SidePose.SHAKE] > 0.0:
 		_shiver(shown)
+	_going = move_toward(_going, float(gait != Gait.NONE), STEP_SEC / GAIT_FADE_SEC)
+	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	shown.v[SidePose.X] *= reach * body.way_scale
 	shown.v[SidePose.Y] *= body.way_scale
 	_shown_reach = reach
@@ -291,10 +296,15 @@ func _next_gait_pose(moved: float) -> SidePose:
 	if gait == Gait.WALK:
 		_phase += absf(moved) / _get_stride()
 		pose = body.gait.make_walk(_phase)
-		weapon.carry(pose, body, _phase, false, 0.0)
+		weapon.mark(pose)
+		if _is_guarded:
+			weapon.carry_guarded(pose, body, _phase)
+		else:
+			weapon.carry(pose, body, _phase, false, 0.0)
 	elif gait == Gait.SKIP:
 		_phase += absf(moved) / _get_stride()
 		pose = body.gait.make_skip(_phase)
+		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, 0.0)
 	else:
 		_effort = move_toward(_effort, effort_goal, EFFORT_PER_SEC * STEP_SEC)
@@ -303,8 +313,8 @@ func _next_gait_pose(moved: float) -> SidePose:
 		if effort_goal > 0.5 and _gait_time < PUSH_OFF_SEC:
 			low = pow(sin(PI * _gait_time / PUSH_OFF_SEC), 2.0)
 		pose = body.gait.make_run(_phase, _effort, low)
+		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, low)
-	pose.v[SidePose.BARE] = 0.0 if weapon.is_worn else 1.0
 	if _gait_time < GAIT_FADE_SEC:
 		pose = _gait_from.blended(pose, smoothstep(0.0, GAIT_FADE_SEC, _gait_time))
 	return pose

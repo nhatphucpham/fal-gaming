@@ -35,7 +35,7 @@ static func paint_loose_hair(brush: SideBrush, s: SideSubject) -> void:
 			SideClothPainter.paint_hair(brush, s)
 			SideClothPainter.paint_headband(brush, s)
 		_:
-			if not s.is_hair_up:
+			if not s.is_hair_up or s.has_low_tail:
 				SideClothPainter.paint_hair(brush, s)
 
 

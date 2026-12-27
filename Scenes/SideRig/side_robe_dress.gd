@@ -120,12 +120,12 @@ func _paint_full() -> void:
 	_cast_on_body(torso.outline, skirt)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
-	elif not s.is_bare:
+	elif s.has_scabbard:
 		_paint_scabbard_behind()
 	if s.is_front:
 		_paint_upright_spear()
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
-		if _is_ahead(side) and not _is_raised(side) and (s.is_front or side == SideRig.NEAR or s.is_bare):
+		if _is_ahead(side) and not _is_raised(side) and (s.is_front or side == SideRig.NEAR or not s.has_scabbard):
 			_brush.cast([SideBrush.limb(s.joint(SideRig.SH, side), s.joint(SideRig.EL, side), 2.9, 2.45)], SideArmPainter.get_fore_shapes(s, side), Vector2(1.8, 1.8), 1.0)
 			_paint_fore(side)
 	SideHeads.paint(_brush, s)
@@ -181,7 +181,7 @@ func _cast_on_body(torso: PackedVector2Array, skirt: PackedVector2Array) -> void
 		var out := _s.depth[SideRig.WR + side] - _s.depth[SideRig.NECK]
 		var held := 1.0 - _s.frame.grab if side == SideRig.FAR else 1.0
 		_brush.cast(body, SideArmPainter.get_fore_shapes(_s, side), Vector2(3.4 + clampf(out * 0.3, 0.0, 3.6), 2.0 + clampf(out * 0.12, 0.0, 1.6)), clampf((out + 3.0) / 7.0, 0.0, 1.0) * 0.8 * held)
-	if _s.is_front and not _s.is_bare:
+	if _s.is_front and _s.has_scabbard:
 		var mouth := _s.at[SideRig.MOUTH]
 		_brush.cast(body, [SideBrush.limb(mouth, mouth.lerp(_s.at[SideRig.HILT], 2.7), 1.8, 1.8)], Vector2(1.9, 1.9), 1.0)
 
