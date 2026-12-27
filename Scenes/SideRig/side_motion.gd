@@ -12,6 +12,8 @@ extends RefCounted
 ## [/codeblock]
 
 enum Gait { NONE, WALK, RUN, SKIP }
+## Gestures can be made on one's knees or on a bench.
+enum Posture { STANDING, KNEELING, SEATED }
 
 const STEPS_PER_SEC: float = 120.0
 const STEP_SEC: float = 1.0 / STEPS_PER_SEC
@@ -115,9 +117,9 @@ func _let_strands_settle(cords: Dictionary[int, SideCords.Cord]) -> SideStrands:
 	return resting
 
 
-## `keeps_facing`: see SideKeys. `is_kneeling`: a gesture of
-## SideGestures.KNEELING made on one's knees.
-func play(id: StringName, keeps_facing: bool = true, is_kneeling: bool = false) -> void:
+## `keeps_facing`: see SideKeys. `posture`: how a gesture of
+## SideGestures.KNEELING or SEATED is made.
+func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.STANDING) -> void:
 	var first := _get_start() if _keys != null else null
 	var is_drawn := first != null and is_sword_out()
 	if is_drawn and id == &"clip.raise":
@@ -129,7 +131,11 @@ func play(id: StringName, keeps_facing: bool = true, is_kneeling: bool = false) 
 	var own_id := weapon.get_clip(id, body)
 	assert(SideClips.has_clip(own_id), "SideRig: there is no clip %s" % own_id)
 	var keys := weapon.adapt(own_id, SideClips.get_keys(own_id, is_drawn))
-	_keys = SideKeys.new(SideGestures.make_kneeling(keys) if is_kneeling else keys, body, weapon, first, keeps_facing, _is_natural(own_id))
+	if posture == Posture.KNEELING:
+		keys = SideGestures.make_kneeling(keys)
+	elif posture == Posture.SEATED and not SideLifeClips.SEATED.has(own_id):
+		keys = SideGestures.make_seated(keys)
+	_keys = SideKeys.new(keys, body, weapon, first, keeps_facing, _is_natural(own_id))
 	_loop_frames = SideClips.get_loop_frames(own_id)
 	_flight = null
 	_clip_frame = 0.0
@@ -346,6 +352,11 @@ func _lay_putting_away(shown: SidePose) -> void:
 func _get_start() -> SidePose:
 	var start := _settled(_pose)
 	start.v[SidePose.X] *= _shown_reach / reach
+	if start.v[SidePose.PLANT] > 0.0:
+		# From where the shaft had the arms, not from where the clip did.
+		_arms.reset()
+		for field: int in [SidePose.U, SidePose.U_B, SidePose.L, SidePose.L_B]:
+			start.v[field] = frame.pose.v[field]
 	for side: int in 2:
 		_arms.drop_turns(side, start.v[SidePose.U + side])
 	return start

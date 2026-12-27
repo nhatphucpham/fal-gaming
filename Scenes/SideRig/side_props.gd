@@ -9,9 +9,9 @@ extends RefCounted
 ## [/codeblock]
 
 ## What a hand holds; a bun has one bite less for every step above BUN, up
-## to three.
-enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, BOWL, BUN }
-enum Table { NONE, DESK, TEA }
+## to three, so it stays the last.
+enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, LEAF_FAN, INCENSE, BETEL, NEEDLE, HANDKERCHIEF, BOWL, BUN }
+enum Table { NONE, DESK, TEA, BENCH }
 
 ## The reference's units on a body whose legs are the clips' size; things
 ## are made to measure for the others.
@@ -23,7 +23,10 @@ const _WOOD := Color("7a4a35")
 const _BRISTLES := Color("2b2038")
 const _CHINA := Color("eaf6f0")
 
-static var _held: Dictionary[int, Callable] = {Held.BOOK: _paint_book, Held.FAN: _paint_fan, Held.BRUSH: _paint_brush, Held.CUP: _paint_cup}
+static var _held: Dictionary[int, Callable] = {
+	Held.BOOK: _paint_book, Held.FAN: _paint_fan, Held.BRUSH: _paint_brush, Held.CUP: _paint_cup, Held.LEAF_FAN: SideHousewares.paint_leaf_fan,
+	Held.INCENSE: SideHousewares.paint_incense, Held.BETEL: SideHousewares.paint_betel, Held.HANDKERCHIEF: SideHousewares.paint_handkerchief,
+}
 
 
 ## Before the figure is painted: what it sits on, and a table it turned
@@ -31,6 +34,10 @@ static var _held: Dictionary[int, Callable] = {Held.BOOK: _paint_book, Held.FAN:
 static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
 	SideToys.paint_sketch(brush, s)
 	if s.is_plain or not _has_table(s):
+		return
+	if s.v[SidePose.TABLE] == Table.BENCH:
+		if not s.is_full:
+			SideBench.paint(brush, s)
 		return
 	if s.v[SidePose.TABLE] == Table.TEA:
 		SideFurniture.paint_stool(brush, s)
@@ -42,7 +49,7 @@ static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
 static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 	if s.is_plain or s.is_full:
 		return
-	if _has_table(s):
+	if _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:
 		SideFurniture.paint_table(brush, s)
 	_paint_held(brush, s)
 
@@ -67,6 +74,9 @@ static func _has_table(s: SideSubject) -> bool:
 
 static func _paint_held(brush: SideBrush, s: SideSubject) -> void:
 	var prop := int(s.v[SidePose.PROP])
+	if prop == Held.NEEDLE:
+		SideHousewares.paint_needle(brush, s)
+		return
 	if not _is_free(s):
 		return
 	if prop == Held.STICK or prop == Held.PINWHEEL:
@@ -81,9 +91,9 @@ static func _paint_held(brush: SideBrush, s: SideSubject) -> void:
 	_held[prop].call(brush, place, s.v[SidePose.USE])
 
 
-# A weapon in the near hand leaves no room.
+# A weapon in the near hand leaves no room; a cane that stands alone does.
 static func _is_free(s: SideSubject) -> bool:
-	return not s.has_spear and s.v[SidePose.SHEATHED] > 0.0
+	return (not s.has_spear or s.v[SidePose.LOOSE] > 0.0) and s.v[SidePose.SHEATHED] > 0.0
 
 
 # Sewn, blue cover outside; a page turns over with `use`.

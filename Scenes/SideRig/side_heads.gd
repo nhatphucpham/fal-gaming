@@ -16,6 +16,8 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 			SideStoutHead.paint(brush, s)
 		SideBody.Head.GAUNT:
 			SidePauperHead.paint(brush, s)
+		SideBody.Head.OLD_MAN, SideBody.Head.OLD_WOMAN:
+			SideElderHead.paint(brush, s)
 		_:
 			SideHeadPainter.paint(brush, s)
 

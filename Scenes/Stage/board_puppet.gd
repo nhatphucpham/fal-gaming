@@ -19,6 +19,9 @@ const STAND_INS: Dictionary[StringName, StringName] = {
 	&"act.fan": &"act.nod", &"act.drink": &"act.nod", &"act.recite": &"act.think",
 	&"act.hungry": &"act.tremble", &"act.cough": &"act.tremble", &"act.shiver": &"act.tremble",
 	&"act.beg": &"act.bow", &"act.eat": &"act.nod", &"act.huddle": &"act.kneel", &"act.plead": &"act.kneel", &"act.faint": &"act.fall", &"act.thank": &"act.bow",
+	&"act.sit": &"act.kneel", &"act.tell": &"act.nod", &"act.chew": &"act.nod", &"act.thread": &"act.think",
+	&"act.back_ache": &"act.tremble", &"act.call": &"act.cheer", &"act.pray": &"act.bow", &"act.stroke_beard": &"act.think",
+	&"act.scold": &"act.point", &"act.sweep": &"act.nod",
 }
 
 var look: StageLook

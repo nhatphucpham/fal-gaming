@@ -81,6 +81,16 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.plead": {"seconds": 0.8},
 	&"act.faint": {"seconds": 1.3},
 	&"act.thank": {"seconds": 1.5},
+	&"act.sit": {"seconds": 0.8},
+	&"act.tell": {"seconds": 1.4},
+	&"act.chew": {"seconds": 1.4},
+	&"act.thread": {"seconds": 1.4},
+	&"act.back_ache": {"seconds": 1.3},
+	&"act.call": {"seconds": 1.5},
+	&"act.pray": {"seconds": 1.5},
+	&"act.stroke_beard": {"seconds": 1.4},
+	&"act.scold": {"seconds": 0.8},
+	&"act.sweep": {"seconds": 1.4},
 	&"act.petrify": {"seconds": 0.8},
 	&"act.thaw": {"seconds": 0.5},
 }
@@ -94,6 +104,7 @@ const STRIKE_GAPS: Dictionary[StringName, float] = {&"class.spear": 42.0, &"clas
 const DEFAULT_STRIKE_GAP: float = 31.0
 const DEFAULT_IMPACT_SEC: float = 0.24
 const FLIGHT_SEC: float = 0.22
+const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom"]
 const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage"]
 ## Seconds between the blows of a combo.
 const COMBO_STEP_SEC: float = 0.5
@@ -140,7 +151,7 @@ static func get_strike_gap(actor: ScreenplayActor) -> float:
 
 ## Its blows leave a slash.
 static func has_blade(actor: ScreenplayActor) -> bool:
-	return actor.class_id != &"class.plain"
+	return not BLUNT_CLASSES.has(actor.class_id)
 
 
 ## Strikes from where it stands, with something that flies.

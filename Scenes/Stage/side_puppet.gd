@@ -12,8 +12,12 @@ const HEAD_Y: float = -52.0
 const DOWN_LOW: float = 42.0
 const KNEELING_LOW: float = 14.0
 const SITTING_LOW: float = 23.0
+const SEATED_LOW: float = 13.0
+## Where the crown of the reference's head is, in rig units.
+const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm.
 const CALM_STEPS: int = 2
+const GET_UP: StringName = &"clip.get_up"
 
 var figure: SideFigure
 
@@ -28,8 +32,10 @@ var _rest_id: StringName = &"clip.stand"
 var _pending := SideMoves.Move.new()
 var _reach: float = 1.0
 var _is_dirty: bool = true
-## On her knees until something makes her stand.
-var _is_kneeling: bool = false
+## On the knees or a bench until something makes the figure stand.
+var _posture := SideMotion.Posture.STANDING
+## Short bodies: their share of the reference's height.
+var _tallness: float = 1.0
 
 
 func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
@@ -38,6 +44,8 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 	body_scale = own_scale
 	figure = SideFigure.new(SideCasting.make_look(actor))
 	add_child(figure)
+	var stature := figure.motion.body.stature
+	_tallness = stature if stature < 1.0 else minf(1.0, figure.motion.frame.at[SideRig.CROWN].y / CROWN_Y)
 
 
 func perform(cue: ScreenplayCue, distance: float) -> void:
@@ -47,14 +55,15 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	elif _is_helpless() and cue.id != &"act.rise":
 		return
 	if cue.id == &"act.skill":
-		_is_kneeling = false
-		_rest_id = &"clip.stand"
+		_stand()
 		_play(&"clip.gather")
 		return
 	if not SideMoves.has_move(cue.id):
 		return
 	var move := SideMoves.find(cue.id, figure.motion.weapon, figure.motion.body)
-	_is_kneeling = cue.id == &"act.kneel" or (_is_kneeling and SideGestures.KNEELING.has(move.clip_id))
+	if cue.id == &"act.rise" and (_posture == SideMotion.Posture.SEATED or _rest_id == &"clip.drink"):
+		move.clip_id = GET_UP
+	_posture = _get_posture(move.clip_id)
 	_rest_id = _get_rest(move.clip_id)
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
 	if _is_going() and cue.id != &"act.fall" and cue.id != &"act.faint":
@@ -73,8 +82,7 @@ func get_far(cue: ScreenplayCue) -> float:
 func start_moving(cue: ScreenplayCue) -> void:
 	if figure.motion.is_frozen:
 		return
-	_is_kneeling = false
-	_rest_id = &"clip.stand"
+	_stand()
 	_reach = 1.0
 	figure.motion.reach = 1.0
 	if cue.is_skipping:
@@ -120,8 +128,7 @@ func release() -> void:
 ## Ignored on the way somewhere, like the board's figure does.
 func take_hit() -> void:
 	if not _is_helpless() and not _is_going():
-		_is_kneeling = false
-		_rest_id = &"clip.stand"
+		_stand()
 		_play(&"clip.hit")
 
 
@@ -175,15 +182,18 @@ func get_head_y() -> float:
 	var low := 0.0
 	if is_down():
 		low = DOWN_LOW
-	elif _is_kneeling:
+	elif _posture == SideMotion.Posture.KNEELING:
 		low = KNEELING_LOW
+	elif _posture == SideMotion.Posture.SEATED:
+		low = SEATED_LOW
 	elif figure.motion.clip_id == &"clip.huddle":
 		low = SITTING_LOW
-	return (HEAD_Y + low) * figure.motion.body.stature * body_scale
+	return (HEAD_Y * _tallness + low * figure.motion.body.stature) * body_scale
 
 
 func get_chest_y() -> float:
-	return -figure.motion.body.chest_height * UNIT * body_scale
+	var body := figure.motion.body
+	return -body.chest_height * UNIT * _tallness / body.stature * body_scale
 
 
 func advance(delta: float, x: float) -> void:
@@ -205,15 +215,29 @@ func _play(clip_id: StringName) -> void:
 	if clip_id == &"clip.stand" and motion.is_facing():
 		clip_id = &"clip.stand_facing"
 	motion.reach = _reach if SideMoves.LUNGES.has(clip_id) else 1.0
-	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), _is_kneeling)
+	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), _posture)
 	_is_dirty = true
 
 
-# What it goes back to after `clip_id`: a guard, a kneel, a book and sitting
-# last.
+func _stand() -> void:
+	_posture = SideMotion.Posture.STANDING
+	_rest_id = &"clip.stand"
+
+
+# Knees and bench last through the gestures that can be made there.
+func _get_posture(clip_id: StringName) -> SideMotion.Posture:
+	if clip_id == &"clip.kneel" or (_posture == SideMotion.Posture.KNEELING and SideGestures.KNEELING.has(clip_id)):
+		return SideMotion.Posture.KNEELING
+	if SideLifeClips.SEATED.has(clip_id) or (_posture == SideMotion.Posture.SEATED and SideGestures.SEATED.has(clip_id)):
+		return SideMotion.Posture.SEATED
+	return SideMotion.Posture.STANDING
+
+
+# What it goes back to after `clip_id`: a guard, a book, a kneel and a
+# seat last.
 func _get_rest(clip_id: StringName) -> StringName:
-	if _is_kneeling:
-		return &"clip.kneel"
+	if _posture != SideMotion.Posture.STANDING:
+		return &"clip.kneel" if _posture == SideMotion.Posture.KNEELING else &"clip.seated"
 	var motion := figure.motion
 	return clip_id if SideMoves.LASTING.has(clip_id) or clip_id == motion.weapon.get_clip(&"act.block", motion.body) else &"clip.stand"
 

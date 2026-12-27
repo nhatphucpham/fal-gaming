@@ -69,7 +69,7 @@ func _init(solved_pose: SidePose, of_body: SideBody) -> void:
 	body = of_body
 	trunk = SideRig.trunk(pose, body)
 	if pose.v[SidePose.HOLD] > 0.0:
-		spear_gap = SideSpear.hold(pose, trunk, body)
+		spear_gap = SideShaft.hold(pose, trunk, body)
 	local.resize(SideRig.JOINT_COUNT)
 	at.resize(SideRig.JOINT_COUNT)
 	depth.resize(SideRig.JOINT_COUNT)
@@ -83,7 +83,7 @@ func _init(solved_pose: SidePose, of_body: SideBody) -> void:
 	_stay_above_ground()
 	_project_all()
 	if pose.v[SidePose.HOLD] > 0.0:
-		SideSpear.place(self)
+		SideShaft.place(self)
 
 
 ## A point of the figure's flat space, `z` towards us at the side view, as
@@ -161,13 +161,10 @@ func _spread_arm(side: int, upper: float, fore: float, hand: float, fingers: flo
 func _place_legs() -> void:
 	var v := pose.v
 	for side: int in 2:
-		var hip := trunk.pelvis + Vector2(body.hips[side], 1.5)
-		var foot := Vector2(v[SidePose.FOOT_X + side], -v[SidePose.FOOT_Y + side]) * body.leg_scale - Vector2(0.0, body.ankle)
-		var bones := SideRig.two_bone(hip, foot, body.thigh, body.shin, -1.0)
-		var knee := hip + SideRig.dir(bones.x, body.thigh)
-		var ankle := knee + SideRig.dir(bones.y, body.shin)
-		local[SideRig.HIP + side] = hip
-		local[SideRig.KN + side] = knee
+		var leg := SideRig.leg(pose, body, trunk.pelvis, side)
+		var ankle := leg[2]
+		local[SideRig.HIP + side] = leg[0]
+		local[SideRig.KN + side] = leg[1]
 		local[SideRig.AN + side] = ankle
 		local[SideRig.TOE + side] = ankle + SideRig.dir(90.0 - v[SidePose.FOOT_A + side], body.foot)
 		local[SideRig.SOLE + side] = ankle + SideRig.dir(-v[SidePose.FOOT_A + side], body.ankle)
@@ -178,7 +175,7 @@ func _place_sword() -> void:
 	var v := pose.v
 	var blade := v[SidePose.L] + v[SidePose.W] * 0.5 + v[SidePose.GRIP]
 	if v[SidePose.HOLD] > 0.0:
-		v[SidePose.SA] += _pass_haft_under(v[SidePose.SA], minf(v[SidePose.GF], body.forearm), v[SidePose.HOLD] * (1.0 - v[SidePose.TWO]))
+		v[SidePose.SA] += _pass_haft_under(v[SidePose.SA], minf(v[SidePose.GF], body.forearm), 0.0 if v[SidePose.LOOSE] > 0.0 else 1.0 - v[SidePose.TWO])
 	elif v[SidePose.BARE] <= 0.0 and v[SidePose.SHEATHED] <= 0.0 and v[SidePose.PULL] <= 0.0:
 		blade += _pass_haft_under(blade, body.hilt_length - body.guard_at.x, 1.0 - v[SidePose.DUO])
 	var hand := local[SideRig.HA]
@@ -217,11 +214,12 @@ func _hold_with_both(pommel: Vector2, duo: float) -> void:
 
 
 func _place_head() -> void:
-	var lean := trunk.lean * 0.45 + pose.v[SidePose.HD]
+	var lean := trunk.head_lean
 	var tilt := deg_to_rad(lean)
 	local[SideRig.NAPE] = trunk.neck + body.nape.rotated(tilt)
 	local[SideRig.TEMPLE] = trunk.neck + body.temple.rotated(tilt)
 	local[SideRig.CROWN] = trunk.neck + body.crown.rotated(tilt)
+	local[SideRig.CHIN] = trunk.neck + body.chin.rotated(tilt)
 	local[SideRig.KNOT] = trunk.neck + body.knot.rotated(tilt)
 	head_turn = deg_to_rad(lean + pose.v[SidePose.ROT])
 
@@ -242,8 +240,7 @@ func _find_view() -> void:
 	if is_flat:
 		_root = Vector2(v[SidePose.X] * cos(deg_to_rad(aim)), 0.0 if v[SidePose.IN_PLACE] > 0.0 else v[SidePose.X] * sin(deg_to_rad(aim)) * 0.2)
 	view = View.SIDE if absf(cosine) > CUT_VIEW_COS else (View.BACK if sine < 0.0 else View.FRONT)
-	var lean := trunk.lean * 0.45 + v[SidePose.HD]
-	head_facing = deg_to_rad(lean * absf(cosine) + v[SidePose.ROT] + v[SidePose.TILT] * sine)
+	head_facing = deg_to_rad(trunk.head_lean * absf(cosine) + v[SidePose.ROT] + v[SidePose.TILT] * sine)
 
 
 func _adjust_for_view() -> void:

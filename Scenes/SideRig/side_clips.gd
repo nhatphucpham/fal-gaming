@@ -29,10 +29,12 @@ const HITS: Dictionary[StringName, Array] = {
 const _TABLES: Array[Dictionary] = [
 	SideFistClips.CLIPS, SideSpearClips.CLIPS, SideScholarClips.CLIPS, SideBladeClips.CLIPS,
 	SideStudyClips.CLIPS, SideChildClips.CLIPS, SideStoutClips.CLIPS, SidePauperClips.CLIPS,
+	SideCaneClips.CLIPS, SideLifeClips.CLIPS,
 ]
 const _TABLE_LOOPS: Array[Dictionary] = [
 	SideFistClips.LOOP_FRAMES, SideSpearClips.LOOP_FRAMES, SideScholarClips.LOOP_FRAMES, SideBladeClips.LOOP_FRAMES,
 	SideStudyClips.LOOP_FRAMES, SideChildClips.LOOP_FRAMES, SideStoutClips.LOOP_FRAMES, SidePauperClips.LOOP_FRAMES,
+	SideCaneClips.LOOP_FRAMES, SideLifeClips.LOOP_FRAMES,
 ]
 ## The hit of the critical that lands once the sword is back: it breaks.
 const LAST_IS_BURST: Array[StringName] = [&"clip.critical", &"clip.blade_critical"]

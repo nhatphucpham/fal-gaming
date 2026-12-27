@@ -10,7 +10,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Xưởng phim (studio), now the first screen: characters perform a script
-  written in plain Vietnamese, with 65 actions, 11 moods, 20 effects, 5
+  written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
@@ -64,6 +64,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   with a belly that bounces and trails behind his steps: an innkeeper ("tạp
   dề"), a rich man ("áo gấm", "mũ phú hộ"), a monk ("cà sa") or anyone in a
   coat, with headcloth ("quấn khăn"), short or long beard and any weapon.
+- Films: old people ("ông lão", "bà lão", "người già") are side-view figures
+  with bent backs and slow steps: he with a white topknot or shaved head,
+  beard, turban ("khăn xếp") and cane, she with a bun or a kerchief ("khăn mỏ
+  quạ"), both in a short or a long coat ("áo dài"). They take every weapon.
+- A cane ("gậy") and a broom ("chổi") that anybody can carry, lean on and
+  strike with.
+- Eleven more things a script can ask for: "ngồi", "kể chuyện", "nhai trầu",
+  "xâu kim", "ho", "đấm lưng", "gọi", "khấn", "vuốt râu", "mắng", "quét sân".
+  Whoever sits stays on the bench through small gestures until told otherwise.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

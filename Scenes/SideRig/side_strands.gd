@@ -1,7 +1,8 @@
 class_name SideStrands
 extends RefCounted
 ## Everything soft on a side-view figure: hair, side lock, ribbons, the
-## two coat tails and the corners of wide sleeves (SideCuff). Each strand is a chain of angles on springs, stiff at the
+## two coat tails, the corners of wide sleeves (SideCuff) and a long beard.
+## Each strand is a chain of angles on springs, stiff at the
 ## root and loose at the tip, so it follows late, never whips and never
 ## enters the back or the legs. SideScabbard is the scabbard's swing.
 ## [codeblock]
@@ -9,7 +10,7 @@ extends RefCounted
 ## var tip := strands.points[SideStrands.HAIR][-1]
 ## [/codeblock]
 
-enum { HAIR, LOCK, RIBBON_A, RIBBON_B, TAIL_F, TAIL_B, CUFF_F, CUFF_B, STRAND_COUNT }
+enum { HAIR, LOCK, RIBBON_A, RIBBON_B, TAIL_F, TAIL_B, CUFF_F, CUFF_B, BEARD, STRAND_COUNT }
 
 ## Hair: how much wind it takes, the breeze's lift and sway, spring and
 ## damping at root and tip, the widest angle and the bend between links.
@@ -31,6 +32,8 @@ const TAIL_TUNING: Array[Dictionary] = [
 ## Rate of the breeze, radians a second.
 const BREEZE: float = 2.6
 const FLUTTER: float = 9.4248
+## Where the cloth bends over the knee was drawn for a thigh this long.
+const THIGH: float = 23.0
 
 
 ## One strand's state between steps.
@@ -123,7 +126,7 @@ func forget_travel() -> void:
 func step(frame: SideFrame, travel: float, delta: float) -> void:
 	clock += delta
 	for strand: Strand in _strands:
-		if strand.kind >= CUFF_F:
+		if strand.kind == CUFF_F or strand.kind == CUFF_B:
 			points[strand.kind] = SideCuff.step(strand, frame, strand.kind - CUFF_F, travel, delta)
 			strand.is_new = false
 			continue
@@ -135,6 +138,9 @@ func step(frame: SideFrame, travel: float, delta: float) -> void:
 		if strand.kind < TAIL_F:
 			strand.follow(anchor, delta, 1.0 - pow(1.0 - 0.035, delta * 240.0))
 			_step_hair(strand, frame, delta)
+		elif strand.kind == BEARD:
+			strand.follow(anchor, delta, 1.0 - pow(1.0 - 0.05, delta * 240.0))
+			_step_beard(strand, frame, delta)
 		else:
 			strand.follow(anchor, delta, 1.0 - pow(1.0 - 0.1, delta * 240.0))
 			_step_tail(strand, frame, delta)
@@ -175,6 +181,30 @@ func _step_hair(strand: Strand, frame: SideFrame, delta: float) -> void:
 		if frame.is_flat:
 			at.x += length * absf(frame.sine) * (0.3 + t) * (sin(beat + t * 0.2) * 0.12 - clampf(strand.side_speed * 0.012, -0.4, 0.4))
 		at.y = minf(-1.2, at.y + cos(turned) * length)
+		chain[i + 1] = at
+	points[strand.kind] = chain
+
+
+# A beard hangs straight down from the chin and never enters the chest.
+func _step_beard(strand: Strand, frame: SideFrame, delta: float) -> void:
+	var links := strand.angles.size()
+	var length := strand.cord.segment
+	var heading := 1.0 if frame.is_flat else frame.face
+	var chest := frame.local[SideRig.WAIST] - frame.trunk.nape
+	var low := atan2(chest.x, chest.y) + 0.12
+	var pull := -clampf(strand.velocity.x * heading, -160.0, 160.0) * 0.0035
+	var chain := points[strand.kind]
+	var at := frame.at[strand.cord.anchor]
+	chain[0] = at
+	for i: int in links:
+		var t := float(i) / (links - 1)
+		var wave := sin(clock * BREEZE - t * 2.0)
+		var want := maxf(low, 0.22 * (1.0 - t) + pull * (0.4 + 0.6 * t) + wave * 0.05 * (0.3 + t))
+		strand.speeds[i] += ((want - strand.angles[i]) * (130.0 - 60.0 * t) - strand.speeds[i] * (17.0 - 6.0 * t)) * delta
+		strand.angles[i] += strand.speeds[i] * delta
+		var turned := strand.angles[i] - frame.rotation
+		at.x += sin(turned) * length * frame.cosine + absf(frame.sine) * wave * 0.1 * t
+		at.y = minf(-1.0, at.y + cos(turned) * length)
 		chain[i + 1] = at
 	points[strand.kind] = chain
 
@@ -229,14 +259,17 @@ func _rest_angles(frame: SideFrame, side: float, links: int, length: float, tuni
 	var thigh := _bone_angle(local, SideRig.HIP + near, SideRig.KN + near, side)
 	var shin := maxf(_bone_angle(local, SideRig.KN + near, SideRig.AN + near, side), float(tuning["shin"][0 if side > 0.0 else 1])) - float(tuning["off"])
 	var spine := local[SideRig.WAIST] - local[SideRig.PELVIS]
-	var top := minf(-side * atan2(spine.x, -spine.y) + 0.12, thigh)
+	# On a seat the cloth lies on the thigh from the sash on.
+	var sitting := clampf((thigh - 0.7) / 0.5, 0.0, 1.0) * minf(1.0, frame.pose.v[SidePose.SET])
+	var top := minf(-side * atan2(spine.x, -spine.y) + 0.12 + sitting * 1.2, thigh)
+	# Short legs bend the cloth sooner.
+	var short := 1.0 / minf(frame.body.leg_scale, 1.0)
 	var out := PackedFloat32Array()
 	out.resize(links)
 	for i: int in links:
-		# A short leg is lain over sooner.
-		var down := (i + 0.5) * length / minf(frame.body.leg_scale, 1.0)
-		var angle := lerpf(top, thigh - 0.1, smoothstep(lie.x, lie.y, down))
-		out[i] = lerpf(angle, shin, smoothstep(lie.z, lie.w, down))
+		var down := (i + 0.5) * length * short
+		var angle := lerpf(top, thigh - 0.1 + sitting * 0.16, smoothstep(lie.x * (1.0 - sitting), lie.y - sitting * 6.0, down))
+		out[i] = lerpf(angle, shin, smoothstep(lie.z + sitting * 4.0, lie.w, down))
 	return out
 
 

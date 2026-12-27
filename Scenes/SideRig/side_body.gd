@@ -14,11 +14,18 @@ extends RefCounted
 const NONE: float = INF
 
 ## Whose face it has; see SideHeads.
-enum Head { WOMAN, MAN, SCHOLAR, CHILD, STOUT, GAUNT }
+enum Head { WOMAN, MAN, SCHOLAR, CHILD, STOUT, GAUNT, OLD_MAN, OLD_WOMAN }
 
 var head: Head = Head.WOMAN
 var abdomen: float = 13.0
 var chest: float = 15.0
+## A bent back: degrees the chest leans ahead of the lower back, and a neck
+## that leaves it as a bone of its own, jutting ahead by so many more.
+var hump: float = 0.0
+var neck_length: float = 0.0
+var neck_jut: float = 0.0
+## How thick the waist is for one so tall: hands on the hip keep off it.
+var girth: float = 1.0
 var upper_arm: float = 15.5
 var forearm: float = 14.0
 var thigh: float = 23.0
@@ -27,6 +34,8 @@ var ankle: float = 3.4
 ## From ankle to toes.
 var foot: float = 7.5
 var leg_scale: float = 1.0
+## How long a cane fits, for legs of this size.
+var cane: float = 1.0
 var arm_scale: float = 1.0
 ## Stretches how far and how high a clip goes: small legs jump low.
 var way_scale: float = 1.0
@@ -64,11 +73,12 @@ var guard_at := Vector2(5.2, 5.2)
 ## Between the middle of the forearm and of a haft passing under it.
 var haft_clearance: float = 4.5
 ## Points of the head, from the neck: hair at the nape and before the ear,
-## a knot high at the back, and the crown.
+## a knot high at the back, the crown, and where a long beard starts.
 var nape := Vector2(-8.6, -8.5)
 var temple := Vector2(-1.2, -14.0)
 var knot := Vector2(-7.6, -12.6)
 var crown := Vector2(0.0, -12.0)
+var chin := Vector2(8.7, -2.1)
 ## Sideways place of each joint: seen from the side, and from the front;
 ## then by what the arms do there (NONE keeps the one before).
 var depth: PackedFloat32Array

@@ -151,11 +151,17 @@ func _init(outfit: SideLook.Outfit = SideLook.Outfit.ROBE) -> void:
 		SideLook.Outfit.APRON: _APRON, SideLook.Outfit.PLAIN_COAT: _APRON, SideLook.Outfit.SILK: _APRON.merged(_SILK, true), SideLook.Outfit.KASAYA: _APRON.merged(_KASAYA, true),
 		SideLook.Outfit.RAGS: _RAGS, SideLook.Outfit.HOMESPUN: _RAGS.merged(_HOMESPUN, true),
 	}
+	presets.merge(SideElderColors.HIS)
 	var preset: Dictionary = presets.get(outfit, {})
 	if outfit == SideLook.Outfit.BARE_CHEST or outfit == SideLook.Outfit.WRAP:
 		preset = preset.merged(_TANNED)
-	for id: int in preset:
-		colors[id] = preset[id]
+	dye(preset)
+
+
+## Takes over every colour `table` names, by its use.
+func dye(table: Dictionary) -> void:
+	for id: int in table:
+		colors[id] = table[id]
 
 
 ## A coat of another colour, with its own shade, light and far side.
