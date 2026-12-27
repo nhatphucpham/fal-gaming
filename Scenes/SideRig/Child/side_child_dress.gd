@@ -3,7 +3,7 @@ extends SideDress
 ## What children wear: a coat or a short shirt with a sash over loose
 ## trousers. Everything is drawn for small bones, a grown body does not fit.
 
-const LINE: float = 2.5
+const LINE: float = 2.7
 const _GROUND_SHIFT := Vector2(0.75, 2.4)
 const _HEM_SHADOW: float = 0.6
 
@@ -25,7 +25,7 @@ func _paint_side() -> void:
 	SideHeads.paint(_brush, s)
 	SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
 	SideChildFace.paint_falling_tears(_brush, s)
-	# A book comes before the big head.
+	# A book comes before the head.
 	SideProps.paint_middle(_brush, s)
 	if s.depth[SideRig.WR + s.far] > 0.0:
 		# Folded arms: the far one reaches round before the body.

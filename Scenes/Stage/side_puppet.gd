@@ -41,8 +41,8 @@ var _tallness: float = 1.0
 func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 	_clock = clock
 	_redraws = StageRedraws.new(clock)
-	body_scale = own_scale
 	figure = SideFigure.new(SideCasting.make_look(actor))
+	body_scale = own_scale * figure.motion.body.figure_scale
 	add_child(figure)
 	var stature := figure.motion.body.stature
 	_tallness = stature if stature < 1.0 else minf(1.0, figure.motion.frame.at[SideRig.CROWN].y / CROWN_Y)

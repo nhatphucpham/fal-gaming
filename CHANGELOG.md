@@ -34,7 +34,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   scholar's cap ("khăn nho"), turban ("khăn xếp"), beard. He bows with joined
   hands, laughs behind his sleeve and flings it in anger.
 - Films: children ("bé gái", "bé trai", "trẻ con") are side-view figures of
-  their own, small and big-headed, with two buns, short hair with a flower, a
+  their own, 60% as tall as a woman, with two buns, short hair with a flower, a
   tuft ("tóc trái đào") or a shaved head. They never hold a weapon or fight:
   the studio says so when a script asks for it.
 - Ten new things a script can ask for: "vẫy tay", "vỗ tay", "nhảy chân sáo",

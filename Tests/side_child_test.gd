@@ -4,7 +4,7 @@ extends SceneTree
 # hold a weapon or strike whatever is asked, their own actions keep faces,
 # hands and feet in place, and they are as small as they should be.
 
-const HARMLESS_TALL := Vector2(66.0, 84.0) ## Rig units, buns not counted.
+const HARMLESS_TALL := Vector2(52.0, 66.0) ## Beside a woman of 100, buns not counted.
 
 var _failures: int = 0
 
@@ -139,10 +139,11 @@ func _test_actor_size() -> void:
 	var clock := func() -> float: return 0.0
 	var child := StageActor.new(play.cast["Đậu"], clock)
 	var man := StageActor.new(play.cast["Hổ"], clock)
-	_check(child.get_scale_factor() < 0.8 and man.get_scale_factor() == 1.0, "the camera knows a child is small")
+	_check(child.get_scale_factor() < 0.65 and man.get_scale_factor() == 1.0, "the camera knows a child is small")
 	_check(child.get_head_y() > man.get_head_y() * 0.8 and child.get_chest().y > child.get_head_y(), "head and chest are where they are drawn")
 	var crown := _make_motion(&"clip.stand").frame.at[SideRig.CROWN].y
-	_check(-crown + 13.0 > HARMLESS_TALL.x and -crown + 13.0 < HARMLESS_TALL.y, "a child is %.0f tall" % (13.0 - crown))
+	var tall := (13.8 * SideChild.HEAD_SIZE - crown) * SideChild.FIGURE_SIZE
+	_check(tall > HARMLESS_TALL.x and tall < HARMLESS_TALL.y, "a child is %.0f tall" % tall)
 	if not SideCasting.fits(play.cast["Ma"]):
 		var ghost := StageActor.new(play.cast["Ma"], clock)
 		_check(ghost.get_scale_factor() == StageActor.SMALL_SCALE, "on the board's figures too a child is small")

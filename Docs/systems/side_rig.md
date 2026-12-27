@@ -95,7 +95,8 @@ All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
 thickness of the limbs) and are worn by those two only.
 
 A small body scales more than its limbs: `way_scale` how far and high a clip
-goes, `hand_scale`, `stature` (shade, head height, camera), `pace` (how fast
+goes, `hand_scale`, `figure_scale` (the finished figure beside grown
+ones), `stature` (shade, head height, camera), `pace` (how fast
 it goes on stage). A pose can spread each arm sideways (`oF`, `qF`), and make
 a face of its own (`eyes`, `lips`, `brow`), which so far only a child's and
 an old head show; without one the mood of the script shows.
