@@ -49,6 +49,8 @@ static func _make_fighter() -> SideBody:
 	body.hips = Vector2(-1.5, 1.7)
 	body.scabbard_at = Vector2(8.5, -3.0)
 	body.belt = Vector2(4.4, -3.6)
+	body.hilt_length = 18.4
+	body.guard_at = Vector2(6.6, 6.6)
 	body.has_natural_arms = true
 	body.gait = SideFighterGait.new()
 	body.manners = {&"clip.stand": &"clip.fighter_stand", &"clip.roll": &"clip.fighter_roll", &"clip.guard_bare": &"clip.guard_fists"}
@@ -85,6 +87,8 @@ static func _make_scholar() -> SideBody:
 	body.hips = Vector2(-1.2, 1.2)
 	body.scabbard_at = Vector2(7.0, -4.0)
 	body.belt = Vector2(5.0, -4.0)
+	body.hilt_length = 17.1
+	body.guard_at = Vector2(7.8, 4.6)
 	body.nape = Vector2(-5.8, -11.2)
 	body.knot = Vector2(-7.5, -16.5)
 	body.crown = Vector2(0.6, -13.7)

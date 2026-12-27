@@ -56,16 +56,6 @@ func _paint_near_arm(torso: SideScholarTorso) -> void:
 		SideGrip.paint_fist(_brush, _s, SideRig.NEAR)
 
 
-func _paint_sword() -> void:
-	if not SideGrip.holds(_s, SideRig.NEAR):
-		return
-	if SideGearPainter.is_at_hip(_s):
-		# The blade lies behind the body, with the scabbard.
-		SideGrip.paint_hilt(_brush, _s)
-	else:
-		SideGrip.paint_sword(_brush, _s)
-
-
 func _paint_fists() -> void:
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
 		if SideGrip.holds(_s, side):

@@ -1,6 +1,7 @@
 class_name SideGearPainter
 extends RefCounted
-## What a side-view figure carries: sword, scabbard, bow and arrow.
+## What a side-view figure carries: scabbard, bow and arrow. A sword and the
+## hands on it are SideGrip's.
 
 const _BOW_WOOD := Color("b4653f")
 const _STRING := Color("fff6e2")
@@ -23,12 +24,9 @@ static func paint_scabbard(brush: SideBrush, s: SideSubject) -> void:
 	brush.trim(PackedVector2Array([end, end.lerp(mouth, 0.1)]), gold, 2.4)
 	brush.trim(PackedVector2Array([mouth, mouth.lerp(end, 0.08)]), gold, 3.0)
 	if s.v[SidePose.SHEATHED] > 0.0:
-		var hilt := s.at[SideRig.HILT]
-		brush.add(SideBrush.limb(mouth, mouth.lerp(hilt, 2.0), 1.5, 1.5), s.colors[SidePalette.SASH])
-		brush.add(SideBrush.limb(mouth.lerp(hilt, 0.02), mouth.lerp(hilt, 0.16), 2.9, 2.9), gold)
-		brush.flush()
+		SideGrip.paint_sheathed(brush, s)
 	elif is_at_hip(s):
-		paint_sword(brush, s)
+		SideGrip.paint_blade(brush, s)
 
 
 ## From front and back: the hilt points at us from the front, and the
@@ -55,27 +53,6 @@ static func paint_front_hilt(brush: SideBrush, s: SideSubject) -> void:
 	brush.draw(SideBrush.limb(mouth.lerp(end, 0.25), end, 1.5, 1.6), s.colors[SidePalette.SASH])
 	if not s.is_plain:
 		brush.fill(SideBrush.ellipse(end, Vector2(1.0, 1.1), turn), s.colors[SidePalette.GOLD])
-
-
-## The hilt in the near fist.
-static func paint_hilt(brush: SideBrush, s: SideSubject) -> void:
-	var hand := s.at[SideRig.HA]
-	var along := (s.at[SideRig.TIP] - hand).normalized()
-	brush.draw(SideBrush.limb(hand - along * (6.5 + 2.0 * s.v[SidePose.DUO]), hand + along * 3.0, 1.4, 1.4), s.colors[SidePalette.SASH])
-
-
-static func paint_sword(brush: SideBrush, s: SideSubject) -> void:
-	const SHORTEST: float = 7.0
-	var hand := s.at[SideRig.HA]
-	var length := maxf(hand.distance_to(s.at[SideRig.TIP]), 0.001)
-	var place := Transform2D((s.at[SideRig.TIP] - hand).angle(), hand)
-	if length > SHORTEST:
-		# Half in the scabbard it has no point yet.
-		var edge := length if s.v[SidePose.PULL] > 0.0 else length - 6.0
-		brush.draw(place * PackedVector2Array([Vector2(4.0, -1.7), Vector2(edge, -1.5), Vector2(length, 0.0), Vector2(edge, 1.5), Vector2(4.0, 1.7)]), s.colors[SidePalette.STEEL])
-		if not s.is_plain:
-			brush.fill(place * PackedVector2Array([Vector2(4.0, 0.0), Vector2(length - 1.0, 0.0), Vector2(edge, 1.5), Vector2(4.0, 1.7)]), s.colors[SidePalette.STEEL_DARK])
-	brush.draw(SideBrush.limb(place * Vector2(4.0, -3.4), place * Vector2(4.0, 3.4), 1.3, 1.3), s.colors[SidePalette.GOLD])
 
 
 ## The bow's limbs, behind the body.

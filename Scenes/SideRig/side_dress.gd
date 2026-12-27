@@ -47,18 +47,18 @@ func _paint_full() -> void:
 	pass
 
 
-# A drawn sword; lying at the hip it goes with the scabbard.
-func _paint_blade() -> void:
-	if not _s.is_bare and _s.v[SidePose.SHEATHED] <= 0.0 and not SideGearPainter.is_at_hip(_s):
-		SideGearPainter.paint_sword(_brush, _s)
+# A drawn sword; at the hip its blade lies behind the body, with the
+# scabbard.
+func _paint_sword() -> void:
+	if not SideGrip.holds(_s, SideRig.NEAR):
+		return
+	if SideGearPainter.is_at_hip(_s):
+		SideGrip.paint_hilt(_brush, _s)
+	else:
+		SideGrip.paint_sword(_brush, _s)
 
 
 # Turned to or from us a figure holds its spear before itself.
 func _paint_upright_spear() -> void:
 	if _s.has_spear:
 		SideSpearPainter.paint(_brush, _s)
-
-
-func _paint_hilt() -> void:
-	if not _s.is_bare and _s.v[SidePose.SHEATHED] <= 0.0:
-		SideGearPainter.paint_hilt(_brush, _s)

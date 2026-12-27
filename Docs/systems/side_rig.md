@@ -37,8 +37,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideArmPainter`, `SideLegPainter`, `SideHipPainter`, `SideClothPainter`
   and `SideGearPainter`; the strong man's: `SideManHead`, `SideManFace`,
   `SideMuscle` and `Brawler/`; the slender man's: `Scholar/`, with
-  `SideTube` for limbs that bend like cloth, `SideGown` and `SideGrip` for
-  fists round a hilt; a spear: `SideSpearPainter`. All draw through
+  `SideTube` for limbs that bend like cloth and `SideGown`; every sword and
+  the woman's and slender man's fists round its hilt: `SideGrip`; a spear: `SideSpearPainter`. All draw through
   `SideBrush`; `SideTraces` adds
   ground shade, sword trail and wind.
 - Things and effects: `SideProps` (book, fan, brush, cup, sheet in the
@@ -85,6 +85,9 @@ What lets any weapon go with any body:
    `"hilt"`, `"scab"`; for a shaft `gF` (from the butt), `span` (to the far
    hand) and `two` (is the far hand on it). When a body cannot reach that
    far, the hand slides along the shaft and does not let go.
+   A sword's hilt is as long as the body asks (`hilt_length`, `guard_at`); a
+   fist closes round it only when it is there, sheathed or drawn, and until
+   then stays a plain hand.
 4. `adapt` makes the common clips playable with the weapon in hand, and
    `carry` says how the arms carry it when walking and running.
 5. Blows say when they land (`on`, `hit` keys) and `SideMoves.LUNGES` how far
