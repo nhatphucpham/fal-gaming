@@ -57,7 +57,10 @@ func _test_samples() -> void:
 
 
 func _test_scripts() -> void:
-	for actor: ScreenplayActor in _list_samples():
+	var actors := _list_samples()
+	# Called like the one it is shown fighting.
+	actors.append(CharacterSamples.read("Nhân vật %s: nữ, kiếm" % ActionPreview.PARTNER))
+	for actor: ScreenplayActor in actors:
 		var preview := ActionPreview.new(actor)
 		var ids: Array[StringName] = []
 		for group: ActionPreview.Group in preview.list_groups():

@@ -13,7 +13,9 @@ extends RefCounted
 enum View { SIDE, FRONT, BACK }
 
 const PARTNER: String = "Bạn tập"
-const PARTNER_LINE: String = "Nhân vật Bạn tập: nam, lực lưỡng, võ phục, tay không, áo nâu"
+## When the character itself has that name.
+const OTHER_PARTNER: String = "Bạn tập kia"
+const PARTNER_LINE: String = "Nhân vật %s: nam, lực lưỡng, võ phục, tay không, áo nâu"
 const PLACE_LINE: String = "Cảnh: phông trắng"
 const WIDE_LINE: String = "Máy quay: toàn cảnh"
 const WORDS_TO_SAY: String = "Hôm nay gió mát, trời trong quá!"
@@ -42,6 +44,7 @@ var view: View = View.SIDE
 ## Fights are fought against someone.
 var has_partner: bool = true
 
+var _partner: String = PARTNER
 var _words := ScreenplayVocabulary.load_default()
 ## The ids of the actions this character can do.
 var _actions: Dictionary[StringName, bool] = {}
@@ -49,6 +52,8 @@ var _actions: Dictionary[StringName, bool] = {}
 
 func _init(shown: ScreenplayActor) -> void:
 	actor = shown
+	if actor.name.to_lower() == PARTNER.to_lower():
+		_partner = OTHER_PARTNER
 	for group: ChoiceSheet.Group in StudioChoices.get_actions(_words, actor):
 		for action_id: StringName in group.choices.values():
 			_actions[action_id] = true
@@ -88,7 +93,7 @@ func write(cue: ScreenplayCue) -> String:
 	var is_fight := has_partner and (move == StageActions.Move.STRIKE or cue.id == &"act.skill" or cue.id == &"act.block")
 	var script: Array[String] = [ScreenplayWriter.write_actor(actor)]
 	if is_fight:
-		script.append(PARTNER_LINE)
+		script.append(PARTNER_LINE % _partner)
 	script.append(PLACE_LINE)
 	if move in [StageActions.Move.ENTER, StageActions.Move.EXIT, StageActions.Move.GO]:
 		script.append(WIDE_LINE)
@@ -98,14 +103,14 @@ func write(cue: ScreenplayCue) -> String:
 	else:
 		script.append(_say(&"act.stand", &"spot.left" if is_fight else &"spot.center"))
 		if is_fight:
-			script.append("%s đứng sẵn bên phải" % PARTNER)
+			script.append("%s đứng sẵn bên phải" % _partner)
 		script.append("Chờ: %s" % LEAD_SEC)
 		if BEFORE.has(cue.id):
 			script.append(_say(BEFORE[cue.id]))
 		elif view != View.SIDE and can_turn(cue):
 			script.append(_say(TURNS[view]))
 		if cue.id == &"act.block":
-			script.append_array([_say(cue.id), "%s đánh %s" % [PARTNER, actor.name]] if is_fight else [_say(cue.id)])
+			script.append_array([_say(cue.id), "%s đánh %s" % [_partner, actor.name]] if is_fight else [_say(cue.id)])
 		elif cue.id != &"act.stand":
 			script.append(write_step(cue, is_fight))
 	script.append("Chờ: %s" % HOLD_SEC)
@@ -116,7 +121,7 @@ func write(cue: ScreenplayCue) -> String:
 func write_step(cue: ScreenplayCue, is_at_partner: bool = false) -> String:
 	if not is_at_partner:
 		return ScreenplayWriter.write_cue(cue)
-	cue.target = PARTNER
+	cue.target = _partner
 	var line := ScreenplayWriter.write_cue(cue)
 	cue.target = ""
 	return line
