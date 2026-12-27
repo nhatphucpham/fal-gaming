@@ -18,7 +18,7 @@ when; dialogue and cutscenes call it.
   (`VoiceTags`, the inline tags), `voice_wav.gd` (`VoiceWav`, WAV encode
   and decode).
 - Data: `user://voice.cfg` (settings), `user://voice_cache/` (the cache),
-  `res://Assets/Voice/` (lines baked into the build; none yet), and
+  `res://Assets/Voice/` (lines baked into the build: the sample screenplay's), and
   `VoiceStyle` resources (`.tres`) for shared styles (none yet).
 - Developer page: `Scenes/Dev/voice_demo.tscn` (not exported).
 - Depends on: nothing in the game; the network and `user://`.

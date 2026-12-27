@@ -1,0 +1,39 @@
+Tên: Kẻ giữ cửa ải
+Khung: dọc
+Nhân vật Liễu Mi: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh
+Nhân vật Ba Khắc: sói, khiên, to lớn, giọng Thái Sơn trầm
+
+# Hồi một: gặp lại
+Cảnh: đèo núi, đêm, mưa
+Nhạc: căng thẳng
+Chữ: Kẻ giữ cửa ải
++ Ba Khắc vào từ phải
+Lời dẫn: Ba năm sau đêm thành Vân Trung thất thủ, có người trở lại cửa ải phía bắc.
++ Liễu Mi vào từ trái
+Ba Khắc (lạnh lùng): Đường này không còn dành cho người nhà họ Liễu.
+Liễu Mi (buồn): Đêm đó, chính anh đã mở cổng thành.
+Ba Khắc (buồn): Ta mở cổng để cứu ba nghìn dân trong thành.
+Liễu Mi (giận, hét): Còn cha ta thì sao!
+
+# Hồi hai: giao đấu
+Nhạc: chiến trận
+Hiệu ứng: sét ở Ba Khắc
+Ba Khắc đỡ đòn
+Liễu Mi chém liên hoàn Ba Khắc
+Ba Khắc đánh Liễu Mi
+Liễu Mi nổi giận
+Liễu Mi tung mưa lửa vào Ba Khắc
+Ba Khắc quỳ xuống
+Nhạc: tắt
+
+# Hồi ba: sự thật
+Ba Khắc (đau): Ông ấy tự mình ở lại giữ cổng. Ông ấy nhờ ta đưa cô rời khỏi đó.
+Liễu Mi (ngạc nhiên): Cha ta... tự ở lại sao?
+Nhạc: buồn
+Máy quay: cận Liễu Mi
+Liễu Mi khóc
++ Lời dẫn: Có những cánh cổng mở ra không phải vì phản bội, mà vì không còn cách nào khác.
+Máy quay: tự động
+Liễu Mi cúi đầu
+Hiệu ứng: tối dần
+Chữ: Hết hồi một

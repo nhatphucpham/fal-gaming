@@ -93,6 +93,11 @@ func _run() -> bool:
 	_main = (load("res://Scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	await _wait(SETTLE_SEC)
+	await _sample("studio_idle", IDLE_FRAMES, Callable())
+	(_main.current_screen as StudioScreen).toggle_play()
+	await _sample("studio_playing", IDLE_FRAMES * 4, Callable())
+	_main.show_title()
+	await _wait(SETTLE_SEC)
 	await _sample("title", IDLE_FRAMES, Callable())
 	await _sample_changed_frames("title")
 

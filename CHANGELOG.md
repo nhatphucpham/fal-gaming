@@ -9,6 +9,16 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim (studio), now the first screen: characters perform a script
+  written in plain Vietnamese, with 35 actions, 11 moods, 20 effects, 5
+  skills, 12 places, weather, camera, music, subtitles and voices whose
+  words move the mouth. Pick a script, play it, edit it on the spot, and
+  read what the studio did not understand, line by line. "Trò chơi" opens
+  the games.
+- `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
+  square).
+- Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces
+  of music (sad, tense).
 - Chiến Dịch: a world map ("Thế trận"). Six regions joined by roads, the
   five battles and the home camp; win a region to make it yours (green)
   and open the roads beyond it. Each turn the enemy says where it pushes

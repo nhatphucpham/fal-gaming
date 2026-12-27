@@ -1,0 +1,124 @@
+class_name ScreenplayVocabulary
+extends Resource
+## The Vietnamese words a screenplay may use and the ids they stand for
+## (Data/Screenplay/vocabulary.tres): one table per kind of word, phrase to
+## id. A new way to say something is a new entry there, not code. Words
+## match without regard to case, and without diacritics when no phrase
+## matches exactly, so "chem" is understood as "chém".
+## See Docs/systems/screenplay.md.
+## [codeblock]
+## var words := ScreenplayVocabulary.load_default()
+## words.find(words.places, "rừng trúc")            # &"place.bamboo"
+## words.match_start(words.actions, "chém Ba Khắc") # {phrase, id, rest}
+## [/codeblock]
+
+const PATH: String = "res://Data/Screenplay/vocabulary.tres"
+## Each plain letter with the Vietnamese letters that fold to it.
+const FOLDS: Dictionary[String, String] = {
+	"a": "àáảãạăằắẳẵặâầấẩẫậ", "e": "èéẻẽẹêềếểễệ", "i": "ìíỉĩị", "o": "òóỏõọôồốổỗộơờớởỡợ",
+	"u": "ùúủũụưừứửữự", "y": "ỳýỷỹỵ", "d": "đ",
+}
+## Combining marks of decomposed text (typed on some keyboards).
+const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0x306, 0x31B]
+
+@export var commands: Dictionary[String, StringName] = {}
+@export var actions: Dictionary[String, StringName] = {}
+@export var moods: Dictionary[String, StringName] = {}
+@export var weapons: Dictionary[String, StringName] = {}
+@export var races: Dictionary[String, StringName] = {}
+@export var genders: Dictionary[String, StringName] = {}
+@export var hairs: Dictionary[String, StringName] = {}
+@export var hats: Dictionary[String, StringName] = {}
+@export var builds: Dictionary[String, StringName] = {}
+@export var voice_tones: Dictionary[String, StringName] = {}
+@export var colors: Dictionary[String, Color] = {}
+@export var spots: Dictionary[String, StringName] = {}
+@export var places: Dictionary[String, StringName] = {}
+@export var times: Dictionary[String, StringName] = {}
+@export var weathers: Dictionary[String, StringName] = {}
+@export var shots: Dictionary[String, StringName] = {}
+@export var effects: Dictionary[String, StringName] = {}
+@export var skills: Dictionary[String, StringName] = {}
+@export var sounds: Dictionary[String, StringName] = {}
+@export var musics: Dictionary[String, StringName] = {}
+@export var ratios: Dictionary[String, StringName] = {}
+## Small words skipped between an action and what it acts on.
+@export var fillers: Array[String] = []
+
+static var _default: ScreenplayVocabulary
+static var _fold_map: Dictionary[int, String] = {}
+
+
+static func load_default() -> ScreenplayVocabulary:
+	if _default == null:
+		_default = load(PATH) as ScreenplayVocabulary
+	return _default
+
+
+## `text` lower-cased with its Vietnamese marks removed.
+static func fold(text: String) -> String:
+	if _fold_map.is_empty():
+		for plain: String in FOLDS:
+			for letter: String in FOLDS[plain]:
+				_fold_map[letter.unicode_at(0)] = plain
+	var out := ""
+	for letter: String in text.to_lower():
+		var code := letter.unicode_at(0)
+		if not COMBINING_MARKS.has(code):
+			out += _fold_map.get(code, letter)
+	return out
+
+
+## The value `text` as a whole stands for in `table`, or null.
+func find(table: Dictionary, text: String) -> Variant:
+	var wanted := text.strip_edges().to_lower()
+	if table.has(wanted):
+		return table[wanted]
+	var folded := fold(wanted)
+	for phrase: String in table:
+		if fold(phrase) == folded:
+			return table[phrase]
+	return null
+
+
+## The longest phrase of `table` that `text` starts with, as whole words:
+## {phrase, id, rest}, or an empty dictionary. Exact letters win over
+## folded ones ("đá" is not read as "da").
+func match_start(table: Dictionary, text: String) -> Dictionary:
+	var source := text.strip_edges()
+	for is_folding: bool in [false, true]:
+		var best := ""
+		var subject := fold(source) if is_folding else source.to_lower()
+		for phrase: String in table:
+			var wanted := fold(phrase) if is_folding else phrase
+			if wanted.length() > best.length() and starts_with_words(subject, wanted):
+				best = phrase
+		if best != "":
+			return {"phrase": best, "id": table[best], "rest": _drop_words(source, best)}
+	return {}
+
+
+## The phrase of `table` closest to `text`, for "did you mean", or "".
+func suggest(table: Dictionary, text: String) -> String:
+	var best := ""
+	var best_score := 0.45
+	for phrase: String in table:
+		var score := fold(phrase).similarity(fold(text))
+		if score > best_score:
+			best = phrase
+			best_score = score
+	return best
+
+
+## True when `subject` begins with `words` and the next letter, if any,
+## does not continue the last word.
+static func starts_with_words(subject: String, words: String) -> bool:
+	if words == "" or not subject.begins_with(words):
+		return false
+	return subject.length() == words.length() or " ,.:;()!?".contains(subject[words.length()])
+
+
+# `source` after its first words, as many as `phrase` has.
+func _drop_words(source: String, phrase: String) -> String:
+	var parts := source.split(" ", false)
+	return " ".join(parts.slice(phrase.split(" ", false).size())).strip_edges()

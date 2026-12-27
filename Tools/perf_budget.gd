@@ -18,7 +18,7 @@ const SECTION_RENDERED: String = "rendered"
 ## those of the design size, and llvmpipe still draws the title at 60 fps.
 const RENDERED_WINDOW: Vector2i = Vector2i(360, 640)
 ## The scenes the probe measures, in order.
-const SCENES: Array[String] = ["title", "prep_full", "battle_x1", "battle_x4"]
+const SCENES: Array[String] = ["studio_idle", "studio_playing", "title", "prep_full", "battle_x1", "battle_x4"]
 ## Numbers the probe emits in every mode.
 const COMMON_METRICS: Array[String] = [
 	"frames", "seconds", "cpu_ms_per_frame", "cpu_percent_of_one_core", "frame_ms_p95", "frame_ms_max",

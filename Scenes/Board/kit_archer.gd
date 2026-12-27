@@ -13,12 +13,12 @@ const BOW_BACK: Array[Vector2] = [Vector2(-6, -24.5), Vector2(-6, -34)]
 
 
 static func build() -> RigKit:
-	var stance_front := _aim(BOW_FRONT, Vector2(11, -11), Vector2(5, -17), {"head": 4})
-	var full_front := _aim(BOW_FRONT, Vector2(12.2, -14.6), Vector2(5.8, -19.6), {"head": 4, "hip": 25.4})
-	var loosed_front := _aim(BOW_FRONT, Vector2(12, -18.5), Vector2(13, -26.5), {"head": 4, "hip": 25.4, "draw": 0, "nock": 0})
-	var stance_back := _aim(BOW_BACK, Vector2(12, -13), Vector2(4.4, -19.4), {"head": -4})
-	var full_back := _aim(BOW_BACK, Vector2(12.6, -15.6), Vector2(4.2, -21.6), {"head": -5, "hip": 25.4})
-	var loosed_back := _aim(BOW_BACK, Vector2(13, -17), Vector2(13.4, -26), {"head": -5, "hip": 25.4, "draw": 0, "nock": 0})
+	var stance_front := aim(BOW_FRONT, Vector2(11, -11), Vector2(5, -17), {"head": 4})
+	var full_front := aim(BOW_FRONT, Vector2(12.2, -14.6), Vector2(5.8, -19.6), {"head": 4, "hip": 25.4})
+	var loosed_front := aim(BOW_FRONT, Vector2(12, -18.5), Vector2(13, -26.5), {"head": 4, "hip": 25.4, "draw": 0, "nock": 0})
+	var stance_back := aim(BOW_BACK, Vector2(12, -13), Vector2(4.4, -19.4), {"head": -4})
+	var full_back := aim(BOW_BACK, Vector2(12.6, -15.6), Vector2(4.2, -21.6), {"head": -5, "hip": 25.4})
+	var loosed_back := aim(BOW_BACK, Vector2(13, -17), Vector2(13.4, -26), {"head": -5, "hip": 25.4, "draw": 0, "nock": 0})
 	var kit := RigKit.new()
 	var changes := {
 		&"head": {"detail": Callable(RigHeads, &"dress_head").bind(Callable(RigHeads, &"hood"))},
@@ -30,10 +30,10 @@ static func build() -> RigKit:
 	kit.stance = {RigSolver.VIEW_BACK: stance_back, RigSolver.VIEW_FRONT: stance_front}
 	kit.idle = RigKit.both_views(UnitPose.make(_relaxed(0.0)))
 	kit.clips = {
-		&"attackUp": _attack(stance_back, full_back, loosed_back),
-		&"attackDown": _attack(stance_front, full_front, loosed_front),
-		&"skillUp": _skill(stance_back, full_back, loosed_back),
-		&"skillDown": _skill(stance_front, full_front, loosed_front),
+		&"attackUp": make_attack(stance_back, full_back, loosed_back),
+		&"attackDown": make_attack(stance_front, full_front, loosed_front),
+		&"skillUp": make_skill(stance_back, full_back, loosed_back),
+		&"skillDown": make_skill(stance_front, full_front, loosed_front),
 	}
 	kit.walk = Callable(KitArcher, &"walk")
 	kit.tip = Vector2.ZERO
@@ -59,7 +59,9 @@ static func walk(phase: float, _view: StringName) -> UnitPose:
 	return RigClips.walk_pose(phase).with_fields(arms)
 
 
-static func _aim(bow: Array[Vector2], draw_elbow: Vector2, draw_fist: Vector2, extra: Dictionary) -> UnitPose:
+## A pose with the bow arm at `bow` (elbow, fist) and the string drawn to
+## `draw_fist`, in torso space.
+static func aim(bow: Array[Vector2], draw_elbow: Vector2, draw_fist: Vector2, extra: Dictionary) -> UnitPose:
 	var fields := {"torso": 2, "hip": 26, "fF": 5.6, "fB": -5.6, "draw": 1, "nock": 1, "bowUp": 1}
 	fields.merge(RigSolver.arm_to(false, bow[0], bow[1]), true)
 	fields.merge(RigSolver.arm_to(true, draw_elbow, draw_fist), true)
@@ -84,14 +86,15 @@ static func _loose(swing: float) -> Dictionary:
 	return RigSolver.arm_to(true, Vector2(8.6, -6.2 + swing), Vector2(6.8 - swing, 1.8 + swing * 1.6))
 
 
-static func _attack(stance: UnitPose, full: UnitPose, loosed: UnitPose) -> Array[RigClips.ClipKey]:
+## The attack's keys: draw to `full`, hold, let go, back to `stance`.
+static func make_attack(stance: UnitPose, full: UnitPose, loosed: UnitPose) -> Array[RigClips.ClipKey]:
 	return [
 		RigClips.ClipKey.new(0.22, RigClips.Easing.OUT, full), RigClips.ClipKey.new(0.1, RigClips.Easing.LINEAR, full), RigClips.ClipKey.new(0.06, RigClips.Easing.OUT, loosed),
 		RigClips.ClipKey.new(0.22, RigClips.Easing.LINEAR, loosed), RigClips.ClipKey.new(0.3, RigClips.Easing.IN_OUT, stance),
 	]
 
 
-static func _skill(stance: UnitPose, full: UnitPose, loosed: UnitPose) -> Array[RigClips.ClipKey]:
+static func make_skill(stance: UnitPose, full: UnitPose, loosed: UnitPose) -> Array[RigClips.ClipKey]:
 	return [
 		RigClips.ClipKey.new(0.3, RigClips.Easing.OUT, full.with_fields({"glow": 1, "hip": 24.4})),
 		RigClips.ClipKey.new(0.3, RigClips.Easing.LINEAR, full.with_fields({"glow": 1, "hip": 24.2})),

@@ -170,6 +170,16 @@ func cache_key(text: String, voice := "", style: VoiceStyle = null) -> String:
 	return id.sha256_text()
 
 
+## The JSON body that asks the service for a line, for tools that fetch it
+## outside the engine (Tools/render_screenplay.py).
+func get_request_body(text: String, voice := "", style: VoiceStyle = null) -> Dictionary:
+	var line := VoiceLine.new()
+	line.text = normalize(text)
+	line.voice = voice if voice != "" else default_voice
+	line.style = style if style != null and not style.is_default() else null
+	return _request_body(line)
+
+
 ## [param text] trimmed, with every run of whitespace collapsed to one space.
 static func normalize(text: String) -> String:
 	return _space.sub(text.strip_edges(), " ", true)

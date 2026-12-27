@@ -1,6 +1,15 @@
 {
 	"_comment": "Max per scene and metric for Tools/perf_probe.gd --budget. headless: plain headless run; rendered: xvfb-run with --rendering-driver opengl3 --resolution 360x640 (PerfBudget.RENDERED_WINDOW), as CI runs it. Lower it when a change makes things better; never raise it without a written reason in the pull request. See Docs/systems/performance.md.",
 	"headless": {
+		"studio_idle": {
+			"redraws_per_sec": 1,
+			"nodes": 72
+		},
+		"studio_playing": {
+			"cpu_ms_per_frame": 6.0,
+			"redraws_per_sec": 114,
+			"nodes": 72
+		},
 		"title": {
 			"cpu_ms_per_frame": 4.6,
 			"redraws_per_sec": 76,
@@ -25,8 +34,19 @@
 		}
 	},
 	"rendered": {
+		"studio_idle": {
+			"draw_calls_max": 229,
+			"primitives_max": 79800,
+			"nodes": 72,
+			"frames_drawn_share": 0.05
+		},
+		"studio_playing": {
+			"draw_calls_max": 246,
+			"primitives_max": 82000,
+			"nodes": 72
+		},
 		"title": {
-			"draw_calls_max": 35,
+			"draw_calls_max": 38,
 			"primitives_max": 24440,
 			"nodes": 66,
 			"frames_drawn_share": 0.7

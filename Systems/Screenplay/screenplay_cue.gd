@@ -1,0 +1,60 @@
+class_name ScreenplayCue
+extends RefCounted
+## One thing that happens in a screenplay: a line said, an action, a new
+## scene, a camera move, an effect, a sound, a pause. The parser fills what
+## the script says; StageTimeline adds when it happens and where the
+## actors stand.
+
+const SAY: StringName = &"cue.say"
+const NARRATE: StringName = &"cue.narrate"
+const ACT: StringName = &"cue.act"
+const SCENE: StringName = &"cue.scene"
+const MUSIC: StringName = &"cue.music"
+const CAMERA: StringName = &"cue.camera"
+const EFFECT: StringName = &"cue.effect"
+const SOUND: StringName = &"cue.sound"
+const WAIT: StringName = &"cue.wait"
+const CARD: StringName = &"cue.card"
+
+var kind: StringName = WAIT
+## The line of the script it comes from, from 1.
+var line_number: int = 0
+## Starts together with the cue before it (a line starting with "+").
+var is_with_previous: bool = false
+## Who does it, and to whom (actor names); empty for none.
+var actor: String = ""
+var target: String = ""
+## What: an action, shot, effect, sound, music or place id.
+var id: StringName = &""
+## The place's time of day and weather (scene cues).
+var time_id: StringName = &"time.day"
+var weather_id: StringName = &"weather.clear"
+## `skill`: the tactics skill whose look the action uses.
+var skill_id: StringName = &""
+var spot_id: StringName = &""
+var text: String = ""
+var mood_id: StringName = &"mood.neutral"
+var voice: String = ""
+var voice_style: VoiceStyle
+## Seconds the script asks for; below 0 the cue's own length.
+var asked_seconds: float = -1.0
+
+# Set by StageTimeline.
+var start: float = 0.0
+var seconds: float = 0.0
+## When a blow lands, from the cue's start.
+var impact_at: float = 0.0
+## Where the actor goes, in stage units.
+var from_x: float = 0.0
+var to_x: float = 0.0
+## Where it stands afterwards (a step back after a blow).
+var rest_x: float = 0.0
+## Seconds of walking or running at the cue's beginning.
+var move_seconds: float = 0.0
+var is_running: bool = false
+## The target was on guard: the blow clashes instead of hurting.
+var is_blocked: bool = false
+
+
+func get_end() -> float:
+	return start + seconds

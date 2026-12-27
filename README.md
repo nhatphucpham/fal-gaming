@@ -1,10 +1,16 @@
 # Falemag
 
-Falemag is a lightweight 2D game built with Godot 4.7.2, focused on story and
-tactics. It targets low-end PCs and mobile phones, and may later support
-online play.
+Falemag is a 2D engine built with Godot 4.7.2 that performs screenplays:
+write a script in plain Vietnamese and its characters act, fight and speak
+it, with effects, sound and voices, on screen in the studio ("Xưởng phim",
+the first screen) or filmed to an MP4 with `Tools/render_screenplay.py`. See
+[Screenplay](Docs/systems/screenplay.md) for the format and
+[Stage](Docs/systems/stage.md) for the performance.
 
-The project is at an early stage: a C++ GDExtension with a fixed-step clock
+The games it grew from are still there behind "Trò chơi": they target
+low-end PCs and mobile phones.
+
+The games are at an early stage: a C++ GDExtension with a fixed-step clock
 and a deterministic battle core (classes, units and rules as data under
 `Data/`), and a first playable run made for a phone held upright. From the
 title screen, a run is 12 stages: in each preparation buy units from a shop
@@ -165,7 +171,8 @@ Git.
 - [Architecture](Docs/architecture.md)
 - [Coding conventions](Docs/conventions.md): rules for every change
 - [System doc template](Docs/systems/_template.md)
-- Systems: [SimClock](Docs/systems/sim_clock.md), [Battle](Docs/systems/battle.md),
+- Systems: [Screenplay](Docs/systems/screenplay.md),
+  [Stage](Docs/systems/stage.md), [SimClock](Docs/systems/sim_clock.md), [Battle](Docs/systems/battle.md),
   [Board](Docs/systems/board.md), [Battle playback](Docs/systems/battle_playback.md),
   [Run](Docs/systems/run.md), [Skill](Docs/systems/skill.md),
   [Synergy](Docs/systems/synergy.md), [Formation](Docs/systems/formation.md),

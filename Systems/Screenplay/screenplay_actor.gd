@@ -1,0 +1,37 @@
+class_name ScreenplayActor
+extends RefCounted
+## One character of a screenplay: how it looks and how it sounds, read from
+## its "Nhân vật" line. Colours left out (alpha 0) keep the race's own.
+
+const NO_COLOR := Color(0, 0, 0, 0)
+const DEFAULT_VOICES: Dictionary[StringName, String] = {&"gender.female": "Mai Anh", &"gender.male": "Hải Đăng"}
+
+var name: String = ""
+var gender: StringName = &"gender.male"
+var race_id: StringName = &"race.human"
+var class_id: StringName = &"class.sword"
+var hair_id: StringName = &""
+## Empty: the class's own headgear; `hat.none` shows the hair.
+var hat_id: StringName = &""
+var hair_color := NO_COLOR
+var skin_color := NO_COLOR
+var coat_color := NO_COLOR
+var eye_color := NO_COLOR
+var is_big: bool = false
+var is_small: bool = false
+var has_beard: bool = false
+## Empty: the class's own dress; `build.robe` or `build.armor`.
+var dress_id: StringName = &""
+var voice: String = ""
+var voice_tones: Array[StringName] = []
+
+
+## The TTS voice, picked by gender when the script names none.
+func get_voice() -> String:
+	return voice if voice != "" else DEFAULT_VOICES[gender]
+
+
+## Every look field as text: the same text looks the same.
+func get_look_key() -> String:
+	return "|".join([gender, race_id, class_id, hair_id, hat_id, hair_color.to_html(), skin_color.to_html(),
+		coat_color.to_html(), eye_color.to_html(), str(has_beard), dress_id])

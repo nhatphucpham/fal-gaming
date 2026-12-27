@@ -1,0 +1,486 @@
+class_name StageView
+extends Control
+## The stage: performs a Screenplay. It plans the script with a
+## StageTimeline, then plays it on its own clock: characters (StageActor),
+## backdrop, weather, effects, camera, captions and sound. Give it the
+## frame's shape as its size; it looks the same at any resolution.
+## [codeblock]
+## var stage := StageView.new()
+## add_child(stage)
+## stage.open(ScreenplayParser.parse(text), voices)
+## stage.play()
+## [/codeblock]
+
+signal finished()
+
+const END_FADE_SEC: float = 0.8
+const SCENE_FADE_SEC: float = 0.7
+const STEP_SEC: float = 0.26
+## The skills' drawings are made for board figures; on the
+## stage they are this many units per pixel.
+const SKILL_SCALE: float = 1.0 / 2.0
+const POSTER_CAST: int = 4
+const NARRATOR_COLOR := Color("d9cfba")
+const PLAIN_PLACES: Dictionary[StringName, Color] = StagePlaces.PLAIN
+
+var timeline: StageTimeline
+var is_playing: bool = false
+## Seconds since the beginning.
+var time: float = 0.0
+
+var _play: Screenplay
+## Voice of each spoken cue; a cue without one shows its text only.
+var _voices: Dictionary[ScreenplayCue, AudioStream] = {}
+var _next_cue: int = 0
+var _next_placement: int = 0
+var _cast: Dictionary[String, StageActor] = {}
+## [time, Callable] to run when the clock gets there.
+var _later: Array[Array] = []
+var _mouth: StageMouth
+var _speaker: StageActor
+var _line_start: float = 0.0
+var _step_at: float = 0.0
+var _is_ending: bool = false
+
+var _backdrop := StageBackdrop.new()
+var _world := Node2D.new()
+var _troupe := Node2D.new()
+var _fx := StageFx.new()
+var _skill_fx := TacticsSkillFx.new()
+var _weather := StageWeather.new()
+var _shade := Control.new()
+var _screen_fx := StageScreenFx.new()
+var _captions := StageCaptions.new()
+var _camera := StageCamera.new()
+var _shots := StageShots.new(_camera)
+var _audio := StageAudio.new()
+
+
+func _init() -> void:
+	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skill_fx.scale = Vector2(SKILL_SCALE, SKILL_SCALE)
+	_skill_fx.visible = false
+	for child: Node in [_troupe, _skill_fx, _fx]:
+		_world.add_child(child)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.draw.connect(_draw_shade)
+	for layer: Node in [_backdrop, _world, _weather, _shade, _screen_fx, _captions]:
+		add_child(layer)
+		if layer is Control:
+			layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_audio)
+	resized.connect(_on_resized)
+
+
+## Gets a screenplay ready at its beginning. `voices` may lack any line.
+func open(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream] = {}) -> void:
+	_play = screenplay
+	_voices = voices
+	timeline = StageTimeline.new(screenplay, _get_voice_seconds)
+	rewind()
+
+
+func play() -> void:
+	_set_playing(timeline != null)
+	_audio.set_paused(false)
+
+
+func pause() -> void:
+	_set_playing(false)
+	_audio.set_paused(true)
+
+
+## A still to look at before playing: the first place, everyone in the cast
+## (up to POSTER_CAST) side by side and the title. Rewind before playing.
+func show_poster() -> void:
+	rewind()
+	for cue: ScreenplayCue in _play.cues:
+		if cue.kind == ScreenplayCue.SCENE:
+			_open_scene(cue)
+			break
+	_later.clear()
+	_screen_fx.clear()
+	var names := _play.cast.keys().slice(0, POSTER_CAST)
+	for index: int in names.size():
+		var x := (index - (names.size() - 1) / 2.0) * StageTimeline.TALK_GAP * 1.6
+		var actor := _get_actor(names[index])
+		actor.place(x, -1.0 if x > 0.0 else 1.0)
+		actor.advance(1.0)
+	if names.size() == 1:
+		# Farther away, so the title stays above the head.
+		_shots.direct(&"shot.wide", null, _get_troupe())
+	_shots.show_everyone(_get_troupe())
+	_shots.aim()
+	_camera.cut()
+	_captions.show_card(_play.title, 2.0)
+	_captions.advance(1.0)
+	_show_world()
+
+
+## Back to the beginning, stopped.
+func rewind() -> void:
+	_set_playing(false)
+	time = 0.0
+	_next_cue = 0
+	_next_placement = 0
+	_is_ending = false
+	_step_at = 0.0
+	_audio.stop()
+	_captions.clear()
+	_screen_fx.clear()
+	_camera.set_frame(size)
+	_clear_stage()
+	_backdrop.show_place(&"place.mountain", &"time.day")
+	_weather.weather_id = &"weather.clear"
+
+
+func _process(delta: float) -> void:
+	if is_playing:
+		advance(delta)
+
+
+## Steps the performance by `delta` seconds.
+func advance(delta: float) -> void:
+	time += delta
+	_run_due()
+	for actor: StageActor in _cast.values():
+		actor.advance(delta)
+	_move_mouth()
+	_play_steps()
+	_fx.advance(delta)
+	if _skill_fx.visible:
+		_skill_fx.time += delta
+		_skill_fx.visible = _skill_fx.time < _skill_fx.get_end_time()
+	_shots.aim()
+	_camera.advance(delta)
+	_show_world()
+	_weather.advance(time)
+	_screen_fx.advance(delta)
+	_captions.advance(delta)
+	_audio.advance(delta)
+	if not _is_ending and time >= timeline.total_seconds - END_FADE_SEC:
+		_is_ending = true
+		_screen_fx.fade_to(1.0, END_FADE_SEC * 0.8)
+	if time >= timeline.total_seconds:
+		_set_playing(false)
+		_audio.stop()
+		finished.emit()
+
+
+# A stopped stage stands still: the actors' own animation too, so nothing
+# is redrawn.
+func _set_playing(is_on: bool) -> void:
+	is_playing = is_on
+	_troupe.process_mode = Node.PROCESS_MODE_INHERIT if is_on else Node.PROCESS_MODE_DISABLED
+
+
+func _on_resized() -> void:
+	_camera.set_frame(size)
+	if timeline != null and not is_playing:
+		_shots.aim()
+		_camera.cut()
+		_show_world()
+
+
+func _show_world() -> void:
+	_world.transform = _camera.get_transform()
+	_backdrop.follow(_camera.x, _camera.zoom, _camera.get_wide_zoom(), _camera.get_feet_y(), _camera.get_feet_anchor() * size.y)
+
+
+func _run_due() -> void:
+	# What was planned first, in time order, then the cues that begin.
+	_later.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	while not _later.is_empty() and _later[0][0] <= time:
+		(_later.pop_front()[1] as Callable).call()
+	while _next_cue < _play.cues.size() and _play.cues[_next_cue].start <= time:
+		var cue := _play.cues[_next_cue]
+		_next_cue += 1
+		if cue.kind == ScreenplayCue.SCENE:
+			_open_scene(cue)
+		_place_due(cue.start)
+		_start_cue(cue)
+
+
+func _place_due(until: float) -> void:
+	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].time <= until:
+		var placement := timeline.placements[_next_placement]
+		_next_placement += 1
+		_get_actor(placement.actor).place(placement.x, -1.0 if placement.x > 0.0 else 1.0)
+
+
+func _start_cue(cue: ScreenplayCue) -> void:
+	match cue.kind:
+		ScreenplayCue.SAY:
+			_start_line(cue, _get_actor(cue.actor))
+		ScreenplayCue.NARRATE:
+			_start_line(cue, null)
+		ScreenplayCue.ACT:
+			_start_action(cue)
+		ScreenplayCue.MUSIC:
+			_audio.play_music(cue.id)
+		ScreenplayCue.SOUND:
+			Sound.play(cue.id)
+		ScreenplayCue.CARD:
+			_captions.show_card(cue.text, cue.seconds)
+		ScreenplayCue.EFFECT:
+			_start_effect(cue)
+		ScreenplayCue.CAMERA:
+			_shots.direct(cue.id, _find_actor(cue.target), _get_troupe())
+
+
+func _open_scene(cue: ScreenplayCue) -> void:
+	_clear_stage()
+	_backdrop.show_place(cue.id, cue.time_id)
+	_weather.weather_id = cue.weather_id
+	_shade.visible = not PLAIN_PLACES.has(cue.id)
+	_troupe.modulate = _backdrop.light.tint if _shade.visible else Color.WHITE
+	_screen_fx.clear()
+	if _shade.visible:
+		_screen_fx.fade_to(1.0, 0.0)
+		_screen_fx.advance(1.0)
+		_screen_fx.fade_to(0.0, SCENE_FADE_SEC)
+	_shots.reset()
+	_later.append([cue.start + 0.01, func() -> void:
+		_shots.show_everyone(_get_troupe())
+		_shots.aim()
+		_camera.cut()])
+
+
+func _clear_stage() -> void:
+	for actor: Node in _troupe.get_children():
+		actor.queue_free()
+	_cast.clear()
+	_later.clear()
+	_speaker = null
+	_mouth = null
+	_fx.clear()
+	_skill_fx.visible = false
+	_shots.reset()
+
+
+# --- Lines ---
+
+func _start_line(cue: ScreenplayCue, speaker: StageActor) -> void:
+	_end_line()
+	var stream: AudioStream = _voices.get(cue)
+	_speaker = speaker
+	_line_start = time
+	_audio.speak(stream)
+	var spoken := cue.seconds - StageTimeline.LINE_PAUSE_SEC
+	if _play.has_subtitles:
+		var shown_name := cue.actor if speaker != null else ""
+		var color := speaker.look.get_coat_color().lerp(Color.WHITE, 0.5) if speaker != null else NARRATOR_COLOR
+		_captions.show_line(VoiceService.display_text(cue.text), shown_name, color, spoken + 0.2)
+	if speaker == null:
+		_shots.show_everyone(_get_troupe())
+		return
+	_mouth = StageMouth.new(stream, spoken)
+	speaker.start_line(cue.mood_id)
+	_shots.follow_line(speaker, cue.mood_id)
+	for listener: StageActor in _get_troupe():
+		if listener != speaker and not listener.is_moving() and not listener.animator.is_dead:
+			listener.face_toward(speaker.position.x)
+	_later.append([time + spoken, _end_line])
+
+
+func _end_line() -> void:
+	if _speaker != null and is_instance_valid(_speaker):
+		_speaker.end_line()
+	_speaker = null
+	_mouth = null
+
+
+func _move_mouth() -> void:
+	if _speaker != null and _mouth != null:
+		_speaker.set_mouth(_mouth.get_level(time - _line_start))
+
+
+# --- Actions ---
+
+func _start_action(cue: ScreenplayCue) -> void:
+	var actor := _get_actor(cue.actor)
+	var target := _find_actor(cue.target)
+	_troupe.move_child(actor, -1)
+	actor.perform(cue, target)
+	_audio.play_for_action(cue.id)
+	var involved: Array[StageActor] = [actor]
+	if target != null and target != actor:
+		involved.append(target)
+	var move := StageActions.get_move(cue.id)
+	if move == StageActions.Move.ENTER or move == StageActions.Move.GO:
+		_shots.show_everyone(_get_troupe())
+		_later.append([cue.start + cue.move_seconds + 0.02, _turn_to_company.bind(actor)])
+	else:
+		_shots.follow_action(involved)
+	if move == StageActions.Move.EXIT or cue.id == &"act.vanish":
+		_later.append([cue.get_end(), _dismiss.bind(cue.actor)])
+	if cue.id == &"act.gather":
+		_fx.play(&"fx.aura", actor.position, actor.get_scale_factor(), Vector2.ZERO, cue.seconds)
+		_later.append([cue.get_end(), actor.settle.bind(cue)])
+	elif cue.id == &"act.rage":
+		_later.append([cue.start + 0.4, func() -> void:
+			_fx.play(&"fx.shockwave", actor.position)
+			_camera.shake(0.9)])
+	elif cue.id == &"act.fall":
+		_later.append([cue.start + 0.6, func() -> void:
+			_fx.play(&"fx.dust", actor.position)
+			_camera.shake(0.5)])
+	elif cue.id == &"act.skill":
+		_start_skill(cue, actor, target)
+	_plan_blows(cue, actor, target)
+
+
+func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
+	var blows: int = StageActions.ACTIONS[cue.id].get(StageActions.STRIKES, 0)
+	var is_ranged := StageActions.is_ranged(actor.actor.class_id)
+	for blow: int in blows:
+		var lands := cue.start + cue.impact_at + blow * StageActions.COMBO_STEP_SEC
+		_later.append([lands - 0.1, Sound.play.bind(&"arrow" if is_ranged else &"swing")])
+		if is_ranged:
+			var far := actor.position + Vector2(actor.facing * 120.0, 0)
+			_later.append([lands - StageActions.FLIGHT_SEC, func() -> void:
+				_fx.play(&"fx.arrow" if actor.actor.class_id == &"class.archer" else &"fx.bolt", actor.position, 1.0, target.position if target != null else far)])
+		_later.append([lands, _land_blow.bind(cue, actor, target, blow == blows - 1)])
+	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5:
+		_later.append([cue.get_end() - 0.45, func() -> void:
+			if is_instance_valid(actor):
+				actor.glide(cue.rest_x, 0.3)])
+
+
+func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_last: bool) -> void:
+	if target == null or not is_instance_valid(target):
+		if not StageActions.is_ranged(actor.actor.class_id):
+			_fx.play(&"fx.slash", actor.position + Vector2(actor.facing * 12.0, 0), 1.0, actor.position + Vector2(actor.facing * 60.0, 0))
+		return
+	target.face_toward(actor.position.x)
+	if not StageActions.is_ranged(actor.actor.class_id):
+		_fx.play(&"fx.slash", target.position - Vector2(actor.facing * 10.0, 0), 0.9, target.position + Vector2(actor.facing * 60.0, 0))
+	if cue.is_blocked:
+		_fx.play(&"fx.sparks", target.position - Vector2(actor.facing * 12.0, 0), target.get_scale_factor())
+		Sound.play(&"clash")
+		target.take_blocked_hit()
+		_camera.shake(0.45)
+		return
+	_fx.play(&"fx.hit", target.position, target.get_scale_factor())
+	Sound.play(&"hit_heavy")
+	target.take_hit()
+	target.look.face.mood_id = &"mood.hurt"
+	_camera.shake(1.0 if is_last else 0.7)
+	if is_last:
+		_screen_fx.flash(Color.WHITE, 0.28)
+
+
+func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
+	var look := StageSkills.get_look(cue.skill_id)
+	var feet := target.position if target != null else actor.position + Vector2(actor.facing * 62.0, 0)
+	var chest := target.get_chest() if target != null else feet + Vector2(0, StageActor.CHEST_Y)
+	_skill_fx.present(look, actor.get_chest() / SKILL_SCALE, actor.position / SKILL_SCALE, [chest / SKILL_SCALE], [feet / SKILL_SCALE])
+	_skill_fx.visible = true
+	Sound.play(&"skill_cast")
+	_later.append([cue.start + look.cast_sec, func() -> void:
+		actor.animator.release()
+		Sound.play(look.path_sound)])
+	_later.append([cue.start + look.get_impact_start(), func() -> void:
+		Sound.play(look.impact_sound)
+		_camera.shake(1.2)
+		_screen_fx.flash(look.color_main.lerp(Color.WHITE, 0.6), 0.4)
+		var extra := StageSkills.get_extra_effects(cue.skill_id)
+		for effect_id: StringName in extra:
+			_fx.play(effect_id, feet if not StageSkills.is_on_caster(cue.skill_id) else actor.position)
+			_audio.play_for_effect(effect_id)
+		if target != null and is_instance_valid(target):
+			target.take_hit()
+			target.look.face.mood_id = &"mood.hurt"])
+
+
+func _start_effect(cue: ScreenplayCue) -> void:
+	_audio.play_for_effect(cue.id)
+	var target := _find_actor(cue.target)
+	match cue.id:
+		&"fx.flash":
+			_screen_fx.flash()
+		&"fx.shake":
+			_camera.shake(1.4)
+		&"fx.fade_out", &"fx.fade_in":
+			_screen_fx.fade_to(1.0 if cue.id == &"fx.fade_out" else 0.0, cue.seconds)
+		&"fx.blood_moon":
+			_screen_fx.set_red(true)
+		&"fx.speed_lines":
+			_screen_fx.show_speed_lines(maxf(cue.seconds, 1.0))
+		_:
+			var at := target.position if target != null else Vector2(StageTimeline.SPOTS.get(cue.spot_id, 0.0), 0)
+			_fx.play(cue.id, at, target.get_scale_factor() if target != null else 1.0, at + Vector2(target.facing if target != null else 1.0, 0) * 40.0, cue.asked_seconds)
+			if target != null:
+				_shots.follow_action([target])
+	if cue.id == &"fx.lightning":
+		_screen_fx.flash(Color(0.85, 0.92, 1.0), 0.75)
+		_camera.shake(1.0)
+	elif cue.id == &"fx.explosion" or cue.id == &"fx.shockwave":
+		_screen_fx.flash(Color(1.0, 0.9, 0.7), 0.45)
+		_camera.shake(1.5)
+
+
+func _play_steps() -> void:
+	if time < _step_at:
+		return
+	for actor: StageActor in _cast.values():
+		if actor.is_moving() and actor.animator.is_animating() and not actor.is_speaking():
+			_step_at = time + STEP_SEC / actor.animator.playback_speed
+			Sound.play(&"footstep")
+			return
+
+
+# --- The cast ---
+
+func _get_actor(actor_name: String) -> StageActor:
+	if _cast.has(actor_name):
+		return _cast[actor_name]
+	var actor := StageActor.new(_play.cast[actor_name], _get_time)
+	_troupe.add_child(actor)
+	_cast[actor_name] = actor
+	return actor
+
+
+func _find_actor(actor_name: String) -> StageActor:
+	return _cast.get(actor_name)
+
+
+func _get_troupe() -> Array[StageActor]:
+	var troupe: Array[StageActor] = []
+	troupe.assign(_cast.values())
+	return troupe
+
+
+func _dismiss(actor_name: String) -> void:
+	if _cast.has(actor_name):
+		# Kept until the scene changes: a blow planned earlier may still name it.
+		_cast[actor_name].visible = false
+		_cast.erase(actor_name)
+
+
+func _turn_to_company(actor: StageActor) -> void:
+	if not is_instance_valid(actor):
+		return
+	var nearest: StageActor
+	for other: StageActor in _get_troupe():
+		if other != actor and (nearest == null or absf(other.get_mark_x() - actor.position.x) < absf(nearest.get_mark_x() - actor.position.x)):
+			nearest = other
+	if nearest != null:
+		actor.face_toward(nearest.get_mark_x())
+
+
+func _get_time() -> float:
+	return time
+
+
+func _get_voice_seconds(cue: ScreenplayCue) -> float:
+	var stream: AudioStream = _voices.get(cue)
+	return stream.get_length() if stream != null else 0.0
+
+
+# Darker toward the bottom, so subtitles read over any ground.
+func _draw_shade() -> void:
+	var top := _shade.size.y * 0.66
+	var dark := Color(0.05, 0.04, 0.09, 0.62)
+	_shade.draw_polygon(PackedVector2Array([Vector2(0, top), Vector2(_shade.size.x, top), _shade.size, Vector2(0, _shade.size.y)]), PackedColorArray([Color(dark, 0), Color(dark, 0), dark, dark]))

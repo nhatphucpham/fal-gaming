@@ -29,6 +29,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
 
+[editor]
+
+movie_writer/video_quality=0.95
+
 [internationalization]
 
 locale/translations=PackedStringArray("res://Locale/strings.vi.translation", "res://Locale/strings.en.translation")

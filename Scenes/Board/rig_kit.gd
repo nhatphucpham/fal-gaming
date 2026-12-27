@@ -57,17 +57,34 @@ var _z_sets: Dictionary[StringName, Array] = {}
 
 ## The kit of `class_id`, built once.
 static func get_kit(class_id: StringName) -> RigKit:
-	var id := class_id if BUILDERS.has(class_id) else PLAIN_ID
+	var id := class_id if BUILDERS.has(class_id) or _kits.has(class_id) else PLAIN_ID
 	if not _kits.has(id):
-		var kit: RigKit
-		if id == PLAIN_ID:
-			kit = RigKit.new()
-			kit.pieces = remix(RigBody.base_pieces(), {}, [&"sword"], [])
-		else:
-			kit = load(BUILDERS[id]).build()
+		var kit := make_kit(id)
 		kit.fill_rests()
 		_kits[id] = kit
 	return _kits[id]
+
+
+## Registers a kit made at runtime (a stage character's own look) under an
+## id of its own; get_kit() and PoseAnimator.set_class() then take that id.
+static func add_kit(kit_id: StringName, kit: RigKit) -> void:
+	assert(not BUILDERS.has(kit_id), "Board: %s is a class kit" % kit_id)
+	kit.fill_rests()
+	_kits[kit_id] = kit
+
+
+static func remove_kit(kit_id: StringName) -> void:
+	if not BUILDERS.has(kit_id):
+		_kits.erase(kit_id)
+
+
+## A new kit of `class_id`, not shared, to change its pieces.
+static func make_kit(class_id: StringName) -> RigKit:
+	if BUILDERS.has(class_id):
+		return load(BUILDERS[class_id]).build()
+	var kit := RigKit.new()
+	kit.pieces = remix(RigBody.base_pieces(), {}, [&"sword"], [])
+	return kit
 
 
 ## The sketch's `kit()`: `base` with members replaced per id (`changes`),

@@ -47,6 +47,7 @@ func _run() -> bool:
 	_main = (load("res://Scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	await process_frame
+	_main.show_title()
 	var title := _main.current_screen as TitleScreen
 	if title == null:
 		push_error("Main should start on the title")

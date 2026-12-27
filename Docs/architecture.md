@@ -47,10 +47,10 @@
   with `perf_budget.gd`, the performance probe and its budget check (see
   [Performance](systems/performance.md)); `tactics_brain_probe.gd` and
   `tactics_world_probe.gd` print tactics win rates by hand and with Auto.
-- `Assets/Sfx/` holds the 24 sound effects and 2 music loops as 16-bit
+- `Assets/Sfx/` holds the sound effects and 4 music loops as 16-bit
   mono WAV files, stored with Git LFS. `Assets/Voice/` is for voice lines
-  baked into the build, named by `Voice.cache_key()` (none yet; see
-  [Voice](systems/voice.md)).
+  baked into the build, named by `Voice.cache_key()` (those of the sample
+  screenplay; see [Voice](systems/voice.md)).
 - `Data/` holds game content as typed `.tres` resources: `Data/Classes/`,
   `Data/Units/`, `Data/Skills/` and `Data/Passives/` (each class's skill and
   passive), `Data/Rules/` (battle rules and `run_rules.tres`),
@@ -69,6 +69,12 @@
   regions, markets and items (see [Tactics world](systems/tactics_world.md)),
   and `Data/Tactics/Looks/`, how each leader
   skill looks in the close-up (see [Tactics screen](systems/tactics_screen.md)).
+- `Screenplays/` holds the sample screenplays (`.txt`), and
+  `Data/Screenplay/vocabulary.tres` the words a screenplay can use.
+- `Systems/Screenplay/` reads screenplays (see
+  [Screenplay](systems/screenplay.md)); `Scenes/Stage/` performs them and
+  `Scenes/Studio/` is the screen to play and edit them (see
+  [Stage](systems/stage.md)). `Tools/render_screenplay.py` films them.
 - `Systems/` holds GDScript bridge services and data scripts, one folder per
   system. `Systems/Content/` has `Catalog` (lookup and validation),
   `SandboxData`, `UnitStats` (player-facing stats, derived through
@@ -126,7 +132,7 @@
   registered in `project.godot`. The fallback locale is `vi`, and `Main`
   sets `vi` at start since Vietnamese is the only player language for now.
   Keys follow the data (`UNIT_*`, `CLASS_*`, `RACE_*`) or the screen
-  (`BUTTON_*`, `RESULT_*`, `INFO_*`, `STAGE_*`, `REWARD_*`, `END_*`,
+  (`STUDIO_*`, `BUTTON_*`, `RESULT_*`, `INFO_*`, `STAGE_*`, `REWARD_*`, `END_*`,
   `FORMATION_*`, `MILESTONE_*`, `HOP_LUC*`, `SYNERGY_*`, `EPIPHANY_*`,
   `CUTSCENE_*`, `STORY_*`, `BOSS_*`, `HOWTO_*`, `SOUND_*`).
 - `export_presets.cfg` holds export presets. Each preset excludes `Tests/`,
@@ -134,7 +140,9 @@
 
 ## Screen flow
 
-`Main` starts on the title screen: "Ván mới" (new run), "Chơi tiếp" (only
+`Main` starts in the studio ("Xưởng phim"): pick a screenplay, play it and
+edit it (see [Stage](systems/stage.md)). "Trò chơi" opens the title screen of
+the games, whose "Xưởng phim" leads back: "Ván mới" (new run), "Chơi tiếp" (only
 with a save), "Bàn thử" (the sandbox, which has a "Về" button back) and the
 preparation time setting. A run screen plays one stage after another on the
 same board: the preparation (shop, bench, board, timer), then "Ra trận"
