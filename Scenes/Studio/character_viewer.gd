@@ -237,7 +237,11 @@ func _open_weapons() -> void:
 
 func _open_look() -> void:
 	var form := ActorForm.new(_copy_actor(), "", [])
-	form.done.connect(func(line: String) -> void: show_actor(CharacterSamples.read(line)))
+	form.done.connect(func(line: String) -> void:
+		var changed := CharacterSamples.read(line)
+		# Without a name it is nobody.
+		if changed != null:
+			show_actor(changed))
 	_open_page(form)
 
 

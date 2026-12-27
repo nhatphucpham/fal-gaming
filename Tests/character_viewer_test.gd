@@ -121,6 +121,11 @@ func _test_viewer() -> void:
 	(viewer.get_child(-1) as ActorForm).actor.name = "Mai"
 	(viewer.get_child(-1) as ActorForm)._finish()
 	_check(viewer.preview.actor.name == "Mai", "another look")
+	await process_frame
+	viewer._open_look()
+	(viewer.get_child(-1) as ActorForm).actor.name = ""
+	(viewer.get_child(-1) as ActorForm)._finish()
+	_check(viewer.preview.actor.name == "Mai", "nobody without a name is shown")
 	_check(studio.screenplay.cast["Lan"].class_id == &"class.sword" and ScreenplayShelf.read(studio.file_name) == FILM, "the film stays as it is")
 	for window: Vector2 in [Vector2(720, 1280), Vector2(2275, 1280)]:
 		viewer.set_anchors_preset(Control.PRESET_TOP_LEFT)
