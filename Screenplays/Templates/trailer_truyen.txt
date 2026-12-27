@@ -1,0 +1,38 @@
+# Mẫu: Trailer truyện
+# Dùng khi: giới thiệu một bộ truyện bằng vài cảnh rất ngắn, để lại một câu hỏi.
+Tên: Người giữ thành
+Khung: dọc
+Nhân vật An: nam, giáp, thương, áo nâu, giọng Hải Đăng
+Nhân vật Nguyệt: nữ, tay không, tóc búi, áo tím, giọng Thùy Dung
+Nhân vật Ma Quân: quỷ, to lớn, áo đen, giọng Thái Sơn trầm
+
+# Cảnh 1: thế giới của truyện, một câu.
+Cảnh (Thế giới): cổng thành, đêm, tàn lửa
+Nhạc: căng thẳng
+Máy quay: toàn cảnh
+An đứng sẵn bên trái
+Lời dẫn: Thành cuối cùng của loài người chỉ còn một người giữ cổng.
+
+# Cảnh 2: người nhân vật chính muốn bảo vệ.
+Cảnh (Người ở lại): làng quê, hoàng hôn, hoa rơi
+An đứng sẵn bên trái
+Nguyệt đứng sẵn bên phải
+Nguyệt (buồn): Anh hứa sẽ về chứ?
+Máy quay: cận An
+An (nghẹn ngào): Anh hứa.
+
+# Cảnh 3: mối đe dọa, cắt nhanh.
+Cảnh (Kẻ thù): chiến trường, trăng máu, bão, cắt thẳng
+Nhạc: chiến trận
+Máy quay: tự động
+An đứng sẵn bên trái
+Ma Quân hiện ra
++ Hiệu ứng: ma khí ở Ma Quân
+Ma Quân (gian xảo): Mở cổng ra, ta trả nàng lại cho ngươi.
+Hiệu ứng: chớp trắng
+
+# Câu hỏi để lại cho người xem, rồi tên truyện.
+Nhạc: tắt
+Lời dẫn: Một tòa thành, hay một người?
+Chữ: Người giữ thành
+Hiệu ứng: tối dần

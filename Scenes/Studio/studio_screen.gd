@@ -320,15 +320,24 @@ func _create_new() -> void:
 
 
 func _open_templates() -> void:
-	_say_coming()
+	var sheet := TemplateSheet.new()
+	sheet.chosen.connect(add_script)
+	_lay_over(sheet)
 
 
 func _open_import() -> void:
-	_say_coming()
+	var sheet := ImportSheet.new()
+	sheet.chosen.connect(add_script)
+	_lay_over(sheet)
 
 
 func _open_agent_export() -> void:
-	_say_coming()
+	_lay_over(AgentSheet.new(source, file_name.get_basename()))
+
+
+func _lay_over(sheet: StudioSheet) -> void:
+	_pause()
+	add_child(sheet)
 
 
 func _open_export() -> void:

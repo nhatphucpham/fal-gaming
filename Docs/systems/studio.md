@@ -88,8 +88,8 @@ the desk on a phone, a taller phone and a wide window. The pages are in
 
 ## Known limits
 
-- "Mẫu", "Nhập JSON", "Cho agent" and "Xuất phim" only say that they are being
-  built.
+- "Xuất phim" only says that it is being made. "Mẫu", "Nhập JSON" and
+  "Cho agent" are in [Screenplays for agents](screenplay_agents.md).
 - A touch screen shows no hint for an icon.
 - Jumps go to the start of a scene, not to any moment.
 - The window opens 1280 x 720 on a computer; the games keep their tall column

@@ -1,0 +1,140 @@
+# Screenplays for agents
+
+## Purpose
+
+Lets other programs, AI agents above all, write films for the studio: a
+[screenplay](screenplay.md) as JSON, templates to start from, a guide with
+every word the engine knows, and an MCP server that checks and saves scripts.
+
+## Layer and files
+
+- Layer: bridge, with pages in `Scenes/Studio/` and developer tools.
+- Code, `Systems/Screenplay/`: `ScreenplayJsonReader` (JSON to text) and
+  `ScreenplayJsonWriter` (text to JSON); `ScreenplayTemplates`;
+  `ScreenplayCatalog` (words and JSON Schema); `ScreenplayAgentKit` (the files
+  and the `.zip`).
+- Pages: `TemplateSheet` ("Mẫu"), `ImportSheet` ("Nhập JSON"), `AgentSheet`
+  ("Cho agent"); `TextFiles` opens and saves files on every platform.
+- MCP: `Tools/mcp_server.py` answers the agent and runs
+  `Tools/agent_bridge.gd` in Godot once for each call.
+- Depends on: [Screenplay](screenplay.md); the bridge also on
+  [Stage](stage.md)'s timeline, for a film's length.
+
+## The JSON form
+
+```json
+{
+	"format": "falemag.screenplay", "version": 1,
+	"title": "Kẻ giữ cửa ải", "frame": "dọc", "subtitles": true,
+	"cast": [
+		{"name": "Lan", "traits": ["nữ", "kiếm", "tóc dài đen"], "voice": "Mai Anh trầm"}
+	],
+	"scenes": [
+		{
+			"name": "Gặp nhau", "place": "đèo núi", "time": "đêm", "weather": "mưa", "transition": "cắt thẳng",
+			"steps": [
+				{"who": "Lan", "act": "vào", "spot": "trái"},
+				{"who": "Lan", "say": "Có ai không?", "mood": "sợ"},
+				{"effect": "sét", "target": "Lan", "together": true}
+			]
+		}
+	]
+}
+```
+
+A step has exactly one of `say`, `act`, `narrate`, `music`, `sound`, `camera`,
+`effect`, `card`, `wait`, `note` (a remark) and `line` (a line of the text form,
+for what JSON has no part for). `ScreenplayJsonReader.STEP_KEYS` lists what
+each may have beside it; the full rules, in Vietnamese, are in
+`Data/Screenplay/agent_guide.md`, which is also what agents are given.
+
+Values are words of the vocabulary or their ids (`"act": "act.attack"`).
+
+Text stays the only truth. JSON is turned into lines and read by
+`ScreenplayParser`, so there is one judge of what is right, and each problem
+names its place: `scenes[0].steps[2]: Lan không biết làm "bay"`. Going to JSON
+and back keeps the film, the writer's words and the remarks; blank lines and
+the order of the film's settings are not kept.
+
+## Templates
+
+`Screenplays/Templates/<id>.txt`: a whole, playable script that begins with
+`# Mẫu: <title>` and `# Dùng khi: <when it fits>`. Remarks inside say what to
+change. The studio, the agent kit and MCP all list this folder.
+
+## The agent kit
+
+"Cho agent" saves `falemag_cho_agent.zip`: `huong_dan_agent.md` (enough on
+its own for a chat that takes one text), `danh_muc.json`,
+`kich_ban.schema.json` and `mau/*.json`. It is made from the engine each time,
+never stored, so it cannot be out of date.
+
+## MCP
+
+Runs on a computer with this repository, Python 3.9+, Godot 4.7 and a project
+imported once; no packages. Claude Code reads `.mcp.json` when opened in the
+repository and asks before starting it. Set `FALEMAG_PYTHON` when Python is
+not `python`, and `GODOT` when Godot is not on the PATH or in a usual folder.
+Any other client, such as Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+	"mcpServers": {
+		"falemag-studio": {
+			"command": "python",
+			"args": ["C:/path/to/fal-gaming/Tools/mcp_server.py", "--godot", "C:/Godot/Godot_v4.7.2-stable_win64_console.exe"]
+		}
+	}
+}
+```
+
+| Tool | Answer |
+| --- | --- |
+| `get_guide` | The guide, with every word |
+| `list_words` | Words and ids of some tables, or all |
+| `list_templates`, `read_template` | The templates, one as JSON |
+| `check_screenplay` | Problems, or the length and the scenes' starts |
+| `list_screenplays`, `read_screenplay` | The studio's scripts on this computer |
+| `save_screenplay` | Saves a script without problems for the studio to show; an existing one only with `overwrite` |
+
+Resources: `falemag://guide`, `falemag://catalog`, `falemag://schema`.
+
+The server speaks revision 2026-07-28 (stateless) and the older revisions that
+begin with `initialize`, over stdio only. A script's name may hold only letters
+without marks, digits, `_` and `-`, so that it stays in the studio's folder.
+
+## Public API
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `ScreenplayJsonReader.read(json_text) -> Reading` | static method | `text` (empty when unreadable), `screenplay`, `problems` |
+| `ScreenplayJsonReader.is_json(text) -> bool` | static method | Also inside the marks a chat puts around it |
+| `ScreenplayJsonWriter.write(source) -> String` | static method | A script as JSON, a line for each step |
+| `ScreenplayTemplates.list()`, `find(id)` | static methods | `Template`: `id`, `title`, `about`, `text` |
+| `ScreenplayCatalog.describe(tables)`, `make_schema()` | static methods | The words; the JSON Schema |
+| `ScreenplayAgentKit.make_files()`, `make_guide()`, `make_zip()` | static methods | The kit |
+| `TemplateSheet`, `ImportSheet` | pages | Signal `chosen(text)`: always the text form |
+
+## How to extend
+
+- A new word, or a whole new table, of the vocabulary: nothing to do. A new
+  table also gets a line in `ScreenplayCatalog.USES`.
+- A new kind of step or a new part of one: `ScreenplayJsonReader.STEP_KEYS` and
+  `_write_step`, `ScreenplayJsonWriter._write_step`, `ScreenplayCatalog.make_schema`
+  and the guide. Until then it goes through `line`.
+- A template: a file in `Screenplays/Templates/`.
+- An MCP tool: an entry in `TOOLS` of the server and an operation in the bridge.
+
+## Tests
+
+`Tests/screenplay_json_test.gd`: there and back, every word by phrase and id,
+mistakes and their places, templates played to the end, catalog, kit, pages.
+`Tests/mcp_server_test.py`: the server with a real engine, both protocol eras,
+every tool. Not run by `Tools/build_and_test`, only by CI or by hand.
+
+## Known limits
+
+- MCP works only on the computer that has the project, not from a phone or the
+  web build; there the kit and "Nhập JSON" do the work.
+- An MCP call starts Godot, about a second each on a fast computer.
+- MCP does not film; `Tools/render_screenplay.py` does.

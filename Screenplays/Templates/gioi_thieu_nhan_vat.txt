@@ -1,0 +1,30 @@
+# Mẫu: Giới thiệu nhân vật
+# Dùng khi: cho người xem biết một nhân vật là ai, giỏi gì và muốn gì.
+Tên: Liễu Mi
+Khung: dọc
+# Chỉ một nhân vật. Thêm người thứ hai nếu cần ai đó để họ thể hiện.
+Nhân vật Liễu Mi: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh
+
+# Xuất hiện: cảnh rộng, chưa nói gì.
+Cảnh (Xuất hiện): đèo núi, bình minh, lá rơi
+Nhạc: hào hùng
+Máy quay: toàn cảnh
+Liễu Mi vào từ trái
+Liễu Mi quay ra trước
+Chữ: Liễu Mi
+
+# Tài năng: hai đến ba động tác đẹp nhất.
+Cảnh (Tài năng): rừng trúc, hoàng hôn, hoa rơi, chớp sáng
+Liễu Mi đứng sẵn ở giữa
+Máy quay: tự động
+Liễu Mi nhào lộn
+Liễu Mi chém liên hoàn
++ Hiệu ứng: vệt tốc độ
+Liễu Mi vận công
++ Hiệu ứng: hào quang ở Liễu Mi
+
+# Điều họ muốn: một câu nói ở cận cảnh.
+Máy quay: cận Liễu Mi
+Liễu Mi (kiên định): Ta không tìm người mạnh nhất. Ta tìm người đã nói dối ta.
+Lời dẫn: Nàng đi qua mười ba tòa thành, chỉ để hỏi một câu.
+Hiệu ứng: tối dần
