@@ -36,7 +36,7 @@ plays, writes and hands out films. It performs nothing itself (see
   stay on "Xong" in a form, on what a script says and on choices.
 - The header's frame button goes through tall, wide and square. It writes the
   script's `Khung:` line, the only place the frame is kept, and stays in the
-  scene. A new film starts in the frame of the one open before.
+  scene, playing on if it was. A new film starts in the frame of the one open before.
 - The timeline fits the film to its width, down to 11 px a second; below that
   it scrolls and follows the playhead. A tap goes to the scene under it.
 - Space plays, left and right change scene, Escape ends the large picture;
