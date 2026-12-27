@@ -13,7 +13,7 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 	var chain := s.strands[SideStrands.HAIR]
 	if chain.is_empty():
 		return
-	var is_tail := s.look.hair == SideLook.Hair.PONYTAIL
+	var is_tail := s.look.has_high_tail()
 	var wide := 3.4 + 3.6 * absf(s.frame.sine)
 	var half := func(t: float) -> float: return wide * (1.0 - 0.75 * pow(t, 1.6)) * minf(1.0, 0.4 + t * 5.0) + 0.5
 	if is_tail:

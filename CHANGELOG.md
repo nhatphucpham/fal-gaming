@@ -153,6 +153,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   woods and over a ford to a lit enemy camp, in fog that turns to rain,
   with its own soldiers. The campaign alternates it with the river
   crossing.
+- Films: archers, mages with a glowing staff, shield bearers, armour ("giáp"),
+  helmets, hoods, crowns, cone and wizard's hats, men in modern clothes, strong,
+  stout and poor women, small men, and the wolf, fox, demon, dragon, stone,
+  wood and ghost peoples are now played by the side-view figures too. Only
+  riders keep the old one. Any hat goes on anyone, children included.
 
 ### Changed
 

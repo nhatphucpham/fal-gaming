@@ -34,6 +34,7 @@ func _paint_side() -> void:
 		SideClothPainter.paint_robe(_brush, s, SideClothPainter.cut_robe(s))
 	torso.paint_front()
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
 		SideArmPainter.paint(_brush, s, SideRig.FAR, true)
 		SideArmPainter.paint_fist(_brush, s, SideRig.FAR, true)
@@ -115,6 +116,7 @@ func _paint_full() -> void:
 		SideClothPainter.paint_robe(_brush, s, robe)
 	torso.paint_front()
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	_cast_on_body(torso.outline, skirt)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)

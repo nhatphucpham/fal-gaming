@@ -42,12 +42,17 @@ func _init(brush: SideBrush, s: SideSubject) -> void:
 	expression = _read_expression()
 	features = SideFeatures.new(brush, s, skull, expression)
 	_prepare()
+	features.hides_mouth = features.hides_mouth or SideRace.has_fur(get_race())
+	if SideHat.hides_hair(s.look.hat):
+		cut = SideHairCut.get_cut(SideHairCut.Kind.COVERED)
 
 
 func paint() -> void:
 	var place := get_place()
 	_move(place)
-	_paint_under()
+	SideHat.paint_under(self)
+	if not _hides_top():
+		_paint_under()
 	if view == View.QUARTER and cut.covers_ears:
 		_fill_all(cut.far_quarter, true)
 	if _s.is_plain:
@@ -58,7 +63,10 @@ func paint() -> void:
 		_paint_front()
 	else:
 		_paint_turned()
-	_paint_over()
+	if not _hides_top():
+		_paint_over()
+		SideRace.paint_top(self)
+	SideHat.paint(self)
 	_brush.canvas.transform = _brush.place
 
 
@@ -105,7 +113,13 @@ func _get_nape_color() -> Color:
 	return _s.colors[SidePalette.HAIR]
 
 
-## Knots and hats behind the head.
+## A hat covers knots, ribbons and flowers; heads with a hat made to go with
+## them say so.
+func _hides_top() -> bool:
+	return _s.look.hat != SideLook.Hat.NONE and _s.look.hat != SideLook.Hat.CROWN
+
+
+## Knots behind the head.
 func _paint_under() -> void:
 	pass
 
@@ -130,7 +144,7 @@ func _paint_strands() -> void:
 	pass
 
 
-## Ribbons, flowers and hats.
+## Ribbons and flowers.
 func _paint_over() -> void:
 	pass
 
@@ -174,6 +188,7 @@ func _paint_turned() -> void:
 		_paint_quarter_face()
 	else:
 		_paint_side_face(face)
+	SideRace.paint_face(self, expression.voice)
 	_paint_lower()
 	_fill_all(hair, false)
 	_paint_strands()
@@ -256,6 +271,7 @@ func _paint_front() -> void:
 		features.paint_tear(4.6)
 		features.paint_tear(-4.6)
 	_move(get_place())
+	SideRace.paint_face(self, expression.voice)
 	_paint_lower()
 	_fill_all(cut.front + cut.locks, false)
 	_paint_strands()
@@ -350,32 +366,53 @@ func _streak(path: String, color: Color, width: float) -> void:
 		_brush.trim(part, color, width)
 
 
+## For what is worn on it: an inked shape with its side away from the light.
+func put_shaded(path: String, color: Color, shade: String) -> void:
+	var points: PackedVector2Array = turn_path(path)[0]
+	_put_shape(points, color)
+	if _s.is_plain:
+		return
+	_brush.canvas.push_clip(points)
+	_brush.fill(turn_path(shade)[0], SideStoutTones.deepen(color, 0.32))
+	_brush.canvas.pop_clip(1)
+
+
+func put_light(path: String, color: Color, width: float) -> void:
+	_streak(path, color, width)
+
+
+## Drawn for this very view.
+func put_piece(points: PackedVector2Array, color: Color) -> void:
+	_put_shape(points, color)
+
+
+func fill_piece(points: PackedVector2Array, color: Color) -> void:
+	_brush.fill(points, color)
+
+
+## A line drawn for this very view.
+func put_line(points: PackedVector2Array, color: Color, width: float) -> void:
+	_brush.trim(points, color, width)
+
+
+## The one SideHat paints; none where the head has painted its own.
+func get_hat() -> SideLook.Hat:
+	return _s.look.hat
+
+
+func get_race() -> SideLook.Race:
+	return _s.look.race
+
+
+func get_color(slot: int) -> Color:
+	return _s.colors[slot]
+
+
 ## A hairpin: gold with a dark edge.
 func _paint_pin(path: String) -> void:
 	for part: PackedVector2Array in SideOutline.read(path):
 		_brush.trim(part, SidePalette.INK, 3.0)
 		_brush.trim(part, _s.colors[SidePalette.GOLD], 1.3)
-
-
-## Tied behind; its two ends hang on their own.
-func _paint_headband() -> void:
-	var ribbon := _s.colors[SidePalette.RIBBON]
-	match view:
-		View.FRONT:
-			_paint_band("M-9.4-15.8Q0-18.2 9.4-15.8")
-		View.BACK:
-			_paint_band("M-9.6-15.4Q0-12.4 9.6-15.4")
-			_put_shape(SideBrush.ellipse(Vector2(0.0, -13.8), Vector2(2.3, 1.9)), ribbon)
-		_:
-			_paint_band("M-12.8-14.6Q0-15.4 9.4-17.6")
-			var knot := Vector2(-13.0, -14.4)
-			_put_shape(SideBrush.ellipse(SideSkull.side_to_quarter(knot) if view == View.QUARTER else knot, Vector2(2.0, 2.2), 0.2), ribbon)
-
-
-func _paint_band(path: String) -> void:
-	for part: PackedVector2Array in turn_path(path):
-		_brush.line(part, SidePalette.INK, 4.6)
-		_brush.line(part, _s.colors[SidePalette.RIBBON], 2.7)
 
 
 ## Degrees the head leans ahead, as far as it moves a face seen from the

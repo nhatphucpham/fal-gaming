@@ -18,6 +18,11 @@ const _SWEATER_SHAPE: Array[Vector3] = [
 	Vector3(0.0, 3.3, 3.3), Vector3(0.24, 6.1, 6.1), Vector3(0.5, 7.6, 6.7), Vector3(0.7, 7.6, 6.4), Vector3(0.9, 6.7, 6.0), Vector3(1.1, 5.9, 5.9),
 	Vector3(1.28, 5.8, 5.8), Vector3(1.46, 6.2, 6.2), Vector3(1.68, 7.4, 7.4), Vector3(1.92, 9.0, 9.0), Vector3(2.2, 9.7, 9.7),
 ]
+## A man's: as wide from the ribs down, without a waist.
+const _MANS_SWEATER_SHAPE: Array[Vector3] = [
+	Vector3(0.0, 3.5, 3.5), Vector3(0.24, 6.6, 6.6), Vector3(0.5, 7.6, 7.4), Vector3(0.7, 7.5, 7.3), Vector3(0.9, 7.2, 7.1), Vector3(1.1, 6.9, 6.9),
+	Vector3(1.28, 6.8, 6.8), Vector3(1.46, 6.9, 6.9), Vector3(1.68, 7.2, 7.2), Vector3(1.92, 7.7, 7.7), Vector3(2.2, 8.2, 8.2),
+]
 
 var outline: PackedVector2Array
 
@@ -72,7 +77,8 @@ func paint_front() -> void:
 		return
 	if _s.is_full:
 		if _s.is_front:
-			_shade_chest()
+			if _s.frame.body.head == SideBody.Head.WOMAN:
+				_shade_chest()
 			_shade_collar()
 		else:
 			_shade_back()
@@ -122,15 +128,21 @@ func _on(height: float, across: float) -> Vector2:
 func _get_full_outline() -> PackedVector2Array:
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
-	for row: Vector3 in _SWEATER_SHAPE if _s.is_modern else _COAT_SHAPE:
+	for row: Vector3 in _get_shape():
 		var half := row.y if _s.is_front else row.z
 		left.append(_on(row.x, -half))
 		right.append(_on(row.x, half))
 	right.reverse()
 	var out := ShapeCanvas.smooth(left, 4)
-	out.append_array(ShapeCanvas.smooth(PackedVector2Array([_on(2.2, -10.1), _on(2.27, -5.0), _on(2.29, 0.0), _on(2.27, 5.0), _on(2.2, 10.1)]), 4))
+	out.append_array(ShapeCanvas.smooth(PackedVector2Array([left[-1], _on(2.27, -5.0), _on(2.29, 0.0), _on(2.27, 5.0), right[0]]), 4))
 	out.append_array(ShapeCanvas.smooth(right, 4))
 	return out
+
+
+func _get_shape() -> Array[Vector3]:
+	if not _s.is_modern:
+		return _COAT_SHAPE
+	return _SWEATER_SHAPE if _s.frame.body.head == SideBody.Head.WOMAN else _MANS_SWEATER_SHAPE
 
 
 func _get_side_outline() -> PackedVector2Array:

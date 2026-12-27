@@ -31,7 +31,7 @@ func _read_expression() -> SideExpression:
 
 func _prepare() -> void:
 	_is_man = SideElderFace.is_man(_s)
-	_is_veiled = _s.look.hat == SideLook.Hat.KERCHIEF
+	_is_veiled = SideHat.hides_hair(_s.look.hat)
 	_has_beard = _s.look.has_beard and view != View.BACK and not _s.strands[SideStrands.BEARD].is_empty()
 	cut = SideHairCut.get_cut(_get_kind())
 	features.has_bags = true
@@ -43,12 +43,18 @@ func _prepare() -> void:
 
 # Under a turban, or cut short, he has a ring of hair left.
 func _get_kind() -> SideHairCut.Kind:
-	if _is_veiled:
-		return SideHairCut.Kind.COVERED
 	if not _is_man:
 		return SideHairCut.Kind.PARTED
-	var has_ring := _s.look.hat == SideLook.Hat.TURBAN or _s.look.hair in [SideLook.Hair.SHAVED, SideLook.Hair.CROPPED, SideLook.Hair.SHORT]
+	var has_ring := not _s.look.hat in [SideLook.Hat.NONE, SideLook.Hat.CROWN] or _s.look.hair in [SideLook.Hair.SHAVED, SideLook.Hair.CROPPED, SideLook.Hair.SHORT]
 	return SideHairCut.Kind.RING if has_ring else SideHairCut.Kind.RECEDING
+
+
+func _hides_top() -> bool:
+	return super() and _s.look.hat != SideLook.Hat.TURBAN
+
+
+func get_hat() -> SideLook.Hat:
+	return SideLook.Hat.NONE if _s.look.hat == SideLook.Hat.TURBAN else super()
 
 
 func _get_dip() -> float:
@@ -137,12 +143,11 @@ func _paint_strands() -> void:
 
 
 func _paint_over() -> void:
-	if _is_veiled:
-		SideElderHat.paint_kerchief(self, _brush, _s)
-		return
 	if view == View.BACK:
 		_paint_knots()
 	elif not _is_man and view != View.FRONT:
 		_put_shape(SideBrush.dot(Vector2(-6.4 if view == View.QUARTER else -3.1, -6.4), 0.9), _s.colors[SidePalette.RIBBON], 1.4)
 	if _s.look.hat == SideLook.Hat.TURBAN:
-		SideElderHat.paint_turban(self, _brush, _s)
+		SideElderHat.paint_turban(self)
+	elif _s.look.has_headband:
+		SideHeadband.paint(self)

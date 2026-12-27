@@ -24,7 +24,9 @@ func _prepare() -> void:
 	features.has_lashes = true
 	features.lip_color = _LIPS
 	features.nose_color = _s.colors[SidePalette.SKIN_DARK].lerp(SidePalette.INK, 0.15)
-	if _s.is_short_haired:
+	if _s.look.hair == SideLook.Hair.SHAVED:
+		cut = SideHairCut.get_cut(SideHairCut.Kind.BALD)
+	elif _s.is_short_haired:
 		cut = SideHairCut.get_swung(SideHairCut.Kind.BOB, _get_bob_swing())
 	else:
 		cut = SideHairCut.get_swung(SideHairCut.Kind.FRINGE, clampf(_get_drift() * _SWINGS[view], -1.0, 1.0))
@@ -32,7 +34,7 @@ func _prepare() -> void:
 
 func paint() -> void:
 	super()
-	if view == View.SIDE and not _s.is_short_haired:
+	if view == View.SIDE and not (_s.is_short_haired or cut.is_bald or cut.covers_ears):
 		SideClothPainter.paint_lock(_brush, _s, get_place(), [skull.face_side, cut.side[0]])
 
 
@@ -48,7 +50,7 @@ func _get_bob_swing() -> float:
 
 
 func _has_knot() -> bool:
-	return _s.is_hair_up or not (_s.is_modern or _s.is_short_haired)
+	return not cut.is_bald and (_s.is_hair_up or not (_s.is_modern or _s.is_short_haired))
 
 
 func _paint_under() -> void:
@@ -70,6 +72,9 @@ func _paint_knot() -> void:
 
 func _paint_strands() -> void:
 	const FINE: float = 0.7
+	if cut.is_bald:
+		_streak("M-6-20.4Q-2-22.6 3-21.6", _s.colors[SidePalette.SKIN_LIGHT], 1.1)
+		return
 	var light := _s.colors[SidePalette.HAIR_LIGHT]
 	match view:
 		View.SIDE:
@@ -94,6 +99,8 @@ func _paint_over() -> void:
 		_put_shape(SideOutline.read_shape(_TIES[view]), _s.colors[SidePalette.RIBBON], 1.6)
 	if _has_knot() and view == View.BACK:
 		_paint_knot()
+	if _s.look.has_headband:
+		SideHeadband.paint(self)
 
 
 # A path drawn for the half-turned head itself.

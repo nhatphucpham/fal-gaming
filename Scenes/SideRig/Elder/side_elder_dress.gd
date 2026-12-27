@@ -34,6 +34,7 @@ func _paint_side() -> void:
 	torso.paint_side()
 	torso.paint_collar(near.sleeve)
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
 	SideHeads.paint(_brush, s)
@@ -78,6 +79,7 @@ func _paint_full() -> void:
 	torso.paint_full(arms)
 	torso.paint_collar(PackedVector2Array())
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
 		SideHeads.paint(_brush, s)

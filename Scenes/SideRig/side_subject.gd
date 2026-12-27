@@ -47,7 +47,7 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 	is_plain = plain
 	is_modern = worn.is_modern()
 	is_short_haired = worn.hair == SideLook.Hair.SHORT or worn.hair == SideLook.Hair.CROPPED
-	is_hair_up = worn.hair in [SideLook.Hair.BUN, SideLook.Hair.TOPKNOT, SideLook.Hair.SHAVED, SideLook.Hair.BUNS, SideLook.Hair.TUFT]
+	is_hair_up = worn.hair in [SideLook.Hair.BUN, SideLook.Hair.TOPKNOT, SideLook.Hair.SHAVED, SideLook.Hair.BUNS, SideLook.Hair.TUFT] or SideHat.hides_hair(worn.hat)
 	is_bare = v[SidePose.BARE] > 0.0
 	has_spear = v[SidePose.HOLD] > 0.0
 	is_full = shown.is_full

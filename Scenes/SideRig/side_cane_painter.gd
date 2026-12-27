@@ -1,7 +1,7 @@
 class_name SideCanePainter
 extends RefCounted
-## An old wooden cane, a little crooked with a rough knob, and a broom of
-## bamboo twigs. Hands are the dress's to paint.
+## An old wooden cane, a little crooked with a rough knob, a broom of
+## bamboo twigs, and a mage's staff. Hands are the dress's to paint.
 
 const _WOOD := Color("9b6238")
 const _WOOD_LIGHT := Color("c98f55")
@@ -10,6 +10,7 @@ const _HANDLE := Color("c79a5a")
 const _TWIGS := Color("d8b063")
 const _TWIGS_DARK := Color("a47a3c")
 const _BINDING := Color("a83f3a")
+const _LIGHT := Color("7fe0ff")
 const _LINE: float = 2.6
 
 
@@ -18,10 +19,13 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 	var knob := s.at[SideRig.BUTT]
 	if tip.distance_to(knob) < 1.0:
 		return
-	if int(s.v[SidePose.HOLD]) == SideShaft.BROOM:
-		_paint_broom(brush, tip, knob, s)
-	else:
-		_paint_cane(brush, tip, knob, s)
+	match int(s.v[SidePose.HOLD]):
+		SideShaft.BROOM:
+			_paint_broom(brush, tip, knob, s)
+		SideShaft.STAFF:
+			_paint_staff(brush, tip, knob, s)
+		_:
+			_paint_cane(brush, tip, knob, s)
 
 
 static func _paint_cane(brush: SideBrush, tip: Vector2, knob: Vector2, s: SideSubject) -> void:
@@ -37,6 +41,24 @@ static func _paint_cane(brush: SideBrush, tip: Vector2, knob: Vector2, s: SideSu
 	brush.trim(place * PackedVector2Array([Vector2(0.985, 0.8), Vector2(0.985, -1.2)]), _WOOD_LIGHT, 0.7)
 	for knot: float in [0.35, 0.62]:
 		brush.trim(place * PackedVector2Array([Vector2(knot, 0.8), Vector2(knot + 0.01, -0.4)]), _WOOD_DARK, 0.7)
+
+
+# Its wood curls round a light that floats at the top.
+static func _paint_staff(brush: SideBrush, tip: Vector2, top: Vector2, s: SideSubject) -> void:
+	const RADIUS: float = 3.5
+	const GLOW: float = 11.0
+	var along := (top - tip).normalized()
+	var place := Transform2D(along, along.orthogonal() * -s.frame.face, top)
+	var wood := s.colors[SidePalette.WOOD] if brush.is_plain else _WOOD
+	var light := place * Vector2(-1.6, 0.6)
+	brush.draw(SideBrush.limb(tip, place * Vector2(-7.0, 0.0), 1.0, 1.5), wood, _LINE)
+	var curl := SideBrush.curve(place * PackedVector2Array([Vector2(-8.0, 0.0), Vector2(-5.6, -4.4), Vector2(-0.6, -5.4), Vector2(3.6, -2.4), Vector2(3.8, 1.2)]))
+	brush.trim(curl, SideBrush.INK, 4.4)
+	brush.trim(curl, wood, 2.2)
+	if not brush.is_plain:
+		brush.canvas.fill_glow(light, GLOW, Color(_LIGHT, 0.55))
+	brush.draw(SideBrush.dot(light, RADIUS), _LIGHT, 1.6)
+	brush.trim(PackedVector2Array([light + Vector2(-1.2, -1.2), light + Vector2(0.2, -1.8)]), Color.WHITE, 0.9)
 
 
 # The twigs drag along the ground they touch.

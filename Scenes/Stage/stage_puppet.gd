@@ -119,6 +119,11 @@ func get_chest_y() -> float:
 	return 0.0
 
 
+## Where its arrow or light leaves, from its feet.
+func get_launch() -> Vector2:
+	return Vector2(0.0, get_chest_y())
+
+
 ## One step of `delta` seconds, standing at `x` on the stage.
 func advance(_delta: float, _x: float) -> void:
 	pass

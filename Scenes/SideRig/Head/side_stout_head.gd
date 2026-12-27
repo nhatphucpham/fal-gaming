@@ -2,7 +2,7 @@ class_name SideStoutHead
 extends SideHead
 ## A round head with full cheeks, a double chin, a big nose, heavy brows
 ## and bags under the eyes; the hair up in a knot or shaved, with a
-## moustache, and a cloth or a rich man's cap from SideStoutHat.
+## moustache, and a cloth from SideStoutHat.
 
 const _BALD_BROW := Color("6b4433")
 const _MOUSTACHES: Dictionary[View, String] = {
@@ -87,9 +87,7 @@ func _paint_over() -> void:
 		_paint_knot()
 	elif cut.is_bald and not _s.is_plain:
 		_paint_crown()
-	if _s.look.hat == SideLook.Hat.RICH_CAP:
-		SideStoutHat.paint_cap(self)
-	elif _s.look.has_headband:
+	if _s.look.has_headband and _s.look.hat != SideLook.Hat.RICH_CAP:
 		SideStoutHat.paint_cloth(self)
 
 
@@ -100,25 +98,5 @@ func _paint_crown() -> void:
 			_brush.fill(SideBrush.ellipse(Vector2(x, y), Vector2(0.5, 0.42), 0.0, 8), _s.colors[SidePalette.SKIN_DARK])
 
 
-## For what is worn on it: an inked shape with its side away from the light.
-func put_shaded(path: String, color: Color, shade: String) -> void:
-	var points: PackedVector2Array = turn_path(path)[0]
-	_put_shape(points, color)
-	if _s.is_plain:
-		return
-	_brush.canvas.push_clip(points)
-	_brush.fill(turn_path(shade)[0], SideStoutTones.deepen(color, 0.32))
-	_brush.canvas.pop_clip(1)
-
-
-func put_light(path: String, color: Color, width: float) -> void:
-	_streak(path, color, width)
-
-
-## Drawn for this very view.
-func put_piece(points: PackedVector2Array, color: Color) -> void:
-	_put_shape(points, color)
-
-
-func get_color(slot: int) -> Color:
-	return _s.colors[slot]
+func _hides_top() -> bool:
+	return super() and _s.look.hat != SideLook.Hat.RICH_CAP

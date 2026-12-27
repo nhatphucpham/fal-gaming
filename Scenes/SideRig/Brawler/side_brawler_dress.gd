@@ -37,6 +37,7 @@ func _paint_side() -> void:
 	var trunk := SideBrawlerTrunk.new(_brush, s)
 	trunk.paint()
 	trunk.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, trunk.outline)
 	if s.is_front:
 		_paint_arm(far, false)
 	if is_scabbard_near:
@@ -95,6 +96,7 @@ func _paint_full() -> void:
 	if s.is_front:
 		SideClothPainter.paint_sash_end(_brush, s)
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	else:

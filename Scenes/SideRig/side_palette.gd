@@ -115,6 +115,11 @@ const _HOMESPUN: Dictionary[int, Color] = {
 	COAT: Color("a87f5a"), COAT_DARK: Color("745040"), COAT_FAR: Color("8b674c"), COAT_LIGHT: Color("cda67c"), COAT_LIT: Color("cda67c"), TAIL_FAR: Color("8b674c"),
 	PANTS: Color("6b5a55"), PANTS_DARK: Color("483a3d"), PANTS_FAR: Color("574848"), PANTS_FAR_DARK: Color("3c3035"),
 }
+## A poor woman's robe: undyed, washed thin, a rope for a sash.
+const THREADBARE: Dictionary[int, Color] = {
+	COAT: Color("b49a7c"), COAT_DARK: Color("7d6555"), COAT_FAR: Color("97806a"), COAT_LIGHT: Color("d3bd9f"), COAT_LIT: Color("d3bd9f"), TAIL_FAR: Color("97806a"),
+	SASH: Color("6b5a55"), SASH_DARK: Color("483a3d"), SASH_SHADE: Color("483a3d"), SASH_FAR: Color("483a3d"), SASH_FOLD: Color("8d7a70"), GOLD: Color("8d7058"), RIBBON: Color("8d5648"), TRIM: Color("6b5a55"),
+}
 const _TANNED: Dictionary[int, Color] = {
 	SKIN: Color("e6a77c"), SKIN_DARK: Color("b96f52"), SKIN_FAR: Color("c88b67"), SKIN_SHADE: Color("c47a5d"), SKIN_LIGHT: Color("f6d3b4"),
 	SKIN_MID: Color("d99770"), STUBBLE: Color("c98f70"),
@@ -193,10 +198,16 @@ func dye_hair(hair: Color) -> void:
 	colors[HAIR_LIGHT] = hair.lerp(Color("b9a4d8"), 0.32)
 
 
+## Warm skin has reddish shades; stone and scales have plain ones.
 func tint_skin(skin: Color) -> void:
+	const WARM: float = 0.25
+	var warmth := clampf((skin.r - skin.b) / WARM, 0.0, 1.0)
 	colors[SKIN] = skin
 	for id: int in _SKIN_TONES:
-		colors[id] = skin * _SKIN_TONES[id]
+		var tone := _SKIN_TONES[id]
+		var plain := Color.WHITE * tone.get_luminance()
+		plain.a = 1.0
+		colors[id] = skin * plain.lerp(tone, warmth)
 	colors[SKIN_LIGHT] = skin.lerp(Color.WHITE, 0.42)
 
 

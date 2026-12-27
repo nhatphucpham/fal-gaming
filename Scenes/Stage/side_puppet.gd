@@ -196,6 +196,10 @@ func get_chest_y() -> float:
 	return -body.chest_height * UNIT * _tallness / body.stature * body_scale
 
 
+func get_launch() -> Vector2:
+	return figure.transform * figure.motion.frame.at[SideRig.BUTT if figure.look.weapon == SideLook.Weapon.STAFF else SideRig.HA_B]
+
+
 func advance(delta: float, x: float) -> void:
 	var motion := figure.motion
 	motion.travel += (x - _x) * facing / (UNIT * body_scale)

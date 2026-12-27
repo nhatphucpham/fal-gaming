@@ -39,6 +39,7 @@ func _paint_side() -> void:
 		_brush.ink(part, SideBrush.LINE * 2.0)
 	_brush.ink(_coat.outline, SideBrush.LINE * 2.0)
 	_coat.fill()
+	SideArmorPainter.paint_chest(_brush, _s, _coat.outline)
 	if is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
 	SideHeads.paint(_brush, s)
@@ -133,3 +134,4 @@ func _paint_trunk(arms: Array[SideStoutArm]) -> void:
 		_brush.canvas.stroke_gradient(_coat.outline, true, 6.0, arm.shoulder, arm.elbow, [0.15, 0.8], [Color(SidePalette.CAST, 0.0), Color(SidePalette.CAST, 0.28)])
 		_brush.canvas.pop_clip(1)
 	_coat.fill()
+	SideArmorPainter.paint_chest(_brush, _s, _coat.outline)

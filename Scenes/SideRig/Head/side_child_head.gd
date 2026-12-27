@@ -85,6 +85,8 @@ func _paint_over() -> void:
 		_paint_bun(Vector2(-6.2, -25.0), 4.5, Vector2(-4.8, -21.7))
 	if _hair == SideLook.Hair.TUFT:
 		_paint_tuft()
+	if _s.look.has_headband:
+		SideHeadband.paint(self)
 	if _s.look.has_flower and _hair == SideLook.Hair.SHORT and _FLOWERS.has(view):
 		_paint_flower(_FLOWERS[view])
 

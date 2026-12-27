@@ -279,7 +279,7 @@ func _test_look() -> void:
 	var play := ScreenplayParser.parse("Nhân vật Mi: nữ, kiếm, áo xanh\nNhân vật Na: nữ, đồ hiện đại, tóc ngắn\nNhân vật Vân: nữ, tay không\nNhân vật Ba: sói, kiếm\nNhân vật Nam: nam, kiếm\nCảnh: rừng trúc\nMi: Chào.\n")
 	_check(play.is_valid(), "the cast reads: %s" % ", ".join(play.problems))
 	var fits := play.cast.values().filter(func(actor: ScreenplayActor) -> bool: return SideCasting.fits(actor)).map(func(actor: ScreenplayActor) -> String: return actor.name)
-	_check(fits == ["Mi", "Na", "Vân", "Nam"], "human men and women play on the side rig: %s" % [fits])
+	_check(fits == ["Mi", "Na", "Vân", "Ba", "Nam"], "all who walk play on the side rig: %s" % [fits])
 	var mi := SideCasting.make_look(play.cast["Mi"])
 	_check(mi.has_sword() and mi.palette.colors[SidePalette.COAT] == play.cast["Mi"].coat_color, "a sword and the coat asked for")
 	var na := SideCasting.make_look(play.cast["Na"])
@@ -299,9 +299,12 @@ func _test_modern_cast() -> void:
 	for hat: String in words.hats:
 		traits.append("mũ " + hat)
 	for more: String in traits:
-		var play := ScreenplayParser.parse("Nhân vật Na: nữ, tay không, %s, đồ hiện đại\nCảnh: rừng trúc\nNa: Chào.\n" % more)
-		var na: ScreenplayActor = play.cast["Na"]
-		_check(play.is_valid() == SideCasting.fits(na) or na.dress_id != &"build.modern", "modern clothes with \"%s\": %s" % [more, play.problems])
+		for gender: String in ["nam", "nữ"]:
+			var play := ScreenplayParser.parse("Nhân vật Na: %s, tay không, %s, đồ hiện đại\nCảnh: rừng trúc\nNa: Chào.\n" % [gender, more])
+			var na: ScreenplayActor = play.cast["Na"]
+			if na.dress_id == &"build.modern":
+				var is_modern := SideCasting.fits(na) and SideCasting.make_look(na).is_modern()
+				_check(play.is_valid() == is_modern, "%s in modern clothes with \"%s\": %s" % [gender, more, play.problems])
 
 
 # What stays as it is while the script goes on: a fall, a kneel, stone and

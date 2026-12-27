@@ -23,32 +23,27 @@ const _ENDS: Dictionary[SideHead.View, Array] = {
 }
 
 
-static func paint_turban(head: SideHead, brush: SideBrush, s: SideSubject) -> void:
-	_paint_cloth(head, brush, s, _TURBAN, _TURBAN_FOLDS)
+static func paint_turban(head: SideHead) -> void:
+	_paint_cloth(head, _TURBAN, _TURBAN_FOLDS)
 
 
-static func paint_kerchief(head: SideHead, brush: SideBrush, s: SideSubject) -> void:
-	var color := s.colors[SidePalette.HAT]
+static func paint_kerchief(head: SideHead) -> void:
+	var color := head.get_color(SidePalette.HAT)
 	if head.view != SideHead.View.BACK:
-		_paint_ends(head, brush, color)
-	_paint_cloth(head, brush, s, _KERCHIEF, 0.9)
+		_paint_ends(head, color)
+	_paint_cloth(head, _KERCHIEF, 0.9)
 	if head.view == SideHead.View.BACK:
-		_paint_ends(head, brush, color)
-		brush.draw(SideBrush.ellipse(Vector2(0.0, -3.4), Vector2(2.4, 2.0)), color, SideHead.OUTLINE)
+		_paint_ends(head, color)
+		head.put_piece(SideBrush.ellipse(Vector2(0.0, -3.4), Vector2(2.4, 2.0)), color)
 
 
-static func _paint_ends(head: SideHead, brush: SideBrush, color: Color) -> void:
+static func _paint_ends(head: SideHead, color: Color) -> void:
 	for path: String in _ENDS.get(head.view, []):
-		brush.draw(SideOutline.read_shape(path), color, SideHead.OUTLINE)
+		head.put_piece(SideOutline.read_shape(path), color)
 
 
-static func _paint_cloth(head: SideHead, brush: SideBrush, s: SideSubject, cloth: Dictionary[SideHead.View, Array], width: float) -> void:
+static func _paint_cloth(head: SideHead, cloth: Dictionary[SideHead.View, Array], width: float) -> void:
 	var paths: Array = cloth[SideHead.View.SIDE if head.view == SideHead.View.QUARTER else head.view]
 	var outline: PackedVector2Array = head.turn_path(paths[0])[0]
-	brush.draw(outline, s.colors[SidePalette.HAT], SideHead.OUTLINE)
-	if s.is_plain:
-		return
-	brush.canvas.push_clip(outline)
-	for fold: PackedVector2Array in head.turn_path(paths[1]):
-		brush.trim(fold, s.colors[SidePalette.HAT_LIGHT], width)
-	brush.canvas.pop_clip(1)
+	head.put_piece(outline, head.get_color(SidePalette.HAT))
+	head.put_light(paths[1], head.get_color(SidePalette.HAT_LIGHT), width)

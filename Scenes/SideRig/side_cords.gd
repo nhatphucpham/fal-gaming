@@ -118,8 +118,10 @@ static func _get_flaps(body: SideBody, length: float) -> Dictionary[int, Cord]:
 
 
 static func _add_scholars_hair(out: Dictionary[int, Cord], look: SideLook) -> void:
-	var is_tail := look.hair == SideLook.Hair.PONYTAIL
-	var hangs := look.hair == SideLook.Hair.HALF_UP or look.hair == SideLook.Hair.LONG
+	if SideHat.hides_hair(look.hat):
+		return
+	var is_tail := look.has_high_tail()
+	var hangs := not is_tail and look.hair in [SideLook.Hair.HALF_UP, SideLook.Hair.LONG, SideLook.Hair.PONYTAIL]
 	if hangs or (is_tail and look.hat != SideLook.Hat.CAP):
 		out.merge(_pony if is_tail else _half_up)
 	if look.hat == SideLook.Hat.CAP or (look.hat == SideLook.Hat.NONE and (is_tail or hangs)):

@@ -235,6 +235,8 @@ func paint_front_nose() -> void:
 ## An ear lies in line with brow and nose. Where it meets the cheek it has
 ## no line, only shade.
 func paint_side_ear(by: float) -> void:
+	if SideRace.has_fur(_s.look.race):
+		return
 	var place := _drop(-10.2) * Transform2D(0.0, Vector2(by, 0.0))
 	_line(SideHeadLines.EAR_RIM, place, _INK, 1.6)
 	_brush.fill(place * SideOutline.read_shape(SideHeadLines.EAR_SIDE), _s.colors[SidePalette.SKIN])
@@ -250,12 +252,15 @@ func ink_ears() -> void:
 func fill_ears(is_front: bool) -> void:
 	for ear: PackedVector2Array in _get_ears():
 		_brush.fill(ear, _s.colors[SidePalette.SKIN])
-	if is_front:
+	if is_front and not SideRace.has_fur(_s.look.race):
 		for side: float in [1.0, -1.0]:
 			_line("M8.9-12Q9.8-12.4 9.6-10.6Q9.3-9.2 8.8-8.6", _drop(-10.2) * Transform2D(0.0, Vector2(side, 1.0), 0.0, Vector2.ZERO), _shade, 0.7)
 
 
+# A beast's are on top, SideRace has them.
 func _get_ears() -> Array[PackedVector2Array]:
+	if SideRace.has_fur(_s.look.race):
+		return []
 	const NARROW: float = 0.89
 	var out: Array[PackedVector2Array] = []
 	for side: float in [NARROW, -NARROW]:

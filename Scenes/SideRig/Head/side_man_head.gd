@@ -75,4 +75,4 @@ func _paint_over() -> void:
 	if view == View.BACK:
 		_paint_knot()
 	if _s.look.has_headband:
-		_paint_headband()
+		SideHeadband.paint(self)

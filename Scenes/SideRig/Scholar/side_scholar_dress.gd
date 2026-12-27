@@ -84,6 +84,7 @@ func _paint_below() -> SideGown:
 func _finish_waist(gown: SideGown, torso: SideScholarTorso) -> void:
 	_brush.cast(gown.area, [torso.sash], Vector2(0.8, 2.2), 0.6)
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, _s, torso.outline)
 	gown.paint_jade()
 
 

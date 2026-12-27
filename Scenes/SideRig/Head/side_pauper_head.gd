@@ -102,4 +102,4 @@ func _paint_strands() -> void:
 
 func _paint_over() -> void:
 	if _s.look.has_headband:
-		_paint_headband()
+		SideHeadband.paint(self)

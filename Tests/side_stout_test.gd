@@ -43,7 +43,7 @@ Nhân vật Bà: nữ, mập""")
 	for actor_name: String in ["Thịnh", "Kim", "Tâm", "Lính"]:
 		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
 		_check(SideCasting.make_look(play.cast[actor_name]).body == SideBodies.Kind.STOUT, "%s is stout" % actor_name)
-	_check(not SideCasting.fits(play.cast["Bà"]), "a woman is not put into a man's body")
+	_check(SideCasting.make_look(play.cast["Bà"]).body == SideBodies.Kind.WOMAN, "a stout woman has the woman's body")
 	var thinh := SideCasting.make_look(play.cast["Thịnh"])
 	_check(thinh.outfit == SideLook.Outfit.APRON and thinh.has_headband and thinh.has_beard and not thinh.has_long_beard, "apron, headcloth, short beard")
 	_check(thinh.weapon == SideLook.Weapon.NONE, "bare hands unless told")

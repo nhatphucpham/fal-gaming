@@ -15,7 +15,7 @@ const _JADE := Color("7cc7a1")
 const _TASSEL := Color("d8452f")
 
 
-static func paint_cloth(head: SideStoutHead) -> void:
+static func paint_cloth(head: SideHead) -> void:
 	var color := head.get_color(SidePalette.RIBBON)
 	var light := color.lerp(Color.WHITE, 0.3)
 	match head.view:
@@ -35,7 +35,7 @@ static func paint_cloth(head: SideStoutHead) -> void:
 			head.put_piece(SideBrush.ellipse(Vector2(-12.0, -16.6) + by, Vector2(2.2, 2.4)), color)
 
 
-static func paint_cap(head: SideStoutHead) -> void:
+static func paint_cap(head: SideHead) -> void:
 	const JADES: Dictionary[SideHead.View, Array] = {
 		SideHead.View.SIDE: [Vector2(8.2, -18.6), Vector2(1.4, 1.9)], SideHead.View.QUARTER: [Vector2(6.2, -18.6), Vector2(1.4, 1.9)], SideHead.View.FRONT: [Vector2(0.0, -19.2), Vector2(1.8, 1.9)],
 	}
