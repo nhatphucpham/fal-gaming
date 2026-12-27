@@ -1,15 +1,17 @@
 class_name SideChild
 extends RefCounted
-## The measures of a child: about 73 tall beside a grown woman's 100 and
-## little more than three heads, narrow sloping shoulders, a round belly,
-## short arms and legs. No weapon and no blow is ever theirs.
+## The measures of a child: about 60 tall beside a grown woman's 100, a head
+## smaller than hers, narrow sloping shoulders, a round belly, short arms and
+## legs. No weapon and no blow is ever theirs.
 
 const HIP_HEIGHT: float = 28.0
 ## A child's legs beside those the clips are written for.
 const LEG_SCALE: float = HIP_HEIGHT / 50.1
 const HAND_SCALE: float = 0.66
-## The head's own drawing is this much larger than its joints say.
-const HEAD_SIZE: float = 1.13
+## Of the head as it was drawn first.
+const HEAD_SIZE: float = 0.86
+## All of the figure beside grown ones.
+const FIGURE_SIZE: float = 0.86
 
 const _UPPER_ARM: float = 10.0
 const _FOREARM: float = 9.0
@@ -31,10 +33,11 @@ static func make_body() -> SideBody:
 	body.way_scale = LEG_SCALE
 	body.arm_scale = (_UPPER_ARM + _FOREARM) / _GROWN_ARM
 	body.hand_scale = HAND_SCALE
-	body.stature = 0.73
+	body.stature = 0.69
+	body.figure_scale = FIGURE_SIZE
 	body.chest_height = 41.0
-	body.head_depth = 13.0
-	body.pace = Vector3(0.78, 0.5, 0.52)
+	body.head_depth = 10.0
+	body.pace = Vector3(0.7, 0.45, 0.47)
 	body.shoulders = [Vector4(-0.4, 3.0, -20.0, 20.0), Vector4(0.6, -3.0, -20.0, 20.0)]
 	body.shoulder_drop = 2.6
 	body.slope = Vector2.ZERO
@@ -54,9 +57,9 @@ static func make_body() -> SideBody:
 		&"clip.cry": &"clip.child_cry", &"clip.rage": &"clip.child_sulk", &"clip.read": &"clip.child_read", &"clip.fan": &"clip.child_fan",
 	}
 	body.depth = SideBody.make_joints({SideRig.SH: 3.9, SideRig.EL: 4.8, SideRig.WR: 5.4, SideRig.HA: 5.5, SideRig.FI: 5.7, SideRig.HIP: 2.6, SideRig.KN: 3.2, SideRig.AN: 3.0, SideRig.TOE: 3.8, SideRig.SOLE: 3.0},
-		{SideRig.KNOT: 5.0, SideRig.TEMPLE: -5.0}, 0.0)
-	body.wide = SideBody.make_joints({SideRig.SH: 4.9, SideRig.EL: 8.3, SideRig.WR: 11.2, SideRig.HA: 11.8, SideRig.FI: 12.0, SideRig.HIP: 3.2, SideRig.KN: 4.4, SideRig.AN: 4.9, SideRig.TOE: 4.9, SideRig.SOLE: 4.9},
-		{SideRig.KNOT: 13.0, SideRig.TEMPLE: -13.0}, SideBody.NONE)
+		{SideRig.KNOT: 3.8, SideRig.TEMPLE: -3.8}, 0.0)
+	body.wide = SideBody.make_joints({SideRig.SH: 4.9, SideRig.EL: 7.7, SideRig.WR: 10.1, SideRig.HA: 10.5, SideRig.FI: 10.7, SideRig.HIP: 3.2, SideRig.KN: 4.4, SideRig.AN: 4.9, SideRig.TOE: 4.9, SideRig.SOLE: 4.9},
+		{SideRig.KNOT: 11.2, SideRig.TEMPLE: -11.2}, SideBody.NONE)
 	body.narrow = SideBody.make_joints({SideRig.EL: 7.4, SideRig.WR: 3.0, SideRig.HA: 1.4, SideRig.FI: 0.3}, {}, SideBody.NONE)
 	body.walk.fill(SideBody.NONE)
 	body.run.fill(SideBody.NONE)

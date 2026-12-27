@@ -86,11 +86,11 @@ func _paint_bare(forearm: SideChildTube) -> void:
 
 func _add_hand(skin: Color, thumb_side: float) -> void:
 	if _s.v[SidePose.OPEN + _side] < 0.5:
-		_brush.add(SideBrush.limb(_wrist, _hand, 1.6, 2.15), skin)
+		_brush.add(SideBrush.limb(_wrist, _hand, 1.5, 1.85), skin)
 		return
 	var thumb := _hand + Vector2.from_angle((_fingers - _wrist).angle() - 1.1 * thumb_side) * 2.4
-	_brush.add(SideBrush.limb(_wrist, _hand, 1.6, 1.8), skin)
-	_brush.add(SideBrush.limb(_hand, _fingers, 1.9, 1.4, 0.2), skin)
+	_brush.add(SideBrush.limb(_wrist, _hand, 1.5, 1.6), skin)
+	_brush.add(SideBrush.limb(_hand, _fingers, 1.7, 1.25, 0.2), skin)
 	_brush.add(SideBrush.limb(_hand, thumb, 1.1, 0.8), skin)
 
 

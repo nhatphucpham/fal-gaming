@@ -13,7 +13,8 @@ const _BACK := "M0-26.8Q-11.8-26.6-12.9-15.6Q-13.6-7.6-8.6-3.4Q-4.6-1 0-1.4Q4.6-
 const _LIKE: Dictionary[SideLook.Hair, SideLook.Hair] = {
 	SideLook.Hair.LONG: SideLook.Hair.BUNS, SideLook.Hair.BUN: SideLook.Hair.BUNS, SideLook.Hair.CROPPED: SideLook.Hair.TUFT, SideLook.Hair.TOPKNOT: SideLook.Hair.TUFT,
 }
-const _LINE: float = SideChildDress.LINE
+## As thick on the head as elsewhere.
+const _LINE: float = SideChildDress.LINE / SideChild.HEAD_SIZE
 const _EAR := Vector2(-2.7, -7.4)
 const _EAR_SIZE := Vector2(1.7, 2.1)
 const _POLLEN := Color("ffe28a")
@@ -41,7 +42,7 @@ static func paint_ribbon(brush: SideBrush, s: SideSubject, strand: int) -> void:
 	if get_cut(s.look.hair) != SideLook.Hair.BUNS:
 		return
 	var width := func(t: float) -> float: return 0.6 + 0.8 * t
-	brush.draw(SideBrush.band(s.strands[strand], width, width).get_outline(), s.colors[SidePalette.RIBBON], _LINE)
+	brush.draw(SideBrush.band(s.strands[strand], width, width).get_outline(), s.colors[SidePalette.RIBBON], SideChildDress.LINE)
 
 
 ## The hair that falls on the neck.
@@ -52,13 +53,13 @@ static func paint_nape(brush: SideBrush, s: SideSubject) -> void:
 	var strand := s.strands[SideStrands.HAIR]
 	var hair := s.colors[SidePalette.HAIR]
 	if cut == SideLook.Hair.BUNS:
-		brush.draw(SideBrush.band(strand, func(t: float) -> float: return 3.6 * (1.0 - t * t) + 0.1, func(t: float) -> float: return 3.2 * (1.0 - t * t) + 0.1).get_outline(), hair, _LINE)
+		brush.draw(SideBrush.band(strand, func(t: float) -> float: return 2.8 * (1.0 - t * t) + 0.1, func(t: float) -> float: return 2.5 * (1.0 - t * t) + 0.1).get_outline(), hair, SideChildDress.LINE)
 	elif s.is_side:
-		var width := func(t: float) -> float: return 6.4 - 1.2 * t
-		brush.draw(SideBrush.band(SideBrush.shifted(strand, Vector2(3.4 * s.frame.face, -1.0)), width, width).get_outline(), hair, _LINE)
+		var width := func(t: float) -> float: return 4.9 - 0.9 * t
+		brush.draw(SideBrush.band(SideBrush.shifted(strand, Vector2(2.6 * s.frame.face, -0.8)), width, width).get_outline(), hair, SideChildDress.LINE)
 	else:
-		var middle := s.at[SideRig.NECK] - Vector2(0.0, 4.0)
-		brush.draw(SideBrush.limb(middle - Vector2(7.4, 0.0), middle + Vector2(7.4, 0.0), 5.0, 5.0), hair, _LINE)
+		var middle := s.at[SideRig.NECK] - Vector2(0.0, 3.0)
+		brush.draw(SideBrush.limb(middle - Vector2(5.6, 0.0), middle + Vector2(5.6, 0.0), 3.8, 3.8), hair, SideChildDress.LINE)
 
 
 static func _is_shaved(s: SideSubject) -> bool:

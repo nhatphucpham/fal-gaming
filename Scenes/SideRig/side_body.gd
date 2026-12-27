@@ -42,6 +42,8 @@ var way_scale: float = 1.0
 var hand_scale: float = 1.0
 ## How tall it is beside the grown figures; shade and stage go by it.
 var stature: float = 1.0
+## The finished figure is shown this large: all measures here are before it.
+var figure_scale: float = 1.0
 ## How high its chest is when it stands.
 var chest_height: float = 68.3
 ## How thick the head is behind the crown joint: a body lying down rests on

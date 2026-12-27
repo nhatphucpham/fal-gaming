@@ -47,7 +47,8 @@ func _init(cast_actor: ScreenplayActor, clock: Callable) -> void:
 	_body_scale = BIG_SCALE if cast_actor.is_big else (SMALL_SCALE if cast_actor.is_small and not is_side else 1.0)
 	puppet = StagePuppet.make(cast_actor, clock, _body_scale)
 	if is_side:
-		_body_scale *= SideCasting.get_body(cast_actor).stature
+		var body := SideCasting.get_body(cast_actor)
+		_body_scale *= body.stature * body.figure_scale
 	add_child(puppet)
 
 
