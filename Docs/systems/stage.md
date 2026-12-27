@@ -21,9 +21,14 @@ does not use the battle simulation.
 - Also: `StageLook` (body, clothes, hair and face on the board's rig),
   `StageFace`, `StageHair`, `StageMouth` (the mouth follows the loudness of
   the voice), `StageClips` (gestures as key poses), `StageBackdrop` with
-  `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`,
+  `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`, `StageFrameFx`,
   `StageScreenFx`, `StageCaptions`, `StageCamera` with `StageShots` (which
   shot to take when the script does not say), `StageAudio`.
+- Effects live in `Scenes/Stage/Fx/`. `StageEffects.table` holds one
+  `StageEffect` (how long, how it moves the camera and light, which painters)
+  per id; the painters are in `FxFire`, `FxMagic`, `FxFight`, `FxSky`
+  (weather), `FxFrame` (the whole frame), `FxFeelings` and `FxEyes`. `FxShot`
+  is one effect being played, `FxPen` the brushes, `FxPalette` the colours.
 - `StudioScreen` is the first screen: pick, play and edit scripts.
   `ScreenplayEditor` is a text box of the web page in a browser, so a
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
@@ -42,6 +47,23 @@ does not use the battle simulation.
   asks `StageActions`, which asks `SideMoves` for the side rig. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
   the next one. `đỡ` guards against the next blow only.
+- A painter is a pure function of its `FxShot`: the same second gives the
+  same picture, forwards or after a seek. It draws in rig units (a person is
+  100 tall) up to four layers, told apart by the method's name: `x_behind`
+  the cast, `x` before it, `x_over` the whole frame, `x_grade` its colours.
+  Each layer is one `ShapeCanvas`, so one draw call, and draws nothing when
+  nothing plays.
+- An effect takes a colour ("màu xanh"), a length ("trong 3 giây") and a
+  place. One with `needs_actor()` (eyes, ashes, afterimages) is refused
+  without a character.
+- "Kiếm khí" is an action, `act.sword_wave`: the draw cut throws it at
+  `launch_sec`, and it lands after the distance at 390 units a second.
+  "Hiệu ứng: kiếm khí ở Lan" is the same action.
+- Changed eyes (`SideEyes`) stay until "mắt thường" or the next scene; the
+  camera looks into them unless the script holds it. A rider's face is on the
+  board's rig and only gets the glow.
+- "mực loang" and "lia nhanh" keep the frame covered while a scene that
+  follows opens, and draw back over it.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.
@@ -80,10 +102,11 @@ without a GPU. Needs Python 3, ffmpeg and, without a display, `xvfb-run`.
 | New | Where |
 | --- | --- |
 | Action | `StageActions.ACTIONS`, a gesture in `StageClips` if it has one, a clip in `SideMoves.CLIPS` for the side rig |
-| Effect | a painter in `StageFx`, its sound in `StageAudio.EFFECT_SOUNDS` |
+| Effect | a painter in one of the `Fx*` files, its entry in `StageEffects.table`, its sound in `StageAudio.EFFECT_SOUNDS` |
+| Eyes | `SideEyes.KINDS`, an entry with `eyes_id` in `StageEffects.table` |
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |
-| Weather | `StageWeather.PAINTERS` |
+| Weather | a painter in `FxSky`, its entry in `StageEffects.table` |
 | Mood | `StageFace.MOODS`, its voice in `ScreenplayVoices` |
 | Race | `StageLook.RACES` |
 

@@ -21,6 +21,12 @@ var is_crying: bool = false
 ## 0..1, moves the tears down.
 var tear_phase: float = 0.0
 var is_blinking: bool = false
+## Eyes of SideEyes instead of its own, and the seconds that move them.
+var eyes_id: StringName
+var eyes_time: float = 0.0
+## Set while painting: middle and radius (z) of each open eye, where the
+## figure is painted.
+var eye_spots := PackedVector3Array()
 ## The figure is shown looking left: writing on it is turned back.
 var is_mirrored: bool = false
 

@@ -92,7 +92,9 @@ func _test_writer() -> void:
 			_check_line("%s: %s, to" % [table[0], phrase])
 	for phrase: String in words.effects:
 		_check_line("Hiệu ứng: %s ở Lan" % phrase)
-		_check_line("Hiệu ứng: %s ở góc phải trong 3 giây" % phrase)
+		_check_line("Hiệu ứng: %s màu đỏ ở Lan" % phrase)
+		if not ScreenplayParser.PERSONAL_EFFECTS.has(words.effects[phrase]):
+			_check_line("Hiệu ứng: %s ở góc phải trong 3 giây" % phrase)
 	for phrase: String in words.shots:
 		_check_line("Máy quay: %s Hùng Anh" % phrase)
 	for phrase: String in words.places:

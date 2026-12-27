@@ -95,6 +95,8 @@ func _write_thing(cue: ScreenplayCue) -> String:
 		ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots, ScreenplayCue.EFFECT: _words.effects,
 	}[cue.kind]
 	var text := _say(table, cue.id)
+	if cue.color.a > 0.0:
+		text += " màu" + _get_color(cue.color)
 	if cue.target != "":
 		text += (" ở " if cue.kind == ScreenplayCue.EFFECT else " ") + cue.target
 	elif cue.spot_id != &"":

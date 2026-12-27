@@ -91,7 +91,7 @@ func _plan(cue: ScreenplayCue) -> void:
 			cue.seconds = asked if asked > 0.0 else CARD_SEC
 		ScreenplayCue.EFFECT:
 			_ensure_target(cue)
-			cue.seconds = asked if asked > 0.0 else EFFECT_SEC
+			cue.seconds = asked if asked > 0.0 else StageEffects.get_cue_sec(cue.id, EFFECT_SEC)
 		ScreenplayCue.CAMERA:
 			_ensure_target(cue)
 			cue.seconds = maxf(asked, 0.0)
@@ -167,6 +167,9 @@ func _plan_blows(cue: ScreenplayCue) -> void:
 	cue.is_blocked = _guards.get(cue.target, false)
 	for impact: float in StageActions.get_impacts(cue.id, performer):
 		cue.impacts.append(cue.move_seconds + impact)
+	if cue.id == SideMoves.SWORD_WAVE:
+		cue.launch_sec = cue.impacts[0]
+		cue.impacts[0] += StageActions.get_wave_sec(absf(_x[cue.target] - cue.to_x)) if cue.target != "" else 0.0
 	if cue.id == &"act.skill":
 		var look := StageSkills.get_look(cue.skill_id)
 		cue.impacts = [look.get_impact_start()]

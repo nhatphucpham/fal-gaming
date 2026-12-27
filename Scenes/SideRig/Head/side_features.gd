@@ -116,17 +116,39 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 		pupil = iris + Vector2(0.25, -0.1)
 		glint = iris + Vector2(-0.4, -0.6)
 		size = Vector2(1.05, 1.6) * small
-	_brush.fill(white, SidePalette.EYE_WHITE)
+	var eyes_id := _s.face.eyes_id
+	_note_eye(place * iris, size.y)
+	_brush.fill(white, SideEyes.get_colors(eyes_id)[SideEyes.WHITE] if eyes_id != &"" else SidePalette.EYE_WHITE)
 	_brush.canvas.push_clip(white)
-	_brush.fill(place * SideBrush.ellipse(iris, size, 0.0, 14), _s.colors[SidePalette.IRIS])
-	_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 10), _INK)
+	if eyes_id != &"":
+		_paint_strange_iris(place * Transform2D(0.0, size, 0.0, iris))
+	else:
+		_brush.fill(place * SideBrush.ellipse(iris, size, 0.0, 14), _s.colors[SidePalette.IRIS])
+		_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 10), _INK)
 	if _face.has_wet_eyes:
 		_brush.fill(place * PackedVector2Array([center + Vector2(-4.0, 0.7), center + Vector2(2.4, 0.7), center + Vector2(2.4, 2.4), center + Vector2(-4.0, 2.4)]), Color(SidePalette.TEAR, 0.9))
 	_brush.canvas.pop_clip(1)
-	_brush.fill(place * SideBrush.ellipse(glint, Vector2(0.38, 0.45), 0.0, 8), Color.WHITE)
+	if eyes_id != SideEyes.SOULLESS:
+		_brush.fill(place * SideBrush.ellipse(glint, Vector2(0.38, 0.45), 0.0, 8), Color.WHITE)
 	_line(lid, lids, _INK, 1.0)
 	if is_wide:
 		_brush.line(white, _INK, 0.6, true)
+
+
+# For the light the stage puts around an eye.
+func _note_eye(center: Vector2, radius: float) -> void:
+	var spot := _brush.canvas.transform * center
+	_s.face.eye_spots.append(Vector3(spot.x, spot.y, radius))
+
+
+func _paint_strange_iris(place: Transform2D) -> void:
+	# In soft edges, one pixel each.
+	const DETAIL_PX: float = 5.0
+	var canvas := _brush.canvas
+	var before := canvas.transform
+	canvas.transform = before * place
+	SideEyes.paint_iris(canvas, _s.face.eyes_id, _s.face.eyes_time, place.y.length() / canvas.feather > DETAIL_PX)
+	canvas.transform = before
 
 
 func _paint_shut_eye(place: Transform2D, view: int) -> void:

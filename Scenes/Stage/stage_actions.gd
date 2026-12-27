@@ -32,6 +32,7 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.combo": {"seconds": 1.9, "move": Move.STRIKE, "strikes": 3},
 	&"act.critical": {"seconds": 2.9, "move": Move.STRIKE, "strikes": 5},
 	&"act.shoot": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
+	&"act.sword_wave": {"seconds": 0.95, "strikes": 1},
 	&"act.skill": {"seconds": 0.0},
 	&"act.gather": {"seconds": 1.4},
 	&"act.hit": {"seconds": 0.6},
@@ -105,6 +106,10 @@ const STRIKE_GAPS: Dictionary[StringName, float] = {&"class.spear": 42.0, &"clas
 const DEFAULT_STRIKE_GAP: float = 31.0
 const DEFAULT_IMPACT_SEC: float = 0.24
 const FLIGHT_SEC: float = 0.22
+## A sword wave leaves this far before its sender, and its stage units a
+## second.
+const WAVE_AHEAD: float = 42.0
+const WAVE_SPEED: float = FxFight.WAVE_SPEED * SidePuppet.UNIT
 const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom"]
 const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage"]
 ## Seconds between the blows of a combo.
@@ -144,6 +149,11 @@ static func get_impacts(action_id: StringName, actor: ScreenplayActor) -> Packed
 	return impacts
 
 
+## How long a sword wave flies to a target `distance` away.
+static func get_wave_sec(distance: float) -> float:
+	return maxf(distance - WAVE_AHEAD, 0.0) / WAVE_SPEED
+
+
 static func get_strike_gap(actor: ScreenplayActor) -> float:
 	if SideCasting.fits(actor):
 		return SideCasting.get_weapon(actor).gap * SidePuppet.UNIT
@@ -157,11 +167,13 @@ static func has_blade(actor: ScreenplayActor) -> bool:
 
 ## Strikes from where it stands, with something that flies.
 static func is_ranged(action_id: StringName, actor: ScreenplayActor) -> bool:
-	return RANGED_CLASSES.has(actor.class_id) or (action_id == SideMoves.SHOOT and SideCasting.fits(actor))
+	return RANGED_CLASSES.has(actor.class_id) or action_id == SideMoves.SWORD_WAVE or (action_id == SideMoves.SHOOT and SideCasting.fits(actor))
 
 
 ## The stage lets something fly for it: not when it throws its own weapon.
 static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
+	if action_id == SideMoves.SWORD_WAVE:
+		return false
 	if SideCasting.fits(actor) and SideMoves.has_move(action_id):
 		return SideMoves.MISSILES.has(SideCasting.find_move(action_id, actor).clip_id)
 	return is_ranged(action_id, actor)

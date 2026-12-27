@@ -106,6 +106,31 @@ func set_stone(is_stone: bool) -> void:
 	create_tween().tween_property(self, "modulate", STONE_TINT if is_stone else Color.WHITE, STONE_SEC)
 
 
+## Dissolves from the feet up: `part` 0 all there to 1 gone.
+func set_gone(part: float) -> void:
+	modulate.a = 1.0 - part
+
+
+## Gives it eyes of SideEyes; empty for its own.
+func set_eyes(_eyes_id: StringName) -> void:
+	pass
+
+
+## The middle and radius (z) of each open eye that shows, from its feet.
+func get_eye_spots() -> PackedVector3Array:
+	return PackedVector3Array()
+
+
+## Of its skin, the skin's shade, its hair and its eyes.
+func get_tones() -> PackedColorArray:
+	return PackedColorArray([Color("f7d3b5"), Color("dda383"), Color("2b1f33"), Color("5a3a2a")])
+
+
+## The top of the head, from its feet.
+func get_crown() -> Vector2:
+	return Vector2(0.0, get_head_y() - 8.0 * body_scale)
+
+
 func get_coat_color() -> Color:
 	return Color.WHITE
 

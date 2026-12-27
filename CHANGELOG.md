@@ -9,6 +9,21 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: a new set of effects, drawn in ink and light, in five families: fire
+  and smoke ("lửa trại", "lửa lan", "nổ"), magic ("vòng phép", "kết giới",
+  "cầu phép", "ma khí", "hoa bay", "tan biến", "tan thành tro"), fighting
+  ("va chạm", "ánh thép", "sóng xung kích", "bụi chân", "tóe nước"), the whole
+  frame ("đường tập trung", "khung va đập", "mực loang", "lia nhanh", "hồi
+  ức", "nguy hiểm") and feelings ("bực tức", "giật mình", "mồ hôi", "trái
+  tim", "u ám"). The older effects and every weather are drawn anew.
+- An effect can be given a colour ("Hiệu ứng: lửa màu xanh ở Lan"), in a
+  script and in the form, which now lists effects by family.
+- Films: a character's eyes change in the middle of a scene, with a close
+  look into them: "mắt thú", "mắt quỷ", "mắt lửa", "mắt bát quái", "mắt hoa
+  đào", "mắt phép", "mắt mất hồn", and "mắt thường" to change back.
+- "Kiếm khí" is now thrown by drawing the sword ("Lan phóng kiếm khí Hùng",
+  or "Hiệu ứng: kiếm khí ở Lan") and is across the stage in a blink.
+- Two more weathers: "đom đóm" and "nắng xiên".
 - Xưởng phim (studio), now the first screen: characters perform a script
   written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose

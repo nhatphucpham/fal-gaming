@@ -19,6 +19,8 @@ func _initialize() -> void:
 	_test_parser()
 	_test_problems()
 	_test_timeline()
+	_test_sword_wave()
+	_test_effects()
 	_test_vocabulary()
 	_test_samples()
 	_test_shelf()
@@ -94,19 +96,55 @@ func _test_side_moves() -> void:
 	_check(cues[7].seconds > 2.0, "being shy takes its time")
 
 
+# A sword wave flies fast, and later into who stands farther.
+func _test_sword_wave() -> void:
+	var play := ScreenplayParser.parse(CAST + "Lan đứng sẵn bên trái\nHùng đứng sẵn bên phải\nLan phóng kiếm khí Hùng\nHiệu ứng: kiếm khí ở Lan\n")
+	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
+	var wave := play.cues[3]
+	_check(play.is_valid() and wave.to_x == wave.from_x and wave.launch_sec > 0.0, "a sword wave leaves from where its sender stands")
+	_check(wave.impacts[0] > wave.launch_sec and wave.impacts[0] < wave.launch_sec + 0.25, "and is there in a blink: %.2f after %.2f" % [wave.impacts[0], wave.launch_sec])
+	_check(play.cues[4].kind == ScreenplayCue.ACT and play.cues[4].id == &"act.sword_wave", "as an effect of a character it is the same cut")
+
+
+func _test_effects() -> void:
+	for effect_id: StringName in StageEffects.table:
+		_check(StageEffects.find(effect_id).needs_actor() == ScreenplayParser.PERSONAL_EFFECTS.has(effect_id), "the parser knows whether %s needs a character" % effect_id)
+	var read := ScreenplayParser.parse(CAST + "Hiệu ứng: lửa màu xanh dương ở Lan trong 2 giây\nHiệu ứng: nổ màu #20ff80\n")
+	_check(read.is_valid() and read.cues[1].color.a > 0.0 and read.cues[1].target == "Lan" and read.cues[1].asked_seconds == 2.0, "an effect takes a colour: %s" % ", ".join(read.problems))
+	_check(read.cues[2].color.is_equal_approx(Color("20ff80")), "also a written one")
+	_check(not ScreenplayParser.parse(CAST + "Hiệu ứng: mắt quỷ\n").is_valid(), "eyes need someone to have them")
+	var stage := StageView.new()
+	stage.size = Vector2(360, 640)
+	root.add_child(stage)
+	stage.set_process(false)
+	stage.open(ScreenplayParser.parse(CAST + "Lan đứng sẵn\nHiệu ứng: mắt quỷ ở Lan trong 1 giây\nHiệu ứng: tan thành tro ở Lan\nHiệu ứng: mực loang\nCảnh: làng quê\nChờ: 2\n"))
+	stage.play()
+	var face: SideFace
+	while stage.is_playing:
+		if stage._scene_count == 1 and stage._cast.has("Lan"):
+			face = (stage._cast["Lan"].puppet as SidePuppet).figure.face
+		var before := stage._scene_count
+		stage.advance(STEP_SEC)
+		if stage._scene_count == 2 and before == 1:
+			_check(stage._fx.has_cover() and stage._screen_fx._dark == 0.0, "a scene opens under the ink, not out of the black")
+	_check(face != null and face.eyes_id == &"eyes.demon", "changed eyes stay changed")
+	_check(not stage._fx.has_cover(), "the ink draws back")
+	stage.queue_free()
+
+
 # Every word a writer can use must have something behind it.
 func _test_vocabulary() -> void:
 	var words := ScreenplayVocabulary.load_default()
 	for action_id: StringName in words.actions.values():
 		_check(StageActions.ACTIONS.has(action_id), "action %s is known to the stage" % action_id)
 	for effect_id: StringName in words.effects.values():
-		_check(StageFx.has_effect(effect_id) or effect_id in [&"fx.flash", &"fx.shake", &"fx.fade_out", &"fx.fade_in", &"fx.blood_moon", &"fx.speed_lines"], "effect %s has a painter" % effect_id)
+		_check(StageFx.has_effect(effect_id) or effect_id in [&"fx.flash", &"fx.shake", &"fx.fade_out", &"fx.fade_in", &"fx.blood_moon", &"fx.eyes_normal"], "effect %s has a painter" % effect_id)
 	for place_id: StringName in words.places.values():
 		_check(StagePlaces.PAINTERS.has(place_id) or StagePlaces.PLAIN.has(place_id), "place %s has painters" % place_id)
 	for time_id: StringName in words.times.values():
 		_check(StageLight.TIMES.has(time_id), "time %s has colours" % time_id)
 	for weather_id: StringName in words.weathers.values():
-		_check(weather_id == &"weather.clear" or StageWeather.PAINTERS.has(weather_id), "weather %s has a painter" % weather_id)
+		_check(weather_id == &"weather.clear" or (StageEffects.has(weather_id) and StageEffects.find(weather_id).over.is_valid()), "weather %s has a painter" % weather_id)
 	for race_id: StringName in words.races.values():
 		_check(StageLook.RACES.has(race_id), "race %s has colours" % race_id)
 	for mood_id: StringName in words.moods.values():
@@ -153,7 +191,9 @@ func _test_performance() -> void:
 	for phrase: String in words.effects:
 		if not seen.has(words.effects[phrase]):
 			seen[words.effects[phrase]] = true
-			lines += "+ Hiệu ứng: %s\n" % phrase
+			lines += "+ Hiệu ứng: %s ở Hùng\n" % phrase
+			if not ScreenplayParser.PERSONAL_EFFECTS.has(words.effects[phrase]):
+				lines += "+ Hiệu ứng: %s\n" % phrase
 	var play := ScreenplayParser.parse(lines + "Hùng: Xong rồi đó.\n")
 	_check(play.is_valid(), "the long script reads: %s" % ", ".join(play.problems))
 	var stage := StageView.new()

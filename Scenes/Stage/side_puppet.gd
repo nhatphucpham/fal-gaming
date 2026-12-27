@@ -17,7 +17,7 @@ const SEATED_LOW: float = 13.0
 const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm.
 const CALM_STEPS: int = 2
-const STONE_SHADER: Shader = preload("res://Scenes/Stage/stone.gdshader")
+const FIGURE_SHADER: Shader = preload("res://Scenes/Stage/figure.gdshader")
 const GET_UP: StringName = &"clip.get_up"
 
 var figure: SideFigure
@@ -172,14 +172,46 @@ func set_crying(is_crying: bool) -> void:
 
 func set_stone(is_stone: bool) -> void:
 	figure.motion.is_frozen = is_stone
+	if figure.material != null or is_stone:
+		create_tween().tween_property(_get_material(), "shader_parameter/stone", 1.0 if is_stone else 0.0, STONE_SEC)
+
+
+func set_gone(part: float) -> void:
+	if figure.material != null or part > 0.0:
+		_get_material().set_shader_parameter(&"gone", part)
+
+
+# Made when first needed: a figure without one shares its draw call.
+func _get_material() -> ShaderMaterial:
 	if figure.material == null:
-		if not is_stone:
-			return
-		var stone := ShaderMaterial.new()
-		stone.shader = STONE_SHADER
-		stone.set_shader_parameter(&"amount", 0.0)
-		figure.material = stone
-	create_tween().tween_property(figure.material, "shader_parameter/amount", 1.0 if is_stone else 0.0, STONE_SEC)
+		var made := ShaderMaterial.new()
+		made.shader = FIGURE_SHADER
+		made.set_shader_parameter(&"stone", 0.0)
+		made.set_shader_parameter(&"gone", 0.0)
+		figure.material = made
+	return figure.material
+
+
+func set_eyes(eyes_id: StringName) -> void:
+	figure.face.eyes_id = eyes_id
+	_is_dirty = true
+
+
+func get_eye_spots() -> PackedVector3Array:
+	var spots := PackedVector3Array()
+	for spot: Vector3 in figure.face.eye_spots:
+		var at := figure.transform * Vector2(spot.x, spot.y)
+		spots.append(Vector3(at.x, at.y, spot.z * absf(figure.scale.y)))
+	return spots
+
+
+func get_tones() -> PackedColorArray:
+	var colors := figure.look.palette.colors
+	return PackedColorArray([colors[SidePalette.SKIN], colors[SidePalette.SKIN_DARK], colors[SidePalette.HAIR], colors[SidePalette.IRIS]])
+
+
+func get_crown() -> Vector2:
+	return figure.transform * figure.motion.frame.at[SideRig.CROWN]
 
 
 func get_coat_color() -> Color:
@@ -275,6 +307,7 @@ func _refresh_when_due() -> void:
 	figure.face.is_blinking = _redraws.get_blink() == 1
 	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY:
 		figure.face.tear_phase = fposmod(_clock.call() * 0.8, 1.0)
+	figure.face.eyes_time = _clock.call()
 	figure.scale = Vector2(facing, 1.0) * UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()

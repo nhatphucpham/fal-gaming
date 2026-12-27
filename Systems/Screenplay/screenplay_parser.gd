@@ -17,7 +17,11 @@ const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"b
 ## Bodies that modern clothes are cut for; every grown woman has the same.
 const MODERN_BODIES: Array[StringName] = [&"", &"body.scholar", &"body.swordsman"]
 ## What a child is never told to do.
-const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.skill", &"act.block", &"act.raise"]
+const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.block", &"act.raise"]
+## Effects that change a character and are nothing without one.
+const PERSONAL_EFFECTS: Array[StringName] = [
+	&"fx.dissolve", &"fx.ashes", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
+]
 ## Drawn for the stout man only.
 const STOUT_DRESSES: Array[StringName] = [&"build.apron", &"build.silk", &"build.monk"]
 const MAX_WAIT_SEC: float = 30.0
@@ -29,6 +33,7 @@ var _line: int = 0
 var _is_with_previous: bool = false
 var _commands: Dictionary[StringName, Callable] = {}
 var _seconds_pattern := RegEx.create_from_string("(?:trong |suốt )?(\\d+(?:[.,]\\d+)?) ?(?:giây|s)\\b")
+var _color_pattern := RegEx.create_from_string("(?:^| )màu ")
 var _number_pattern := RegEx.create_from_string("^\\d+(?:[.,]\\d+)?")
 
 
@@ -285,7 +290,35 @@ func _read_camera(text: String, _options: String) -> void:
 
 
 func _read_effect(text: String, _options: String) -> void:
-	_add_found(ScreenplayCue.EFFECT, _words.effects, text, "hiệu ứng")
+	var color := _color_pattern.search(text.to_lower())
+	var found := _match_color(text.substr(color.get_end())) if color != null else {}
+	if color != null and found.is_empty():
+		_problem("không có màu \"%s\".%s" % [_short(text.substr(color.get_end())), _hint([_words.colors], text.substr(color.get_end()))])
+		return
+	if color != null:
+		text = text.left(color.get_start()) + " " + found["rest"]
+	var cue := _add_found(ScreenplayCue.EFFECT, _words.effects, text, "hiệu ứng")
+	if cue == null:
+		return
+	if color != null:
+		cue.color = found["id"]
+	if cue.target == "" and PERSONAL_EFFECTS.has(cue.id):
+		_play.cues.erase(cue)
+		_problem("hiệu ứng này cần tên nhân vật, ví dụ \"Hiệu ứng: %s ở Liễu Mi\"." % _words.effects.find_key(cue.id))
+	elif cue.id == &"fx.sword_wave" and cue.target != "" and _play.cast[cue.target].body_id != &"body.child":
+		# It comes out of a sword being drawn.
+		cue.kind = ScreenplayCue.ACT
+		cue.id = &"act.sword_wave"
+		cue.actor = cue.target
+		cue.target = ""
+
+
+# A colour's name or "#ff8800" at the start of `text`.
+func _match_color(text: String) -> Dictionary:
+	var word := text.strip_edges().get_slice(" ", 0)
+	if word.begins_with("#") and Color.html_is_valid(word):
+		return {"id": Color.html(word), "rest": text.strip_edges().substr(word.length())}
+	return _words.match_start(_words.colors, text)
 
 
 func _read_wait(text: String, _options: String) -> void:

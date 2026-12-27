@@ -5,10 +5,14 @@ extends RefCounted
 ## holds a shot until "tự động" gives it back. Recomputed every frame, so
 ## shots follow characters that move.
 
-enum Kind { WIDE, GROUP, CLOSE }
+enum Kind { WIDE, GROUP, CLOSE, FACE }
 
 const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise"]
 const FIGURE_TALL: float = 60.0
+## How much closer than CLOSE a face fills the frame, and how far before the
+## feet it is.
+const FACE_SPAN: float = 0.5
+const FACE_AHEAD: float = 3.0
 
 var camera: StageCamera
 
@@ -17,6 +21,8 @@ var _cast: Array[StageActor] = []
 ## A place besides the cast to keep in the frame; NAN for none.
 var _far_x: float = NAN
 var _is_held: bool = false
+## The kind, the cast and the far x of the shot `look_into` left.
+var _before_face: Array = []
 
 
 func _init(stage_camera: StageCamera) -> void:
@@ -66,6 +72,22 @@ func follow_action(involved: Array[StageActor], far_x: float = NAN) -> void:
 		_far_x = far_x
 
 
+## So close that only the face is left, whatever the script holds: for eyes
+## that change.
+func look_into(actor: StageActor) -> void:
+	if _kind != Kind.FACE:
+		_before_face = [_kind, _cast, _far_x]
+	_frame(Kind.FACE, [actor])
+
+
+## Back from `look_into`, unless the camera has gone elsewhere since.
+func leave_face() -> void:
+	if _kind == Kind.FACE:
+		_kind = _before_face[0]
+		_cast = _before_face[1]
+		_far_x = _before_face[2]
+
+
 func show_everyone(everyone: Array[StageActor]) -> void:
 	if not _is_held:
 		_frame(Kind.GROUP if everyone.size() > 0 else Kind.WIDE, everyone)
@@ -86,6 +108,9 @@ func aim() -> void:
 		camera.show_wide(middle)
 	elif _kind == Kind.CLOSE:
 		camera.show_close(spots[0], _cast[0].get_head_y(), _cast[0].get_scale_factor())
+	elif _kind == Kind.FACE:
+		var face := _cast[0]
+		camera.show_close(spots[0] + face.facing * FACE_AHEAD * face.get_scale_factor(), face.get_head_y(), face.get_scale_factor() * FACE_SPAN)
 	else:
 		camera.show_group(spots, tall)
 

@@ -127,6 +127,15 @@ func add_text(label: String, value: String, apply: Callable) -> void:
 	_add_field(label, button)
 
 
+## A colour of the vocabulary, or the usual one.
+func add_color(label: String, value: Color, apply: Callable) -> void:
+	var choices: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): ScreenplayActor.NO_COLOR}
+	choices.merge(StudioChoices.name_ids(words.colors))
+	if value.a > 0.0 and not choices.values().has(value):
+		choices["#" + value.to_html(false)] = value
+	add_choice(label, [ChoiceSheet.Group.new("", choices)], value, apply)
+
+
 ## Seconds, or the thing's own length.
 func add_seconds(value: float, is_optional: bool, apply: Callable) -> void:
 	var choices: Dictionary[String, Variant] = {}

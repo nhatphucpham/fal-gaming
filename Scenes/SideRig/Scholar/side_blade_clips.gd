@@ -11,12 +11,12 @@ extends RefCounted
 const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.blade_guard": 146.0, &"clip.shield_guard": 88.0}
 ## Frames on which blows land.
 const HITS: Dictionary[StringName, Array] = {
-	&"clip.blade_cut": [34], &"clip.blade_combo": [34, 53, 82, 108], &"clip.blade_critical": [133, 235],
+	&"clip.blade_cut": [34], &"clip.draw_cut": [34], &"clip.blade_combo": [34, 53, 82, 108], &"clip.blade_critical": [133, 235],
 }
 ## What a clip starts with when the sword is out already, in place of its
 ## first keys (as many as given), in the same time.
 const DRAWN_OPENINGS: Dictionary[StringName, Array] = {
-	&"clip.blade_cut": [5, _WIND_UP], &"clip.blade_combo": [3, _READY], &"clip.blade_critical": [3, _READY], &"clip.blade_guard": [3, _READY],
+	&"clip.blade_cut": [5, _WIND_UP], &"clip.draw_cut": [5, _WIND_UP], &"clip.blade_combo": [3, _READY], &"clip.blade_critical": [3, _READY], &"clip.blade_guard": [3, _READY],
 	&"clip.shield_guard": [3, _READY],
 }
 const CLIPS: Dictionary[StringName, Array] = {
@@ -48,6 +48,25 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[4, "o", {"x": 72, "sp": 7, "bd": 2, "hd": -4, "tw": 0.3, "fa": 22, "sc": 0, "sb": 0, "hx": 2.9, "hy": 42.7, "fx": -22.1, "gx": 16.3, "pull": 0, "hF": Vector2(29.3, -11.3), "hB": Vector2(23.1, -11.2), "ghost": 1}, {"blade": 123.6, "lead": 1, "fx": [["puff", 4, 0], ["stomp", 0, 0, 0, 0.6]]}],
 		[14, "l", {"ghost": 0}],
 		[7, "q", {"x": 30, "y": 8, "sp": 4, "bd": 0, "hd": -2, "tw": 0, "fa": 24, "ga": -6, "hx": 0, "hy": 48.1, "fx": -5.8, "fy": 3.8, "gx": 10.6, "gy": 4.8, "hF": Vector2(12.4, 28.3), "hB": Vector2(-22, 21.8)}, {"blade": 64}],
+		[6, "j", {"x": 0, "y": 0, "sp": 8, "bd": 3, "hd": -5, "fa": 0, "ga": 0, "hy": 46.5, "fx": -10.6, "fy": 0, "gx": 9.6, "gy": 0}, {"blade": 46}],
+		[15, "io", {"sp": 4, "bd": 5, "hd": -2, "hy": 48.7, "fx": -8.7, "gx": 7.7, "hF": Vector2(5.9, 30.7), "hB": Vector2(11.9, 28.9), "held": 0.7}, {"blade": 33}],
+		[8, "io", {"sp": 3, "bd": 0, "hd": 0, "hy": 49, "fx": -6.7, "hF": Vector2(17.8, 22.4), "hB": "scab", "held": 0.95}, {"blade": 38}],
+		[3, "l", {}],
+		[10, "io", {"hd": 6, "sc": 10, "sb": 3, "hF": "draw"}],
+		[10, "io", {"sc": 0, "sb": 0, "pull": 1, "hF": "hilt"}],
+		[3, "o", {"pull": 0, "sheathed": 1, "hd": 2}, {"fx": [["click", 0, 0]]}],
+		[16, "io", {"sp": 1, "hd": 0, "hy": 50, "fx": -3.4, "gx": 3.8, "mood": 0, "hF": Vector2(2.8, 29.9)}],
+	],
+	# The same cut on the spot: what it sends flying goes the rest of the way.
+	&"clip.draw_cut": [
+		[8, "io", {"x": 0, "y": 0, "rot": 0, "yaw": 0, "sp": 8, "bd": 3, "hd": -6, "tw": 0, "fa": 0, "ga": 0, "sc": 0, "sb": 0, "duo": 0, "hx": 0, "hy": 48.1, "fx": -8.7, "fy": 0, "gx": 9.6, "gy": 0, "sheathed": 1, "mood": 1, "eyes": 0, "hF": "hilt", "hB": "scab", "ghost": 0, "held": 0.95}],
+		[4, "l", {}],
+		[9, "io", {"sp": 17, "bd": 7, "hd": -14, "sc": 6, "hy": 45.6, "fx": -11.5, "gx": 10.6}],
+		[6, "l", {}],
+		[3, "j", {"sp": 12, "sb": 7, "sheathed": 0, "pull": 1, "hF": "draw"}],
+		[4, "o", {"x": 20, "sp": 7, "bd": 2, "hd": -4, "tw": 0.3, "fa": 22, "sc": 0, "sb": 0, "hx": 2.9, "hy": 42.7, "fx": -22.1, "gx": 16.3, "pull": 0, "hF": Vector2(29.3, -11.3), "hB": Vector2(23.1, -11.2), "ghost": 1}, {"blade": 123.6, "lead": 1, "fx": [["puff", 4, 0], ["stomp", 0, 0, 0, 0.6]]}],
+		[14, "l", {"ghost": 0}],
+		[7, "q", {"x": 12, "y": 8, "sp": 4, "bd": 0, "hd": -2, "tw": 0, "fa": 24, "ga": -6, "hx": 0, "hy": 48.1, "fx": -5.8, "fy": 3.8, "gx": 10.6, "gy": 4.8, "hF": Vector2(12.4, 28.3), "hB": Vector2(-22, 21.8)}, {"blade": 64}],
 		[6, "j", {"x": 0, "y": 0, "sp": 8, "bd": 3, "hd": -5, "fa": 0, "ga": 0, "hy": 46.5, "fx": -10.6, "fy": 0, "gx": 9.6, "gy": 0}, {"blade": 46}],
 		[15, "io", {"sp": 4, "bd": 5, "hd": -2, "hy": 48.7, "fx": -8.7, "gx": 7.7, "hF": Vector2(5.9, 30.7), "hB": Vector2(11.9, 28.9), "held": 0.7}, {"blade": 33}],
 		[8, "io", {"sp": 3, "bd": 0, "hd": 0, "hy": 49, "fx": -6.7, "hF": Vector2(17.8, 22.4), "hB": "scab", "held": 0.95}, {"blade": 38}],

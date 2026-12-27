@@ -55,7 +55,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
-| `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái` |
+| `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái`, `màu <màu>` and `trong <số> giây`: `Hiệu ứng: lửa màu xanh ở Lan trong 3 giây`. Eyes (`mắt quỷ`, `mắt lửa`...; back with `mắt thường`) and `tan thành tro` need a character |
 | `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
 | `Máy quay:` | `cận <tên>`, `toàn cảnh`, `tự động`... |
 | `Chữ:` | A title card |
@@ -108,8 +108,8 @@ hides the sample of the same name.
   `vocabulary.tres`, and what it looks like in the stage's table
   (see [Stage](stage.md)). `Tests/screenplay_test.gd` fails when an id has
   nothing behind it.
-- A new action also goes into a group of `StudioChoices.ACTION_GROUPS`, so that
-  the form offers it (`Tests/screenplay_draft_test.gd` fails until it does).
+- A new action also goes into a group of `StudioChoices.ACTION_GROUPS`, an
+  effect into one of `EFFECT_GROUPS`, so that the form offers it (`Tests/screenplay_draft_test.gd` fails until it does).
 - A command: an id in `commands` and a handler in `ScreenplayParser._commands`.
 - A voice of the service: its name in `voices`. Any other name may be written by
   hand.

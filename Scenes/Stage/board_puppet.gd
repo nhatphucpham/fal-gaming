@@ -60,7 +60,7 @@ func _exit_tree() -> void:
 func perform(cue: ScreenplayCue, _distance: float) -> void:
 	var action_id: StringName = STAND_INS.get(cue.id, cue.id)
 	match action_id:
-		&"act.attack", &"act.combo", &"act.critical", &"act.shoot":
+		&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.sword_wave":
 			for impact: float in cue.impacts:
 				_strikes.append(impact - StageActions.get_impact_sec(_class_id))
 		&"act.skill":
