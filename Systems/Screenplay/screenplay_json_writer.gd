@@ -103,8 +103,8 @@ static func _is_same(one: ScreenplayCue, other: ScreenplayCue) -> bool:
 			return true
 		var value: Variant = one.get(property["name"])
 		var other_value: Variant = other.get(property["name"])
-		# "None" is NAN for some numbers, and never equal to itself.
-		return value == other_value or (value is float and is_nan(value) and is_nan(other_value)))
+		# NAN, which stands for "not said", is not equal to itself.
+		return value == other_value or value is float and is_nan(value) and is_nan(other_value))
 
 
 func _write_line(line: String, cue: ScreenplayCue, has_problem: bool) -> void:
@@ -177,6 +177,8 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step["target"] = cue.target
 	if cue.spot_id != &"":
 		step["spot"] = _say(_words.spots, cue.spot_id, line)
+	if not is_nan(cue.asked_x):
+		step["x"] = cue.asked_x
 	if cue.asked_seconds > 0.0 and cue.kind != ScreenplayCue.WAIT:
 		step["seconds"] = cue.asked_seconds
 	if cue.level_id != &"level.normal":

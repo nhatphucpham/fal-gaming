@@ -52,6 +52,12 @@ each may have beside it; the full rules, in English, are in
 
 Values are words of the vocabulary or their ids (`"act": "act.attack"`).
 
+`"x": 25` on an `act` is the text form's `chỗ 25`, where the studio writes a
+dragged character; `spot` beside it is the side they come in from.
+
+When a line says something JSON has no key for, the writer keeps it whole as a
+`line` step, so nothing is lost before the key is added.
+
 `ScreenplayJsonWriter.write(source, true)` writes the ids, which are in English.
 
 Text stays the only truth. JSON is turned into lines and read by

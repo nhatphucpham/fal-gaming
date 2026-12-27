@@ -49,6 +49,7 @@ static func make_schema() -> Dictionary:
 	var values := {
 		"who": who, "target": who, "act": _one_of(words.actions), "skill": _one_of(words.skills), "spot": _one_of(words.spots), "mood": _one_of(words.moods),
 		"music": _one_of(words.musics), "sound": _one_of(words.sounds), "camera": _one_of(words.shots), "effect": _one_of(words.effects), "level": _one_of(words.levels),
+		"x": {"type": "number", "minimum": -ScreenplayParser.MAX_PLACE_X, "maximum": ScreenplayParser.MAX_PLACE_X, "description": "Where to stand, 0 is the middle"},
 		"seconds": seconds, "wait": seconds, "voice": _make_voice(), "together": {"type": "boolean", "description": "Happens at the same time as the step before"},
 	}
 	var steps: Array[Dictionary] = []

@@ -42,7 +42,7 @@ such as `scenes[0].steps[2]`.
 | Main key | May go with it | Meaning |
 | --- | --- | --- |
 | `say` | `who` (required), `mood`, `voice` | A character speaks |
-| `act` | `who` (required), `target`, `spot`, `seconds`, `skill` | A character does something |
+| `act` | `who` (required), `target`, `spot`, `x`, `seconds`, `skill` | A character does something |
 | `narrate` | `mood`, `voice` | The narrator speaks |
 | `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
 | `camera` | `target`, `spot`, `seconds` | The shot |
@@ -65,6 +65,10 @@ such as `scenes[0].steps[2]`.
   `body.stout`. `build.modern` is only for slim adults.
 - Every scene begins with an empty stage. Let characters come in with
   `act.enter`, or use `act.stand` for those who are there from the start.
+- `x` is an exact place, for `act.stand`, `act.appear`, `act.enter`, `act.walk` and
+  the like: -110 is the left edge, 0 the middle, 110 the right edge. Keep
+  characters about 45 apart. When they enter, `spot` is the side they come
+  from. Without `x` the engine finds a place.
 - Two or three characters in a scene are the easiest to follow.
 
 ## Writing well

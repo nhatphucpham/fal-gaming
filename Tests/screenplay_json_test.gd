@@ -43,6 +43,7 @@ func _initialize() -> void:
 	ScreenplayShelf.user_dir = TEST_DIR
 	_test_round_trip()
 	_test_every_word()
+	_test_exact_places()
 	_test_problems()
 	_test_templates()
 	_test_catalog()
@@ -65,7 +66,7 @@ func _describe(source: String) -> Array:
 	var cues := play.cues.map(func(cue: ScreenplayCue) -> Array:
 		var style := cue.voice_style
 		return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.spot_id, cue.text, cue.mood_id, cue.voice, cue.asked_seconds,
-			cue.level_id, str(cue.asked_x), cue.transition_id, cue.is_with_previous, [style.speed, style.pitch, style.volume, style.effort] if style != null else []])
+			cue.level_id, cue.transition_id, cue.is_with_previous, [style.speed, style.pitch, style.volume, style.effort] if style != null else []])
 	var cast := play.cast.values().map(func(actor: ScreenplayActor) -> Array: return [actor.name, actor.get_look_key(), actor.is_big, actor.is_small, actor.voice, actor.voice_tones])
 	return [play.title, play.ratio_id, play.has_subtitles, cast, cues, play.problems.size()]
 
@@ -85,9 +86,6 @@ func _test_round_trip() -> void:
 	_check(_count_remarks(reading.text) == _count_remarks(SCRIPT_TEXT), "with its remarks: %s" % reading.text)
 	_check(reading.problems.size() == 1 and reading.problems[0].begins_with("scenes[1].steps["), "the mistake is on its step: %s" % [reading.problems])
 	_check(ScreenplayJsonWriter.write(reading.text) == json_text, "and the same JSON again")
-	var placed := "Tên: Thử\nNhân vật Lan: nữ\n\nCảnh: đồng cỏ\nLan vào từ trái tới chỗ 25\n"
-	_check(ScreenplayParser.parse(placed).cues[-1].asked_x == 25.0, "an exact place is read")
-	_check(_describe(ScreenplayJsonReader.read(ScreenplayJsonWriter.write(placed)).text) == _describe(placed), "an exact place is kept")
 	for sample: String in DirAccess.get_files_at(ScreenplayShelf.SAMPLES_DIR):
 		var source := ScreenplayShelf.read(sample)
 		if source != "":
@@ -106,6 +104,22 @@ func _read_film_of(step: Dictionary) -> ScreenplayJsonReader.Reading:
 	var film: Dictionary = JSON.parse_string("{%s, \"scenes\": [{\"place\": \"làng quê\", \"steps\": []}]}" % CAST)
 	film["scenes"][0]["steps"].append(step)
 	return ScreenplayJsonReader.read_data(film)
+
+
+# Where the studio put somebody by dragging outlives JSON.
+func _test_exact_places() -> void:
+	const CAST: String = "Nhân vật Lan: nữ, kiếm\nCảnh: làng quê\n"
+	for line: String in ["Lan đứng sẵn chỗ -30", "Lan vào chỗ 25", "Lan vào từ trái tới chỗ 25", "Lan đi tới chỗ 0", "+ Lan chạy tới chỗ -12 trong 2 giây", "Lan hiện ra chỗ 60"]:
+		var cue := ScreenplayParser.parse(CAST + line).cues[-1]
+		for uses_ids: bool in [false, true]:
+			var written := ScreenplayJsonWriter.write(CAST + line, uses_ids)
+			var again := ScreenplayJsonReader.read(written)
+			_check(again.problems.is_empty() and written.contains("\"x\"") and not written.contains("\"line\""), "\"%s\" in JSON: %s %s" % [line, written, again.problems])
+			var other := again.screenplay.cues[-1]
+			_check(other.asked_x == cue.asked_x and other.spot_id == cue.spot_id and other.asked_seconds == cue.asked_seconds and other.id == cue.id, "\"%s\" and back: %s" % [line, again.text])
+	_check(not ScreenplayJsonWriter.write(CAST + "Lan vào từ trái\nLan: Chào anh.").contains("\"line\""), "a step without a place is no plain line")
+	_check(_read_step({"who": "Lan", "act": "act.stand", "x": 900}).asked_x == ScreenplayParser.MAX_PLACE_X, "nobody is put out of sight")
+	_check(not _read_film_of({"who": "Lan", "act": "act.stand", "x": "giữa"}).problems.is_empty(), "a place that is no number is a problem")
 
 
 func _test_every_word() -> void:
