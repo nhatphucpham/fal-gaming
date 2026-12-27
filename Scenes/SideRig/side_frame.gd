@@ -175,7 +175,7 @@ func _place_sword() -> void:
 	var v := pose.v
 	var blade := v[SidePose.L] + v[SidePose.W] * 0.5 + v[SidePose.GRIP]
 	if v[SidePose.HOLD] > 0.0:
-		v[SidePose.SA] += _pass_haft_under(v[SidePose.SA], minf(v[SidePose.GF], body.forearm), 0.0 if v[SidePose.LOOSE] > 0.0 else 1.0 - v[SidePose.TWO])
+		v[SidePose.SA] += _pass_haft_under(v[SidePose.SA], SideShaft.get_behind(v, body), SideShaft.get_swung(v))
 	elif v[SidePose.BARE] <= 0.0 and v[SidePose.SHEATHED] <= 0.0 and v[SidePose.PULL] <= 0.0:
 		blade += _pass_haft_under(blade, body.hilt_length - body.guard_at.x, 1.0 - v[SidePose.DUO])
 	var hand := local[SideRig.HA]

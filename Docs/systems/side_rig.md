@@ -122,7 +122,8 @@ What lets any weapon go with any body:
    Held in one hand, forearm and weapon make less than 160 degrees. When a
    clip asks for a straighter line, `SideHaft` drops the palm below the
    forearm, so the haft passes under the arm (`haft_clearance`) and never
-   through it; clips need not care. A blow looks firmest with the arm
+   through it; clips need not care. A planted
+   shaft is left alone. A blow looks firmest with the arm
    stretched out and the blade some 12 degrees above the forearm.
 4. `adapt` makes the common clips playable with the weapon in hand, and
    `carry` says how the arms carry it when walking and running.

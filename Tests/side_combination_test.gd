@@ -137,12 +137,12 @@ func _test_hafts(look: SideLook) -> void:
 # From the haft's end, or from beside the elbow, to the forearm's line.
 func _get_haft_gap(frame: SideFrame) -> float:
 	var v := frame.pose.v
-	var is_spear := v[SidePose.HOLD] > 0.0
-	if (v[SidePose.TWO] if is_spear else v[SidePose.DUO]) > 0.0 or frame.is_weapon_free or v[SidePose.PULL] > 0.0 or v[SidePose.BARE] > 0.0 or (not is_spear and v[SidePose.SHEATHED] > 0.0):
+	var is_shaft := v[SidePose.HOLD] > 0.0
+	if (SideShaft.get_swung(v) < 1.0 if is_shaft else v[SidePose.DUO] > 0.0) or frame.is_weapon_free or v[SidePose.PULL] > 0.0 or v[SidePose.BARE] > 0.0 or (not is_shaft and v[SidePose.SHEATHED] > 0.0):
 		return INF
 	var hand := frame.local[SideRig.HA]
-	var ahead := SideRig.dir(v[SidePose.SA], 1.0) if is_spear else (frame.local[SideRig.TIP] - hand).normalized()
-	var behind := minf(v[SidePose.GF], frame.body.forearm) if is_spear else frame.body.hilt_length - frame.body.guard_at.x
+	var ahead := SideRig.dir(v[SidePose.SA], 1.0) if is_shaft else (frame.local[SideRig.TIP] - hand).normalized()
+	var behind := SideShaft.get_behind(v, frame.body) if is_shaft else frame.body.hilt_length - frame.body.guard_at.x
 	var end := hand - ahead * behind
 	return end.distance_to(Geometry2D.get_closest_point_to_segment(end, frame.local[SideRig.EL], frame.local[SideRig.WR]))
 
