@@ -1,0 +1,20 @@
+# Mẫu: Đối thoại ngắn
+# Dùng khi: cần một video khoảng 20 giây, hai người nói chuyện, có câu chốt bất ngờ.
+Tên: Thầy đồ và học trò
+Khung: dọc
+Nhân vật Thầy Đồ: ông lão, áo dài, râu dài, khăn xếp, giọng Ông Cụ
+Nhân vật Tí: bé trai, áo xanh lá, tóc trái đào, giọng Bé Gái
+
+Cảnh: làng quê, ngày
+Nhạc: nhẹ nhàng, nhỏ
+Thầy Đồ đứng sẵn bên phải
+Tí nhảy chân sáo tới Thầy Đồ
+# Câu mở: đặt ra tình huống ngay, không chào hỏi dài.
+Thầy Đồ (nghiêm nghị): Tí, bài hôm qua con đã thuộc chưa?
+Tí (vui): Dạ thưa thầy, con thuộc rồi ạ!
+Thầy Đồ: Vậy đọc cho thầy nghe.
+Tí suy nghĩ
+# Câu chốt: điều người xem không ngờ tới.
+Tí (thì thầm): Thưa thầy, con thuộc rồi, nhưng chữ nó chưa thuộc con.
+Thầy Đồ cười lớn
+Chờ: 1

@@ -1,0 +1,36 @@
+# Mẫu: Truyện nhân quả
+# Dùng khi: một việc làm ở đầu phim trở lại với chính người đó ở cuối phim.
+Tên: Bát cơm nguội
+Khung: dọc
+Nhân vật Bá Hộ: nam, mập, áo gấm, mũ phú hộ, râu, giọng Quang Sơn
+Nhân vật Tư Còm: nam, ăn xin, áo rách, tóc rối, giọng Minh Đức
+
+# Gieo: người mạnh đối xử với người yếu ra sao.
+Cảnh (Gieo): làng quê, ngày
+Nhạc: nhẹ nhàng
+Bá Hộ đứng sẵn bên phải
+Tư Còm vào từ trái
+Tư Còm xin ăn Bá Hộ
+Tư Còm (yếu ớt): Ông làm phước cho con xin bát cơm nguội.
+Bá Hộ (khinh bỉ): Cơm cho chó còn hơn cho ngươi. Cút!
+Bá Hộ mắng Tư Còm
+Tư Còm (buồn): Dạ... con xin lỗi ông.
+Tư Còm rời đi
+
+# Thời gian trôi: một tấm chữ và một câu dẫn là đủ.
+Cảnh (Đổi đời): cổng thành, đêm, mưa, cắt thẳng
+Nhạc: buồn
+Chữ: Mười năm sau
+Lời dẫn: Một trận lửa cuốn đi tất cả gia sản nhà bá hộ.
++ Bá Hộ vào từ phải
+Bá Hộ ôm bụng
+
+# Gặt: người từng bị đuổi quay lại, và chọn cách đối xử của mình.
+Tư Còm vào từ trái
+Tư Còm (bình thản): Ông còn nhớ tôi không?
+Bá Hộ (sợ hãi): Là... là ngươi!
+Tư Còm (vui): Cơm nóng đây, ông ăn đi kẻo nguội.
+Máy quay: cận Bá Hộ
+Bá Hộ khóc
+Lời dẫn: Bát cơm năm xưa không cho đi, hôm nay lại được nhận về.
+Hiệu ứng: tối dần

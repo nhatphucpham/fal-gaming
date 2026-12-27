@@ -1,0 +1,178 @@
+class_name ScreenplayJsonWriter
+extends RefCounted
+## Writes a script as the JSON that ScreenplayJsonReader reads. Nothing of
+## the text is lost: remarks become notes and a line the parser does not
+## understand is kept as it is, under "line".
+## [codeblock]
+## var json_text := ScreenplayJsonWriter.write(source)
+## [/codeblock]
+
+const WORDS_BY_KIND: Dictionary[StringName, String] = {
+	ScreenplayCue.SAY: "say", ScreenplayCue.NARRATE: "narrate", ScreenplayCue.ACT: "act", ScreenplayCue.MUSIC: "music", ScreenplayCue.SOUND: "sound",
+	ScreenplayCue.CAMERA: "camera", ScreenplayCue.EFFECT: "effect", ScreenplayCue.CARD: "card", ScreenplayCue.WAIT: "wait",
+}
+
+var _words := ScreenplayVocabulary.load_default()
+var _film: Dictionary = {}
+var _scenes: Array[Dictionary] = []
+## Remarks whose place is known once the next line is.
+var _notes: PackedStringArray = []
+
+
+static func write(source: String) -> String:
+	return format(write_data(source))
+
+
+## JSON with a line for each character and step, short to read and to send.
+static func format(film: Dictionary) -> String:
+	return _format(film, "") + "\n"
+
+
+static func write_data(source: String) -> Dictionary:
+	return ScreenplayJsonWriter.new()._write(source)
+
+
+# Whatever holds objects is spread over lines, the rest stays on one.
+static func _format(value: Variant, indent: String) -> String:
+	if not value is Array and not value is Dictionary:
+		return JSON.stringify(value, "", false)
+	var is_list := value is Array
+	var is_spread := _holds_objects(value)
+	var inner := indent + "\t" if is_spread else ""
+	var parts: PackedStringArray = []
+	for key: Variant in value:
+		var item: Variant = key if is_list else value[key]
+		parts.append(inner + ("" if is_list else JSON.stringify(key) + ": ") + _format(item, inner))
+	var brackets := "[]" if is_list else "{}"
+	if is_spread:
+		return "%s\n%s\n%s%s" % [brackets[0], ",\n".join(parts), indent, brackets[1]]
+	return brackets[0] + ", ".join(parts) + brackets[1]
+
+
+static func _holds_objects(value: Variant) -> bool:
+	var items: Array = value if value is Array else (value as Dictionary).values()
+	return items.any(func(item: Variant) -> bool: return item is Dictionary and value is Array or (item is Array or item is Dictionary) and _holds_objects(item))
+
+
+func _write(source: String) -> Dictionary:
+	var play := ScreenplayParser.parse(source)
+	_film = {
+		"format": ScreenplayJsonReader.FORMAT, "version": ScreenplayJsonReader.VERSION, "title": play.title,
+		"frame": _words.ratios.find_key(play.ratio_id), "subtitles": play.has_subtitles, "cast": [], "scenes": _scenes,
+	}
+	var cues: Dictionary[int, ScreenplayCue] = {}
+	for cue: ScreenplayCue in play.cues:
+		cues[cue.line_number] = cue
+	var lines := source.replace("\r", "").replace("：", ":").split("\n")
+	for index: int in lines.size():
+		var line := lines[index].replace("\u00a0", " ").strip_edges()
+		if line.begins_with(ScreenplayParser.COMMENT_MARK):
+			_notes.append(line.trim_prefix(ScreenplayParser.COMMENT_MARK).strip_edges())
+		elif line != "":
+			_write_line(line, cues.get(index + 1), play.problem_lines.has(index + 1))
+	if not _notes.is_empty():
+		_flush_notes()
+	return _film
+
+
+func _write_line(line: String, cue: ScreenplayCue, has_problem: bool) -> void:
+	if cue != null and cue.kind == ScreenplayCue.SCENE and not has_problem:
+		_scenes.append(_write_scene(cue, line))
+		return
+	var command: StringName = _words.match_start(_words.commands, line).get("id", &"") if cue == null and line.contains(":") else &""
+	if command == &"command.actor":
+		_flush_notes()
+		_film["cast"].append(_write_actor(line))
+	elif command in [&"command.title", &"command.ratio", &"command.subtitles"] and not has_problem:
+		_flush_notes()
+	else:
+		_flush_notes()
+		_add_step(_write_step(cue, line) if cue != null else {"line": line})
+
+
+func _write_actor(line: String) -> Dictionary:
+	var parts := (_words.match_start(_words.commands, line)["rest"] as String).split(":", true, 1)
+	var actor := {"name": parts[0].strip_edges(), "traits": []}
+	for part: String in parts[1].split(",", false):
+		var text := part.strip_edges()
+		if text.to_lower().begins_with("giọng ") and not actor.has("voice"):
+			actor["voice"] = text.substr(6).strip_edges()
+		elif text != "":
+			actor["traits"].append(text)
+	return actor
+
+
+func _write_scene(cue: ScreenplayCue, line: String) -> Dictionary:
+	var scene := {}
+	if cue.text != "":
+		scene["name"] = cue.text
+	scene["place"] = _say(_words.places, cue.id, line)
+	scene["time"] = _say(_words.times, cue.time_id, line)
+	if cue.weather_id != &"weather.clear":
+		scene["weather"] = _say(_words.weathers, cue.weather_id, line)
+	if cue.transition_id != &"transition.fade":
+		scene["transition"] = _say(_words.transitions, cue.transition_id, line)
+	if not _notes.is_empty():
+		scene["note"] = "\n".join(_notes)
+		_notes.clear()
+	scene["steps"] = []
+	return scene
+
+
+func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
+	var step := {}
+	if cue.actor != "":
+		step["who"] = cue.actor
+	var tables: Dictionary[StringName, Dictionary] = {
+		ScreenplayCue.ACT: _words.actions, ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots,
+		ScreenplayCue.EFFECT: _words.effects,
+	}
+	if cue.kind == ScreenplayCue.WAIT:
+		step["wait"] = cue.asked_seconds
+	elif tables.has(cue.kind):
+		step[WORDS_BY_KIND[cue.kind]] = _say(tables[cue.kind], cue.id, line)
+	else:
+		step[WORDS_BY_KIND[cue.kind]] = cue.text
+	if cue.kind in [ScreenplayCue.SAY, ScreenplayCue.NARRATE]:
+		_add_manner(step, cue, line)
+	if cue.skill_id != &"":
+		step["skill"] = _say(_words.skills, cue.skill_id, line)
+	if cue.target != "":
+		step["target"] = cue.target
+	if cue.spot_id != &"":
+		step["spot"] = _say(_words.spots, cue.spot_id, line)
+	if cue.asked_seconds > 0.0 and cue.kind != ScreenplayCue.WAIT:
+		step["seconds"] = cue.asked_seconds
+	if cue.level_id != &"level.normal":
+		step["level"] = _say(_words.levels, cue.level_id, line)
+	if cue.is_with_previous:
+		step["together"] = true
+	return step
+
+
+func _add_manner(step: Dictionary, cue: ScreenplayCue, line: String) -> void:
+	if cue.mood_id != &"mood.neutral":
+		step["mood"] = _say(_words.moods, cue.mood_id, line)
+	var voice := ScreenplayWriter.get_voice_words(line)
+	if voice != "":
+		step["voice"] = voice
+
+
+func _flush_notes() -> void:
+	if _notes.is_empty():
+		return
+	if _scenes.is_empty():
+		_film["note"] = (_film["note"] + "\n" if _film.has("note") else "") + "\n".join(_notes)
+	else:
+		_scenes[-1]["steps"].append({"note": "\n".join(_notes)})
+	_notes.clear()
+
+
+func _add_step(step: Dictionary) -> void:
+	if _scenes.is_empty():
+		_scenes.append({"steps": []})
+	_scenes[-1]["steps"].append(step)
+
+
+func _say(table: Dictionary, id: StringName, line: String) -> String:
+	return ScreenplayWriter.find_word(table, id, line)
