@@ -17,7 +17,7 @@ const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
-	"say": ["who", "mood", "voice", "together"], "act": ["who", "skill", "target", "spot", "seconds", "together"], "narrate": ["mood", "voice", "together"],
+	"say": ["who", "mood", "voice", "together"], "act": ["who", "skill", "target", "spot", "x", "seconds", "together"], "narrate": ["mood", "voice", "together"],
 	"music": ["level", "together"], "sound": ["level", "together"], "camera": ["target", "spot", "seconds", "together"],
 	"effect": ["target", "spot", "seconds", "together"], "card": ["together"], "wait": ["together"], "note": [], "line": [],
 }
@@ -197,18 +197,23 @@ func _write_action(step: Dictionary, text: String, path: String) -> String:
 		parts.append(_say(_words.skills, _get_text(step, "skill", path)))
 	var action: Variant = _words.find(_words.actions, parts[1])
 	var is_entrance := action != null and ScreenplayWriter.ENTRANCES.has(action)
-	return " ".join(parts) + _get_aim(step, " ", path, " từ " if is_entrance else " ")
+	var place := ""
+	if step.has("x"):
+		place = (" tới" if is_entrance and step.has("spot") else "") + " chỗ " + _get_x(step, path)
+	return " ".join(parts) + _get_aim(step, " ", path, " từ " if is_entrance else " ", place)
 
 
 # --- Details ---
 
-# " Hùng bên trái trong 2 giây"; `spot_lead` where it differs from `lead`.
-func _get_aim(step: Dictionary, lead: String, path: String, spot_lead: String = "") -> String:
+# " Hùng bên trái trong 2 giây"; `spot_lead` where it differs from `lead`,
+# `place` the words for an exact place.
+func _get_aim(step: Dictionary, lead: String, path: String, spot_lead: String = "", place: String = "") -> String:
 	var aim := ""
 	if step.has("target"):
 		aim += lead + _get_actor(step, "target", path)
 	if step.has("spot"):
 		aim += (spot_lead if spot_lead != "" else lead) + _say(_words.spots, _get_text(step, "spot", path))
+	aim += place
 	if step.has("seconds"):
 		aim += " trong %s giây" % _get_number(step, "seconds", path)
 	return aim
@@ -253,6 +258,13 @@ func _get_number(part: Dictionary, key: String, path: String) -> String:
 		return "0"
 	# Never "1e-05", which the grammar does not read.
 	return String.num(maxf(float(value), 0.0), 2)
+
+
+func _get_x(step: Dictionary, path: String) -> String:
+	if not _is_number(step["x"]):
+		_problem(path, "\"x\" phải là số từ %d đến %d, 0 là giữa." % [-ScreenplayParser.MAX_PLACE_X, ScreenplayParser.MAX_PLACE_X])
+		return "0"
+	return String.num(clampf(float(step["x"]), -ScreenplayParser.MAX_PLACE_X, ScreenplayParser.MAX_PLACE_X), 2)
 
 
 # The word for a value that is an id; any other is kept as written.
