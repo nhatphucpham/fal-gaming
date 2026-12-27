@@ -21,8 +21,8 @@ func _paint_side() -> void:
 	if not s.is_front:
 		_paint_arm(far, holds)
 	if s.is_back:
-		_paint_blade()
-		_paint_arm(SideBrawlerArm.new(_brush, s, SideRig.NEAR, false), false, true)
+		_paint_sword()
+		_paint_arm(SideBrawlerArm.new(_brush, s, SideRig.NEAR, false), false)
 	else:
 		SideClothPainter.paint_headband(_brush, s)
 	if s.v[SidePose.BOW] > 0.0:
@@ -59,22 +59,19 @@ func _paint_near_side(trunk: SideBrawlerTrunk, far: SideBrawlerArm, holds: bool)
 			far.paint_fingers()
 	SideProps.paint_middle(_brush, s)
 	var near := SideBrawlerArm.new(_brush, s, s.near, false)
-	_paint_blade()
+	_paint_sword()
 	if s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, s)
 	near.paint()
 	trunk.blend_shoulder(near)
-	_paint_hilt()
 	if s.v[SidePose.DUO] > _DUO_GRIP:
 		far.paint_hand()
 	near.paint_hand()
 
 
 # Seen from behind the wrist may lie over the shaft: palm later.
-func _paint_arm(arm: SideBrawlerArm, is_holding: bool, has_hilt: bool = false) -> void:
+func _paint_arm(arm: SideBrawlerArm, is_holding: bool) -> void:
 	arm.paint()
-	if has_hilt:
-		_paint_hilt()
 	if is_holding:
 		arm.paint_palm()
 	else:

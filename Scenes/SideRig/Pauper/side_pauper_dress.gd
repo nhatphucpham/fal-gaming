@@ -6,8 +6,6 @@ extends SideDress
 ## How far hand and wrist are nearer than the shoulder before the forearm
 ## passes in front of the body.
 const _AHEAD: float = 5.0
-## From here on both hands are on the hilt.
-const _DUO_GRIP: float = 0.6
 
 
 func _paint_side() -> void:
@@ -16,11 +14,10 @@ func _paint_side() -> void:
 	if not s.is_front:
 		far.paint()
 	if s.is_back:
-		_paint_blade()
+		_paint_sword()
 		var sword_arm := SidePauperArm.new(_brush, s, SideRig.NEAR, false)
 		sword_arm.paint()
-		_paint_hilt()
-		sword_arm.paint_hand()
+		_paint_hand(sword_arm)
 	else:
 		SideHeads.paint_loose_hair(_brush, s)
 	if s.v[SidePose.BOW] > 0.0:
@@ -28,7 +25,7 @@ func _paint_side() -> void:
 	var is_scabbard_near := s.near == SideRig.FAR
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
-	if not s.is_front:
+	if not s.is_front and not SideGrip.holds(s, s.far):
 		far.paint_hand()
 	var far_leg := SidePauperLeg.new(_brush, s, s.far, 1.0)
 	far_leg.paint()
@@ -57,17 +54,24 @@ func _paint_side() -> void:
 func _paint_near_arm(trunk: SidePauperTrunk, far: SidePauperArm) -> void:
 	var near := SidePauperArm.new(_brush, _s, _s.near, false)
 	SideProps.paint_middle(_brush, _s)
-	_paint_blade()
+	_paint_sword()
+	if SideGrip.holds(_s, far.side):
+		SideGrip.paint_fist(_brush, _s, far.side)
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)
 	if _s.is_side and not _s.is_plain:
 		trunk.blend_shoulder(near)
 	near.paint()
 	_brush.bare_areas.clear()
-	_paint_hilt()
-	if _s.v[SidePose.DUO] > _DUO_GRIP:
-		far.paint_hand()
-	near.paint_hand()
+	_paint_hand(near)
+
+
+# On a hilt the fingers close round it.
+func _paint_hand(arm: SidePauperArm) -> void:
+	if SideGrip.holds(_s, arm.side) or arm.side == SideRig.NEAR and SideGrip.rests(_s):
+		SideGrip.paint_fist(_brush, _s, arm.side)
+	else:
+		arm.paint_hand()
 
 
 func _paint_full() -> void:
