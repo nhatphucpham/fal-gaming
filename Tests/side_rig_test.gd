@@ -194,7 +194,10 @@ func _test_reach() -> void:
 	for clip_id: StringName in SideMoves.LUNGES:
 		var has_sword := not (clip_id == &"clip.strike" or clip_id == &"clip.strikes")
 		for distance: float in [75.0, 100.0, 134.0]:
-			var motion := SideMotion.new(_make_look(SideLook.Weapon.SWORD if has_sword else SideLook.Weapon.NONE))
+			var weapon := SideLook.Weapon.SWORD if has_sword else SideLook.Weapon.NONE
+			if clip_id.begins_with("clip.shield_spear"):
+				weapon = SideLook.Weapon.SPEAR_SHIELD
+			var motion := SideMotion.new(_make_look(weapon))
 			motion.play(clip_id)
 			motion.reach = SideMoves.get_reach(clip_id, distance)
 			var farthest := 0.0

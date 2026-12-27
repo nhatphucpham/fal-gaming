@@ -5,6 +5,8 @@ extends RefCounted
 
 
 static func paint_hair(brush: SideBrush, s: SideSubject) -> void:
+	if s.has_low_tail:
+		_paint_low_tail(brush, s)
 	if s.is_short_haired or s.is_hair_up:
 		return
 	if not s.is_modern:
@@ -18,6 +20,19 @@ static func paint_hair(brush: SideBrush, s: SideSubject) -> void:
 	_streak(brush, s, hair.spine, hair.right, 0.3)
 	if not s.is_modern:
 		_paint_ribbon(brush, s, SideStrands.RIBBON_A)
+
+
+# Tied close below a helmet.
+static func _paint_low_tail(brush: SideBrush, s: SideSubject) -> void:
+	const LINKS: int = 6
+	const TIE: float = 1.6
+	var points := s.strands[SideStrands.HAIR].slice(0, LINKS)
+	var width := func(t: float) -> float: return (1.7 + 1.9 * sin(PI * minf(1.0, t * 0.8 + 0.12))) * (1.0 - 0.86 * t * t * t)
+	var tail := SideBrush.band(points, width, width)
+	brush.draw(tail.get_outline(), s.colors[SidePalette.HAIR])
+	if not s.is_plain:
+		_streak(brush, s, tail.spine, tail.left, 0.4)
+	brush.draw(SideBrush.limb(points[1] - Vector2(TIE, 0.0), points[1] + Vector2(TIE, 0.0), 1.1, 1.1), s.colors[SidePalette.GOLD])
 
 
 ## The two ends of a headband.

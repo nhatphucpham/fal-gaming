@@ -1,32 +1,27 @@
 class_name SideLoadPainter
 extends RefCounted
-## What is strapped to a figure whatever it wears: a shield on the far
-## forearm, a quiver and the bow on the back, a beast's tail. It is painted before the whole
-## figure or after it, by what lies nearer to us.
+## What is strapped to a figure whatever it wears: a shield, a quiver and
+## the bow on the back, a beast's tail. It is painted before the whole
+## figure, between its body and near arm (in profile only), or after it, by
+## what lies nearer to us.
 ## [codeblock]
 ## SideLoadPainter.paint(brush, subject, SideLoadPainter.Place.BEHIND)
 ## [/codeblock]
 
-enum Place { BEHIND, AHEAD }
+enum Place { BEHIND, MIDDLE, AHEAD }
 
-const _RADIUS: float = 13.5
-## Half as wide as this is a shield seen on its edge.
-const _EDGE: float = 0.3
-const _WOOD := Color("9a5a3a")
-const _IRON := Color("a9b4c6")
 const _LEATHER := Color("7a4632")
 const _FLETCHING := Color("f3e3bd")
 const _BOW_WOOD := Color("b4653f")
 
 
 static func paint(brush: SideBrush, s: SideSubject, place: Place) -> void:
-	if SideRace.has_fur(s.look.race) and s.is_back == (place == Place.AHEAD):
+	var is_its_turn := s.is_back == (place == Place.AHEAD) and place != Place.MIDDLE
+	if SideRace.has_fur(s.look.race) and is_its_turn:
 		_paint_tail(brush, s)
-	if s.look.weapon == SideLook.Weapon.SHIELD:
-		var is_ahead := s.is_front or (not s.is_full and s.near == SideRig.FAR)
-		if is_ahead == (place == Place.AHEAD):
-			_paint_shield(brush, s)
-	elif s.look.weapon == SideLook.Weapon.BOW and s.is_back == (place == Place.AHEAD):
+	if s.has_shield:
+		SideShieldPainter.paint(brush, s, place)
+	elif s.look.weapon == SideLook.Weapon.BOW and is_its_turn:
 		_paint_quiver(brush, s)
 		if s.v[SidePose.BOW] <= 0.0:
 			_paint_slung_bow(brush, s)
@@ -56,25 +51,6 @@ static func _paint_tail(brush: SideBrush, s: SideSubject) -> void:
 	var at := spine[int(spine.size() * TIP)]
 	brush.fill(SideBrush.ellipse(spine[-1], Vector2.ONE * at.distance_to(spine[-1])), fur.lerp(Color.WHITE, 0.7))
 	brush.canvas.pop_clip(1)
-
-
-# On its edge when the forearm points along our view of it: raised in
-# profile, hanging from the front.
-static func _paint_shield(brush: SideBrush, s: SideSubject) -> void:
-	const ALONG: float = 0.62
-	var elbow := s.at[SideRig.EL_B]
-	var wrist := s.at[SideRig.WR_B]
-	var raised := absf((wrist - elbow).normalized().x) if not s.is_full else 1.0 - clampf(absf(s.get_lead(SideRig.EL, SideRig.WR, SideRig.FAR)) / 8.0, 0.0, 1.0)
-	var half := Vector2(_RADIUS * lerpf(1.0, _EDGE, raised), _RADIUS)
-	var out := (4.0 if s.is_side else 0.0) * raised * s.frame.face
-	var center := elbow.lerp(wrist, ALONG) + Vector2(out, 0.0)
-	var wood := s.colors[SidePalette.COAT_DARK] if s.is_plain else _WOOD
-	brush.draw(SideBrush.ellipse(center, half, 0.0, 26), _IRON)
-	brush.fill(SideBrush.ellipse(center, half - Vector2(half.x * 0.16, 2.2), 0.0, 26), wood)
-	if s.is_plain:
-		return
-	brush.line(SideBrush.ellipse(center, half * 0.62, 0.0, 14), SideStoutTones.deepen(wood, 0.3), 0.9, true)
-	brush.draw(SideBrush.ellipse(center, half * 0.27, 0.0, 12), s.colors[SidePalette.GOLD], 1.8)
 
 
 # Slanting across the back, its mouth over the near shoulder.

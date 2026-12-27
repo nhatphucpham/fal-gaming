@@ -18,7 +18,7 @@ const BLOW: StringName = &"blow"
 ## A fist's effects are this far past the hand.
 const _PAST_HAND: float = 5.0
 ## Kinds that belong to the weapon, not to the ground beside the body.
-const _AT_JOINTS: Dictionary[StringName, int] = {&"click": SideRig.MOUTH, &"glint": SideRig.TIP, &"steam": SideRig.HA}
+const _AT_JOINTS: Dictionary[StringName, int] = {&"click": SideRig.MOUTH, &"clang": SideRig.HA_B, &"glint": SideRig.TIP, &"steam": SideRig.HA}
 
 var ink: SideInk
 
