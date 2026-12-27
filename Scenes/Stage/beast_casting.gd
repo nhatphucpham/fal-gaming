@@ -36,8 +36,10 @@ const _DASH_SHARE: float = 0.85
 const _SLOWEST: float = 26.0
 const _SLOWEST_CREEP: float = 14.0
 const _FASTEST: float = 230.0
-## Between a mouth and the one it bites, in stage units, about half a body.
+## From the middle of who is bitten to the mouth, in stage units: about half
+## a person, or an animal's chest at this share of its length ahead.
 const _BITE_GAP: float = 7.0
+const _CHEST_SHARE: float = 0.6
 
 static var _rigs: Dictionary[StringName, CreatureRig] = {}
 
@@ -117,31 +119,31 @@ static func get_gap_ahead(actor: ScreenplayActor) -> float:
 
 
 ## How far from its target it starts to strike; a rider may use a longer arm.
-static func get_strike_gap(action_id: StringName, actor: ScreenplayActor) -> float:
-	var gap := get_length_ahead(actor) + _BITE_GAP
+static func get_strike_gap(action_id: StringName, actor: ScreenplayActor, target: ScreenplayActor) -> float:
 	if not is_animals(action_id, actor):
-		return maxf(gap, SideCasting.get_weapon(actor).gap * UNIT)
-	return gap + _get_leap(action_id, actor)
+		return maxf(get_length_ahead(actor) + _BITE_GAP, SideCasting.get_weapon(actor).gap * UNIT)
+	return _get_bite_gap(actor, target) + _get_leap(action_id, actor)
 
 
-## How far a strike carries it for good, `distance` from its target; below 0
-## there is none, and it leaps where it is.
-static func get_way(action_id: StringName, actor: ScreenplayActor, distance: float) -> float:
-	if distance < 0.0:
-		return 0.0
-	return clampf(distance - get_length_ahead(actor) - _BITE_GAP, 0.0, _get_leap(action_id, actor))
+## How far a strike carries it for good, `distance` from its target.
+static func get_way(action_id: StringName, actor: ScreenplayActor, target: ScreenplayActor, distance: float) -> float:
+	return clampf(distance - _get_bite_gap(actor, target), 0.0, _get_leap(action_id, actor))
 
 
-## Share of a clip's own way that this is.
-static func get_reach(action_id: StringName, actor: ScreenplayActor, distance: float) -> float:
+## Share of a clip's own way that `way` is.
+static func get_reach(action_id: StringName, actor: ScreenplayActor, way: float) -> float:
 	var leap := _get_leap(action_id, actor)
-	return get_way(action_id, actor, distance) / leap if leap > 0.0 else 1.0
+	return minf(way / leap, 1.0) if leap > 0.0 else 1.0
 
 
 ## Beside a grown person, for the camera and the effects.
 static func get_stature(actor: ScreenplayActor) -> float:
 	const MOUNTED: float = 1.3
 	return MOUNTED if actor.is_mounted() else _get_rig(actor).get_stature()
+
+
+static func _get_bite_gap(actor: ScreenplayActor, target: ScreenplayActor) -> float:
+	return get_length_ahead(actor) + (get_length_ahead(target) * _CHEST_SHARE if fits(target) else _BITE_GAP)
 
 
 static func _get_unit(actor: ScreenplayActor) -> float:

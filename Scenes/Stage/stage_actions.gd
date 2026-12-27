@@ -135,9 +135,9 @@ static func find_move(action_id: StringName, actor: ScreenplayActor) -> SideMove
 	return SideCasting.find_move(action_id, actor) if SideMoves.has_move(action_id) else null
 
 
-static func get_strike_gap(action_id: StringName, actor: ScreenplayActor) -> float:
+static func get_strike_gap(action_id: StringName, actor: ScreenplayActor, target: ScreenplayActor) -> float:
 	if BeastCasting.fits(actor):
-		return BeastCasting.get_strike_gap(action_id, actor)
+		return BeastCasting.get_strike_gap(action_id, actor, target)
 	return SideCasting.get_weapon(actor).gap * SidePuppet.UNIT
 
 

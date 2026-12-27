@@ -135,11 +135,15 @@ func _test_actions(animal_id: StringName) -> void:
 func _check_strike(action_id: StringName, actor: ScreenplayActor) -> void:
 	var move := BeastCasting.find_move(action_id, actor)
 	_check(move.impacts.size() == 1 and move.impacts[0] > 0.0 and move.impacts[0] < move.seconds, "%s of %s lands within it" % [action_id, actor.beast_id])
-	var gap := BeastCasting.get_strike_gap(action_id, actor)
 	var ahead := BeastCasting.get_length_ahead(actor)
-	for distance: float in [ahead, gap * 0.7, gap]:
-		var left := distance - BeastCasting.get_way(action_id, actor, distance)
-		_check(left >= minf(ahead, distance) - 0.1 and BeastCasting.get_reach(action_id, actor, distance) <= 1.001, "%s of %s from %.0f stops before its target" % [action_id, actor.beast_id, distance])
+	for traits: String in ["nam", "con hổ", "nam, cưỡi ngựa"]:
+		var target := _make_actor(traits)
+		var gap := BeastCasting.get_strike_gap(action_id, actor, target)
+		# The mouth never gets past the chest.
+		var least := ahead + (BeastCasting.get_length_ahead(target) * 0.5 if BeastCasting.fits(target) else 0.0)
+		for distance: float in [least, gap * 0.7, gap]:
+			var way := BeastCasting.get_way(action_id, actor, target, distance)
+			_check(distance - way >= minf(least, distance) - 0.1 and BeastCasting.get_reach(action_id, actor, way) <= 1.001, "%s of %s from %.0f stops before %s" % [action_id, actor.beast_id, distance, traits])
 
 
 func _test_riders() -> void:

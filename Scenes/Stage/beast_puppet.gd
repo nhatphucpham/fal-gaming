@@ -42,7 +42,7 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 	_head_y = _get_low_head_y()
 
 
-func perform(cue: ScreenplayCue, distance: float) -> void:
+func perform(cue: ScreenplayCue, _distance: float) -> void:
 	_pending_id = &""
 	if cue.id == &"act.fall" or cue.id == &"act.faint":
 		set_stone(false)
@@ -57,7 +57,8 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	var clip_id := BeastCasting.find_clip(cue.id, _actor) if is_animals else _find_rider_clip(cue.id)
 	if clip_id == &"":
 		return
-	var reach := BeastCasting.get_reach(cue.id, _actor, distance) if is_animals else 1.0
+	# As far as the timeline has planned it to leap.
+	var reach := BeastCasting.get_reach(cue.id, _actor, absf(cue.rest_x - cue.to_x)) if is_animals else 1.0
 	if _is_going() and not CreatureMoves.LASTING.has(clip_id):
 		_pending_id = clip_id
 		_pending_reach = reach

@@ -130,7 +130,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 				cue.to_x = _x_beside(cue, _get_talk_gap(cue)) if cue.target != "" else _free_x(_get_goal(cue), cue.actor)
 			StageActions.Move.STRIKE:
 				if cue.target != "" and not StageActions.is_ranged(cue.id, performer):
-					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer))
+					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer, _play.cast[cue.target]))
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
 	cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
 	if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
@@ -155,7 +155,7 @@ func _get_leap_end(cue: ScreenplayCue, performer: ScreenplayActor) -> float:
 	if cue.target == "" or cue.target == cue.actor:
 		return cue.to_x
 	var way := _x[cue.target] - cue.to_x
-	return cue.to_x + signf(way) * BeastCasting.get_way(cue.id, performer, absf(way))
+	return cue.to_x + signf(way) * BeastCasting.get_way(cue.id, performer, _play.cast[cue.target], absf(way))
 
 
 func _get_talk_gap(cue: ScreenplayCue) -> float:
