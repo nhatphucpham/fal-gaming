@@ -14,12 +14,14 @@ const COMMENT_MARK: String = "#"
 const WITH_PREVIOUS_MARK: String = "+"
 ## What a figure in modern clothes can carry and wear so far.
 ## Who carries no weapon unless the script gives one.
-const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar"]
+const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"body.stout"]
 const MODERN_CLASSES: Array[StringName] = [&"class.sword", &"class.plain", &"class.spear"]
 const MODERN_HATS: Array[StringName] = [&"", &"hat.none"]
 const UNMODERN_HAIRS: Array[StringName] = [&"hair.wild", &"hair.bald", &"hair.tuft"]
 ## What a child is never told to do.
 const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.skill", &"act.block", &"act.raise"]
+## Drawn for the stout man only.
+const STOUT_DRESSES: Array[StringName] = [&"build.apron", &"build.silk", &"build.monk"]
 const MAX_WAIT_SEC: float = 30.0
 
 var _words: ScreenplayVocabulary
@@ -116,17 +118,19 @@ func _read_actor(text: String) -> void:
 			_problem("%s là trẻ con nên không cầm vũ khí." % actor.name)
 		actor.class_id = &"class.plain"
 	if (actor.dress_id == &"build.modern" or actor.body_id in UNARMED_BODIES) and not actor.is_armed_by_script:
-		# Nobody in jeans, no scholar and no one with such fists carries a sword
-		# unless told to.
+		# Nobody in jeans, no scholar and no one with such fists or belly carries
+		# a sword unless told to.
 		actor.class_id = &"class.plain"
 	if actor.dress_id == &"build.modern" and not _can_be_modern(actor):
 		_problem("đồ hiện đại mới chỉ có cho nữ, loài người, người lớn, cầm kiếm, cầm thương hoặc tay không, không đội mũ; %s chưa mặc được." % actor.name)
+	if STOUT_DRESSES.has(actor.dress_id) and not (actor.body_id == &"body.stout" and actor.gender == &"gender.male"):
+		_problem("tạp dề, áo gấm và cà sa mới chỉ có cho nam mập (thêm \"mập\"); %s chưa mặc được." % actor.name)
 	_play.cast[actor.name] = actor
 
 
 # Modern clothes are drawn for the side-view woman only (see Docs/systems/stage.md).
 func _can_be_modern(actor: ScreenplayActor) -> bool:
-	return actor.gender == &"gender.female" and actor.race_id == &"race.human" and actor.body_id != &"body.fighter" and not actor.is_small and not actor.has_beard and not actor.has_beads \
+	return actor.gender == &"gender.female" and actor.race_id == &"race.human" and not actor.body_id in [&"body.fighter", &"body.stout"] and not actor.is_small and not actor.has_beard and not actor.has_beads \
 		and MODERN_CLASSES.has(actor.class_id) and MODERN_HATS.has(actor.hat_id) and not UNMODERN_HAIRS.has(actor.hair_id)
 
 

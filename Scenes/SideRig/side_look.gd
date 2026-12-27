@@ -11,8 +11,10 @@ extends RefCounted
 ## BARE_CHEST: knee trousers and bandages. WRAP: the same under a jacket
 ## with crossed collar. GOWN: to the ankles, wide sleeves. TUNIC: the same
 ## coat to the knees, bracers, boots. CHILD_COAT: to the knee, over trousers,
-## with cloth shoes. CHILD_SHIRT: a short one, barefoot.
-enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, CHILD_COAT, CHILD_SHIRT }
+## with cloth shoes. CHILD_SHIRT: a short one, barefoot. APRON, PLAIN_COAT,
+## SILK, KASAYA: a crossed coat round a stout man, an innkeeper's, anyone's,
+## a rich man's with a jade pendant, or under a monk's robe.
+enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, CHILD_COAT, CHILD_SHIRT, APRON, PLAIN_COAT, SILK, KASAYA }
 enum Weapon { NONE, SWORD, SPEAR }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
 ## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. PONYTAIL:
@@ -21,7 +23,8 @@ enum Weapon { NONE, SWORD, SPEAR }
 ## one on top. A head that has no such cut wears its nearest.
 enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED, PONYTAIL, HALF_UP, BUNS, TUFT }
 ## CAP: a scholar's, with two ribbons. TURBAN: rolled round the head.
-enum Hat { NONE, CAP, TURBAN }
+## RICH_CAP: tall, with a gold border and a jade.
+enum Hat { NONE, CAP, TURBAN, RICH_CAP }
 
 ## Nothing of it hangs.
 const CLOSE_CUTS: Array[Hair] = [Hair.CROPPED, Hair.TOPKNOT, Hair.SHAVED]
@@ -31,13 +34,14 @@ var body: SideBodies.Kind = SideBodies.Kind.WOMAN
 var outfit: Outfit = Outfit.ROBE
 var weapon: Weapon = Weapon.NONE
 var hair: Hair = Hair.LONG
-## So far only a slender man has hats made for his head.
+## So far the slender and the stout man have hats made for their heads.
 var hat: Hat = Hat.NONE
 ## In a girl's short hair.
 var has_flower: bool = false
 ## Worn by men so far.
 var has_headband: bool = false
 var has_beard: bool = false
+var has_long_beard: bool = false
 var has_beads: bool = false
 var palette: SidePalette
 

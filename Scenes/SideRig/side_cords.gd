@@ -54,7 +54,10 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 	var out: Dictionary[int, Cord] = {}
 	if look.body == SideBodies.Kind.CHILD:
 		return _get_child_cords(look)
-	if SideBodies.get_body(look.body).head == SideBody.Head.SCHOLAR:
+	var head := SideBodies.get_body(look.body).head
+	if head == SideBody.Head.STOUT:
+		return out
+	if head == SideBody.Head.SCHOLAR:
 		_add_scholars_hair(out, look)
 	elif not SideLook.CLOSE_CUTS.has(look.hair):
 		out.merge(_long_hair)

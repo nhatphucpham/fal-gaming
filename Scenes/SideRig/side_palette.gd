@@ -83,6 +83,25 @@ const _CHILD_SHIRT: Dictionary[int, Color] = {
 	PANTS: Color("8a6a55"), PANTS_DARK: Color("634537"), PANTS_FAR: Color("6f5243"), PANTS_FAR_DARK: Color("543a30"),
 	SASH: Color("e2563d"), SASH_DARK: Color("a83a2c"), HAIR: Color("33262c"), HAIR_LIGHT: Color("75606a"), RIBBON: Color("e2563d"), IRIS: Color("4e2a26"),
 }
+## Blue coat with a cream border, apron, red sash and headcloth.
+const _APRON: Dictionary[int, Color] = {
+	SKIN: Color("f6bf94"), SKIN_DARK: Color("d98a68"), SKIN_FAR: Color("e0a47e"), COAT: Color("3d69b0"), COAT_DARK: Color("294a87"), COAT_LIGHT: Color("6f9ad6"),
+	GOLD: Color("f6e3b8"), GOLD_SHADE: Color("e3c5a2"), WRAP: Color("fff1d4"), WRAP_DARK: Color("e3c5a2"), PANTS: Color("7a5a4c"), PANTS_DARK: Color("573c38"),
+	BOOT: Color("4b2c30"), BOOT_DARK: Color("341d25"), SOLE: Color("e2c394"), SASH: Color("c9472f"), SASH_DARK: Color("92302a"),
+	HAIR: Color("33222c"), HAIR_LIGHT: Color("6d5260"), IRIS: Color("4a2a22"), RIBBON: Color("c9472f"), KNOT: Color("34264a"),
+}
+## Purple silk with gold, dark trousers.
+const _SILK: Dictionary[int, Color] = {
+	SKIN: Color("fbcda6"), SKIN_DARK: Color("e0977a"), SKIN_FAR: Color("e8b38f"), COAT: Color("7d3b86"), COAT_DARK: Color("582661"), COAT_LIGHT: Color("ab6bb4"),
+	GOLD: Color("f2bf4a"), GOLD_SHADE: Color("c78a2b"), PANTS: Color("463a63"), PANTS_DARK: Color("30264a"), BOOT: Color("2c2338"), BOOT_DARK: Color("1d1628"), SOLE: Color("fff1d4"),
+	SASH: Color("f2bf4a"), SASH_DARK: Color("c78a2b"), HAIR: Color("4a3b3c"), HAIR_LIGHT: Color("8c7772"), RIBBON: Color("34264a"),
+}
+## A monk's orange robe (the coat) over brown sleeves (WRAP).
+const _KASAYA: Dictionary[int, Color] = {
+	SKIN: Color("e9ad7e"), SKIN_DARK: Color("c57d58"), SKIN_FAR: Color("d3966c"), COAT: Color("f08a2c"), COAT_DARK: Color("c2611f"), WRAP: Color("a86f3d"), WRAP_DARK: Color("7e4d2b"),
+	GOLD: Color("7e4d2b"), GOLD_SHADE: Color("7e4d2b"), PANTS: Color("8b7a62"), PANTS_DARK: Color("665745"), BOOT: Color("5b4638"), BOOT_DARK: Color("403029"), SOLE: Color("e8d3aa"),
+	SASH: Color("7e4d2b"), SASH_DARK: Color("5b351f"), RIBBON: Color("7e4d2b"), BEADS: Color("5a2f22"),
+}
 const _TANNED: Dictionary[int, Color] = {
 	SKIN: Color("e6a77c"), SKIN_DARK: Color("b96f52"), SKIN_FAR: Color("c88b67"), SKIN_SHADE: Color("c47a5d"), SKIN_LIGHT: Color("f6d3b4"),
 	SKIN_MID: Color("d99770"), STUBBLE: Color("c98f70"),
@@ -116,6 +135,7 @@ func _init(outfit: SideLook.Outfit = SideLook.Outfit.ROBE) -> void:
 		SideLook.Outfit.MODERN: _MODERN, SideLook.Outfit.BARE_CHEST: _BARE_CHEST, SideLook.Outfit.WRAP: _WRAP,
 		SideLook.Outfit.GOWN: _GOWN, SideLook.Outfit.TUNIC: _TUNIC,
 		SideLook.Outfit.CHILD_COAT: _CHILD_COAT, SideLook.Outfit.CHILD_SHIRT: _CHILD_SHIRT,
+		SideLook.Outfit.APRON: _APRON, SideLook.Outfit.PLAIN_COAT: _APRON, SideLook.Outfit.SILK: _APRON.merged(_SILK, true), SideLook.Outfit.KASAYA: _APRON.merged(_KASAYA, true),
 	}
 	var preset: Dictionary = presets.get(outfit, {})
 	if outfit == SideLook.Outfit.BARE_CHEST or outfit == SideLook.Outfit.WRAP:

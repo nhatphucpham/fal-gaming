@@ -14,7 +14,7 @@ extends RefCounted
 const NONE: float = INF
 
 ## Whose face it has; see SideHeads.
-enum Head { WOMAN, MAN, SCHOLAR, CHILD }
+enum Head { WOMAN, MAN, SCHOLAR, CHILD, STOUT }
 
 var head: Head = Head.WOMAN
 var abdomen: float = 13.0
@@ -40,6 +40,9 @@ var chest_height: float = 68.3
 var head_depth: float = 0.0
 ## How fast it walks and runs, sprints, and skips, beside them.
 var pace := Vector3.ONE
+## Where a hand held up over the head goes, for an arm too short to pass
+## before the face; ZERO: where the clip says.
+var overhead: Vector2 = Vector2.ZERO
 ## Near and far shoulder: how far ahead of the neck, how much a twist adds,
 ## and between which bounds.
 var shoulders: Array[Vector4] = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
@@ -78,6 +81,8 @@ var gait: SideGait
 var manners: Dictionary[StringName, StringName] = {}
 ## Raised arms always pass the front, in common clips too.
 var has_natural_arms: bool = false
+## The trunk is SideStoutShape, whose belly SideBelly swings.
+var has_belly: bool = false
 ## Children: no weapon and no blow is ever theirs.
 var is_harmless: bool = false
 

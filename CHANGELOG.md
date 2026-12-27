@@ -53,6 +53,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   with a fist of rock; steps, kicks and landings raise dust.
 - Five more things a script can ask for: "đọc sách", "viết chữ", "phe phẩy
   quạt", "uống trà", "ngâm thơ". Whoever does them goes on until told otherwise.
+- Films: stout men ("mập", "béo", "bụng phệ") are played by a side-view figure
+  with a belly that bounces and trails behind his steps: an innkeeper ("tạp
+  dề"), a rich man ("áo gấm", "mũ phú hộ"), a monk ("cà sa") or anyone in a
+  coat, with headcloth ("quấn khăn"), short or long beard and any weapon.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

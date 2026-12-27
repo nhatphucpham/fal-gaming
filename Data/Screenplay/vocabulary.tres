@@ -328,7 +328,11 @@ hats = Dictionary[String, StringName]({
 "khăn nho": &"hat.scholar",
 "mũ nho": &"hat.scholar",
 "khăn xếp": &"hat.turban",
-"khăn đóng": &"hat.turban"
+"khăn đóng": &"hat.turban",
+"quấn khăn": &"hat.band",
+"khăn quấn": &"hat.band",
+"phú hộ": &"hat.rich",
+"bá hộ": &"hat.rich"
 })
 builds = Dictionary[String, StringName]({
 "to lớn": &"build.big",
@@ -347,7 +351,7 @@ builds = Dictionary[String, StringName]({
 "bé trai": &"body.boy",
 "cậu bé": &"body.boy",
 "râu": &"build.beard",
-"râu dài": &"build.beard",
+"râu dài": &"build.long_beard",
 "có râu": &"build.beard",
 "áo dài": &"build.robe",
 "áo choàng": &"build.robe",
@@ -378,7 +382,20 @@ builds = Dictionary[String, StringName]({
 "kiếm sĩ": &"body.swordsman",
 "hiệp khách": &"body.swordsman",
 "áo ngắn": &"build.tunic",
-"áo chẽn": &"build.tunic"
+"áo chẽn": &"build.tunic",
+"mập": &"body.stout",
+"mập mạp": &"body.stout",
+"béo": &"body.stout",
+"to béo": &"body.stout",
+"béo tốt": &"body.stout",
+"bụng phệ": &"body.stout",
+"tạp dề": &"build.apron",
+"đeo tạp dề": &"build.apron",
+"áo gấm": &"build.silk",
+"áo lụa": &"build.silk",
+"áo cà sa": &"build.monk",
+"cà sa": &"build.monk",
+"áo tu": &"build.monk"
 })
 voice_tones = Dictionary[String, StringName]({
 "trầm": &"tone.low",

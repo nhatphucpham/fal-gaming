@@ -49,6 +49,11 @@ var grab: float = 0.0
 ## How far apart two hands are on a spear.
 var spear_gap: float = 0.0
 
+## How a heavy belly lags behind the body, and how far the hem over it is
+## lifted (degrees ahead and behind, units sideways); see SideBelly.
+var belly := Vector3.ZERO
+var hem := Vector3.ZERO
+
 ## The weapon was thrown: its joints are where it flies or sticks.
 var is_weapon_free: bool = false
 
