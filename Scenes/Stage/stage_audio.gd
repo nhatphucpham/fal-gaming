@@ -16,12 +16,16 @@ const ACTION_SOUNDS: Dictionary[StringName, StringName] = {
 	&"act.raise": &"sword_draw", &"act.block": &"sword_draw", &"act.hit": &"hit_heavy", &"act.dodge": &"swing", &"act.jump": &"swing", &"act.appear": &"spell", &"act.vanish": &"spell",
 }
 
+## Added to a sound's own loudness by how loud the script wants it.
+const LEVELS_DB: Dictionary[StringName, float] = {&"level.soft": -10.0, &"level.normal": 0.0, &"level.loud": 5.0}
+
 var _voice := AudioStreamPlayer.new()
 var _music_bus: int = -1
 var _music_db: float = 0.0
 var _duck: float = 0.0
 ## The music the script asked for last; empty for none.
 var _music_id: StringName = &""
+var _music_level_id: StringName = &"level.normal"
 
 
 func _ready() -> void:
@@ -49,16 +53,21 @@ func is_speaking() -> bool:
 	return _voice.playing
 
 
-func play_music(music_id: StringName) -> void:
+func play_music(music_id: StringName, level_id: StringName = &"level.normal") -> void:
 	_music_id = music_id
-	Sound.play_music(music_id)
+	_music_level_id = level_id
+	Sound.play_music(music_id, LEVELS_DB[level_id])
+
+
+func play_sound(sound_id: StringName, level_id: StringName) -> void:
+	Sound.play(sound_id, LEVELS_DB[level_id])
 
 
 ## Holds the voice and silences the music, which starts over afterwards.
 func set_paused(is_paused: bool) -> void:
 	_voice.stream_paused = is_paused
 	if _music_id != &"":
-		Sound.play_music(&"" if is_paused else _music_id)
+		Sound.play_music(&"" if is_paused else _music_id, LEVELS_DB[_music_level_id])
 
 
 ## Ends the voice and the stage's own music (never another screen's).

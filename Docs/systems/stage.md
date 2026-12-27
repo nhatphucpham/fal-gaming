@@ -56,6 +56,7 @@ does not use the battle simulation.
 | --- | --- | --- |
 | `StageView.open(screenplay, voices := {})` | method | Ready at the beginning, stopped |
 | `play()`, `pause()`, `rewind()` | methods | |
+| `seek_scene(line_number)` | method | To the start of the scene that line of the script is in, stopped |
 | `show_poster()` | method | A still with the cast and the title; `rewind()` before playing |
 | `advance(delta: float)` | method | Steps by hand (tests, films) |
 | `time`, `timeline.total_seconds` | properties | Seconds |

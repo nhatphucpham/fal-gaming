@@ -83,14 +83,17 @@ func toggle_play() -> void:
 	_update_playing()
 
 
-func edit() -> ScreenplayEditor:
+## Opens the script to be written; every change is saved at once.
+func edit() -> ScreenplayBuilder:
 	stage.pause()
 	_update_playing()
-	var editor := ScreenplayEditor.new()
-	editor.text = source
-	editor.closed.connect(_on_edited)
-	add_child(editor)
-	return editor
+	var builder := ScreenplayBuilder.new(source)
+	var scene := [0]
+	builder.changed.connect(func(text: String) -> void: ScreenplayShelf.save(file_name, text))
+	builder.scene_requested.connect(func(line_number: int) -> void: scene[0] = line_number)
+	builder.closed.connect(func() -> void: _on_edited(builder.draft.get_text(), scene[0]))
+	add_child(builder)
+	return builder
 
 
 func _open_source(text: String) -> void:
@@ -126,12 +129,18 @@ func _show_problems() -> void:
 	_status.text = "\n".join(lines) if not lines.is_empty() else tr("STUDIO_EMPTY")
 
 
-func _on_edited(text: String) -> void:
-	if text == source:
-		return
-	ScreenplayShelf.save(file_name, text)
-	_open_source(text)
-	_fill_picker()
+# `scene_line` is the heading of the scene the writer asked to see, or 0.
+func _on_edited(text: String, scene_line: int) -> void:
+	if text != source:
+		ScreenplayShelf.save(file_name, text)
+		await _open_source(text)
+		if not is_inside_tree():
+			return
+		_fill_picker()
+	if scene_line > 0 and _is_ready_to_play:
+		stage.seek_scene(scene_line)
+		stage.play()
+		_update_playing()
 
 
 func _create_new() -> void:

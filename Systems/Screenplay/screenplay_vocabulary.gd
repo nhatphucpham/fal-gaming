@@ -42,6 +42,13 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 @export var sounds: Dictionary[String, StringName] = {}
 @export var musics: Dictionary[String, StringName] = {}
 @export var ratios: Dictionary[String, StringName] = {}
+## How loud a sound or music is.
+@export var levels: Dictionary[String, StringName] = {}
+## How the film goes over to a new scene.
+@export var transitions: Dictionary[String, StringName] = {}
+## The service's voices, by name, with whom they suit. Only offered to the
+## writer: any other name is passed on to the service as it is.
+@export var voices: Dictionary[String, StringName] = {}
 ## Small words skipped between an action and what it acts on.
 @export var fillers: Array[String] = []
 
@@ -108,6 +115,17 @@ func suggest(table: Dictionary, text: String) -> String:
 			best = phrase
 			best_score = score
 	return best
+
+
+## One phrase per id, the first given.
+static func first_phrases(table: Dictionary) -> Array[String]:
+	var phrases: Array[String] = []
+	var seen: Dictionary[Variant, bool] = {}
+	for phrase: String in table:
+		if not seen.has(table[phrase]):
+			seen[table[phrase]] = true
+			phrases.append(phrase)
+	return phrases
 
 
 ## True when `subject` begins with `words` and the next letter, if any,

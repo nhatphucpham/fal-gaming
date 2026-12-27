@@ -32,6 +32,8 @@ var _play: Screenplay
 var _voices: Dictionary[ScreenplayCue, AudioStream] = {}
 var _next_cue: int = 0
 var _next_placement: int = 0
+## How many scenes have begun.
+var _scene_count: int = 0
 var _cast: Dictionary[String, StageActor] = {}
 ## [time, Callable] to run when the clock gets there.
 var _later: Array[Array] = []
@@ -125,6 +127,7 @@ func rewind() -> void:
 	time = 0.0
 	_next_cue = 0
 	_next_placement = 0
+	_scene_count = 0
 	_is_ending = false
 	_step_at = 0.0
 	_audio.stop()
@@ -134,6 +137,30 @@ func rewind() -> void:
 	_clear_stage()
 	_backdrop.show_place(&"place.mountain", &"time.day")
 	_weather.weather_id = &"weather.clear"
+
+
+## Goes to the start of the scene that `line_number` of the script is in,
+## stopped, with the music that plays by then.
+func seek_scene(line_number: int) -> void:
+	rewind()
+	var music: ScreenplayCue
+	var scenes := 0
+	for index: int in _play.cues.size():
+		var cue := _play.cues[index]
+		if cue.line_number > line_number:
+			break
+		if cue.kind == ScreenplayCue.MUSIC:
+			music = cue
+		elif cue.kind == ScreenplayCue.SCENE:
+			time = cue.start
+			_next_cue = index
+			_scene_count = scenes
+			scenes += 1
+	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].scene <= _scene_count and scenes > 0:
+		_next_placement += 1
+	if music != null and music.start < time:
+		_audio.play_music(music.id, music.level_id)
+		_audio.set_paused(true)
 
 
 func _process(delta: float) -> void:
@@ -200,13 +227,14 @@ func _run_due() -> void:
 		var cue := _play.cues[_next_cue]
 		_next_cue += 1
 		if cue.kind == ScreenplayCue.SCENE:
+			_scene_count += 1
 			_open_scene(cue)
 		_place_due(cue.start)
 		_start_cue(cue)
 
 
 func _place_due(until: float) -> void:
-	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].time <= until:
+	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].scene <= _scene_count and timeline.placements[_next_placement].time <= until:
 		var placement := timeline.placements[_next_placement]
 		_next_placement += 1
 		_get_actor(placement.actor).place(placement.x, -1.0 if placement.x > 0.0 else 1.0)
@@ -218,12 +246,12 @@ func _start_cue(cue: ScreenplayCue) -> void:
 			_start_line(cue, _get_actor(cue.actor))
 		ScreenplayCue.NARRATE:
 			_start_line(cue, null)
-		ScreenplayCue.ACT:
+		ScreenplayCue.ACT when cue.id != &"act.stand":
 			_start_action(cue)
 		ScreenplayCue.MUSIC:
-			_audio.play_music(cue.id)
+			_audio.play_music(cue.id, cue.level_id)
 		ScreenplayCue.SOUND:
-			Sound.play(cue.id)
+			_audio.play_sound(cue.id, cue.level_id)
 		ScreenplayCue.CARD:
 			_captions.show_card(cue.text, cue.seconds)
 		ScreenplayCue.EFFECT:
@@ -239,7 +267,9 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
 	_troupe.modulate = _backdrop.light.tint if _shade.visible else Color.WHITE
 	_screen_fx.clear()
-	if _shade.visible:
+	if cue.transition_id == &"transition.flash":
+		_screen_fx.flash()
+	elif _shade.visible and cue.transition_id == &"transition.fade":
 		_screen_fx.fade_to(1.0, 0.0)
 		_screen_fx.advance(1.0)
 		_screen_fx.fade_to(0.0, SCENE_FADE_SEC)

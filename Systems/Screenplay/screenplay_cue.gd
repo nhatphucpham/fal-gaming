@@ -32,12 +32,17 @@ var weather_id: StringName = &"weather.clear"
 ## `skill`: the tactics skill whose look the action uses.
 var skill_id: StringName = &""
 var spot_id: StringName = &""
+## What is said or shown; a scene's own name, which only the writer sees.
 var text: String = ""
 var mood_id: StringName = &"mood.neutral"
 var voice: String = ""
 var voice_style: VoiceStyle
 ## Seconds the script asks for; below 0 the cue's own length.
 var asked_seconds: float = -1.0
+## How loud a sound or music is.
+var level_id: StringName = &"level.normal"
+## How the film goes over to this scene.
+var transition_id: StringName = &"transition.fade"
 
 # Set by StageTimeline.
 var start: float = 0.0
