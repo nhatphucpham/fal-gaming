@@ -11,7 +11,7 @@ extends RefCounted
 ## What a hand holds; a bun has one bite less for every step above BUN, up
 ## to three, so it stays the last.
 enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, LEAF_FAN, INCENSE, BETEL, NEEDLE, HANDKERCHIEF, BOWL, BUN }
-enum Table { NONE, DESK, TEA, BENCH }
+enum Table { NONE, DESK, TEA, BENCH, BRAZIER }
 
 ## The reference's units on a body whose legs are the clips' size; things
 ## are made to measure for the others.

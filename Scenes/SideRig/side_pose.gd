@@ -26,7 +26,7 @@ enum {
 	FEM, SWAY, ROLL, ## Gait dress: 1 walk, 2 run; hip sway and roll.
 	TILT, GAZE, NOD, BLUSH, ## The face seen from the front.
 	IN_PLACE, RUSH, ## A gait seen from front or back; how hard it sprints.
-	HOLD, TWO, SA, GF, SPAN, ## A shaft in the near hand (1 spear, 2 cane, 3 broom); the far hand on it too; where it points; how far the hands are from its butt and from each other.
+	HOLD, TWO, SA, GF, SPAN, ## A shaft in the near hand (see SideShaft); the far hand on it too; where it points; how far the hands are from its butt and from each other.
 	PLANT, LOOSE, KX, KY, ## A cane or broom whose tip stands at KX, KY and the hands follow it; it stands there alone.
 	PROP, USE, ## SideProps in the near hand; how far it is opened, tipped or turned.
 	TABLE, SET, WORD, ## SideProps furniture; how far it stands there; how much is written.
@@ -36,6 +36,7 @@ enum {
 	LIPS, BROW, TEAR, LOOK_X, LOOK_Y, PUFF, JAW, ## A face a clip makes, see SideChildFace and SideElderFace; EYES says more there too.
 	WHIRL, SKETCH, FLARE, ## How far a pinwheel has turned and a drawing on the ground has come, see SideToys; the skirt spread by a spin.
 	SHAKE, ## How hard it shivers.
+	WARD, ## How far a dome of light stands before the body, see SideLight.
 	COUNT,
 }
 
@@ -50,7 +51,7 @@ const NAMES: Dictionary[String, int] = {
 	"oF": O, "oB": O_B, "qF": Q, "qB": Q_B, "lips": LIPS, "brow": BROW, "tear": TEAR, "look_x": LOOK_X, "look_y": LOOK_Y, "puff": PUFF,
 	"prop": PROP, "use": USE, "table": TABLE, "set": SET, "word": WORD, "whirl": WHIRL, "sketch": SKETCH, "flare": FLARE,
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
-	"shake": SHAKE,
+	"shake": SHAKE, "ward": WARD,
 	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW,
 }
 ## These jump to the new value instead of blending.

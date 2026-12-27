@@ -1,6 +1,7 @@
 class_name SideGrip
 extends RefCounted
-## A sword's hilt in one or two fists, drawn as a hand really holds it: the
+## A sword's hilt in one or two fists, or what carries a light (SideShaft.
+## has_light), drawn as a hand really holds it: the
 ## back of the hand runs on from the wrist, four fingers lie across the
 ## hilt from the knuckles, the thumb along it towards the guard.
 
@@ -12,6 +13,8 @@ const _FINGERS: Array[Vector2] = [Vector2(2.5, 2.5), Vector2(0.95, 2.75), Vector
 
 static func holds(s: SideSubject, side: int) -> bool:
 	const REACH: float = 5.5
+	if s.has_light:
+		return s.v[SidePose.LOOSE] <= 0.0 and (side == SideRig.NEAR or s.v[SidePose.TWO] > _DUO)
 	if s.is_bare or s.v[SidePose.SHEATHED] > 0.0:
 		return false
 	if side == SideRig.NEAR:
@@ -30,9 +33,18 @@ static func _get_guard(s: SideSubject) -> float:
 	return lerpf(s.frame.body.guard_at.x, s.frame.body.guard_at.y, s.v[SidePose.DUO])
 
 
+## How much of the near hand's fingers is seen, 0..1: from the side we look
+## at the back of the hand and only their ends show, from the front at all
+## of them, from behind at none. The far hand shows us its fingers.
+static func get_shown(s: SideSubject, side: int) -> float:
+	return clampf(0.3 + 0.7 * s.frame.sine, 0.0, 1.0) if side == s.near else 1.0
+
+
 # The palm, with x along the blade.
 static func _get_place(s: SideSubject) -> Transform2D:
 	var hand := s.at[SideRig.HA]
+	if s.has_light:
+		return Transform2D((s.at[SideShaft.get_head(s.v)] - hand).angle(), hand)
 	var ahead := s.at[SideRig.MOUTH] if s.v[SidePose.SHEATHED] > 0.0 else s.at[SideRig.TIP]
 	return Transform2D((ahead - hand).angle(), hand)
 
@@ -92,17 +104,32 @@ static func paint_fist(brush: SideBrush, s: SideSubject, side: int) -> void:
 	var mirror := -1.0 if s.frame.cosine < 0.0 else 1.0
 	var curl := -mirror if across * mirror < -0.8 or (along < 0.0 and across * mirror < 0.0) else mirror
 	place.y = place.x.orthogonal() * -curl
-	var at := 0.0 if side == SideRig.NEAR else _FAR_ALONG
+	var at := 0.0
+	if side == SideRig.FAR:
+		at = (s.at[SideRig.HA_B] - place.origin).dot(place.x) if s.has_light else _FAR_ALONG
+	var shown := get_shown(s, side)
+	var hidden := 1.0 - shown
 	var skin := s.colors[SidePalette.SKIN] if side == SideRig.NEAR else s.colors[SidePalette.SKIN].lerp(s.colors[SidePalette.SKIN_FAR], 0.7)
-	brush.add(SideBrush.limb(place * Vector2(at + 0.6, -2.1), place * Vector2(at + 4.0, -1.75), 1.25, 1.05), skin)
-	brush.add(SideBrush.limb(wrist, place * Vector2(at - 0.1, -0.7), 2.0, 2.75), skin)
+	brush.add(SideBrush.limb(place * Vector2(at + 0.6, -2.1 + 0.5 * hidden), place * Vector2(at + 2.7 + 1.3 * shown, -1.75 + 0.35 * hidden), 1.25, 1.05), skin)
+	brush.add(SideBrush.limb(wrist, place * Vector2(at - 0.1, -0.7 + 0.8 * hidden), 2.0, 2.75), skin)
 	var ends := PackedVector2Array()
 	for finger: Vector2 in _FINGERS:
-		ends.append(Vector2(at + finger.x + 0.32 * along * finger.y, 0.1 + finger.y))
+		ends.append(Vector2(at + finger.x + 0.32 * along * finger.y, 0.1 + finger.y * (0.86 + 0.14 * shown)))
 		brush.add(SideBrush.limb(place * Vector2(at + finger.x, 0.1), place * ends[-1], 1.15, 1.02), skin)
 	brush.flush()
+	_paint_creases(brush, place, at, ends, shown if side == s.near else -1.0)
+
+
+# Between the fingers, and along the thumb. `shown`: -1 for the far hand.
+static func _paint_creases(brush: SideBrush, place: Transform2D, at: float, ends: PackedVector2Array, shown: float) -> void:
+	const NO_LINES: float = 0.12
+	const THUMB: float = 0.5
+	if shown >= 0.0 and shown <= NO_LINES:
+		return
+	var start := 0.12 + 0.72 * pow(1.0 - shown, 0.6) if shown >= 0.0 else -0.25
 	for index: int in 3:
 		var from := Vector2(at + (_FINGERS[index].x + _FINGERS[index + 1].x) / 2.0, 0.1)
 		var to := (ends[index] + ends[index + 1]) / 2.0
-		brush.trim(place * PackedVector2Array([from.lerp(to, 0.12 if side == SideRig.NEAR else -0.35), from.lerp(to, 1.25)]), SideBrush.INK, 0.42)
-	brush.trim(place * PackedVector2Array([Vector2(at + 1.2, -1.35), Vector2(at + 3.3, -1.0)]), SideBrush.INK, 0.36)
+		brush.trim(place * PackedVector2Array([from.lerp(to, start), from.lerp(to, 1.25)]), SideBrush.INK, 0.42)
+	if shown < 0.0 or shown > THUMB:
+		brush.trim(place * PackedVector2Array([Vector2(at + 1.2, -1.35), Vector2(at + 3.3, -1.0)]), SideBrush.INK, 0.36)

@@ -12,11 +12,16 @@ extends RefCounted
 const INK: StringName = &"ink"
 const BURST: StringName = &"burst"
 const GATHER: StringName = &"gravity"
+const CHARGE: StringName = &"charge"
+const TRACE: StringName = &"trace"
 const BLOW: StringName = &"blow"
 ## A fist's effects are this far past the hand.
 const _PAST_HAND: float = 5.0
 ## Kinds that belong to the weapon, not to the ground beside the body.
 const _AT_JOINTS: Dictionary[StringName, int] = {&"click": SideRig.MOUTH, &"glint": SideRig.TIP, &"steam": SideRig.HA}
+
+## Kinds that belong to the light of a torch, wand or staff.
+const _AT_LIGHT: Array[StringName] = [&"flash", CHARGE, TRACE, &"rune", &"embers"]
 
 var ink: SideInk
 
@@ -59,6 +64,8 @@ func _add(kind: StringName, cue: SideKeys.Cue, frame: SideFrame, travel: float, 
 	fx.seed_number = roundi(cue.frame)
 	if _AT_JOINTS.has(kind):
 		fx.at = frame.at[_AT_JOINTS[kind]] + cue.offset
+	elif _AT_LIGHT.has(kind):
+		fx.at = frame.at[SideShaft.get_head(frame.pose.v)] + cue.offset
 	elif kind == &"stomp":
 		var feet := Vector2(frame.at[SideRig.AN].x, frame.at[SideRig.AN_B].x)
 		fx.at = Vector2(maxf(feet.x, feet.y) + 3.0, 0.0)
@@ -78,15 +85,37 @@ func _place_blow(fx: SideFx, cue: SideKeys.Cue, frame: SideFrame) -> void:
 	fx.at = end + way * (-_PAST_HAND if is_spear else _PAST_HAND)
 
 
-func step(trail: Array[SideMotion.TrailPoint], frames: float) -> void:
+## How bright magic makes the light it comes from, 0..1.
+func get_power() -> float:
+	const FADE_FRAMES: float = 16.0
+	var power := 0.0
+	for fx: SideFx in _effects:
+		if fx.kind == CHARGE:
+			power = maxf(power, fx.age / fx.size if fx.age < fx.size else 0.0)
+		elif fx.kind == &"flash":
+			power = maxf(power, 1.0 - fx.age / FADE_FRAMES)
+	return power
+
+
+func step(trail: Array[SideMotion.TrailPoint], frames: float, travel: float) -> void:
 	for index: int in range(_effects.size() - 1, -1, -1):
 		_effects[index].age += frames
+		_follow_light(_effects[index], trail[-1].tip + Vector2(travel, 0.0))
 		if _effects[index].is_over():
 			_effects.remove_at(index)
 	if ink != null:
 		ink.follow(trail, frames)
 		if ink.is_over():
 			ink = null
+
+
+# `light`: where it is on the ground the figure walks on.
+func _follow_light(fx: SideFx, light: Vector2) -> void:
+	var place := light - Vector2(fx.travel, 0.0)
+	if fx.kind == CHARGE:
+		fx.at = place
+	elif fx.kind == TRACE and fx.age <= SideMagicFx.TRACE_FRAMES:
+		fx.path.append(place - fx.at)
 
 
 func paint(canvas: ShapeCanvas, motion: SideMotion, is_front: bool) -> void:

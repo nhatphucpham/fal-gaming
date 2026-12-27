@@ -38,6 +38,7 @@ static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
 			SideLook.Weapon.NONE: SideWeapon, SideLook.Weapon.SWORD: SideSword, SideLook.Weapon.SPEAR: SideSpear,
 			SideLook.Weapon.CANE: SideCane, SideLook.Weapon.BROOM: SideBroom,
 			SideLook.Weapon.BOW: SideBow, SideLook.Weapon.SHIELD: SideShield, SideLook.Weapon.STAFF: SideStaff,
+			SideLook.Weapon.TORCH: SideTorch, SideLook.Weapon.WAND: SideWand,
 		}
 		_sets[kind] = scripts[kind].new()
 	return _sets[kind]

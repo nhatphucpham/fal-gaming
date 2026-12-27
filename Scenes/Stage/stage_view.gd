@@ -15,6 +15,8 @@ signal finished()
 
 const END_FADE_SEC: float = 0.8
 const SCENE_FADE_SEC: float = 0.7
+## When a staff hits the ground in `act.slam`.
+const SLAM_SEC: float = 0.78
 ## The skills' drawings are made for board figures; on the
 ## stage they are this many units per pixel.
 const SKILL_SCALE: float = 1.0 / 2.0
@@ -369,6 +371,8 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_later.append([cue.start + 0.6, func() -> void:
 			_fx.play(&"fx.dust", actor.position)
 			_camera.shake(0.5)])
+	elif cue.id == &"act.slam":
+		_later.append([cue.start + SLAM_SEC, _camera.shake.bind(0.9)])
 	elif cue.id == &"act.skill":
 		_start_skill(cue, actor, target)
 	_plan_blows(cue, actor, target)
@@ -389,7 +393,7 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 		if StageActions.has_missile(cue.id, actor.actor):
 			_later.append([lands - StageActions.FLIGHT_SEC, func() -> void:
 				var far := actor.get_chest() + Vector2(actor.facing * 120.0, 0)
-				_fx.play(&"fx.bolt" if actor.actor.class_id == &"class.mage" else &"fx.arrow", actor.get_launch(), 1.0, target.get_chest() if target != null else far)])
+				_fx.play(StageActions.get_missile(cue.id, actor.actor), actor.get_launch(), 1.0, target.get_chest() if target != null else far)])
 		_later.append([lands, _land_blow.bind(cue, actor, target, blow == blows - 1)])
 	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5:
 		_later.append([cue.get_end() - 0.45, func() -> void:

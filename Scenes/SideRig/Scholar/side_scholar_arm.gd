@@ -109,7 +109,7 @@ func _at(from: Vector2, ahead: float, out: float) -> Vector2:
 
 ## `has_upper`: from front and back, the upper arm is drawn with it.
 func paint(has_upper: bool = false) -> void:
-	var is_hand_last := is_slim and _s.is_full and not _shows_back_of_hand()
+	var is_hand_last := _s.is_full and (SideGrip.holds(_s, side) or is_slim and not _shows_back_of_hand())
 	if not is_hand_last:
 		paint_hand()
 	_brush.add(outline, _coat)
@@ -166,9 +166,12 @@ func _paint_bracer() -> void:
 
 
 ## A thin hand: open, a fist, or two fingers stretched while the other hand
-## has a sword. A hand on a hilt is SideGrip's.
+## has a sword. A hand on a hilt is SideGrip's; seen from the side the dress
+## draws it later, over the sleeve.
 func paint_hand() -> void:
 	if SideGrip.holds(_s, side):
+		if _s.is_full:
+			SideGrip.paint_fist(_brush, _s, side)
 		return
 	var palm := _s.joint(SideRig.HA, side)
 	var skin := _s.colors[SidePalette.SKIN].lerp(_s.colors[SidePalette.SKIN_FAR], _dim)

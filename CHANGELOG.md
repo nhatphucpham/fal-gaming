@@ -85,6 +85,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Eleven more things a script can ask for: "ngồi", "kể chuyện", "nhai trầu",
   "xâu kim", "ho", "đấm lưng", "gọi", "khấn", "vuốt râu", "mắng", "quét sân".
   Whoever sits stays on the bench through small gestures until told otherwise.
+- Films: anybody can carry a torch ("đuốc", "cầm đuốc"), a short wand ("gậy
+  phép") or a mage's staff ("trượng phép"), each with its own way to stand,
+  walk, run, strike, guard, dodge and finish a fight. The torch burns, trails
+  its flame and lights its bearer; the staff is taller than its owner and held
+  in both hands but to slam it or to let light fly.
+- More things a script can ask for: "rón rén", "dò đường", "soi đường",
+  "châm lửa" (a brazier), "nện trượng", "quét trượng", "vẽ vòng phép". Whoever
+  holds nothing fitting makes a similar gesture.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces
@@ -173,6 +181,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: a hand on a weapon shows what the view lets us see of it: from the
+  side the back of the hand and the ends of the fingers, from the front the
+  whole grip, from behind no fingers.
+- Films: "gậy phép" now gives a short wand; the tall staff is "trượng phép".
 - Films: every side-view figure has a newly drawn head and neck, the same
   proportions from the side, three quarters, front and back; robes, girls' coats and
   old women's coats close round the legs; the far arm is slimmer when a

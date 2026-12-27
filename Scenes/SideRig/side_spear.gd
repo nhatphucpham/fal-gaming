@@ -3,7 +3,8 @@ extends SideWeapon
 ## A spear is one stiff thing in the near hand: it holds the shaft `gF` from
 ## the butt, and the spear points along `sa`. With `two` the far hand is on
 ## the shaft too, `span` further on; when that is out of reach it slides
-## closer and never lets go. HOLD 0 is a spear that was thrown.
+## closer and never lets go; below 0 it is on the other side of the near
+## hand. HOLD 0 is a spear that was thrown.
 
 const LENGTH: float = 120.0
 ## How far before the figure the shaft passes.
@@ -76,8 +77,8 @@ static func hold(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> float:
 	var hand := trunk.shoulders[SideRig.NEAR] + SideRig.dir(v[SidePose.U], body.upper_arm) + SideRig.dir(v[SidePose.L], body.forearm + SideRig.HAND)
 	var shoulder := trunk.shoulders[SideRig.FAR]
 	var span := v[SidePose.SPAN]
-	while span > 5.0 and (hand + SideRig.dir(v[SidePose.SA], span)).distance_to(shoulder) > body.get_reach() - 0.4:
-		span -= 0.5
+	while absf(span) > 5.0 and (hand + SideRig.dir(v[SidePose.SA], span)).distance_to(shoulder) > body.get_reach() - 0.4:
+		span -= 0.5 * signf(span)
 	var bones := SideRig.two_bone(shoulder, hand + SideRig.dir(v[SidePose.SA], span), body.upper_arm, body.forearm + SideRig.HAND, 1.0)
 	var upper := SideKeys.get_natural(bones.x, trunk.lean)
 	v[SidePose.U_B] = lerpf(v[SidePose.U_B], upper, two)

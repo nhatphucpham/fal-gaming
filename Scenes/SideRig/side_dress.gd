@@ -58,7 +58,7 @@ func _paint_full() -> void:
 # A drawn sword; at the hip its blade lies behind the body, with the
 # scabbard.
 func _paint_sword() -> void:
-	if not SideGrip.holds(_s, SideRig.NEAR):
+	if _s.has_spear or not SideGrip.holds(_s, SideRig.NEAR):
 		return
 	if SideGearPainter.is_at_hip(_s):
 		SideGrip.paint_hilt(_brush, _s)

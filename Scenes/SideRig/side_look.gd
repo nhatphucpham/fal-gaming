@@ -18,8 +18,9 @@ extends RefCounted
 ## the same clothes whole and closed. ELDER_COAT, ELDER_LONG_COAT: an old
 ## couple's wrapped coat over wide trousers, to the thigh or to the knee.
 enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, CHILD_COAT, CHILD_SHIRT, APRON, PLAIN_COAT, SILK, KASAYA, RAGS, HOMESPUN, ELDER_COAT, ELDER_LONG_COAT }
-## SHIELD: a sword with a round shield. STAFF: a mage's, with a light on top.
-enum Weapon { NONE, SWORD, SPEAR, CANE, BROOM, BOW, SHIELD, STAFF }
+## SHIELD: a sword with a round shield. STAFF: a mage's, taller than he is,
+## with a light on top. WAND: a short one with a crystal.
+enum Weapon { NONE, SWORD, SPEAR, CANE, BROOM, BOW, SHIELD, STAFF, TORCH, WAND }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
 ## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. PONYTAIL:
 ## tied high. HALF_UP: a knot on top, the rest down the back. BUNS: a girl's

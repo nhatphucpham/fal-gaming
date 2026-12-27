@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_test_poor_clips()
 	_test_elder_words()
 	_test_soldiers()
+	_test_lights()
 	_test_peoples()
 	_test_all_words()
 	if _failures == 0:
@@ -194,6 +195,33 @@ Pháp đánh Lính
 	_check(small.get_scale_factor() < usual.get_scale_factor(), "a small man is small")
 	small.free()
 	usual.free()
+
+
+# A torch, a wand and a staff, and what is done with them.
+func _test_lights() -> void:
+	var play := ScreenplayParser.parse("""Nhân vật Tuần: nam, đuốc
+Nhân vật Đồng: nữ, gậy phép
+Nhân vật Đạo: nam, trượng phép
+Cảnh: rừng trúc
+Tuần rón rén đến giữa
+Tuần soi đường
+Tuần châm lửa
+Đồng vẽ vòng phép
+Đạo quét trượng
+Đạo nện trượng
+Đồng đánh Tuần
+""")
+	_check(play.is_valid(), "the lights read: %s" % ", ".join(play.problems))
+	var weapons: Dictionary[String, SideLook.Weapon] = {"Tuần": SideLook.Weapon.TORCH, "Đồng": SideLook.Weapon.WAND, "Đạo": SideLook.Weapon.STAFF}
+	for actor_name: String in weapons:
+		_check(SideCasting.make_look(play.cast[actor_name]).weapon == weapons[actor_name], "%s holds the right thing" % actor_name)
+	var told: Array[StringName] = []
+	for cue: ScreenplayCue in play.cues:
+		told.append(cue.id)
+	for action_id: StringName in [&"act.sneak", &"act.look", &"act.light", &"act.rune", &"act.sweep_staff", &"act.slam", &"act.attack"]:
+		_check(told.has(action_id), "%s is understood" % action_id)
+	_check(StageActions.has_missile(&"act.attack", play.cast["Đồng"]) and not StageActions.has_missile(&"act.attack", play.cast["Tuần"]), "a wand's light flies, a torch strikes")
+	_check(not ScreenplayParser.parse("Nhân vật Tí: bé trai\nCảnh: rừng trúc\nTí nện trượng").is_valid(), "a child slams nothing")
 
 
 func _test_peoples() -> void:

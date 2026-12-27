@@ -115,6 +115,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	var performer := _play.cast[cue.actor]
 	cue.is_sprinting = action.get(StageActions.IS_SPRINT, false)
 	cue.is_skipping = action.get(StageActions.IS_SKIP, false)
+	cue.is_sneaking = action.get(StageActions.IS_SNEAK, false)
 	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER
 	if move == StageActions.Move.ENTER:
 		_plan_entrance(cue)

@@ -61,6 +61,8 @@ var far_arm := Transform2D.IDENTITY
 ## lifted (degrees ahead and behind, units sideways); see SideBelly.
 var belly := Vector3.ZERO
 var hem := Vector3.ZERO
+## Of the flame or magic at the end of what it holds; see SideFlame.
+var light := SideLight.State.new()
 
 ## The weapon was thrown: its joints are where it flies or sticks.
 var is_weapon_free: bool = false
@@ -185,7 +187,7 @@ func _place_sword() -> void:
 	var v := pose.v
 	var blade := v[SidePose.L] + v[SidePose.W] * 0.5 + v[SidePose.GRIP]
 	if v[SidePose.HOLD] > 0.0:
-		v[SidePose.SA] += _pass_haft_under(v[SidePose.SA], SideShaft.get_behind(v, body), SideShaft.get_swung(v))
+		v[SidePose.SA] += _pass_haft_under(SideShaft.get_aim(v), SideShaft.get_behind(v, body), SideShaft.get_swung(v))
 	elif v[SidePose.BARE] <= 0.0 and v[SidePose.SHEATHED] <= 0.0 and v[SidePose.PULL] <= 0.0:
 		blade += _pass_haft_under(blade, body.hilt_length - body.guard_at.x, 1.0 - v[SidePose.DUO])
 	var hand := local[SideRig.HA]

@@ -26,6 +26,9 @@ const DASH: Array[Vector4] = [Vector4(RUN_DOWN, -26, 6, 52), Vector4(0.46, -31, 
 const WALK_SWING: Array[Vector4] = [Vector4(WALK_DOWN, 0, 0, 0), Vector4(0.7, -11.5, 7.2, 54), Vector4(0.8, 3, 4.2, 16), Vector4(0.91, 15.6, 2.2, -11), Vector4(1, 0, 0, 0)]
 
 
+## How long a creeping step is beside a walk's.
+const SNEAK_SHARE: float = 0.72
+
 ## Length of a whole walking step.
 var walk_stride: float = 54.0
 ## The swinging foot of an easy run.
@@ -60,6 +63,17 @@ func make_walk(phase: float) -> SidePose:
 		v[SidePose.L + side] = v[SidePose.U + side] + 13.0 + 8.0 * sin(at - 0.6)
 		v[SidePose.W + side] = -9.0 * cos(at - 0.7)
 		v[SidePose.OPEN + side] = 0.65
+	return pose
+
+
+## A walk bent low, with short steps.
+func make_sneak(phase: float) -> SidePose:
+	const FIELDS: Dictionary[int, float] = {SidePose.HY: -4.2, SidePose.SP: 14.0, SidePose.BD: 7.0, SidePose.HD: 1.0}
+	var pose := make_walk(phase)
+	for field: int in FIELDS:
+		pose.v[field] += FIELDS[field]
+	for side: int in 2:
+		pose.v[SidePose.FOOT_X + side] *= SNEAK_SHARE
 	return pose
 
 
