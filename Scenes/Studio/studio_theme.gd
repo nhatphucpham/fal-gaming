@@ -95,9 +95,9 @@ static func _add_button(type: StringName, fill: Color, text: Color, radius: int 
 	if type != &"Button":
 		_theme.set_type_variation(type, &"Button")
 	var is_bare := fill.a == 0.0
-	var disabled := make_box(fill if is_bare else fill.lerp(GROUND, 0.6), radius, side_margin)
 	var boxes: Dictionary[StringName, StyleBox] = {
-		&"normal": make_box(fill, radius, side_margin), &"disabled": disabled, &"focus": StyleBoxEmpty.new(),
+		&"normal": _make_bare_box(side_margin) if is_bare else make_box(fill, radius, side_margin), &"focus": StyleBoxEmpty.new(),
+		&"disabled": _make_bare_box(side_margin) if is_bare else make_box(fill.lerp(GROUND, 0.6), radius, side_margin),
 		&"hover": make_box(PANEL if is_bare else fill.lightened(0.08), radius, side_margin),
 	}
 	var pressed := make_box(RAISED if is_bare else fill.darkened(0.14), radius, side_margin)
@@ -112,6 +112,16 @@ static func _add_button(type: StringName, fill: Color, text: Color, radius: int 
 	_theme.set_color(&"font_disabled_color", type, faded)
 	_theme.set_color(&"icon_disabled_color", type, faded)
 	_theme.set_constant(&"h_separation", type, 12)
+
+
+# Nothing to draw, not a clear box: each box is a draw call.
+static func _make_bare_box(side_margin: int) -> StyleBoxEmpty:
+	var box := StyleBoxEmpty.new()
+	box.content_margin_left = side_margin
+	box.content_margin_right = side_margin
+	box.content_margin_top = 10
+	box.content_margin_bottom = 10
+	return box
 
 
 static func _add_switch() -> void:

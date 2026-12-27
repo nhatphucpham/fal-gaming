@@ -28,7 +28,8 @@ var _title_button: PressButton
 var _status := Label.new()
 var _transport := StudioTransport.new()
 var _timeline := FilmTimeline.new()
-var _scene_list := SceneList.new()
+## Only on a wide window.
+var _scene_list: SceneList
 var _stage_box := Control.new()
 var _rows := VBoxContainer.new()
 var _header: HBoxContainer
@@ -196,7 +197,8 @@ func _show_film(plan: StageTimeline) -> void:
 	# Not the film before, under the problems of this one.
 	stage.visible = plan != null
 	_timeline.show_film(plan, _outline)
-	_scene_list.show_film(_outline)
+	if _scene_list != null:
+		_scene_list.show_film(_outline)
 	_transport.set_length(plan.total_seconds if plan != null else 0.0)
 	_update_playing()
 
@@ -243,7 +245,7 @@ func _update_playing() -> void:
 func _show_time() -> void:
 	_transport.show_time(stage.time)
 	_timeline.show_time(stage.time)
-	if _scene_list.visible:
+	if _scene_list != null:
 		_scene_list.show_time(stage.time)
 
 
@@ -322,7 +324,6 @@ func _add_middle() -> void:
 	stage.theme = StudioTheme.make_film_theme()
 	_stage_box.add_child(stage)
 	_middle.add_child(_stage_box)
-	_middle.add_child(_scene_list)
 	_rows.add_child(_middle)
 
 
@@ -365,7 +366,6 @@ func _connect_controls() -> void:
 	_transport.scene_step_pressed.connect(step_scene)
 	_transport.expand_pressed.connect(_toggle_expanded)
 	_timeline.scene_picked.connect(go_to_scene)
-	_scene_list.scene_picked.connect(go_to_scene)
 
 
 # Puts the commands and the list where the window has room for them.
@@ -380,12 +380,25 @@ func _arrange() -> void:
 		home.add_child(_commands)
 		if is_wide:
 			_middle.move_child(_commands, 0)
+		_set_up_scene_list(is_wide)
 	_header.visible = not _is_expanded
 	_commands.visible = not _is_expanded
 	_timeline.visible = not _is_expanded
 	_status.visible = _status.text != "" and not _is_expanded
-	_scene_list.visible = is_wide and not _is_expanded
+	if _scene_list != null:
+		_scene_list.visible = not _is_expanded
 	_show_time()
+
+
+func _set_up_scene_list(is_wanted: bool) -> void:
+	if is_wanted:
+		_scene_list = SceneList.new()
+		_scene_list.scene_picked.connect(go_to_scene)
+		_middle.add_child(_scene_list)
+		_scene_list.show_film(_outline)
+	elif _scene_list != null:
+		_scene_list.queue_free()
+		_scene_list = null
 
 
 func _toggle_expanded() -> void:

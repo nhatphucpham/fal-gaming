@@ -9,6 +9,16 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim is now laid out like a film studio: a timeline shows the whole
+  film, its scenes and when people speak, act, and sounds play; tap a scene to
+  go there. New controls: scene back and on, replay, sound, a large picture,
+  and on a computer the keyboard (space, arrows). A wide window has the
+  commands on the left and the list of scenes on the right.
+- "Phim của bạn" lists every film with its scenes and characters.
+- Room for templates, JSON import, files for agents and film export; these
+  buttons say so until they are ready.
+- A loading screen of our own, a film's countdown, in place of Godot's logo,
+  also on the web page, and an app icon.
 - Xưởng phim (studio), now the first screen: characters perform a script
   written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
@@ -173,6 +183,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- The studio has new colours, icons, switches and the Be Vietnam Pro font, made
+  for Vietnamese. On a computer the window opens wide, 1280 x 720.
 - Films: every side-view figure has a newly drawn head and neck, the same
   proportions from the side, three quarters, front and back; robes, girls' coats and
   old women's coats close round the legs; the far arm is slimmer when a
@@ -188,6 +200,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- The title on a film's poster no longer drops over the characters' legs when the
+  picture changes size.
 - Shop cards: a long unit name ("Trường Thương Vệ", "Phong Pháp Sư") no
   longer runs under the cost coin or off the card; it breaks into two
   lines.

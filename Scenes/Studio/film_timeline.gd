@@ -156,7 +156,7 @@ func _draw_strip() -> void:
 func _write_names(step: int) -> void:
 	var font := get_theme_default_font()
 	for second: int in range(0, int(_plan.total_seconds) + 1, step):
-		var at := Vector2(second * _px_per_sec + 8.0, RULER_HEIGHT - 5.0)
+		var at := Vector2(second * _px_per_sec + 13.0, RULER_HEIGHT - 5.0)
 		if at.x + MIN_MARK_PX * 0.6 < _strip.size.x:
 			_strip.draw_string(font, at, FilmOutline.as_clock(second), HORIZONTAL_ALIGNMENT_LEFT, -1, RULER_FONT_SIZE, StudioTheme.TEXT_DIM)
 	for index: int in _outline.scenes.size():

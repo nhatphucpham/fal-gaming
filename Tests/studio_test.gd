@@ -1,0 +1,110 @@
+extends SceneTree
+
+# Headless test of the loading screen and the studio's desk: the loading
+# screen opens Main and leaves, the timeline and the scene list know the
+# film, a tap and the arrows change scene, and the desk rearranges for a
+# tall and a wide window without anything running off its edge.
+
+const TEST_DIR: String = "user://screenplays_studio_test"
+const FILM: String = """Tên: Ba cảnh
+Nhân vật Lan: nữ, kiếm
+Chữ: Mở đầu
+Cảnh (Gặp gỡ): rừng trúc
+Nhạc: nhẹ nhàng
+Lan cúi chào
+Cảnh: làng quê
+Lan cười
+Cảnh: đèo núi, đêm
+Lan (buồn): Tạm biệt.
+"""
+const BOOT_FRAMES: int = 2000
+
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	await process_frame
+	(root.get_node(^"Voice") as VoiceService).enabled = false
+	ScreenplayShelf.user_dir = TEST_DIR
+	await _test_boot()
+	_test_outline()
+	await _test_desk()
+	for file_name: String in DirAccess.get_files_at(TEST_DIR):
+		DirAccess.remove_absolute(TEST_DIR.path_join(file_name))
+	DirAccess.remove_absolute(TEST_DIR)
+	print("studio_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(condition: bool, what: String) -> void:
+	if not condition:
+		_failures += 1
+		printerr("FAIL: %s" % what)
+
+
+func _test_boot() -> void:
+	var shares := 0.0
+	for step: Array in BootScreen.STEPS:
+		shares += step[2]
+	_check(shares > 0.9 and shares < 1.0, "the steps leave the last bit of the round for the film: %s" % shares)
+	var path: String = ProjectSettings.get_setting("application/run/main_scene")
+	var boot := (load(path) as PackedScene).instantiate()
+	_check(boot is BootScreen, "the tool starts with its loading screen")
+	root.add_child(boot)
+	for frame: int in BOOT_FRAMES:
+		await process_frame
+		if not is_instance_valid(boot):
+			break
+	_check(not is_instance_valid(boot), "the loading screen leaves")
+	_check(current_scene != null and current_scene.get(&"current_screen") is StudioScreen, "and the studio is there")
+	if current_scene != null:
+		current_scene.queue_free()
+	await process_frame
+
+
+func _test_outline() -> void:
+	var plan := StageTimeline.new(ScreenplayParser.parse(FILM), func(_cue: ScreenplayCue) -> float: return 0.0)
+	var outline := FilmOutline.new(plan)
+	_check(outline.scenes.map(func(scene: FilmOutline.Scene) -> String: return scene.name) == ["Trước cảnh đầu tiên", "Gặp gỡ", "làng quê", "đèo núi"], "every scene has a name")
+	_check(outline.scenes[0].start == 0.0 and outline.scenes[-1].end == plan.total_seconds, "from the first moment to the last")
+	_check(outline.find_at(outline.scenes[2].start) == 2 and outline.find_at(plan.total_seconds + 5.0) == 3, "a time belongs to a scene")
+	var silent := FilmOutline.new(StageTimeline.new(ScreenplayParser.parse("Nhạc: nhẹ nhàng\nCảnh: làng quê"), func(_cue: ScreenplayCue) -> float: return 0.0))
+	_check(silent.scenes.size() == 1, "music set before the first scene is not a scene")
+
+
+func _test_desk() -> void:
+	var studio := StudioScreen.new()
+	root.add_child(studio)
+	studio.add_script(FILM)
+	await create_timer(0.2).timeout
+	_check(ScreenplayShelf.read(studio.file_name) == FILM and not studio.is_opening, "a script handed over is saved and opened")
+	studio.step_scene(1)
+	studio.step_scene(1)
+	_check(studio._outline.find_at(studio.stage.time) == 2 and not studio.stage.is_playing, "the arrows change scene and stay stopped")
+	_tap_timeline(studio, 3)
+	_check(studio._outline.find_at(studio.stage.time) == 3, "a tap on the timeline goes there")
+	for window: Vector2 in [Vector2(720, 1280), Vector2(720, 1560), Vector2(2275, 1280)]:
+		studio.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		studio.size = window
+		await process_frame
+		await process_frame
+		_check(studio._commands.vertical == (window.x > window.y), "commands stand at the side only on a wide window")
+		_check(studio._rows.get_combined_minimum_size().x <= window.x - StudioScreen.MARGIN * 2.0, "nothing runs off a %s window" % window)
+		_check(studio.stage.size.y > window.y * 0.35, "the picture stays large on a %s window: %s" % [window, studio.stage.size])
+	_check(studio._scene_list._buttons.size() == 4, "beside the picture is every scene")
+	studio._toggle_expanded()
+	_check(not studio._timeline.visible and studio._transport.visible, "the picture alone, with its controls")
+	studio.queue_free()
+	await process_frame
+
+
+func _tap_timeline(studio: StudioScreen, index: int) -> void:
+	var timeline := studio._timeline
+	var scene := studio._outline.scenes[index]
+	for is_pressed: bool in [true, false]:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = is_pressed
+		tap.position = Vector2((scene.start + scene.end) / 2.0 * timeline._px_per_sec, 40)
+		tap.global_position = tap.position
+		timeline._on_strip_input(tap)

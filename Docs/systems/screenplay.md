@@ -18,8 +18,8 @@ knows words and voices, not pictures: the performance is
   `ScreenplayShelf` lists, reads and saves scripts; `ScreenplayWriter` turns a
   cue or a character back into its line, and `ScreenplayDraft` changes a script
   by scenes and steps.
-- Pages: `Scenes/Studio/`. `StudioScreen` plays a script, `ScreenplayBuilder`
-  writes it by choosing, `StepForm`, `ActorForm` and `FilmForm` are its forms,
+- Pages: `Scenes/Studio/` (see [Studio](studio.md)). `ScreenplayBuilder`
+  writes a script by choosing, `StepForm`, `ActorForm` and `FilmForm` are its forms,
   `ChoiceSheet` one choice, `ScreenplayEditor` the keyboard.
 - Depends on: [Voice](voice.md).
 
@@ -65,7 +65,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 
 ## Writing without the grammar
 
-"Sửa kịch bản" opens `ScreenplayBuilder`: the film, its cast, and its scenes in
+"Kịch bản" opens `ScreenplayBuilder`: the film, its cast, and its scenes in
 the order they are shown, one of them open with its steps. Each step is a line
 said, an action, narration, a sound, music, a camera move, an effect, a title
 card or a pause. A form asks for its parts and a small stage above performs it.
