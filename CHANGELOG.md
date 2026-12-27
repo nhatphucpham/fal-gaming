@@ -9,6 +9,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: "Xem nhân vật" (the person among the commands) shows any
+  character, from the open film or a gallery of samples, doing whatever is
+  tapped: every action, moods, skills and effects, repeated, slowed down, one
+  after the other, with or without a sparring partner, and from the front or
+  behind where drawn. Clothes and weapons can be tried on without changing the
+  film.
 - A button beside the film's name changes its frame: tall 9:16, wide 16:9 or
   square. A new film starts in the frame of the one before.
 - Xưởng phim is now laid out like a film studio: a timeline shows the whole

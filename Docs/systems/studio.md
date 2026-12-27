@@ -17,6 +17,10 @@ plays, writes and hands out films. It performs nothing itself (see
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
 - Pages over the desk are `StudioSheet`s: `FilmLibrary`, `ScreenplayBuilder`
   and its forms.
+- `CharacterViewer` shows a character and what it can do. `ActionPreview`
+  writes the little script for each action, `CharacterPicker` with
+  `CharacterCard` offers the characters by their looks, `CharacterSamples`
+  (`Data/Screenplay/samples.tres`) says who there is.
 - `StudioTheme` (colours, fonts, control styles), `StudioIcons` (SVG paths) and
   `StudioKit` (buttons, chips, switches, rows). The games keep `GameTheme`.
 - `BootScreen` is the project's main scene. It loads what is heavy step by
@@ -46,6 +50,24 @@ plays, writes and hands out films. It performs nothing itself (see
 - The strip is one mesh and is redrawn only when the scene changes; while
   playing only the playhead moves. Paused, nothing is drawn.
 
+## Looking at characters
+
+- The person among the commands opens `CharacterViewer`, with the open film's
+  cast first. Nothing done there changes the film.
+- It lists every action the character can do, moods to speak in, skills and
+  effects, all from the vocabulary and `StudioChoices.get_actions()`. A tap
+  plays one, over and over; after `MAX_REPEATS` it stops by itself.
+- Speeds 1, 1/2 and 1/4. Actions the rig draws from more sides
+  (`SideMoves.FACING_CLIPS`) can be seen from the front and from behind; for
+  the others the button is dimmed.
+- Fights are against a sparring partner, who can be sent away. Under the
+  picture stands the line to write in a script.
+- Samples: the known characters, then one for every body, weapon, people,
+  animal and mount none of them shows. New words of the vocabulary turn up by
+  themselves.
+- The viewer steps its stage itself (`StageView.advance`), so slow motion
+  slows down everything that follows the stage's clock.
+
 ## Loading, from the first pixel
 
 1. On the web, the page shows `index.png` (the boot splash) and a bar, styled
@@ -68,6 +90,9 @@ also in `project.godot`, `export_presets.cfg` and the page of
 | `StudioScreen.go_to_scene(line_number)`, `step_scene(by)` | methods | Stopped stays stopped, playing goes on |
 | `StudioScreen.change_ratio()` | method | The next frame, written into the script |
 | `StudioScreen.is_opening` | property | A script is being read and its voices gathered |
+| `StudioScreen.open_viewer()` | method | The page of characters |
+| `CharacterViewer.show_actor(actor)`, `show_cue(cue)`, `step_action(by)` | methods | Another character keeps the action if it can |
+| `ActionPreview.write(cue)` | method | The script that shows one action |
 | `FilmTimeline.show_film(plan, outline)`, `show_time(time)` | methods | |
 | `scene_picked(line_number)` | signal | Of `FilmTimeline` and `SceneList` |
 
@@ -75,6 +100,8 @@ also in `project.godot`, `export_presets.cfg` and the page of
 
 - A command: a row in `StudioScreen._add_commands()` with an icon, a
   `STUDIO_*` text and a function that pauses and adds a `StudioSheet`.
+- A sample character: a "Nhân vật" line in `Data/Screenplay/samples.tres`.
+- An action that needs something to happen first: `ActionPreview.BEFORE`.
 - An icon: a path in `StudioIcons.PATHS`, on a 24 by 24 grid.
 - A track: a row in `FilmTimeline.TRACKS`.
 - Something heavy to load: a step in `BootScreen.STEPS`. The shares add up to
@@ -86,10 +113,15 @@ also in `project.godot`, `export_presets.cfg` and the page of
 the desk on a phone, a taller phone and a wide window. The pages are in
 `Tests/screenplay_draft_test.gd`.
 
+`Tests/character_viewer_test.gd`: every sample with everything it is offered,
+and the page of characters.
+
 ## Known limits
 
 - "Mẫu", "Nhập JSON", "Cho agent" and "Xuất phim" only say that they are being
   built.
+- A fade (`hiện ra`, `biến mất`) and the turn to stone keep their own speed in
+  slow motion.
 - A touch screen shows no hint for an icon.
 - Jumps go to the start of a scene, not to any moment.
 - The window opens 1280 x 720 on a computer; the games keep their tall column
