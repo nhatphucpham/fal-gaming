@@ -14,7 +14,7 @@ extends Node2D
 const SHADE := Color(0.05, 0.05, 0.1, 0.28)
 ## In screen pixels: the soft edge, and how far a curve may stray.
 const FEATHER_PX: float = 1.0
-const STRAY_PX: float = 0.3
+const STRAY_PX: float = 0.36
 ## Afterimages are pale and gone in a blink: coarser.
 const AFTERIMAGE_STRAY_PX: float = 0.7
 

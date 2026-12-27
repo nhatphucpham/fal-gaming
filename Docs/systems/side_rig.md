@@ -40,10 +40,12 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideBelly` (a heavy belly on springs), and
   gives a `SideFrame` with every joint solved.
 - The picture: `SideFigure` is the node; `SidePainter` hands over to the
-  outfit's dress, which goes back to front. The woman's:
-  `SideHeadPainter`, `SideFacePainter`, `SideTorsoPainter`,
-  `SideArmPainter`, `SideLegPainter`, `SideHipPainter`, `SideClothPainter`
-  and `SideGearPainter`; the strong man's: `SideManHead`, `SideManFace`,
+  outfit's dress, which goes back to front. Every head and neck is in
+  `Head/`, see below. The woman's body:
+  `SideTorsoPainter`, `SideArmPainter`, `SideLegPainter`, `SideHipPainter`,
+  `SideClothPainter`, `SideSkirt` (one closed cloth round both legs, for
+  every robe, girl's coat and old woman's coat)
+  and `SideGearPainter`; the strong man's:
   `SideMuscle` and `Brawler/`; the slender man's: `Scholar/`, with
   `SideTube` for limbs that bend like cloth (`firm` in
   tight sleeves) and `SideGown`; the stout man's:
@@ -100,6 +102,24 @@ ones), `stature` (shade, head height, camera), `pace` (how fast
 it goes on stage). A pose can spread each arm sideways (`oF`, `qF`), and make
 a face of its own (`eyes`, `lips`, `brow`), which so far only a child's and
 an old head show; without one the mood of the script shows.
+
+### Heads
+
+All heads share one set of landmarks, whatever the view, so a face keeps its
+proportions when it turns: crown -23.8, brow -14.4, eye -11.2, foot of the
+nose -7.3, mouth -4.9, chin -0.75, ear -13.4 to -7 (head space, before
+`SideBody` scales it). `SideHead` paints in a fixed order for the views
+`SIDE`, `QUARTER`, `FRONT` and `BACK`; a type of person (`SideWomanHead`,
+`SideManHead`, ...) only fills in its steps. `SideHeadLines` and
+`SideHairLines` hold the traced outlines, `SideSkull` the skull,
+`SideFeatures` eyes, brows, nose, mouth and ears, `SideExpression` the mood,
+`SideHairCut` the cuts, `SideNeck` the neck. An ear has no line where it
+meets the head and nothing is inked below it; hair covers the nape down to
+the collar, and a bare skull flows into the neck.
+
+Turned three quarters away, the far arm is thinner, shorter and closer to the
+trunk (`SideFrame.far_arm`); a dress paints it through
+`SideSubject.paint_far_arm`.
 
 ### The weapon standard
 
@@ -198,8 +218,9 @@ there (`SideMotion.Posture`).
 | --- | --- |
 | A character of a type there is | nothing: a `SideLook` with its colours, or the traits of a screenplay |
 | An outfit | an entry in `SideLook.Outfit`, its colours in `SidePalette`, its painter in `SideDress.get_dress`, its word in a `Wardrobe` |
-| Hair | an entry in `SideLook.Hair`, its shape in the head painter, its loose strands in `SideCords`, its word in a `Wardrobe` |
-| A hat | an entry in `SideLook.Hat`, its outline in the head painter, its word in `SideCasting.HATS` and a `Wardrobe` |
+| Hair | an entry in `SideLook.Hair`, a `SideHairCut.Kind` with its lines and the head's `_CUTS`, its loose strands in `SideCords`, its word in a `Wardrobe` |
+| A head | a `SideHead` in `Head/`, a `SideBody.Head` entry and its line in `SideHeads` |
+| A hat | an entry in `SideLook.Hat`, its outline in the head that wears it, its word in `SideCasting.HATS` and a `Wardrobe` |
 | A weapon | an entry in `SideLook.Weapon`, a `SideWeapon` with its clips, an entry in `SideWeapon.get_weapon` and in `SideCasting.WEAPONS`, its painter |
 | A move | a key list in one of the clip files and, for scripts, an entry in `SideMoves` |
 | An effect | a row in `SideFx`'s table and a function that paints it, its name in a key's `fx` |
