@@ -57,7 +57,7 @@ func _cut_trousers() -> void:
 	thigh = SideBrush.limb(hip, knee, _HIP, _KNEE, 0.2)
 	if not _s.is_full:
 		_tube = SideChildTube.new(SideChildTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return 4.2 - 1.3 * t)
-		cloth = [SideBrush.dot(hip, 4.2), _tube.get_outline()]
+		cloth = [SideBrush.dot(hip, 4.2, 30), _tube.get_outline()]
 		return
 	_shin = SideBrush.limb(knee, knee.lerp(_ankle, _CUFF), _KNEE, _HEM)
 	if _ankle.y > knee.y + 2.0:

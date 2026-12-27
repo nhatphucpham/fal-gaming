@@ -1,32 +1,48 @@
 class_name SideGrip
 extends RefCounted
-## A long hilt in one or two fists, drawn as a hand really holds it: the
+## A sword's hilt in one or two fists, drawn as a hand really holds it: the
 ## back of the hand runs on from the wrist, four fingers lie across the
 ## hilt from the knuckles, the thumb along it towards the guard.
 
-const HILT: float = 17.1
 const _FAR_ALONG: float = -7.4 ## Of the second fist, down the hilt.
 const _DUO: float = 0.6
+const _PALM: float = 3.0 ## Half of what one fist covers.
 const _FINGERS: Array[Vector2] = [Vector2(2.5, 2.5), Vector2(0.95, 2.75), Vector2(-0.6, 2.55), Vector2(-2.05, 2.05)]
 
 
 static func holds(s: SideSubject, side: int) -> bool:
+	const REACH: float = 5.5
 	if s.is_bare or s.v[SidePose.SHEATHED] > 0.0:
 		return false
-	return side == SideRig.NEAR or s.v[SidePose.DUO] > _DUO
+	if side == SideRig.NEAR:
+		return true
+	# On its way to the hilt it is still a hand of its own.
+	return s.v[SidePose.DUO] > _DUO and s.at[SideRig.HA_B].distance_to(_get_place(s) * Vector2(_FAR_ALONG, 0.0)) < REACH
 
 
-## Hand to guard: one hand holds the middle, two make room for each other.
+## The near hand lies on the hilt of a sword that is put away.
+static func rests(s: SideSubject) -> bool:
+	const REACH: float = 4.0
+	return not s.is_bare and s.v[SidePose.SHEATHED] > 0.0 and s.at[SideRig.HA].distance_to(s.at[SideRig.HILT]) < REACH
+
+
 static func _get_guard(s: SideSubject) -> float:
-	return 7.8 - 3.2 * s.v[SidePose.DUO]
+	return lerpf(s.frame.body.guard_at.x, s.frame.body.guard_at.y, s.v[SidePose.DUO])
 
 
+# The palm, with x along the blade.
 static func _get_place(s: SideSubject) -> Transform2D:
 	var hand := s.at[SideRig.HA]
-	return Transform2D((s.at[SideRig.TIP] - hand).angle(), hand)
+	var ahead := s.at[SideRig.MOUTH] if s.v[SidePose.SHEATHED] > 0.0 else s.at[SideRig.TIP]
+	return Transform2D((ahead - hand).angle(), hand)
 
 
 static func paint_sword(brush: SideBrush, s: SideSubject) -> void:
+	paint_blade(brush, s)
+	paint_hilt(brush, s)
+
+
+static func paint_blade(brush: SideBrush, s: SideSubject) -> void:
 	const FULL: float = 41.0
 	var place := _get_place(s)
 	var guard := _get_guard(s)
@@ -35,22 +51,34 @@ static func paint_sword(brush: SideBrush, s: SideSubject) -> void:
 	brush.draw(place * PackedVector2Array([Vector2(guard, 1.5 * thin), Vector2(tip - 5.0, 1.3 * thin), Vector2(tip, 0.0), Vector2(tip - 5.0, -1.3 * thin), Vector2(guard, -1.5 * thin)]), s.colors[SidePalette.STEEL])
 	if not s.is_plain:
 		brush.fill(place * PackedVector2Array([Vector2(guard, 0.0), Vector2(tip - 1.0, 0.0), Vector2(tip - 5.0, 1.3 * thin), Vector2(guard, 1.5 * thin)]), s.colors[SidePalette.STEEL_DARK])
-	paint_hilt(brush, s)
 
 
 static func paint_hilt(brush: SideBrush, s: SideSubject) -> void:
-	var place := _get_place(s)
-	var guard := _get_guard(s)
+	_paint_hilt_at(brush, s, _get_place(s), _get_guard(s))
+
+
+## The hilt of a sword that is put away, its guard at the scabbard's mouth.
+static func paint_sheathed(brush: SideBrush, s: SideSubject) -> void:
+	var mouth := s.at[SideRig.MOUTH]
+	_paint_hilt_at(brush, s, Transform2D((s.at[SideRig.SCABBARD_END] - mouth).angle(), mouth), -0.4)
+
+
+static func _paint_hilt_at(brush: SideBrush, s: SideSubject, place: Transform2D, guard: float) -> void:
 	var gold := s.colors[SidePalette.GOLD]
-	var pommel := guard - HILT
+	var pommel := guard - s.frame.body.hilt_length
 	var end := place * Vector2(pommel, 0.0)
 	var back := -place.x
-	brush.trim(ShapeCanvas.smooth(PackedVector2Array([end, end + back * 2.4 + Vector2(0.0, 3.0), end + back * 2.0 + Vector2(0.0, 8.5)]), 4), s.colors[SidePalette.RIBBON], 1.7)
+	if s.look.outfit == SideLook.Outfit.TUNIC:
+		brush.trim(ShapeCanvas.smooth(PackedVector2Array([end, end + back * 2.4 + Vector2(0.0, 3.0), end + back * 2.0 + Vector2(0.0, 8.5)]), 4), s.colors[SidePalette.RIBBON], 1.7)
 	brush.draw(SideBrush.limb(end, place * Vector2(guard - 1.0, 0.0), 1.35, 1.35), s.colors[SidePalette.SASH_DARK])
+	var is_held := s.v[SidePose.SHEATHED] <= 0.0
+	var last := _FAR_ALONG if s.v[SidePose.DUO] > _DUO else 0.0
 	for share: float in [0.16, 0.4, 0.64, 0.88]:
 		var x := lerpf(pommel, guard, share)
+		if is_held and x > last - _PALM and x < _PALM:
+			continue # Fists cover it.
 		brush.trim(place * PackedVector2Array([Vector2(x - 0.5, -1.2), Vector2(x + 0.5, 1.2)]), gold, 0.45)
-	brush.draw(SideBrush.dot(end, 1.7), gold)
+	brush.draw(SideBrush.dot(end, 1.7, 12), gold)
 	brush.draw(SideBrush.limb(place * Vector2(guard, -3.1), place * Vector2(guard, 3.1), 0.9, 0.9), gold)
 
 

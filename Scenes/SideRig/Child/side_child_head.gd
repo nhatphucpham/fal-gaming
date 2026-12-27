@@ -185,7 +185,7 @@ static func _paint_buns(brush: SideBrush, s: SideSubject) -> void:
 static func _paint_bun(brush: SideBrush, s: SideSubject, at: Vector2, radius: float, tie: Vector2) -> void:
 	if get_cut(s.look.hair) != SideLook.Hair.BUNS:
 		return
-	brush.draw(SideBrush.ellipse(at, Vector2(radius, radius * 0.92), 0.3), s.colors[SidePalette.HAIR], _LINE)
+	brush.draw(SideBrush.ellipse(at, Vector2(radius, radius * 0.92), 0.3, 30), s.colors[SidePalette.HAIR], _LINE)
 	brush.trim(SideBrush.curve(PackedVector2Array([at + Vector2(-0.5, -0.1) * radius, at + Vector2(-0.05, -0.5) * radius, at + Vector2(0.5, -0.4) * radius])), s.colors[SidePalette.HAIR_LIGHT], 0.9)
 	brush.draw(SideBrush.ellipse(tie, Vector2(radius * 0.62, 1.5), (tie - at).angle() + PI / 2.0), s.colors[SidePalette.RIBBON], 1.8)
 

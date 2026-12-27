@@ -175,13 +175,11 @@ static func limb(a: Vector2, b: Vector2, start: float, end: float, bulge: float 
 	return ShapeCanvas.limb(a, b, start, end, bulge)
 
 
-static func dot(at: Vector2, radius: float) -> PackedVector2Array:
-	return ellipse(at, Vector2(radius, radius))
+static func dot(at: Vector2, radius: float, sides: int = 18) -> PackedVector2Array:
+	return ellipse(at, Vector2(radius, radius), 0.0, sides)
 
 
-static func ellipse(center: Vector2, radius: Vector2, turn: float = 0.0) -> PackedVector2Array:
-	const LARGE: float = 4.0
-	var sides := 18 if maxf(radius.x, radius.y) < LARGE else 30
+static func ellipse(center: Vector2, radius: Vector2, turn: float = 0.0, sides: int = 18) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for index: int in sides:
 		var angle := TAU * index / sides

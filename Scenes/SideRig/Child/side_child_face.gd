@@ -170,7 +170,7 @@ static func _paint_profile_eye(brush: SideBrush, s: SideSubject, at: Vector2, si
 
 
 static func _paint_front_eye(brush: SideBrush, s: SideSubject, at: Vector2, size: Vector2, look: Look) -> void:
-	var eye := SideBrush.ellipse(at, size)
+	var eye := SideBrush.ellipse(at, size, 0.0, 30)
 	brush.fill(eye, _WHITE)
 	brush.canvas.push_clip(eye)
 	var iris := at + Vector2((0.3 + look.gaze.x) * size.x * 0.5, 0.15 + look.gaze.y * size.y * 0.42)
