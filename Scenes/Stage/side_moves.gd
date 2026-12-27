@@ -11,7 +11,8 @@ extends RefCounted
 
 const SHOOT: StringName = &"act.shoot"
 ## What it lets go is the stage's to fly; a thrown spear is the rig's.
-const ARROW_CLIP: StringName = &"clip.shoot"
+## The stage flies the arrow or the light of these.
+const MISSILES: Array[StringName] = [&"clip.shoot", &"clip.shoots", &"clip.shoot_far", &"clip.staff_bolt", &"clip.staff_bolts", &"clip.staff_critical"]
 ## Clip by action. Fights name none here: every weapon has its own.
 const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.attack": &"", &"act.combo": &"", &"act.critical": &"", &"act.block": &"", &"act.dodge": &"", &"act.raise": &"",
@@ -53,7 +54,7 @@ const LUNGES: Dictionary[StringName, Vector2] = {
 const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.
 const LOOP_SEC: Dictionary[StringName, float] = {
-	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.cane_guard": 0.9, &"clip.shy": 3.2,
+	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.cane_guard": 0.9, &"clip.shield_guard": 0.9, &"clip.shy": 3.2,
 	&"clip.read": 3.4, &"clip.fan": 3.0, &"clip.drink": 4.6, &"clip.recite": 3.6,
 	&"clip.child_read": 3.4, &"clip.child_fan": 3.0, &"clip.huddle": 3.0,
 }
@@ -95,7 +96,7 @@ static func find(action_id: StringName, weapon: SideWeapon, body: SideBody) -> M
 	move.clip_id = weapon.get_clip(id, body)
 	move.seconds = LOOP_SEC[move.clip_id] if LOOP_SEC.has(move.clip_id) else SideClips.get_frames(move.clip_id) / SideMotion.CLIP_FPS + HOLD_SEC.get(move.clip_id, 0.0)
 	for frame: int in SideClips.get_hits(move.clip_id):
-		move.impacts.append(frame / SideMotion.CLIP_FPS + (StageActions.FLIGHT_SEC if move.clip_id == ARROW_CLIP else 0.0))
+		move.impacts.append(frame / SideMotion.CLIP_FPS + (StageActions.FLIGHT_SEC if MISSILES.has(move.clip_id) else 0.0))
 	return move
 
 

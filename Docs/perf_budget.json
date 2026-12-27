@@ -42,7 +42,7 @@
 		},
 		"studio_playing": {
 			"draw_calls_max": 246,
-			"primitives_max": 82000,
+			"primitives_max": 86000,
 			"nodes": 72
 		},
 		"title": {

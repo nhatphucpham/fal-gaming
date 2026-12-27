@@ -12,7 +12,7 @@ const _LAP: float = 2.9 ## Where the hem's border runs.
 
 var shape: SideStoutShape
 var outline: PackedVector2Array
-var neck: PackedVector2Array
+var neck: Array[PackedVector2Array]
 
 var _brush: SideBrush
 var _s: SideSubject
@@ -28,14 +28,15 @@ func _init(brush: SideBrush, subject: SideSubject, tones: SideStoutTones) -> voi
 	shape = SideStoutShape.new(subject.frame)
 	outline = shape.get_outline()
 	var top := shape.get_top()
-	neck = SideBrush.limb(top, top.lerp(_s.at[SideRig.NECK], 1.6), 6.0, 6.0)
+	neck = [SideHeads.make_neck(brush, subject).outline, SideBrush.limb(top, _s.at[SideRig.NECK], 5.6, 5.2)]
 	_shade = _get_shade()
 	_under = _get_under()
 
 
 ## Fills the trunk; its ink is the dress's to draw, together with the arms.
 func fill() -> void:
-	_brush.fill(neck, _s.colors[SidePalette.SKIN])
+	for part: PackedVector2Array in neck:
+		_brush.fill(part, _s.colors[SidePalette.SKIN])
 	_brush.fill(outline, _tones.coat)
 	if _s.is_plain:
 		_paint_over()
@@ -217,8 +218,10 @@ func _paint_beads() -> void:
 
 # The chin darkens the collar.
 func _paint_chin_shade() -> void:
+	var all: Array[PackedVector2Array] = [outline]
+	all.append_array(neck)
 	var chin := SideBrush.ellipse(_s.at[SideRig.NECK] + Vector2(-1.0, 0.8), Vector2(10.0, 3.0 if _s.is_back else 4.6))
-	for area: PackedVector2Array in SideBrush.join([outline, neck]):
+	for area: PackedVector2Array in SideBrush.join(all):
 		_brush.canvas.push_clip(area)
 		_brush.fill(chin, Color(SidePalette.CAST, 0.24))
 		_brush.canvas.pop_clip(1)

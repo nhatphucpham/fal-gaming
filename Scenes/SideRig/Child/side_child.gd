@@ -8,8 +8,10 @@ const HIP_HEIGHT: float = 28.0
 ## A child's legs beside those the clips are written for.
 const LEG_SCALE: float = HIP_HEIGHT / 50.1
 const HAND_SCALE: float = 0.66
-## Of the head as it was drawn first.
+## Of the head's anchor points as they were drawn first.
 const HEAD_SIZE: float = 0.86
+## The head is held up this far, or the shoulders would hide the neck.
+const NECK_UP: float = 3.8
 ## All of the figure beside grown ones.
 const FIGURE_SIZE: float = 0.86
 
@@ -43,7 +45,7 @@ static func make_body() -> SideBody:
 	body.slope = Vector2.ZERO
 	body.hips = Vector2(-1.0, 1.0)
 	body.belt = Vector2(4.4, -2.6)
-	body.nape = _on_head(Vector2(-8.5, -5.0))
+	body.nape = _on_head(Vector2(-9.4, -5.4))
 	body.knot = _on_head(Vector2(-8.0, -23.6))
 	# The other bun's knot: a child has no lock before the ear.
 	body.temple = _on_head(Vector2(-1.0, -24.0))
@@ -68,4 +70,4 @@ static func make_body() -> SideBody:
 
 
 static func _on_head(point: Vector2) -> Vector2:
-	return point * HEAD_SIZE + Vector2(0.0, 1.0)
+	return point * HEAD_SIZE + Vector2(0.0, 1.0 - NECK_UP)

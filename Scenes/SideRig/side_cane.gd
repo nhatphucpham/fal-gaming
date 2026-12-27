@@ -9,7 +9,8 @@ extends SideWeapon
 ## At the clips' size: a cane, and from its knob to the hand.
 const _LENGTH: float = 50.9
 const _KNOB: float = 7.66
-const _BROOM_LENGTH: float = 64.6
+## The other shafts that are held like one.
+const _LENGTHS: Dictionary[int, float] = {SideShaft.BROOM: 64.6, SideShaft.STAFF: 82.0}
 ## This much is always seen above the hand.
 const _LEAST_ABOVE: float = 3.0
 const _STANDING: Dictionary = {"hold": SideShaft.CANE, "two": 0, "plant": 1, "kx": 23, "ky": 0, "sa": 9, "gF": _KNOB}
@@ -158,4 +159,4 @@ static func _get_held(v: PackedFloat32Array) -> float:
 
 
 static func _get_length(v: PackedFloat32Array) -> float:
-	return _BROOM_LENGTH if int(v[SidePose.HOLD]) == SideShaft.BROOM else _LENGTH
+	return _LENGTHS.get(int(v[SidePose.HOLD]), _LENGTH)

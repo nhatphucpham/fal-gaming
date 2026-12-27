@@ -80,7 +80,8 @@ func _test_timeline() -> void:
 
 # Actors of the side-view rig bring their own times, distances and speeds.
 func _test_side_moves() -> void:
-	var play := ScreenplayParser.parse(CAST + "Lan chí mạng Hùng\nLan bắn cung Hùng\nHùng chí mạng Lan\nLan bứt tốc\nLan né\nHùng né\nLan e thẹn\n")
+	# Only riders are the board's figures still.
+	var play := ScreenplayParser.parse(CAST.replace("sói, khiên, to lớn", "nam, cưỡi ngựa") + "Lan chí mạng Hùng\nLan bắn cung Hùng\nHùng chí mạng Lan\nLan bứt tốc\nLan né\nHùng né\nLan e thẹn\n")
 	_check(play.is_valid(), "the new actions read: %s" % ", ".join(play.problems))
 	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
 	var cues := play.cues

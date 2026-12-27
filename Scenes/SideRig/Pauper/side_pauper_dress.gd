@@ -12,7 +12,7 @@ func _paint_side() -> void:
 	var s := _s
 	var far := SidePauperArm.new(_brush, s, s.far, true)
 	if not s.is_front:
-		far.paint()
+		s.paint_far_arm(_brush, func() -> void: SidePauperArm.new(_brush, s, s.far, true).paint())
 	if s.is_back:
 		_paint_sword()
 		var sword_arm := SidePauperArm.new(_brush, s, SideRig.NEAR, false)
@@ -26,7 +26,7 @@ func _paint_side() -> void:
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
 	if not s.is_front and not SideGrip.holds(s, s.far):
-		far.paint_hand()
+		s.paint_far_arm(_brush, func() -> void: SidePauperArm.new(_brush, s, s.far, true).paint_hand())
 	var far_leg := SidePauperLeg.new(_brush, s, s.far, 1.0)
 	far_leg.paint()
 	var near_leg := SidePauperLeg.new(_brush, s, s.near, 0.0)
@@ -87,6 +87,7 @@ func _paint_full() -> void:
 		if arm.get_lead() <= _AHEAD:
 			arm.paint_hand()
 	hips.paint()
+	SideHeads.paint_nape(_brush, s)
 	var trunk := SidePauperTrunk.new(_brush, s)
 	trunk.paint_hem([hips.legs[0].trousers, hips.legs[1].trousers])
 	# Sleeves and shirt in one group: a line only around all of it.

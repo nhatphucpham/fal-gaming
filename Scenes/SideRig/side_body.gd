@@ -76,10 +76,10 @@ var guard_at := Vector2(5.2, 5.2)
 var haft_clearance: float = 4.5
 ## Points of the head, from the neck: hair at the nape and before the ear,
 ## a knot high at the back, the crown, and where a long beard starts.
-var nape := Vector2(-8.6, -8.5)
-var temple := Vector2(-1.2, -14.0)
+var nape := Vector2(-9.8, -9.1)
+var temple := Vector2(1.0, -16.1)
 var knot := Vector2(-7.6, -12.6)
-var crown := Vector2(0.0, -12.0)
+var crown := Vector2(0.0, -11.6)
 var chin := Vector2(8.7, -2.1)
 ## Sideways place of each joint: seen from the side, and from the front;
 ## then by what the arms do there (NONE keeps the one before).

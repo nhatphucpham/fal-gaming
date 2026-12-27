@@ -18,7 +18,8 @@ extends RefCounted
 ## the same clothes whole and closed. ELDER_COAT, ELDER_LONG_COAT: an old
 ## couple's wrapped coat over wide trousers, to the thigh or to the knee.
 enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, CHILD_COAT, CHILD_SHIRT, APRON, PLAIN_COAT, SILK, KASAYA, RAGS, HOMESPUN, ELDER_COAT, ELDER_LONG_COAT }
-enum Weapon { NONE, SWORD, SPEAR, CANE, BROOM }
+## SHIELD: a sword with a round shield. STAFF: a mage's, with a light on top.
+enum Weapon { NONE, SWORD, SPEAR, CANE, BROOM, BOW, SHIELD, STAFF }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
 ## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. PONYTAIL:
 ## tied high. HALF_UP: a knot on top, the rest down the back. BUNS: a girl's
@@ -27,26 +28,30 @@ enum Weapon { NONE, SWORD, SPEAR, CANE, BROOM }
 enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED, PONYTAIL, HALF_UP, BUNS, TUFT }
 ## CAP: a scholar's, with two ribbons. TURBAN: rolled round the head.
 ## RICH_CAP: tall, with a gold border and a jade. KERCHIEF: an old woman's,
-## with a beak over the forehead.
-enum Hat { NONE, CAP, TURBAN, RICH_CAP, KERCHIEF }
+## with a beak over the forehead. CONE: of straw. FEATHER, HELM: iron with
+## pheasant's feathers or a plume. IRON: with guards for cheeks and nape.
+enum Hat { NONE, CAP, TURBAN, RICH_CAP, KERCHIEF, CONE, CROWN, FEATHER, HELM, HOOD, IRON, WIZARD }
+## GHOST: only its colours tell. What the others have, see SideRace.
+enum Race { HUMAN, WOLF, FOX, DEMON, DRAGON, STONE, WOOD, GHOST }
 
 ## Nothing of it hangs.
 const CLOSE_CUTS: Array[Hair] = [Hair.CROPPED, Hair.TOPKNOT, Hair.SHAVED]
 const AFTERIMAGE_FADES: Array[float] = [0.3, 0.5, 0.68, 0.8]
 
 var body: SideBodies.Kind = SideBodies.Kind.WOMAN
+var race: Race = Race.HUMAN
 var outfit: Outfit = Outfit.ROBE
 var weapon: Weapon = Weapon.NONE
 var hair: Hair = Hair.LONG
-## So far the slender man, the stout man and the old have hats made for their heads.
 var hat: Hat = Hat.NONE
 ## In a girl's short hair.
 var has_flower: bool = false
-## Worn by men so far.
 var has_headband: bool = false
 var has_beard: bool = false
 var has_long_beard: bool = false
 var has_beads: bool = false
+## Plates over chest and shoulders, on any clothes but modern ones.
+var has_armor: bool = false
 var palette: SidePalette
 
 var _faded: Array[SidePalette] = []
@@ -62,8 +67,13 @@ func is_modern() -> bool:
 	return outfit == Outfit.MODERN
 
 
+## Tied high; under a hat that sits low the tail comes out below it.
+func has_high_tail() -> bool:
+	return hair == Hair.PONYTAIL and hat in [Hat.NONE, Hat.CAP, Hat.TURBAN]
+
+
 func has_sword() -> bool:
-	return weapon == Weapon.SWORD
+	return weapon == Weapon.SWORD or weapon == Weapon.SHIELD
 
 
 ## Colours of an afterimage, the older the paler (index 0 is the newest).

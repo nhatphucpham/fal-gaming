@@ -19,7 +19,7 @@ func _paint_side() -> void:
 	var holds := SideSpearPainter.has_far_hand(s)
 	var far := SideBrawlerArm.new(_brush, s, s.far, true)
 	if not s.is_front:
-		_paint_arm(far, holds)
+		s.paint_far_arm(_brush, func() -> void: _paint_arm(SideBrawlerArm.new(_brush, s, s.far, true), holds))
 	if s.is_back:
 		_paint_sword()
 		_paint_arm(SideBrawlerArm.new(_brush, s, SideRig.NEAR, false), false)
@@ -31,12 +31,13 @@ func _paint_side() -> void:
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
 		if not s.is_front and not s.is_bare:
-			far.paint_hand()
+			s.paint_far_arm(_brush, func() -> void: SideBrawlerArm.new(_brush, s, s.far, true).paint_hand())
 	SideBrawlerLeg.new(_brush, s, s.far, true).paint()
 	SideBrawlerLeg.new(_brush, s, s.near, false).paint()
 	var trunk := SideBrawlerTrunk.new(_brush, s)
 	trunk.paint()
 	trunk.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, trunk.outline)
 	if s.is_front:
 		_paint_arm(far, false)
 	if is_scabbard_near:
@@ -81,6 +82,7 @@ func _paint_arm(arm: SideBrawlerArm, is_holding: bool) -> void:
 func _paint_full() -> void:
 	var s := _s
 	if s.is_front:
+		SideHeads.paint_nape(_brush, s)
 		SideGearPainter.paint_scabbard_end(_brush, s)
 		SideClothPainter.paint_headband(_brush, s)
 	else:
@@ -94,6 +96,7 @@ func _paint_full() -> void:
 	if s.is_front:
 		SideClothPainter.paint_sash_end(_brush, s)
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	else:

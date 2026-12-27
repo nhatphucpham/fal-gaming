@@ -28,7 +28,7 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
 - The moves: `SideRig` (joints and the maths), `SidePose` (one pose as a flat
   list of numbers), `SideKeys` (key lists to poses), `SideClips`,
   `SideGestures`, `SideFistClips`, `SideSpearClips`, `SideScholarClips`,
-  `SideBladeClips` (the swordsman's cuts), `SideStudyClips` with
+  `SideBladeClips` (the swordsman's cuts), `SideRangedClips` (staff, more shots), `SideStudyClips` with
   `SideWriting` (reading, writing, tea), `SideChildClips` (a child's, open
   to all), `SideStoutClips`, `SidePauperClips`, `SideCaneClips` and
   `SideLifeClips` (sitting, daily life, old people's gestures) (the clips), `SideGait`, `SideFighterGait`,
@@ -40,10 +40,12 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideBelly` (a heavy belly on springs), and
   gives a `SideFrame` with every joint solved.
 - The picture: `SideFigure` is the node; `SidePainter` hands over to the
-  outfit's dress, which goes back to front. The woman's:
-  `SideHeadPainter`, `SideFacePainter`, `SideTorsoPainter`,
-  `SideArmPainter`, `SideLegPainter`, `SideHipPainter`, `SideClothPainter`
-  and `SideGearPainter`; the strong man's: `SideManHead`, `SideManFace`,
+  outfit's dress, which goes back to front. Every head and neck is in
+  `Head/`, see below. The woman's body:
+  `SideTorsoPainter`, `SideArmPainter`, `SideLegPainter`, `SideHipPainter`,
+  `SideClothPainter`, `SideSkirt` (one closed cloth round both legs, for
+  every robe, girl's coat and old woman's coat)
+  and `SideGearPainter`; the strong man's:
   `SideMuscle` and `Brawler/`; the slender man's: `Scholar/`, with
   `SideTube` for limbs that bend like cloth (`firm` in
   tight sleeves) and `SideGown`; the stout man's:
@@ -52,7 +54,7 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   (`SideChild`), gait and clips included; the poor
   man's: `Pauper/`; the old couple's: `Elder/`; every sword and the fists
   round its hilt, except the strong man's: `SideGrip`; a spear:
-  `SideSpearPainter`, a cane or broom: `SideCanePainter`. All draw through
+  `SideSpearPainter`, a cane, broom or staff: `SideCanePainter`. All draw through
   `SideBrush`; `SideTraces` adds
   ground shade, sword trail and wind.
 - Things and effects: `SideProps` (book, fan, brush, cup, sheet in the
@@ -75,23 +77,35 @@ Clips count frames at 60 a second; the motion steps at 120 Hz whatever the
 frame rate, so a film comes out the same as its preview.
 
 `SideLook` picks each part apart from the others: `body`, `outfit`, `hair`,
-`weapon`, `hat`, headband, beard, beads and colours. Which clothes and hair are
-drawn for which body is `SideCasting`'s table (`Wardrobe`): a man's cut is
-not drawn on a woman's head.
+`race`, `weapon`, `hat`, headband, beard, beads, armour and colours. Which
+clothes and hair are drawn for which body is `SideWardrobe`'s table; for a
+word it has nothing for, a body wears its usual. Any hat goes on any head
+(`SideHat`; the rich man's cap and an old man's turban are cut for theirs),
+a headband too (`SideHeadband`).
 
 | Body | Outfits | Hair |
 | --- | --- | --- |
-| `WOMAN` | `ROBE`, `MODERN` (sweater and jeans) | `LONG`, `SHORT`, `BUN` |
+| `WOMAN` | `ROBE`, `MODERN` (sweater and jeans) | `LONG`, `SHORT`, `BUN`, `SHAVED` |
 | `FIGHTER` | `BARE_CHEST`, `WRAP` (short wrapped coat) | `CROPPED`, `TOPKNOT`, `SHAVED` |
-| `SCHOLAR` | `GOWN` (long, wide sleeves), `TUNIC` (to the knees, bracers, boots) | `TOPKNOT`, `HALF_UP`, `PONYTAIL`, `CROPPED`, `SHAVED`; hats `CAP`, `TURBAN` |
+| `SCHOLAR` | `GOWN` (long, wide sleeves), `TUNIC` (to the knees, bracers, boots), `MODERN` | `TOPKNOT`, `HALF_UP`, `PONYTAIL`, `CROPPED`, `SHAVED`; `CAP` when he is called a scholar |
 | `CHILD` | `CHILD_COAT` (to the knee, cloth shoes), `CHILD_SHIRT` (short, barefoot) | `BUNS`, `SHORT` (with a flower), `TUFT`, `SHAVED` |
-| `STOUT` | `APRON`, `PLAIN_COAT`, `SILK` (jade pendant, embroidered back), `KASAYA` (a monk's robe) | `TOPKNOT`, `CROPPED`, `SHAVED`; hat `RICH_CAP`; the headband is a headcloth |
+| `STOUT` | `APRON`, `PLAIN_COAT`, `SILK` (jade pendant, embroidered back), `KASAYA` (a monk's robe) | `TOPKNOT`, `CROPPED`, `SHAVED`; the headband is a headcloth |
 | `PAUPER` | `RAGS` (torn and patched), `HOMESPUN` (the same clothes whole), `GOWN`, `TUNIC` | `TOPKNOT`, `CROPPED`, `LONG`, `SHAVED` |
-| `OLD_MAN` | `ELDER_COAT` (short), `ELDER_LONG_COAT` | `TOPKNOT`, `SHAVED`; hat `TURBAN`; a beard unless told otherwise |
-| `OLD_WOMAN` | the same, in her own colours (`SideElderColors`) | `BUN`; hats `KERCHIEF`, `TURBAN` |
+| `OLD_MAN` | `ELDER_COAT` (short), `ELDER_LONG_COAT` | `TOPKNOT`, `SHAVED`; a beard unless told otherwise |
+| `OLD_WOMAN` | the same, in her own colours (`SideElderColors`) | `BUN` |
 
 All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
-`BROOM`. The old couple's coats are cut to a `SideElderBody` (hump,
+`BROOM`, `BOW`, `SHIELD` (a sword too) and `STAFF` (a mage's). What is
+strapped on rather than held (a shield, a quiver, the bow between shots, a
+beast's tail) is `SideLoadPainter`'s, before or after the whole figure by
+what is nearer. Armour (`SideArmorPainter`) lies over any coat: a dress calls
+`paint_chest` once its sash is on, the shoulders come last.
+
+`race` changes the head and the colours, not the skeleton (`SideRace`):
+`WOLF` and `FOX` have a muzzle, ears on top and a tail, `DEMON` and `DRAGON`
+horns, `WOOD` leaves, `STONE` cracks; `GHOST` is only pale.
+
+The old couple's coats are cut to a `SideElderBody` (hump,
 thickness of the limbs) and are worn by those two only.
 
 A small body scales more than its limbs: `way_scale` how far and high a clip
@@ -100,6 +114,24 @@ ones), `stature` (shade, head height, camera), `pace` (how fast
 it goes on stage). A pose can spread each arm sideways (`oF`, `qF`), and make
 a face of its own (`eyes`, `lips`, `brow`), which so far only a child's and
 an old head show; without one the mood of the script shows.
+
+### Heads
+
+All heads share one set of landmarks, whatever the view, so a face keeps its
+proportions when it turns: crown -23.8, brow -14.4, eye -11.2, foot of the
+nose -7.3, mouth -4.9, chin -0.75, ear -13.4 to -7 (head space, before
+`SideBody` scales it). `SideHead` paints in a fixed order for the views
+`SIDE`, `QUARTER`, `FRONT` and `BACK`; a type of person (`SideWomanHead`,
+`SideManHead`, ...) only fills in its steps. `SideHeadLines` and
+`SideHairLines` hold the traced outlines, `SideSkull` the skull,
+`SideFeatures` eyes, brows, nose, mouth and ears, `SideExpression` the mood,
+`SideHairCut` the cuts, `SideNeck` the neck. An ear has no line where it
+meets the head and nothing is inked below it; hair covers the nape down to
+the collar, and a bare skull flows into the neck.
+
+Turned three quarters away, the far arm is thinner, shorter and closer to the
+trunk (`SideFrame.far_arm`); a dress paints it through
+`SideSubject.paint_far_arm`.
 
 ### The weapon standard
 
@@ -129,7 +161,9 @@ What lets any weapon go with any body:
 4. `adapt` makes the common clips playable with the weapon in hand, and
    `carry` says how the arms carry it when walking and running.
 5. Blows say when they land (`on`, `hit` keys) and `SideMoves.LUNGES` how far
-   they go, so that `SideMotion.reach` brings them to the target.
+   they go, so that `SideMotion.reach` brings them to the target. A weapon
+   that `is_ranged` strikes from where it stands: its clips are in
+   `SideMoves.MISSILES`, and the stage flies the arrow or the light.
 6. A body may have its own manner: `SideBody.manners` puts a clip of its own
    in place of one (the woman strikes with the palm, the fighter's fists
    stay up, the slender man bows deeply and laughs behind his sleeve, the
@@ -197,15 +231,17 @@ there (`SideMotion.Posture`).
 | New | Where |
 | --- | --- |
 | A character of a type there is | nothing: a `SideLook` with its colours, or the traits of a screenplay |
-| An outfit | an entry in `SideLook.Outfit`, its colours in `SidePalette`, its painter in `SideDress.get_dress`, its word in a `Wardrobe` |
-| Hair | an entry in `SideLook.Hair`, its shape in the head painter, its loose strands in `SideCords`, its word in a `Wardrobe` |
-| A hat | an entry in `SideLook.Hat`, its outline in the head painter, its word in `SideCasting.HATS` and a `Wardrobe` |
+| An outfit | an entry in `SideLook.Outfit`, its colours in `SidePalette`, its painter in `SideDress.get_dress`, its word in a `SideWardrobe` |
+| Hair | an entry in `SideLook.Hair`, a `SideHairCut.Kind` with its lines and the head's `_CUTS`, its loose strands in `SideCords`, its word in a `SideWardrobe` |
+| A head | a `SideHead` in `Head/`, a `SideBody.Head` entry and its line in `SideHeads` |
+| A hat | an entry in `SideLook.Hat`, its outline in `SideHatLines` and painter in `SideHat`, its word in `SideCasting.HATS` |
+| A people | an entry in `SideLook.Race`, its outlines in `SideRace`, its word in `SideCasting.RACES`, its colours in `StageLook.RACES` |
 | A weapon | an entry in `SideLook.Weapon`, a `SideWeapon` with its clips, an entry in `SideWeapon.get_weapon` and in `SideCasting.WEAPONS`, its painter |
 | A move | a key list in one of the clip files and, for scripts, an entry in `SideMoves` |
 | An effect | a row in `SideFx`'s table and a function that paints it, its name in a key's `fx` |
 | A thing to hold | an entry in `SideProps.Held` and its painter, `prop` in a clip |
 | A shaft that is no spear | a constant in `SideShaft`, a `SideCane` of its own |
-| Another type | an entry in `SideBodies` with its measures and gait, a head and a dress, a `Wardrobe` under its body word |
+| Another type | an entry in `SideBodies` with its measures and gait, a head and a dress, a `SideWardrobe` under its body word |
 
 ## Tests
 
@@ -219,10 +255,13 @@ who is cast.
 every weapon (a clip for each action, blows that reach, hands that stay on
 the shaft, feet on the ground, no jumps), a cane that does not slide,
 a thrown spear, effects that come
-and end, a brush that stays on the paper, every outfit and hair of every
-wardrobe, the words that dress a fighter, a scholar, a swordsman, a poor
-man or the old, and what the poor man holds and rests in. `-- --body=OLD_MAN`
+and end, a brush that stays on the paper, every outfit, hair and hat of every
+wardrobe, with armour and for every people. `-- --body=OLD_MAN`
 tests one body, `-- --body=NONE` the rest, so they can run side by side.
+
+`Tests/side_casting_test.gd`: which body, clothes, weapon and hat the words of
+a script give, that any single word of the vocabulary gives a figure, and
+what the poor man holds and rests in.
 
 `Tests/side_child_test.gd`: the words for children, that none holds a weapon
 or strikes, whatever is asked, that their arms rise in front, their pace and
@@ -234,7 +273,8 @@ leaves his face free.
 
 ## Performance
 
-A figure is one draw call of 4,000 to 9,000 triangles. Painting costs about
+A figure is one draw call of 4,000 to 9,000 triangles; armour, helmet and
+shield add some 1,000. Painting costs about
 1.6 ms (a child), 2 ms (the woman, the slender man, the stout man) to 3.6 ms (the
 bare-chested man; the old couple 3.1 to 3.5) on a desktop core and a
 1/30 s step of the motion 0.6 to 1.1 ms, so the stage repaints it 30 times a
@@ -249,10 +289,13 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.
 - A figure that fades in shows its overlapping pieces.
-- Eight types so far: other races keep
-  the board's figure, and so do men in modern clothes or armour.
+- Riders ("cưỡi ngựa") keep the board's figure: a horse seen from the side
+  needs a skeleton of its own.
+- Strong, stout and poor women share the woman's slender body; a poor one
+  only has worn cloth. Modern clothes are cut for grown women and slender
+  men.
 - A child's butterfly, kite, chalk squares and tree of the reference are not
-  ported, nor are hats: a child with a hat keeps the board's figure. Clips
+  ported. Clips
   written for a child look plainer on grown figures, whose faces do not
   follow them.
 - The stout man's everyday scenes of the reference (eating, carrying
@@ -266,6 +309,6 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
 - The poor man of the reference also carries a sack of rice; that needs
   things that lie on the stage, which there are none of yet.
 - The bench and its table are seen from the side only. An old man's beard is
-  long or not there; the old have no modern clothes, armour or bare chest.
+  long or not there; the old have no modern clothes or bare chest.
 - Of the old couple's preview, leaves under the broom and words in the air
   are not ported.

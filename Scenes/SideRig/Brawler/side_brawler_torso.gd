@@ -5,7 +5,6 @@ extends RefCounted
 ## Heights along the spine are 0 at the neck, 1 at the waist, 2 at the
 ## pelvis; sideways the unit is the figure's own.
 
-const NECK_WIDTH := Vector2(5.6, 5.0)
 const _SHAPE: Array[Vector2] = [
 	Vector2(-0.06, 5.2), Vector2(0.08, 8.0), Vector2(0.22, 12.2), Vector2(0.4, 14.0), Vector2(0.58, 13.4), Vector2(0.8, 11.2),
 	Vector2(1.0, 10.0), Vector2(1.3, 9.5), Vector2(1.6, 9.7), Vector2(1.86, 10.0),
@@ -86,8 +85,7 @@ func _mirror(marks: Array[Vector2], way: float) -> Array[Vector2]:
 ## `arms`: their upper halves melt into the shoulders; the line between arm
 ## and body only starts at the armpit.
 func paint(arms: Array[SideBrawlerArm]) -> void:
-	var skin := _s.colors[SidePalette.SKIN]
-	_brush.add(SideBrush.limb(_neck, Vector2(_s.at[SideRig.CROWN].x, _neck.y - 5.0), NECK_WIDTH.x, NECK_WIDTH.y), skin)
+	var neck := SideHeads.paint_neck(_brush, _s)
 	_brush.add(outline, _cloth)
 	for arm: SideBrawlerArm in arms:
 		_brush.add(_get_yoke(arm.shoulder), _cloth)
@@ -105,8 +103,8 @@ func paint(arms: Array[SideBrawlerArm]) -> void:
 		_brush.canvas.pop_clip(1)
 	for arm: SideBrawlerArm in arms:
 		_melt_shoulder(arm)
-	if not _s.is_plain:
-		_brush.fill(SideBrush.ellipse(_at(-0.04, -0.3), Vector2(4.9, 3.0 if _s.is_front else 2.0)), _s.colors[SidePalette.SKIN_DARK])
+	if _s.is_front and not _s.is_plain:
+		neck.cast_shade(_brush, _s)
 
 
 # From neck to shoulder, sloping.

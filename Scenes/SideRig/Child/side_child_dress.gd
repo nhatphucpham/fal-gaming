@@ -10,10 +10,9 @@ const _HEM_SHADOW: float = 0.6
 
 func _paint_side() -> void:
 	var s := _s
-	var far := SideChildArm.new(_brush, s, s.far, true)
-	far.paint_side(PackedVector2Array())
-	SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_B)
-	SideChildHead.paint_nape(_brush, s)
+	s.paint_far_arm(_brush, _paint_far_arm)
+	SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_B)
+	SideChildHair.paint(_brush, s)
 	var trunk := SideChildTrunk.new(_brush, s)
 	for leg: SideChildLeg in [SideChildLeg.new(_brush, s, s.far, 1.0), SideChildLeg.new(_brush, s, s.near, 0.0)]:
 		leg.paint()
@@ -23,14 +22,18 @@ func _paint_side() -> void:
 	trunk.paint_collar()
 	trunk.paint_sash()
 	SideHeads.paint(_brush, s)
-	SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
+	SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
 	SideChildFace.paint_falling_tears(_brush, s)
 	# A book comes before the head.
 	SideProps.paint_middle(_brush, s)
 	if s.depth[SideRig.WR + s.far] > 0.0:
 		# Folded arms: the far one reaches round before the body.
-		far.paint_side(PackedVector2Array(), true)
+		s.paint_far_arm(_brush, _paint_far_arm.bind(true))
 	SideChildArm.new(_brush, s, s.near, false).paint_side(trunk.torso)
+
+
+func _paint_far_arm(is_before: bool = false) -> void:
+	SideChildArm.new(_brush, _s, _s.far, true).paint_side(PackedVector2Array(), is_before)
 
 
 func _paint_full() -> void:
@@ -40,9 +43,10 @@ func _paint_full() -> void:
 		if arm.is_behind():
 			arm.paint_fore()
 	if s.is_front:
-		SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_B)
-		SideChildHead.paint_nape(_brush, s)
-		SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
+		SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_B)
+		SideChildHair.paint(_brush, s)
+		SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
+	SideHeads.paint_nape(_brush, s)
 	var trunk := SideChildTrunk.new(_brush, s)
 	_paint_legs(trunk)
 	trunk.paint_skirt()
@@ -51,14 +55,10 @@ func _paint_full() -> void:
 	trunk.paint_sash()
 	if s.is_back:
 		_paint_arms_ahead(arms)
-		var is_bobbed := SideChildHead.get_cut(s.look.hair) == SideLook.Hair.SHORT
-		if is_bobbed:
-			SideChildHead.paint_nape(_brush, s)
+		SideChildHair.paint(_brush, s)
 		SideHeads.paint(_brush, s)
-		if not is_bobbed:
-			SideChildHead.paint_nape(_brush, s)
-		SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_B)
-		SideChildHead.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
+		SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_B)
+		SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
 		return
 	SideHeads.paint(_brush, s)
 	_paint_arms_ahead(arms)
@@ -109,4 +109,4 @@ func _join_trousers(first: SideChildLeg, last: SideChildLeg) -> void:
 
 static func _edge(leg: SideChildLeg, y: float, side: float) -> float:
 	var t := clampf((y - leg.hip.y) / maxf(1.0, leg.knee.y - leg.hip.y), 0.0, 1.0)
-	return lerpf(leg.hip.x, leg.knee.x, t) + side * (4.3 - t)
+	return lerpf(leg.hip.x, leg.knee.x, t) + side * lerpf(SideChildLeg.WIDTHS.x, SideChildLeg.WIDTHS.y, t)

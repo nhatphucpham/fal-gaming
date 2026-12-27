@@ -55,4 +55,4 @@ static func paint_needle(brush: SideBrush, s: SideSubject) -> void:
 	brush.line(needle, _NEEDLE, 0.9)
 	var end := near + Vector2(2.6 * face, -3.0)
 	brush.trim(PackedVector2Array([end.lerp(far + Vector2(0.0, -4.6), s.v[SidePose.USE]), near]), _THREAD, 0.9)
-	SideManFace.draw_curve(brush, near, near + Vector2(-3.0 * face, 9.0), near + Vector2(-face, 17.0), 0.9, _THREAD)
+	brush.trim(SideBrush.curve(PackedVector2Array([near, near + Vector2(-1.75 * face, 8.75), near + Vector2(-face, 17.0)])), _THREAD, 0.9)

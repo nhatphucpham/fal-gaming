@@ -3,8 +3,8 @@ extends RefCounted
 ## The middle of a child: the coat's skirt, chest and round belly, collar,
 ## sash and the bow at its back.
 
-## How long the skirt is beside its strands, by outfit.
-const _HEMS: Dictionary[SideLook.Outfit, float] = {SideLook.Outfit.CHILD_COAT: 1.0, SideLook.Outfit.CHILD_SHIRT: 0.55}
+## How long the cloth is beside its strands, by outfit.
+const _HEMS: Dictionary[SideLook.Outfit, float] = {SideLook.Outfit.CHILD_COAT: 1.8, SideLook.Outfit.CHILD_SHIRT: 0.55}
 const _SHADE := Color(0.227, 0.078, 0.22)
 
 var skirt: PackedVector2Array
@@ -14,8 +14,9 @@ var _brush: SideBrush
 var _s: SideSubject
 var _front: PackedVector2Array ## Edges of the skirt.
 var _behind: PackedVector2Array
+var _closed: SideSkirt ## The long coat goes round both legs; a shirt does not.
 var _wide: float
-var _neck: PackedVector2Array
+var _neck: SideNeck
 var _spine_deg: float
 var _lean_deg: float
 ## The edge of the shade down the body.
@@ -47,7 +48,7 @@ func paint_skirt() -> void:
 	_brush.canvas.push_clip(skirt)
 	for fold: Vector2 in [Vector2(0.3, SidePalette.COAT_LIGHT), Vector2(0.56, SidePalette.COAT_DARK), Vector2(0.78, SidePalette.COAT_DARK)]:
 		var line := PackedVector2Array()
-		for index: int in range(4, last + 1, 4):
+		for index: int in range(4, mini(last, 20) + 1, 4):
 			line.append(light[index].lerp(dark[index], fold.x))
 		_brush.trim(line, _s.colors[int(fold.y)], 0.6)
 	_brush.trim(_get_hem(1.1), _s.colors[SidePalette.GOLD], 1.3)
@@ -56,7 +57,8 @@ func paint_skirt() -> void:
 
 ## Seen from the side: neck and body.
 func paint_torso() -> void:
-	_brush.add(_neck, _s.colors[SidePalette.SKIN])
+	_brush.add(_neck.outline, _s.colors[SidePalette.SKIN])
+	_brush.shade_area(_neck.shade, _s.colors[SidePalette.SKIN_DARK])
 	_brush.add(torso, _s.colors[SidePalette.COAT])
 	_brush.shade_area(_get_shade(), _s.colors[SidePalette.COAT_DARK])
 	_brush.flush(SideChildDress.LINE)
@@ -67,10 +69,12 @@ func paint_torso_with(arms: Array[SideChildArm]) -> void:
 	for arm: SideChildArm in arms:
 		arm.ink_upper()
 	_brush.ink(torso, SideChildDress.LINE)
-	_brush.ink(_neck, SideChildDress.LINE)
+	_brush.ink(_neck.outline, SideChildDress.LINE)
 	for arm: SideChildArm in arms:
 		arm.fill_upper(torso)
-	_brush.fill(_neck, _s.colors[SidePalette.SKIN])
+	_brush.fill(_neck.outline, _s.colors[SidePalette.SKIN])
+	if not _s.is_plain:
+		_neck.cast_shade(_brush, _s)
 	_brush.fill(torso, _s.colors[SidePalette.COAT])
 	if _s.is_plain:
 		return
@@ -90,12 +94,11 @@ func paint_collar() -> void:
 			_brush.trim(SideBrush.curve(PackedVector2Array([_rim(SideRig.NECK, 2.4, -1.4, 2.6), _at(SideRig.NECK, 0.0, 1.8), _at(SideRig.NECK, 1.0, 3.4)])), _s.colors[SidePalette.GOLD], 1.5)
 		_brush.trim(SideBrush.curve(PackedVector2Array([from, _at(SideRig.NECK, 1.4 if _s.is_front else 3.8, 4.6), to])), _s.colors[SidePalette.GOLD], 1.5)
 		_brush.canvas.pop_clip(1)
-	# The chin's shadow on collar and neck.
+	# The chin's shadow on the collar.
 	var chin := SideBrush.ellipse(_s.at[SideRig.NECK] + Vector2(-0.8, -0.6), Vector2(6.0, 2.2 if _s.is_back else 3.0))
-	for area: PackedVector2Array in SideBrush.join([torso, _neck]):
-		_brush.canvas.push_clip(area)
-		_brush.fill(chin, Color(_SHADE, 0.2))
-		_brush.canvas.pop_clip(1)
+	_brush.canvas.push_clip(torso)
+	_brush.fill(chin, Color(_SHADE, 0.2))
+	_brush.canvas.pop_clip(1)
 
 
 func paint_sash() -> void:
@@ -135,11 +138,39 @@ func _cut_skirt() -> void:
 		fronts.append(middle + half)
 		backs.append(middle - half)
 	var hem: float = _HEMS.get(_s.look.outfit, 1.0)
-	_front = ShapeCanvas.smooth(_shorten(fronts, hem), 4)
-	_behind = ShapeCanvas.smooth(_shorten(backs, hem), 4)
+	fronts = _shorten(fronts, hem)
+	backs = _shorten(backs, hem)
+	if _s.look.outfit == SideLook.Outfit.CHILD_COAT:
+		_close_skirt(fronts, backs)
+		return
+	_front = ShapeCanvas.smooth(fronts, 4)
+	_behind = ShapeCanvas.smooth(backs, 4)
 	var edge := _behind.duplicate()
 	edge.reverse()
 	skirt = _front + _get_hem(0.0) + edge
+
+
+func _close_skirt(fronts: PackedVector2Array, backs: PackedVector2Array) -> void:
+	const LENGTH: float = 18.5
+	const WAIST: float = 4.8
+	const BLOWN: float = 0.05
+	var is_blown := _s.v[SidePose.FLARE] > BLOWN
+	var out := Vector2(WAIST * _wide * _s.frame.face, 0.0)
+	var pelvis := Vector2(_s.at[SideRig.PELVIS].x, 0.0)
+	var front := pelvis + out + Vector2(0.0, fronts[0].y) if _s.is_full else fronts[0]
+	var back := pelvis - out + Vector2(0.0, backs[0].y) if _s.is_full else backs[0]
+	_closed = SideSkirt.new(front, back, _s.frame.face)
+	_closed.ease_width = 0.9
+	_closed.can_sit = not _s.is_full and not is_blown
+	_closed.down = Vector2.ZERO if _s.is_full else Vector2.DOWN
+	_closed.add_sway(fronts.slice(1))
+	_closed.add_sway(backs.slice(1))
+	for side: int in 2:
+		_closed.add_leg(PackedVector2Array([_s.joint(SideRig.HIP, side), _s.joint(SideRig.KN, side), _s.joint(SideRig.AN, side)]), SideChildLeg.WIDTHS)
+	_closed.cut(minf(LENGTH, front.distance_to(fronts[-1]) - 0.4) if _s.is_full and not is_blown else LENGTH)
+	_front = _closed.first
+	_behind = _closed.last
+	skirt = _closed.outline
 
 
 static func _shorten(edge: PackedVector2Array, share: float) -> PackedVector2Array:
@@ -155,13 +186,14 @@ static func _shorten(edge: PackedVector2Array, share: float) -> PackedVector2Arr
 func _get_hem(lift: float) -> PackedVector2Array:
 	const POINTS: int = 10
 	const ABOVE: int = 9
-	var is_long := _s.look.outfit == SideLook.Outfit.CHILD_COAT
+	if _closed != null:
+		return _closed.get_hem(lift)
 	var out := PackedVector2Array()
 	for index: int in POINTS + 1:
 		var t := float(index) / POINTS
 		var at := _front[-1].lerp(_behind[-1], t)
 		var way := (at - _front[-ABOVE].lerp(_behind[-ABOVE], t)).normalized()
-		out.append(at + way * (1.5 * sin(PI * t) + (0.45 * sin(15.0 * t) if is_long else 0.0) - lift))
+		out.append(at + way * (1.5 * sin(PI * t) - lift))
 	return out
 
 
@@ -170,8 +202,7 @@ func _cut_torso() -> void:
 	torso = SideBrush.blob(PackedVector2Array([
 		_rim(SideRig.PELVIS, -4.4, 0.0, 5.0), _rim(SideRig.WAIST, -4.4, 0.0, 5.0), _rim(SideRig.NECK, -4.3, 6.0, 4.8), _rim(SideRig.NECK, -3.5, 2.6, 4.2), _rim(SideRig.NECK, -1.8, -0.4, 2.4),
 		_rim(SideRig.NECK, 2.0, -0.2, 2.4), _rim(SideRig.NECK, 3.7, 2.8, 4.2), _rim(SideRig.NECK, 4.7, 6.2, 4.8), _rim(SideRig.WAIST, 5.6, 0.4, 5.0), _rim(SideRig.PELVIS, 4.9, 0.0, 5.0)]))
-	var head_lean := _lean_deg * 0.45 + _s.v[SidePose.HD]
-	_neck = SideBrush.limb(_s.at[SideRig.NECK], _s.frame.project(_s.frame.local[SideRig.NECK] + Vector2(0.4, -4.0).rotated(deg_to_rad(head_lean))), 2.7, 2.5)
+	_neck = SideHeads.make_neck(_brush, _s)
 	for step: Vector3 in [Vector3(SideRig.PELVIS, 1.0, 2.6), Vector3(SideRig.WAIST, 0.0, 2.9), Vector3(SideRig.NECK, 5.0, 2.9), Vector3(SideRig.NECK, 2.0, 4.6)]:
 		_shade_line.append(_at(int(step.x), 0.0, step.y) - Vector2(step.z, 0.0))
 

@@ -7,7 +7,7 @@ extends RefCounted
 ##     brush.trim(part, color, 1.1)
 ## [/codeblock]
 
-const _CURVE_STEPS: int = 6
+const _CURVE_STEPS: int = 8
 
 static var _cache: Dictionary[String, Array] = {}
 
@@ -24,6 +24,13 @@ static func read_shape(path: String) -> PackedVector2Array:
 	return read(path)[0]
 
 
+## Every piece of `path` with each of its points, the curves' control points
+## too, moved by `bend`: func(point: Vector2) -> Vector2. Not kept: whoever
+## bends an outline keeps it.
+static func read_bent(path: String, bend: Callable) -> Array[PackedVector2Array]:
+	return _parse(path, bend)
+
+
 ## A shape with the same commands as another one, `share` of the way to it.
 static func blend(from: PackedVector2Array, to: PackedVector2Array, share: float) -> PackedVector2Array:
 	var out := from.duplicate()
@@ -32,7 +39,7 @@ static func blend(from: PackedVector2Array, to: PackedVector2Array, share: float
 	return out
 
 
-static func _parse(path: String) -> Array[PackedVector2Array]:
+static func _parse(path: String, bend := Callable()) -> Array[PackedVector2Array]:
 	var token := RegEx.create_from_string("[MLQZ]|-?(?:\\d+\\.?\\d*|\\.\\d+)")
 	var out: Array[PackedVector2Array] = []
 	var command := ""
@@ -49,10 +56,14 @@ static func _parse(path: String) -> Array[PackedVector2Array]:
 		numbers.append(text.to_float())
 		if numbers.size() < (4 if command == "Q" else 2):
 			continue
+		var first := Vector2(numbers[0], numbers[1])
+		if bend.is_valid():
+			first = bend.call(first)
 		if command == "Q":
-			add_curve(points, Vector2(numbers[0], numbers[1]), Vector2(numbers[2], numbers[3]))
+			var last := Vector2(numbers[2], numbers[3])
+			add_curve(points, first, bend.call(last) if bend.is_valid() else last)
 		else:
-			points.append(Vector2(numbers[0], numbers[1]))
+			points.append(first)
 		numbers.clear()
 	out.append(points)
 	return out

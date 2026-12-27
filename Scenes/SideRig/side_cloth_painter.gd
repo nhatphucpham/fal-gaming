@@ -1,9 +1,7 @@
 class_name SideClothPainter
 extends RefCounted
-## Hair falling down the back with its ribbons, and the coat's two tails:
-## thin cloth gathered at the sash and widening to a waving hem.
-
-const _HEM_STEPS: int = 8
+## Hair falling down the back with its ribbons, and the coat below the
+## sash: thin cloth that closes round both legs down to a waving hem.
 
 
 static func paint_hair(brush: SideBrush, s: SideSubject) -> void:
@@ -40,8 +38,8 @@ static func paint_sash_end(brush: SideBrush, s: SideSubject) -> void:
 static func paint_lock(brush: SideBrush, s: SideSubject, head: Transform2D, outlines: Array[PackedVector2Array]) -> void:
 	var points := s.strands[SideStrands.LOCK]
 	var lock := SideBrush.band(points,
-		func(t: float) -> float: return 1.9 * (1.0 - t * t * t) + 0.1,
-		func(t: float) -> float: return 1.7 * (1.0 - t * t * t) + 0.1).get_outline()
+		func(t: float) -> float: return 1.0 - 0.9 * t * t * t + 0.1,
+		func(t: float) -> float: return 0.9 - 0.8 * t * t * t + 0.1).get_outline()
 	var canvas := brush.canvas
 	if not s.is_plain:
 		canvas.push_clip(head * outlines[0])
@@ -52,46 +50,81 @@ static func paint_lock(brush: SideBrush, s: SideSubject, head: Transform2D, outl
 		brush.ink(lock, 1.6)
 		canvas.pop_clip(outlines.size())
 	brush.fill(lock, s.colors[SidePalette.HAIR])
-	brush.fill(SideBrush.limb(points[0] + (points[0] - points[1]).normalized() * 2.8, points[0], 1.3, 1.8), s.colors[SidePalette.HAIR])
+	brush.fill(SideBrush.limb(points[0] + (points[0] - points[1]).normalized(), points[0], 0.7, 1.0), s.colors[SidePalette.HAIR])
 
 
-## `way` is where the open edge of the tail points, seen from the side.
-static func paint_tail(brush: SideBrush, s: SideSubject, strand: int, way: float) -> void:
-	if not s.has_tails:
-		return
-	var is_first := strand == SideStrands.TAIL_F
-	var is_main := is_first == s.is_front if s.is_full else is_first
-	var tail := get_tail(s, strand, way)
-	var is_left_inside := way * s.frame.face > 0.0
-	var inner := tail.left if is_left_inside else tail.right
-	var outer := tail.right if is_left_inside else tail.left
-	var back := inner.duplicate()
-	back.reverse()
-	var cloth := outer + _get_hem(s, inner, outer, 0.0) + back
-	brush.ink(cloth, 2.2)
-	brush.fill(cloth, s.colors[SidePalette.COAT if is_main else SidePalette.TAIL_FAR])
+## The coat below the sash: one cloth hung between the two strands.
+static func cut_robe(s: SideSubject) -> SideSkirt:
+	const LENGTH: float = 36.0
+	const LEG_WIDTHS := Vector3(5.2, 3.5, 3.0)
+	const RIPPLE: float = 0.15
+	var open := absf(s.frame.sine)
+	var face := s.frame.face
+	var ahead := s.strands[SideStrands.TAIL_F]
+	var behind := s.strands[SideStrands.TAIL_B]
+	var pelvis := s.at[SideRig.PELVIS]
+	var front := ahead[0] + Vector2((_get_spread(0.0, open) + 1.2) * face, 0.0)
+	var back := behind[0] - Vector2((_get_spread(0.0, open) + 1.2) * face, 0.0)
+	if s.is_full:
+		front = pelvis + Vector2(9.2 * open * face, -2.5)
+		back = pelvis + Vector2(-9.2 * open * face, -2.5)
+	var skirt := SideSkirt.new(front, back, face)
+	skirt.wave = (ahead[-1].x - ahead[0].x) * RIPPLE
+	skirt.add_sway(_spread_edge(ahead, open, face))
+	skirt.add_sway(_spread_edge(behind, open, -face))
+	var length := LENGTH
+	if s.is_full:
+		skirt.add_sway(_spread_edge(ahead, open, -face))
+		skirt.add_sway(_spread_edge(behind, open, face))
+		length = minf(LENGTH, front.distance_to(_spread_edge(ahead, open, face)[-1]) - 0.6)
+	else:
+		skirt.down = (pelvis - s.at[SideRig.WAIST]).normalized()
+	for side: int in 2:
+		skirt.add_leg(PackedVector2Array([s.joint(SideRig.HIP, side), s.joint(SideRig.KN, side), s.joint(SideRig.AN, side)]), LEG_WIDTHS)
+	skirt.cut(length)
+	return skirt
+
+
+static func paint_robe(brush: SideBrush, s: SideSubject, skirt: SideSkirt) -> void:
+	brush.ink(skirt.outline, 2.6)
+	brush.fill(skirt.outline, s.colors[SidePalette.COAT])
 	if s.is_plain:
 		return
-	brush.canvas.push_clip(cloth)
-	brush.trim(inner, s.colors[SidePalette.COAT_DARK], 3.2)
-	_fold(brush, inner, outer, 0.36, 0.3, s.colors[SidePalette.COAT_LIGHT if is_main else SidePalette.COAT_DARK])
-	_fold(brush, inner, outer, 0.68, 0.48, s.colors[SidePalette.COAT_DARK])
-	brush.trim(_get_hem(s, inner, outer, 1.5), s.colors[SidePalette.GOLD], 1.1)
+	brush.canvas.push_clip(skirt.outline)
+	brush.fill(skirt.get_shade(0.16, 0.07, 0.34), s.colors[SidePalette.COAT_DARK])
+	brush.fill(_get_far_fold(skirt), s.colors[SidePalette.TAIL_FAR])
+	brush.trim(skirt.get_fold(0.2, 5, 23), s.colors[SidePalette.COAT_LIGHT], 0.8)
+	brush.trim(skirt.get_fold(0.36, 10, 24), s.colors[SidePalette.COAT_DARK], 0.7)
+	brush.trim(skirt.get_fold(0.76, 7, 24), s.colors[SidePalette.COAT_DARK], 0.7)
+	brush.trim(skirt.get_hem(1.7), s.colors[SidePalette.GOLD], 1.2)
 	brush.canvas.pop_clip(1)
 
 
-static func get_tail(s: SideSubject, strand: int, way: float) -> SideBrush.Band:
-	var points := s.strands[strand]
-	if s.is_full:
-		return SideBrush.band(points, _even_width, _even_width)
-	var open := absf(s.frame.sine)
-	var inner := func(t: float) -> float: return (3.0 + 5.2 * pow(t, 0.8)) * (1.0 - open * 0.2)
-	var outer := func(t: float) -> float: return 0.3 + open * (3.0 + 4.0 * t)
-	return SideBrush.band(points, inner, outer) if way * s.frame.face > 0.0 else SideBrush.band(points, outer, inner)
+# A deep fold down the middle, wider to the hem.
+static func _get_far_fold(skirt: SideSkirt) -> PackedVector2Array:
+	const FROM: int = 8
+	const STEPS: int = 16
+	var points := PackedVector2Array()
+	var edge := PackedVector2Array()
+	for index: int in STEPS + 1:
+		var light := skirt.light[FROM + index]
+		var dark := skirt.dark[FROM + index]
+		points.append(light.lerp(dark, 0.52 - 0.0006 * index * index))
+		edge.append(light.lerp(dark, 0.52 + 0.012 * index))
+	edge.reverse()
+	return points + edge
 
 
-static func _even_width(t: float) -> float:
-	return 5.4 + 3.6 * pow(t, 0.9)
+# How far the cloth stands out beside its strand, from sash to hem.
+static func _get_spread(t: float, open: float) -> float:
+	return 0.4 + (1.0 - open) * 1.8 * t + open * (3.6 + 7.4 * t)
+
+
+static func _spread_edge(strand: PackedVector2Array, open: float, way: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for index: int in range(1, strand.size()):
+		points.append(strand[index] + Vector2(_get_spread(float(index) / (strand.size() - 1), open) * way, 0.0))
+	return points
 
 
 static func _paint_ribbon(brush: SideBrush, s: SideSubject, strand: int) -> void:
@@ -106,23 +139,3 @@ static func _streak(brush: SideBrush, s: SideSubject, spine: PackedVector2Array,
 	for index: int in range(FROM, mini(TO, spine.size())):
 		points.append(spine[index].lerp(edge[index], share))
 	brush.trim(points, s.colors[SidePalette.HAIR_LIGHT], 0.8)
-
-
-# The lower edge, `lift` above the real one; it waves with the cloth's bend.
-static func _get_hem(s: SideSubject, inner: PackedVector2Array, outer: PackedVector2Array, lift: float) -> PackedVector2Array:
-	var last := outer.size() - 1
-	var along := (outer[last] - outer[last - 3]).normalized()
-	var turn := (outer[last] - outer[last - 5]).cross(outer[last - 5] - outer[last - 12])
-	var bend := clampf(turn * 0.12 * s.frame.face, -1.0, 1.0)
-	var points := PackedVector2Array()
-	for index: int in _HEM_STEPS + 1:
-		var t := float(index) / _HEM_STEPS
-		points.append(outer[last].lerp(inner[last], t) + along * (1.5 * (1.0 - t) + sin(t * TAU) * (0.7 + 0.5 * bend) - lift))
-	return points
-
-
-static func _fold(brush: SideBrush, inner: PackedVector2Array, outer: PackedVector2Array, share: float, from: float, color: Color) -> void:
-	var points := PackedVector2Array()
-	for index: int in range(floori((outer.size() - 1) * from), outer.size() - 1):
-		points.append(outer[index].lerp(inner[index], share))
-	brush.trim(points, color, 0.65)

@@ -16,11 +16,14 @@ const PAIR: float = 5.4
 ## How far below the scabbard's mouth the hand holds it, seen from behind.
 const GRIP_BELOW: float = 6.0
 const CUT_VIEW_COS: float = 0.55
+const QUARTER_FROM_COS: float = 0.42
+const QUARTER_TO_COS: float = 0.88
 
 const CLASP: Dictionary[int, float] = {
 	SideRig.EL: 8.0, SideRig.WR: 5.5, SideRig.HA: 3.2, SideRig.FI: 3.2, SideRig.TIP: 3.2, SideRig.MID: 3.2,
 	SideRig.EL_B: -7.0, SideRig.WR_B: -1.5, SideRig.HA_B: 2.4, SideRig.FI_B: 2.4,
 }
+const FAR_ARM: Array[int] = [SideRig.SH_B, SideRig.EL_B, SideRig.WR_B, SideRig.HA_B, SideRig.FI_B]
 const ARM_ENDS: Array[int] = [SideRig.WR, SideRig.WR_B, SideRig.HA, SideRig.HA_B, SideRig.FI, SideRig.FI_B]
 
 var pose: SidePose
@@ -33,6 +36,8 @@ var depth := PackedFloat32Array()
 var view: View = View.SIDE
 ## -1 when the spin shows its other side.
 var face: float = 1.0
+## Half turned towards us: head and far arm have a drawing of their own.
+var is_quarter: bool = false
 ## Turned enough to be seen from front or back.
 var is_full: bool = false
 ## It has a viewing direction at all; a plain side pose has not.
@@ -48,6 +53,9 @@ var head_facing: float = 0.0
 var grab: float = 0.0
 ## How far apart two hands are on a spear.
 var spear_gap: float = 0.0
+## Half turned, the far arm is seen smaller and closer to the body: from the
+## joints of a full arm to those in `at`.
+var far_arm := Transform2D.IDENTITY
 
 ## How a heavy belly lags behind the body, and how far the hem over it is
 ## lifted (degrees ahead and behind, units sideways); see SideBelly.
@@ -84,6 +92,8 @@ func _init(solved_pose: SidePose, of_body: SideBody) -> void:
 	_project_all()
 	if pose.v[SidePose.HOLD] > 0.0:
 		SideShaft.place(self)
+	else:
+		_draw_in_far_arm()
 
 
 ## A point of the figure's flat space, `z` towards us at the side view, as
@@ -236,6 +246,7 @@ func _find_view() -> void:
 	_hip = trunk.pelvis - Vector2(0.0, 6.0)
 	is_flat = aim != 0.0 or v[SidePose.TURNS] > 0.0
 	is_full = is_flat and absf(cosine) <= CUT_VIEW_COS
+	is_quarter = is_flat and sine > 0.4 and absf(cosine) > QUARTER_FROM_COS and absf(cosine) < QUARTER_TO_COS
 	_root = Vector2(v[SidePose.X], 0.0)
 	if is_flat:
 		_root = Vector2(v[SidePose.X] * cos(deg_to_rad(aim)), 0.0 if v[SidePose.IN_PLACE] > 0.0 else v[SidePose.X] * sin(deg_to_rad(aim)) * 0.2)
@@ -309,6 +320,33 @@ func _project_all() -> void:
 		var seen := _project(local[joint], z)
 		at[joint] = Vector2(seen.x, seen.y)
 		depth[joint] = seen.z
+
+
+# Not for hands that meet, lie on the face or hold a weapon together.
+func _draw_in_far_arm() -> void:
+	const SHRINK: float = 0.18
+	const CLOSER: float = 0.3
+	const FROM: float = 0.3
+	const FULL: float = 0.45
+	const FADE: float = 6.0
+	const HANDS_APART: float = 6.0
+	const HEAD_APART: float = 12.0
+	if not is_flat or cosine <= 0.0 or pose.v[SidePose.BOW] > 0.0:
+		return
+	var hand := at[SideRig.HA_B]
+	var weight := clampf(inverse_lerp(FROM, FULL, sine * cosine), 0.0, 1.0)
+	weight *= clampf((hand.distance_to(at[SideRig.HA]) - HANDS_APART) / FADE, 0.0, 1.0)
+	weight *= clampf((hand.distance_to(at[SideRig.NECK] - Vector2(0.0, 10.0)) - HEAD_APART) / FADE, 0.0, 1.0)
+	if weight <= 0.0:
+		return
+	var shoulder := at[SideRig.SH_B]
+	var size := 1.0 - SHRINK * weight
+	var root := Vector2(lerpf(shoulder.x, at[SideRig.NECK].x, CLOSER * weight), shoulder.y)
+	far_arm = Transform2D(0.0, Vector2(size, size), 0.0, root - shoulder * size)
+	for joint: int in FAR_ARM:
+		at[joint] = far_arm * at[joint]
+	for joint: int in [SideRig.MOUTH, SideRig.HILT, SideRig.SCABBARD_END]:
+		at[joint] += (at[SideRig.HA_B] - hand) * grab
 
 
 func _wide_of(joint: int) -> float:

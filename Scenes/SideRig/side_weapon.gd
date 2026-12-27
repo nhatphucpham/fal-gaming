@@ -26,6 +26,8 @@ var clips: Dictionary[StringName, StringName] = {
 var is_worn: bool = false
 ## Blows keep the arm stiff, see SideArms.
 var is_firm: bool = true
+## Strikes from where it stands: what it lets go is the stage's to fly.
+var is_ranged: bool = false
 ## Where fights are made to start from, in rig units.
 var gap: float = 100.0
 
@@ -35,6 +37,7 @@ static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
 		var scripts: Dictionary[SideLook.Weapon, GDScript] = {
 			SideLook.Weapon.NONE: SideWeapon, SideLook.Weapon.SWORD: SideSword, SideLook.Weapon.SPEAR: SideSpear,
 			SideLook.Weapon.CANE: SideCane, SideLook.Weapon.BROOM: SideBroom,
+			SideLook.Weapon.BOW: SideBow, SideLook.Weapon.SHIELD: SideShield, SideLook.Weapon.STAFF: SideStaff,
 		}
 		_sets[kind] = scripts[kind].new()
 	return _sets[kind]

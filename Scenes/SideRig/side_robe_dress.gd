@@ -12,7 +12,7 @@ const _FORE_AHEAD: float = 3.0
 func _paint_side() -> void:
 	var s := _s
 	if not s.is_front:
-		SideArmPainter.paint(_brush, s, s.far, true)
+		s.paint_far_arm(_brush, SideArmPainter.paint.bind(_brush, s, s.far, true))
 	if s.is_back:
 		_paint_sword_arm()
 	if s.v[SidePose.BOW] > 0.0:
@@ -21,19 +21,20 @@ func _paint_side() -> void:
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
 	if s.v[SidePose.BOW] <= 0.0 and not s.is_front and not SideGrip.holds(s, s.far):
-		SideArmPainter.paint_fist(_brush, s, s.far, true)
+		s.paint_far_arm(_brush, SideArmPainter.paint_fist.bind(_brush, s, s.far, true))
 	if not s.is_back:
 		if s.is_front:
-			_paint_nape()
+			SideHeads.paint_nape(_brush, s)
 		SideClothPainter.paint_hair(_brush, s)
 	SideLegPainter.paint(_brush, s, s.far, true)
-	SideClothPainter.paint_tail(_brush, s, SideStrands.TAIL_F if s.is_back else SideStrands.TAIL_B, -1.0 if s.is_back else 1.0)
 	SideLegPainter.paint(_brush, s, s.near, false)
 	var torso := SideTorsoPainter.new(_brush, s)
 	torso.paint(PackedVector2Array())
-	SideClothPainter.paint_tail(_brush, s, SideStrands.TAIL_B if s.is_back else SideStrands.TAIL_F, 1.0 if s.is_back else -1.0)
+	if s.has_skirt:
+		SideClothPainter.paint_robe(_brush, s, SideClothPainter.cut_robe(s))
 	torso.paint_front()
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
 		SideArmPainter.paint(_brush, s, SideRig.FAR, true)
 		SideArmPainter.paint_fist(_brush, s, SideRig.FAR, true)
@@ -101,21 +102,21 @@ func _paint_full() -> void:
 	if s.is_back:
 		_paint_upright_spear()
 	if s.is_front:
-		_paint_nape()
+		SideHeads.paint_nape(_brush, s)
 		SideClothPainter.paint_hair(_brush, s)
 		SideGearPainter.paint_scabbard_end(_brush, s)
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
 		_paint_arm_behind(side)
-	var skirt := PackedVector2Array()
-	if s.has_tails:
-		skirt = SideClothPainter.get_tail(s, SideStrands.TAIL_F if s.is_front else SideStrands.TAIL_B, 1.0).get_outline()
-	SideClothPainter.paint_tail(_brush, s, SideStrands.TAIL_F if s.is_back else SideStrands.TAIL_B, 1.0)
+	var robe := SideClothPainter.cut_robe(s) if s.has_skirt else null
+	var skirt := robe.outline if robe != null else PackedVector2Array()
 	var hips := SideHipPainter.new(_brush, s, skirt)
 	var torso := SideTorsoPainter.new(_brush, s)
 	torso.paint(hips.yoke)
-	SideClothPainter.paint_tail(_brush, s, SideStrands.TAIL_B if s.is_back else SideStrands.TAIL_F, 1.0 if s.is_back else -1.0)
+	if robe != null:
+		SideClothPainter.paint_robe(_brush, s, robe)
 	torso.paint_front()
 	torso.paint_sash()
+	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	_cast_on_body(torso.outline, skirt)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
@@ -133,13 +134,6 @@ func _paint_full() -> void:
 			_paint_fore(side)
 	if s.is_back:
 		SideClothPainter.paint_hair(_brush, s)
-
-
-# Short hair at the nape, seen past the neck from the front.
-func _paint_nape() -> void:
-	if _s.is_short_haired:
-		var neck := _s.at[SideRig.NECK]
-		_brush.draw(SideBrush.limb(neck + Vector2(-4.6, -2.2), neck + Vector2(4.6, -2.2), 2.6, 2.6), _s.colors[SidePalette.HAIR])
 
 
 # How far the hand is nearer to us than the elbow.

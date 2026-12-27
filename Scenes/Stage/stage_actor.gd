@@ -44,7 +44,7 @@ func _init(cast_actor: ScreenplayActor, clock: Callable) -> void:
 	actor = cast_actor
 	var is_side := SideCasting.fits(cast_actor)
 	# The side rig has bodies that are small by themselves.
-	_body_scale = BIG_SCALE if cast_actor.is_big else (SMALL_SCALE if cast_actor.is_small and not is_side else 1.0)
+	_body_scale = BIG_SCALE if cast_actor.is_big else (SMALL_SCALE if cast_actor.is_small and not (is_side and cast_actor.body_id == &"body.child") else 1.0)
 	puppet = StagePuppet.make(cast_actor, clock, _body_scale)
 	if is_side:
 		var body := SideCasting.get_body(cast_actor)
@@ -180,6 +180,10 @@ func get_head_y() -> float:
 
 func get_chest() -> Vector2:
 	return position + Vector2(0.0, puppet.get_chest_y())
+
+
+func get_launch() -> Vector2:
+	return position + puppet.get_launch()
 
 
 ## Steps movement and the puppet by `delta` seconds.

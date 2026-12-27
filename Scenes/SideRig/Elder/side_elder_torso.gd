@@ -5,7 +5,7 @@ extends RefCounted
 ## are traced once from the bones, for the side as for front and back.
 
 var outline: PackedVector2Array
-var neck: PackedVector2Array
+var neck: SideNeck
 
 var _brush: SideBrush
 var _s: SideSubject
@@ -36,13 +36,14 @@ func _init(brush: SideBrush, subject: SideSubject, body: SideElderBody) -> void:
 		_rim(_trunk.neck, up, -2.6, 0.6, 3.4), _rim(_trunk.neck, up, 2.8, 2.6, 3.4),
 		_chest(front[3], 3.6, wide[3]), _chest(front[2], 9.5, wide[2]), _rim(_trunk.waist, _waist_lean, front[1], 0.6, wide[1]), _hip(front[0], 0.0, wide[0]),
 	]))
-	neck = SideBrush.limb(_at(_trunk.neck, up, 0.0, 1.0), _at(_trunk.neck, _trunk.head_lean, 0.8, -5.0), 3.0, 2.7)
+	neck = SideHeads.make_neck(brush, subject)
 	_trace_light()
 
 
 ## From the side, in one group with the neck.
 func paint_side() -> void:
-	_brush.add(neck, _s.colors[SidePalette.SKIN])
+	_brush.add(neck.outline, _s.colors[SidePalette.SKIN])
+	_brush.shade_area(neck.shade, _s.colors[SidePalette.SKIN_DARK])
 	_brush.add(outline, _s.colors[SidePalette.COAT])
 	_brush.shade_area(_get_shade(), _s.colors[SidePalette.COAT_DARK])
 	_brush.flush()
@@ -58,12 +59,13 @@ func paint_full(arms: Array[SideElderArm]) -> void:
 		if arm.is_behind():
 			_brush.canvas.pop_clip(1)
 	if not _s.is_back:
-		_brush.ink(neck, INK)
+		_brush.ink(neck.outline, INK)
 	_brush.ink(outline, INK)
 	for arm: SideElderArm in arms:
 		arm.paint_upper(outline)
 	if not _s.is_back:
-		_brush.fill(neck, _s.colors[SidePalette.SKIN])
+		_brush.fill(neck.outline, _s.colors[SidePalette.SKIN])
+		neck.cast_shade(_brush, _s)
 	_brush.fill(outline, _s.colors[SidePalette.COAT])
 	if _s.is_plain:
 		return
@@ -132,7 +134,7 @@ func _paint_lapel() -> void:
 # The chin's shadow on neck and collar.
 func _shade_neck() -> void:
 	var at := _s.at[SideRig.NECK] + Vector2(0.0 if _s.is_front else 2.4 * _s.frame.face, 1.0)
-	for area: PackedVector2Array in SideBrush.join([outline, neck]):
+	for area: PackedVector2Array in SideBrush.join([outline, neck.outline]):
 		_brush.canvas.push_clip(area)
 		_brush.fill(SideBrush.ellipse(at, Vector2(7.4, 4.0)), Color(SidePalette.CAST, 0.2))
 		_brush.canvas.pop_clip(1)

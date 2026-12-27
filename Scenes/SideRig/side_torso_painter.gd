@@ -18,6 +18,11 @@ const _SWEATER_SHAPE: Array[Vector3] = [
 	Vector3(0.0, 3.3, 3.3), Vector3(0.24, 6.1, 6.1), Vector3(0.5, 7.6, 6.7), Vector3(0.7, 7.6, 6.4), Vector3(0.9, 6.7, 6.0), Vector3(1.1, 5.9, 5.9),
 	Vector3(1.28, 5.8, 5.8), Vector3(1.46, 6.2, 6.2), Vector3(1.68, 7.4, 7.4), Vector3(1.92, 9.0, 9.0), Vector3(2.2, 9.7, 9.7),
 ]
+## A man's: as wide from the ribs down, without a waist.
+const _MANS_SWEATER_SHAPE: Array[Vector3] = [
+	Vector3(0.0, 3.5, 3.5), Vector3(0.24, 6.6, 6.6), Vector3(0.5, 7.6, 7.4), Vector3(0.7, 7.5, 7.3), Vector3(0.9, 7.2, 7.1), Vector3(1.1, 6.9, 6.9),
+	Vector3(1.28, 6.8, 6.8), Vector3(1.46, 6.9, 6.9), Vector3(1.68, 7.2, 7.2), Vector3(1.92, 7.7, 7.7), Vector3(2.2, 8.2, 8.2),
+]
 
 var outline: PackedVector2Array
 
@@ -47,10 +52,7 @@ func _init(brush: SideBrush, subject: SideSubject) -> void:
 
 ## `yoke`: the trousers under the hem, which take the coat's shadow.
 func paint(yoke: PackedVector2Array) -> void:
-	var head_lean := _lean * 0.45 + deg_to_rad(_s.v[SidePose.HD])
-	_brush.add(SideBrush.limb(_s.at[SideRig.NECK], _at(_neck, head_lean, 0.6, -6.0), 2.7, 2.5), _s.colors[SidePalette.SKIN])
-	_brush.shade_line(PackedVector2Array([_s.at[SideRig.NECK], _at(_neck, _lean, 1.0, -3.0)]), 4.0, _s.colors[SidePalette.SKIN_DARK])
-	_brush.flush()
+	SideHeads.paint_neck(_brush, _s)
 	if not yoke.is_empty() and not _s.is_plain:
 		_brush.canvas.push_clip(yoke)
 		_brush.fill(SideBrush.shifted(outline, Vector2(-0.7, 3.2)), _s.colors[SidePalette.PANTS_DARK])
@@ -75,7 +77,8 @@ func paint_front() -> void:
 		return
 	if _s.is_full:
 		if _s.is_front:
-			_shade_chest()
+			if _s.frame.body.head == SideBody.Head.WOMAN:
+				_shade_chest()
 			_shade_collar()
 		else:
 			_shade_back()
@@ -125,15 +128,21 @@ func _on(height: float, across: float) -> Vector2:
 func _get_full_outline() -> PackedVector2Array:
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
-	for row: Vector3 in _SWEATER_SHAPE if _s.is_modern else _COAT_SHAPE:
+	for row: Vector3 in _get_shape():
 		var half := row.y if _s.is_front else row.z
 		left.append(_on(row.x, -half))
 		right.append(_on(row.x, half))
 	right.reverse()
 	var out := ShapeCanvas.smooth(left, 4)
-	out.append_array(ShapeCanvas.smooth(PackedVector2Array([_on(2.2, -10.1), _on(2.27, -5.0), _on(2.29, 0.0), _on(2.27, 5.0), _on(2.2, 10.1)]), 4))
+	out.append_array(ShapeCanvas.smooth(PackedVector2Array([left[-1], _on(2.27, -5.0), _on(2.29, 0.0), _on(2.27, 5.0), right[0]]), 4))
 	out.append_array(ShapeCanvas.smooth(right, 4))
 	return out
+
+
+func _get_shape() -> Array[Vector3]:
+	if not _s.is_modern:
+		return _COAT_SHAPE
+	return _SWEATER_SHAPE if _s.frame.body.head == SideBody.Head.WOMAN else _MANS_SWEATER_SHAPE
 
 
 func _get_side_outline() -> PackedVector2Array:
@@ -141,8 +150,8 @@ func _get_side_outline() -> PackedVector2Array:
 	var open := clampf((-_s.v[SidePose.TW] - 0.7) / 0.7, 0.0, 1.0) * 2.4
 	return SideBrush.blob(PackedVector2Array([
 		_get_rim(_pelvis, _tilt, -6.4, 2.0, 7.2), _get_rim(_pelvis, _tilt, -6.2, -4.0, 6.8), _get_rim(_waist, _tilt, -5.0 - open * 0.3, 0.0, 6.0),
-		_get_rim(_neck, _lean, -6.7 - open, 9.0, 7.6), _get_rim(_neck, _lean, -6.1 - open, 3.4, 8.0), _get_rim(_neck, _lean, -2.6, 0.0, 3.4),
-		_get_rim(_neck, _lean, 2.8, 0.2, 3.4), _get_rim(_neck, _lean, 6.0 + open, 3.6, 8.0), _get_rim(_neck, _lean, 7.6 + open * 0.5, 8.8, 7.6),
+		_get_rim(_neck, _lean, -6.7 - open, 9.0, 7.6), _get_rim(_neck, _lean, -6.1 - open, 3.4, 8.0), _get_rim(_neck, _lean, -3.7, 0.6, 3.4),
+		_get_rim(_neck, _lean, 1.8, 1.0, 3.4), _get_rim(_neck, _lean, 6.0 + open, 3.6, 8.0), _get_rim(_neck, _lean, 7.6 + open * 0.5, 8.8, 7.6),
 		_get_rim(_waist, _tilt, 5.0, -0.5, 6.0), _get_rim(_pelvis, _tilt, 6.0, -4.0, 6.8), _get_rim(_pelvis, _tilt, 6.3, 2.0, 7.2),
 	]))
 
@@ -159,7 +168,7 @@ func _join_shoulder(side: int) -> void:
 	var collar := _at(_neck, _lean, 0.0, 0.0)
 	var way := 1.0 if shoulder.x >= _s.at[SideRig.NECK].x else -1.0
 	var slope := SideBrush.curve(PackedVector2Array([
-		collar + Vector2(way * 1.5, -1.3), collar + Vector2(way * 4.0, -0.9), shoulder + Vector2(-way * 1.6, -radius - SideBrush.LINE * 0.7), shoulder + Vector2(way * radius * 0.55, -radius * 0.86),
+		collar + Vector2(-way * 0.4, -1.3), collar + Vector2(way * 4.0, -0.9), shoulder + Vector2(-way * 1.6, -radius - SideBrush.LINE * 0.7), shoulder + Vector2(way * radius * 0.55, -radius * 0.86),
 	]))
 	slope.append_array([shoulder + Vector2(0.0, 0.5), shoulder + Vector2(-way * 2.5, 3.0), collar + Vector2(way * 1.5, 6.0)])
 	_brush.fill(slope, _s.colors[SidePalette.COAT])
@@ -211,25 +220,31 @@ func _shade_back() -> void:
 	hollow.append_array(SideBrush.curve(PackedVector2Array([_on(1.5, 1.5), _on(1.0, 0.8), _on(0.55, 0.0)])))
 	canvas.fill_gradient(hollow, _on(0.55, 0.0), _on(1.5, 0.0), [0.0, 0.55, 1.0], [Color(dark, 0.0), Color(dark, 0.6), Color(dark, 0.1)])
 	canvas.pop_clip(1)
-	var collar := SideBrush.curve(PackedVector2Array([_on(0.04, -4.0), _on(0.1, -2.0), _on(0.12, 0.0), _on(0.1, 2.0), _on(0.04, 4.0)]))
-	_brush.trim(collar, SideBrush.INK, 3.0)
-	_brush.trim(collar, _s.colors[SidePalette.GOLD] if _s.is_modern else dark, 1.6)
+	_paint_collar(SideBrush.curve(PackedVector2Array([_on(-0.03, -4.0), _on(0.0, -2.0), _on(0.01, 0.0), _on(0.0, 2.0), _on(-0.03, 4.0)])))
 
 
+# The seam down the chest and the round neckline.
 func _paint_opening() -> void:
-	var gold := _s.colors[SidePalette.GOLD]
-	if _s.is_full and _s.is_modern:
-		var neckline := SideBrush.curve(PackedVector2Array([_on(-0.05, -4.2), _on(0.06, -2.4), _on(0.1, 0.0), _on(0.06, 2.4), _on(-0.05, 4.2)]))
-		_brush.trim(neckline, SideBrush.INK, 3.0)
-		_brush.trim(neckline, gold, 1.6)
-		return
 	if not _s.is_modern:
 		var seam := PackedVector2Array([_on(0.02, 0.0), _on(0.6, 0.0), _on(1.6, 0.0)])
 		if not _s.is_full:
-			seam = SideBrush.curve(PackedVector2Array([_at(_neck, _lean, 3.2, 0.2), _at(_neck, _lean, 4.6, 5.0), _at(_neck, _lean, 2.2, 10.0), _at(_waist, _tilt, 1.4, 0.0)]))
-		_brush.trim(seam, gold, 1.2)
-	_brush.trim(PackedVector2Array([_at(_neck, _lean, -2.4, 0.2), _at(_neck, _lean, 3.0, 0.3)]), SideBrush.INK, 3.6)
-	_brush.trim(PackedVector2Array([_at(_neck, _lean, -2.2, 0.0), _at(_neck, _lean, 2.9, 0.1)]), gold, 1.9)
+			seam = SideBrush.curve(PackedVector2Array([_at(_neck, _lean, 1.7, 1.4), _at(_neck, _lean, 4.4, 5.0), _at(_neck, _lean, 2.2, 10.0), _at(_waist, _tilt, 1.4, 0.0)]))
+		_brush.trim(seam, _s.colors[SidePalette.GOLD], 1.2)
+	if not _s.is_full:
+		# Half turned, it is as wide as the neck shown there.
+		var wide := 1.12 / absf(_s.frame.cosine) if _s.is_quarter else 1.0
+		_paint_collar(SideBrush.curve(PackedVector2Array([_at(_neck, _lean, -3.55 * wide, -0.05), _at(_neck, _lean, -wide, 0.85), _at(_neck, _lean, 1.65 * wide, 0.95)])))
+		return
+	var skin := SideBrush.curve(PackedVector2Array([_on(-0.05, -3.4), _on(0.06, -2.2), _on(0.1, 0.0), _on(0.06, 2.2), _on(-0.05, 3.4)]))
+	skin.append_array([_on(-0.16, 2.6), _on(-0.16, -2.6)])
+	_brush.fill(skin, _s.colors[SidePalette.SKIN_DARK])
+	_paint_collar(SideBrush.curve(PackedVector2Array([_on(-0.05, -4.2), _on(0.06, -2.4), _on(0.1, 0.0), _on(0.06, 2.4), _on(-0.05, 4.2)])))
+
+
+func _paint_collar(line: PackedVector2Array) -> void:
+	var width := 1.6 if _s.is_modern else 1.9
+	_brush.trim(line, SideBrush.INK, width + 1.5)
+	_brush.trim(line, _s.colors[SidePalette.GOLD], width)
 
 
 # The sweater's coral hem.

@@ -1,43 +1,47 @@
 class_name SideElderFlaps
 extends RefCounted
 ## The lower part of a coat: one cloth between its front and back flap,
-## gathered in the sash.
+## gathered in the sash. Hers is a long skirt round both legs, his shows
+## the trousers.
+
+## Her skirt: how long it is beside its strands, and on the body.
+const _HER_SHARE: Dictionary[SideLook.Outfit, float] = {SideLook.Outfit.ELDER_COAT: 1.8, SideLook.Outfit.ELDER_LONG_COAT: 1.56}
+const _HER_LENGTH: Dictionary[SideLook.Outfit, float] = {SideLook.Outfit.ELDER_COAT: 28.0, SideLook.Outfit.ELDER_LONG_COAT: 30.0}
+const _GROUND: float = -1.5
 
 var outline: PackedVector2Array
+## It covers the thighs of a seated figure by itself.
+var is_closed: bool
 
 var _brush: SideBrush
 var _s: SideSubject
+var _body: SideElderBody
 var _dark: PackedVector2Array
 var _light: PackedVector2Array
 var _first := PackedVector2Array()
 var _last := PackedVector2Array()
+var _closed: SideSkirt
 
 
 func _init(brush: SideBrush, subject: SideSubject, body: SideElderBody) -> void:
-	const GROUND: float = -1.5
 	_brush = brush
 	_s = subject
+	_body = body
+	is_closed = not SideElderFace.is_man(subject)
 	var open := absf(subject.frame.sine) if subject.frame.is_flat else absf(sin(deg_to_rad(subject.frame.turn_deg)))
-	var front := subject.strands[SideStrands.TAIL_F]
-	var back := subject.strands[SideStrands.TAIL_B]
-	for index: int in front.size():
-		var t := float(index) / (front.size() - 1)
-		var middle := front[index].lerp(back[index], 0.5)
-		var half := (front[index] - back[index]) / 2.0
-		half.x += subject.frame.face * open * (body.across[0] + 0.2 + 1.4 * t)
-		half.y *= 1.0 - open * 0.8
-		_first.append(Vector2(middle.x + half.x, minf(GROUND, middle.y + half.y)))
-		_last.append(Vector2(middle.x - half.x, minf(GROUND, middle.y - half.y)))
-	var one := ShapeCanvas.smooth(_first, 4)
-	var other := ShapeCanvas.smooth(_last, 4)
-	_dark = one if _first[2].x < _last[2].x else other
-	_light = other if _dark == one else one
-	other.reverse()
-	outline = one + _get_hem(0.0) + other
-	if _light == one:
-		_dark = ShapeCanvas.smooth(_last, 4)
-	else:
-		_light = ShapeCanvas.smooth(_last, 4)
+	_spread(open)
+	if is_closed:
+		_close(open)
+		return
+	_dark = ShapeCanvas.smooth(_first, 4)
+	_light = ShapeCanvas.smooth(_last, 4)
+	var back := _light.duplicate()
+	back.reverse()
+	outline = _dark + _get_hem(0.0) + back
+	if _first[2].x >= _last[2].x:
+		var swap := _dark
+		_dark = _light
+		_light = swap
 
 
 ## `lap`: cloth that lies on the thigh of a seated figure, or empty.
@@ -62,9 +66,61 @@ func paint(lap: PackedVector2Array) -> void:
 	_brush.canvas.pop_clip(1)
 
 
+# Both edges, from the strands of the two flaps.
+func _spread(open: float) -> void:
+	var front := _s.strands[SideStrands.TAIL_F]
+	var back := _s.strands[SideStrands.TAIL_B]
+	var share: float = _HER_SHARE.get(_s.look.outfit, 1.0) if is_closed else 1.0
+	for index: int in front.size():
+		var t := float(index) / (front.size() - 1)
+		var middle := front[index].lerp(back[index], 0.5)
+		var half := (front[index] - back[index]) / 2.0
+		half.x += _s.frame.face * open * (_body.across[0] + 0.2 + 1.4 * t)
+		half.y *= 1.0 - open * 0.8
+		_first.append(middle + half)
+		_last.append(middle - half)
+	_first = _stretch(_first, share)
+	_last = _stretch(_last, share)
+
+
+# The line made `share` times as long, straight on beyond its end.
+static func _stretch(edge: PackedVector2Array, share: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for index: int in edge.size():
+		var at := index * share
+		var from := mini(edge.size() - 2, int(at))
+		var point := edge[from].lerp(edge[from + 1], at - from)
+		out.append(Vector2(point.x, minf(_GROUND, point.y)))
+	return out
+
+
+func _close(open: float) -> void:
+	var front := _first[0]
+	var back := _last[0]
+	if _s.is_full:
+		var half := _s.frame.face * _body.across[0] * open
+		front.x = _s.at[SideRig.PELVIS].x + half
+		back.x = _s.at[SideRig.PELVIS].x - half
+	_closed = SideSkirt.new(front, back, _s.frame.face)
+	_closed.ease_width = 0.9
+	_closed.can_sit = not _s.is_full
+	_closed.down = Vector2.ZERO if _s.is_full else Vector2.DOWN
+	_closed.add_sway(_first.slice(1))
+	_closed.add_sway(_last.slice(1))
+	for side: int in 2:
+		_closed.add_leg(PackedVector2Array([_s.joint(SideRig.HIP, side), _s.joint(SideRig.KN, side), _s.joint(SideRig.AN, side)]), Vector3(_body.thigh_width.x, _body.thigh_width.y, _body.shin_width.x))
+	var length: float = _HER_LENGTH.get(_s.look.outfit, 28.0)
+	_closed.cut(minf(length, front.distance_to(_first[-1]) - 0.4) if _s.is_full else length)
+	outline = _closed.outline
+	_dark = _closed.dark
+	_light = _closed.light
+
+
 # The waving lower edge, `lift` above the real one.
 func _get_hem(lift: float) -> PackedVector2Array:
 	const STEPS: int = 10
+	if is_closed:
+		return _closed.get_hem(lift)
 	var end := _first.size() - 1
 	var points := PackedVector2Array()
 	for index: int in STEPS + 1:

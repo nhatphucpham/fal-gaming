@@ -12,12 +12,10 @@ extends RefCounted
 
 const COMMENT_MARK: String = "#"
 const WITH_PREVIOUS_MARK: String = "+"
-## What a figure in modern clothes can carry and wear so far.
 ## Who carries no weapon unless the script gives one.
 const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"body.stout", &"body.poor"]
-const MODERN_CLASSES: Array[StringName] = [&"class.sword", &"class.plain", &"class.spear", &"class.cane", &"class.broom"]
-const MODERN_HATS: Array[StringName] = [&"", &"hat.none"]
-const UNMODERN_HAIRS: Array[StringName] = [&"hair.wild", &"hair.bald", &"hair.tuft"]
+## Bodies that modern clothes are cut for; every grown woman has the same.
+const MODERN_BODIES: Array[StringName] = [&"", &"body.scholar", &"body.swordsman"]
 ## What a child is never told to do.
 const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.skill", &"act.block", &"act.raise"]
 ## Drawn for the stout man only.
@@ -129,16 +127,17 @@ func _read_actor(text: String) -> void:
 		# a sword unless told to.
 		actor.class_id = &"class.plain"
 	if actor.dress_id == &"build.modern" and not _can_be_modern(actor):
-		_problem("đồ hiện đại mới chỉ có cho nữ, loài người, người lớn, cầm kiếm, thương, gậy, chổi hoặc tay không, không đội mũ; %s chưa mặc được." % actor.name)
+		_problem("đồ hiện đại mới chỉ có cho người lớn dáng thon, không cưỡi ngựa; %s chưa mặc được." % actor.name)
 	if STOUT_DRESSES.has(actor.dress_id) and not (actor.body_id == &"body.stout" and actor.gender == &"gender.male"):
 		_problem("tạp dề, áo gấm và cà sa mới chỉ có cho nam mập (thêm \"mập\"); %s chưa mặc được." % actor.name)
 	_play.cast[actor.name] = actor
 
 
-# Modern clothes are drawn for the side-view woman only (see Docs/systems/stage.md).
+# Only the side rig has them (see Docs/systems/stage.md).
 func _can_be_modern(actor: ScreenplayActor) -> bool:
-	return actor.gender == &"gender.female" and actor.race_id == &"race.human" and not actor.body_id in [&"body.fighter", &"body.stout", &"body.poor", &"body.elder"] and not actor.is_small and not actor.has_beard and not actor.has_beads \
-		and MODERN_CLASSES.has(actor.class_id) and MODERN_HATS.has(actor.hat_id) and not UNMODERN_HAIRS.has(actor.hair_id)
+	if actor.class_id == &"class.cavalry" or actor.body_id in [&"body.child", &"body.elder"]:
+		return false
+	return actor.gender == &"gender.female" or MODERN_BODIES.has(actor.body_id)
 
 
 # --- Lines and actions -----------------------------------------------------

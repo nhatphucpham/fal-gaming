@@ -165,9 +165,18 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   woods and over a ford to a lit enemy camp, in fog that turns to rain,
   with its own soldiers. The campaign alternates it with the river
   crossing.
+- Films: archers, mages with a glowing staff, shield bearers, armour ("giáp"),
+  helmets, hoods, crowns, cone and wizard's hats, men in modern clothes, strong,
+  stout and poor women, small men, and the wolf, fox, demon, dragon, stone,
+  wood and ghost peoples are now played by the side-view figures too. Only
+  riders keep the old one. Any hat goes on anyone, children included.
 
 ### Changed
 
+- Films: every side-view figure has a newly drawn head and neck, the same
+  proportions from the side, three quarters, front and back; robes, girls' coats and
+  old women's coats close round the legs; the far arm is slimmer when a
+  figure turns; children have a visible neck and thinner legs.
 - The auto battle's screens draw with far fewer draw calls (the unit
   preparation 661 to about 240, the title 54 to 33) for the same picture:
   lighter on phones and weak PCs, in the web build most of all.

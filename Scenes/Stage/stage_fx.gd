@@ -269,8 +269,9 @@ func _rays(p: Playing, u: float) -> void:
 	_embers(p, u, 12, Color("fff2b8"))
 
 
+# These two go from hand to chest, all others stand at someone's feet.
 func _arrow(p: Playing, u: float) -> void:
-	var at := (p.at + CHEST).lerp(p.to + CHEST, u)
+	var at := p.at.lerp(p.to, u)
 	var direction := (p.to - p.at).normalized()
 	_mesh.draw_line(at - direction * 26.0, at - direction * 9.0, Color(1, 1, 1, 0.3), 2.4, true)
 	_mesh.draw_line(at - direction * 11.0, at + direction * 8.0, Color("6e4527"), 1.3, true)
@@ -279,7 +280,7 @@ func _arrow(p: Playing, u: float) -> void:
 
 
 func _bolt(p: Playing, u: float) -> void:
-	var at := (p.at + CHEST).lerp(p.to + CHEST, u)
+	var at := p.at.lerp(p.to, u)
 	var direction := (p.to - p.at).normalized()
 	for index: int in 6:
 		_disc(at - direction * index * 5.0, 6.0 - index * 0.8, Color(0.56, 0.9, 1.0, 0.5 - index * 0.07))

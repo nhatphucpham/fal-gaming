@@ -25,5 +25,8 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	if frame.is_weapon_free:
 		SideSpearPainter.paint(_brush, subject)
 	SideProps.paint_behind(_brush, subject)
+	SideLoadPainter.paint(_brush, subject, SideLoadPainter.Place.BEHIND)
 	SideDress.get_dress(look.outfit).paint(_brush, subject)
+	SideArmorPainter.paint_shoulders(_brush, subject)
+	SideLoadPainter.paint(_brush, subject, SideLoadPainter.Place.AHEAD)
 	SideProps.paint_front(_brush, subject)

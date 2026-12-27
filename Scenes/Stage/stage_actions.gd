@@ -163,7 +163,7 @@ static func is_ranged(action_id: StringName, actor: ScreenplayActor) -> bool:
 ## The stage lets something fly for it: not when it throws its own weapon.
 static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
 	if SideCasting.fits(actor) and SideMoves.has_move(action_id):
-		return SideCasting.find_move(action_id, actor).clip_id == SideMoves.ARROW_CLIP
+		return SideMoves.MISSILES.has(SideCasting.find_move(action_id, actor).clip_id)
 	return is_ranged(action_id, actor)
 
 

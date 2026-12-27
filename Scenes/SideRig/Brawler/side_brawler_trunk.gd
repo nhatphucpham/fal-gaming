@@ -82,9 +82,7 @@ func _edge(origin: Vector2, turn: float, by: Vector2, wide: float) -> Vector2:
 ## Neck and body.
 func paint() -> void:
 	const SHADE_WIDTH: float = 7.0
-	_brush.add(SideBrush.limb(_s.at[SideRig.NECK], _at(_neck, _lean * 0.45 + deg_to_rad(_s.v[SidePose.HD]), 0.6, -4.5), 7.2, 5.8), _s.colors[SidePalette.SKIN])
-	_brush.shade_line(PackedVector2Array([_s.at[SideRig.NECK], _chest(1.0, -3.0)]), 4.0, _s.colors[SidePalette.SKIN_DARK])
-	_brush.flush()
+	SideHeads.paint_neck(_brush, _s)
 	var dark_edge := PackedVector2Array([_hip_edge(-8.0, 3.0, 9.0), _waist_edge(-8.4, 0.0, 9.6), _chest_edge(-11.6, 10.0, 16.6), _chest_edge(-9.0, 1.0, 11.0)])
 	if _s.frame.cosine < 0.0:
 		# The light does not turn with the body.
