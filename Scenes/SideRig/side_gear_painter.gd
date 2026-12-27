@@ -15,7 +15,7 @@ static func is_at_hip(s: SideSubject) -> bool:
 
 ## Scabbard at the far hip, seen from the side.
 static func paint_scabbard(brush: SideBrush, s: SideSubject) -> void:
-	if s.is_bare:
+	if not s.has_scabbard:
 		return
 	var mouth := s.at[SideRig.MOUTH]
 	var end := s.at[SideRig.SCABBARD_END]
@@ -32,7 +32,7 @@ static func paint_scabbard(brush: SideBrush, s: SideSubject) -> void:
 ## From front and back: the hilt points at us from the front, and the
 ## scabbard's end from behind.
 static func paint_scabbard_end(brush: SideBrush, s: SideSubject) -> void:
-	if s.is_bare:
+	if not s.has_scabbard:
 		return
 	var mouth := s.at[SideRig.MOUTH]
 	var end := s.at[SideRig.SCABBARD_END]
@@ -44,7 +44,7 @@ static func paint_scabbard_end(brush: SideBrush, s: SideSubject) -> void:
 
 
 static func paint_front_hilt(brush: SideBrush, s: SideSubject) -> void:
-	if s.is_bare or s.is_back:
+	if not s.has_scabbard or s.is_back:
 		return
 	var mouth := s.at[SideRig.MOUTH]
 	var end := mouth.lerp(s.at[SideRig.HILT], 2.7)

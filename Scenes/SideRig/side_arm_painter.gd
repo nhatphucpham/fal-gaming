@@ -105,6 +105,14 @@ static func _add_upper(brush: SideBrush, s: SideSubject, side: int, is_far: bool
 		brush.shade_under(shoulder, elbow, 3.6 - 1.1 * s.arm_width, s.colors[SidePalette.COAT_DARK], s.frame.face)
 
 
+# Bracers go with the sash; under armour they are of leather.
+static func _get_leather(s: SideSubject, sash_id: int) -> Color:
+	const SHADE: float = 0.35
+	if not s.look.has_armor:
+		return s.colors[sash_id]
+	return s.colors[SidePalette.GUARD].lerp(SideBrush.INK, 0.0 if s.is_plain or sash_id == SidePalette.SASH else SHADE)
+
+
 static func _add_fore(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
 	var slim := s.arm_width
 	var elbow := s.joint(SideRig.EL, side)
@@ -112,17 +120,17 @@ static func _add_fore(brush: SideBrush, s: SideSubject, side: int, is_far: bool)
 	brush.add(SideBrush.limb(wrist, s.joint(SideRig.HA, side), 1.9 - 0.2 * slim, 2.3 - 0.2 * slim), _get_skin(s, side, is_far))
 	brush.add(SideBrush.limb(elbow, wrist, 3.0 - 0.8 * slim, 2.2 - 0.35 * slim, 0.3), _get_bracer(s, side, is_far))
 	if s.is_full:
-		brush.shade_area(SideSubject.form(elbow, wrist, 2.45, 1.9), s.colors[SidePalette.SASH_SHADE])
+		brush.shade_area(SideSubject.form(elbow, wrist, 2.45, 1.9), _get_leather(s, SidePalette.SASH_SHADE))
 	else:
-		brush.shade_under(elbow, wrist, 2.6 - 0.5 * slim, s.colors[SidePalette.SASH_DARK], s.frame.face)
+		brush.shade_under(elbow, wrist, 2.6 - 0.5 * slim, _get_leather(s, SidePalette.SASH_DARK), s.frame.face)
 
 
 static func _get_bracer(s: SideSubject, side: int, is_far: bool) -> Color:
 	if s.is_modern:
 		return s.colors[SidePalette.COAT_FAR] if is_far else get_sleeve_end(s, side)
 	if not s.is_full:
-		return s.colors[SidePalette.SASH]
-	return s.colors[SidePalette.SASH].lerp(s.colors[SidePalette.SASH_FAR], _get_dimness(s, side))
+		return _get_leather(s, SidePalette.SASH)
+	return _get_leather(s, SidePalette.SASH).lerp(_get_leather(s, SidePalette.SASH_FAR), _get_dimness(s, side))
 
 
 static func _paint_fore(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
@@ -165,8 +173,8 @@ static func _paint_soft(brush: SideBrush, s: SideSubject, side: int, is_far: boo
 		return
 	var spine := sleeve.spine.slice(ELBOW_AT)
 	var bracer := SideBrush.band(spine, _bracer_width, _bracer_width)
-	brush.add(bracer.get_outline(), s.colors[SidePalette.SASH])
-	brush.shade_line(SideBrush.shifted(spine, dark_by), 1.6, s.colors[SidePalette.SASH_DARK])
+	brush.add(bracer.get_outline(), _get_leather(s, SidePalette.SASH))
+	brush.shade_line(SideBrush.shifted(spine, dark_by), 1.6, _get_leather(s, SidePalette.SASH_DARK))
 	brush.flush()
 	var last := spine.size() - 2
 	brush.trim(SideBrush.across(spine[0], spine[0], spine[1], 2.3), s.colors[SidePalette.GOLD], 1.2)

@@ -47,6 +47,7 @@ static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
 
 ## Between the body and the near arm.
 static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
+	SideLoadPainter.paint(brush, s, SideLoadPainter.Place.MIDDLE)
 	if s.is_plain or s.is_full:
 		return
 	if _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:

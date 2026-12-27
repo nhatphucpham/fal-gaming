@@ -4,7 +4,8 @@ extends RefCounted
 ## [frames at 60 a second, easing, changed fields, options]; fields are
 ## SidePose.NAMES, kept from key to key, plus hand places:
 ## "held": how closely arms keep to their keys, 0..1; "hF"/"hB": where the
-## near/far hand goes, a Vector2 from its shoulder, a place on the body or
+## near/far hand goes, a Vector2 from its shoulder, a Vector3 (the third number
+## away to its own side), a place on the body or
 ## the ground ({"hip": Vector2}, see _get_anchored) or the name of a place
 ## (HAND_*), and "aF"/"aB": arm angles [upper, lower, shortening of the near
 ## one] for an elbow that points at us.
@@ -98,7 +99,7 @@ func _init(clip: Array, body: SideBody, weapon: SideWeapon, first: SidePose = nu
 	_weapon = weapon
 	_is_natural = is_natural
 	var raw := SidePose.new()
-	raw.v[SidePose.BARE] = 0.0 if weapon.is_worn else 1.0
+	weapon.mark(raw)
 	if first != null and keeps_facing:
 		raw.v[SidePose.AIM] = first.v[SidePose.AIM]
 		raw.v[SidePose.TURNS] = first.v[SidePose.TURNS]
@@ -297,6 +298,9 @@ func _place_arm(key: KeyPose, raw: SidePose, last: SidePose, trunk: SideRig.Trun
 		pose.v[SidePose.U + side] = hand[0] + turn
 		pose.v[SidePose.L + side] = hand[1] + turn
 		return
+	if hand is Vector3:
+		reach_out(pose, _body, trunk, side, hand)
+		return
 	var shoulder := trunk.shoulders[side]
 	var upper_arm := _body.upper_arm
 	if side == SideRig.NEAR and hand is Dictionary and hand.has("hip") and hand["hip"].x < 0.0:
@@ -319,6 +323,23 @@ func _place_arm(key: KeyPose, raw: SidePose, last: SidePose, trunk: SideRig.Trun
 			return
 		raw.v[SidePose.GRIP] = SideRig.wrap(trunk.scabbard_angle - pose.v[SidePose.L])
 		pose.v[SidePose.GRIP] = raw.v[SidePose.GRIP]
+
+
+## Bends the arm of `side` so its hand is at `place` from the shoulder, at the
+## clips' size; `z` away to its own side.
+static func reach_out(pose: SidePose, body: SideBody, trunk: SideRig.Trunk, side: int, place: Vector3) -> void:
+	const FURTHEST: float = 0.9
+	var hand := SideRig.HAND * body.hand_scale
+	var out := absf(body.depth[SideRig.SH + side]) + place.z * body.arm_scale - absf(body.depth[SideRig.HA + side])
+	var angle := asin(clampf(out / body.get_reach(), -FURTHEST, FURTHEST))
+	var way := Vector2(place.x, place.y) * body.arm_scale
+	var wrist := way.normalized() * (way.length() / cos(angle) - hand)
+	var bones := SideRig.two_bone(Vector2.ZERO, wrist, body.upper_arm, body.forearm, 1.0)
+	var upper := get_natural(bones.x, trunk.lean)
+	pose.v[SidePose.U + side] = upper
+	pose.v[SidePose.L + side] = upper + bones.y - bones.x
+	pose.v[SidePose.O + side] = rad_to_deg(angle)
+	pose.v[SidePose.Q + side] = rad_to_deg(angle)
 
 
 # The blade points at `angle`, reached from the last key by about `sweep`.
