@@ -183,8 +183,7 @@ func _set_ratio(draft: ScreenplayDraft, ratio_id: StringName) -> void:
 
 ## Opens the script to be written; every change is saved at once.
 func edit() -> ScreenplayBuilder:
-	stage.pause()
-	_update_playing()
+	_pause()
 	var builder := ScreenplayBuilder.new(source)
 	var scene := [0]
 	builder.changed.connect(func(text: String) -> void: ScreenplayShelf.save(file_name, text))
@@ -228,7 +227,7 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 	_show_film(stage.timeline)
 	if next_scene >= 0 and next_scene < _outline.scenes.size():
 		go_to_scene(_outline.scenes[next_scene].line)
-		if plays_next:
+		if _plays_next:
 			toggle_play()
 
 
@@ -349,6 +348,7 @@ func _open_games() -> void:
 
 
 func _pause() -> void:
+	_plays_next = false
 	stage.pause()
 	_update_playing()
 

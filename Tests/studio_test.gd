@@ -144,6 +144,9 @@ func _test_frames(studio: StudioScreen) -> void:
 	await process_frame
 	_check(studio.stage.is_playing and studio._outline.find_at(studio.stage.time) == 1, "a playing film plays on in its new frame")
 	studio._show_film(null)
+	studio._plays_next = true
+	studio._pause()
+	_check(not studio._plays_next, "a page opened while voices load keeps the film stopped")
 	studio._next_scene = 2
 	studio.change_ratio()
 	await process_frame

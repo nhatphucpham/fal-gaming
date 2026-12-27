@@ -190,6 +190,9 @@ func _test_odd_settings() -> void:
 		var draft := ScreenplayDraft.new("%s\nNhân vật Lan: nữ\nCảnh: làng quê\nLan cười" % odd)
 		draft.set_setting(&"command.ratio", "Khung: ngang")
 		_check(ScreenplayParser.parse(draft.get_text()).ratio_id == &"ratio.wide", "a frame can be changed where it says %s" % odd)
+	var bandit := ScreenplayDraft.new("Tên: Phim\nNhân vật Tên Cướp: nam\nCảnh: làng quê\nTên Cướp cười\nTên Cướp:")
+	bandit.set_setting(&"command.title", "Tên: Khác")
+	_check(bandit.lines[0] == "Tên: Khác" and bandit.lines[4] == "Tên Cướp:", "a character called like a command keeps their lines")
 
 
 func _test_stage() -> void:

@@ -282,7 +282,12 @@ func _get_command(line: int) -> StringName:
 	if _cues.has(line):
 		return &"command.scene" if _cues[line].kind == ScreenplayCue.SCENE else &""
 	var command: StringName = _words.match_start(_words.commands, text).get("id", &"")
-	return command if command in [&"command.title", &"command.ratio", &"command.subtitles", &"command.actor", &"command.scene"] else &""
+	if command == &"command.actor":
+		return &"" if lines[line].strip_edges().begins_with(ScreenplayParser.WITH_PREVIOUS_MARK) else command
+	# A character may be called "Tên Cướp".
+	if play.cast.keys().any(func(actor_name: String) -> bool: return ScreenplayVocabulary.starts_with_words(ScreenplayVocabulary.fold(text), ScreenplayVocabulary.fold(actor_name))):
+		return &""
+	return command if command in [&"command.title", &"command.ratio", &"command.subtitles", &"command.scene"] else &""
 
 
 static func _spaced(block: PackedStringArray) -> PackedStringArray:
