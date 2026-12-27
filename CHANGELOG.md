@@ -9,6 +9,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- A Windows installer, in Vietnamese and without administrator rights; it
+  installs over an older version and keeps scripts and settings.
 - Xưởng phim (studio), now the first screen: characters perform a script
   written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose

@@ -1,0 +1,62 @@
+# Installs a built Falemag-Setup-*.exe silently, starts the installed app,
+# upgrades over it and uninstalls it. Fails when any step fails. CI runs it on
+# a clean Windows machine; on your own machine it would remove an installed
+# Falemag (never the films and settings under %APPDATA%).
+param(
+	[Parameter(Mandatory)] [string] $Setup,
+	[Parameter(Mandatory)] [string] $Version,
+	[string] $Screenshot = ""
+)
+$ErrorActionPreference = "Stop"
+
+function Invoke-Checked([string] $File, [string[]] $Arguments, [int] $TimeoutSec) {
+	$process = Start-Process -FilePath $File -ArgumentList $Arguments -PassThru
+	# Reading Handle keeps ExitCode available after the process ends.
+	$null = $process.Handle
+	if (-not $process.WaitForExit($TimeoutSec * 1000)) {
+		$process.Kill()
+		throw "Installer: $File did not end within $TimeoutSec s"
+	}
+	if ($process.ExitCode -ne 0) { throw "Installer: $File exited with $($process.ExitCode)" }
+}
+
+$app = Join-Path $env:LOCALAPPDATA "Programs\Falemag"
+$exe = Join-Path $app "Falemag.exe"
+$shortcut = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Falemag.lnk"
+$silent = "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER"
+
+Invoke-Checked $Setup $silent 300
+foreach ($file in $exe, (Join-Path $app "Falemag.pck"), $shortcut) {
+	if (-not (Test-Path $file)) { throw "Installer: $file is missing after the install" }
+}
+$stamped = (Get-Item $exe).VersionInfo.ProductVersion
+if (-not $stamped.StartsWith($Version)) { throw "Installer: Falemag.exe says version '$stamped', not $Version" }
+
+$log = Join-Path $env:TEMP "falemag_start.log"
+Invoke-Checked $exe @("--headless", "--log-file", "`"$log`"", "--quit-after", "120") 120
+Get-Content $log
+if (Select-String -Path $log -Pattern "ERROR:" -CaseSensitive) { throw "Installer: the installed app logged errors" }
+
+if ($Screenshot) {
+	# For a person to look at; this machine has no GPU, so it proves nothing.
+	$process = Start-Process -FilePath $exe -PassThru
+	Start-Sleep -Seconds 40
+	if ($process.HasExited) { throw "Installer: the app closed by itself with $($process.ExitCode)" }
+	Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+	$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+	$bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+	[System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+	$bitmap.Save($Screenshot)
+	$process.Kill()
+	$process.WaitForExit()
+}
+
+Invoke-Checked $Setup $silent 300
+if (-not (Test-Path $exe)) { throw "Installer: Falemag.exe is missing after the upgrade" }
+
+Invoke-Checked (Join-Path $app "unins000.exe") @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") 120
+# The uninstaller ends just before its copy in %TEMP% has removed the folder.
+for ($i = 0; $i -lt 20 -and (Test-Path $app); $i++) { Start-Sleep -Seconds 1 }
+if (Test-Path $app) { throw "Installer: $app is still there after the uninstall" }
+if (Test-Path $shortcut) { throw "Installer: the Start menu shortcut is still there after the uninstall" }
+Write-Output "Installer: install, start, upgrade and uninstall passed"
