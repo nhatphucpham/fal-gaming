@@ -17,6 +17,8 @@ var _words := ScreenplayVocabulary.load_default()
 var _uses_ids: bool = false
 var _film: Dictionary = {}
 var _scenes: Array[Dictionary] = []
+## Every step or scene made from a cue, in order, with that cue and its line.
+var _written: Array[Array] = []
 ## Remarks whose place is known once the next line is.
 var _notes: PackedStringArray = []
 
@@ -76,12 +78,34 @@ func _write(source: String) -> Dictionary:
 			_write_line(line, cues.get(index + 1), play.problem_lines.has(index + 1))
 	if not _notes.is_empty():
 		_flush_notes()
+	_keep_what_is_lost()
 	return _film
+
+
+# A cue may hold more than JSON has a part for, such as something new to the
+# engine. Then its line is kept instead, so that nothing is lost unseen.
+func _keep_what_is_lost() -> void:
+	var again := ScreenplayJsonReader.read_data(_film).screenplay
+	if again == null or again.cues.size() != _written.size():
+		return
+	for index: int in _written.size():
+		var cue: ScreenplayCue = _written[index][1]
+		if cue.kind != ScreenplayCue.SCENE and not _is_same(cue, again.cues[index]):
+			var step: Dictionary = _written[index][0]
+			step.clear()
+			step["line"] = _written[index][2]
+
+
+static func _is_same(one: ScreenplayCue, other: ScreenplayCue) -> bool:
+	return one.get_property_list().all(func(property: Dictionary) -> bool:
+		var is_told: bool = property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and property["type"] != TYPE_OBJECT and property["name"] != "line_number"
+		return not is_told or one.get(property["name"]) == other.get(property["name"]))
 
 
 func _write_line(line: String, cue: ScreenplayCue, has_problem: bool) -> void:
 	if cue != null and cue.kind == ScreenplayCue.SCENE and not has_problem:
 		_scenes.append(_write_scene(cue, line))
+		_written.append([_scenes[-1], cue, line])
 		return
 	var command: StringName = _words.match_start(_words.commands, line).get("id", &"") if cue == null and line.contains(":") else &""
 	if command == &"command.actor":
@@ -91,7 +115,10 @@ func _write_line(line: String, cue: ScreenplayCue, has_problem: bool) -> void:
 		_flush_notes()
 	else:
 		_flush_notes()
-		_add_step(_write_step(cue, line) if cue != null else {"line": line})
+		var step := _write_step(cue, line) if cue != null else {"line": line}
+		_add_step(step)
+		if cue != null:
+			_written.append([step, cue, line])
 
 
 func _write_actor(line: String) -> Dictionary:
@@ -180,11 +207,11 @@ func _add_step(step: Dictionary) -> void:
 
 # The id of a trait when it stands for that very word and no other.
 func _say_trait(trait_text: String) -> String:
-	for source: Array in [["", _words.genders], ["", _words.races], ["", _words.weapons], ["", _words.builds], ["tóc ", _words.hairs], ["mũ ", _words.hats]]:
-		var table: Dictionary = source[1]
-		var word := trait_text.to_lower().trim_prefix(source[0])
-		var is_whole: bool = source[0] == "" or trait_text.to_lower().begins_with(source[0])
-		if is_whole and table.has(word) and table.find_key(table[word]) == word:
+	for table_name: String in ScreenplayJsonReader.TRAIT_TABLES:
+		var table: Dictionary = _words.get(table_name)
+		var lead := ScreenplayJsonReader.TRAIT_TABLES[table_name]
+		var word := trait_text.to_lower().trim_prefix(lead)
+		if trait_text.to_lower().begins_with(lead) and table.has(word) and table.find_key(table[word]) == word:
 			return table[word]
 	return trait_text
 
