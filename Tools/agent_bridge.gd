@@ -43,7 +43,10 @@ func _get_guide(_request: Dictionary) -> Dictionary:
 
 func _get_catalog(request: Dictionary) -> Dictionary:
 	var tables: Array[String] = []
-	for table: Variant in request.get("tables", []):
+	var asked: Variant = request.get("tables")
+	if asked == null:
+		asked = []
+	for table: Variant in asked if asked is Array else [asked]:
 		if not ScreenplayCatalog.list_tables().has(str(table)):
 			return {"error": "Không có bảng \"%s\". Có: %s." % [table, ", ".join(ScreenplayCatalog.list_tables())]}
 		tables.append(str(table))
@@ -67,11 +70,17 @@ func _read_template(request: Dictionary) -> Dictionary:
 
 
 func _check(request: Dictionary) -> Dictionary:
-	var reading := ScreenplayJsonReader.read_data(request.get("screenplay"))
+	var reading := _read_screenplay(request)
 	var answer := {"valid": reading.problems.is_empty(), "problems": reading.problems}
 	if reading.problems.is_empty():
 		answer.merge(_describe_length(reading.screenplay))
 	return answer
+
+
+# Some agents send the screenplay as JSON inside a string.
+func _read_screenplay(request: Dictionary) -> ScreenplayJsonReader.Reading:
+	var screenplay: Variant = request.get("screenplay")
+	return ScreenplayJsonReader.read(screenplay) if screenplay is String else ScreenplayJsonReader.read_data(screenplay)
 
 
 # How long the film is and when each scene begins, before it has voices.
@@ -103,7 +112,7 @@ func _save_script(request: Dictionary) -> Dictionary:
 	var file_name := _get_file_name(request)
 	if file_name == "":
 		return {"error": "\"name\" chỉ gồm chữ không dấu, số, _ và -, tối đa %d ký tự." % MAX_NAME_LENGTH}
-	var reading := ScreenplayJsonReader.read_data(request.get("screenplay"))
+	var reading := _read_screenplay(request)
 	if not reading.problems.is_empty():
 		return {"saved": false, "problems": reading.problems}
 	if ScreenplayShelf.list_files().has(file_name) and not request.get("overwrite", false):

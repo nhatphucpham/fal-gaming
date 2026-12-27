@@ -82,7 +82,7 @@ Any other client, such as Claude Desktop (`claude_desktop_config.json`):
 	"mcpServers": {
 		"falemag-studio": {
 			"command": "python",
-			"args": ["E:/phucpn-workspace/games/fal-gaming/Tools/mcp_server.py", "--godot", "C:/Godot/Godot_v4.7.2-stable_win64_console.exe"]
+			"args": ["C:/path/to/fal-gaming/Tools/mcp_server.py", "--godot", "C:/Godot/Godot_v4.7.2-stable_win64_console.exe"]
 		}
 	}
 }

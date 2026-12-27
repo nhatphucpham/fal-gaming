@@ -65,6 +65,7 @@ def test_words(client):
     is_error, words = client.call("list_words", tables=["moods", "effects"])
     assert not is_error and list(words) == ["moods", "effects"], words
     assert client.call("list_words", tables=["nothing"])[0]
+    assert list(client.call("list_words", tables="moods")[1]) == ["moods"]
     schema = client.request("resources/read", {"uri": "falemag://schema"})["result"]["contents"][0]
     assert json.loads(schema["text"])["type"] == "object"
     assert client.request("resources/read", {"uri": "falemag://nothing"})["error"]["code"] == -32602
@@ -75,6 +76,7 @@ def test_writing(client):
     film = client.call("read_template", id=templates[0]["id"])[1]
     answer = client.call("check_screenplay", screenplay=film)[1]
     assert answer["valid"] and answer["estimated_seconds"] > 10, answer
+    assert client.call("check_screenplay", screenplay=json.dumps(film))[1]["valid"], "JSON inside a string"
     film["title"] = "Thử qua MCP"
     is_error, answer = client.call("save_screenplay", name=SCRIPT_NAME, screenplay=film)
     assert not is_error and answer["saved"], answer
