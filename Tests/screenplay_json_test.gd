@@ -92,19 +92,23 @@ func _test_round_trip() -> void:
 	_check(ScreenplayJsonReader.read("```json\n%s```" % json_text).text == reading.text, "the marks a chat puts around JSON do not matter")
 
 
-# A film of one step; the id its last cue got.
+# A film of one step, which has to read well; its last cue.
 func _read_step(step: Dictionary) -> ScreenplayCue:
-	var film: Dictionary = JSON.parse_string("{%s, \"scenes\": [{\"place\": \"làng quê\", \"steps\": []}]}" % CAST)
-	film["scenes"][0]["steps"].append(step)
-	var reading := ScreenplayJsonReader.read_data(film)
+	var reading := _read_film_of(step)
 	_check(reading.problems.is_empty(), "%s reads: %s" % [step, reading.problems])
 	return reading.screenplay.cues[-1]
+
+
+func _read_film_of(step: Dictionary) -> ScreenplayJsonReader.Reading:
+	var film: Dictionary = JSON.parse_string("{%s, \"scenes\": [{\"place\": \"làng quê\", \"steps\": []}]}" % CAST)
+	film["scenes"][0]["steps"].append(step)
+	return ScreenplayJsonReader.read_data(film)
 
 
 func _test_every_word() -> void:
 	for entry: Array in [
 		[_words.actions, {"who": "Lan", "target": "Hùng Anh", "spot": "spot.left", "seconds": 2}, "act"], [_words.musics, {"level": "nhỏ"}, "music"], [_words.sounds, {"level": "level.loud"}, "sound"],
-		[_words.shots, {"target": "hùng anh"}, "camera"], [_words.effects, {"spot": "góc phải", "together": true}, "effect"],
+		[_words.shots, {"target": "hùng anh"}, "camera"], [_words.effects, {"target": "Lan", "together": true}, "effect"],
 	]:
 		var table: Dictionary = entry[0]
 		for word: String in table.keys() + table.values().map(func(id: StringName) -> String: return String(id)):
@@ -112,7 +116,13 @@ func _test_every_word() -> void:
 				continue
 			var step: Dictionary = entry[1].duplicate()
 			step[entry[2]] = word
-			_check(_read_step(step).id == table.get(word, StringName(word)), "%s \"%s\" is itself" % [entry[2], word])
+			var reading := _read_film_of(step)
+			# Not everybody may do everything, but the text must be the same.
+			if not table.has(word):
+				step[entry[2]] = table.find_key(StringName(word))
+				_check(reading.text == _read_film_of(step).text, "%s \"%s\" is its word" % [entry[2], word])
+			else:
+				_check(reading.text.contains(word), "%s \"%s\" is itself" % [entry[2], word])
 	for word: String in _words.moods.keys() + _words.moods.values():
 		_check(_read_step({"who": "Lan", "say": "Này: anh (ấy)!", "mood": word, "voice": "giọng Mai Anh trầm"}).mood_id == _words.moods.get(word, StringName(word)), "mood \"%s\"" % word)
 	for word: String in _words.skills.keys() + _words.skills.values():

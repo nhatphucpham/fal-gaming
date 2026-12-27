@@ -21,6 +21,8 @@ const STEP_KEYS: Dictionary[String, Array] = {
 	"music": ["level", "together"], "sound": ["level", "together"], "camera": ["target", "spot", "seconds", "together"],
 	"effect": ["target", "spot", "seconds", "together"], "card": ["together"], "wait": ["together"], "note": [], "line": [],
 }
+## The tables a trait may name by id, with the word it then needs before it.
+const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "hairs": "tóc ", "hats": "mũ "}
 
 
 ## What came of reading: the text, empty when there was nothing to make it
@@ -262,10 +264,10 @@ func _say(table: Dictionary[String, StringName], value: String) -> String:
 
 
 func _say_trait(value: String) -> String:
-	for source: Array in [["", _words.genders], ["", _words.races], ["", _words.weapons], ["", _words.builds], ["tóc ", _words.hairs], ["mũ ", _words.hats]]:
-		var phrase: Variant = (source[1] as Dictionary).find_key(StringName(value))
+	for table: String in TRAIT_TABLES:
+		var phrase: Variant = (_words.get(table) as Dictionary).find_key(StringName(value))
 		if phrase != null:
-			return source[0] + phrase
+			return TRAIT_TABLES[table] + phrase
 	return value
 
 
