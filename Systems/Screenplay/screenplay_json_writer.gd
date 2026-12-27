@@ -2,7 +2,8 @@ class_name ScreenplayJsonWriter
 extends RefCounted
 ## Writes a script as the JSON that ScreenplayJsonReader reads. Nothing of
 ## the text is lost: remarks become notes and a line the parser does not
-## understand is kept as it is, under "line".
+## understand is kept as it is, under "line". The words are the writer's own,
+## or with `uses_ids` the ids of the vocabulary, which are in English.
 ## [codeblock]
 ## var json_text := ScreenplayJsonWriter.write(source)
 ## [/codeblock]
@@ -13,14 +14,15 @@ const WORDS_BY_KIND: Dictionary[StringName, String] = {
 }
 
 var _words := ScreenplayVocabulary.load_default()
+var _uses_ids: bool = false
 var _film: Dictionary = {}
 var _scenes: Array[Dictionary] = []
 ## Remarks whose place is known once the next line is.
 var _notes: PackedStringArray = []
 
 
-static func write(source: String) -> String:
-	return format(write_data(source))
+static func write(source: String, uses_ids: bool = false) -> String:
+	return format(write_data(source, uses_ids))
 
 
 ## JSON with a line for each character and step, short to read and to send.
@@ -28,8 +30,10 @@ static func format(film: Dictionary) -> String:
 	return _format(film, "") + "\n"
 
 
-static func write_data(source: String) -> Dictionary:
-	return ScreenplayJsonWriter.new()._write(source)
+static func write_data(source: String, uses_ids: bool = false) -> Dictionary:
+	var writer := ScreenplayJsonWriter.new()
+	writer._uses_ids = uses_ids
+	return writer._write(source)
 
 
 # Whatever holds objects is spread over lines, the rest stays on one.
@@ -58,7 +62,7 @@ func _write(source: String) -> Dictionary:
 	var play := ScreenplayParser.parse(source)
 	_film = {
 		"format": ScreenplayJsonReader.FORMAT, "version": ScreenplayJsonReader.VERSION, "title": play.title,
-		"frame": _words.ratios.find_key(play.ratio_id), "subtitles": play.has_subtitles, "cast": [], "scenes": _scenes,
+		"frame": String(play.ratio_id) if _uses_ids else _words.ratios.find_key(play.ratio_id), "subtitles": play.has_subtitles, "cast": [], "scenes": _scenes,
 	}
 	var cues: Dictionary[int, ScreenplayCue] = {}
 	for cue: ScreenplayCue in play.cues:
@@ -98,7 +102,7 @@ func _write_actor(line: String) -> Dictionary:
 		if text.to_lower().begins_with("giọng ") and not actor.has("voice"):
 			actor["voice"] = text.substr(6).strip_edges()
 		elif text != "":
-			actor["traits"].append(text)
+			actor["traits"].append(_say_trait(text) if _uses_ids else text)
 	return actor
 
 
@@ -174,5 +178,18 @@ func _add_step(step: Dictionary) -> void:
 	_scenes[-1]["steps"].append(step)
 
 
+# The id of a trait when it stands for that very word and no other.
+func _say_trait(trait_text: String) -> String:
+	for source: Array in [["", _words.genders], ["", _words.races], ["", _words.weapons], ["", _words.builds], ["tóc ", _words.hairs], ["mũ ", _words.hats]]:
+		var table: Dictionary = source[1]
+		var word := trait_text.to_lower().trim_prefix(source[0])
+		var is_whole: bool = source[0] == "" or trait_text.to_lower().begins_with(source[0])
+		if is_whole and table.has(word) and table.find_key(table[word]) == word:
+			return table[word]
+	return trait_text
+
+
 func _say(table: Dictionary, id: StringName, line: String) -> String:
+	if _uses_ids and id != &"":
+		return id
 	return ScreenplayWriter.find_word(table, id, line)

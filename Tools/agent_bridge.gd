@@ -24,7 +24,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var request: Variant = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
-	var answer := {"error": "Không rõ yêu cầu."}
+	var answer := {"error": "Unknown request."}
 	if request is Dictionary and _operations.has(request.get("op", "")):
 		answer = _operations[request["op"]].call(request)
 	var file := FileAccess.open(arguments[1], FileAccess.WRITE)
@@ -48,7 +48,7 @@ func _get_catalog(request: Dictionary) -> Dictionary:
 		asked = []
 	for table: Variant in asked if asked is Array else [asked]:
 		if not ScreenplayCatalog.list_tables().has(str(table)):
-			return {"error": "Không có bảng \"%s\". Có: %s." % [table, ", ".join(ScreenplayCatalog.list_tables())]}
+			return {"error": "No table \"%s\". There are: %s." % [table, ", ".join(ScreenplayCatalog.list_tables())]}
 		tables.append(str(table))
 	return ScreenplayCatalog.describe(tables)
 
@@ -65,8 +65,8 @@ func _list_templates(_request: Dictionary) -> Dictionary:
 func _read_template(request: Dictionary) -> Dictionary:
 	var template := ScreenplayTemplates.find(str(request.get("id", "")))
 	if template == null:
-		return {"error": "Không có template \"%s\"." % request.get("id", "")}
-	return ScreenplayJsonWriter.write_data(template.text)
+		return {"error": "No template \"%s\"." % request.get("id", "")}
+	return ScreenplayJsonWriter.write_data(template.text, true)
 
 
 func _check(request: Dictionary) -> Dictionary:
@@ -103,7 +103,7 @@ func _list_scripts(_request: Dictionary) -> Dictionary:
 func _read_script(request: Dictionary) -> Dictionary:
 	var file_name := _get_file_name(request)
 	if not ScreenplayShelf.list_files().has(file_name):
-		return {"error": "Không có kịch bản \"%s\"." % request.get("name", "")}
+		return {"error": "No screenplay \"%s\"." % request.get("name", "")}
 	return ScreenplayJsonWriter.write_data(ScreenplayShelf.read(file_name))
 
 
@@ -111,14 +111,14 @@ func _read_script(request: Dictionary) -> Dictionary:
 func _save_script(request: Dictionary) -> Dictionary:
 	var file_name := _get_file_name(request)
 	if file_name == "":
-		return {"error": "\"name\" chỉ gồm chữ không dấu, số, _ và -, tối đa %d ký tự." % MAX_NAME_LENGTH}
+		return {"error": "\"name\" may hold only letters without marks, digits, _ and -, at most %d." % MAX_NAME_LENGTH}
 	var reading := _read_screenplay(request)
 	if not reading.problems.is_empty():
 		return {"saved": false, "problems": reading.problems}
 	if ScreenplayShelf.list_files().has(file_name) and not request.get("overwrite", false):
-		return {"error": "Đã có kịch bản \"%s\". Chọn tên khác, hoặc overwrite nếu người dùng muốn thay." % request["name"]}
+		return {"error": "There is a screenplay \"%s\" already. Choose another name, or overwrite if the user wants it replaced." % request["name"]}
 	if not ScreenplayShelf.save(file_name, reading.text):
-		return {"error": "Không ghi được kịch bản trên máy này."}
+		return {"error": "The screenplay could not be written on this computer."}
 	var answer := {"saved": true, "name": request["name"], "path": ProjectSettings.globalize_path(ScreenplayShelf.user_dir.path_join(file_name))}
 	answer.merge(_describe_length(reading.screenplay))
 	return answer

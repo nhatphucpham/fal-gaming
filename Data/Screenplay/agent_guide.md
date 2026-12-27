@@ -1,70 +1,88 @@
-# Viết kịch bản cho Xưởng phim Falemag
+# Writing screenplays for the Falemag studio
 
-Tài liệu này dành cho AI agent. Bạn viết một tệp JSON, Xưởng phim đọc tệp đó
-rồi cho nhân vật 2D diễn, nói và đánh nhau thành phim ngắn.
+This is for AI agents. You write one JSON file; the studio (Xưởng phim) reads
+it and has 2D characters act, speak and fight it out as a short film.
 
-## Trả về cái gì
+## What to return
 
-Chỉ trả về JSON, không kèm lời giải thích, để người dùng dán thẳng vào Xưởng
-phim (nút **Nhập JSON**). Nếu bạn có công cụ MCP của Falemag thì gọi
-`check_screenplay` cho đến khi hết lỗi, rồi `save_screenplay`.
+Return only the JSON, without any explanation, so that the user can paste it
+straight into the studio (the **Nhập JSON** page). If you have Falemag's MCP
+tools, call `check_screenplay` until there are no problems, then
+`save_screenplay`. Problems are told in Vietnamese and begin with their place,
+such as `scenes[0].steps[2]`.
 
 ```json
 {{example}}
 ```
 
-## Các phần
+## Language
 
-- `title`, `frame` (`dọc` cho TikTok và Reels, `ngang` cho YouTube, `vuông`),
-  `subtitles` (mặc định bật).
-- `cast`: mỗi nhân vật có `name`, `traits` và `voice`. `traits` là các mẩu
-  ngắn, không cần thứ tự: giới tính, dáng người, vũ khí, chủng tộc, kiểu áo,
-  `tóc <kiểu> <màu>`, `áo <màu>`, `mũ <loại>`, `da <màu>`, `mắt <màu>`, râu.
-- `scenes`: các cảnh theo thứ tự chiếu. Mỗi cảnh có `place`, nên có `time`, có
-  thể có `weather`, `transition`, `name` (chỉ người viết thấy) và `steps`.
-- `steps`: các bước diễn ra lần lượt. Mỗi bước có đúng một mục chính:
+- Write what the audience hears or reads in Vietnamese, unless the user asks
+  for another language: `title`, `say`, `narrate`, `card`. The voices are
+  Vietnamese and read other languages badly.
+- Keys are in English. For the engine's words use the ids from the lists below
+  (`act.attack`) or the Vietnamese words beside them (`chém`); both mean the
+  same.
+- `note` and a scene's `name` are only for writers, in any language.
 
-| Mục chính | Đi kèm được | Nghĩa |
+## The parts
+
+- `title`, `frame` (`ratio.tall` for TikTok and Reels, `ratio.wide` for
+  YouTube, `ratio.square`), `subtitles` (on unless false).
+- `cast`: each character has a `name`, `traits` and a `voice`. `traits` are
+  short pieces in any order: gender, build, weapon, race, kind of clothes and
+  beard, by id or by word. Hair, hats and colours can also be written out in
+  Vietnamese: `tóc <style> <colour>` (hair), `mũ <kind>` (hat), `áo <colour>`
+  (clothes), `da <colour>` (skin), `mắt <colour>` (eyes). A `voice` is a name
+  from the list, and a tone may follow it: `Mai Anh trầm`.
+- `scenes`: in the order they are shown. Each has a `place`, should have a
+  `time`, may have `weather`, `transition` and `name`, and has `steps`.
+- `steps`: happen one after another. Each has exactly one main key:
+
+| Main key | May go with it | Meaning |
 | --- | --- | --- |
-| `say` | `who` (bắt buộc), `mood`, `voice` | Nhân vật nói |
-| `act` | `who` (bắt buộc), `target`, `spot`, `seconds`, `skill` | Nhân vật làm |
-| `narrate` | `mood`, `voice` | Lời người dẫn chuyện |
-| `music`, `sound` | `level` | Nhạc nền (`tắt` để dừng), tiếng động |
-| `camera` | `target`, `spot`, `seconds` | Góc máy |
-| `effect` | `target`, `spot`, `seconds` | Hiệu ứng hình |
-| `card` | | Chữ lớn giữa màn hình |
-| `wait` | | Số giây không có gì xảy ra |
-| `note` | | Ghi chú, không hiện trong phim |
-| `line` | | Một dòng kịch bản dạng chữ, khi JSON chưa có mục phù hợp |
+| `say` | `who` (required), `mood`, `voice` | A character speaks |
+| `act` | `who` (required), `target`, `spot`, `seconds`, `skill` | A character does something |
+| `narrate` | `mood`, `voice` | The narrator speaks |
+| `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
+| `camera` | `target`, `spot`, `seconds` | The shot |
+| `effect` | `target`, `spot`, `seconds` | A visual effect |
+| `card` | | Large words in the middle of the screen |
+| `wait` | | Seconds in which nothing happens |
+| `note` | | A remark, not in the film |
+| `line` | | A line of the text form, when JSON has no part for it |
 
-`"together": true` cho bước diễn ra cùng lúc với bước ngay trước nó.
+`"together": true` makes a step happen at the same time as the one before it.
 
-## Quy tắc
+## Rules
 
-- Chỉ dùng từ có trong danh mục bên dưới. Từ khác sẽ báo lỗi. Có thể ghi mã
-  (`act.attack`) thay cho chữ.
-- `who` và `target` phải đúng tên trong `cast`.
-- Tung chiêu: `"act": "tung chiêu"`, `"skill": "mưa lửa"`, `"target": "..."`.
-- Trẻ con không cầm vũ khí và không đánh nhau.
-- Tạp dề, áo gấm, cà sa chỉ dành cho nam `mập`. Đồ hiện đại chỉ dành cho người
-  lớn dáng thon.
-- Mỗi cảnh bắt đầu với sân khấu trống. Cho nhân vật `vào`, hoặc `đứng sẵn` nếu
-  họ đã ở đó từ đầu.
-- Hai đến ba nhân vật một cảnh là dễ xem nhất.
+- Use only words from the lists below; any other is a problem.
+- `who` and `target` must be names in `cast`, spelled the same.
+- To cast a skill: `"act": "act.skill"`, `"skill": "tactics_skill.fire_rain"`,
+  `"target": "..."`.
+- Children hold no weapons and do not fight.
+- `build.apron`, `build.silk` and `build.monk` are only for a man who is
+  `body.stout`. `build.modern` is only for slim adults.
+- Every scene begins with an empty stage. Let characters come in with
+  `act.enter`, or use `act.stand` for those who are there from the start.
+- Two or three characters in a scene are the easiest to follow.
 
-## Viết cho hay
+## Writing well
 
-- Mỗi câu thoại dưới 15 từ, nói như người thật. Một câu mất khoảng 1 giây cho
-  mỗi 13 chữ cái.
-- Video ngắn 30 đến 60 giây: 2 đến 4 cảnh, 8 đến 14 câu thoại và lời dẫn.
-- Mở bằng một tình huống ngay ở 3 giây đầu. Kết bằng một câu đáng nhớ.
-- Xen hành động giữa các câu thoại, đổi góc máy ở câu quan trọng, và cho
-  người nghe phản ứng (`suy nghĩ`, `lắc đầu`, `khóc`).
-- Đòn đánh trước, hiệu ứng `together` với đòn. `né đòn` cũng cần `together` với
-  đòn của đối phương.
+- Keep each spoken line under 15 words and let people talk as people do. A
+  line takes about 1 second for every 13 letters.
+- A short video of 30 to 60 seconds: 2 to 4 scenes, 8 to 14 lines of speech
+  and narration.
+- Open with a situation within the first 3 seconds. End on a line worth
+  remembering.
+- Put actions between the lines, change the shot on an important line, and let
+  the listener react (`act.think`, `act.shake_head`, `act.cry`).
+- The blow comes first, its effect `together` with it. `act.dodge` also needs
+  to be `together` with the other's blow.
 
-## Danh mục từ
+## Words
 
-Chữ đứng đầu là cách nói chính, trong ngoặc là cách nói khác cùng nghĩa.
+Each line has the id, then the Vietnamese words for it, the usual one first.
+Voices and colours have no id.
 
 {{words}}

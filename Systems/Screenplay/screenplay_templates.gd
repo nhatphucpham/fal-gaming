@@ -1,7 +1,7 @@
 class_name ScreenplayTemplates
 extends RefCounted
 ## Finished little films to start a new one from (Screenplays/Templates).
-## Each begins with "# Mẫu: <name>" and "# Dùng khi: <what for>"; the
+## Each begins with "# Template: <name>" and "# Use when: <what for>"; the
 ## remarks inside say what to change. A new template is a new file there.
 ## [codeblock]
 ## for template: ScreenplayTemplates.Template in ScreenplayTemplates.list():
@@ -9,8 +9,8 @@ extends RefCounted
 ## [/codeblock]
 
 const DIR: String = "res://Screenplays/Templates"
-const TITLE_MARK: String = "# Mẫu:"
-const ABOUT_MARK: String = "# Dùng khi:"
+const TITLE_MARK: String = "# Template:"
+const ABOUT_MARK: String = "# Use when:"
 
 
 class Template:

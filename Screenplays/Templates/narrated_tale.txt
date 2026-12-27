@@ -1,28 +1,28 @@
-# Mẫu: Kể chuyện có lời dẫn
-# Dùng khi: kể một truyện cổ tích, truyền thuyết hay một chương truyện, người dẫn kể là chính.
+# Template: Narrated tale
+# Use when: you tell a folk tale, a legend or a chapter of a story, mostly through the narrator.
 Tên: Chuyện bên bến sông
 Khung: dọc
-# Đổi nhân vật theo truyện của bạn. Người dẫn chuyện không cần khai báo.
+# Change the characters to fit your story. The narrator needs no entry in the cast.
 Nhân vật Ông Lái: ông lão, áo nâu, nón lá, giọng Ông Cụ
 Nhân vật Cô Tấm: nữ, tay không, tóc đuôi ngựa, áo hồng, giọng Trúc Ly
 
-# Mở truyện: ở đâu, khi nào, ai.
-Cảnh (Mở truyện): bờ sông, bình minh, sương mù
+# Opening: where, when, who.
+Cảnh (Opening): bờ sông, bình minh, sương mù
 Nhạc: nhẹ nhàng, nhỏ
 Chữ: Chuyện bên bến sông
 Lời dẫn: Ngày xưa, ở một bến sông vắng, có ông lái đò sống một mình.
 + Ông Lái vào từ phải
 Ông Lái trầm ngâm
 
-# Biến cố: có người đến và nhờ một việc.
+# Turning point: someone comes and asks for something.
 Lời dẫn: Một sớm nọ, có cô gái lạ đến xin qua sông.
 + Cô Tấm vào từ trái
 Cô Tấm (lo lắng): Ông ơi, con không có tiền, ông cho con qua sông được không?
 Ông Lái (vui): Tiền thì để sau, con cứ lên đò đi.
 Cô Tấm cảm ơn Ông Lái
 
-# Kết: điều tốt hay xấu quay trở lại với người đã gieo.
-Cảnh (Kết truyện): bờ sông, hoàng hôn, hoa rơi
+# Ending: the good or the bad comes back to whoever did it.
+Cảnh (Ending): bờ sông, hoàng hôn, hoa rơi
 Ông Lái đứng sẵn bên phải
 Cô Tấm hiện ra
 + Hiệu ứng: hào quang ở Cô Tấm

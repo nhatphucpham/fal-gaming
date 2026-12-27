@@ -45,10 +45,12 @@ every word the engine knows, and an MCP server that checks and saves scripts.
 A step has exactly one of `say`, `act`, `narrate`, `music`, `sound`, `camera`,
 `effect`, `card`, `wait`, `note` (a remark) and `line` (a line of the text form,
 for what JSON has no part for). `ScreenplayJsonReader.STEP_KEYS` lists what
-each may have beside it; the full rules, in Vietnamese, are in
+each may have beside it; the full rules, in English, are in
 `Data/Screenplay/agent_guide.md`, which is also what agents are given.
 
 Values are words of the vocabulary or their ids (`"act": "act.attack"`).
+
+`ScreenplayJsonWriter.write(source, true)` writes the ids, which are in English.
 
 Text stays the only truth. JSON is turned into lines and read by
 `ScreenplayParser`, so there is one judge of what is right, and each problem
@@ -59,14 +61,16 @@ the order of the film's settings are not kept.
 ## Templates
 
 `Screenplays/Templates/<id>.txt`: a whole, playable script that begins with
-`# Mẫu: <title>` and `# Dùng khi: <when it fits>`. Remarks inside say what to
-change. The studio, the agent kit and MCP all list this folder.
+`# Template: <title>` and `# Use when: <when it fits>`. Remarks inside say what to
+change. Names, descriptions, remarks and scene names are in English, and agents
+get the engine's words as ids; what is spoken or shown stays Vietnamese, since
+the voices are. The studio, the agent kit and MCP all list this folder.
 
 ## The agent kit
 
-"Cho agent" saves `falemag_cho_agent.zip`: `huong_dan_agent.md` (enough on
-its own for a chat that takes one text), `danh_muc.json`,
-`kich_ban.schema.json` and `mau/*.json`. It is made from the engine each time,
+"Cho agent" saves `falemag_agent_kit.zip`: `agent_guide.md` (enough on
+its own for a chat that takes one text), `catalog.json`,
+`screenplay.schema.json` and `templates/*.json`. It is made from the engine each time,
 never stored, so it cannot be out of date.
 
 ## MCP
@@ -109,7 +113,7 @@ without marks, digits, `_` and `-`, so that it stays in the studio's folder.
 | --- | --- | --- |
 | `ScreenplayJsonReader.read(json_text) -> Reading` | static method | `text` (empty when unreadable), `screenplay`, `problems` |
 | `ScreenplayJsonReader.is_json(text) -> bool` | static method | Also inside the marks a chat puts around it |
-| `ScreenplayJsonWriter.write(source) -> String` | static method | A script as JSON, a line for each step |
+| `ScreenplayJsonWriter.write(source, uses_ids = false) -> String` | static method | A script as JSON, a line for each step; the writer's words, or ids |
 | `ScreenplayTemplates.list()`, `find(id)` | static methods | `Template`: `id`, `title`, `about`, `text` |
 | `ScreenplayCatalog.describe(tables)`, `make_schema()` | static methods | The words; the JSON Schema |
 | `ScreenplayAgentKit.make_files()`, `make_guide()`, `make_zip()` | static methods | The kit |

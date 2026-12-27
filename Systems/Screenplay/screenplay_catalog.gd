@@ -14,10 +14,10 @@ const HIDDEN_TABLES: Array[String] = ["commands"]
 ## What each table is for, in the words of the JSON form.
 const USES: Dictionary[String, String] = {
 	"actions": "steps[].act", "moods": "steps[].mood", "weapons": "cast[].traits", "races": "cast[].traits", "genders": "cast[].traits",
-	"hairs": "cast[].traits, sau chữ \"tóc\": \"tóc dài đen\"", "hats": "cast[].traits, sau chữ \"mũ\": \"mũ nón lá\"", "builds": "cast[].traits",
-	"voice_tones": "sau tên giọng: \"Mai Anh trầm\"", "colors": "cast[].traits: \"áo đỏ\", \"da ngăm\", \"mắt xanh\", \"tóc đen\"", "spots": "steps[].spot",
+	"hairs": "cast[].traits; a word follows \"tóc\": \"tóc dài đen\"", "hats": "cast[].traits; a word follows \"mũ\": \"mũ nón lá\"", "builds": "cast[].traits",
+	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair)", "spots": "steps[].spot",
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "effects": "steps[].effect",
-	"skills": "steps[].skill, cùng act \"tung chiêu\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "levels": "steps[].level",
+	"skills": "steps[].skill, with act \"act.skill\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "levels": "steps[].level",
 	"transitions": "scenes[].transition", "voices": "cast[].voice, steps[].voice",
 }
 
@@ -44,12 +44,12 @@ static func describe(tables: Array[String] = []) -> Dictionary:
 ## The JSON Schema of the JSON form, with every word in its place.
 static func make_schema() -> Dictionary:
 	var words := ScreenplayVocabulary.load_default()
-	var who := {"type": "string", "description": "Tên một nhân vật trong cast"}
+	var who := {"type": "string", "description": "The name of a character in cast"}
 	var seconds := {"type": "number", "exclusiveMinimum": 0, "maximum": ScreenplayParser.MAX_WAIT_SEC}
 	var values := {
 		"who": who, "target": who, "act": _one_of(words.actions), "skill": _one_of(words.skills), "spot": _one_of(words.spots), "mood": _one_of(words.moods),
 		"music": _one_of(words.musics), "sound": _one_of(words.sounds), "camera": _one_of(words.shots), "effect": _one_of(words.effects), "level": _one_of(words.levels),
-		"seconds": seconds, "wait": seconds, "voice": _make_voice(), "together": {"type": "boolean", "description": "Diễn ra cùng lúc với bước ngay trước"},
+		"seconds": seconds, "wait": seconds, "voice": _make_voice(), "together": {"type": "boolean", "description": "Happens at the same time as the step before"},
 	}
 	var steps: Array[Dictionary] = []
 	for kind: String in ScreenplayJsonReader.STEP_KEYS:
@@ -68,7 +68,7 @@ static func make_schema() -> Dictionary:
 		"scenes": {"type": "array", "minItems": 1, "items": _make_object(scene, ["steps"])},
 	}
 	var schema := _make_object(film, ["format", "version", "title", "cast", "scenes"])
-	schema.merge({"$schema": "https://json-schema.org/draft/2020-12/schema", "title": "Kịch bản Falemag"})
+	schema.merge({"$schema": "https://json-schema.org/draft/2020-12/schema", "title": "Falemag screenplay"})
 	return schema
 
 
@@ -109,7 +109,7 @@ static func _one_of(table: Dictionary) -> Dictionary:
 
 
 static func _make_voice() -> Dictionary:
-	return {"type": "string", "description": "Tên giọng, có thể thêm trầm, cao, chậm, nhanh, già: \"Mai Anh trầm\"", "examples": ScreenplayVocabulary.load_default().voices.keys()}
+	return {"type": "string", "description": "A voice's name; trầm (low), cao (high), chậm (slow), nhanh (fast) or già (old) may follow: \"Mai Anh trầm\"", "examples": ScreenplayVocabulary.load_default().voices.keys()}
 
 
 static func _make_object(properties: Dictionary, required: Array) -> Dictionary:

@@ -13,7 +13,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   narrated tale, karma story, short dialogue, character introduction, story
   trailer). "Nhập JSON" takes a script as JSON or text, pasted or from a file,
   and says where each mistake is. "Cho agent" gives the script as JSON and
-  a guide with every word the engine knows, for ChatGPT, Claude and other AI
+  an English guide with every word the engine knows, for ChatGPT, Claude and other AI
   agents; on a computer with the source they can also write, check and save
   scripts over MCP (`Tools/mcp_server.py`).
 - A button beside the film's name changes its frame: tall 9:16, wide 16:9 or

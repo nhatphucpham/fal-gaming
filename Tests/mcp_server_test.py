@@ -77,6 +77,7 @@ def test_writing(client):
     answer = client.call("check_screenplay", screenplay=film)[1]
     assert answer["valid"] and answer["estimated_seconds"] > 10, answer
     assert client.call("check_screenplay", screenplay=json.dumps(film))[1]["valid"], "JSON inside a string"
+    assert film["frame"] == "ratio.tall", "a template speaks in ids"
     film["title"] = "Thử qua MCP"
     is_error, answer = client.call("save_screenplay", name=SCRIPT_NAME, screenplay=film)
     assert not is_error and answer["saved"], answer
@@ -84,7 +85,9 @@ def test_writing(client):
         assert client.call("save_screenplay", name=SCRIPT_NAME, screenplay=film)[0], "nothing is replaced unasked"
         assert client.call("save_screenplay", name=SCRIPT_NAME, screenplay=film, overwrite=True)[1]["saved"]
         assert SCRIPT_NAME in [script["name"] for script in client.call("list_screenplays")[1]["screenplays"]]
-        assert client.call("read_screenplay", name=SCRIPT_NAME)[1] == film
+        saved = client.call("read_screenplay", name=SCRIPT_NAME)[1]
+        assert saved["title"] == film["title"] and len(saved["scenes"]) == len(film["scenes"]), saved
+        assert client.call("check_screenplay", screenplay=saved)[1]["valid"]
     finally:
         os.remove(answer["path"])
     film["scenes"][0]["steps"].append({"who": "Không Ai", "act": "bay"})
