@@ -184,6 +184,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: a hand on a weapon shows what the view lets us see of it: from the
   side the back of the hand and the ends of the fingers, from the front the
   whole grip, from behind no fingers.
+- Films: seen from the front or back, gowns, tunics and old people's coats
+  hang from the sash instead of standing out beside it.
 - Films: "gậy phép" now gives a short wand; the tall staff is "trượng phép".
 - Films: every side-view figure has a newly drawn head and neck, the same
   proportions from the side, three quarters, front and back; robes, girls' coats and

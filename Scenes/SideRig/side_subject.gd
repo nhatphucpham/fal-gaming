@@ -21,6 +21,9 @@ var is_bare: bool
 var has_spear: bool
 ## A torch, a wand or a staff.
 var has_light: bool
+## Holds a staff before the body, seen from the front: shaft and fists
+## lie over everything (SideDress paints them last).
+var is_clasping: bool
 ## Seen from front or back; `is_side` is neither.
 var is_full: bool
 var is_front: bool
@@ -56,6 +59,7 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 	is_full = shown.is_full
 	is_front = shown.view == SideFrame.View.FRONT
 	is_back = shown.view == SideFrame.View.BACK
+	is_clasping = is_full and is_front and int(v[SidePose.HOLD]) == SideShaft.STAFF and v[SidePose.LOOSE] <= 0.0
 	is_side = shown.view == SideFrame.View.SIDE
 	is_quarter = shown.is_quarter
 	near = SideRig.FAR if shown.is_flat and shown.cosine < 0.0 else SideRig.NEAR

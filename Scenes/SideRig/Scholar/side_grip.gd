@@ -6,7 +6,8 @@ extends RefCounted
 ## hilt from the knuckles, the thumb along it towards the guard.
 
 const _FAR_ALONG: float = -7.4 ## Of the second fist, down the hilt.
-const _DUO: float = 0.6
+## From here on the far hand holds on as well.
+const TWO_HANDS: float = 0.6
 const _PALM: float = 3.0 ## Half of what one fist covers.
 const _FINGERS: Array[Vector2] = [Vector2(2.5, 2.5), Vector2(0.95, 2.75), Vector2(-0.6, 2.55), Vector2(-2.05, 2.05)]
 
@@ -14,13 +15,13 @@ const _FINGERS: Array[Vector2] = [Vector2(2.5, 2.5), Vector2(0.95, 2.75), Vector
 static func holds(s: SideSubject, side: int) -> bool:
 	const REACH: float = 5.5
 	if s.has_light:
-		return s.v[SidePose.LOOSE] <= 0.0 and (side == SideRig.NEAR or s.v[SidePose.TWO] > _DUO)
+		return s.v[SidePose.LOOSE] <= 0.0 and (side == SideRig.NEAR or s.v[SidePose.TWO] > TWO_HANDS)
 	if s.is_bare or s.v[SidePose.SHEATHED] > 0.0:
 		return false
 	if side == SideRig.NEAR:
 		return true
 	# On its way to the hilt it is still a hand of its own.
-	return s.v[SidePose.DUO] > _DUO and s.at[SideRig.HA_B].distance_to(_get_place(s) * Vector2(_FAR_ALONG, 0.0)) < REACH
+	return s.v[SidePose.DUO] > TWO_HANDS and s.at[SideRig.HA_B].distance_to(_get_place(s) * Vector2(_FAR_ALONG, 0.0)) < REACH
 
 
 ## The near hand lies on the hilt of a sword that is put away.
@@ -84,7 +85,7 @@ static func _paint_hilt_at(brush: SideBrush, s: SideSubject, place: Transform2D,
 		brush.trim(ShapeCanvas.smooth(PackedVector2Array([end, end + back * 2.4 + Vector2(0.0, 3.0), end + back * 2.0 + Vector2(0.0, 8.5)]), 4), s.colors[SidePalette.RIBBON], 1.7)
 	brush.draw(SideBrush.limb(end, place * Vector2(guard - 1.0, 0.0), 1.35, 1.35), s.colors[SidePalette.SASH_DARK])
 	var is_held := s.v[SidePose.SHEATHED] <= 0.0
-	var last := _FAR_ALONG if s.v[SidePose.DUO] > _DUO else 0.0
+	var last := _FAR_ALONG if s.v[SidePose.DUO] > TWO_HANDS else 0.0
 	for share: float in [0.16, 0.4, 0.64, 0.88]:
 		var x := lerpf(pommel, guard, share)
 		if is_held and x > last - _PALM and x < _PALM:
@@ -94,8 +95,20 @@ static func _paint_hilt_at(brush: SideBrush, s: SideSubject, place: Transform2D,
 	brush.draw(SideBrush.limb(place * Vector2(guard, -3.1), place * Vector2(guard, 3.1), 0.9, 0.9), gold)
 
 
-## Which way the fingers curl follows from the forearm.
 static func paint_fist(brush: SideBrush, s: SideSubject, side: int) -> void:
+	if not s.is_clasping:
+		_paint_fist(brush, s, side)
+
+
+## The fists on a staff, over it.
+static func paint_clasp(brush: SideBrush, s: SideSubject) -> void:
+	for side: int in [SideRig.FAR, SideRig.NEAR]:
+		if holds(s, side):
+			_paint_fist(brush, s, side)
+
+
+# Which way the fingers curl follows from the forearm.
+static func _paint_fist(brush: SideBrush, s: SideSubject, side: int) -> void:
 	var place := _get_place(s)
 	var wrist := s.joint(SideRig.WR, side)
 	var forearm := (wrist - s.joint(SideRig.EL, side)).normalized()

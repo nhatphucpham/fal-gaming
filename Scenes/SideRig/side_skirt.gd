@@ -48,6 +48,20 @@ func _init(front: Vector2, back: Vector2, face: float) -> void:
 	_face = face
 
 
+## Seen from front or back (`share` 1) cloth hangs from the sash: the tops of
+## both edges come in until they are `half` from the middle, the rest flares.
+static func tuck_in(front: PackedVector2Array, back: PackedVector2Array, half: float, share: float) -> void:
+	const FREE_FROM: float = 0.45
+	var over := (absf(front[0].x - back[0].x) / 2.0 - half) * share
+	if over <= 0.0:
+		return
+	var out := signf(front[0].x - back[0].x)
+	for index: int in front.size():
+		var step := out * over * (1.0 - smoothstep(0.0, FREE_FROM, float(index) / (front.size() - 1)))
+		front[index].x -= step
+		back[index].x += step
+
+
 ## Points of swinging cloth: the skirt reaches out to them.
 func add_sway(points: PackedVector2Array) -> void:
 	_sway.append_array(points)

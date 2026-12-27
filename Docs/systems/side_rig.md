@@ -199,7 +199,8 @@ holds.
    any shaft's working end is.
 11. Turned to or from us a light stays beside the face, not before it:
    `SideRod.turn`, `SideStaff.turn` and `SideCane.place` move arm and shaft
-   once for every clip.
+   once for every clip. From the front a staff and the hands on it are painted
+   last, over the sleeves (`SideSubject.is_clasping`).
 12. How much of a hand's fingers is seen follows from the view
    (`SideGrip.get_shown`): from the side the back of the hand with only the
    finger ends, from the front all four and the thumb, from behind none.
