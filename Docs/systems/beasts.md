@@ -83,6 +83,8 @@ Animals take about 9 MB, loaded only once a script has one: `CreatureRig` and
 
 ## Known limits
 
-- Side view only, and no voice of their own: put a sound cue beside "hí".
+- Side view only.
+- Dogs lend their snarl and whimper to the wolf, foxes share theirs; see
+  [Audio](audio.md) for the lion behind the tiger.
 - Only horses carry a rider, and a rider cannot get off.
 - Riders have no cane or broom.

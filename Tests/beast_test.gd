@@ -16,6 +16,7 @@ const FASTEST: float = 16.0 ## Rig units the picture's front may go in one step.
 const FIGHTS: Array[StringName] = [&"act.attack", &"act.critical", &"act.pounce"]
 
 var _failures: int = 0
+var _bank := load(AudioService.BANK_PATH) as SoundBank
 
 
 func _initialize() -> void:
@@ -25,6 +26,7 @@ func _initialize() -> void:
 		_test_animal(animal_id)
 		_test_actions(animal_id)
 	_test_riders()
+	_test_rider_voices()
 	_test_leap()
 	_test_way_and_room()
 	_test_puppet_states()
@@ -130,6 +132,29 @@ func _test_actions(animal_id: StringName) -> void:
 			_check(rig.has_gait(BeastCasting.GAITS[action_id]), "%s has a gait for %s" % [animal_id, action_id])
 		if FIGHTS.has(action_id):
 			_check_strike(action_id, actor)
+		_check_voice(action_id, actor)
+
+
+# Heard while the action lasts, with a sound the bank has.
+func _check_voice(action_id: StringName, actor: ScreenplayActor) -> void:
+	var sound_id := BeastVoices.find_sound(action_id, actor)
+	if sound_id == &"":
+		_check(action_id not in [&"act.voice", &"act.attack", &"act.hit", &"act.fall"], "%s of %s is heard" % [action_id, actor.beast_id])
+		return
+	_check(_bank.get_sound(sound_id) != null, "%s is in the bank" % sound_id)
+	var times := BeastVoices.get_times(action_id, actor)
+	_check(times.size() in [1, 2, 3, 4], "%s of %s opens the mouth %d times" % [action_id, actor.beast_id, times.size()])
+	var move := BeastCasting.find_move(action_id, actor)
+	for second: float in times:
+		_check(second >= 0.0 and (move == null or second < move.seconds), "%s of %s is heard within it" % [action_id, actor.beast_id])
+
+
+# Only the horse of a rider makes its sounds.
+func _test_rider_voices() -> void:
+	var rider := _make_actor("nam, kiếm, cưỡi ngựa")
+	_check(BeastVoices.find_sound(&"act.rear", rider) == &"horse_neigh", "a ridden horse neighs when it rears")
+	_check(BeastVoices.find_sound(&"act.attack", rider) == &"" and BeastVoices.find_hurt(rider) == &"", "a rider's own fight has no horse in it")
+	_check(BeastVoices.find_sound(&"act.fall", _make_actor("nam")) == &"", "people are not animals")
 
 
 func _check_strike(action_id: StringName, actor: ScreenplayActor) -> void:

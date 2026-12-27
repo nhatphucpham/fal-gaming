@@ -88,6 +88,23 @@ static func find_move(action_id: StringName, actor: ScreenplayActor) -> SideMove
 	return move
 
 
+## Seconds into the action's clip at which the mouth opens.
+static func get_mouth_times(action_id: StringName, actor: ScreenplayActor) -> PackedFloat32Array:
+	const OPEN: float = 0.35
+	var times := PackedFloat32Array()
+	var clip_id := find_clip(action_id, actor)
+	if clip_id == &"":
+		return times
+	var keys := _get_rig(actor).make_keys(clip_id)
+	var was_open := false
+	for frame: int in range(0, int(keys.total_frames), 2):
+		var is_open := keys.get_pose(frame).get_jaw() > OPEN
+		if is_open and not was_open:
+			times.append(frame / CreatureRig.FPS)
+		was_open = is_open
+	return times
+
+
 static func get_gait(cue: ScreenplayCue, actor: ScreenplayActor) -> StringName:
 	var rig := _get_rig(actor)
 	var gait_id: StringName = GAITS.get(cue.id, &"")

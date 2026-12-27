@@ -30,6 +30,11 @@ func blended(other: CreaturePose, weight: float) -> CreaturePose:
 	return out
 
 
+## How far the mouth is open, 0..1.
+func get_jaw() -> float:
+	return v[_get_names()["jaw"]]
+
+
 func _get_names() -> Dictionary[String, int]:
 	assert(false, "CreaturePose: _get_names is not overridden")
 	return {}

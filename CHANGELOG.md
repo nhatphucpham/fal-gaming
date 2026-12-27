@@ -13,6 +13,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   buffalo, cow, pig, tiger, white tiger, cat, two dogs, wolf, fox, the
   nine-tailed white fox, rooster, hen, two ducks and heron ("Nhân vật Hổ: con
   hổ"). They walk, run, call, fight, lie down, get hurt and can speak lines.
+- Films: animals are heard, from real recordings: they neigh, moo, grunt,
+  roar, meow, bark, howl, crow, cluck, quack and croak as their mouths open,
+  snarl when they strike, cry out when hurt, and birds beat their wings.
+  "Âm thanh:" knows them too ("hổ gầm", "ngựa hí", "gà gáy"...).
 - Nine actions only animals do: "gầm" (or "hí", "sủa", "gáy"...), "gặm cỏ",
   "nằm", "rình", "chạy kiệu", "bay", "vỗ cánh", "chồm" and "vồ".
 - Films: anyone can ride a brown, white or black horse ("cưỡi ngựa trắng") with

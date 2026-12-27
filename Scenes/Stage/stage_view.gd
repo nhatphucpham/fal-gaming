@@ -347,7 +347,8 @@ func _start_action(cue: ScreenplayCue) -> void:
 	var target := _find_actor(cue.target)
 	_troupe.move_child(actor, -1)
 	actor.perform(cue, target)
-	_audio.play_for_action(cue.id)
+	_audio.play_for_action(cue.id, actor.actor)
+	_plan_voice(cue, actor.actor)
 	var involved: Array[StageActor] = [actor]
 	if target != null and target != actor:
 		involved.append(target)
@@ -379,6 +380,16 @@ func _start_action(cue: ScreenplayCue) -> void:
 static func _get_far_x(cue: ScreenplayCue, actor: StageActor) -> float:
 	var far := actor.puppet.get_far(cue)
 	return cue.to_x + actor.facing * far if far > 0.0 else NAN
+
+
+func _plan_voice(cue: ScreenplayCue, actor: ScreenplayActor) -> void:
+	var sound_id := BeastVoices.find_sound(cue.id, actor)
+	if sound_id == &"":
+		return
+	# Wings are heard on the way, a voice on arrival.
+	var start := cue.start + (0.0 if cue.id == &"act.fly" else cue.move_seconds)
+	for second: float in BeastVoices.get_times(cue.id, actor):
+		_later.append([start + second, Sound.play.bind(sound_id)])
 
 
 func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
@@ -417,6 +428,7 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 	_fx.play(&"fx.hit", target.position, target.get_scale_factor())
 	Sound.play(&"hit_heavy")
 	target.take_hit()
+	_audio.play_hurt(target.actor)
 	target.set_mood(&"mood.hurt")
 	_camera.shake(1.0 if is_last else 0.7)
 	if is_last:
@@ -443,6 +455,7 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 			_audio.play_for_effect(effect_id)
 		if target != null and is_instance_valid(target):
 			target.take_hit()
+			_audio.play_hurt(target.actor)
 			target.set_mood(&"mood.hurt")])
 
 
