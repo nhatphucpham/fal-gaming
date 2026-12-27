@@ -31,7 +31,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
   the games.
-- Xưởng phim: "Sửa kịch bản" writes a film by choosing instead of typing a
+- Xưởng phim: "Kịch bản" writes a film by choosing instead of typing a
   grammar: characters, scenes in order, and in each scene its lines, actions
   between characters, narration, sounds, music, camera, effects, title cards
   and pauses. A small stage shows every step at once; steps and scenes move

@@ -96,6 +96,24 @@ func _test_desk() -> void:
 		_check(studio._timeline._playhead.position.x == playhead, "the playhead keeps its time on a %s window" % window)
 		_check(studio.stage.size.y > window.y * 0.35, "the picture stays large on a %s window: %s" % [window, studio.stage.size])
 	_check(studio._scene_list._buttons.size() == 4, "beside the picture is every scene")
+	studio.add_script(FILM + "\nCảnh: đèo núi\nLan cười\nChờ: 30\nChờ: 30\nCảnh: làng quê\nLan cười")
+	studio.go_to_scene(studio._outline.scenes[-1].line)
+	for width: float in [2275.0, 720.0]:
+		studio.size = Vector2(width, 1280)
+		await create_timer(0.1).timeout
+	var view := studio._timeline._scroll
+	var seen := studio._timeline._playhead.position.x - view.scroll_horizontal
+	_check(view.scroll_horizontal > 0 and seen >= 0.0 and seen <= view.size.x, "a narrower window still shows the playhead")
+	for time: int in 2:
+		studio.add_script(studio.source)
+		await create_timer(0.1).timeout
+	_check(not studio._timeline._is_scroll_due, "opening a film as long leaves the next scroll to the user")
+	studio.go_to_scene(studio._outline.scenes[-1].line)
+	studio.add_script("Lan bay lên trời xanh")
+	_check(studio.stage.time > 0.0 and studio._outline == null, "a broken script leaves the stage where it was")
+	studio._arrange()
+	_check(studio._transport._clock.text.begins_with("0:00"), "but the clock does not show that time")
+	studio.add_script(FILM)
 	studio._toggle_expanded()
 	_check(not studio._timeline.visible and studio._transport.visible, "the picture alone, with its controls")
 	studio.add_script("Nhân vật Lan: nữ\nCảnh: làng quê\nLan cười\nCảnh: rừng trúc\nCảnh: đèo núi\nLan cười")

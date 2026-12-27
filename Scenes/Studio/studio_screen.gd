@@ -80,7 +80,7 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	# The browser allows sound only after a gesture: the first one is it.
-	if not Sound.is_unlocked() and (event is InputEventMouseButton or event is InputEventScreenTouch):
+	if not Sound.is_unlocked() and (event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey):
 		Sound.unlock()
 
 
@@ -251,10 +251,12 @@ func _update_playing() -> void:
 
 
 func _show_time() -> void:
-	_transport.show_time(stage.time)
-	_timeline.show_time(stage.time)
+	# The stage keeps the time of the film before until the next one opens.
+	var time := stage.time if _outline != null else 0.0
+	_transport.show_time(time)
+	_timeline.show_time(time)
 	if _scene_list != null:
-		_scene_list.show_time(stage.time)
+		_scene_list.show_time(time)
 
 
 func _replay() -> void:
@@ -334,6 +336,7 @@ func _add_header() -> void:
 	_title_button.clip_text = true
 	_title_button.add_theme_font_override(&"font", StudioTheme.BOLD)
 	_title_button.tooltip_text = "STUDIO_LIBRARY"
+	_title_button.tooltip_auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
 	StudioKit.set_icon(_title_button, &"down", true)
 	_header = StudioKit.make_row([
 		_title_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
