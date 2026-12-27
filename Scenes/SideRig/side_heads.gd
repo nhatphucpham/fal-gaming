@@ -14,6 +14,8 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 			SideChildHead.paint(brush, s)
 		SideBody.Head.STOUT:
 			SideStoutHead.paint(brush, s)
+		SideBody.Head.GAUNT:
+			SidePauperHead.paint(brush, s)
 		_:
 			SideHeadPainter.paint(brush, s)
 
@@ -24,6 +26,9 @@ static func paint_loose_hair(brush: SideBrush, s: SideSubject) -> void:
 		SideBody.Head.SCHOLAR:
 			SideScholarHead.paint_loose_hair(brush, s)
 		SideBody.Head.MAN:
+			SideClothPainter.paint_headband(brush, s)
+		SideBody.Head.GAUNT:
+			SideClothPainter.paint_hair(brush, s)
 			SideClothPainter.paint_headband(brush, s)
 		_:
 			if not s.is_hair_up:

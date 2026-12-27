@@ -45,6 +45,7 @@ static var _wardrobes: Dictionary[StringName, Wardrobe] = {
 	&"": _make_womans(), &"body.fighter": _make_fighters(), &"body.scholar": _make_scholars(), &"body.swordsman": _make_swordsmen(),
 	&"body.child:gender.female": _make_girls(), &"body.child:gender.male": _make_boys(),
 	&"body.stout": _make_stout(),
+	&"body.poor": _make_paupers(),
 }
 
 
@@ -219,4 +220,22 @@ static func _make_stout() -> Wardrobe:
 	out.coat = SideLook.Outfit.PLAIN_COAT
 	out.takes_beard = true
 	out.takes_beads = true
+	return out
+
+
+static func _make_paupers() -> Wardrobe:
+	var out := Wardrobe.new()
+	out.body = SideBodies.Kind.PAUPER
+	out.gender = &"gender.male"
+	out.dresses = {
+		&"": SideLook.Outfit.RAGS, &"build.rags": SideLook.Outfit.RAGS, &"build.homespun": SideLook.Outfit.HOMESPUN,
+		&"build.robe": SideLook.Outfit.GOWN, &"build.tunic": SideLook.Outfit.TUNIC,
+	}
+	out.hairs = {
+		&"": SideLook.Hair.TOPKNOT, &"hair.bun": SideLook.Hair.TOPKNOT, &"hair.short": SideLook.Hair.CROPPED, &"hair.wild": SideLook.Hair.CROPPED,
+		&"hair.long": SideLook.Hair.LONG, &"hair.tail": SideLook.Hair.LONG, &"hair.bald": SideLook.Hair.SHAVED,
+	}
+	out.hats.append(&"hat.band")
+	out.coat = SideLook.Outfit.HOMESPUN
+	out.takes_beard = true
 	return out

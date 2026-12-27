@@ -14,7 +14,7 @@ extends RefCounted
 const NONE: float = INF
 
 ## Whose face it has; see SideHeads.
-enum Head { WOMAN, MAN, SCHOLAR, CHILD, STOUT }
+enum Head { WOMAN, MAN, SCHOLAR, CHILD, STOUT, GAUNT }
 
 var head: Head = Head.WOMAN
 var abdomen: float = 13.0
@@ -47,6 +47,8 @@ var overhead: Vector2 = Vector2.ZERO
 ## and between which bounds.
 var shoulders: Array[Vector4] = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
 var shoulder_drop: float = 3.4
+## How much further than the clips say its chest bends forward, in degrees.
+var stoop: float = 0.0
 ## How much lower shoulders and elbows hang, seen from front or back.
 var slope := Vector2(1.7, 0.8)
 ## How far ahead of the middle the near and far hip joints are.

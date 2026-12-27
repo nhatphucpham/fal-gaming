@@ -10,7 +10,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Xưởng phim (studio), now the first screen: characters perform a script
-  written in plain Vietnamese, with 56 actions, 11 moods, 20 effects, 5
+  written in plain Vietnamese, with 65 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
@@ -40,6 +40,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Ten new things a script can ask for: "vẫy tay", "vỗ tay", "nhảy chân sáo",
   "nhảy lò cò", "xoay vòng", "giận dỗi", "vấp ngã", "úp mặt đếm", "ngồi vẽ" and
   "thổi chong chóng". Grown-ups can do them too.
+- Films: poor, weak men ("nghèo", "gầy yếu", "ăn xin") are played by a thin,
+  bent side-view figure of their own with a limping walk, in rags ("áo rách")
+  plain whole clothes ("áo vải thô"), a gown or a tunic, with a topknot, matted, long or no
+  hair, headband and beard. They can hold a sword or a spear like the others.
+- Nine new actions: "đói lả", "ho", "rét run", "xin ăn" (with a bowl), "ăn
+  bánh", "ngồi bó gối" (stays seated), "van xin", "ngất xỉu", "cảm ơn".
+  Everyone in a film understands them.
 - Films: a swordsman ("kiếm khách") has cuts of his own: one hand on the sword
   and the other shaping the pose, two hands for the last blow; his "chí mạng"
   is a spinning leap whose cut hangs in the air as ink until the sword is home.

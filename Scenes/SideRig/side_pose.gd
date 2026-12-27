@@ -33,6 +33,7 @@ enum {
 	O, O_B, Q, Q_B, ## Upper arm and forearm away to their own side, in degrees; below 0 across the body.
 	LIPS, BROW, TEAR, LOOK_X, LOOK_Y, PUFF, ## A face a clip makes, see SideChildFace; EYES says more there too.
 	WHIRL, SKETCH, FLARE, ## How far a pinwheel has turned and a drawing on the ground has come, see SideToys; the skirt spread by a spin.
+	SHAKE, ## How hard it shivers.
 	COUNT,
 }
 
@@ -47,6 +48,7 @@ const NAMES: Dictionary[String, int] = {
 	"oF": O, "oB": O_B, "qF": Q, "qB": Q_B, "lips": LIPS, "brow": BROW, "tear": TEAR, "look_x": LOOK_X, "look_y": LOOK_Y, "puff": PUFF,
 	"prop": PROP, "use": USE, "table": TABLE, "set": SET, "word": WORD, "whirl": WHIRL, "sketch": SKETCH, "flare": FLARE,
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
+	"shake": SHAKE,
 }
 ## These jump to the new value instead of blending.
 const STEPPED: Array[int] = [FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, LIPS, BROW, TEAR, PROP, TABLE]

@@ -25,6 +25,8 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.wave": &"clip.child_wave", &"act.clap": &"clip.child_clap", &"act.hop": &"clip.child_hop", &"act.spin": &"clip.child_spin",
 	&"act.sulk": &"clip.child_sulk", &"act.trip": &"clip.child_trip", &"act.hide": &"clip.child_hide", &"act.draw": &"clip.child_draw",
 	&"act.pinwheel": &"clip.child_pinwheel",
+	&"act.hungry": &"clip.hungry", &"act.cough": &"clip.cough", &"act.shiver": &"clip.shiver", &"act.beg": &"clip.beg", &"act.eat": &"clip.eat",
+	&"act.huddle": &"clip.huddle", &"act.plead": &"clip.plead", &"act.faint": &"clip.faint", &"act.thank": &"clip.thank",
 }
 ## What a harmless body (SideBody.is_harmless) does instead of a fight: no
 ## weapon, no blow. Scripts that ask for one are turned down earlier, by
@@ -49,13 +51,13 @@ const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blad
 const LOOP_SEC: Dictionary[StringName, float] = {
 	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.shy": 3.2,
 	&"clip.read": 3.4, &"clip.fan": 3.0, &"clip.drink": 4.6, &"clip.recite": 3.6,
-	&"clip.child_read": 3.4, &"clip.child_fan": 3.0,
+	&"clip.child_read": 3.4, &"clip.child_fan": 3.0, &"clip.huddle": 3.0,
 }
 ## Loops that go on, whatever is said meanwhile, until the next action.
-const LASTING: Array[StringName] = [&"clip.read", &"clip.fan", &"clip.drink", &"clip.recite", &"clip.child_read", &"clip.child_fan"]
+const LASTING: Array[StringName] = [&"clip.read", &"clip.fan", &"clip.drink", &"clip.recite", &"clip.child_read", &"clip.child_fan", &"clip.huddle"]
 ## How long some clips' last pose is held before the next cue.
 const HOLD_SEC: Dictionary[StringName, float] = {
-	&"clip.fall": 0.6, &"clip.kneel": 0.5, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3,
+	&"clip.fall": 0.6, &"clip.faint": 0.4, &"clip.kneel": 0.5, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3,
 }
 ## Clips that look right turned to or from us; others turn sideways first.
 const FACING_CLIPS: Array[StringName] = [

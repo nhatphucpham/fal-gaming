@@ -13,8 +13,10 @@ extends RefCounted
 ## coat to the knees, bracers, boots. CHILD_COAT: to the knee, over trousers,
 ## with cloth shoes. CHILD_SHIRT: a short one, barefoot. APRON, PLAIN_COAT,
 ## SILK, KASAYA: a crossed coat round a stout man, an innkeeper's, anyone's,
-## a rich man's with a jade pendant, or under a monk's robe.
-enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, CHILD_COAT, CHILD_SHIRT, APRON, PLAIN_COAT, SILK, KASAYA }
+## a rich man's with a jade pendant, or under a monk's robe. RAGS: a torn,
+## patched shirt over trousers, a rope for a belt, straw sandals. HOMESPUN:
+## the same clothes whole and closed.
+enum Outfit { ROBE, MODERN, BARE_CHEST, WRAP, GOWN, TUNIC, CHILD_COAT, CHILD_SHIRT, APRON, PLAIN_COAT, SILK, KASAYA, RAGS, HOMESPUN }
 enum Weapon { NONE, SWORD, SPEAR }
 ## LONG: falling down the back, tied at the nape. SHORT: to the chin. BUN:
 ## all of it up in a knot. CROPPED, TOPKNOT, SHAVED: men's cuts. PONYTAIL:

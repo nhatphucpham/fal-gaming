@@ -8,7 +8,9 @@ extends RefCounted
 ## pose.v[SidePose.PROP] = SideProps.Held.BOOK
 ## [/codeblock]
 
-enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL }
+## What a hand holds; a bun has one bite less for every step above BUN, up
+## to three.
+enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, BOWL, BUN }
 enum Table { NONE, DESK, TEA }
 
 ## The reference's units on a body whose legs are the clips' size; things
@@ -69,6 +71,8 @@ static func _paint_held(brush: SideBrush, s: SideSubject) -> void:
 		return
 	if prop == Held.STICK or prop == Held.PINWHEEL:
 		SideToys.paint(brush, s)
+	elif prop >= Held.BOWL:
+		SideFood.paint(brush, s, prop)
 	if not _held.has(prop):
 		return
 	var angle := deg_to_rad(90.0 - s.v[SidePose.L] - s.v[SidePose.GRIP]) + s.frame.rotation

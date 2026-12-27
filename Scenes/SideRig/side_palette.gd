@@ -102,6 +102,19 @@ const _KASAYA: Dictionary[int, Color] = {
 	GOLD: Color("7e4d2b"), GOLD_SHADE: Color("7e4d2b"), PANTS: Color("8b7a62"), PANTS_DARK: Color("665745"), BOOT: Color("5b4638"), BOOT_DARK: Color("403029"), SOLE: Color("e8d3aa"),
 	SASH: Color("7e4d2b"), SASH_DARK: Color("5b351f"), RIBBON: Color("7e4d2b"), BEADS: Color("5a2f22"),
 }
+## Washed-out blue shirt, straw belt and sandals; hair without gloss.
+const _RAGS: Dictionary[int, Color] = {
+	SKIN: Color("dba984"), SKIN_DARK: Color("a86f55"), SKIN_FAR: Color("bd8a6c"), SKIN_SHADE: Color("b67d62"), SKIN_LIGHT: Color("f0c9a6"), SKIN_MID: Color("cb987a"), STUBBLE: Color("b98d74"),
+	COAT: Color("7f93a6"), COAT_DARK: Color("54657c"), COAT_FAR: Color("66798e"), COAT_LIGHT: Color("a9bac6"), COAT_LIT: Color("a9bac6"), TAIL_FAR: Color("66798e"),
+	PANTS: Color("a08a6e"), PANTS_DARK: Color("6e5a4a"), PANTS_FAR: Color("83705b"), PANTS_FAR_DARK: Color("5b4a41"),
+	SASH: Color("e2c480"), SASH_DARK: Color("a5813f"), SASH_SHADE: Color("a5813f"), SASH_FAR: Color("a5813f"), SASH_FOLD: Color("f0dba6"),
+	SOLE: Color("e0c07c"), SOLE_FAR: Color("a9843f"), HAIR: Color("37292d"), HAIR_LIGHT: Color("77636a"), IRIS: Color("4a2c22"), RIBBON: Color("8d5648"),
+}
+## What homespun has of its own: undyed brown.
+const _HOMESPUN: Dictionary[int, Color] = {
+	COAT: Color("a87f5a"), COAT_DARK: Color("745040"), COAT_FAR: Color("8b674c"), COAT_LIGHT: Color("cda67c"), COAT_LIT: Color("cda67c"), TAIL_FAR: Color("8b674c"),
+	PANTS: Color("6b5a55"), PANTS_DARK: Color("483a3d"), PANTS_FAR: Color("574848"), PANTS_FAR_DARK: Color("3c3035"),
+}
 const _TANNED: Dictionary[int, Color] = {
 	SKIN: Color("e6a77c"), SKIN_DARK: Color("b96f52"), SKIN_FAR: Color("c88b67"), SKIN_SHADE: Color("c47a5d"), SKIN_LIGHT: Color("f6d3b4"),
 	SKIN_MID: Color("d99770"), STUBBLE: Color("c98f70"),
@@ -136,6 +149,7 @@ func _init(outfit: SideLook.Outfit = SideLook.Outfit.ROBE) -> void:
 		SideLook.Outfit.GOWN: _GOWN, SideLook.Outfit.TUNIC: _TUNIC,
 		SideLook.Outfit.CHILD_COAT: _CHILD_COAT, SideLook.Outfit.CHILD_SHIRT: _CHILD_SHIRT,
 		SideLook.Outfit.APRON: _APRON, SideLook.Outfit.PLAIN_COAT: _APRON, SideLook.Outfit.SILK: _APRON.merged(_SILK, true), SideLook.Outfit.KASAYA: _APRON.merged(_KASAYA, true),
+		SideLook.Outfit.RAGS: _RAGS, SideLook.Outfit.HOMESPUN: _RAGS.merged(_HOMESPUN, true),
 	}
 	var preset: Dictionary = presets.get(outfit, {})
 	if outfit == SideLook.Outfit.BARE_CHEST or outfit == SideLook.Outfit.WRAP:

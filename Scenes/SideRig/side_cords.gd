@@ -40,6 +40,10 @@ static var _cap_ribbons: Dictionary[int, Cord] = {SideStrands.RIBBON_A: Cord.new
 static var _pony: Dictionary[int, Cord] = {SideStrands.HAIR: Cord.new(8, 4.3, SideRig.KNOT)}
 static var _half_up: Dictionary[int, Cord] = {SideStrands.HAIR: Cord.new(8, 4.5, SideRig.NAPE)}
 static var _sash_end: Dictionary[int, Cord] = {SideStrands.TAIL_F: Cord.new(7, 3.0, SideRig.BELT_F)}
+## The hem of a short shirt.
+static var _shirt_hem: Dictionary[int, Cord] = {
+	SideStrands.TAIL_F: Cord.new(5, 2.5, SideRig.BELT_F), SideStrands.TAIL_B: Cord.new(5, 2.5, SideRig.BELT_B),
+}
 
 static var _child_hair: Dictionary[int, Cord] = {SideStrands.HAIR: Cord.new(4, 1.45, SideRig.NAPE)}
 static var _child_ribbons: Dictionary[int, Cord] = {
@@ -71,6 +75,8 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 			out.merge(_cuffs)
 		SideLook.Outfit.TUNIC:
 			out.merge(_gown_tails)
+		SideLook.Outfit.RAGS, SideLook.Outfit.HOMESPUN:
+			out.merge(_shirt_hem)
 		_:
 			out.merge(_sash_end)
 	return out
