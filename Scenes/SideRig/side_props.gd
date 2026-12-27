@@ -1,15 +1,17 @@
 class_name SideProps
 extends RefCounted
 ## Things a figure uses besides a weapon: a book, a fan, a brush, a cup, the
-## sheet it wrote on, and the desk or tea table before it. The pose says
+## sheet it wrote on, a toy (SideToys), and the desk or tea table before it. The pose says
 ## which (PROP, TABLE); the thing lies in the near hand and points where
 ## a sword's blade would. A new one is a row in `_held` and its painter.
 ## [codeblock]
 ## pose.v[SidePose.PROP] = SideProps.Held.BOOK
 ## [/codeblock]
 
-enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET }
-enum Table { NONE, DESK, TEA }
+## What a hand holds; a bun has one bite less for every step above BUN, up
+## to three, so it stays the last.
+enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, LEAF_FAN, INCENSE, BETEL, NEEDLE, HANDKERCHIEF, BOWL, BUN }
+enum Table { NONE, DESK, TEA, BENCH }
 
 ## The reference's units on a body whose legs are the clips' size; things
 ## are made to measure for the others.
@@ -21,13 +23,21 @@ const _WOOD := Color("7a4a35")
 const _BRISTLES := Color("2b2038")
 const _CHINA := Color("eaf6f0")
 
-static var _held: Dictionary[int, Callable] = {Held.BOOK: _paint_book, Held.FAN: _paint_fan, Held.BRUSH: _paint_brush, Held.CUP: _paint_cup}
+static var _held: Dictionary[int, Callable] = {
+	Held.BOOK: _paint_book, Held.FAN: _paint_fan, Held.BRUSH: _paint_brush, Held.CUP: _paint_cup, Held.LEAF_FAN: SideHousewares.paint_leaf_fan,
+	Held.INCENSE: SideHousewares.paint_incense, Held.BETEL: SideHousewares.paint_betel, Held.HANDKERCHIEF: SideHousewares.paint_handkerchief,
+}
 
 
 ## Before the figure is painted: what it sits on, and a table it turned
-## away from.
+## away from; under it, what it draws on the ground.
 static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
+	SideToys.paint_sketch(brush, s)
 	if s.is_plain or not _has_table(s):
+		return
+	if s.v[SidePose.TABLE] == Table.BENCH:
+		if not s.is_full:
+			SideBench.paint(brush, s)
 		return
 	if s.v[SidePose.TABLE] == Table.TEA:
 		SideFurniture.paint_stool(brush, s)
@@ -39,14 +49,18 @@ static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
 static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 	if s.is_plain or s.is_full:
 		return
-	if _has_table(s):
+	if _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:
 		SideFurniture.paint_table(brush, s)
 	_paint_held(brush, s)
 
 
 ## Over everything.
 static func paint_front(brush: SideBrush, s: SideSubject) -> void:
-	if s.is_plain or not s.is_front:
+	if s.is_plain:
+		return
+	if s.v[SidePose.PROP] == Held.PINWHEEL and _is_free(s):
+		SideToys.paint_sails(brush, s)
+	if not s.is_front:
 		return
 	if s.v[SidePose.PROP] == Held.SHEET:
 		_paint_sheet(brush, s)
@@ -60,13 +74,26 @@ static func _has_table(s: SideSubject) -> bool:
 
 static func _paint_held(brush: SideBrush, s: SideSubject) -> void:
 	var prop := int(s.v[SidePose.PROP])
-	# A weapon in the hand leaves no room.
-	if not _held.has(prop) or s.has_spear or s.v[SidePose.SHEATHED] <= 0.0:
+	if prop == Held.NEEDLE:
+		SideHousewares.paint_needle(brush, s)
+		return
+	if not _is_free(s):
+		return
+	if prop == Held.STICK or prop == Held.PINWHEEL:
+		SideToys.paint(brush, s)
+	elif prop >= Held.BOWL:
+		SideFood.paint(brush, s, prop)
+	if not _held.has(prop):
 		return
 	var angle := deg_to_rad(90.0 - s.v[SidePose.L] - s.v[SidePose.GRIP]) + s.frame.rotation
 	var way := Vector2.from_angle(angle) * Vector2(s.frame.face, 1.0)
 	var place := Transform2D(way, Vector2(-way.y, way.x) * s.frame.face, s.joint(SideRig.HA, SideRig.NEAR)).scaled_local(Vector2(SIZE, SIZE))
 	_held[prop].call(brush, place, s.v[SidePose.USE])
+
+
+# A weapon in the near hand leaves no room; a cane that stands alone does.
+static func _is_free(s: SideSubject) -> bool:
+	return (not s.has_spear or s.v[SidePose.LOOSE] > 0.0) and s.v[SidePose.SHEATHED] > 0.0
 
 
 # Sewn, blue cover outside; a page turns over with `use`.

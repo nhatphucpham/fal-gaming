@@ -22,12 +22,18 @@ var eye_color := NO_COLOR
 var is_big: bool = false
 var is_small: bool = false
 var has_beard: bool = false
+## Also has a beard. Only the side rig's stout man shows how long it is.
+var has_long_beard: bool = false
 var has_beads: bool = false
 ## Which type of person, where a script says so; `body.fighter`: strong
-## and broad, `body.scholar`: slender, `body.swordsman`: the same, trained.
+## and broad, `body.scholar`: slender, `body.swordsman`: the same, trained,
+## `body.stout`: with a big belly, `body.poor`: thin and
+## bent, `body.elder`: old, `body.child`: never armed, never fights.
 var body_id: StringName = &""
 ## Empty: the class's own dress; else `build.robe`, `build.armor`,
-## `build.modern`, `build.bare`, `build.wrap` or `build.tunic`.
+## `build.modern`, `build.bare`, `build.wrap`, `build.tunic`,
+## `build.apron`, `build.silk`, `build.monk`, `build.rags` or
+## `build.homespun`.
 var dress_id: StringName = &""
 var voice: String = ""
 var voice_tones: Array[StringName] = []
@@ -41,4 +47,4 @@ func get_voice() -> String:
 ## Every look field as text: the same text looks the same.
 func get_look_key() -> String:
 	return "|".join([gender, race_id, class_id, hair_id, hat_id, hair_color.to_html(), skin_color.to_html(),
-		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id])
+		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard)])

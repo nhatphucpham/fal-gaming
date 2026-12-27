@@ -3,9 +3,11 @@ extends RefCounted
 ## Turns a clip's key list into poses and plays them. A key is
 ## [frames at 60 a second, easing, changed fields, options]; fields are
 ## SidePose.NAMES, kept from key to key, plus hand places:
-## "held": how closely arms keep to their keys, 0..1; "hF"/"hB": where the near/far hand goes, a Vector2 from its shoulder or
-## the name of a place (HAND_*), and "aF": near arm angles [upper, lower,
-## shortening] for an elbow that points at us.
+## "held": how closely arms keep to their keys, 0..1; "hF"/"hB": where the
+## near/far hand goes, a Vector2 from its shoulder, a place on the body or
+## the ground ({"hip": Vector2}, see _get_anchored) or the name of a place
+## (HAND_*), and "aF"/"aB": arm angles [upper, lower, shortening of the near
+## one] for an elbow that points at us.
 ## Options: "jet" the hand that strikes ("F" or "B"), "line" its way is
 ## straight, "aim" blade direction, "up"/"down" which way the near arm turns,
 ## "blade" the same on a scale that does not wrap ("sweep": which way and
@@ -16,6 +18,10 @@ extends RefCounted
 ## keys.get_pose(12.5, out_free)
 ## [/codeblock]
 
+## A hand in the small of the back: how short the upper arm looks, and the
+## wrist folded onto the body.
+const _ELBOW_OUT: float = 0.62
+const _WRIST_BACK: float = 50.0
 ## Hand on the hilt in the scabbard, on the scabbard's mouth, and the draw's
 ## full pull along the scabbard.
 const HAND_HILT: String = "hilt"
@@ -32,6 +38,9 @@ const LEAD: Dictionary[String, String] = {
 
 ## Effects that start with their key instead of at its end.
 const EARLY_FX: Array[String] = ["swing", "gravity"]
+
+## A hand place above this and not further ahead is over the head.
+const _OVERHEAD := Vector2(15.0, -24.0)
 
 
 class KeyPose:
@@ -73,8 +82,8 @@ var _weapon: SideWeapon
 var _is_natural: bool
 var _body: SideBody
 var _hands: Array = [HAND_HILT, HAND_SCABBARD]
-## How far hands open where the clip says so itself; -1 while it does not.
-var _open: float = -1.0
+## How far each hand opens where the clip says so itself; -1 while it does not.
+var _open := Vector2(-1.0, -1.0)
 var _held: float = 0.0
 ## The blade's direction is kept from key to key instead of the short way.
 var _keeps_blade: bool = false
@@ -238,11 +247,13 @@ func _add_key(entry: Array, raw: SidePose, last: SidePose) -> SidePose:
 func _take_hands(fields: Dictionary) -> void:
 	_hands[0] = fields.get("hF", _hands[0])
 	_hands[1] = fields.get("hB", _hands[1])
-	if fields.has("aF"):
-		_hands[0] = fields["aF"]
-	_open = fields.get("open", _open)
+	_hands[0] = fields.get("aF", _hands[0])
+	_hands[1] = fields.get("aB", _hands[1])
+	if fields.has("open"):
+		_open = Vector2.ONE * float(fields["open"])
+	_open.y = fields.get("openB", _open.y)
 	_held = fields.get("held", _held)
-	for field: String in ["hF", "hB", "aF", "open", "held"]:
+	for field: String in ["hF", "hB", "aF", "aB", "open", "openB", "held"]:
 		fields.erase(field)
 
 
@@ -260,14 +271,18 @@ func _place_arms(key: KeyPose, raw: SidePose, last: SidePose) -> void:
 		_keeps_blade = true
 		_turn_blade(key.options["blade"], key.options.get("sweep", 0.0), pose, raw, last)
 	var is_shooting := pose.v[SidePose.BOW] > 0.0
-	key.free = Vector2.ONE if not _weapon.is_worn else Vector2(1.0 if _hands[0] is Vector2 else 0.0, 1.0 if _hands[1] is Vector2 and not is_shooting else 0.0)
+	key.free = Vector2.ONE
+	if _weapon.is_worn:
+		key.free = Vector2(0.0 if _hands[0] is String or _hands[0] is Array else 1.0, 0.0 if _hands[1] is String or _hands[1] is Array or is_shooting else 1.0)
 	var has_free := key.free
 	key.free *= 1.0 - _held
 	pose.v[SidePose.OPEN] = 1.0 if has_free.x > 0.0 and pose.v[SidePose.SHEATHED] > 0.0 and not is_shooting else 0.0
 	pose.v[SidePose.OPEN_B] = has_free.y * (1.0 - pose.v[SidePose.DUO])
-	if _open >= 0.0:
-		pose.v[SidePose.OPEN] = _open
-		pose.v[SidePose.OPEN_B] = _open
+	for side: int in 2:
+		if _open[side] >= 0.0:
+			pose.v[SidePose.OPEN + side] = _open[side]
+	if pose.v[SidePose.PROP] > 0.0:
+		pose.v[SidePose.OPEN] = 0.0
 
 
 func _place_arm(key: KeyPose, raw: SidePose, last: SidePose, trunk: SideRig.Trunk, side: int) -> void:
@@ -278,12 +293,18 @@ func _place_arm(key: KeyPose, raw: SidePose, last: SidePose, trunk: SideRig.Trun
 	if side == SideRig.NEAR:
 		pose.v[SidePose.KF] = hand[2] if hand is Array else 1.0
 	if hand is Array:
-		var turn := 0.0 if last == null else 360.0 * roundf((last.v[SidePose.U] - float(hand[0])) / 360.0)
-		pose.v[SidePose.U] = hand[0] + turn
-		pose.v[SidePose.L] = hand[1] + turn
+		var turn := 0.0 if last == null else 360.0 * roundf((last.v[SidePose.U + side] - float(hand[0])) / 360.0)
+		pose.v[SidePose.U + side] = hand[0] + turn
+		pose.v[SidePose.L + side] = hand[1] + turn
 		return
 	var shoulder := trunk.shoulders[side]
-	var bones := SideRig.two_bone(shoulder, SideRig.wrist_for(shoulder, _hand_point(hand, trunk, shoulder)), _body.upper_arm, _body.forearm, 1.0)
+	var upper_arm := _body.upper_arm
+	if side == SideRig.NEAR and hand is Dictionary and hand.has("hip") and hand["hip"].x < 0.0:
+		# In the small of the back: the elbow comes out towards us.
+		pose.v[SidePose.KF] = _ELBOW_OUT
+		pose.v[SidePose.W] = _WRIST_BACK
+		upper_arm *= _ELBOW_OUT
+	var bones := SideRig.two_bone(shoulder, SideRig.wrist_for(shoulder, _hand_point(hand, trunk, side, pose)), upper_arm, _body.forearm, 1.0)
 	var upper := bones.x
 	if _is_natural:
 		upper = get_natural(upper, trunk.lean)
@@ -309,17 +330,37 @@ func _turn_blade(angle: float, sweep: float, pose: SidePose, raw: SidePose, last
 	pose.v[SidePose.GRIP] = raw.v[SidePose.GRIP]
 
 
-func _hand_point(hand: Variant, trunk: SideRig.Trunk, shoulder: Vector2) -> Vector2:
+func _hand_point(hand: Variant, trunk: SideRig.Trunk, side: int, pose: SidePose) -> Vector2:
 	if hand is Vector2:
-		return shoulder + hand * _body.arm_scale
+		var is_overhead: bool = hand.y < _OVERHEAD.y and hand.x > 0.0 and hand.x < _OVERHEAD.x and _body.overhead != Vector2.ZERO
+		return trunk.shoulders[side] + (_body.overhead if is_overhead else hand) * _body.arm_scale
 	if hand is Dictionary:
-		return hand["at"] * _body.leg_scale
+		return _get_anchored(hand, trunk, side, pose)
 	match hand as String:
 		HAND_HILT:
 			return trunk.hilt
 		HAND_DRAWN:
 			return trunk.mouth + SideRig.dir(trunk.scabbard_angle + 180.0, 33.0)
 	return trunk.mouth + SideRig.dir(trunk.scabbard_angle, 2.0)
+
+
+# "at": from between the feet, on the ground or furniture. "head": from the top of the neck, turned
+# with the head. "hip": from the pelvis, further out on a thick body. "knee":
+# from the knee of the same side.
+func _get_anchored(place: Dictionary, trunk: SideRig.Trunk, side: int, pose: SidePose) -> Vector2:
+	var name: String = place.keys()[0]
+	var at: Vector2 = place[name]
+	match name:
+		"at":
+			return at * _body.leg_scale
+		"head":
+			return trunk.neck + at.rotated(deg_to_rad(trunk.head_lean))
+		"hip":
+			return trunk.pelvis + Vector2(at.x * _body.girth, at.y).rotated(deg_to_rad(pose.v[SidePose.SP]))
+		"knee":
+			return SideRig.leg(pose, _body, trunk.pelvis, side)[1] + at
+	assert(false, "SideRig: no place for a hand is called %s" % name)
+	return trunk.shoulders[side]
 
 
 # A shoulder turns from 135 degrees behind the body, down, ahead and up.

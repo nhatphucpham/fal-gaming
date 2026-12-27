@@ -19,6 +19,7 @@ static func paint_shade(canvas: ShapeCanvas, frame: SideFrame, color: Color) -> 
 	var turned := absf(frame.sine) if frame.is_flat else 0.0
 	var size := clampf(1.0 - v[SidePose.Y] / 110.0, 0.35, 1.0)
 	var body := Vector2(frame.at[SideRig.PELVIS].x - 3.0 * turned, 1.6)
+	size *= frame.body.stature
 	canvas.fill(SideBrush.ellipse(body, Vector2((21.0 - 4.0 * turned) * size, 3.8 * size)), color)
 	if turned < 0.2:
 		return
@@ -27,7 +28,7 @@ static func paint_shade(canvas: ShapeCanvas, frame: SideFrame, color: Color) -> 
 		var lift := maxf(0.0, -ankle.y - frame.body.ankle + v[SidePose.Y])
 		var near := clampf(1.0 - lift / 34.0, 0.3, 1.0)
 		var at := Vector2(frame.at[SideRig.AN + side].x - 1.6 - lift * 0.22, 0.6)
-		canvas.fill(SideBrush.ellipse(at, Vector2(6.6, 2.3) * near), Color(color, color.a * turned * near))
+		canvas.fill(SideBrush.ellipse(at, Vector2(6.6, 2.3) * near * frame.body.stature), Color(color, color.a * turned * near))
 
 
 ## A crescent along the way the tip just went: pointed at its tail, widest

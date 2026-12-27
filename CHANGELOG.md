@@ -10,7 +10,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Xưởng phim (studio), now the first screen: characters perform a script
-  written in plain Vietnamese, with 46 actions, 11 moods, 20 effects, 5
+  written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
@@ -33,6 +33,20 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   tunic ("áo ngắn") with bracers and boots. Topknot, hair half up, high tail,
   scholar's cap ("khăn nho"), turban ("khăn xếp"), beard. He bows with joined
   hands, laughs behind his sleeve and flings it in anger.
+- Films: children ("bé gái", "bé trai", "trẻ con") are side-view figures of
+  their own, small and big-headed, with two buns, short hair with a flower, a
+  tuft ("tóc trái đào") or a shaved head. They never hold a weapon or fight:
+  the studio says so when a script asks for it.
+- Ten new things a script can ask for: "vẫy tay", "vỗ tay", "nhảy chân sáo",
+  "nhảy lò cò", "xoay vòng", "giận dỗi", "vấp ngã", "úp mặt đếm", "ngồi vẽ" and
+  "thổi chong chóng". Grown-ups can do them too.
+- Films: poor, weak men ("nghèo", "gầy yếu", "ăn xin") are played by a thin,
+  bent side-view figure of their own with a limping walk, in rags ("áo rách")
+  plain whole clothes ("áo vải thô"), a gown or a tunic, with a topknot, matted, long or no
+  hair, headband and beard. They can hold a sword or a spear like the others.
+- Nine new actions: "đói lả", "ho", "rét run", "xin ăn" (with a bowl), "ăn
+  bánh", "ngồi bó gối" (stays seated), "van xin", "ngất xỉu", "cảm ơn".
+  Everyone in a film understands them.
 - Films: a swordsman ("kiếm khách") has cuts of his own: one hand on the sword
   and the other shaping the pose, two hands for the last blow; his "chí mạng"
   is a spinning leap whose cut hangs in the air as ink until the sword is home.
@@ -46,6 +60,19 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   with a fist of rock; steps, kicks and landings raise dust.
 - Five more things a script can ask for: "đọc sách", "viết chữ", "phe phẩy
   quạt", "uống trà", "ngâm thơ". Whoever does them goes on until told otherwise.
+- Films: stout men ("mập", "béo", "bụng phệ") are played by a side-view figure
+  with a belly that bounces and trails behind his steps: an innkeeper ("tạp
+  dề"), a rich man ("áo gấm", "mũ phú hộ"), a monk ("cà sa") or anyone in a
+  coat, with headcloth ("quấn khăn"), short or long beard and any weapon.
+- Films: old people ("ông lão", "bà lão", "người già") are side-view figures
+  with bent backs and slow steps: he with a white topknot or shaved head,
+  beard, turban ("khăn xếp") and cane, she with a bun or a kerchief ("khăn mỏ
+  quạ"), both in a short or a long coat ("áo dài"). They take every weapon.
+- A cane ("gậy") and a broom ("chổi") that anybody can carry, lean on and
+  strike with.
+- Eleven more things a script can ask for: "ngồi", "kể chuyện", "nhai trầu",
+  "xâu kim", "ho", "đấm lưng", "gọi", "khấn", "vuốt râu", "mắng", "quét sân".
+  Whoever sits stays on the bench through small gestures until told otherwise.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces

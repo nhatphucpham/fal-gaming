@@ -41,6 +41,15 @@ func get_run_stride(effort: float) -> float:
 	return lerpf(run_back.x, run_back.y, effort) / RUN_DOWN
 
 
+func get_skip_stride() -> float:
+	return get_run_stride(0.0)
+
+
+## A step and a hop on each foot in turn. Grown people run instead.
+func make_skip(phase: float) -> SidePose:
+	return make_run(phase, 0.0, 0.0)
+
+
 func make_walk(phase: float) -> SidePose:
 	var pose := _start_walk(phase)
 	var v := pose.v
