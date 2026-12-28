@@ -795,6 +795,7 @@ func _draw_gap(time: float) -> void:
 	_marks.draw_rect(Rect2(x - 2.0, top - 1.0, 4.0, _strip.size.y - top - 4.0), StudioTheme.LAMP)
 
 
+# Of rectangles alone, which are drawn in one go with those of the bar below.
 func _draw_playhead() -> void:
-	_playhead.draw_colored_polygon(PackedVector2Array([Vector2(-8, 4), Vector2(10, 4), Vector2(10, 16), Vector2(1, 27), Vector2(-8, 16)]), StudioTheme.TEXT)
+	_playhead.draw_rect(Rect2(-6, 5, 14, 17), StudioTheme.TEXT)
 	_playhead.draw_rect(Rect2(0, 12, 2, _playhead.size.y - 14), StudioTheme.TEXT)
