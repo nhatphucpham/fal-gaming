@@ -19,7 +19,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - After a blow, given or taken, a character's earlier face comes back.
 - Wolves and foxes no longer smile through every feeling: the lips hang, the
   mouth opens, fangs show.
-
+- Xưởng phim: on the page of characters, "Chỉnh đồ" changes clothes, hair,
+  colours, body, weapon and voice and keeps them: in the film for its own
+  cast, else under "Nhân vật của bạn" on this device. "Tạo mới" makes a new
+  character, "Vào phim" puts the one shown into the open film. A tap on a name
+  below the picture opens that character.
 - Films: eleven ways to be struck, shocked or heartbroken, each with a face of
   its own, for every character: "trúng mặt", "trúng bụng", "trúng lưng", "bị
   đánh văng", "trọng thương", "sốc", "bịt miệng", "khuỵu xuống", "đau khổ",
@@ -31,8 +35,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   character, from the open film or a gallery of samples, doing whatever is
   tapped: every action, moods, skills and effects, repeated, slowed down, one
   after the other, with or without a sparring partner, and from the front or
-  behind where drawn. Clothes and weapons can be tried on without changing the
-  film.
+  behind where drawn.
 - Films: a new set of effects, drawn in ink and light, in five families: fire
   and smoke ("lửa trại", "lửa lan", "nổ"), magic ("vòng phép", "kết giới",
   "cầu phép", "ma khí", "hoa bay", "tan biến", "tan thành tro"), fighting

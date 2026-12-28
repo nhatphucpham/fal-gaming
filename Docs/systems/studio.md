@@ -24,7 +24,9 @@ plays, writes and hands out films. It performs nothing itself (see
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
 - Pages over the desk are `StudioSheet`s: `FilmLibrary`, `ScreenplayBuilder`
   and its forms.
-- `CharacterViewer` shows a character and what it can do. `ActionPreview`
+- `CharacterViewer` shows a character and what it can do, changes it and makes
+  new ones. `CharacterShelf` keeps the writer's own in `user://characters.txt`,
+  one "Nhân vật" line each. `ActionPreview`
   writes the little script for each action, `CharacterPicker` with
   `CharacterCard` offers the characters by their looks, `CharacterSamples`
   (`Data/Screenplay/samples.tres`) says who there is.
@@ -80,7 +82,17 @@ plays, writes and hands out films. It performs nothing itself (see
 ## Looking at characters
 
 - The person among the commands opens `CharacterViewer`, with the open film's
-  cast first. Nothing done there changes the film.
+  cast first; a tap on a name below the picture opens it at that character.
+- "Chỉnh đồ" opens `ActorForm`. A change of looks or weapon is kept at once,
+  where the character lives (`CharacterSamples.Home`): one of the film's cast
+  in the film, one of the writer's own on the shelf; a changed sample becomes
+  one of the writer's own. The line above the buttons says which.
+- "Tạo mới" makes a character of the writer's own, "Vào phim" adds the one
+  shown to the film's cast, under a free name. The film and the shelf do not
+  follow each other afterwards.
+- A change the script cannot live with (a child who fights) is not made in the
+  film. All that was changed in the film is one step for the desk's undo.
+- These buttons have words, unlike the desk's tools: what they do is kept.
 - It lists every action the character can do, faces, moods to speak in, skills and
   effects, all from the vocabulary and `StudioChoices.get_actions()`. A tap
   plays one, over and over; after `MAX_REPEATS` it stops by itself.
@@ -119,8 +131,9 @@ also in `project.godot`, `export_presets.cfg` and the page of
 | `StudioScreen.put_actor(name, x)` | method | Stands somebody at `x` from the moment shown on, in the script |
 | `StudioScreen.undo()` | method | Takes the last change of the script back |
 | `StudioScreen.is_opening` | property | A script is being read and its voices gathered |
-| `StudioScreen.open_viewer()` | method | The page of characters |
-| `CharacterViewer.show_actor(actor)`, `show_cue(cue)`, `step_action(by)` | methods | Another character keeps the action if it can |
+| `StudioScreen.open_viewer(name)` | method | The page of characters, at one of the film's |
+| `CharacterShelf.list_actors()`, `save(actor, old_name)`, `remove(name)` | static methods | The writer's own characters |
+| `CharacterViewer.show_actor(actor, home)`, `show_cue(cue)`, `step_action(by)` | methods | Another character keeps the action if it can |
 | `ActionPreview.write(cue)` | method | The script that shows one action |
 | `FilmTimeline.show_film(plan, outline)`, `show_time(time)` | methods | |
 | `scene_picked(line_number)` | signal | Of `FilmTimeline` and `SceneList` |
@@ -147,7 +160,7 @@ panels dragged with the pointer's own events, what is written, undo, and the
 layout kept.
 
 `Tests/character_viewer_test.gd`: every sample with everything it is offered,
-and the page of characters.
+the page of characters, and what is kept where.
 
 ## Known limits
 
