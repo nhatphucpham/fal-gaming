@@ -1,30 +1,11 @@
 class_name FxFight
 extends RefCounted
-## Paints what blows leave behind: slashes, hits, sparks, dust, broken
+## Paints what blows leave behind: hits, sparks, dust, broken
 ## ground, and what flies.
 
 ## The sword wave, in rig units a second. Phúc asked for a fast one.
 const WAVE_SPEED: float = 650.0
 const _CRACK := Color("1d1220")
-
-
-func slash(pen: FxPen, p: FxShot) -> void:
-	const FROM: float = -2.5
-	const TO: float = 1.05
-	const RADIUS: float = 58.0
-	var t := p.time
-	var head := FxPen.out(0.2 + t / 0.1)
-	var tail := FxPen.ease_in(FxPen.part(t, 0.1, 0.42))
-	var thick := RADIUS * 0.36 * (1.0 - FxPen.part(t, 0.14, 0.5))
-	pen.at(Vector2.ZERO, 0.0, Vector2(1.0, 0.82))
-	pen.crescent(RADIUS + 1.0, FROM, TO, thick * 1.18, tail, head, p.colors[1])
-	pen.crescent(RADIUS, FROM, TO, thick, tail, head, p.colors[2])
-	pen.crescent(RADIUS - 0.6, FROM + 0.07, TO - 0.03, thick * 0.62, tail, head, Color.WHITE)
-	for index: int in 7:
-		if head > index / 7.0:
-			var angle := lerpf(FROM, TO, (index + 0.5) / 7.0)
-			pen.star(Vector2.from_angle(angle) * (RADIUS + 3.0 + 32.0 * FxPen.out(t / 0.4) * FxPen.rnd(index + 2)), 4.0 * (1.0 - t / 0.5), 4, 0.25, angle, p.colors[4])
-	pen.home()
 
 
 ## The whole way is flown at WAVE_SPEED; the dust it raised settles later.
@@ -63,7 +44,70 @@ func sword_wave(pen: FxPen, p: FxShot) -> void:
 	pen.heap(puffs, Color.TRANSPARENT, earth[2], earth[3])
 
 
+## A blunt blow: a star, waves going through, crossed splinters, a thud, or
+## a ring that breaks.
 func hit(pen: FxPen, p: FxShot) -> void:
+	[_hit_star, _hit_waves, _hit_cross, _hit_thud, _hit_ring][p.get_form(5)].call(pen, p)
+
+
+# The force goes on through the body.
+func _hit_waves(pen: FxPen, p: FxShot) -> void:
+	var t := p.time
+	pen.dot(Vector2.ZERO, 13.0 * (1.0 - FxPen.part(t, 0.0, 0.12)), Color.WHITE)
+	for index: int in 3:
+		var age := t - 0.06 * index
+		if age > 0.0:
+			var left := 1.0 - FxPen.part(age, 0.06, 0.36)
+			pen.at(Vector2(-14.0 + 52.0 * FxPen.out(age / 0.34), 0), 0.0, Vector2(0.55, 1.0))
+			pen.crescent(24.0 + 5.0 * index, -1.2, 1.2, 8.0 * left, 0.0, 1.0, p.colors[4 if index == 0 else 3])
+	pen.home()
+
+
+# Dull: dust out of the clothes, and lines that close in on it.
+func _hit_thud(pen: FxPen, p: FxShot) -> void:
+	var t := p.time
+	var left := 1.0 - FxPen.part(t, 0.05, 0.28)
+	for index: int in 9:
+		var way := Vector2.from_angle(index * TAU / 9.0 + 0.5 * FxPen.rnd(index))
+		pen.streak(way * (48.0 + 14.0 * FxPen.rnd(index + 3)), -way * 24.0 * FxPen.out(0.3 + t / 0.12), 2.2 * left, p.colors[4])
+	var earth := FxPalette.get_set(&"earth")
+	var puffs := PackedVector3Array()
+	for index: int in 9:
+		var way := Vector2.from_angle(-1.2 + 2.0 * FxPen.rnd(index + 9)) * (10.0 + 34.0 * FxPen.rnd(index + 15)) * FxPen.out(t / 0.4)
+		puffs.append(Vector3(way.x, way.y, (4.0 + 5.0 * FxPen.rnd(index + 21)) * minf(1.0, t * 20.0) * (1.0 - FxPen.part(t, 0.12, 0.55))))
+	pen.heap(puffs, earth[0], earth[3], earth[4], 1.8)
+
+
+func _hit_cross(pen: FxPen, p: FxShot) -> void:
+	var t := p.time
+	var left := 1.0 - FxPen.part(t, 0.08, 0.4)
+	pen.glow(Vector2.ZERO, 46.0, p.colors[2], 0.7 * left)
+	for index: int in 2:
+		var way := Vector2.from_angle(-0.7 + index * 1.75 + (FxPen.rnd(index) - 0.5) * 0.5) * (52.0 - 16.0 * index) * FxPen.out(0.4 + t / 0.12)
+		for layer: Array in [[5.0, p.colors[2]], [2.6, Color.WHITE]]:
+			var half: float = layer[0] * left
+			var side := way.normalized().orthogonal() * half
+			if half > 0.1:
+				pen.fill(PackedVector2Array([-way, side, way, -side]), layer[1])
+	for index: int in 7:
+		var way := Vector2.from_angle(TAU * FxPen.rnd(index + 3)) * (14.0 + 50.0 * FxPen.out(t / 0.45) * FxPen.rnd(index + 11))
+		pen.dot(way + Vector2(0, 60.0 * t * t), 2.2 * (1.0 - t / 0.55), p.colors[3])
+
+
+func _hit_ring(pen: FxPen, p: FxShot) -> void:
+	var t := p.time
+	var grow := FxPen.out(t / 0.35)
+	var left := 1.0 - FxPen.part(t, 0.1, 0.5)
+	pen.dot(Vector2.ZERO, 15.0 * (1.0 - FxPen.part(t, 0.0, 0.14)), Color.WHITE)
+	for index: int in 5:
+		var from := (index + 0.5 * FxPen.rnd(index)) / 5.0
+		pen.hoop(Vector2.ZERO, Vector2.ONE * (12.0 + 34.0 * grow), 5.0 * left, Color(p.colors[3], left), from, from + 0.05 + 0.08 * FxPen.rnd(index + 6))
+	for index: int in 6:
+		var way := Vector2.from_angle(index * 1.05 + FxPen.rnd(index + 9))
+		pen.streak(way * (16.0 + 42.0 * grow), way * 12.0 * left, 1.6 * left, p.colors[4])
+
+
+func _hit_star(pen: FxPen, p: FxShot) -> void:
 	const TURN: float = 0.25
 	var t := p.time
 	var left := 1.0 - t / 0.55
@@ -84,11 +128,13 @@ func sparks(pen: FxPen, p: FxShot) -> void:
 	const GRAVITY: float = 460.0
 	var t := p.time
 	pen.glow(Vector2.ZERO, 60.0, p.colors[2], 1.0 - FxPen.part(t, 0.0, 0.35))
-	for index: int in 34:
+	# All about, onwards, or back from the blade.
+	var fan: Vector2 = [Vector2(-PI / 2.0, 4.4), Vector2(-0.6, 1.5), Vector2(-2.3, 1.7)][p.get_form(3)]
+	for index: int in 24:
 		var radius := 1.5 * (1.0 - FxPen.part(t, 0.35 + 0.4 * FxPen.rnd(index + 9), 0.95))
 		if radius <= 0.05:
 			continue
-		var speed := Vector2.from_angle(-PI / 2.0 + (FxPen.rnd(index) - 0.5) * 4.4) * (60.0 + 190.0 * FxPen.rnd(index + 4)) * Vector2(1.0, 0.8)
+		var speed := Vector2.from_angle(fan.x + (FxPen.rnd(index) - 0.5) * fan.y) * (60.0 + 190.0 * FxPen.rnd(index + 4)) * Vector2(1.0, 0.8)
 		var lands := (-speed.y + sqrt(speed.y * speed.y + 2.0 * GRAVITY * p.ground)) / GRAVITY
 		var spot := Vector2(speed.x * t, speed.y * t + GRAVITY * t * t / 2.0)
 		var now := Vector2(speed.x, speed.y + GRAVITY * t)
@@ -156,9 +202,13 @@ func dust(pen: FxPen, p: FxShot) -> void:
 
 func _paint_dust(pen: FxPen, p: FxShot, count: int, reach: float) -> void:
 	var t := p.time
+	# To both sides, or most of it to one.
+	var form := p.get_form(3)
 	var puffs := PackedVector3Array()
 	for index: int in count:
 		var side := 1.0 if index % 2 else -1.0
+		if form > 0 and index % 4 < 2:
+			side = 1.0 if form == 1 else -1.0
 		var near := FxPen.rnd(index)
 		var radius := (6.0 + 7.0 * FxPen.rnd(index + 7)) * sqrt(reach / 72.0) * minf(1.0, t * 14.0) * (1.0 - FxPen.part(t, 0.25 + 0.3 * near, 1.1 + 0.4 * near))
 		puffs.append(Vector3(side * (12.0 + reach * near) * FxPen.out(t / 0.7), -3.0 - (22.0 * (1.0 - near) + 6.0) * FxPen.out(t / 0.6) * FxPen.rnd(index + 4), radius))

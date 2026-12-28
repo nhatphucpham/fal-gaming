@@ -5,6 +5,10 @@ extends RefCounted
 ## effect runs towards +x. Frame effects use the same units, `frame` being
 ## all there is to see.
 
+## How a blade strikes, for its slash and the wound; DRIP is a wound that is
+## held, after the blow.
+enum Blow { CUT, HEAVY, THRUST, DRIP }
+
 var effect: StageEffect
 ## Where it happens, in stage units.
 var place: Vector2
@@ -27,6 +31,15 @@ var reach: float = 100.0
 var ground: float = 0.0
 ## Skin, its shade, hair and iris of whoever it is about.
 var tones: PackedColorArray
+var blow: Blow = Blow.CUT
+## The coat of whoever is struck.
+var cloth: Color = Color("8a6455")
+## Which of its forms it takes; neighbours of a kind differ.
+var variant: int = 0
+## Came by itself with a feeling: small, and no comic signs.
+var is_quiet: bool = false
+## From its place down to the feet it belongs to, in stage units.
+var rise: float = 0.0
 ## Changing eyes without the close-up.
 var is_brief: bool = false
 ## From the painter's units to those of the layer it paints on; set, with
@@ -56,11 +69,20 @@ func fit_stage(view: Rect2) -> void:
 	frame = home.affine_inverse() * view
 
 
+## One of `count` forms, by turns.
+func get_form(count: int) -> int:
+	return posmod(variant, count)
+
+
+func get_seed() -> float:
+	return variant * 37.0
+
+
 func get_opacity() -> float:
 	if not effect.is_loop:
-		return 1.0
+		return effect.strength
 	const FADE_SEC: float = 0.35
-	return clampf(minf(time, seconds - time) / FADE_SEC, 0.0, 1.0)
+	return effect.strength * clampf(minf(time, seconds - time) / FADE_SEC, 0.0, 1.0)
 
 
 func is_over() -> bool:

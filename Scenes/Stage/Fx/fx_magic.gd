@@ -69,7 +69,9 @@ func sigil(pen: FxPen, p: FxShot) -> void:
 func aura_behind(pen: FxPen, p: FxShot) -> void:
 	const LAYERS: PackedVector2Array = [Vector2(1.0, 1), Vector2(0.86, 2), Vector2(0.66, 3)]
 	var t := p.time
-	pen.glow(Vector2(0, -52), 100.0 + 5.0 * sin(t * 11.0), p.colors[2], 0.7, 1.15)
+	pen.glow(Vector2(0, -52), 100.0 + 5.0 * sin(t * 11.0), p.colors[2], 0.55, 1.15)
+	if p.get_form(3) != 0:
+		return
 	for layer: Vector2 in LAYERS:
 		for index: int in 11:
 			var u := (index - 5) / 5.0
@@ -77,8 +79,12 @@ func aura_behind(pen: FxPen, p: FxShot) -> void:
 			pen.tongue(Vector2(u * 27.0 * (0.55 + 0.45 * layer.x), 2), tall * layer.x, (12.5 - 4.0 * absf(u)) * (0.4 + 0.6 * layer.x), t * 11.0 + index * 1.3, -u * 0.05, Color(p.colors[int(layer.y)], 0.8))
 
 
+## Flames around the body, light rising from the ground, or motes drawn in.
 func aura(pen: FxPen, p: FxShot) -> void:
 	var t := p.time
+	if p.get_form(3) == 2:
+		_gather_motes(pen, p)
+		return
 	var earth := FxPalette.get_set(&"earth")
 	for index: int in 16:
 		var turn := t * (1.0 + FxPen.rnd(index)) + FxPen.rnd(index + 4)
@@ -93,6 +99,18 @@ func aura(pen: FxPen, p: FxShot) -> void:
 	for ring: int in 2:
 		var s := fposmod(t * 1.3 + ring / 2.0, 1.0)
 		pen.hoop(Vector2(0, 1), Vector2(22.0 + 48.0 * s, 4.0 + 9.0 * s), 2.4 * (1.0 - s), Color(p.colors[4], (1.0 - s) * 0.9))
+
+
+func _gather_motes(pen: FxPen, p: FxShot) -> void:
+	const HEART := Vector2(0, -52)
+	for index: int in 30:
+		var turn := p.time * (0.55 + 0.4 * FxPen.rnd(index)) + FxPen.rnd(index + 4)
+		var s := fposmod(turn, 1.0)
+		var angle := TAU * FxPen.rnd(index + floorf(turn) * 5.0) + s * 2.2
+		var way := Vector2.from_angle(angle) * Vector2(1.0, 0.9)
+		var far := 14.0 + 62.0 * pow(1.0 - s, 1.4)
+		pen.streak(HEART + way * far, way.orthogonal() * -7.0 * (1.0 - s) + way * 5.0, 1.1, Color(p.colors[3 + index % 2], FxPen.swell(s)))
+	pen.hoop(Vector2(0, 1), Vector2(34, 6) * (1.0 + 0.06 * sin(p.time * 6.0)), 1.6, Color(p.colors[3], 0.6), 0.0, 1.0, true)
 
 
 func dark_aura_behind(pen: FxPen, p: FxShot) -> void:
@@ -144,17 +162,28 @@ func _paint_tentacles(pen: FxPen, t: float, colors: PackedColorArray, strength: 
 # --- Lightning ---
 
 func lightning_behind(pen: FxPen, p: FxShot) -> void:
-	pen.rect(p.frame.grow(20.0), Color(0.05, 0.06, 0.19, 0.45 * (1.0 - FxPen.part(p.time, 0.5, 1.1))))
-	pen.glow(Vector2(0, -10), 120.0, p.colors[2], 1.0 - FxPen.part(p.time, 0.1, 0.9))
+	pen.rect(p.frame.grow(20.0), Color(0.05, 0.06, 0.19, 0.28 * (1.0 - FxPen.part(p.time, 0.5, 1.1))))
+	pen.glow(Vector2(0, -10), 100.0, p.colors[2], 0.7 * (1.0 - FxPen.part(p.time, 0.1, 0.9)))
 
 
 func lightning(pen: FxPen, p: FxShot) -> void:
 	var t := p.time
 	var strength := 1.0 - FxPen.part(t, 0.3, 0.55)
 	var beat := floori(t / 0.07)
+	var form := p.get_form(3)
 	if strength > 0.0:
-		_paint_strike(pen, p, strength, beat)
-	if t < 0.3:
+		match form:
+			0:
+				_paint_strike(pen, p, strength, beat, Vector2(34, 0), 1.0)
+			1:
+				# Twice, from the other side.
+				if t < 0.16 or t > 0.27:
+					_paint_strike(pen, p, strength, beat, Vector2(-58, 0), 0.75)
+			_:
+				for index: int in 3:
+					if t > index * 0.09:
+						_paint_strike(pen, p, strength, beat + index * 5, Vector2(index * 24.0 - 10.0, index * 30.0 - 30.0), 0.5)
+	if t < 0.3 and form == 0:
 		pen.star(Vector2(0, -2), 44.0 * (1.0 - t / 0.36), 8, 0.32, t * 2.0, p.colors[3])
 		pen.star(Vector2(0, -2), 30.0 * (1.0 - t / 0.34), 8, 0.36, t * 2.0, Color.WHITE)
 	var wave := FxPen.out(t / 0.45)
@@ -170,12 +199,13 @@ func lightning(pen: FxPen, p: FxShot) -> void:
 		pen.dot(Vector2(way.x, minf(0.0, way.y + 210.0 * t * t)), 1.9 * (1.0 - t / 0.9), p.colors[4])
 
 
-func _paint_strike(pen: FxPen, p: FxShot, strength: float, beat: int) -> void:
+# `ends`: the x it comes from and the x it strikes.
+func _paint_strike(pen: FxPen, p: FxShot, strength: float, beat: int, ends: Vector2, thick: float) -> void:
 	var top := p.frame.position.y - 10.0
 	var seed := 40.0 + beat * 13
-	var points := FxPen.jagged(Vector2(34, top), Vector2.ZERO, seed, 32.0)
-	var width := 4.4 if beat % 2 else 7.0
-	pen.glow(Vector2(12, top / 2.0), -top * 0.6, p.colors[2], 0.5 * strength)
+	var points := FxPen.jagged(Vector2(ends.x, top), Vector2(ends.y, 0), seed, 32.0)
+	var width := (3.4 if beat % 2 else 5.4) * thick
+	pen.glow(Vector2((ends.x + ends.y) / 3.0, top / 2.0), -top * 0.6, p.colors[2], 0.4 * strength * thick)
 	for where: float in [0.3, 0.48, 0.66]:
 		var from := points[int(points.size() * where)]
 		var side := 1.0 if FxPen.rnd(seed + where * 10.0) > 0.5 else -1.0

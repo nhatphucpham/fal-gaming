@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_test_sword_wave()
 	_test_effects()
 	_test_mood_effects()
+	_test_blow_effects()
 	_test_vocabulary()
 	_test_samples()
 	_test_shelf()
@@ -163,7 +164,7 @@ func _test_effects() -> void:
 
 
 func _test_mood_effects() -> void:
-	const LINES: String = "Lan đứng sẵn\nLan (giận): Một.\nLan (giận): Hai.\nLan (buồn): Ba.\n"
+	const LINES: String = "Lan đứng sẵn\nLan (giận): Một.\nLan (giận): Hai.\nLan (buồn): Ba.\nChờ: 4\nLan (buồn): Bốn.\nLan (giận): Năm.\nLan khóc\n"
 	for setting: String in ["", "Hiệu ứng cảm xúc: tắt\n"]:
 		var stage := StageView.new()
 		stage.size = Vector2(360, 640)
@@ -178,7 +179,39 @@ func _test_mood_effects() -> void:
 				if not shown.has(shot):
 					shown.append(shot)
 		var ids := shown.map(func(shot: FxShot) -> StringName: return shot.effect.id)
-		_check(ids == ([&"fx.anger", &"fx.gloom"] if setting == "" else []), "each new feeling brings its effect once, unless turned off: %s" % [ids])
+		_check(ids == ([&"fx.anger", &"fx.gloom", &"fx.gloom"] if setting == "" else []), "lines show a feeling once and not in a row, crying always, unless turned off: %s" % [ids])
+		_check(shown.all(func(shot: FxShot) -> bool: return shot.is_quiet), "and quietly")
+		if shown.size() == 3:
+			_check(shown[1].get_form(3) != shown[2].get_form(3), "the second time in another form")
+		stage.queue_free()
+
+
+# A blade wounds and a fist does not; a series ends in a heavy cut; who is
+# struck by nobody is seen to be hurt all the same.
+func _test_blow_effects() -> void:
+	for fight: Array in [
+		["kiếm", "Lan liên hoàn Hùng\nHùng trúng mặt\n", [&"fx.slash", &"fx.wound", &"fx.slash", &"fx.wound", &"fx.slash", &"fx.wound"]],
+		["tay không", "Lan đánh Hùng\nHùng trúng bụng\n", [&"fx.hit"]],
+		["kiếm", "Lan trọng thương\n", [&"fx.wound"]],
+	]:
+		var stage := StageView.new()
+		stage.size = Vector2(360, 640)
+		root.add_child(stage)
+		stage.set_process(false)
+		stage.open(ScreenplayParser.parse("Nhân vật Lan: nữ, %s\nNhân vật Hùng: nam, kiếm\nCảnh: rừng trúc, đêm\nLan đứng sẵn bên trái\nHùng đứng sẵn bên phải\n%s" % [fight[0], fight[1]]))
+		stage.play()
+		var shown: Array[FxShot] = []
+		while stage.is_playing:
+			stage.advance(STEP_SEC)
+			for shot: FxShot in stage._fx._shots:
+				if not shown.has(shot):
+					shown.append(shot)
+		var ids := shown.map(func(shot: FxShot) -> StringName: return shot.effect.id)
+		_check(ids == fight[2], "%s: %s" % [fight[1], ids])
+		if ids.size() == 6:
+			_check(shown[0].blow == FxShot.Blow.CUT and shown[4].blow == FxShot.Blow.HEAVY, "the last cut is the heavy one")
+			_check(shown[5].ground > shown[3].ground, "and lands in the face")
+			_check(shown[0].get_form(6) != shown[2].get_form(6), "cuts look different")
 		stage.queue_free()
 
 
