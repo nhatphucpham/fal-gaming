@@ -32,7 +32,7 @@ static func _make_vietnamese() -> Array[SideCostume]:
 static func _make_courtly() -> Array[SideCostume]:
 	return [
 		_new(&"build.hanfu", SideCostume.Cut.LONG, Color("9ccfc4")).dye(_WHITE, Color("5a7f86"), Color("e78aa0"), Color("e78aa0")).with([&"has_wide_sleeves"]).draw(_hanfu, _hanfu_skirt),
-		_new(&"build.dragon", SideCostume.Cut.LONG, Color("e9b02f")).dye(Color("a5562a"), Color("3a2a35"), Color("b5282f"), Color("b5282f")).with([&"has_wide_sleeves"]).draw(_dragon, _dragon_skirt),
+		_new(&"build.dragon", SideCostume.Cut.LONG, Color("e2a01f")).dye(Color("6a2430"), Color("2a2433"), Color("26305c")).with([&"has_wide_sleeves", &"has_boots"]).draw(_dragon, _dragon_skirt).go_with(SideLook.Hat.IMPERIAL),
 		_new(&"build.official", SideCostume.Cut.LONG, Color("2f4f86")).dye(_WHITE, _BLACK, Color("27324f"), Color("8c2f3a")).with([&"has_wide_sleeves"]).draw(_official, _official_skirt),
 	]
 
@@ -160,18 +160,21 @@ static func _hanfu_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void:
 
 
 static func _dragon(on: SideCostumePainter, cloth: SideClothChart) -> void:
-	var red := on.color(SidePalette.TRIM)
-	SideTrims.crossed_collar(on, cloth, red, 2.2)
-	SideTrims.dragon_round(on, cloth, 0.55, 6.0, 36.0, red)
-	SideTrims.dragon_round(on, cloth, 0.48, 180.0, 40.0, red)
+	SideCourtTrims.round_collar(on, cloth, on.color(SidePalette.TRIM))
+	for middle: float in [0.0, 180.0]:
+		SideCourtTrims.dragon_round(on, cloth, Vector2(0.48, middle), 0.26)
+	for side: float in [-90.0, 90.0]:
+		SideCourtTrims.cloud(on, cloth, Vector2(0.45, side), _RED)
+	SideCourtTrims.jade_belt(on, cloth, 0.83, 1.0)
 
 
 static func _dragon_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void:
-	var red := on.color(SidePalette.TRIM)
-	for turn: float in [-60.0, 0.0, 60.0, 120.0, 180.0, 240.0]:
-		SideTrims.dragon_round(on, cloth, 0.4, turn, 17.0, red)
-	SideTrims.waves(on, cloth, 0.72, [Color("3f7fb0"), _WHITE, Color("3f7fb0"), red])
-	SideTrims.hem(on, cloth, red, 0.06)
+	SideTrims.pleats(on, cloth, 60.0)
+	SideCourtTrims.sea(on, cloth, 0.66)
+	for turn: float in [0.0, 90.0, 180.0, 270.0]:
+		SideCourtTrims.dragon_round(on, cloth, Vector2(0.34, turn), 0.135)
+		SideCourtTrims.cloud(on, cloth, Vector2(0.18, turn + 45.0), _RED)
+		SideCourtTrims.cloud(on, cloth, Vector2(0.52, turn + 45.0), _RED)
 
 
 static func _official(on: SideCostumePainter, cloth: SideClothChart) -> void:
