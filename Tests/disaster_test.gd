@@ -184,7 +184,8 @@ func _test_distance() -> void:
 				var haze: Color = (lane.material as ShaderMaterial).get_shader_parameter(&"haze")
 				var unit := lane.transform.y.y * StageBrush.get_size_at(StageCrowd.LANES[index])
 				var feet_y := (lane.transform * Vector2(0, StageCrowd.LANES[index])).y
-				_check(haze.a < last_haze and unit > last_unit and feet_y > last_y, "nearer is larger, lower and clearer")
+				_check(unit > last_unit and feet_y > last_y, "nearer is larger and lower")
+				_check(haze.a < last_haze if place == "làng quê" else haze.a == 0.0, "and clearer, but on a plain ground all are")
 				_check(crowd.covers[index].transform == lane.transform, "water lies where they stand")
 				last_haze = haze.a
 				last_unit = unit

@@ -145,12 +145,13 @@ func advance(time: float) -> void:
 			walker.show_at(time)
 
 
-## The air between the eye and each lane under `light`.
-func show_light(light: StageLight) -> void:
+## The air between the eye and each lane under `light`; a plain ground, to
+## cut figures out of, `has_air` not.
+func show_light(light: StageLight, has_air: bool) -> void:
 	var color := light.far.lerp(light.sky_low, 0.3)
 	for index: int in rows.size():
 		var far := inverse_lerp(LANES[-1], LANES[0], LANES[index])
-		(rows[index].material as ShaderMaterial).set_shader_parameter(&"haze", Color(color, lerpf(HAZE_SHARES.x, HAZE_SHARES.y, far)))
+		(rows[index].material as ShaderMaterial).set_shader_parameter(&"haze", Color(color, lerpf(HAZE_SHARES.x, HAZE_SHARES.y, far) if has_air else 0.0))
 
 
 ## Goes with the camera, as `backdrop` does.

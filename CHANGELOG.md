@@ -7,6 +7,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ## Unreleased
 
+### Changed
+
+- Films: people and animals in the background stand and walk all over the
+  ground instead of in one row: the farther, the smaller and the paler. The
+  ground of every place reaches farther back for them, and what stands behind
+  it is a little higher in the picture.
+
 ### Removed
 
 - The games ("Trò chơi": the auto battle, "Chiến Dịch" and the sandbox) are
