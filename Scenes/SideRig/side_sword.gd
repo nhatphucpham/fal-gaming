@@ -18,7 +18,11 @@ func _init() -> void:
 func carry(pose: SidePose, body: SideBody, _phase: float, is_running: bool, low: float) -> void:
 	if not is_running:
 		return
-	var weight := maxf(smoothstep(0.1, 0.6, pose.v[SidePose.RUSH]), low)
+	hold_scabbard(pose, body, maxf(smoothstep(0.1, 0.6, pose.v[SidePose.RUSH]), low))
+
+
+## The far hand of any pose goes to the scabbard's mouth, by `weight`.
+static func hold_scabbard(pose: SidePose, body: SideBody, weight: float) -> void:
 	var trunk := SideRig.trunk(pose, body)
 	var shoulder := trunk.shoulders[SideRig.FAR]
 	var grip := trunk.mouth + SideRig.dir(trunk.scabbard_angle, 2.0)

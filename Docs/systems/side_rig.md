@@ -39,7 +39,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   a child also skips).
 - One moment: `SideMotion` steps the clip or gait, with `SideArms` (supple
   arms), `SideStrands` (hair, ribbons, coat tails, wide
-  sleeves with `SideCuff`), `SideScabbard`, `SideFlight` (a spear in the air),
+  sleeves with `SideCuff`), `SideScabbard`, `SideCross` (the sword arm at the
+  scabbard), `SideFlight` (a spear in the air),
   `SideBelly` (a heavy belly on springs), and
   gives a `SideFrame` with every joint solved.
 - The picture: `SideFigure` is the node; `SidePainter` hands over to the
@@ -187,6 +188,13 @@ What lets any weapon go with any body:
    A sword's hilt is as long as the body asks (`hilt_length`, `guard_at`); a
    fist closes round it only when it is there, sheathed or drawn, and until
    then stays a plain hand.
+   At `"hilt"` and `"draw"` the near hand is across the body, at the other
+   hip (`SidePose.ACROSS`): `SideCross` solves that arm in depth, elbow out
+   to its own side, so the wrist is not folded back and the hand is on the
+   hilt from every side. While the blade slides, the hand stays on the line
+   of the scabbard and comes nearer where the arm is too short for the
+   clip's pull. The frozen reference has a flat arm there and is not
+   compared for it.
    Held in one hand, forearm and weapon make less than 160 degrees. When a
    clip asks for a straighter line, `SideHaft` drops the palm below the
    forearm, so the haft passes under the arm (`haft_clearance`) and never

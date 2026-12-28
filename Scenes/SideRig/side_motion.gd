@@ -33,7 +33,7 @@ const AFTERIMAGES: int = 3
 ## Arm fields the putting away of the sword takes over from any other move.
 const ARM_FIELDS: Array[int] = [
 	SidePose.U, SidePose.U_B, SidePose.L, SidePose.L_B, SidePose.W, SidePose.W_B, SidePose.OPEN, SidePose.OPEN_B, SidePose.KF,
-	SidePose.GRIP, SidePose.SB, SidePose.DUO,
+	SidePose.GRIP, SidePose.SB, SidePose.DUO, SidePose.ACROSS,
 ]
 
 
@@ -426,6 +426,8 @@ func _lay_putting_away(shown: SidePose) -> void:
 	var weight := 1.0 - smoothstep(0.0, EASE_FRAMES, _put_away_frame - _put_away.total_frames)
 	for field: int in ARM_FIELDS:
 		shown.v[field] = lerpf(shown.v[field], arms.v[field], weight)
+	# The body has moved on from where the clip has it, and the scabbard too.
+	SideSword.hold_scabbard(shown, body, weight * smoothstep(0.0, _put_away.get_start(1), _put_away_frame))
 	shown.v[SidePose.SHEATHED] = arms.v[SidePose.SHEATHED]
 	shown.v[SidePose.PULL] = arms.v[SidePose.PULL]
 	if weight <= 0.0:

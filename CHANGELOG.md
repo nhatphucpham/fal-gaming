@@ -410,6 +410,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Swords are put away, and drawn, with a natural arm: it passes before the
+  body to the scabbard instead of folding its wrist back. Half turned or
+  facing us the hand now gets to the hilt, the blade runs straight into the
+  scabbard, the other hand holds its mouth, and a swordsman's fist stays
+  closed until the sword is home.
 - Xưởng phim: characters are heard when they speak on the page of characters,
   which was always silent.
 - The title on a film's poster no longer drops over the characters' legs when the
