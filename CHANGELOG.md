@@ -7,6 +7,22 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ## Unreleased
 
+### Added
+
+- 20 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",
+  "áo tứ thân", "áo nhật bình", "áo tràng"), of the court and of martial arts
+  ("hán phục", "long bào", "quan phục", "võ phục đai đen", "đồ dạ hành") and of
+  today ("áo sơ mi", "áo vest", "áo thun", "áo hoodie", "áo măng tô", "váy
+  liền", "đồng phục học sinh", "áo blouse trắng", "quân phục", "đồ thể thao"). Children, the
+  old, the stout and the poor wear them too.
+- 15 hairstyles: braids, twin tails, curls, an afro, a side parting, a mohawk,
+  coils, low and double buns, a palace style, a queue and more.
+- 8 hats: baseball cap, knitted cap, straw hat, fedora, an official's hat, "nón
+  quai thao", "khăn mấn" and a wreath of flowers.
+- 17 things to wear: glasses, masks, hairpins, earrings, headphones, scarves,
+  necklaces, a cape and more, each in a colour of your choice. All of these are
+  on the page that changes a character and can be written in a script.
+
 ### Changed
 
 - Making a video is faster on a computer with a graphics card: about two and a

@@ -20,6 +20,8 @@ const HATS: Dictionary[StringName, SideLook.Hat] = {
 	&"hat.scholar": SideLook.Hat.CAP, &"hat.turban": SideLook.Hat.TURBAN, &"hat.rich": SideLook.Hat.RICH_CAP, &"hat.kerchief": SideLook.Hat.KERCHIEF,
 	&"hat.cone": SideLook.Hat.CONE, &"hat.crown": SideLook.Hat.CROWN, &"hat.feather": SideLook.Hat.FEATHER, &"hat.helm": SideLook.Hat.HELM,
 	&"hat.hood": SideLook.Hat.HOOD, &"hat.iron": SideLook.Hat.IRON, &"hat.wizard": SideLook.Hat.WIZARD,
+	&"hat.cap": SideLook.Hat.BASEBALL, &"hat.beanie": SideLook.Hat.BEANIE, &"hat.straw": SideLook.Hat.STRAW, &"hat.fedora": SideLook.Hat.FEDORA,
+	&"hat.official": SideLook.Hat.OFFICIAL, &"hat.quai_thao": SideLook.Hat.QUAI_THAO, &"hat.halo": SideLook.Hat.HALO, &"hat.wreath": SideLook.Hat.WREATH,
 }
 
 const RACES: Dictionary[StringName, SideLook.Race] = {
@@ -60,6 +62,7 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	var wardrobe := _get_wardrobe(actor)
 	var look := _dress(actor, wardrobe)
 	look.body = wardrobe.body
+	look.is_female = actor.gender == &"gender.female"
 	look.race = RACES[actor.race_id]
 	if look.race != SideLook.Race.HUMAN:
 		_color_race(look.palette, RACE_COLORS[actor.race_id])
@@ -70,8 +73,14 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	look.has_beard = (actor.has_beard or wardrobe.has_usual_beard) and not SideRace.has_fur(look.race)
 	look.has_long_beard = look.has_beard and actor.has_long_beard
 	look.has_beads = actor.has_beads
+	for slot: StringName in actor.accessories:
+		var worn := SideAccessory.find(actor.accessories[slot])
+		var tone: Color = actor.accessory_colors.get(slot, ScreenplayActor.NO_COLOR)
+		look.accessories.append(worn.dye(tone) if tone.a > 0.0 else worn)
 	if actor.coat_color.a > 0.0:
 		look.palette.dye_coat(actor.coat_color, look.is_modern())
+		if look.costume != null:
+			look.palette.dye(look.costume.accents)
 	if actor.hair_color.a > 0.0:
 		look.palette.dye_hair(actor.hair_color)
 	if actor.skin_color.a > 0.0:
@@ -96,9 +105,14 @@ static func _dress(actor: ScreenplayActor, wardrobe: SideWardrobe) -> SideLook:
 		outfit = wardrobe.under_armor
 	elif has_color and actor.dress_id == &"":
 		outfit = wardrobe.coat
+	var costume := SideCostume.find(actor.dress_id)
+	if costume != null:
+		outfit = costume.get_outfit(wardrobe.body)
 	var look := SideLook.new(outfit, get_weapon_kind(actor))
 	look.has_armor = has_armor
 	look.palette.dye(wardrobe.dyes.get(outfit, {}))
+	if costume != null:
+		look.wear_costume(costume)
 	if _is_soldier(actor) and wardrobe.body == SideBodies.Kind.WOMAN:
 		look.palette.dye(SidePalette.SOLDIER_WOMAN)
 	return look
@@ -107,7 +121,10 @@ static func _dress(actor: ScreenplayActor, wardrobe: SideWardrobe) -> SideLook:
 static func _do_hair(look: SideLook, actor: ScreenplayActor, wardrobe: SideWardrobe) -> void:
 	look.hair = wardrobe.get_hair(actor.hair_id)
 	if actor.hair_id == &"":
-		look.hair = wardrobe.outfit_hairs.get(look.outfit, look.hair)
+		var is_modern := look.costume != null and look.costume.is_modern
+		look.hair = wardrobe.outfit_hairs.get(SideLook.Outfit.MODERN if is_modern else look.outfit, look.hair)
+	var is_cropped := look.costume != null and look.costume.is_modern and actor.gender == &"gender.male" and wardrobe.outfit_hairs.get(SideLook.Outfit.MODERN) == null
+	look.wear_hairdo(&"hair.side_part" if actor.hair_id == &"" and is_cropped else actor.hair_id)
 
 
 static func _put_hat(look: SideLook, actor: ScreenplayActor, wardrobe: SideWardrobe) -> void:
@@ -117,7 +134,7 @@ static func _put_hat(look: SideLook, actor: ScreenplayActor, wardrobe: SideWardr
 		return
 	if _is_soldier(actor):
 		look.hat = SideLook.Hat.IRON
-	elif actor.body_id != &"" and not look.is_modern():
+	elif actor.body_id != &"" and not look.is_modern() and look.costume == null:
 		look.hat = wardrobe.usual_hat
 
 

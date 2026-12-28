@@ -62,8 +62,14 @@ func paint(lap: PackedVector2Array) -> void:
 		for index: int in range(_dark.size() / 4, _dark.size(), 3):
 			line.append(_light[index].lerp(_dark[index], fold.x))
 		_brush.trim(line, _s.colors[int(fold.y)], 0.7)
-	_brush.trim(_get_hem(1.2), _s.colors[SidePalette.GOLD], 1.4)
+	if _s.look.costume == null:
+		_brush.trim(_get_hem(1.2), _s.colors[SidePalette.GOLD], 1.4)
 	_brush.canvas.pop_clip(1)
+
+
+func paint_costume(torso: PackedVector2Array) -> void:
+	if _s.look.costume != null:
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8), SideClothChart.on_skirt(_s, outline, _dark, _light))
 
 
 # Both edges, from the strands of the two flaps.
@@ -71,6 +77,8 @@ func _spread(open: float) -> void:
 	var front := _s.strands[SideStrands.TAIL_F]
 	var back := _s.strands[SideStrands.TAIL_B]
 	var share: float = _HER_SHARE.get(_s.look.outfit, 1.0) if is_closed else 1.0
+	if _s.look.costume != null:
+		share *= _s.look.costume.get_coat_share()
 	for index: int in front.size():
 		var t := float(index) / (front.size() - 1)
 		var middle := front[index].lerp(back[index], 0.5)
@@ -111,6 +119,8 @@ func _close(open: float) -> void:
 	for side: int in 2:
 		_closed.add_leg(PackedVector2Array([_s.joint(SideRig.HIP, side), _s.joint(SideRig.KN, side), _s.joint(SideRig.AN, side)]), Vector3(_body.thigh_width.x, _body.thigh_width.y, _body.shin_width.x))
 	var length: float = _HER_LENGTH.get(_s.look.outfit, 28.0)
+	if _s.look.costume != null:
+		length *= _s.look.costume.get_coat_share()
 	_closed.cut(minf(length, front.distance_to(_first[-1]) - 0.4) if _s.is_full else length)
 	outline = _closed.outline
 	_dark = _closed.dark

@@ -28,8 +28,15 @@ static func hides_hair(hat: SideLook.Hat) -> bool:
 	return _HIDING.has(hat)
 
 
+## It leaves the top of the head to be seen, knots and all.
+static func is_bare_topped(hat: SideLook.Hat) -> bool:
+	var turned := SideTurnedHat.find(hat)
+	return hat == SideLook.Hat.NONE or hat == SideLook.Hat.CROWN or (turned != null and turned.is_bare_topped)
+
+
 ## What stands behind the head: plumes and feathers.
 static func paint_under(head: SideHead) -> void:
+	head.paint_turned_hat(false)
 	if head.view == SideHead.View.BACK:
 		return
 	_paint_plumes(head)
@@ -39,7 +46,9 @@ static func paint(head: SideHead) -> void:
 	var hat := head.get_hat()
 	if hat == SideLook.Hat.NONE:
 		return
-	_painter.call(_PAINTERS[hat], head)
+	head.paint_turned_hat(true)
+	if _PAINTERS.has(hat):
+		_painter.call(_PAINTERS[hat], head)
 	if head.view == SideHead.View.BACK:
 		_paint_plumes(head)
 

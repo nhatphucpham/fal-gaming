@@ -30,9 +30,11 @@ func _paint_side() -> void:
 	SideLegPainter.paint(_brush, s, s.near, false)
 	var torso := SideTorsoPainter.new(_brush, s)
 	torso.paint(PackedVector2Array())
-	if s.has_skirt:
-		SideClothPainter.paint_robe(_brush, s, SideClothPainter.cut_robe(s))
+	var robe := SideClothPainter.cut_robe(s) if s.has_skirt else null
+	if robe != null:
+		SideClothPainter.paint_robe(_brush, s, robe)
 	torso.paint_front()
+	torso.paint_costume(robe)
 	torso.paint_sash()
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
@@ -115,6 +117,7 @@ func _paint_full() -> void:
 	if robe != null:
 		SideClothPainter.paint_robe(_brush, s, robe)
 	torso.paint_front()
+	torso.paint_costume(robe)
 	torso.paint_sash()
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	_cast_on_body(torso.outline, skirt)

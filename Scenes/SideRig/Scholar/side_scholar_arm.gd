@@ -47,7 +47,8 @@ func _init(brush: SideBrush, subject: SideSubject, arm_side: int, is_far: bool, 
 	shoulder = _s.joint(SideRig.SH, side)
 	elbow = _s.joint(SideRig.EL, side)
 	wrist = _s.joint(SideRig.WR, side)
-	is_slim = _s.look.outfit == SideLook.Outfit.TUNIC
+	var costume := _s.look.costume
+	is_slim = _s.look.outfit == SideLook.Outfit.TUNIC if costume == null else not costume.has_wide_sleeves
 	_dim = 1.0 if is_far else (clampf((_s.depth[SideRig.SH + side] - _s.depth[SideRig.WR + side]) / 40.0, 0.0, 0.7) if _s.is_full else 0.0)
 	_coat = _s.colors[SidePalette.COAT].lerp(_s.colors[SidePalette.COAT_FAR], _dim)
 	_dark = _s.colors[SidePalette.COAT_DARK].lerp(SideBrush.INK, _dim * 0.16)
@@ -137,9 +138,9 @@ func _shows_back_of_hand() -> bool:
 
 
 # The line round the elbow goes where the forearm meets the upper arm.
-func blend_elbow() -> void:
+func blend_elbow(half: float = 3.4) -> void:
 	if wrist.distance_to(shoulder) > 12.0 and not _s.is_plain:
-		_brush.fill(SideBrush.limb(shoulder.lerp(elbow, 0.55), elbow, 3.4, 3.0 if is_slim else 3.8), _coat)
+		_brush.fill(SideBrush.limb(shoulder.lerp(elbow, 0.55), elbow, half, 3.0 if is_slim else minf(half + 0.4, 3.8)), _coat)
 
 
 func _paint_mouth() -> void:
@@ -155,6 +156,9 @@ func _paint_mouth() -> void:
 
 
 func _paint_bracer() -> void:
+	if _s.look.costume != null and not _s.look.costume.has_bracers:
+		_paint_plain_cuff()
+		return
 	var top := elbow.lerp(wrist, 0.4)
 	var end := wrist + _along * 4.0
 	var out := _along.orthogonal() * 5.0
@@ -163,6 +167,18 @@ func _paint_bracer() -> void:
 		_brush.trim(SideBrush.across(elbow.lerp(wrist, band.x), elbow, wrist, 5.0), _s.colors[SidePalette.TRIM_LIGHT], band.y)
 	for band: float in [0.6, 0.76]:
 		_brush.trim(SideBrush.across(elbow.lerp(wrist, band), elbow, wrist, 5.0), SideBrush.INK, 0.5)
+
+
+# The end of a costume's narrow sleeve, or the skin below a short one.
+func _paint_plain_cuff() -> void:
+	var out := _along.orthogonal() * 5.0
+	var end := wrist + _along * 4.0
+	if _s.look.costume.has_short_sleeves:
+		var top := elbow.lerp(wrist, 0.24)
+		_brush.fill(PackedVector2Array([top + out, end + out, end - out, top - out]), _s.colors[SidePalette.SKIN].lerp(_s.colors[SidePalette.SKIN_FAR], _dim))
+		_brush.trim(PackedVector2Array([top + out, top - out]), SideBrush.INK, 0.9)
+		return
+	_brush.trim(SideBrush.across(elbow.lerp(wrist, 0.94), elbow, wrist, 5.0), _s.colors[SidePalette.GOLD], 1.6)
 
 
 ## Its fist is round a hilt, drawn or put away.
