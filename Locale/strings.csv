@@ -1107,6 +1107,24 @@ STUDIO_EFFECTS_EYES,Đổi mắt,Changing eyes
 STUDIO_EFFECTS_FRAME,Màn ảnh,The picture
 STUDIO_COLOR,Màu,Colour
 STUDIO_ACTIONS_LIFE,Đời thường,Everyday
+STUDIO_VIEWER,Xem nhân vật,View characters
+STUDIO_PICK_CHARACTER,Chọn nhân vật,Pick a character
+STUDIO_IN_THIS_FILM,Trong phim đang mở,In the open film
+STUDIO_SAMPLES,Nhân vật mẫu,Sample characters
+STUDIO_SAMPLES_RACES,Chủng tộc khác,Other peoples
+STUDIO_SAMPLES_BEASTS,Con vật,Animals
+STUDIO_SAMPLES_MOUNTS,Cưỡi ngựa,On horseback
+STUDIO_CHANGE_LOOK,Đổi trang phục và vóc dáng để xem thử,Try other clothes and builds
+STUDIO_PREVIOUS_ACTION,Động tác trước,Previous action
+STUDIO_NEXT_ACTION,Động tác sau,Next action
+STUDIO_TOUR,Diễn lần lượt mọi động tác,Play every action in turn
+STUDIO_PARTNER,Có hoặc không có người tập cùng,With or without a sparring partner
+STUDIO_VIEW_SIDE,ngang,side
+STUDIO_VIEW_FRONT,trước,front
+STUDIO_VIEW_BACK,sau,back
+STUDIO_SPEAKING,Nói với cảm xúc,Speaking with a mood
+STUDIO_SKILLS,Chiêu thức,Skills
+STUDIO_EFFECTS_ON_FORMAT,Hiệu ứng: %s,Effects: %s
 STUDIO_ACTIONS_BEAST,Con vật,Animals
 STUDIO_TEMPLATES_ABOUT,"Chọn một phim mẫu gần với ý của bạn, rồi đổi nhân vật và lời thoại.","Pick the film closest to your idea, then change its characters and lines."
 STUDIO_IMPORT_ABOUT,"Dán kịch bản dạng JSON hoặc dạng chữ, hoặc chọn tệp .json, .txt.","Paste a script as JSON or text, or choose a .json or .txt file."

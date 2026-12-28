@@ -9,6 +9,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: "Xem nhân vật" (the person among the commands) shows any
+  character, from the open film or a gallery of samples, doing whatever is
+  tapped: every action, moods, skills and effects, repeated, slowed down, one
+  after the other, with or without a sparring partner, and from the front or
+  behind where drawn. Clothes and weapons can be tried on without changing the
+  film.
 - Films: a new set of effects, drawn in ink and light, in five families: fire
   and smoke ("lửa trại", "lửa lan", "nổ"), magic ("vòng phép", "kết giới",
   "cầu phép", "ma khí", "hoa bay", "tan biến", "tan thành tro"), fighting

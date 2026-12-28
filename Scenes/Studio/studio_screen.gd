@@ -291,6 +291,18 @@ func edit() -> ScreenplayBuilder:
 	return builder
 
 
+## Opens the page that shows characters and what they can do, the film's own
+## first. It changes nothing in the film.
+func open_viewer() -> CharacterViewer:
+	_pause()
+	var cast: Array[ScreenplayActor] = []
+	if screenplay != null:
+		cast.assign(screenplay.cast.values())
+	var viewer := CharacterViewer.new(cast)
+	add_child(viewer)
+	return viewer
+
+
 # Shows the poster, or the scene `next_scene` when it is not below 0.
 func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) -> void:
 	source = text
@@ -505,7 +517,7 @@ func _add_commands() -> void:
 	_commands.add_theme_constant_override(&"separation", 4)
 	_commands.add_child(_desk.make_grip(DeskLayout.COMMANDS))
 	for command: Array in [
-		[&"script", "STUDIO_EDIT", edit], [&"template", "STUDIO_TEMPLATES", _open_templates], [&"import", "STUDIO_IMPORT", _open_import],
+		[&"script", "STUDIO_EDIT", edit], [&"person", "STUDIO_VIEWER", open_viewer], [&"template", "STUDIO_TEMPLATES", _open_templates], [&"import", "STUDIO_IMPORT", _open_import],
 		[&"agent", "STUDIO_AGENT", _open_agent_export], [&"film", "STUDIO_EXPORT", _open_export],
 	]:
 		_commands.add_child(StudioKit.make_icon_button(command[0], command[1], command[2], 0.0))
