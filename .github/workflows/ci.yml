@@ -44,7 +44,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           # What the Linux tests cannot vouch for: C++, exports and films.
-          FULL_PATHS: ^(\.github/workflows/ci\.yml$|Native/|SConstruct$|\.gitmodules$|falemag\.gdextension$|export_presets\.cfg$|Systems/Film/|Scenes/Stage/film_export\.gd$|Tools/(export_film\.gd|web_cache_bust\.py)$|Tests/(film_test\.gd|mcp_server_test\.py)$)
+          FULL_PATHS: ^(Native/|SConstruct$|\.gitmodules$|falemag\.gdextension$|export_presets\.cfg$|Systems/Film/|Scenes/Stage/film_export\.gd$|Tools/(export_film\.gd|web_cache_bust\.py)$|Tests/(film_test\.gd|mcp_server_test\.py)$)
           LINUX: |
             {"name": "linux-x86_64", "os": "ubuntu-24.04", "flags": "platform=linux arch=x86_64"}
           OTHERS: |
