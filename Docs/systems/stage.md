@@ -302,7 +302,7 @@ blow or a new scene does to an angle.
 
 - Pausing starts the music over; the voice goes on where it was.
 - Modern clothes are cut for grown women and slender men; the parser says so
-  when anyone else is given them (`ScreenplayParser._can_be_modern`).
+  when anyone else is given them (`ScreenplayDresses.find_problem`).
 - The first time a crowd appears or runs, its pictures are filmed: the preview
   may drop to about 15 frames a second for a second. A film does not show it.
 - A disaster changes the houses, not the other scenery: trees, gates and halls
