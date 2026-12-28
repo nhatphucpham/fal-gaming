@@ -31,6 +31,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   designed on: paler glows, steady rain, a finer dome, the rims of "hồi ức"
   and "nguy kịch", the blade's own trail. The page's names work in scripts.
 - Two more weathers: "đom đóm" and "nắng xiên".
+- Xưởng phim: "Mẫu" starts a film from one of six finished templates (duel,
+  narrated tale, karma story, short dialogue, character introduction, story
+  trailer). "Nhập JSON" takes a script as JSON or text, pasted or from a file,
+  and says where each mistake is. "Cho agent" gives the script as JSON and
+  an English guide with every word the engine knows, for ChatGPT, Claude and other AI
+  agents; on a computer with the source they can also write, check and save
+  scripts over MCP (`Tools/mcp_server.py`).
 - Xưởng phim: drag a character on the picture, or from the names below it, to
   where they should stand; the script is written for you ("chỗ 25"). Drag the
   dots of the commands, the scenes or the timeline to put them at another side,
@@ -47,8 +54,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   bright, with small type, and its tools are icons; rest the mouse on one to
   read what it does.
 - "Phim của bạn" lists every film with its scenes and characters.
-- Room for templates, JSON import, files for agents and film export; these
-  buttons say so until they are ready.
+- Room for film export; its button says so until it is ready.
 - A loading screen of our own, a film's countdown, in place of Godot's logo,
   also on the web page, and an app icon.
 - Xưởng phim (studio), now the first screen: characters perform a script

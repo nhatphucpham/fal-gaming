@@ -1,0 +1,32 @@
+# Template: Narrated tale
+# Use when: you tell a folk tale, a legend or a chapter of a story, mostly through the narrator.
+Tên: Chuyện bên bến sông
+Khung: dọc
+# Change the characters to fit your story. The narrator needs no entry in the cast.
+Nhân vật Ông Lái: ông lão, áo nâu, nón lá, giọng Ông Cụ
+Nhân vật Cô Tấm: nữ, tay không, tóc đuôi ngựa, áo hồng, giọng Trúc Ly
+
+# Opening: where, when, who.
+Cảnh (Opening): bờ sông, bình minh, sương mù
+Nhạc: nhẹ nhàng, nhỏ
+Chữ: Chuyện bên bến sông
+Lời dẫn: Ngày xưa, ở một bến sông vắng, có ông lái đò sống một mình.
++ Ông Lái vào từ phải
+Ông Lái trầm ngâm
+
+# Turning point: someone comes and asks for something.
+Lời dẫn: Một sớm nọ, có cô gái lạ đến xin qua sông.
++ Cô Tấm vào từ trái
+Cô Tấm (lo lắng): Ông ơi, con không có tiền, ông cho con qua sông được không?
+Ông Lái (vui): Tiền thì để sau, con cứ lên đò đi.
+Cô Tấm cảm ơn Ông Lái
+
+# Ending: the good or the bad comes back to whoever did it.
+Cảnh (Ending): bờ sông, hoàng hôn, hoa rơi
+Ông Lái đứng sẵn bên phải
+Cô Tấm hiện ra
++ Hiệu ứng: hào quang ở Cô Tấm
+Cô Tấm (vui): Con là con gái thần sông. Từ nay sóng gió sẽ không chạm tới đò của ông.
+Ông Lái (sửng sốt): Trời đất ơi!
+Lời dẫn: Từ đó, người ta gọi nơi ấy là Bến Lành.
+Hiệu ứng: tối dần
