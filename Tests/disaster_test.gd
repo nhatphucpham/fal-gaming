@@ -164,7 +164,7 @@ func _test_crowd() -> void:
 	await process_frame
 
 
-# All over the ground, the farther the smaller and the paler, wherever the
+# All over the ground, the farther the smaller and the darker, wherever the
 # camera is.
 func _test_distance() -> void:
 	for place: String in ["làng quê", "phông xanh"]:

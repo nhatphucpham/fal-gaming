@@ -175,8 +175,8 @@ the studio or filmed to an MP4. It decides nothing about a story.
   (`get_ground_transform`): paint only flat things and small tufts on it, and
   whatever is tall on the near layer.
 - A crowd stands all over that ground, in the lanes of `StageCrowd.LANES` and
-  a little off them. The farther a lane, the smaller its people and the more
-  of the haze's colour they have (`crowd_haze.gdshader`), except on a plain
+  a little off them. The farther a lane, the smaller its people and the
+  greyer and darker they are (`crowd_haze.gdshader`), except on a plain
   ground. Each lane has a
   cover, where a disaster paints the water its people stand in.
 - A crowd is chance with a seed: everyone's walks, stops and gestures come

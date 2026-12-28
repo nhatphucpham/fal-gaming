@@ -1,8 +1,8 @@
 class_name StageCrowd
 extends Control
 ## The people and animals in the background of a scene, all over the ground
-## between the backdrop and the cast: the farther, the smaller and the paler
-## in the haze. They stand in lanes, a little off them. The script says how
+## between the backdrop and the cast: the farther, the smaller and the greyer
+## and darker. They stand in lanes, a little off them. The script says how
 ## many, who and what they do; the rest is chance, the same each time.
 ## People, a herd and a flock may be there at once, each a Troop.
 ## [codeblock]
@@ -16,7 +16,8 @@ const LANES: Array[float] = [-24.8, -22.4, -20.0, -17.6, -15.1, -12.6]
 ## The lanes that fill first are far from each other.
 const LANE_TURNS: Array[int] = [3, 0, 5, 1, 4, 2]
 ## How much of the haze's colour the nearest and the farthest lane have.
-const HAZE_SHARES := Vector2(0.08, 0.5)
+const HAZE_SHARES := Vector2(0.06, 0.58)
+const _SHADE := Color("2f3136")
 const _HAZE: Shader = preload("res://Scenes/Stage/Crowd/crowd_haze.gdshader")
 ## From one look to the next; shares no divisor with how many there are.
 const LOOK_STRIDE: int = 5
@@ -148,7 +149,8 @@ func advance(time: float) -> void:
 ## The air between the eye and each lane under `light`; a plain ground, to
 ## cut figures out of, `has_air` not.
 func show_light(light: StageLight, has_air: bool) -> void:
-	var color := light.far.lerp(light.sky_low, 0.3)
+	# A dark grey with a breath of the hour in it, never the pale of the sky.
+	var color := _SHADE.lerp(light.near, 0.2)
 	for index: int in rows.size():
 		var far := inverse_lerp(LANES[-1], LANES[0], LANES[index])
 		(rows[index].material as ShaderMaterial).set_shader_parameter(&"haze", Color(color, lerpf(HAZE_SHARES.x, HAZE_SHARES.y, far) if has_air else 0.0))
