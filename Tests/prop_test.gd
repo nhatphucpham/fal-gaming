@@ -15,6 +15,8 @@ func _initialize() -> void:
 	_test_store()
 	_test_problems()
 	_test_hands()
+	_test_using()
+	_test_holds()
 	_test_places()
 	_test_scenes()
 	_test_views()
@@ -61,7 +63,7 @@ func _test_store() -> void:
 
 
 func _test_problems() -> void:
-	for line: String in ["Đạo cụ: máy bay", "Đạo cụ: cây đàn ở Hổ", "Đạo cụ: ban thờ ở Lan", "Đạo cụ: cây đàn ở Mai", "Máy quay: cận đạo cụ"]:
+	for line: String in ["Đạo cụ: máy bay", "Đạo cụ: cây đàn ở Hổ", "Đạo cụ: ban thờ ở Lan", "Đạo cụ: cây đàn ở Mai", "Đạo cụ: đưa ra cuộn giấy", "Máy quay: cận đạo cụ"]:
 		var play := ScreenplayParser.parse(CAST + "Cảnh: làng quê\n" + line)
 		_check(play.problems.size() == 1, "\"%s\" is a problem: %s" % [line, play.problems])
 
@@ -85,6 +87,49 @@ func _test_hands() -> void:
 		stage.advance(STEP_SEC)
 	_check(stage.props.get_pieces().is_empty(), "put away")
 	stage.free()
+
+
+func _test_using() -> void:
+	var stage := _play("Cảnh: làng quê\nLan đứng sẵn chỗ -30\nHùng đứng sẵn chỗ 30\nĐạo cụ: cuộn giấy ở Lan\nChờ: 1\nĐạo cụ: đưa ra cuộn giấy ở Lan\nChờ: 1\nĐạo cụ: thu về cuộn giấy ở Lan\nChờ: 1\nĐạo cụ: gảy cây đàn ở Hùng\nChờ: 5", 0.9)
+	var carried := _get_pieces(stage, &"prop.scroll")[0].carried
+	_check(carried.use_goal == 0.0, "carried until told otherwise")
+	for step: Array in [[1.9, 1.0], [2.9, 0.0]]:
+		while stage.time < step[0]:
+			stage.advance(STEP_SEC)
+		var pieces := _get_pieces(stage, &"prop.scroll")
+		_check(pieces.size() == 1 and pieces[0].carried == carried and carried.use_goal == step[1], "the same one, used %s" % step[1])
+	while stage.time < 3.9:
+		stage.advance(STEP_SEC)
+	var lute := _get_pieces(stage, &"prop.lute")
+	_check(lute.size() == 1 and lute[0].holder.actor.name == "Hùng" and lute[0].carried.use_goal == 1.0, "who plays what they did not have gets it")
+	stage.free()
+
+
+# Every hand on a prop is where the prop is, whatever else its holder has.
+func _test_holds() -> void:
+	const NEAR_ENOUGH: float = 2.6
+	# One of two hands may stop on its way: an arm is shorter than a lute.
+	const ONE_OF_TWO: float = 9.5
+	for person: String in ["nữ, tay không", "nam, lính, thương", "ông lão, chống gậy"]:
+		var play := ScreenplayParser.parse("Nhân vật Na: %s\nCảnh: làng quê\nNa: Chào.\n" % person)
+		for id: StringName in PropCatalog.list_ids():
+			if not SideHold.has(id):
+				continue
+			for use: float in [0.0, 1.0]:
+				var motion := SideMotion.new(SideCasting.make_look(play.cast["Na"]))
+				motion.carried = SideCarried.new(id)
+				motion.carried.use_goal = use
+				for _step: int in 40:
+					motion.step(1.0 / 20)
+				var frame := motion.frame
+				_check(frame.held != null, "%s: %s is held" % [person, id])
+				_check((frame.held.hands[SideRig.NEAR] == null) == (person != "nữ, tay không"), "%s: the hand with a weapon has nothing else" % person)
+				for side: int in 2:
+					var hand := frame.held.hands[side]
+					if hand == null or hand.weight < 1.0:
+						continue
+					var palm := Vector3(frame.local[SideRig.HA + side].x, frame.local[SideRig.HA + side].y, frame.aside[SideRig.HA + side])
+					_check(palm.distance_to(hand.at) < (NEAR_ENOUGH if frame.held.hands[1 - side] == null else ONE_OF_TWO), "%s: hand %d is %.1f off %s, used %s" % [person, side, palm.distance_to(hand.at), id, use])
 
 
 func _test_places() -> void:

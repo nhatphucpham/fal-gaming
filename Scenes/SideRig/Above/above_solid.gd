@@ -50,6 +50,15 @@ func lift(seen: Vector2, aside: float) -> Vector3:
 # Drawn from the side, arms and legs lie close together; the poses for the
 # front know how far apart they are.
 func _get_true_aside(joint: int, aside: float) -> float:
+	const HOLDING_ARM: Array[int] = [SideRig.EL, SideRig.WR, SideRig.HA, SideRig.FI]
+	var pair := (joint - SideRig.SH) % 2
+	if frame.held != null and HOLDING_ARM.has(joint - pair) and frame.held.hands[pair] != null:
+		# Solved in space already.
+		return lerpf(_get_free_aside(joint, aside), aside, frame.held.hands[pair].weight)
+	return _get_free_aside(joint, aside)
+
+
+func _get_free_aside(joint: int, aside: float) -> float:
 	var v := frame.pose.v
 	var body := frame.body
 	if joint == SideRig.TIP or joint == SideRig.MID:

@@ -71,6 +71,7 @@ var is_hanging: bool = false
 var has_ends: bool = false
 
 static var _holds: Dictionary[StringName, Array] = {}
+static var _spare_holds: Dictionary[StringName, Array] = {}
 
 
 func _init(as_shape: Shape, where: Vector3, held_at: Vector2, near: Hand, far: Hand) -> void:
@@ -115,7 +116,13 @@ static func has(id: StringName) -> bool:
 	return _get_holds().has(id)
 
 
-static func get_hold(id: StringName, which: int) -> SideHold:
+## `is_spare`: for one hand alone, because the other one has a weapon.
+static func get_hold(id: StringName, which: int, is_spare: bool = false) -> SideHold:
+	if is_spare:
+		if _spare_holds.is_empty():
+			_spare_holds = _make_spare()
+		if _spare_holds.has(id):
+			return _spare_holds[id][which]
 	return _get_holds()[id][which]
 
 
@@ -247,5 +254,66 @@ static func _make() -> Dictionary[StringName, Array]:
 			SideHold.new(Shape.PLATE, Vector3(22, 6, 0), Vector2(0, -23.4),
 				_hand(Kind.FIST, Vector3(-7.4, -23.4, 0), Vector3(0.95, 0.1, -0.2), Vector3(0, -1, 0), 1.6),
 				_hand(Kind.FIST, Vector3(7.4, -23.4, 0), Vector3(0.95, 0.1, 0.2), Vector3(0, -1, 0), 1.6)).along(Vector3(0.05, 0.99, 0.0)).faced(20, 20).on_arms(),
+		],
+	}
+
+
+# Written for the near hand like all others; SideHeld mirrors them. What one
+# hand holds anyway is not here.
+static func _make_spare() -> Dictionary[StringName, Array]:
+	const UP := Vector3(0, 1, 0)
+	const INWARDS := Vector3(0, 0, -1)
+	const LOW := Vector3(0.95, 0.0, -0.3)
+	var embraced := Vector3(-0.9, -0.6, 0.7)
+	return {
+		# Hugged: the arm goes round it and the hand lies on its face.
+		&"prop.lute": [
+			SideHold.new(Shape.PLATE, Vector3(9, -16, 8), Vector2(0, -15),
+				_hand(Kind.FLAT, Vector3(3, -9, 0), Vector3(0.95, -0.2, 0), INWARDS, 2.0).own().bent(embraced), null).along(Vector3(0.12, 0.92, 0.36)).faced(62, 40),
+			SideHold.new(Shape.PLATE, Vector3(17, -9, 8), Vector2(0, -15),
+				_hand(Kind.FLAT, Vector3(3, -9, 0), Vector3(0.95, -0.2, 0), INWARDS, 2.0).own().bent(embraced), null).along(Vector3(0.24, 0.9, 0.34)).faced(62, 40),
+		],
+		&"prop.big_lute": [
+			SideHold.new(Shape.PLATE, Vector3(10, -19, 9), Vector2(0, -18),
+				_hand(Kind.FLAT, Vector3(3, -16, 0), Vector3(0.95, -0.2, 0), INWARDS, 2.0).own().bent(embraced), null).along(Vector3(0.08, 0.92, 0.38)).faced(62, 40),
+			SideHold.new(Shape.PLATE, Vector3(17, -12, 9), Vector2(0, -18),
+				_hand(Kind.FLAT, Vector3(3, -16, 0), Vector3(0.95, -0.2, 0), INWARDS, 2.0).own().bent(embraced), null).along(Vector3(0.18, 0.91, 0.36)).faced(62, 40),
+		],
+		&"prop.wrapped_lute": [
+			SideHold.new(Shape.PLATE, Vector3(9, -16, 8), Vector2(0, -15),
+				_hand(Kind.FLAT, Vector3(3, -11, 0), Vector3(0.95, -0.2, 0), INWARDS, 2.0).own().bent(embraced), null).along(Vector3(0.12, 0.92, 0.36)).faced(62, 40),
+			SideHold.new(Shape.PLATE, Vector3(18, -8, 8), Vector2(0, -15),
+				_hand(Kind.FLAT, Vector3(3, -11, 0), Vector3(0.95, -0.2, 0), INWARDS, 2.0).own().bent(embraced), null).along(Vector3(0.24, 0.9, 0.34)).faced(62, 40),
+		],
+		# One arm does not lift it out ahead: it only comes forward.
+		&"prop.mat": [
+			_get_holds()[&"prop.mat"][CARRIED],
+			SideHold.new(Shape.ROD, Vector3(10, -12, 12), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(7, 0, 0), Vector3(0.7, -0.1, -0.7), Vector3(0, 0.9, -0.45), 6.4).bent(Vector3(-0.8, -0.7, 0.9)), null).along(Vector3(0.98, 0.16, -0.06)).with_ends(),
+		],
+		# By its neck.
+		&"prop.glass_vase": [
+			SideHold.new(Shape.ROUND, Vector3(16, -5, 6), Vector2(0, -21),
+				_hand(Kind.FIST, Vector3(0, -21, 0), Vector3(0.9, -0.2, 0.0), Vector3(0, 0, -1), 2.6), null),
+			SideHold.new(Shape.ROUND, Vector3(25, 2, 5), Vector2(0, -21),
+				_hand(Kind.FIST, Vector3(0, -21, 0), Vector3(0.95, 0.0, 0.0), Vector3(0, 0, -1), 2.6), null),
+		],
+		&"prop.glass_shards": [
+			SideHold.new(Shape.ROUND, Vector3(16, -9, 5), Vector2.ZERO, _hand(Kind.CUP, Vector3(0, 0.3, 0), LOW, UP, 1.2), null),
+			SideHold.new(Shape.ROUND, Vector3(25, -2, 4), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 0.3, 0), LOW, UP, 1.2), null),
+		],
+		# On the palm.
+		&"prop.leaf_bowl": [
+			SideHold.new(Shape.ROUND, Vector3(16, -10, 5), Vector2.ZERO, _hand(Kind.CUP, Vector3(0, -0.4, 0), LOW, UP, 1.1), null),
+			SideHold.new(Shape.ROUND, Vector3(25, -3, 4), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, -0.4, 0), LOW, UP, 1.1), null),
+		],
+		# On one palm, up to the elbow.
+		&"prop.brocade_coat": [
+			SideHold.new(Shape.BOX, Vector3(14, -10, 6), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 3.5, -0.8), LOW, UP, 1.5).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)),
+			SideHold.new(Shape.BOX, Vector3(21, -3, 4), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 3.5, -0.8), LOW, UP, 1.5).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
+		],
+		&"prop.sealed_letter": [
+			_get_holds()[&"prop.sealed_letter"][CARRIED],
+			SideHold.new(Shape.PLATE, Vector3(23, 8, 6), Vector2(0, -23.4), _hand(Kind.FIST, Vector3(0, -23.4, 0), Vector3(0.95, 0.1, 0.0), Vector3(0, -1, 0), 1.6), null).along(Vector3(0.05, 0.99, 0.0)).faced(20, 20).on_arms(),
 		],
 	}

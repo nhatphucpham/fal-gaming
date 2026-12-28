@@ -21,7 +21,8 @@ A character's weapon is not a prop: it belongs to the
   the other. `PropGlow`: the light of a lamp. `PropKeeper`: all pieces of the
   scene, behind and in front of the characters.
 - `Scenes/SideRig/side_carried.gd` (`SideCarried`): the prop a figure holds;
-  bends its arms round it and paints it between them.
+  bends its arms round it and paints it between them. `SideHold` is the table
+  of holds, `SideHeld` solves one in space, `SidePropHand` paints the hands.
 - Depends on: [Side rig](side_rig.md), [Stage](stage.md) (`StageLens`,
   `StageActor`).
 
@@ -34,6 +35,16 @@ A character's weapon is not a prop: it belongs to the
   shoulder. The hand that has a weapon keeps it, the prop goes to the other
   one; during a gesture the far arm keeps what is hugged. One prop per
   character: a new one takes the old one's place.
+- Each prop has its own hold (`SideHold`): where it is before the body, how it
+  lies and what every hand does, once as it is carried and once as it is used.
+  It is solved in space, so it keeps one true angle from every side and from
+  above; arms too short for it stop on their way.
+- With a weapon or a cane in the near hand the far one takes the prop, in a
+  hold of its own where the usual one needs both (`SideHold._make_spare`); it
+  goes over in a third of a second.
+- Used: `dùng`, `đưa ra`, `dâng`, `giơ` or `gảy` with who has it holds it out,
+  plays it or holds it up (`ScreenplayCue.USE_PROP`), `thu về` or `hạ` carries
+  it again (`REST_PROP`). Who does not have it yet gets it first.
 - On another prop: at the height of its row's `top`.
 - Order: scenery, then what lies flat, then the rest, all behind the cast;
   what is changing hands is in front.
@@ -51,6 +62,8 @@ A character's weapon is not a prop: it belongs to the
 | `PropKeeper.advance(delta, now)`, `follow(lens)`, `clear()` | methods | Each step, each camera move, each scene |
 | `PropKeeper.get_view(id, lens) -> Rect2` | method | Where the prop last touched is seen, for a close-up |
 | `StagePuppet.carry(carried)` | method | Null for nothing |
+| `SideCarried.use_goal` | property | 1 to use it, 0 to carry it |
+| `SideHold.get_hold(id, which, is_spare)` | static method | One hold of the table |
 
 ## How to extend
 
@@ -63,12 +76,17 @@ A prop needed by one film goes into this store, not into that film:
    the grip, `flat()`, `scenery(top)` or `lit(...)` when they apply.
 3. Its words in `props` of `Data/Screenplay/vocabulary.tres`. The parser, the
    form, the library's shelf, JSON and the agents' guide then know it.
-4. A look at it on the stage from the side and from above, held if it can be.
+4. If it can be held, its two holds in `SideHold._make`: think first how a
+   person holds the real thing. Two hands: also one for one hand in
+   `_make_spare`. Its painter gets `look.tilt` when it is looked down on and
+   `look.ways` when it lies aslant.
+5. A look at it on the stage from the side and from above, held if it can be.
 
 ## Tests
 
 `Tests/prop_test.gd`: every row has a word and a drawing, and
-putting, handing over, taking away, scene changes and close-ups.
+putting, handing over, using, taking away, scene changes and close-ups, and
+that the hands of a hold are on the prop, with and without a weapon.
 `Tests/screenplay_draft_test.gd` writes and reads every word in every hold.
 
 ## Known limits

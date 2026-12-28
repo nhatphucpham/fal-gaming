@@ -7,8 +7,17 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ## Unreleased
 
+### Added
+
+- Films: a character can hold out, play or hold up what they have, and lower
+  it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
+  "Đạo cụ: thu về cuộn giấy ở Lan".
+
 ### Changed
 
+- Films: each of the thirteen props that can be held has its own way of being
+  held, with real hands round it, from every side and from above. Whoever has
+  a weapon or a cane holds it in the other hand.
 - Making a video is faster on a computer with a graphics card: about two and a
   half times on the one tried, with the same picture.
 - Films: people and animals in the background stand and walk all over the

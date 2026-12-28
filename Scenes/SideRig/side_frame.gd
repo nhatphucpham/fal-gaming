@@ -371,6 +371,8 @@ func _hold(carried: SideCarried) -> void:
 	held = carried.solve(self)
 	if held == null:
 		return
+	var with_it := Vector3.ZERO
+	var most := -1.0
 	for side: int in 2:
 		if held.hands[side] == null:
 			continue
@@ -381,6 +383,10 @@ func _hold(carried: SideCarried) -> void:
 			var place := _with_aside(joint).lerp(arm[index], held.hands[side].weight)
 			local[joint] = Vector2(place.x, place.y)
 			_crossed[joint] = place.z
+			if SideHeld.ARM[index] == SideRig.HA and held.hands[side].weight > most:
+				most = held.hands[side].weight
+				with_it = place - arm[index]
+	held.shift(with_it)
 
 
 func _with_aside(joint: int) -> Vector3:

@@ -62,7 +62,7 @@ static func _paint_lying_coat(brush: SideBrush, look: PropLook, cloth: Color) ->
 		if fold < FOLDS - 1 or look.nearness[2] <= 0.05:
 			continue
 		brush.draw(upper, cloth, 0.9)
-		if absf(x.x) < READABLE:
+		if x.length() < READABLE:
 			continue
 		var before := brush.canvas.transform
 		brush.canvas.transform = before * Transform2D(x, y, look.ways[2] * THICK * FOLDS).translated_local(-MIDDLE)

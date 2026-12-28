@@ -20,6 +20,8 @@ class Part:
 		paint = painter
 
 
+const _HELD_OVER: float = 1.0
+
 ## A prop it carries, or null.
 var carried: SideCarried
 ## Where the whole figure stands on its canvas.
@@ -41,6 +43,8 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	_brush.is_plain = is_plain
 	var subject := SideSubject.new(frame, strands, look, face, look.get_faded(ghost_age) if is_plain else look.palette, is_plain)
 	subject.project = func(point: Vector2, z: float = 0.0) -> Vector2: return view.project(frame.stand(point, z))
+	subject.is_above = true
+	subject.eye = Vector3(view.out.x * frame.cosine + view.out.z * frame.sine, view.out.y, view.out.z * frame.cosine - view.out.x * frame.sine)
 	if not is_plain:
 		subject.carried = carried
 	var above := AboveSubject.new(view, _brush, subject)
@@ -59,8 +63,7 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 func _turn_shield(above: AboveSubject) -> void:
 	var solid := above.solid
 	var frame := solid.frame
-	var eye := above.view.out
-	var before_turn := Vector3(eye.x * frame.cosine + eye.z * frame.sine, -eye.y, eye.z * frame.cosine - eye.x * frame.sine)
+	var before_turn := above.s.eye * Vector3(1, -1, 1)
 	var hand := solid.at[SideRig.HA_B]
 	var aside := hand.z * frame.cosine - (hand.x - frame.at[SideRig.PELVIS].x) * frame.sine
 	above.s.get_shield().turn_to(before_turn, aside - frame.aside[SideRig.HA_B])
@@ -82,7 +85,7 @@ func _paint_parts(above: AboveSubject) -> void:
 	for side: int in 2:
 		if s.v[SidePose.ASTRIDE] <= 0.0 or side == SideRig.NEAR:
 			_add(dress.get_legs_depth(side), dress.paint_leg.bind(side))
-		_add(dress.get_arm_depth(side), dress.paint_arm.bind(side))
+		_add(maxf(dress.get_arm_depth(side), _get_least_depth(above, trunk, side)), dress.paint_arm.bind(side))
 	_add(dress.get_skirt_depth(), dress.paint_skirt)
 	_add(trunk + TIE, dress.paint_trunk)
 	_add(maxf(head.get_depth(), trunk + 1.0) if above.solid.up.dot(above.view.out) > 0.0 else head.get_depth(), head.paint)
@@ -101,7 +104,9 @@ func _paint_parts(above: AboveSubject) -> void:
 	if SideRace.has_fur(s.look.race) or s.look.weapon == SideLook.Weapon.BOW:
 		_add(trunk + (TIE * 1.5 if is_back_up else -TIE * 2.0), func() -> void: _paint_load(s))
 	_add_hands(above, dress, gear, has_weapon, OVER_SLEEVE)
-	if s.carried != null:
+	if s.frame.held != null and s.carried != null:
+		_add_held(above, dress, trunk, is_back_up)
+	elif s.carried != null:
 		var is_behind := s.carried.is_on_back() != is_back_up
 		_add(trunk - TIE * 3.0 if is_behind else maxf(trunk + 1.0, above.get_depth(SideRig.HA, s.carried.side) + OVER_SLEEVE - 0.1), s.carried.paint.bind(_brush, s))
 	# Here, since a Callable does not keep the painter it belongs to alive.
@@ -109,6 +114,36 @@ func _paint_parts(above: AboveSubject) -> void:
 	for part: Part in _parts:
 		part.paint.call()
 	_parts.clear()
+
+
+# Over the chest and under the arms that go round it, or over both when it
+# lies on them; from behind the body hides it.
+func _add_held(above: AboveSubject, dress: AboveDress, trunk: float, is_back_up: bool) -> void:
+	const HANDS: float = 30.0
+	var s := above.s
+	var sides: Array = [SideRig.FAR, SideRig.NEAR]
+	var is_shown := func(part: SidePropHand.Part) -> void: SidePropHand.paint_all(_brush, s, part, sides)
+	var paint_prop := func() -> void:
+		is_shown.call(SidePropHand.Part.BEHIND)
+		s.carried.paint(_brush, s)
+	if is_back_up or s.carried.is_behind(s):
+		_add(trunk - HANDS, func() -> void:
+			paint_prop.call()
+			is_shown.call(SidePropHand.Part.AHEAD))
+		return
+	if s.frame.held.hold.is_on_arms:
+		_add(maxf(trunk, maxf(dress.get_arm_depth(SideRig.NEAR), dress.get_arm_depth(SideRig.FAR))) + _HELD_OVER, paint_prop)
+	else:
+		_add(trunk + _HELD_OVER, paint_prop)
+	_add(trunk + HANDS, is_shown.bind(SidePropHand.Part.AHEAD))
+
+
+# An arm that holds something before the body is over it.
+func _get_least_depth(above: AboveSubject, trunk: float, side: int) -> float:
+	var s := above.s
+	if s.carried == null or s.frame.held == null or s.frame.held.hands[side] == null or above.solid.ahead.dot(above.view.out) < 0.0:
+		return -INF
+	return trunk + _HELD_OVER * 2.0
 
 
 func _add_hands(above: AboveSubject, dress: AboveDress, gear: AboveGear, has_weapon: bool, over: float) -> void:
@@ -123,24 +158,29 @@ func _add_hands(above: AboveSubject, dress: AboveDress, gear: AboveGear, has_wea
 	if has_weapon and s.frame.across > 0.0 and s.frame.is_blade_sliding:
 		_add(near, gear.paint_blade)
 		_add(on_hilt, gear.paint_held_hilt)
-		_add(far, dress.paint_hand.bind(SideRig.FAR))
+		_add_free_hand(far, dress, s, SideRig.FAR)
 		return
 	if has_weapon and s.v[SidePose.LOOSE] <= 0.0:
 		_add(near, gear.paint_weapon.bind(dress))
 		if SideGrip.holds(s, SideRig.FAR) or s.v[SidePose.HOLD] > 0.0 and s.v[SidePose.TWO] > 0.5:
 			return
-		_add(far, dress.paint_hand.bind(SideRig.FAR))
+		_add_free_hand(far, dress, s, SideRig.FAR)
 		return
 	if s.v[SidePose.LOOSE] > 0.0:
 		_add((above.get_depth(SideRig.TIP) + above.get_depth(SideRig.BUTT)) / 2.0, func() -> void: SideSpearPainter.paint(_brush, s))
 	if SideGrip.rests(s):
 		_add(on_hilt, SideGrip.paint_fist.bind(_brush, s, SideRig.NEAR))
-		_add(far, dress.paint_hand.bind(SideRig.FAR))
+		_add_free_hand(far, dress, s, SideRig.FAR)
 		return
 	for side: int in 2:
-		_add(near if side == SideRig.NEAR else far, dress.paint_hand.bind(side))
+		_add_free_hand(near if side == SideRig.NEAR else far, dress, s, side)
 	if not s.is_plain and s.v[SidePose.PROP] > 0.0 and not (s.is_full and s.is_front):
 		_add(near - 0.1, SideProps.paint_held.bind(_brush, s))
+
+
+func _add_free_hand(depth: float, dress: AboveDress, s: SideSubject, side: int) -> void:
+	if not SidePropHand.is_mine(s, side):
+		_add(depth, dress.paint_hand.bind(side))
 
 
 func _paint_load(s: SideSubject) -> void:

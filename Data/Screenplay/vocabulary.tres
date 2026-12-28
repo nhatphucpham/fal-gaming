@@ -1323,7 +1323,21 @@ prop_ways = Dictionary[String, StringName]({
 "thêm một": &"way.add",
 "cất": &"way.away",
 "bỏ": &"way.away",
-"dọn": &"way.away"
+"dọn": &"way.away",
+"dùng": &"way.use",
+"đưa ra": &"way.use",
+"dâng": &"way.use",
+"dâng lên": &"way.use",
+"trình ra": &"way.use",
+"chìa ra": &"way.use",
+"giơ": &"way.use",
+"giơ lên": &"way.use",
+"gảy": &"way.use",
+"thôi dùng": &"way.rest",
+"thôi gảy": &"way.rest",
+"thu về": &"way.rest",
+"hạ": &"way.rest",
+"hạ xuống": &"way.rest"
 })
 prop_holds = Dictionary[String, StringName]({
 "trên tay": &"hold.hand",

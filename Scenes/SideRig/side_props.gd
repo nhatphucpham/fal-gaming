@@ -33,7 +33,7 @@ static var _held: Dictionary[int, Callable] = {
 ## away from; under it, what it draws on the ground.
 static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
 	SideToys.paint_sketch(brush, s)
-	if s.carried != null and ((s.carried.is_on_back() and not s.is_back) or (not s.carried.is_on_back() and s.is_back)):
+	if s.carried != null and s.carried.is_behind(s):
 		SidePropHand.paint_all(brush, s, SidePropHand.Part.BEHIND, [SideRig.FAR, SideRig.NEAR])
 		s.carried.paint(brush, s)
 		SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [SideRig.FAR, SideRig.NEAR])
@@ -54,7 +54,7 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 	SideLoadPainter.paint(brush, s, SideLoadPainter.Place.MIDDLE)
 	if s.is_plain or s.is_full:
 		return
-	if s.carried != null and not s.carried.is_on_back():
+	if s.carried != null and not s.carried.is_on_back() and not s.carried.is_behind(s):
 		SidePropHand.paint_all(brush, s, SidePropHand.Part.BEHIND, [s.far, s.near])
 		s.carried.paint(brush, s)
 		SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [s.far])
@@ -65,7 +65,7 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 
 ## Seen from the front, over the body and under the forearms.
 static func paint_before_arms(brush: SideBrush, s: SideSubject) -> void:
-	if s.frame.held != null and s.is_front and s.is_full and not s.is_plain and not s.frame.held.hold.is_on_arms:
+	if s.frame.held != null and s.is_front and s.is_full and not s.is_plain and not s.frame.held.hold.is_on_arms and not s.carried.is_behind(s):
 		_paint_carried(brush, s)
 
 
@@ -79,7 +79,9 @@ static func paint_front(brush: SideBrush, s: SideSubject) -> void:
 	if s.is_plain:
 		return
 	if s.frame.held != null:
-		if s.is_front and s.is_full:
+		if s.is_above or s.carried.is_behind(s):
+			pass # AbovePainter has painted it among the arms, or paint_behind.
+		elif s.is_front and s.is_full:
 			if s.frame.held.hold.is_on_arms:
 				_paint_carried(brush, s)
 			SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [SideRig.FAR, SideRig.NEAR])

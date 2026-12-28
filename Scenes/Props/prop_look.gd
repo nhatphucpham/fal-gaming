@@ -31,6 +31,8 @@ var nearness := Vector3(0.0, 0.0, 1.0)
 var spread: float = 1.0
 ## Held aslant: lines are to be this much wider to look as wide as others.
 var line: float = 1.0
+## Sine of how steeply it is looked down on: round things show their inside.
+var tilt: float = 0.0
 
 
 func _init(asked_color := ScreenplayActor.NO_COLOR) -> void:
@@ -40,6 +42,11 @@ func _init(asked_color := ScreenplayActor.NO_COLOR) -> void:
 ## The colour asked for, or `usual`.
 func get_color(usual: Color) -> Color:
 	return color if color.a > 0.0 else usual
+
+
+## How much of its height is left when it is looked down on.
+func get_flat() -> float:
+	return sqrt(maxf(1.0 - tilt * tilt, 0.0))
 
 
 ## From a place on the ground, x along the stage and y towards us, to the

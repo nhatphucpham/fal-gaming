@@ -38,6 +38,11 @@ func show_cue(cue: ScreenplayCue, target: StageActor, origin_x: float, is_there:
 	if cue.way_id == AWAY:
 		_take_away(cue, target, origin_x)
 		return
+	if target != null and (cue.way_id == ScreenplayCue.USE_PROP or cue.way_id == ScreenplayCue.REST_PROP):
+		var has_it := _find_in_hands(cue, target)
+		if has_it != null:
+			_use(has_it, cue, is_there)
+			return
 	var spot := _find_spot(cue, origin_x)
 	var goal_x := target.position.x if target != null else spot.x
 	var piece := _find_nearest(cue.id, goal_x, target) if cue.way_id != ADD else null
@@ -55,6 +60,8 @@ func show_cue(cue: ScreenplayCue, target: StageActor, origin_x: float, is_there:
 		piece.holder = target
 		piece.carried = SideCarried.new(cue.id, cue.hold_id, piece.look.color)
 		piece.carried.is_coming = piece.is_gliding()
+		if cue.way_id == ScreenplayCue.USE_PROP:
+			_use(piece, cue, is_there)
 		target.puppet.carry(piece.carried)
 	piece.x = goal_x
 	piece.height = spot.y
@@ -101,6 +108,23 @@ func _take_away(cue: ScreenplayCue, target: StageActor, origin_x: float) -> void
 	if found != null:
 		_let_go(found)
 		_drop(found)
+
+
+# What `actor` has in their hands already and as the cue asks.
+func _find_in_hands(cue: ScreenplayCue, actor: StageActor) -> PropPiece:
+	for piece: PropPiece in _pieces:
+		if piece.id == cue.id and piece.holder == actor and not piece.carried.is_on_back() and cue.hold_id in [&"", piece.carried.hold_id]:
+			return piece
+	return null
+
+
+func _use(piece: PropPiece, cue: ScreenplayCue, is_there: bool) -> void:
+	piece.carried.use_goal = 1.0 if cue.way_id == ScreenplayCue.USE_PROP else 0.0
+	if cue.color.a > 0.0:
+		piece.look.color = cue.color
+		piece.carried.look.color = cue.color
+	if is_there:
+		piece.carried.settle()
 
 
 # Along the stage and how high: on top of another prop when the cue says so.
