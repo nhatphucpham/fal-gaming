@@ -492,6 +492,9 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_later.append([cue.start + 0.6, func() -> void:
 			_fx.play(&"fx.dust", actor.position)
 			_camera.shake(0.4)])
+	elif StageActions.STRUCK.has(cue.id) and not _is_answer(cue):
+		# Nobody is seen to strike.
+		StageBlows.play_struck(_fx, actor, cue.id)
 	elif cue.id == &"act.slam":
 		_later.append([cue.start + SLAM_SEC, _camera.shake.bind(0.65)])
 	elif cue.id == &"act.skill":
@@ -499,6 +502,12 @@ func _start_action(cue: ScreenplayCue) -> void:
 	elif cue.id == SideMoves.SWORD_WAVE:
 		_later.append([cue.start + cue.launch_sec, _launch_wave.bind(actor, target)])
 	_plan_blows(cue, actor, target)
+
+
+# Done because of the blow just before it, which brings the effects.
+func _is_answer(cue: ScreenplayCue) -> bool:
+	var index := _play.cues.find(cue)
+	return index > 0 and _play.cues[index - 1].answer_id == cue.id and _play.cues[index - 1].target == cue.actor
 
 
 # Where a move that leaves its place and comes back turns round.
@@ -560,13 +569,13 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 	var is_cut := StageActions.is_cut(cue.id, actor.actor)
 	if target == null or not is_instance_valid(target):
 		if is_cut:
-			_fx.play(&"fx.slash", actor.position + Vector2(actor.facing * 12.0, 0), 1.0, actor.position + Vector2(actor.facing * 60.0, 0))
+			StageBlows.play_slash(_fx, cue, actor, actor.position + Vector2(actor.facing * 12.0, 0), is_last)
 		return
 	var is_answered := is_last and cue.answer_id != &""
 	if cue.answer_id != &"act.hit_back":
 		target.face_toward(actor.position.x)
 	if is_cut:
-		_fx.play(&"fx.slash", target.position - Vector2(actor.facing * 10.0, 0), 0.9, target.position + Vector2(actor.facing * 60.0, 0))
+		StageBlows.play_slash(_fx, cue, actor, target.position - Vector2(actor.facing * 10.0, 0), is_last)
 	if cue.is_blocked:
 		_fx.play(&"fx.sparks", target.position - Vector2(actor.facing * 12.0, 0), target.get_scale_factor(), target.position + Vector2(actor.facing * 60.0, 0))
 		Sound.play(&"clash")
@@ -578,10 +587,7 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 	if is_wave:
 		_burst_wave(target)
 	else:
-		# A cut shows its slash; the hit behind it is small.
-		var shot := _fx.play(&"fx.hit", target.position, target.get_scale_factor(), target.position + Vector2(actor.facing, 0))
-		if is_cut:
-			shot.size *= 0.75
+		StageBlows.play_hit(_fx, target, actor.facing, StageBlows.is_piercing(cue.id, actor.actor), cue.answer_id if is_last else &"")
 	Sound.play(&"hit_heavy")
 	_audio.play_hurt(target.actor)
 	if not is_answered:

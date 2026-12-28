@@ -5,6 +5,10 @@ extends RefCounted
 ## effect runs towards +x. Frame effects use the same units, `frame` being
 ## all there is to see.
 
+## How a blade strikes, for its slash and the wound; DRIP is a wound that is
+## held, after the blow.
+enum Blow { CUT, HEAVY, THRUST, DRIP }
+
 var effect: StageEffect
 ## Where it happens, in stage units.
 var place: Vector2
@@ -27,6 +31,9 @@ var reach: float = 100.0
 var ground: float = 0.0
 ## Skin, its shade, hair and iris of whoever it is about.
 var tones: PackedColorArray
+var blow: Blow = Blow.CUT
+## The coat of whoever is struck.
+var cloth: Color = Color("8a6455")
 ## Which of its forms it takes; neighbours of a kind differ.
 var variant: int = 0
 ## Came by itself with a feeling: small, and no comic signs.

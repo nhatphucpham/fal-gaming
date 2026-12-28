@@ -1,38 +1,11 @@
 class_name FxFight
 extends RefCounted
-## Paints what blows leave behind: slashes, hits, sparks, dust, broken
+## Paints what blows leave behind: hits, sparks, dust, broken
 ## ground, and what flies.
 
 ## The sword wave, in rig units a second. Phúc asked for a fast one.
 const WAVE_SPEED: float = 650.0
 const _CRACK := Color("1d1220")
-const _CUTS: Array[Transform2D] = [
-	Transform2D(Vector2(1.0, 0.0), Vector2(0.0, 0.82), Vector2.ZERO),
-	Transform2D(Vector2(0.95, 0.17), Vector2(0.13, -0.74), Vector2.ZERO),
-	Transform2D(Vector2(1.1, -0.1), Vector2(0.03, 0.3), Vector2(0, 4)),
-	Transform2D(Vector2(0.66, 0.5), Vector2(-0.52, 0.68), Vector2.ZERO),
-]
-
-
-func slash(pen: FxPen, p: FxShot) -> void:
-	const FROM: float = -2.5
-	const TO: float = 1.05
-	const RADIUS: float = 58.0
-	var t := p.time
-	var head := FxPen.out(0.2 + t / 0.1)
-	var tail := FxPen.ease_in(FxPen.part(t, 0.1, 0.42))
-	var thick := RADIUS * 0.25 * (1.0 - FxPen.part(t, 0.14, 0.5))
-	# Down, up, level, steep.
-	var way: Transform2D = _CUTS[p.get_form(_CUTS.size())]
-	pen.at(way.origin, way.get_rotation(), way.get_scale())
-	pen.crescent(RADIUS + 1.0, FROM, TO, thick * 1.18, tail, head, p.colors[1])
-	pen.crescent(RADIUS, FROM, TO, thick, tail, head, p.colors[2])
-	pen.crescent(RADIUS - 0.6, FROM + 0.07, TO - 0.03, thick * 0.62, tail, head, Color.WHITE)
-	for index: int in 7:
-		if head > index / 7.0:
-			var angle := lerpf(FROM, TO, (index + 0.5) / 7.0)
-			pen.star(Vector2.from_angle(angle) * (RADIUS + 3.0 + 32.0 * FxPen.out(t / 0.4) * FxPen.rnd(index + 2)), 4.0 * (1.0 - t / 0.5), 4, 0.25, angle, p.colors[4])
-	pen.home()
 
 
 ## The whole way is flown at WAVE_SPEED; the dust it raised settles later.
@@ -71,15 +44,38 @@ func sword_wave(pen: FxPen, p: FxShot) -> void:
 	pen.heap(puffs, Color.TRANSPARENT, earth[2], earth[3])
 
 
-## A star, two crossed splinters, or a ring that breaks.
+## A blunt blow: a star, waves going through, crossed splinters, a thud, or
+## a ring that breaks.
 func hit(pen: FxPen, p: FxShot) -> void:
-	match p.get_form(3):
-		0:
-			_hit_star(pen, p)
-		1:
-			_hit_cross(pen, p)
-		_:
-			_hit_ring(pen, p)
+	[_hit_star, _hit_waves, _hit_cross, _hit_thud, _hit_ring][p.get_form(5)].call(pen, p)
+
+
+# The force goes on through the body.
+func _hit_waves(pen: FxPen, p: FxShot) -> void:
+	var t := p.time
+	pen.dot(Vector2.ZERO, 13.0 * (1.0 - FxPen.part(t, 0.0, 0.12)), Color.WHITE)
+	for index: int in 3:
+		var age := t - 0.06 * index
+		if age > 0.0:
+			var left := 1.0 - FxPen.part(age, 0.06, 0.36)
+			pen.at(Vector2(-14.0 + 52.0 * FxPen.out(age / 0.34), 0), 0.0, Vector2(0.55, 1.0))
+			pen.crescent(24.0 + 5.0 * index, -1.2, 1.2, 8.0 * left, 0.0, 1.0, p.colors[4 if index == 0 else 3])
+	pen.home()
+
+
+# Dull: dust out of the clothes, and lines that close in on it.
+func _hit_thud(pen: FxPen, p: FxShot) -> void:
+	var t := p.time
+	var left := 1.0 - FxPen.part(t, 0.05, 0.28)
+	for index: int in 9:
+		var way := Vector2.from_angle(index * TAU / 9.0 + 0.5 * FxPen.rnd(index))
+		pen.streak(way * (48.0 + 14.0 * FxPen.rnd(index + 3)), -way * 24.0 * FxPen.out(0.3 + t / 0.12), 2.2 * left, p.colors[4])
+	var earth := FxPalette.get_set(&"earth")
+	var puffs := PackedVector3Array()
+	for index: int in 9:
+		var way := Vector2.from_angle(-1.2 + 2.0 * FxPen.rnd(index + 9)) * (10.0 + 34.0 * FxPen.rnd(index + 15)) * FxPen.out(t / 0.4)
+		puffs.append(Vector3(way.x, way.y, (4.0 + 5.0 * FxPen.rnd(index + 21)) * minf(1.0, t * 20.0) * (1.0 - FxPen.part(t, 0.12, 0.55))))
+	pen.heap(puffs, earth[0], earth[3], earth[4], 1.8)
 
 
 func _hit_cross(pen: FxPen, p: FxShot) -> void:

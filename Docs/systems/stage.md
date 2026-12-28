@@ -77,6 +77,11 @@ does not use the battle simulation.
   a painter picks its shape with `get_form(count)`, and `FxPen.rnd` shifts
   with it. The count starts from the scene's place in the script, so the same
   film always looks the same.
+- `StageBlows` picks what a blow brings: `fx.slash` with a `FxShot.blow` (cut,
+  the heavy end of a series, thrust) in the light of the striker's coat, then
+  `fx.wound` for a blade or an arrow and `fx.hit` for the rest, moved to where
+  the target's answer (`act.hit_face`...) says. Stone, wood, ghosts and demons
+  bleed in a colour of their own.
 - An effect takes a colour ("màu xanh"), a length ("trong 3 giây") and a
   place. One with `needs_actor()` (eyes, ashes, afterimages) is refused
   without a character.
