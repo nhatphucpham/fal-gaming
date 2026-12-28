@@ -78,8 +78,9 @@
 - `Systems/Screenplay/` reads screenplays (see
   [Screenplay](systems/screenplay.md)); `Scenes/Stage/` performs them and
   `Scenes/Studio/` is the studio to play and edit them, with its own theme,
-  icons and fonts (see [Studio](systems/studio.md)). `Scenes/SideRig/` is the side-view figure of
-  films (see [Side rig](systems/side_rig.md)), drawn with the native
+  icons and fonts (see [Studio](systems/studio.md)). `Scenes/SideRig/` is the
+  side-view figure of films and their animals (see
+  [Side rig](systems/side_rig.md) and [Beasts](systems/beasts.md)), drawn with the native
   `ShapeCanvas` (`Native/src/shapes/`).
   `Systems/Film/` and `Native/src/film/` make video files of them inside the
   app (see [Film export](systems/film_export.md)), and

@@ -36,6 +36,7 @@ enum {
 	LIPS, BROW, TEAR, LOOK_X, LOOK_Y, PUFF, JAW, ## A face a clip makes, see SideChildFace and SideElderFace; EYES says more there too.
 	WHIRL, SKETCH, FLARE, ## How far a pinwheel has turned and a drawing on the ground has come, see SideToys; the skirt spread by a spin.
 	SHAKE, ## How hard it shivers.
+	ASTRIDE, ## In the saddle: the far leg is behind the horse. SideSeat sets it.
 	WARD, ## How far a dome of light stands before the body, see SideLight.
 	SHIELD, SLUNG, SK, ST, FAN, APART, ## It has a shield; 1 on the back, 0 in the far hand; how far that is turned to us and tilted back; how far a spear leans out, seen from the front; how far the feet stand apart there.
 	CLOSE, ## How much of the way to a target it has covered before its blows, 0..1; see SideMotion.approach.

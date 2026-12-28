@@ -86,6 +86,8 @@ private:
 	struct Clip {
 		// Convex, turning from +x to +y.
 		std::vector<std::vector<Vector2>> parts;
+		// One per part.
+		std::vector<Rect2> part_bounds;
 		// Pairs of points: the border.
 		std::vector<Vector2> edges;
 		Rect2 bounds;
@@ -126,6 +128,7 @@ private:
 	Color sample(const Vector2 &p_at) const;
 	// Without repeated points and those the eye would not miss.
 	Line thinned(const Line &p_points, bool p_closed) const;
+	static Line grown(const Line &p_points, float p_by);
 	Line placed(const PackedVector2Array &p_points) const;
 	static Shape cut_half(const Shape &p_shape, const Vector2 &p_origin, const Vector2 &p_normal);
 };

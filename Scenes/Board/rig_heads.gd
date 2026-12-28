@@ -113,16 +113,10 @@ static func hood(mesh: RigMesh, args: RigPiece.Args) -> void:
 	mesh.fill(RigPath.new().ellipse(1.4, -10.6, 4.6, 1.7, 0, PI, 0), RigPalette.HAIR)
 
 
-## The mage's pointed drooping hat and white beard (Pháp); without the
-## beard the hair takes the race's colour.
-static func mage_hat(mesh: RigMesh, args: RigPiece.Args, has_beard: bool = true) -> void:
+## The mage's pointed drooping hat and white beard (Pháp).
+static func mage_hat(mesh: RigMesh, args: RigPiece.Args) -> void:
 	var sway := args.sway * 0.6
-	if not has_beard:
-		if args.view == RigSolver.VIEW_BACK:
-			mesh.fill(RigPath.new().arc(0, -8, 7, 0, 7), RigPalette.HAIR)
-		else:
-			hair_front(mesh, RigPalette.HAIR)
-	elif args.view == RigSolver.VIEW_BACK:
+	if args.view == RigSolver.VIEW_BACK:
 		mesh.fill(RigPath.new().arc(0, -8, 7, 0, 7), RigPalette.BEARD_BACK)
 		var strands := RigPath.new()
 		for x: float in [-3.4, 0.0, 3.4]:

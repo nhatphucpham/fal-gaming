@@ -63,6 +63,12 @@ such as `scenes[0].steps[2]`.
 - Children hold no weapons and do not fight.
 - `build.apron`, `build.silk` and `build.monk` are only for a man who is
   `body.stout`. `build.modern` is only for slim adults.
+- An animal is a character whose only trait is one of `beasts`: `"traits":
+  ["tiger"]`. It wears and holds nothing. Every animal can do
+  {{animal_actions}}; the list `beasts` says what each does besides.
+- A rider has a word of `mounts` among the traits, such as `cưỡi ngựa`, and a
+  spear unless given another weapon. Whatever needs both feet on the ground is
+  a problem.
 - Every scene begins with an empty stage. Let characters come in with
   `act.enter`, or use `act.stand` for those who are there from the start.
 - `x` is an exact place, for `act.stand`, `act.appear`, `act.enter`, `act.walk` and

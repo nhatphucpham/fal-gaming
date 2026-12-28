@@ -66,7 +66,6 @@ static func get_palette(race_id: StringName, look: Dictionary) -> Dictionary:
 		[SKIN, look["skin"]], [TUNIC, look["tunic"]], [TUNIC_DARK, look["tunic_dark"]],
 		[HORSE, look["mount"]], [HORSE_DARK, look["mount_dark"]], [HAIR, look["hair"]],
 	]
-	pairs.append_array(look.get("swaps", []))
 	for pair: Array in pairs:
 		var from: Color = pair[0]
 		var to: Color = pair[1]

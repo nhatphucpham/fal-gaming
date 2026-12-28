@@ -258,8 +258,9 @@ the body. They start when the key ends (`swing` and `gravity` when it
 starts), live as long as `SideFx`'s table says and are painted behind or
 before the figure in the same draw call. A clip that gathers strength
 (`gravity`) breaks stone with each of its blows. `ink` starts the ink, `burst`
-ends it; leaving the clip drops it. An unknown kind is passed over: the
-spear critical's tiger (`ho`, `homat`) waits for its painter.
+ends it; leaving the clip drops it. An unknown kind is passed over.
+The spear critical's tiger is two kinds, `tiger_shadow` while strength
+gathers and `tiger` when it springs (`SideTigerFx`).
 
 The pose's `prop` puts a thing in the near hand, along the line a blade
 would have; `use` opens, tips or turns it. `table` and `set` bring the
@@ -294,7 +295,7 @@ there (`SideMotion.Posture`).
 | Hair | an entry in `SideLook.Hair`, a `SideHairCut.Kind` with its lines and the head's `_CUTS`, its loose strands in `SideCords`, its word in a `SideWardrobe` |
 | A head | a `SideHead` in `Head/`, a `SideBody.Head` entry and its line in `SideHeads` |
 | A hat | an entry in `SideLook.Hat`, its outline in `SideHatLines` and painter in `SideHat`, its word in `SideCasting.HATS` |
-| A people | an entry in `SideLook.Race`, its outlines in `SideRace`, its word in `SideCasting.RACES`, its colours in `StageLook.RACES` |
+| A people | an entry in `SideLook.Race`, its outlines in `SideRace`, its word in `SideCasting.RACES`, its colours in `SideCasting.RACE_COLORS` |
 | A weapon | an entry in `SideLook.Weapon`, a `SideWeapon` with its clips, an entry in `SideWeapon.get_weapon` and in `SideCasting.WEAPONS`, its painter |
 | A move | a key list in one of the clip files and, for scripts, an entry in `SideMoves` |
 | An effect | a row in `SideFx`'s table and a function that paints it, its name in a key's `fx` |
@@ -354,8 +355,6 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.
 - A figure that fades in shows its overlapping pieces.
-- Riders ("cưỡi ngựa") keep the board's figure: a horse seen from the side
-  needs a skeleton of its own.
 - Strong, stout and poor women share the woman's slender body; a poor one
   only has worn cloth. Modern clothes are cut for grown women and slender
   men.
@@ -368,7 +367,6 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
   actions yet.
 - Of the swordsman's preview, the dash through bamboo, the leap, and the
   paper background and seal of his critical are not ported.
-- The spear critical's tiger is not drawn; it breaks stone like the fists'.
 - Writing at the desk is mirrored while the writer faces left; the sheet
   shown at the end always reads right.
 - The poor man of the reference also carries a sack of rice; that needs

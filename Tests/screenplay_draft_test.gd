@@ -64,7 +64,7 @@ func _describe(cue: ScreenplayCue) -> Array:
 
 # Reads `line`, writes it from scratch and over itself, reads that.
 func _check_line(line: String) -> void:
-	var head := "Nhân vật Lan: nữ, kiếm\nNhân vật Hùng Anh: nam, thương\n"
+	var head := "Nhân vật Lan: nữ, kiếm\nNhân vật Hùng Anh: nam, thương\nNhân vật Ngựa: con ngựa\nNhân vật Hổ: con hổ\nNhân vật Vịt: con vịt\n"
 	var read := ScreenplayParser.parse(head + line)
 	if not read.is_valid():
 		_check(false, "\"%s\" reads: %s" % [line, read.problems])
@@ -79,9 +79,13 @@ func _test_writer() -> void:
 	var words := ScreenplayVocabulary.load_default()
 	for phrase: String in words.actions:
 		if words.actions[phrase] != &"act.skill":
-			_check_line("+ Lan %s" % phrase)
-			_check_line("Lan %s Hùng Anh" % phrase)
-			_check_line("Lan %s bên trái trong 2.5 giây" % phrase)
+			var doer := "Lan"
+			for animal: Array in [["Ngựa", &"horse"], ["Hổ", &"tiger"], ["Vịt", &"duck"]]:
+				if ScreenplayBeasts.ANIMAL_ONLY.has(words.actions[phrase]) and ScreenplayBeasts.can_do(animal[1], words.actions[phrase]):
+					doer = animal[0]
+			_check_line("+ %s %s" % [doer, phrase])
+			_check_line("%s %s Hùng Anh" % [doer, phrase])
+			_check_line("%s %s bên trái trong 2.5 giây" % [doer, phrase])
 	for phrase: String in words.skills:
 		_check_line("Lan tung %s vào Hùng Anh" % phrase)
 	for phrase: String in words.moods:
@@ -247,7 +251,16 @@ func _test_forms() -> void:
 		actor_form._set_body(body_id)
 		actor_form.refresh()
 		_check(not actor_form._done_button.disabled, "a new character may be %s: %s" % [body_id, actor_form._notice.text])
-	actor.name = "Lan"
+	for mount_id: StringName in words.mounts.values():
+		actor_form._set_mount(mount_id)
+		actor_form.refresh()
+		_check(not actor_form._done_button.disabled, "a new character may ride %s: %s" % [mount_id, actor_form._notice.text])
+	for beast_id: StringName in ScreenplayBeasts.OWN:
+		actor_form._set_beast(beast_id)
+		actor_form.refresh()
+		_check(not actor_form._done_button.disabled and actor_form.actor.beast_id == beast_id, "a new character may be a %s: %s" % [beast_id, actor_form._notice.text])
+	_check(StudioChoices.find_phrase(StudioChoices.get_actions(words, actor_form.actor), &"act.bow") == "", "an animal is not offered a bow")
+	actor_form.actor.name = "Lan"
 	actor_form.refresh()
 	_check(actor_form._done_button.disabled, "a name is given once")
 	actor_form.free()

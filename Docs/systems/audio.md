@@ -19,7 +19,7 @@ on events; the simulation never does, and nothing ever waits for a sound.
 ## Data
 
 `SoundData`: `id` (`coin`, `music_prep`), `stream`, `volume_db` (-40..6),
-`is_music`. The bank has 44 effects (`ui_tap`, `coin`, `card_flip`, `buy`,
+`is_music`. The bank has 66 effects (`ui_tap`, `coin`, `card_flip`, `buy`,
 `sell`, `merge`, `level_up`, `timer_tick`, `battle_drum`, `hit_light`,
 `hit_heavy`, `arrow`, `spell`, `skill_cast`, `block`, `charge`, `death`,
 `formation_on`, `formation_break`, `petrify`, `win`, `lose`, `epiphany`,
@@ -30,15 +30,37 @@ cart rolling); and for the tactics fog `fog_reveal`, `ambush`,
 `weather_turn`, aliases in `ALIASES` that play the `spell`, `petrify` and
 `epiphany` files at their own volumes) for the [stage](stage.md) `swing`,
 `clash`, `sword_draw`, `thunder`, `fire_whoosh`, `boom`, `ice_crack`,
-`gong`, `bell`, `heartbeat`, `footstep` and `wind_gust`; and 4 music loops
+`gong`, `bell`, `heartbeat`, `footstep` and `wind_gust`; 22 recorded
+animal sounds (below); and 4 music loops
 (`music_prep`, `music_battle`, `music_sad`, `music_tense`).
 
-All are 16-bit mono 22050 Hz WAVs made by `Tools/make_sfx.gd` from code
+All are 16-bit mono 22050 Hz WAVs, and all but the animals are made by `Tools/make_sfx.gd` from code
 (tones, noise, envelopes; effects end with a 6 ms fade, everything is
 normalised to -1.9 dBFS). The music loops are 4 s WAVs with a `smpl` loop
 chunk, which Godot's importer turns into a forward loop. Sizes: effects
 1.2 MB in all, music 1.2 MB. OGG would be smaller but Godot cannot
 write it, so the loops are WAV. The files are tracked with Git LFS.
+
+### Recorded animals
+
+Cut, cleaned of noise and levelled from recordings in the public domain
+(CC0), so films may use them without a credit; 1.1 MB in all. Their volumes
+are in `RECORDED` in `Tools/make_sfx.gd`; [Beasts](beasts.md) says when each
+is heard.
+
+| Sounds | Recording |
+| --- | --- |
+| `horse_neigh`, `tiger_roar`, `wolf_howl` | archive.org `SSE_Library_ANIMALS` (USC, Sunset Editorial) |
+| `horse_snort` | archive.org `Red_Library_Animals_Horses_1`, R13-04 |
+| `cow_moo`, `buffalo_moo`, `tiger_snarl`, `cat_meow` | archive.org `GOLD_TAPE_12_Animals`, G12-16, G12-16, G12-45, G12-36 |
+| `pig_grunt`, `pig_squeal` | archive.org `Red_Library_Animals_Farm`, R01-56, R01-69 |
+| `dog_bark`, `dog_snarl`, `dog_whimper` | archive.org `Red_Library_Animals_Dogs`, R01-52, R01-17, R01-13 |
+| `rooster_crow`, `hen_cluck`, `hen_squawk`, `duck_quack`, `wing_flap` | archive.org `Red_Library_Animals_Birds`, R01-73, R01-58, R05-05, R30-32, R21-40b |
+| `cat_hiss` | archive.org `Designers-Choice-Collection-Animals` (Nicholas A. Judy), CU_Hiss |
+| `fox_bark`, `fox_scream`, `heron_croak` | iNaturalist sounds 839122, 1714462, 1977690 |
+
+`tiger_roar` is a lion and `buffalo_moo` the cow played slower: no free
+recording of the real ones was found.
 
 ## Behaviour
 
@@ -93,19 +115,21 @@ Presentation code calls `Sound`, not `Audio`: scripts run with `--script`
 Add a recipe to `EFFECTS` or `MUSIC` in `Tools/make_sfx.gd` (or an alias to
 `ALIASES`) and run it (see [build.md](../build.md)); it rewrites the WAVs
 and the bank, aliases included. A recorded WAV
-can be dropped in `Assets/Sfx/` and listed in the bank instead.
+goes in `Assets/Sfx/` and into `RECORDED` with its volume; note its source
+and licence above.
 
 ## Tests
 
-`Tests/audio_test.gd`: the bank (44 + 4, looping music), an unknown id
+`Tests/audio_test.gd`: the bank (66 + 4, looping music), an unknown id
 warning once, the cooldown and voice limit (on a clock the test holds, so
 a loaded machine cannot break it), the web lock, mute saved and
 read back (to a test settings file). Nobody has listened to the sounds; the
-generator's output was checked by header, length, peak and silence only.
+generator's output was checked by header, length, peak and silence only,
+and the recorded ones by spectrogram.
 
 ## Known limits
 
-- Synthesised placeholders, not recorded or composed audio.
+- All but the animals are synthesised placeholders.
 
 ## iPhone
 

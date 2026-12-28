@@ -18,7 +18,7 @@ const USES: Dictionary[String, String] = {
 	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair)", "spots": "steps[].spot",
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "effects": "steps[].effect",
 	"skills": "steps[].skill, with act \"act.skill\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "levels": "steps[].level",
-	"transitions": "scenes[].transition", "voices": "cast[].voice, steps[].voice",
+	"transitions": "scenes[].transition", "beasts": "cast[].traits, alone: the character is an animal", "mounts": "cast[].traits of a rider, by the Vietnamese word only", "voices": "cast[].voice, steps[].voice",
 }
 
 
@@ -84,6 +84,10 @@ static func _describe_words(table: String) -> Array[Dictionary]:
 		by_id[id] = {"word": phrase, "also": [], "id": "#" + (id as Color).to_html(false) if id is Color else String(id)}
 		if table == "actions" and ScreenplayParser.VIOLENT_ACTIONS.has(id):
 			by_id[id]["not_for_children"] = true
+		if table == "actions" and ScreenplayBeasts.ANIMAL_ONLY.has(id):
+			by_id[id]["animals_only"] = true
+		if table == "beasts":
+			by_id[id]["can_do"] = ScreenplayBeasts.COMMON + ScreenplayBeasts.OWN[id]
 	# A voice is one of many with the same gender, not another word for it.
 	if table == "voices":
 		return _list_voices(phrases)

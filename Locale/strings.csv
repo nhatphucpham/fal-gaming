@@ -1074,6 +1074,7 @@ STUDIO_TIME,Thời gian,Time of day
 STUDIO_WEATHER,Thời tiết,Weather
 STUDIO_TRANSITION,Chuyển cảnh,Transition
 STUDIO_NAME,Tên,Name
+STUDIO_BEAST,Con vật,Animal
 STUDIO_GENDER,Giới tính,Gender
 STUDIO_BODY,Dáng người,Body
 STUDIO_WEAPON,Cầm gì,Carries
@@ -1093,12 +1094,14 @@ STUDIO_SKIN,Màu da,Skin
 STUDIO_EYES,Màu mắt,Eyes
 STUDIO_SIZE,Tầm vóc,Size
 STUDIO_RACE,Chủng tộc,Race
+STUDIO_MOUNT,Cưỡi,Rides
 STUDIO_ACTIONS_COME,Đi lại,Coming and going
 STUDIO_ACTIONS_MEET,Với người khác,With others
 STUDIO_ACTIONS_FEEL,Cảm xúc,Feelings
 STUDIO_ACTIONS_FIGHT,Giao đấu,Fighting
 STUDIO_ACTIONS_BODY,Tư thế,Postures
 STUDIO_ACTIONS_LIFE,Đời thường,Everyday
+STUDIO_ACTIONS_BEAST,Con vật,Animals
 STUDIO_TEMPLATES_ABOUT,"Chọn một phim mẫu gần với ý của bạn, rồi đổi nhân vật và lời thoại.","Pick the film closest to your idea, then change its characters and lines."
 STUDIO_IMPORT_ABOUT,"Dán kịch bản dạng JSON hoặc dạng chữ, hoặc chọn tệp .json, .txt.","Paste a script as JSON or text, or choose a .json or .txt file."
 STUDIO_IMPORT_PASTE,Dán,Paste

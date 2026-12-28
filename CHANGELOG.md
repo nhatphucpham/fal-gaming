@@ -9,6 +9,21 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: nineteen animals from the side: horses (brown, white, black),
+  buffalo, cow, pig, tiger, white tiger, cat, two dogs, wolf, fox, the
+  nine-tailed white fox, rooster, hen, two ducks and heron ("Nhân vật Hổ: con
+  hổ"). They walk, run, call, fight, lie down, get hurt and can speak lines.
+- Films: animals are heard, from real recordings: they neigh, moo, grunt,
+  roar, meow, bark, howl, crow, cluck, quack and croak as their mouths open,
+  snarl when they strike, cry out when hurt, and birds beat their wings.
+  "Âm thanh:" knows them too ("hổ gầm", "ngựa hí", "gà gáy"...).
+- Films: animals move at the pace their gaits were drawn for, and their
+  outlines stay smooth in close-ups.
+- Nine actions only animals do: "gầm" (or "hí", "sủa", "gáy"...), "gặm cỏ",
+  "nằm", "rình", "chạy kiệu", "bay", "vỗ cánh", "chồm" and "vồ".
+- Films: anyone can ride a brown, white or black horse ("cưỡi ngựa trắng") with
+  their own body, clothes and weapon.
+- Films: the strong man's spear "chí mạng" now calls up its tiger of flame.
 - A Windows installer, in Vietnamese and without administrator rights; it
   installs over an older version and keeps scripts and settings.
 - Xưởng phim: "Xuất phim" makes the video right in the app, 1080p or 720p,
@@ -221,11 +236,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: archers, mages with a glowing staff, shield bearers, armour ("giáp"),
   helmets, hoods, crowns, cone and wizard's hats, men in modern clothes, strong,
   stout and poor women, small men, and the wolf, fox, demon, dragon, stone,
-  wood and ghost peoples are now played by the side-view figures too. Only
-  riders keep the old one. Any hat goes on anyone, children included.
+  wood and ghost peoples are now played by the side-view figures too. Any hat
+  goes on anyone, children included.
 
 ### Changed
 
+- Films: riders are the same side-view figures as everyone else, on a horse of
+  their own; the camera leaves room for a horse, and figures are drawn faster.
 - Films: a hand on a weapon shows what the view lets us see of it: from the
   side the back of the hand and the ends of the fingers, from the front the
   whole grip, from behind no fingers.

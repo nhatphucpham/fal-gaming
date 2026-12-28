@@ -178,7 +178,7 @@ Git.
 - [System doc template](Docs/systems/_template.md)
 - Systems: [Screenplay](Docs/systems/screenplay.md),
   [Screenplays for agents](Docs/systems/screenplay_agents.md),
-  [Stage](Docs/systems/stage.md), [Side rig](Docs/systems/side_rig.md), [SimClock](Docs/systems/sim_clock.md), [Battle](Docs/systems/battle.md),
+  [Stage](Docs/systems/stage.md), [Side rig](Docs/systems/side_rig.md), [Beasts](Docs/systems/beasts.md), [SimClock](Docs/systems/sim_clock.md), [Battle](Docs/systems/battle.md),
   [Board](Docs/systems/board.md), [Battle playback](Docs/systems/battle_playback.md),
   [Run](Docs/systems/run.md), [Skill](Docs/systems/skill.md),
   [Synergy](Docs/systems/synergy.md), [Formation](Docs/systems/formation.md),

@@ -1,13 +1,11 @@
 class_name SideCasting
 extends RefCounted
-## Who of a screenplay's cast is played by the side-view rig, and dressed
-## how. Each type of body has a wardrobe (SideWardrobe): which clothes and
-## hair are drawn for it, by the words of a script. For a word it has
-## nothing for it wears its usual. Riders keep the board's figure, a horse
-## is not drawn from the side.
+## How the people of a screenplay's cast are dressed on the side-view rig,
+## riders too; animals are BeastCasting's. Each type of body has a wardrobe
+## (SideWardrobe): which clothes and hair are drawn for it, by the words of
+## a script. For a word it has nothing for it wears its usual.
 ## [codeblock]
-## if SideCasting.fits(actor):
-## 	figure = SideFigure.new(SideCasting.make_look(actor))
+## figure = SideFigure.new(SideCasting.make_look(actor))
 ## [/codeblock]
 
 const WEAPONS: Dictionary[StringName, SideLook.Weapon] = {
@@ -28,14 +26,26 @@ const RACES: Dictionary[StringName, SideLook.Race] = {
 	&"race.human": SideLook.Race.HUMAN, &"race.wolf": SideLook.Race.WOLF, &"race.fox": SideLook.Race.FOX, &"race.demon": SideLook.Race.DEMON,
 	&"race.dragon": SideLook.Race.DRAGON, &"race.stone": SideLook.Race.STONE, &"race.wood": SideLook.Race.WOOD, &"race.ghost": SideLook.Race.GHOST,
 }
+## Skin, hair and eyes; people have their wardrobe's.
+const RACE_COLORS: Dictionary[StringName, Array] = {
+	&"race.wolf": [Color("8f7f6e"), Color("6b5d50"), Color("e0a02c")], &"race.fox": [Color("d98445"), Color("8c4322"), Color("4f8f4a")],
+	&"race.demon": [Color("b8615a"), Color("2a1c2c"), Color("e8c02c")], &"race.dragon": [Color("6fa79a"), Color("23414a"), Color("d99a1e")],
+	&"race.stone": [Color("a7a29a"), Color("6b665f"), Color("58b0c8")], &"race.wood": [Color("a98a62"), Color("4d6a34"), Color("5f8f3a")],
+	&"race.ghost": [Color("cfdde6"), Color("e8eef2"), Color("6a8fc0")],
+}
 
 
-static func fits(actor: ScreenplayActor) -> bool:
-	return RACES.has(actor.race_id) and WEAPONS.has(actor.class_id)
+## Nothing to strike with for those who never do, whatever the script says.
+static func get_weapon_kind(actor: ScreenplayActor) -> SideLook.Weapon:
+	var kind := WEAPONS[actor.class_id]
+	# A cane or a broom stands on the ground, which a rider cannot reach.
+	if get_body(actor).is_harmless or (actor.is_mounted() and kind in [SideLook.Weapon.CANE, SideLook.Weapon.BROOM]):
+		return SideLook.Weapon.NONE
+	return kind
 
 
 static func get_weapon(actor: ScreenplayActor) -> SideWeapon:
-	return SideWeapon.get_weapon(_get_weapon_kind(actor))
+	return SideWeapon.get_weapon(get_weapon_kind(actor))
 
 
 static func get_body(actor: ScreenplayActor) -> SideBody:
@@ -52,7 +62,7 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	look.body = wardrobe.body
 	look.race = RACES[actor.race_id]
 	if look.race != SideLook.Race.HUMAN:
-		_color_race(look.palette, StageLook.RACES[actor.race_id])
+		_color_race(look.palette, RACE_COLORS[actor.race_id])
 	_do_hair(look, actor, wardrobe)
 	_put_hat(look, actor, wardrobe)
 	look.has_flower = wardrobe.has_flower
@@ -71,10 +81,10 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	return look
 
 
-static func _color_race(palette: SidePalette, race: Dictionary) -> void:
-	palette.tint_skin(race["skin"])
-	palette.dye_hair(race["hair"])
-	palette.colors[SidePalette.IRIS] = race["eyes"]
+static func _color_race(palette: SidePalette, colors: Array) -> void:
+	palette.tint_skin(colors[0])
+	palette.dye_hair(colors[1])
+	palette.colors[SidePalette.IRIS] = colors[2]
 
 
 # Who carries a shield and is given no clothes comes armoured.
@@ -86,7 +96,7 @@ static func _dress(actor: ScreenplayActor, wardrobe: SideWardrobe) -> SideLook:
 		outfit = wardrobe.under_armor
 	elif has_color and actor.dress_id == &"":
 		outfit = wardrobe.coat
-	var look := SideLook.new(outfit, _get_weapon_kind(actor))
+	var look := SideLook.new(outfit, get_weapon_kind(actor))
 	look.has_armor = has_armor
 	look.palette.dye(wardrobe.dyes.get(outfit, {}))
 	if _is_soldier(actor) and wardrobe.body == SideBodies.Kind.WOMAN:
@@ -112,7 +122,7 @@ static func _put_hat(look: SideLook, actor: ScreenplayActor, wardrobe: SideWardr
 
 
 static func _is_soldier(actor: ScreenplayActor) -> bool:
-	return SideLook.SHIELDS.has(_get_weapon_kind(actor)) and actor.dress_id == &"" and actor.coat_color.a <= 0.0
+	return SideLook.SHIELDS.has(get_weapon_kind(actor)) and actor.dress_id == &"" and actor.coat_color.a <= 0.0
 
 
 # A man of no given type is slender: a swordsman when he is armed, but a
@@ -123,8 +133,3 @@ static func _get_wardrobe(actor: ScreenplayActor) -> SideWardrobe:
 	if type == &"":
 		type = &"body.scholar" if actor.class_id in [&"class.plain", &"class.mage", &"class.wand"] else &"body.swordsman"
 	return SideWardrobe.get_wardrobe(type, actor.gender)
-
-
-# Nothing to strike with for those who never do, whatever the script says.
-static func _get_weapon_kind(actor: ScreenplayActor) -> SideLook.Weapon:
-	return SideLook.Weapon.NONE if get_body(actor).is_harmless else WEAPONS[actor.class_id]

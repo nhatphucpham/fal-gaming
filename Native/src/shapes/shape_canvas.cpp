@@ -42,6 +42,14 @@ Vector2 left_of(const Vector2 &p_along) {
 	return Vector2(-p_along.y, p_along.x);
 }
 
+Rect2 bounds_of(const std::vector<Vector2> &p_points) {
+	Rect2 bounds(p_points[0], Vector2());
+	for (const Vector2 &point : p_points) {
+		bounds.expand_to(point);
+	}
+	return bounds;
+}
+
 float signed_area(const std::vector<Vector2> &p_points) {
 	float area = 0.0f;
 	const int count = int(p_points.size());
@@ -401,7 +409,12 @@ PackedVector2Array ShapeCanvas::offset(const PackedVector2Array &p_points, const
 ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, bool p_is_cut) const {
 	Clip clip;
 	clip.is_cut = p_is_cut;
-	const Line outline = thinned(placed(p_points), true);
+	Line outline = thinned(placed(p_points), true);
+	if (!p_is_cut && outline.size() >= 3) {
+		// Half the soft edge of the shape it follows belongs to it, or that
+		// shape's colour shows as a hairline around everything clipped to it.
+		outline = grown(outline, feather * 0.5f);
+	}
 	Geometry2D *geometry = Geometry2D::get_singleton();
 	const auto add = [&](const Line &p_part) {
 		const std::vector<Corners> parts = split_convex(p_part);
@@ -410,6 +423,7 @@ ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, boo
 			for (const int corner : part) {
 				corners.push_back(p_part[corner]);
 			}
+			clip.part_bounds.push_back(bounds_of(corners));
 			clip.parts.push_back(corners);
 		}
 		for (size_t i = 0; !parts.empty() && i < p_part.size(); i++) {
@@ -427,12 +441,22 @@ ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, boo
 				}
 			}
 		}
-		clip.bounds = Rect2(outline[0], Vector2());
-		for (size_t i = 1; i < outline.size(); i++) {
-			clip.bounds.expand_to(outline[i]);
-		}
+		clip.bounds = bounds_of(outline);
 	}
 	return clip;
+}
+
+// A closed outline with every point moved `p_by` out.
+ShapeCanvas::Line ShapeCanvas::grown(const Line &p_points, float p_by) {
+	const int count = int(p_points.size());
+	const float outward = signed_area(p_points) > 0.0f ? -p_by : p_by;
+	Line out(count);
+	for (int i = 0; i < count; i++) {
+		const Vector2 before = left_of((p_points[i] - p_points[(i + count - 1) % count]).normalized());
+		const Vector2 after = left_of((p_points[(i + 1) % count] - p_points[i]).normalized());
+		out[i] = p_points[i] + (before + after).normalized() * outward;
+	}
+	return out;
 }
 
 // The soft edge around a filled outline.
@@ -441,14 +465,8 @@ void ShapeCanvas::add_ring(const Line &p_points, const Color &p_color) {
 	if (count < 3 || feather <= 0.0f) {
 		return;
 	}
-	const float outward = signed_area(p_points) > 0.0f ? -feather : feather;
 	const Color clear(p_color, 0.0f);
-	std::vector<Vector2> outer(count);
-	for (int i = 0; i < count; i++) {
-		const Vector2 before = left_of((p_points[i] - p_points[(i + count - 1) % count]).normalized());
-		const Vector2 after = left_of((p_points[(i + 1) % count] - p_points[i]).normalized());
-		outer[i] = p_points[i] + (before + after).normalized() * outward;
-	}
+	const Line outer = grown(p_points, feather);
 	for (int i = 0; i < count; i++) {
 		const int next = (i + 1) % count;
 		add_quad({ p_points[i], p_color }, { p_points[next], p_color }, { outer[next], clear }, { outer[i], clear });
@@ -555,8 +573,16 @@ void ShapeCanvas::emit(const Shape &p_shape, size_t p_clip) {
 		}
 		return;
 	}
+	Rect2 bounds(p_shape[0].at, Vector2());
+	for (const Vertex &vertex : p_shape) {
+		bounds.expand_to(vertex.at);
+	}
 	std::vector<Shape> left = { p_shape };
-	for (const std::vector<Vector2> &part : clip.parts) {
+	for (size_t index = 0; index < clip.parts.size(); index++) {
+		if (!bounds.intersects(clip.part_bounds[index], true)) {
+			continue;
+		}
+		const std::vector<Vector2> &part = clip.parts[index];
 		std::vector<Shape> rest;
 		for (const Shape &shape : left) {
 			Shape inside = shape;

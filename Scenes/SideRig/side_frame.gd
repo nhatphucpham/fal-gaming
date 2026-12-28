@@ -186,7 +186,8 @@ func _spread_arm(side: int, upper: float, fore: float, hand: float, fingers: flo
 func _place_legs() -> void:
 	var v := pose.v
 	for side: int in 2:
-		var leg := SideRig.leg(pose, body, trunk.pelvis, side)
+		# In the saddle the far leg is behind the horse: the near one hides it.
+		var leg := SideRig.leg(pose, body, trunk.pelvis, SideRig.NEAR if v[SidePose.ASTRIDE] > 0.0 else side)
 		var ankle := leg[2]
 		local[SideRig.HIP + side] = leg[0]
 		local[SideRig.KN + side] = leg[1]

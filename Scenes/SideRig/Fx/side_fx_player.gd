@@ -12,6 +12,8 @@ extends RefCounted
 const INK: StringName = &"ink"
 const BURST: StringName = &"burst"
 const GATHER: StringName = &"gravity"
+## Flames gather with it instead of stones.
+const TIGER: StringName = &"tiger_shadow"
 const CHARGE: StringName = &"charge"
 const TRACE: StringName = &"trace"
 const BLOW: StringName = &"blow"
@@ -132,7 +134,11 @@ func paint(canvas: ShapeCanvas, motion: SideMotion, is_front: bool) -> void:
 		SideFx.paint(canvas, fx, is_front)
 		if is_front and fx.kind == GATHER and fx.towards != 0.0 and fx.age < fx.size + 5.0:
 			canvas.transform = Transform2D()
-			SideStoneFx.paint_gather(canvas, _get_gathering_point(motion.frame), fx.age, fx.size)
+			var point := _get_gathering_point(motion.frame)
+			if _effects.any(func(other: SideFx) -> bool: return other.kind == TIGER):
+				SideTigerFx.paint_gather(canvas, point, fx.age, fx.size)
+			else:
+				SideStoneFx.paint_gather(canvas, point, fx.age, fx.size)
 	canvas.transform = Transform2D()
 
 

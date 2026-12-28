@@ -14,13 +14,12 @@ does not use the battle simulation.
 - `StageTimeline` gives every cue its start, length, places and moment of
   impact before anything plays, from the length of the voices.
 - `StageView` runs it. A `StageActor` knows where someone stands and what
-  the script asks; its `StagePuppet` is the body. `SideCasting` dresses everyone
-  who walks for the side-view rig
-  (`SidePuppet`, moves in `SideMoves`; see [Side rig](side_rig.md));
-  a rider is a `BoardPuppet`, the board's bone rig.
-- Also: `StageLook` (body, clothes, hair and face on the board's rig),
-  `StageFace`, `StageHair`, `StageMouth` (the mouth follows the loudness of
-  the voice), `StageClips` (gestures as key poses), `StageBackdrop` with
+  the script asks; its `StagePuppet` is the body. `SideCasting` dresses the people
+  (`SidePuppet`, moves in `SideMoves`; see [Side rig](side_rig.md)),
+  `BeastCasting` knows the animals and riders (`BeastPuppet`; see
+  [Beasts](beasts.md)).
+- Also: `StageMouth` (the mouth follows the loudness of
+  the voice), `StageBackdrop` with
   `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`,
   `StageScreenFx`, `StageCaptions`, `StageCamera` with `StageShots` (which
   shot to take when the script does not say), `StageAudio`.
@@ -28,8 +27,8 @@ does not use the battle simulation.
   `ScreenplayEditor` is a text box of the web page in a browser, so a
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
 - `stage_movie.tscn` is the scene Movie Maker films.
-- Depends on: [Screenplay](screenplay.md), [Board](board.md) (rig, poses),
-  [Side rig](side_rig.md), [Tactics screen](tactics_screen.md) (`TacticsSkillFx`),
+- Depends on: [Screenplay](screenplay.md), [Board](board.md) (shared redraw steps),
+  [Side rig](side_rig.md), [Beasts](beasts.md), [Tactics screen](tactics_screen.md) (`TacticsSkillFx`),
   [Audio](audio.md), [Voice](voice.md).
 
 ## Behaviour
@@ -40,7 +39,8 @@ does not use the battle simulation.
 - A melee action runs up to its target, lands its blows at `impacts` (one
   or several) and steps back; ranged ones stay. How long an action takes,
   when it lands and how close it starts are the actor's own: the timeline
-  asks `StageActions`, which asks `SideMoves` for the side rig. Actions in
+  asks `StageActions`, which asks `SideMoves` or `BeastCasting`. An animal
+  that leaps at its target stays where it lands. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
   the next one. What flies from a ranged action is `StageActions.get_missile`:
   an arrow, a bolt of light or, from a mage's critical, a beam
@@ -89,25 +89,24 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 
 | New | Where |
 | --- | --- |
-| Action | `StageActions.ACTIONS`, a gesture in `StageClips` if it has one, a clip in `SideMoves.CLIPS` for the side rig |
+| Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
 | Effect | a painter in `StageFx`, its sound in `StageAudio.EFFECT_SOUNDS` |
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |
 | Weather | `StageWeather.PAINTERS` |
-| Mood | `StageFace.MOODS`, its voice in `ScreenplayVoices` |
-| Race | `StageLook.RACES` |
+| Mood | `SideFace.MOODS`, its voice in `ScreenplayVoices` |
+| Race | `SideCasting.RACES` and `RACE_COLORS` |
 
 Then add its words to the vocabulary.
 
 ## Tests
 
-`Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)) and
-`Tests/side_rig_test.gd`.
+`Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)),
+`Tests/side_rig_test.gd` and `Tests/beast_test.gd`.
 
 ## Known limits
 
 - Pausing starts the music over; the voice goes on where it was.
-- Riders are still the board's figures, everyone else is the side rig's.
-  Modern clothes are cut for grown women and slender men; the parser says so
+- Modern clothes are cut for grown women and slender men; the parser says so
   when anyone else is given them (`ScreenplayParser._can_be_modern`).
-- Characters stand on one line; there are no props or vehicles but the horse.
+- Characters stand on one line; there are no vehicles but the horse.

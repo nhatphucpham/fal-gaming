@@ -9,11 +9,9 @@ extends Node2D
 ## actor.perform(cue, target_actor)
 ## [/codeblock]
 
-const BIG_SCALE: float = 1.24
-const SMALL_SCALE: float = 0.8
 const FADE_SEC: float = 0.6
 ## Where a chest is when nobody is there to ask.
-const CHEST_Y: float = BoardPuppet.CHEST_Y
+const CHEST_Y: float = -34.0
 ## Actions that bring their own face; the others keep the last mood.
 const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.laugh": &"mood.happy", &"act.cheer": &"mood.happy", &"act.cry": &"mood.sad", &"act.rage": &"mood.angry", &"act.attack": &"mood.angry",
@@ -24,7 +22,7 @@ const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.hungry": &"mood.hurt", &"act.cough": &"mood.hurt", &"act.shiver": &"mood.hurt", &"act.beg": &"mood.sad", &"act.eat": &"mood.happy",
 	&"act.huddle": &"mood.sad", &"act.plead": &"mood.sad", &"act.faint": &"mood.hurt", &"act.thank": &"mood.happy",
 	&"act.bash": &"mood.angry", &"act.stab": &"mood.angry", &"act.parry": &"mood.cold", &"act.brace": &"mood.cold",
-	&"act.scold": &"mood.angry", &"act.tell": &"mood.happy",
+	&"act.scold": &"mood.angry", &"act.tell": &"mood.happy", &"act.pounce": &"mood.angry",
 	&"act.slam": &"mood.angry", &"act.sweep_staff": &"mood.angry", &"act.rune": &"mood.cold", &"act.light": &"mood.neutral", &"act.sneak": &"mood.cold",
 }
 
@@ -44,11 +42,11 @@ var _is_speaking: bool = false
 
 func _init(cast_actor: ScreenplayActor, clock: Callable) -> void:
 	actor = cast_actor
-	var is_side := SideCasting.fits(cast_actor)
-	# The side rig has bodies that are small by themselves.
-	_body_scale = BIG_SCALE if cast_actor.is_big else (SMALL_SCALE if cast_actor.is_small and not (is_side and cast_actor.body_id == &"body.child") else 1.0)
+	_body_scale = StagePuppet.get_own_scale(cast_actor)
 	puppet = StagePuppet.make(cast_actor, clock, _body_scale)
-	if is_side:
+	if BeastCasting.fits(cast_actor):
+		_body_scale *= BeastCasting.get_stature(cast_actor)
+	else:
 		var body := SideCasting.get_body(cast_actor)
 		_body_scale *= body.stature * body.figure_scale
 	add_child(puppet)
@@ -139,7 +137,7 @@ func set_mood(mood_id: StringName) -> void:
 	puppet.set_mood(mood_id)
 
 
-## 0 shut to StageFace.MOUTH_LEVELS wide open.
+## 0 shut to SideFace.MOUTH_LEVELS wide open.
 func set_mouth(level: int) -> void:
 	puppet.set_mouth(level)
 
@@ -150,6 +148,12 @@ func get_coat_color() -> Color:
 
 func get_scale_factor() -> float:
 	return _body_scale
+
+
+## The same for the camera: nose to nose with a cat is too close.
+func get_frame_scale() -> float:
+	const LEAST: float = 0.85
+	return maxf(_body_scale, LEAST) if BeastCasting.fits(actor) else _body_scale
 
 
 ## Where it is going, or stands: what the camera frames.
@@ -198,6 +202,7 @@ func advance(delta: float) -> void:
 			puppet.stop_moving()
 	puppet.fades.advance(delta)
 	puppet.advance(delta, position.x)
+	position.x += puppet.take_way()
 
 
 func _start_move(cue: ScreenplayCue) -> void:

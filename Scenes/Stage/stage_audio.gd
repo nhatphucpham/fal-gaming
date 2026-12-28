@@ -116,6 +116,16 @@ func play_for_effect(effect_id: StringName) -> void:
 		Sound.play(EFFECT_SOUNDS[effect_id])
 
 
-func play_for_action(action_id: StringName) -> void:
+## An animal is heard through BeastVoices instead, but for the blow it takes.
+func play_for_action(action_id: StringName, actor: ScreenplayActor) -> void:
+	if actor.is_beast() and action_id != &"act.hit" and BeastVoices.find_sound(action_id, actor) != &"":
+		return
 	if ACTION_SOUNDS.has(action_id):
 		Sound.play(ACTION_SOUNDS[action_id])
+
+
+## The cry of an animal that is struck.
+func play_hurt(actor: ScreenplayActor) -> void:
+	var sound_id := BeastVoices.find_hurt(actor)
+	if sound_id != &"":
+		Sound.play(sound_id)

@@ -3,7 +3,7 @@ extends SceneTree
 # Synthesises every sound effect and the two music loops as 16-bit mono
 # 22.05 kHz WAV files into Assets/Sfx/, deterministically (sines, a seeded
 # noise generator, envelopes), and writes Data/Audio/sounds.tres listing
-# them. Not shipped (Tools/ is excluded from every export preset). Run it
+# them with the recorded ones (RECORDED), which it leaves alone. Not shipped (Tools/ is excluded from every export preset). Run it
 # after changing a sound, then import:
 #   godot --headless --path . --script res://Tools/make_sfx.gd
 # See Docs/systems/audio.md. OGG cannot be written from here, so the loops
@@ -68,6 +68,14 @@ const ALIASES: Dictionary = {
 	&"ambush": [&"petrify", -3.0],
 	&"weather_turn": [&"epiphany", -10.0],
 }
+## Recorded id -> volume_db: animals, cut from free recordings. Where each
+## is from: Docs/systems/audio.md.
+const RECORDED: Dictionary = {
+	&"horse_neigh": -3.0, &"horse_snort": -8.0, &"cow_moo": -4.0, &"buffalo_moo": -3.0, &"pig_grunt": -5.0, &"pig_squeal": -6.0,
+	&"tiger_roar": 0.0, &"tiger_snarl": -3.0, &"cat_meow": -8.0, &"cat_hiss": -9.0,
+	&"dog_bark": -4.0, &"dog_snarl": -4.0, &"dog_whimper": -8.0, &"wolf_howl": -4.0, &"fox_bark": -6.0, &"fox_scream": -5.0,
+	&"rooster_crow": -5.0, &"hen_cluck": -8.0, &"hen_squawk": -6.0, &"duck_quack": -5.0, &"heron_croak": -5.0, &"wing_flap": -6.0,
+}
 ## Loop id -> [builder, seconds, volume_db]; lengths hold whole cycles of
 ## every drone, so the loop is seamless.
 const MUSIC: Dictionary = {
@@ -99,6 +107,8 @@ func _initialize() -> void:
 			total += bytes
 			entries.append([id, is_music, spec[2]])
 			print("%s %d bytes" % [id, bytes])
+	for id: StringName in RECORDED:
+		entries.append([id, false, RECORDED[id]])
 	for id: StringName in ALIASES:
 		entries.append([id, false, ALIASES[id][1], ALIASES[id][0]])
 	_write_bank(entries)
