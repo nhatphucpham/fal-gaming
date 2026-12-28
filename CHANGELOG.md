@@ -9,8 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: "Cài đặt", at the top, where the key of the voice service is
+  pasted and tried at any time, not only when a line is silent.
 - Xưởng phim: when lines are silent, the studio says why. A tap there opens
-  "Giọng nói", where the key of the voice service is entered once per device,
+  "Cài đặt", where the key of the voice service is entered once per device,
   in the browser as in the installed version.
 - Films: characters have 29 faces instead of 13, clearly different and
   drawn for every kind of person, young and old: also laughing, gentle, moved,
@@ -302,6 +304,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Xưởng phim: "Cài đặt" takes the place of "Trò chơi" at the top; the old
+  games are no longer reached from the app.
 - Films are acted more slowly: moves play at three quarters of the speed they
   were drawn at, and each action is followed by a short rest before the next
   thing happens. Walking, running and what flies are as fast as before.

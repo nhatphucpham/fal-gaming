@@ -5,9 +5,7 @@ extends Control
 ## window the commands are a bar at the bottom, on a wide one a rail on the
 ## left with the list of scenes on the right, until the writer drags them
 ## elsewhere (StudioDesk). Characters are dragged on the picture
-## (StageHands). The games built on this engine are behind the gamepad.
-
-signal games_requested()
+## (StageHands).
 
 const MARGIN: int = 16
 const MAX_PROBLEMS: int = 4
@@ -342,7 +340,7 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 	if voices.size() == line_count:
 		_say("")
 	else:
-		_say("%s. %s" % [tr("STUDIO_VOICED_FORMAT") % [voices.size(), line_count], VoiceSheet.invite(_voice)])
+		_say("%s. %s" % [tr("STUDIO_VOICED_FORMAT") % [voices.size(), line_count], SettingsSheet.invite(_voice)])
 		_can_mend_voice = _voice != null
 	_show_film(stage.timeline)
 	if next_scene >= 0 and next_scene < _outline.scenes.size():
@@ -373,12 +371,16 @@ func _show_title() -> void:
 	_title_button.text = screenplay.title if screenplay.title != "" else file_name
 
 
-# With a voice at last, the film is opened again to get the missing ones.
+# A line that says why voices are missing leads to where that is mended.
 func _on_status_input(event: InputEvent) -> void:
-	if not _can_mend_voice or not StudioKit.is_tap(event):
-		return
+	if _can_mend_voice and StudioKit.is_tap(event):
+		open_settings()
+
+
+## Opens the settings; the film is read again when they gave it voices.
+func open_settings() -> void:
 	_pause()
-	var sheet := VoiceSheet.new()
+	var sheet := SettingsSheet.new()
 	sheet.closed.connect(func() -> void:
 		if sheet.has_spoken:
 			_open_source(source))
@@ -492,12 +494,6 @@ func _say_coming() -> void:
 		_say(tr("STUDIO_COMING"))
 
 
-func _open_games() -> void:
-	# Its music ends here, not after the next screen has begun its own.
-	stage.rewind()
-	games_requested.emit()
-
-
 func _pause() -> void:
 	_plays_next = false
 	stage.pause()
@@ -522,7 +518,8 @@ func _make_header() -> HBoxContainer:
 	_undo_button = StudioKit.make_icon_button(&"undo", "STUDIO_UNDO", undo)
 	_undo_button.visible = false
 	return StudioKit.make_row([
-		_title_button, _undo_button, _ratio_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
+		_title_button, _undo_button, _ratio_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new),
+		StudioKit.make_icon_button(&"settings", "STUDIO_SETTINGS", open_settings),
 	])
 
 

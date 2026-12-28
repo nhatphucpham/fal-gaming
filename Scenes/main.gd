@@ -37,7 +37,6 @@ func _ready() -> void:
 ## The studio: screenplays performed by the engine's characters.
 func show_studio() -> StudioScreen:
 	var studio := StudioScreen.new()
-	studio.games_requested.connect(show_title)
 	_switch_to(studio, -1.0)
 	return studio
 

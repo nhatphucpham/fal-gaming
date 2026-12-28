@@ -8,8 +8,8 @@ a server, with `Tools/render_screenplay.py`). See
 [Screenplay](Docs/systems/screenplay.md) for the format and
 [Stage](Docs/systems/stage.md) for the performance.
 
-The games it grew from are still there behind "Trò chơi": they target
-low-end PCs and mobile phones.
+The games it grew from are no longer reached from the app; their code is
+still here. They target low-end PCs and mobile phones.
 
 The games are at an early stage: a C++ GDExtension with a fixed-step clock
 and a deterministic battle core (classes, units and rules as data under

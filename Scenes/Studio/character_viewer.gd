@@ -184,7 +184,7 @@ func _voice(play: Screenplay) -> void:
 	if _saying != play or not is_inside_tree():
 		return
 	if voices.is_empty():
-		_say(VoiceSheet.invite(service), true)
+		_say(SettingsSheet.invite(service), true)
 		_can_mend_voice = true
 		return
 	_say("")
@@ -400,7 +400,7 @@ func _get_cast() -> Array[ScreenplayActor]:
 
 func _on_status_input(event: InputEvent) -> void:
 	if _can_mend_voice and StudioKit.is_tap(event):
-		var sheet := VoiceSheet.new()
+		var sheet := SettingsSheet.new()
 		sheet.closed.connect(func() -> void: show_cue(cue))
 		_open_page(sheet)
 

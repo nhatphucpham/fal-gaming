@@ -141,12 +141,14 @@ func _test_silent_lines() -> void:
 	await create_timer(0.1).timeout
 	_check(studio._status.text.contains("0/1") and studio._status.text.contains(studio.tr("STUDIO_VOICE_DISABLED")), "a silent line is explained: %s" % studio._status.text)
 	studio._on_status_input(tap)
-	_check(studio.get_children().any(func(child: Node) -> bool: return child is VoiceSheet), "a tap opens the page of voices")
+	_check(studio.get_children().any(func(child: Node) -> bool: return child is SettingsSheet), "a tap opens the settings")
 	studio.add_script("Nhân vật Lan: nữ\nCảnh: làng quê\nLan cười")
 	await create_timer(0.1).timeout
 	var count := studio.get_child_count()
 	studio._on_status_input(tap)
 	_check(studio._status.text == "" and studio.get_child_count() == count, "nothing is said where nothing is missing")
+	studio.open_settings()
+	_check(studio.get_child(-1) is SettingsSheet, "and the settings open at any time")
 	studio.free()
 
 

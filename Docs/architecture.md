@@ -153,8 +153,8 @@
 ## Screen flow
 
 `Main` starts in the studio ("Xưởng phim"): pick a screenplay, play it and
-edit it (see [Studio](systems/studio.md)). The gamepad button opens the title screen of
-the games, whose "Xưởng phim" leads back: "Ván mới" (new run), "Chơi tiếp" (only
+edit it (see [Studio](systems/studio.md)). Nothing there leads to the title screen of
+the games any more, whose "Xưởng phim" leads back: "Ván mới" (new run), "Chơi tiếp" (only
 with a save), "Bàn thử" (the sandbox, which has a "Về" button back) and the
 preparation time setting. A run screen plays one stage after another on the
 same board: the preparation (shop, bench, board, timer), then "Ra trận"

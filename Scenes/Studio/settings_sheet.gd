@@ -1,9 +1,9 @@
-class_name VoiceSheet
+class_name SettingsSheet
 extends StudioSheet
-## Where the person gives the key of the voice service, once per device, and
-## hears whether it works.
+## The settings of the studio: here the person gives the key of the voice
+## service, once per device, and hears whether it works.
 ## [codeblock]
-## var sheet := VoiceSheet.new()
+## var sheet := SettingsSheet.new()
 ## sheet.closed.connect(func() -> void: if sheet.has_spoken: open_again())
 ## add_child(sheet)
 ## [/codeblock]
@@ -23,7 +23,8 @@ var _try := StudioKit.make_icon_text_button(&"sound", "STUDIO_VOICE_TRY", try_vo
 
 
 func _init() -> void:
-	super("STUDIO_VOICE_PAGE")
+	super("STUDIO_SETTINGS")
+	body.add_child(StudioKit.make_label("STUDIO_VOICE_PAGE", &"Label"))
 	body.add_child(StudioKit.make_label("STUDIO_VOICE_ABOUT"))
 	body.add_child(StudioKit.make_row([StudioKit.make_icon_text_button(&"edit", "STUDIO_VOICE_ENTER_KEY", _ask_key), _try]))
 	body.add_child(_result)
@@ -33,8 +34,12 @@ func _init() -> void:
 
 func _ready() -> void:
 	var service := _find_service()
-	if service != null and service.get_problem() != "":
+	if service == null:
+		return
+	if service.get_problem() != "":
 		_tell(describe_problem(service), true)
+	else:
+		_tell(tr("STUDIO_VOICE_HAS_KEY"))
 
 
 ## What keeps `service` from voicing a line now, for the person to read.
