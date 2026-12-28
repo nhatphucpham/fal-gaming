@@ -139,8 +139,8 @@ static func _get_shaft(leg: Leg) -> PackedVector2Array:
 	var middle := leg.knee.lerp(leg.ankle, 0.6)
 	var end := leg.knee.lerp(leg.ankle, 0.98)
 	var side := cuff[1]
-	var left := ShapeCanvas.smooth(PackedVector2Array([cuff[0] + side * 3.1, middle + side * 3.05, end + side * 2.1]), 4)
-	left.append_array(ShapeCanvas.smooth(PackedVector2Array([end - side * 2.1, middle - side * 3.05, cuff[0] - side * 3.1]), 4))
+	var left := ShapeCanvas.smooth(PackedVector2Array([cuff[0] + side * 3.1, middle + side * 3.05, end + side * 2.1]), 8)
+	left.append_array(ShapeCanvas.smooth(PackedVector2Array([end - side * 2.1, middle - side * 3.05, cuff[0] - side * 3.1]), 8))
 	return left
 
 
@@ -221,7 +221,8 @@ func _paint_boot(leg: Leg) -> void:
 	_brush.shade_area(SideSubject.form(leg.knee.lerp(leg.ankle, 0.3), leg.ankle, 3.2, 2.2), _tone(leg, SidePalette.BOOT, SidePalette.BOOT_FAR_DARK, dark))
 	_brush.flush()
 	var cuff := _get_cuff(leg)
-	_brush.line(PackedVector2Array([cuff[0] - cuff[1] * 3.1, cuff[0] + cuff[1] * 3.1]), SideBrush.INK, 3.4)
+	var reach := 2.8 + SideLine.outline(0.3)
+	_brush.line_around(PackedVector2Array([cuff[0] - cuff[1] * reach, cuff[0] + cuff[1] * reach]), 1.7, 1.7)
 	_brush.trim(PackedVector2Array([cuff[0] - cuff[1] * 2.8, cuff[0] + cuff[1] * 2.8]), _tone(leg, SidePalette.GOLD, SidePalette.GOLD_SHADE, leg.shin_slope * 0.5), 1.7)
 
 

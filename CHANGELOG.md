@@ -9,6 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- People, animals and props are drawn with very fine outlines, a quarter as
+  thick as before, close up as well as from afar. Shoulders, sleeves and round
+  things are smoother in close-ups, the hems of old people's sleeves lie on the
+  sleeve, and a little girl's ribbon hangs from her bun when she is half turned.
 - Making a video is faster on a computer with a graphics card: about two and a
   half times on the one tried, with the same picture.
 - Films: people and animals in the background stand and walk all over the

@@ -63,13 +63,13 @@ static func _paint_board(brush: SideBrush, ends: Vector2, y: float, size: Vector
 
 
 static func _paint_tea(brush: SideBrush, y: float) -> void:
-	var handle := ShapeCanvas.smooth([Vector2(45.8, -37), Vector2(42.6, -38.6), Vector2(42.6, -41.4), Vector2(45.8, -43)], 4)
-	brush.trim(handle, SideBrush.INK, 3.2)
+	var handle := ShapeCanvas.smooth([Vector2(45.8, -37), Vector2(42.6, -38.6), Vector2(42.6, -41.4), Vector2(45.8, -43)], 8)
+	brush.line_around(handle, 1.1, 2.1)
 	brush.trim(handle, _CHINA, 1.1)
 	brush.draw(PackedVector2Array([Vector2(58, -39), Vector2(61.6, -39.8), Vector2(63.6, -43), Vector2(61.4, -43.4), Vector2(60, -41.8), Vector2(57, -41.6)]), _CHINA, _LINE)
-	brush.draw(ShapeCanvas.smooth([Vector2(46, y - 3.4), Vector2(46.2, -41), Vector2(48.6, -44.2), Vector2(52, -45), Vector2(55.8, -44.2), Vector2(58, -41), Vector2(58, y - 3.4)], 4), _CHINA, _LINE)
-	brush.draw(ShapeCanvas.smooth([Vector2(49, -45), Vector2(50.6, -46.8), Vector2(52.4, -47.2), Vector2(54, -46.6), Vector2(55, -45)], 3), _CHINA, _LINE)
-	brush.trim(ShapeCanvas.smooth([Vector2(46.6, -39), Vector2(52, -38), Vector2(57.4, -39)], 3), _BLUE, 1.0)
+	brush.draw(ShapeCanvas.smooth([Vector2(46, y - 3.4), Vector2(46.2, -41), Vector2(48.6, -44.2), Vector2(52, -45), Vector2(55.8, -44.2), Vector2(58, -41), Vector2(58, y - 3.4)], 8), _CHINA, _LINE)
+	brush.draw(ShapeCanvas.smooth([Vector2(49, -45), Vector2(50.6, -46.8), Vector2(52.4, -47.2), Vector2(54, -46.6), Vector2(55, -45)], 8), _CHINA, _LINE)
+	brush.trim(ShapeCanvas.smooth([Vector2(46.6, -39), Vector2(52, -38), Vector2(57.4, -39)], 8), _BLUE, 1.0)
 
 
 static func _paint_paper(brush: SideBrush, v: PackedFloat32Array) -> void:
@@ -83,7 +83,7 @@ static func _paint_brazier(brush: SideBrush, s: SideSubject) -> void:
 	const AT: float = 66.0
 	for side: float in [-1.0, 1.0]:
 		brush.draw(PackedVector2Array([Vector2(AT + 3.0 * side, -20), Vector2(AT + 9.0 * side, 2), Vector2(AT + 6.4 * side, 2), Vector2(AT + 0.6 * side, -20)]), _IRON_DARK, _LINE)
-	brush.draw(ShapeCanvas.smooth([Vector2(AT - 11, -28), Vector2(AT - 8, -20.5), Vector2(AT, -17), Vector2(AT + 8, -20.5), Vector2(AT + 11, -28)], 4), _IRON, _LINE)
+	brush.draw(ShapeCanvas.smooth([Vector2(AT - 11, -28), Vector2(AT - 8, -20.5), Vector2(AT, -17), Vector2(AT + 8, -20.5), Vector2(AT + 11, -28)], 8), _IRON, _LINE)
 	brush.draw(_box(AT - 12.4, -30, 24.8, 3.4), _IRON.lightened(0.2), _LINE)
 	brush.fill(SideBrush.ellipse(Vector2(AT, -30), Vector2(9.6, 1.5)), Color("3a2a30"))
 	if s.v[SidePose.USE] > 0.02:
@@ -97,7 +97,7 @@ static func _paint_ink(brush: SideBrush, is_brush_taken: bool) -> void:
 	brush.draw(PackedVector2Array([Vector2(41.6, -41.2), Vector2(42.6, -45), Vector2(50, -45), Vector2(50.4, -41.2)]), Color("4a4456"), 2.0)
 	brush.fill(SideBrush.ellipse(Vector2(46.2, -43.7), Vector2(2.8, 0.9)), Color("1c1626"))
 	if not is_brush_taken:
-		brush.trim(PackedVector2Array([Vector2(56, -44), Vector2(55.4, -60)]), SideBrush.INK, 3.0)
+		brush.line_around(PackedVector2Array([Vector2(56, -44), Vector2(55.4, -60)]), 1.2, 1.8)
 		brush.trim(PackedVector2Array([Vector2(56, -44), Vector2(55.4, -60)]), Color("c98d4e"), 1.2)
 	brush.draw(PackedVector2Array([Vector2(53.4, -41), Vector2(53.6, -50), Vector2(58.6, -50), Vector2(58.8, -41)]), Color("5b9c86"), 2.0)
 

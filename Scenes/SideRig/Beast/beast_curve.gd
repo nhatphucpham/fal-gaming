@@ -153,4 +153,4 @@ static func soft(points: PackedVector2Array, steps: int = _QUAD_STEPS) -> Packed
 
 ## A smooth closed curve near `points`: the outline of a body or a paw.
 static func loop(points: PackedVector2Array) -> PackedVector2Array:
-	return soft(SideBrush.blob(points), _SOFT_STEPS)
+	return soft(SideBrush.blob(points, 4), _SOFT_STEPS)

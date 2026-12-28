@@ -68,6 +68,7 @@ func record() -> void:
 	canvas.clear()
 	var pixel := 1.0 / maxf(_get_pixels_per_unit(), 0.01)
 	canvas.feather = SideFigure.FEATHER_PX * pixel
+	SideLine.set_pixel(pixel)
 	canvas.tolerance = SideFigure.STRAY_PX * pixel
 	rig.pen.leave()
 	if _above != null:

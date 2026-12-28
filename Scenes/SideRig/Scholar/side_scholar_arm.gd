@@ -82,11 +82,11 @@ func _shape_wide(part: Part) -> void:
 	var fall := clampf(corner.dot(_along), -5.0, 1.2)
 	_corner = _at(wrist, fall, _open)
 	var lip := _at(wrist, 0.4, -3.0)
-	_mouth = ShapeCanvas.smooth(PackedVector2Array([lip, _at(wrist, 1.9, -1.0), _at(wrist, 1.9 + fall * 0.35, _open * 0.45), _corner]), 5)
+	_mouth = ShapeCanvas.smooth(PackedVector2Array([lip, _at(wrist, 1.9, -1.0), _at(wrist, 1.9 + fall * 0.35, _open * 0.45), _corner]), 8)
 	var from := elbow.lerp(wrist, 0.25)
 	var bag := PackedVector2Array([_at(from, 0.0, -2.8), _at(from.lerp(wrist, 0.6), 0.0, -3.0)])
 	bag.append_array(_mouth)
-	bag.append_array(ShapeCanvas.smooth(PackedVector2Array([_corner, _at(elbow.lerp(wrist, 0.6), 0.0, 3.0 + (_open - 3.0) * 0.5), _at(from, 0.0, 2.8)]), 4).slice(1))
+	bag.append_array(ShapeCanvas.smooth(PackedVector2Array([_corner, _at(elbow.lerp(wrist, 0.6), 0.0, 3.0 + (_open - 3.0) * 0.5), _at(from, 0.0, 2.8)]), 8).slice(1))
 	var hose := SideTube.make(shoulder, elbow, elbow.lerp(wrist, 0.9), Vector3(_TOP, 3.7, 3.0)) if part == Part.ALL else SideBrush.limb(elbow, elbow.lerp(wrist, 0.9), _ELBOW, 3.0)
 	var joined := SideBrush.join([hose, bag])
 	outline = joined[0]
@@ -97,10 +97,10 @@ func _shape_bell() -> void:
 	_is_bell = true
 	var length := elbow.distance_to(wrist) + 2.2
 	var place := Transform2D(_along.angle(), elbow)
-	_mouth = ShapeCanvas.smooth(place * PackedVector2Array([Vector2(length, 5.6), Vector2(length + 1.0, 2.0), Vector2(length + 1.0, -2.0), Vector2(length, -5.6)]), 4)
-	outline = ShapeCanvas.smooth(place * PackedVector2Array([Vector2(0.0, _ELBOW), Vector2(length * 0.55, 4.5), Vector2(length, 5.6)]), 4)
+	_mouth = ShapeCanvas.smooth(place * PackedVector2Array([Vector2(length, 5.6), Vector2(length + 1.0, 2.0), Vector2(length + 1.0, -2.0), Vector2(length, -5.6)]), 8)
+	outline = ShapeCanvas.smooth(place * PackedVector2Array([Vector2(0.0, _ELBOW), Vector2(length * 0.55, 4.5), Vector2(length, 5.6)]), 8)
 	outline.append_array(_mouth)
-	outline.append_array(ShapeCanvas.smooth(place * PackedVector2Array([Vector2(length, -5.6), Vector2(length * 0.55, -4.5), Vector2(0.0, -_ELBOW)]), 4))
+	outline.append_array(ShapeCanvas.smooth(place * PackedVector2Array([Vector2(length, -5.6), Vector2(length * 0.55, -4.5), Vector2(0.0, -_ELBOW)]), 8))
 
 
 func _at(from: Vector2, ahead: float, out: float) -> Vector2:
@@ -146,7 +146,7 @@ func _paint_mouth() -> void:
 	if not _is_bell:
 		var low := clampf((_open - 3.0) / 5.0, 0.0, 1.0)
 		var from := elbow.lerp(wrist, 0.25)
-		var shade := ShapeCanvas.smooth(PackedVector2Array([_corner.lerp(wrist, 0.1), _corner.lerp(elbow.lerp(wrist, 0.6), 0.42), from + _out * 1.6]), 5)
+		var shade := ShapeCanvas.smooth(PackedVector2Array([_corner.lerp(wrist, 0.1), _corner.lerp(elbow.lerp(wrist, 0.6), 0.42), from + _out * 1.6]), 8)
 		shade.append_array([from + _out * 9.0, _corner + _out * 9.0])
 		if low > 0.05:
 			_brush.fill(shade, Color(_dark, 0.85 * low))

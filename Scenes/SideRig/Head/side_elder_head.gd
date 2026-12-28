@@ -96,7 +96,7 @@ func _paint_knots() -> void:
 # A knot of hair, with a pin through it.
 func _paint_knot(at: Vector2, size: Vector2) -> void:
 	var pin := PackedVector2Array([at + Vector2(-size.x - 2.4, 1.6), at + Vector2(size.x + 2.2, -1.8)])
-	_brush.trim(pin, SidePalette.INK, 3.2)
+	_brush.line_around(pin, 1.4, 1.8)
 	_brush.trim(pin, _s.colors[SidePalette.RIBBON], 1.4)
 	var knot := SideBrush.ellipse(at, size)
 	_put_shape(knot, _s.colors[SidePalette.HAIR])

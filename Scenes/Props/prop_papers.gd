@@ -75,7 +75,7 @@ static func paint_scroll(brush: SideBrush, look: PropLook) -> void:
 	for end: Array in [[2.0, 0.4], [1.2, 0.35]]:
 		brush.trim(SideBrush.ellipse(Vector2(9.6, -3), Vector2(end[0] * 0.55, end[0])), paper.darkened(0.4), end[1])
 	brush.draw(SideBrush.limb(Vector2(-0.6, -0.4), Vector2(-0.4, -5.6), 0.7, 0.7), _SEAL, 1.0)
-	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(-0.5, -1), Vector2(-2.6, 0.8), Vector2(-2.0, 2.4)]), 5), _SEAL, 0.6)
+	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(-0.5, -1), Vector2(-2.6, 0.8), Vector2(-2.0, 2.4)]), 8), _SEAL, 0.6)
 
 
 ## Half unrolled: columns of writing, and half of an office's red seal at the

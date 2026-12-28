@@ -67,11 +67,11 @@ static func _paint_table(brush: SideBrush, has_cup: bool) -> void:
 
 static func _paint_pot(brush: SideBrush, at: Vector2) -> void:
 	var handle := SideBrush.shifted(SideOutline.read_shape("M-3.6-8Q0-15 3.6-8"), at)
-	brush.line(handle, SideBrush.INK, 3.4)
+	brush.line_around(handle, 1.2, 2.2)
 	brush.line(handle, _HANDLE, 1.2)
 	brush.draw(SideBrush.limb(at + Vector2(-4.0, -4.0), at + Vector2(-8.4, -7.6), 1.3, 0.8), _CLAY, _LINE)
 	brush.draw(SideBrush.shifted(SideOutline.read_shape("M-4-.4Q-7.4-8.4 0-8.6Q7.4-8.4 4-.4Z"), at), _CLAY, _LINE)
-	brush.line(SideBrush.shifted(SideOutline.read_shape("M-1.2-9.4L1.2-9.4"), at), SideBrush.INK, 3.0)
+	brush.line_around(SideBrush.shifted(SideOutline.read_shape("M-1.2-9.4L1.2-9.4"), at), 1.2, 1.8)
 	brush.line(SideBrush.shifted(SideOutline.read_shape("M-1-9.4L1-9.4"), at), _CLAY, 1.2)
 	brush.trim(SideBrush.shifted(SideOutline.read_shape("M1.4-6.6Q4-6 3.8-3.4"), at), _CLAY_LIGHT, 0.9)
 

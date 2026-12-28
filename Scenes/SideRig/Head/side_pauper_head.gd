@@ -53,7 +53,7 @@ func _paint_under() -> void:
 func _paint_knot(at: Vector2) -> void:
 	var splint := PackedVector2Array([at + Vector2(-6.0, 1.8), at + Vector2(6.0, -1.6)])
 	var knot := SideBrush.ellipse(at, Vector2(3.7, 3.0))
-	_brush.trim(splint, SidePalette.INK, 2.6)
+	_brush.line_around(splint, 1.1, 1.5)
 	_brush.ink(knot, OUTLINE)
 	_brush.trim(splint, _s.colors[SidePalette.SOLE], 1.1)
 	_brush.fill(knot, _s.colors[SidePalette.HAIR])

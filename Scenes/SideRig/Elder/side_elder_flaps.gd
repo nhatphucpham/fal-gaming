@@ -33,8 +33,8 @@ func _init(brush: SideBrush, subject: SideSubject, body: SideElderBody) -> void:
 	if is_closed:
 		_close(open)
 		return
-	_dark = ShapeCanvas.smooth(_first, 4)
-	_light = ShapeCanvas.smooth(_last, 4)
+	_dark = ShapeCanvas.smooth(_first, 8)
+	_light = ShapeCanvas.smooth(_last, 8)
 	var back := _light.duplicate()
 	back.reverse()
 	outline = _dark + _get_hem(0.0) + back
@@ -50,7 +50,7 @@ func paint(lap: PackedVector2Array) -> void:
 		_brush.add(lap, _s.colors[SidePalette.COAT])
 	var shade := _dark.duplicate()
 	for index: int in range(_dark.size() - 1, -1, -1):
-		shade.append(_dark[index].lerp(_light[index], 0.2 + 0.08 * sin(index * 0.5)))
+		shade.append(_dark[index].lerp(_light[index], 0.2 + 0.08 * sin(index * 0.25)))
 	_brush.add(outline, _s.colors[SidePalette.COAT])
 	_brush.shade_area(shade, _s.colors[SidePalette.COAT_DARK])
 	_brush.flush()

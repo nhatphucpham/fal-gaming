@@ -148,9 +148,11 @@ static func _trim_cuffs(brush: SideBrush, s: SideSubject, side: int, is_far: boo
 		var color := s.colors[SidePalette.COAT_FAR] if is_far else get_sleeve_end(s, side)
 		brush.fill(SideBrush.limb(s.joint(SideRig.SH, side).lerp(elbow, 0.62), elbow, 2.1, 2.1), color)
 	var gold := s.colors[SidePalette.GOLD]
+	# Its round ends stay within the sleeve's line.
+	var narrow := 0.45 * s.arm_width + (0.8 if s.is_modern else 0.5) * (1.0 - SideLine.share)
 	if not s.is_modern:
-		brush.trim(SideBrush.across(elbow.lerp(wrist, 0.24), elbow, wrist, 2.8 - 0.45 * s.arm_width), gold, 1.1)
-	brush.trim(SideBrush.across(elbow.lerp(wrist, 0.94), elbow, wrist, 2.2 - 0.45 * s.arm_width), gold, 1.5 if s.is_modern else 1.1)
+		brush.trim(SideBrush.across(elbow.lerp(wrist, 0.24), elbow, wrist, 2.8 - narrow), gold, 1.1)
+	brush.trim(SideBrush.across(elbow.lerp(wrist, 0.94), elbow, wrist, 2.2 - narrow), gold, 1.5 if s.is_modern else 1.1)
 
 
 static func _paint_soft(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:

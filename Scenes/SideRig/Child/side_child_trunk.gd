@@ -39,7 +39,7 @@ func paint_skirt() -> void:
 	var light := _behind if dark == _front else _front
 	var inner := PackedVector2Array()
 	for index: int in range(last, -1, -1):
-		inner.append(dark[index].lerp(light[index], 0.2 + 0.08 * sin(index * 0.5)))
+		inner.append(dark[index].lerp(light[index], 0.2 + 0.08 * sin(index * 0.25)))
 	_brush.add(skirt, _s.colors[SidePalette.COAT])
 	_brush.shade_area(dark + inner, _s.colors[SidePalette.COAT_DARK])
 	_brush.flush(SideChildDress.LINE)
@@ -143,8 +143,8 @@ func _cut_skirt() -> void:
 	if _s.look.outfit == SideLook.Outfit.CHILD_COAT:
 		_close_skirt(fronts, backs)
 		return
-	_front = ShapeCanvas.smooth(fronts, 4)
-	_behind = ShapeCanvas.smooth(backs, 4)
+	_front = ShapeCanvas.smooth(fronts, 8)
+	_behind = ShapeCanvas.smooth(backs, 8)
 	var edge := _behind.duplicate()
 	edge.reverse()
 	skirt = _front + _get_hem(0.0) + edge
@@ -185,7 +185,7 @@ static func _shorten(edge: PackedVector2Array, share: float) -> PackedVector2Arr
 # Rounded and a little wavy; `lift` moves it up the cloth.
 func _get_hem(lift: float) -> PackedVector2Array:
 	const POINTS: int = 10
-	const ABOVE: int = 9
+	const ABOVE: int = 17
 	if _closed != null:
 		return _closed.get_hem(lift)
 	var out := PackedVector2Array()
@@ -208,7 +208,7 @@ func _cut_torso() -> void:
 
 
 func _get_shade() -> PackedVector2Array:
-	var out := ShapeCanvas.smooth(_shade_line, 4)
+	var out := ShapeCanvas.smooth(_shade_line, 8)
 	out.append(_s.at[SideRig.NECK] - Vector2(14.0, 0.0))
 	out.append(_s.at[SideRig.PELVIS] + Vector2(-14.0, 3.0))
 	return out

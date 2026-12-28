@@ -146,13 +146,13 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 	if eyes_id != &"":
 		_paint_strange_iris(place * Transform2D(0.0, size, 0.0, iris))
 	else:
-		_brush.fill(place * SideBrush.ellipse(iris, size, 0.0, 14), _s.colors[SidePalette.IRIS])
-		_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 10), _INK)
+		_brush.fill(place * SideBrush.ellipse(iris, size), _s.colors[SidePalette.IRIS])
+		_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 20), _INK)
 	if _face.has_wet_eyes:
 		_brush.fill(place * PackedVector2Array([center + Vector2(-4.0, 0.7), center + Vector2(2.4, 0.7), center + Vector2(2.4, 2.4), center + Vector2(-4.0, 2.4)]), Color(SidePalette.TEAR, 0.9))
 	_brush.canvas.pop_clip(1)
 	if eyes_id != SideEyes.SOULLESS:
-		_brush.fill(place * SideBrush.ellipse(glint, Vector2(0.38, 0.45), 0.0, 8), Color.WHITE)
+		_brush.fill(place * SideBrush.ellipse(glint, Vector2(0.38, 0.45), 0.0, 14), Color.WHITE)
 	_brush.trim(lids * _press_lids(SideOutline.read_shape(lid), center, nose), _INK, 1.0)
 	if _face.squint > 0.3:
 		var low := _press_lids(SideOutline.read_shape(_SIDE_LOW_LID if is_side else _LOW_LID), center, nose)
@@ -219,7 +219,7 @@ func _get_brow(inner: Vector2, middle: Vector2, outer: Vector2, slant: float, ra
 func _paint_brow(points: PackedVector2Array, place: Transform2D) -> void:
 	var brow := place * points
 	if has_brow_edge:
-		_brush.trim(brow, _INK, brow_width + 1.3)
+		_brush.line_around(brow, brow_width, 1.3)
 	_brush.trim(brow, brow_color, brow_width)
 
 

@@ -21,8 +21,8 @@ constexpr int GLOW_SIDES = 28;
 // Radians a side of a round corner may turn.
 constexpr float SMALLEST_FAN_STEP = 0.45f;
 constexpr float LARGEST_FAN_STEP = 1.05f;
-constexpr int LIMB_ARC_STEPS = 7;
-constexpr int LIMB_SIDE_STEPS = 6;
+constexpr int LIMB_ARC_STEPS = 14;
+constexpr int LIMB_SIDE_STEPS = 10;
 
 // Plain memory instead of packed arrays, whose every access is a call into
 // the engine.

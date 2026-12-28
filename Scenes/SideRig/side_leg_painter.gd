@@ -26,7 +26,7 @@ static func paint(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> 
 		_paint_shoe(brush, s, side, is_far, foot)
 	if not s.is_modern:
 		var cuff := knee.lerp(ankle, 0.33)
-		brush.line(SideBrush.across(cuff, knee, ankle, 3.4), SideBrush.INK, 3.2)
+		brush.line_around(SideBrush.across(cuff, knee, ankle, 3.0 + SideLine.outline(0.4)), 1.7, 1.5)
 		brush.trim(SideBrush.across(cuff, knee, ankle, 3.0), colors[SidePalette.GOLD], 1.7)
 
 

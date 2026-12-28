@@ -109,7 +109,7 @@ static func _paint_book(brush: SideBrush, place: Transform2D, use: float) -> voi
 	if use > 0.02 and use < 0.98:
 		var over := -2.6 + 4.6 * use
 		var up := sin(PI * use) * 6.0
-		var page := ShapeCanvas.smooth([Vector2(-3.4, -1), Vector2(-3.2, -4 - up), Vector2(-3.2 + over * 0.3, -5.6 - up), Vector2(9.4 + over * 0.3, -6 - up), Vector2(9.6, -4 - up), Vector2(10, -1)], 4)
+		var page := ShapeCanvas.smooth([Vector2(-3.4, -1), Vector2(-3.2, -4 - up), Vector2(-3.2 + over * 0.3, -5.6 - up), Vector2(9.4 + over * 0.3, -6 - up), Vector2(9.6, -4 - up), Vector2(10, -1)], 8)
 		brush.draw(place * page, _PAPER)
 	brush.add(place * PackedVector2Array([Vector2(-4, -0.6), Vector2(-3.4, -5.4), Vector2(9.4, -6), Vector2(10.2, -0.6)]), _PAPER)
 	brush.add(place * PackedVector2Array([Vector2(-4.4, 0), Vector2(-3.8, 3.6), Vector2(9.8, 4), Vector2(10.6, 0), Vector2(10.6, -1), Vector2(-4.4, -1)]), _COVER)
@@ -142,12 +142,12 @@ static func _paint_fan(brush: SideBrush, place: Transform2D, use: float) -> void
 		var a := float(index) / FOLDS
 		var b := float(index + 1) / FOLDS
 		brush.fill(PackedVector2Array([ray.call(a, 0.47), ray.call(a, 0.98), ray.call(b, 0.97), ray.call(b, 0.47)]), Color(0.47, 0.38, 0.31, 0.16))
-	brush.trim(ShapeCanvas.smooth([ray.call(0.12, 0.96), ray.call(0.3, 0.76), ray.call(0.52, 0.7), ray.call(0.74, 0.8)], 5), Color("5b4152"), 1.0)
+	brush.trim(ShapeCanvas.smooth([ray.call(0.12, 0.96), ray.call(0.3, 0.76), ray.call(0.52, 0.7), ray.call(0.74, 0.8)], 8), Color("5b4152"), 1.0)
 	for flower: Vector2 in [Vector2(0.3, 0.88), Vector2(0.44, 0.62), Vector2(0.56, 0.82), Vector2(0.7, 0.66), Vector2(0.8, 0.88)]:
 		brush.fill(SideBrush.dot(ray.call(flower.x, flower.y), 1.25), Color("e8607a"))
 	for edge: float in [0.0, 1.0]:
 		var guard := PackedVector2Array([place.origin, ray.call(edge, 1.0)])
-		brush.trim(guard, SideBrush.INK, 2.6)
+		brush.line_around(guard, 1.3, 1.3)
 		brush.trim(guard, _WOOD, 1.3)
 
 
@@ -162,7 +162,7 @@ static func _paint_cup(brush: SideBrush, place: Transform2D, use: float) -> void
 	const TIP: float = 0.7
 	var face := signf(place.determinant())
 	var cup := Transform2D(0.0, place.origin + Vector2(3.2 * face, -1.6)) * Transform2D(Vector2(face * SIZE, 0), Vector2(0, SIZE), Vector2.ZERO) * Transform2D(-TIP * use, Vector2.ZERO)
-	brush.add(cup * ShapeCanvas.smooth([Vector2(3.2, -2.4), Vector2(2.8, 0.6), Vector2(1.4, 2.2), Vector2(-1.4, 2.2), Vector2(-2.8, 0.6), Vector2(-3.2, -2.4)], 3), _CHINA)
+	brush.add(cup * ShapeCanvas.smooth([Vector2(3.2, -2.4), Vector2(2.8, 0.6), Vector2(1.4, 2.2), Vector2(-1.4, 2.2), Vector2(-2.8, 0.6), Vector2(-3.2, -2.4)], 8), _CHINA)
 	brush.shade_area(cup * PackedVector2Array([Vector2(-4, -3), Vector2(-1.6, -3), Vector2(-1.0, 0.6), Vector2(0, 3), Vector2(-4, 3)]), Color("a9cfc4"))
 	brush.flush()
 	brush.trim(cup * PackedVector2Array([Vector2(-2.8, -1), Vector2(2.8, -1)]), Color("4c8fb4"), 0.8)

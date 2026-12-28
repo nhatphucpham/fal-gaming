@@ -295,7 +295,7 @@ func _paint_tail(clock: float) -> void:
 			for index: int in 9:
 				var angle := index * 0.8
 				curl.append(see(at + Vector2(-2.0 - index * 0.9, -2.0 - sin(angle) * 2.4), cos(angle) * 2.6))
-			brush.line(SideBrush.curve(curl), SideBrush.INK, 2.6 + _line)
+			brush.line_around(SideBrush.curve(curl), 2.6, _line)
 			brush.line(SideBrush.curve(curl), _coat.base, 2.6)
 
 
@@ -392,7 +392,7 @@ func _paint_rein(rider: BeastRider, side: float) -> void:
 	var bit := lift(_frame.head * BIT, side * 5.6)
 	var middle := bit.lerp(hand, 0.5) + Vector3(0.0, -4.0, side * 6.0)
 	var rein := SideBrush.curve(view.project_all(PackedVector3Array([bit, middle, hand])))
-	brush.line(rein, SideBrush.INK, 2.6)
+	brush.line_around(rein, 1.1, 1.5)
 	brush.line(rein, BeastTack.STRAP, 1.1)
 
 
@@ -412,5 +412,5 @@ func _paint_straps() -> void:
 			points.append(lift(_frame.head * middle) + up * cos(angle) * half.x + Vector3(0.0, 0.0, sin(angle) * half.y))
 			normals.append(normal)
 		for run: PackedVector2Array in view.trace(points, normals):
-			brush.line(SideBrush.curve(run), SideBrush.INK, 2.8)
+			brush.line_around(SideBrush.curve(run), 1.3, 1.5)
 			brush.line(SideBrush.curve(run), BeastTack.STRAP, 1.3)

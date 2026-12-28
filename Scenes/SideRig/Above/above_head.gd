@@ -428,7 +428,7 @@ func _paint_knot(at: Vector3, radius: float, tie: int) -> void:
 	_brush.draw(ball(at + Vector3(0.6, 2.4, 0.0), Vector3(radius * 0.78, 1.6, radius * 0.78)), _s.colors[tie], 2.4)
 	if tie == SidePalette.GOLD:
 		var pin := PackedVector2Array([project(at + Vector3(1.0, 0.8, -radius * 1.8)), project(at + Vector3(-1.0, 0.0, radius * 1.8))])
-		_brush.trim(pin, SidePalette.INK, 3.0)
+		_brush.line_around(pin, 1.4, 1.6)
 		_brush.trim(pin, _s.colors[SidePalette.GOLD], 1.4)
 	var knot := ball(at, Vector3.ONE * radius)
 	_brush.draw(knot, hair)

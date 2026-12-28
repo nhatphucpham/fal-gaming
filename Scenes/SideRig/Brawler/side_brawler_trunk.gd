@@ -155,7 +155,7 @@ func _paint_collar() -> void:
 	var far := _chest(_middle + 4.0, -2.0)
 	_brush.fill(PackedVector2Array([near, low, far]), _s.colors[SidePalette.SKIN])
 	for edge: PackedVector2Array in [PackedVector2Array([far, low, _chest(_middle - 4.6, 11.0), _belly(_middle - 7.0, 4.0)]), PackedVector2Array([near, low])]:
-		_brush.trim(SideBrush.curve(edge), SideBrush.INK, 3.8)
+		_brush.line_around(SideBrush.curve(edge), 2.3, 1.5)
 		_brush.trim(SideBrush.curve(edge), _s.colors[SidePalette.GOLD], 2.3)
 	_line([_chest(_middle + 5.0, 11.0), _belly(_middle + 1.0, 3.0)], 0.9)
 

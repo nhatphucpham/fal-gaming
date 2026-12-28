@@ -107,7 +107,7 @@ static func _paint_bust(brush: SideBrush, s: SideSubject, place: Transform2D, da
 	for row: int in range(1, _ROWS):
 		brush.trim(sag.call(0.13 + 0.192 * row, 0.09), _PLATE_DARK, 1.1)
 	for height: float in [0.17, 1.08]:
-		brush.trim(sag.call(height, 0.05), SideBrush.INK, 3.0)
+		brush.line_around(sag.call(height, 0.05), 1.6, 1.4)
 		brush.trim(sag.call(height, 0.05), s.colors[SidePalette.GOLD], 1.6)
 	for width: float in [6.0, 3.0]:
 		brush.trim(dark_side, Color(SidePalette.CAST, 0.16), width)
@@ -140,9 +140,9 @@ static func _paint_rows(brush: SideBrush, s: SideSubject, place: Transform2D, ou
 		for row: int in range(1, 1 if s.is_full and s.is_front else _ROWS):
 			brush.trim(_get_row(place, lerpf(_TOP, _BOTTOM, float(row) / _ROWS)), _PLATE_DARK, 1.1)
 		for edge: float in [_TOP, _BOTTOM]:
-			brush.trim(_get_row(place, edge), SideBrush.INK, 3.0)
+			brush.line_around(_get_row(place, edge), 1.6, 1.4)
 			brush.trim(_get_row(place, edge), s.colors[SidePalette.GOLD], 1.6)
-	brush.canvas.stroke(outline, true, SideBrush.INK, 0.9)
+	brush.canvas.stroke(outline, true, SideBrush.INK, SideLine.outline(0.9))
 	brush.canvas.pop_clip(1)
 
 
@@ -170,7 +170,7 @@ static func _paint_joined_shoulder(brush: SideBrush, s: SideSubject, side: int, 
 	for index: int in plates.size():
 		if index > 0:
 			# Its lower edge, over the plate below.
-			brush.trim(plates[index].slice(9) + plates[index].slice(0, 4), SideBrush.INK, SideBrush.LINE)
+			brush.trim(plates[index].slice(18) + plates[index].slice(0, 7), SideBrush.INK, SideLine.outline(SideBrush.LINE))
 		_paint_gleam(brush, plates[index])
 	return caps
 
@@ -178,7 +178,7 @@ static func _paint_joined_shoulder(brush: SideBrush, s: SideSubject, side: int, 
 # The lowest plate first, each over the next.
 static func _get_plates(s: SideSubject, side: int) -> Array[PackedVector2Array]:
 	const SHARES: Array[float] = [0.42, 0.22, 0.0]
-	const SIDES: int = 12
+	const SIDES: int = 24
 	const SHORTEST: float = 13.0
 	const HALF := Vector2(3.8, 5.6)
 	var shoulder := s.joint(SideRig.SH, side)
@@ -202,4 +202,4 @@ static func _paint_plates(brush: SideBrush, s: SideSubject, plates: Array[Packed
 static func _paint_gleam(brush: SideBrush, plate: PackedVector2Array) -> void:
 	const INNER: float = 0.74
 	var middle := (plate[0] + plate[plate.size() / 2]) / 2.0
-	brush.trim((Transform2D(0.0, Vector2.ONE * INNER, 0.0, middle * (1.0 - INNER)) * plate).slice(4, 10), Color(_PLATE_LIGHT, 0.75), 0.8)
+	brush.trim((Transform2D(0.0, Vector2.ONE * INNER, 0.0, middle * (1.0 - INNER)) * plate).slice(8, 19), Color(_PLATE_LIGHT, 0.75), 0.8)

@@ -52,7 +52,7 @@ static func _paint_wand(brush: SideBrush, place: Transform2D, s: SideSubject) ->
 	brush.flush(_LINE)
 	brush.trim(place * PackedVector2Array([Vector2(17.0, -0.4), Vector2(29.0, -0.2)]), _WOOD_LIGHT, 0.5)
 	brush.add(SideBrush.limb(place * Vector2(14.6, -1.6), place * Vector2(14.6, 1.6), 0.8, 0.8), gold)
-	brush.add(SideBrush.dot(place.origin, 1.9, 12), gold)
+	brush.add(SideBrush.dot(place.origin, 1.9), gold)
 	brush.add(place * PackedVector2Array([Vector2(30.0, -1.4), Vector2(34.0, -2.6), Vector2(39.0, 0.0), Vector2(34.0, 2.6), Vector2(30.0, 1.4)]), SideLight.MAGIC)
 	brush.flush(_LINE)
 	if not brush.is_plain:
@@ -69,7 +69,7 @@ static func _paint_staff(brush: SideBrush, place: Transform2D, s: SideSubject) -
 	brush.add(SideBrush.limb(place.origin, place * Vector2(4.0, 0.0), 1.6, 1.6), gold)
 	brush.flush(_LINE)
 	var curl := SideBrush.curve(place * PackedVector2Array([Vector2(TOP - 11.0, 0.0), Vector2(TOP - 7.5, -4.6), Vector2(TOP - 1.0, -6.4), Vector2(TOP + 5.0, -4.0), Vector2(TOP + 6.0, 1.0), Vector2(TOP + 3.4, 4.4)]))
-	brush.trim(curl, SideBrush.INK, 5.4)
+	brush.line_around(curl, 2.9, 2.5)
 	brush.trim(curl, wood, 2.9)
 	brush.trim(place * PackedVector2Array([Vector2(8.0, 0.7), Vector2(TOP - 14.0, 0.8)]), _WOOD_DARK, 0.6)
 	brush.trim(place * PackedVector2Array([Vector2(TOP - 34.0, -0.6), Vector2(TOP - 16.0, -0.7)]), _WOOD_LIGHT, 0.6)

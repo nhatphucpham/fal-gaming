@@ -170,7 +170,7 @@ func _paint_jacket() -> void:
 			[Vector2(-0.14, -5.0), Vector2(0.4, 0.0)] as Array[Vector2],
 			[Vector2(-0.14, 5.0), Vector2(0.4, 0.0), Vector2(0.9, -5.0), Vector2(1.5, -8.4)] as Array[Vector2]]:
 		var line := SideBrush.curve(trace(edge))
-		_brush.trim(line, SideBrush.INK, 3.8)
+		_brush.line_around(line, 2.3, 1.5)
 		_brush.trim(line, _s.colors[SidePalette.GOLD], 2.3)
 	_line([Vector2(0.9, 6.0), Vector2(1.5, 2.0)], 0.9)
 

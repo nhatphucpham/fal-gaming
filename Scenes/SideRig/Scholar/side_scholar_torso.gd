@@ -45,7 +45,7 @@ func _get_shade() -> PackedVector2Array:
 	var line := PackedVector2Array()
 	for point: Array in [[PELVIS, 0.0, 3.4], [WAIST, 0.0, 3.0], [NECK, 10.0, 3.6], [NECK, 3.0, 7.0]]:
 		line.append(_at(point[0], 0.0, point[1]) - Vector2(point[2], 0.0))
-	var out := ShapeCanvas.smooth(line, 4)
+	var out := ShapeCanvas.smooth(line, 8)
 	out.append_array([_s.at[SideRig.NECK] - Vector2(22.0, 0.0), _s.at[SideRig.PELVIS] + Vector2(-22.0, 4.0)])
 	return out
 
@@ -99,14 +99,16 @@ func _paint_collar() -> void:
 	_brush.fill(PackedVector2Array([left, low, right]), _s.colors[SidePalette.SKIN])
 	_brush.fill(PackedVector2Array([left, left.lerp(low, 0.45), right.lerp(low, 0.35), right]), Color(SidePalette.CAST, 0.2))
 	var under := SideBrush.curve(PackedVector2Array([right, right.lerp(low, 0.55), _at(NECK, 0, 8) if is_front else low]))
+	# Under a breastplate it ends there, not in the gap over the sash.
+	var end := _at(NECK, _s.frame.face * 2.0, 12) if _s.look.has_armor else _rim(WAIST, _s.frame.face * 5.4, 1, 5.4)
 	var over := SideBrush.curve(PackedVector2Array([
-		left, left.lerp(low, 0.6) if is_front else _at(NECK, 0.4, 3.6), _at(NECK, 0, 8.6) if is_front else _at(NECK, 4, 9.6), _rim(WAIST, _s.frame.face * 5.4, 1, 5.4) if is_front else _at(WAIST, 6.4, -2)]))
+		left, left.lerp(low, 0.6) if is_front else _at(NECK, 0.4, 3.6), _at(NECK, 0, 8.6) if is_front else _at(NECK, 4, 9.6), end if is_front else _at(WAIST, 6.4, -2)]))
 	var trim := _s.colors[SidePalette.TRIM]
 	_brush.trim(under, _s.colors[SidePalette.LINING], 4.4)
 	_brush.trim(under, trim, 2.6)
 	_brush.trim(over, _s.colors[SidePalette.LINING], 5.2)
 	over = SideBrush.shifted(over, Vector2(0.0, 0.9) if is_front else Vector2(-0.7 * _s.frame.face, 0.6))
-	_brush.trim(over, SideBrush.INK, 4.2)
+	_brush.line_around(over, 3.1, 1.1)
 	_brush.trim(over, trim, 3.1)
 	_brush.trim(over, _s.colors[SidePalette.TRIM_LIGHT], 0.6)
 	if not is_front:

@@ -90,6 +90,7 @@ func record() -> void:
 	face.is_mirrored = scale.x < 0.0
 	var pixel := 1.0 / maxf(_get_pixels_per_unit(), 0.01)
 	canvas.feather = FEATHER_PX * pixel
+	SideLine.set_pixel(pixel)
 	canvas.transform = Transform2D()
 	if _view != null:
 		_record_above(canvas, pixel)

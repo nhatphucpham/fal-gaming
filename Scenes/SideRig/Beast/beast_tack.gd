@@ -42,7 +42,7 @@ static func get_pommel(frame: BeastFrame) -> Vector2:
 
 static func paint_saddle(pen: BeastPen, frame: BeastFrame) -> void:
 	var girth := PackedVector2Array([frame.on(0.6, 0.5), frame.on(0.605, 1.0)])
-	pen.line(girth, BeastPen.INK, 4.6)
+	pen.line_around(girth, 2.2, 2.4)
 	pen.line(girth, STRAP, 2.2)
 	var pad := _trace(frame, _PAD)
 	pad.remove_at(pad.size() - 1)
@@ -75,13 +75,13 @@ static func paint_bridle(pen: BeastPen, frame: BeastFrame, hand: Vector2) -> voi
 ## Under a foot whose ankle is at `ankle`.
 static func paint_stirrup(pen: BeastPen, ankle: Vector2) -> void:
 	var tread := PackedVector2Array([ankle + Vector2(-5.4, 4.8), ankle + Vector2(3.6, 4.8)])
-	pen.line(tread, BeastPen.INK, 3.4)
+	pen.line_around(tread, 1.5, 1.9)
 	pen.line(tread, GOLD, 1.5)
 
 
 static func _strap(pen: BeastPen, points: PackedVector2Array, width: float) -> void:
 	var line := ShapeCanvas.smooth(points, 4)
-	pen.line(line, BeastPen.INK, width + 1.6)
+	pen.line_around(line, width, 1.6)
 	pen.line(line, STRAP, width)
 
 

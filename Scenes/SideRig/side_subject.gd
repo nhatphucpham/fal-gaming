@@ -150,4 +150,4 @@ static func form(a: Vector2, b: Vector2, start: float, end: float, from: float =
 	var points := PackedVector2Array()
 	for step: Vector2 in steps:
 		points.append(a.lerp(b, step.x) + dark * step.y)
-	return ShapeCanvas.smooth(points, 4)
+	return ShapeCanvas.smooth(points, 8)

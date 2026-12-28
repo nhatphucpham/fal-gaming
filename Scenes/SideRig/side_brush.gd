@@ -66,18 +66,26 @@ func fill(points: PackedVector2Array, color: Color) -> void:
 ## afterimages.
 func line(points: PackedVector2Array, color: Color, width: float, is_closed: bool = false) -> void:
 	if not (is_plain and color == INK):
-		canvas.stroke(points, is_closed, color, width)
+		canvas.stroke(points, is_closed, color, SideLine.line(color, width))
+
+
+## Ink under a coloured line `core` wide, `edge` wider in all.
+func line_around(points: PackedVector2Array, core: float, edge: float) -> void:
+	if not is_plain:
+		canvas.stroke(points, false, INK, SideLine.around(core, edge))
 
 
 ## A fine line afterimages do without.
 func trim(points: PackedVector2Array, color: Color, width: float) -> void:
 	if not is_plain:
-		canvas.stroke(points, false, color, width)
+		canvas.stroke(points, false, color, SideLine.line(color, width))
 
 
+## `width` as in the first drawings, half of it under the fill.
 func ink(points: PackedVector2Array, width: float) -> void:
 	if is_plain:
 		return
+	width = SideLine.outline(width)
 	if bare_areas.is_empty():
 		canvas.stroke_behind(points, INK, width)
 		return
@@ -188,11 +196,11 @@ static func limb(a: Vector2, b: Vector2, start: float, end: float, bulge: float 
 	return ShapeCanvas.limb(a, b, start, end, bulge)
 
 
-static func dot(at: Vector2, radius: float, sides: int = 18) -> PackedVector2Array:
+static func dot(at: Vector2, radius: float, sides: int = 24) -> PackedVector2Array:
 	return ellipse(at, Vector2(radius, radius), 0.0, sides)
 
 
-static func ellipse(center: Vector2, radius: Vector2, turn: float = 0.0, sides: int = 18) -> PackedVector2Array:
+static func ellipse(center: Vector2, radius: Vector2, turn: float = 0.0, sides: int = 24) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for index: int in sides:
 		var angle := TAU * index / sides
@@ -201,24 +209,23 @@ static func ellipse(center: Vector2, radius: Vector2, turn: float = 0.0, sides: 
 
 
 static func curve(points: PackedVector2Array) -> PackedVector2Array:
-	return ShapeCanvas.smooth(points, 5)
+	return ShapeCanvas.smooth(points, 6)
 
 
-## A closed curve through `points`.
-static func blob(points: PackedVector2Array) -> PackedVector2Array:
-	const STEPS: int = 4
+## A closed curve through `points`, `steps` between two of them.
+static func blob(points: PackedVector2Array, steps: int = 6) -> PackedVector2Array:
 	var ring := PackedVector2Array([points[-1]])
 	ring.append_array(points)
 	ring.append_array([points[0], points[1]])
-	var smooth := ShapeCanvas.smooth(ring, STEPS)
-	return smooth.slice(STEPS, smooth.size() - STEPS - 1)
+	var smooth := ShapeCanvas.smooth(ring, steps)
+	return smooth.slice(steps, smooth.size() - steps - 1)
 
 
 ## A ribbon along `points`; `left` and `right` are func(t: float) -> float,
-## its half widths from start (0) to end (1).
-static func band(points: PackedVector2Array, left: Callable, right: Callable) -> Band:
+## its half widths from start (0) to end (1). `steps` between two points.
+static func band(points: PackedVector2Array, left: Callable, right: Callable, steps: int = 4) -> Band:
 	var out := Band.new()
-	out.spine = ShapeCanvas.smooth(points, 4)
+	out.spine = ShapeCanvas.smooth(points, steps)
 	var last := out.spine.size() - 1
 	var lefts := PackedFloat32Array()
 	var rights := PackedFloat32Array()
