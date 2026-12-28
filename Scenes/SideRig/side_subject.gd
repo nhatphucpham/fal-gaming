@@ -15,10 +15,15 @@ var is_plain: bool
 var is_modern: bool
 var is_short_haired: bool
 var is_hair_up: bool
+## A woman's long hair, tied, comes out below an iron helmet.
+var has_low_tail: bool
 ## No sword on it.
 var is_bare: bool
-## A spear in its hands; not while it flies.
+var has_scabbard: bool
+## A spear in its hands; not while it flies, nor one that goes with a shield
+## (SideShieldPainter).
 var has_spear: bool
+var has_shield: bool
 ## Seen from front or back; `is_side` is neither.
 var is_full: bool
 var is_front: bool
@@ -34,6 +39,8 @@ var arm_width: float
 ## Its coat goes on below the sash.
 var has_skirt: bool
 
+var _shield: SideShieldShape
+
 
 func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: SideLook, shown_face: SideFace, palette: SidePalette, plain: bool) -> void:
 	frame = shown
@@ -48,8 +55,11 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 	is_modern = worn.is_modern()
 	is_short_haired = worn.hair == SideLook.Hair.SHORT or worn.hair == SideLook.Hair.CROPPED
 	is_hair_up = worn.hair in [SideLook.Hair.BUN, SideLook.Hair.TOPKNOT, SideLook.Hair.SHAVED, SideLook.Hair.BUNS, SideLook.Hair.TUFT] or SideHat.hides_hair(worn.hat)
+	has_low_tail = worn.hat == SideLook.Hat.IRON and worn.hair == SideLook.Hair.LONG and shown.body.head == SideBody.Head.WOMAN
 	is_bare = v[SidePose.BARE] > 0.0
-	has_spear = v[SidePose.HOLD] > 0.0
+	has_shield = v[SidePose.SHIELD] > 0.0
+	has_scabbard = not is_bare and not has_shield
+	has_spear = v[SidePose.HOLD] > 0.0 and not has_shield
 	is_full = shown.is_full
 	is_front = shown.view == SideFrame.View.FRONT
 	is_back = shown.view == SideFrame.View.BACK
@@ -60,6 +70,13 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 	has_skirt = not is_modern
 	# `slim` of the reference: how much of a full arm's flesh is gone.
 	arm_width = maxf(0.88, clampf((absf(shown.sine) - 0.6) / 0.25, 0.0, 1.0)) if shown.is_flat else 0.88
+
+
+## Where its shield is, worked out once for all passes.
+func get_shield() -> SideShieldShape:
+	if _shield == null:
+		_shield = SideShieldShape.new(frame)
+	return _shield
 
 
 ## Runs `paint`, which draws the far arm: with the joints of a full arm, made

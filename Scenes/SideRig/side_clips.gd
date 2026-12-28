@@ -15,7 +15,7 @@ const AT_SIDE := Vector2(2.2, 30.9)
 ## way in.
 const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.stand": 110.0, &"clip.stand_facing": 110.0, &"clip.guard": 138.0, &"clip.guard_bare": 84.0, &"clip.shy": 194.0}
 ## Clips with the sword in hand from their first frame on.
-const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.shield_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical"]
+const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical"]
 ## Where the target of the combo and the critical stands, and how far from it
 ## the combo's blows are struck.
 const TARGET_X: float = 134.0
@@ -29,12 +29,12 @@ const HITS: Dictionary[StringName, Array] = {
 const _TABLES: Array[Dictionary] = [
 	SideFistClips.CLIPS, SideSpearClips.CLIPS, SideScholarClips.CLIPS, SideBladeClips.CLIPS,
 	SideStudyClips.CLIPS, SideChildClips.CLIPS, SideStoutClips.CLIPS, SidePauperClips.CLIPS,
-	SideCaneClips.CLIPS, SideLifeClips.CLIPS, SideRangedClips.CLIPS,
+	SideCaneClips.CLIPS, SideLifeClips.CLIPS, SideRangedClips.CLIPS, SideShieldClips.CLIPS,
 ]
 const _TABLE_LOOPS: Array[Dictionary] = [
 	SideFistClips.LOOP_FRAMES, SideSpearClips.LOOP_FRAMES, SideScholarClips.LOOP_FRAMES, SideBladeClips.LOOP_FRAMES,
 	SideStudyClips.LOOP_FRAMES, SideChildClips.LOOP_FRAMES, SideStoutClips.LOOP_FRAMES, SidePauperClips.LOOP_FRAMES,
-	SideCaneClips.LOOP_FRAMES, SideLifeClips.LOOP_FRAMES,
+	SideCaneClips.LOOP_FRAMES, SideLifeClips.LOOP_FRAMES, SideShieldClips.LOOP_FRAMES,
 ]
 ## With the bow; what flies then is an arrow.
 const SHOTS: Array[StringName] = [&"clip.shoot", &"clip.shoots", &"clip.shoot_far"]
@@ -212,7 +212,7 @@ static func is_whirling(clip_id: StringName) -> bool:
 
 ## Frames on which a blow lands.
 static func get_hits(clip_id: StringName) -> Array:
-	for table: Dictionary in [HITS, SideBladeClips.HITS, SideRangedClips.HITS]:
+	for table: Dictionary in [HITS, SideBladeClips.HITS, SideRangedClips.HITS, SideShieldClips.HITS]:
 		if table.has(clip_id):
 			return table[clip_id]
 	var hits: Array = []
