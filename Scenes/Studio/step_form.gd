@@ -197,7 +197,7 @@ func _get_preview(line: String) -> String:
 			script.append("%s đứng sẵn" % actor_name)
 	if cue.kind != ScreenplayCue.SCENE:
 		# After the scene has faded in, and long enough to be seen.
-		script.append(line.trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges())
+		script.append(ScreenplayParser.strip_mark(line))
 	script.append("Chờ: 1")
 	return "\n".join(script)
 

@@ -188,6 +188,8 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step["level"] = _say(_words.levels, cue.level_id, line)
 	if cue.is_with_previous:
 		step["together"] = true
+		if cue.delay > 0.0:
+			step["delay"] = cue.delay
 	return step
 
 

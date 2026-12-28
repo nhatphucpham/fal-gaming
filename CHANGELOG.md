@@ -9,6 +9,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: the timeline is worked on by hand. Drag its ruler to see any
+  moment, zoom with the magnifiers or two fingers. Drag a line, action, effect,
+  sound or pause to another moment, its right edge to make it longer or
+  shorter, a scene between others, and anything off the timeline to remove it.
+  All of it is written into the script and can be undone.
+- Scripts: "+1.5 Âm thanh: sấm" starts 1.5 seconds after the line before it
+  does ("delay" in JSON).
 - Xưởng phim: on the page of characters, "Chỉnh đồ" changes clothes, hair,
   colours, body, weapon and voice and keeps them: in the film for its own
   cast, else under "Nhân vật của bạn" on this device. "Tạo mới" makes a new

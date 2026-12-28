@@ -46,6 +46,8 @@ class Placement:
 
 var cues: Array[ScreenplayCue] = []
 var placements: Array[Placement] = []
+## Who is struck by the blow before: the blow by the step that says how.
+var answers: Dictionary[ScreenplayCue, ScreenplayCue] = {}
 var total_seconds: float = 0.0
 
 var _play: Screenplay
@@ -68,21 +70,25 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 	var previous_start := 0.0
 	var previous: ScreenplayCue = null
 	for cue: ScreenplayCue in cues:
-		cue.start = previous_start if cue.is_with_previous else cursor
+		cue.start = previous_start + cue.delay if cue.is_with_previous else cursor
 		if _is_answer(cue, previous):
 			previous.answer_id = cue.id
+			answers[cue] = previous
 			cue.start = previous.start + previous.impacts[-1]
 		_plan(cue)
-		previous = cue
+		if cue.kind == ScreenplayCue.ACT or not cue.is_with_previous:
+			# A sound that comes with a blow does not part it from its answer.
+			previous = cue
 		previous_start = cue.start
 		cursor = maxf(cursor, cue.get_end())
 	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
 	total_seconds = cursor + END_SEC
 
 
-# Who is hit and then said to be struck is struck by that blow.
+# Who is hit and then said to be struck is struck by that blow, at that
+# moment, unless the script gives the moment.
 static func _is_answer(cue: ScreenplayCue, blow: ScreenplayCue) -> bool:
-	return blow != null and cue.kind == ScreenplayCue.ACT and blow.kind == ScreenplayCue.ACT and not blow.impacts.is_empty() \
+	return blow != null and cue.delay <= 0.0 and cue.kind == ScreenplayCue.ACT and blow.kind == ScreenplayCue.ACT and not blow.impacts.is_empty() \
 			and cue.actor == blow.target and StageActions.STRUCK.has(cue.id)
 
 

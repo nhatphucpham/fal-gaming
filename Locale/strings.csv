@@ -1015,6 +1015,19 @@ STUDIO_TRACK_VOICE,Thoại,Lines
 STUDIO_TRACK_ACTING,Diễn,Acting
 STUDIO_TRACK_PICTURE,Hình,Picture
 STUDIO_TRACK_SOUND,Tiếng,Sound
+STUDIO_ZOOM_IN,Phóng to thanh thời gian,Zoom the timeline in
+STUDIO_ZOOM_OUT,Thu nhỏ thanh thời gian,Zoom the timeline out
+STUDIO_STEP_HANDS,"Kéo để dời, kéo mép phải để đổi độ dài, kéo hẳn ra ngoài để bỏ.","Drag to move, drag the right edge to change its length, drag it off the timeline to remove it."
+STUDIO_DROP_REMOVE,Thả ra để bỏ,Let go to remove
+STUDIO_DROP_STAY,Về chỗ cũ,Back where it was
+STUDIO_DROP_BEFORE,Trước: %s,Before: %s
+STUDIO_DROP_AFTER,Sau: %s,After: %s
+STUDIO_DROP_TOGETHER,%s giây sau khi bắt đầu: %s,%s s into: %s
+STUDIO_DROP_WITH,Cùng lúc với: %s,Together with: %s
+STUDIO_DROP_LATER,Nghỉ %s giây rồi mới tới,After a pause of %s s
+STUDIO_DROP_SECONDS,%s giây,%s s
+STUDIO_REMOVED_FORMAT,Đã bỏ: %s,Removed: %s
+STUDIO_CANNOT_CUT,Không làm vậy được vì kịch bản sẽ hết cảnh để diễn hoặc có dòng sai.,"Not possible: the script would have nothing left to play, or a line that is wrong."
 STUDIO_GAMES,Trò chơi,Games
 STUDIO_DONE,Xong,Done
 STUDIO_LOADING,Đang chuẩn bị giọng nói...,Preparing voices...

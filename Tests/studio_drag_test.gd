@@ -226,7 +226,7 @@ func _test_moments(studio: StudioScreen) -> void:
 	studio.put_actor("Lan", -70.0)
 	_check(studio.source.contains("Lan đứng sẵn chỗ -70"), "from the poster without scenes it is the first place: %s" % studio.source)
 	studio._keep_change(studio.source.replace("Lan đứng", "Tên: Khác\nLan đứng"))
-	_check(studio._has_same_lines(studio.source) and not studio._has_same_lines(CAST + "Lan (giọng Mai Anh): Chào."), "other voices are gathered again")
+	_check(_knows(studio, studio.source) and not _knows(studio, CAST + "Lan (giọng Mai Anh): Chào."), "other voices are gathered again")
 	var crowd := ""
 	for number: int in 14:
 		crowd += "Nhân vật Trưởng Lão %s: nam\n" % ("Áo Xanh Núi Bắc Rất Xa Xôi Kia".left(6 + number * 2) + char(65 + number))
@@ -242,6 +242,10 @@ func _test_moments(studio: StudioScreen) -> void:
 	studio.add_child(form)
 	_check(form._write().contains("chỗ 25"), "the form keeps an exact place: %s" % form._write())
 	form.queue_free()
+
+
+func _knows(studio: StudioScreen, text: String) -> bool:
+	return studio._voices.know(text, ScreenplayParser.parse(text))
 
 
 func _test_panels() -> void:

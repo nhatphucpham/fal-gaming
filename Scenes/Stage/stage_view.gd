@@ -59,6 +59,10 @@ var _turning: Array[StageActor] = []
 var _line_start: float = 0.0
 var _step_at: float = 0.0
 var _is_ending: bool = false
+## False from rewind(), so on the poster too, until the first step.
+var _is_performing: bool = false
+## Where start_seek() is still going; NAN for nowhere.
+var _seek_to: float = NAN
 
 var _backdrop := StageBackdrop.new()
 var _world := Node2D.new()
@@ -100,6 +104,7 @@ func open(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream]
 
 
 func play() -> void:
+	go_on_seeking(INF)
 	_set_playing(timeline != null)
 	_audio.set_paused(false)
 
@@ -145,6 +150,8 @@ func rewind() -> void:
 	_next_placement = 0
 	_scene_count = 0
 	_is_ending = false
+	_is_performing = false
+	_seek_to = NAN
 	_step_at = 0.0
 	_audio.stop()
 	_captions.clear()
@@ -183,30 +190,68 @@ func seek_scene(line_number: int) -> void:
 
 
 ## Goes to any moment, stopped: performs its scene that far without a sound.
-## Costs as many steps as the scene is long by then.
-func seek(to: float) -> void:
-	var line := 0
-	for cue: ScreenplayCue in _play.cues:
-		if cue.kind == ScreenplayCue.SCENE and cue.start <= to:
-			line = cue.line_number
+## Costs as many steps as the scene is long by then; `goes_on` performs only
+## what lies between, when that moment is later in the scene shown. Only for a
+## stage nobody was moved on by hand.
+func seek(to: float, goes_on: bool = false) -> void:
+	start_seek(to, goes_on)
+	go_on_seeking(INF)
+
+
+## The same bit by bit, so that nothing has to wait for a long scene: call
+## go_on_seeking() until it returns true.
+func start_seek(to: float, goes_on: bool = false) -> void:
+	var line := _find_scene_line(to)
+	if not (goes_on and _is_performing and time <= to and _get_scene_line() == line):
+		seek_scene(line)
+		_audio.speak(null)
+	pause()
+	# Short of the end, which is dark.
+	_seek_to = minf(to, timeline.total_seconds - END_FADE_SEC - SEEK_STEP_SEC)
+
+
+func is_seeking() -> bool:
+	return not is_nan(_seek_to)
+
+
+## Performs on for about `budget_msec`; returns whether it is there.
+func go_on_seeking(budget_msec: float) -> bool:
+	if not is_seeking():
+		return true
+	var to := _seek_to
+	var until := Time.get_ticks_msec() + budget_msec
 	var audio := AudioService.instance
 	var was_silent := audio != null and audio.is_silent
 	if audio != null:
 		audio.is_silent = true
-	seek_scene(line)
 	_audio.is_jumping = true
-	_audio.speak(null)
-	# Short of the end, which is dark.
-	to = minf(to, timeline.total_seconds - END_FADE_SEC - SEEK_STEP_SEC)
-	while time < to:
+	while time < to and to - time >= 0.001 and Time.get_ticks_msec() < until:
 		advance(minf(SEEK_STEP_SEC, to - time))
-		if to - time < 0.001:
-			break
 	_audio.is_jumping = false
 	_audio.hold_voice_at(time - _line_start)
 	if audio != null:
 		audio.is_silent = was_silent
 	pause()
+	if to - time < 0.001:
+		_seek_to = NAN
+	return not is_seeking()
+
+
+func _find_scene_line(at: float) -> int:
+	var line := 0
+	for cue: ScreenplayCue in _play.cues:
+		if cue.kind == ScreenplayCue.SCENE and cue.start <= at:
+			line = cue.line_number
+	return line
+
+
+# The heading of the last scene that has begun; 0 for none.
+func _get_scene_line() -> int:
+	var line := 0
+	for cue: ScreenplayCue in _play.cues.slice(0, _next_cue):
+		if cue.kind == ScreenplayCue.SCENE:
+			line = cue.line_number
+	return line
 
 
 # --- By hand ---
@@ -257,6 +302,7 @@ func _process(delta: float) -> void:
 
 ## Steps the performance by `delta` seconds.
 func advance(delta: float) -> void:
+	_is_performing = true
 	time += delta
 	_run_due()
 	for actor: StageActor in _cast.values():
@@ -492,7 +538,7 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_later.append([cue.start + 0.6, func() -> void:
 			_fx.play(&"fx.dust", actor.position)
 			_camera.shake(0.4)])
-	elif StageActions.STRUCK.has(cue.id) and not _is_answer(cue):
+	elif StageActions.STRUCK.has(cue.id) and not timeline.answers.has(cue):
 		# Nobody is seen to strike.
 		StageBlows.play_struck(_fx, actor, cue.id)
 	elif cue.id == &"act.slam":
@@ -502,12 +548,6 @@ func _start_action(cue: ScreenplayCue) -> void:
 	elif cue.id == SideMoves.SWORD_WAVE:
 		_later.append([cue.start + cue.launch_sec, _launch_wave.bind(actor, target)])
 	_plan_blows(cue, actor, target)
-
-
-# Done because of the blow just before it, which brings the effects.
-func _is_answer(cue: ScreenplayCue) -> bool:
-	var index := _play.cues.find(cue)
-	return index > 0 and _play.cues[index - 1].answer_id == cue.id and _play.cues[index - 1].target == cue.actor
 
 
 # Where a move that leaves its place and comes back turns round.

@@ -34,6 +34,11 @@ func _init(shown: StageView) -> void:
 	resized.connect(_fit)
 
 
+## Keeps showing the last picture while the stage changes under it.
+func hold(is_on: bool) -> void:
+	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED if is_on else SubViewport.UPDATE_WHEN_PARENT_VISIBLE
+
+
 func _enter_tree() -> void:
 	get_viewport().size_changed.connect(_fit)
 

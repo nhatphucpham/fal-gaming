@@ -21,6 +21,8 @@ var kind: StringName = WAIT
 var line_number: int = 0
 ## Starts together with the cue before it (a line starting with "+").
 var is_with_previous: bool = false
+## How long after the beginning of that cue ("+1.5"), in seconds.
+var delay: float = 0.0
 ## Who does it, and to whom (actor names); empty for none.
 var actor: String = ""
 var target: String = ""

@@ -155,6 +155,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/character_viewer_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_drag_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_cut_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_rig_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_combination_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_casting_test.gd
