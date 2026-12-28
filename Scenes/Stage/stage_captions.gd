@@ -159,8 +159,16 @@ func _lay_out() -> void:
 	var left := size.x * MARGIN
 	var wide := size.x - left * 2.0
 	_text.position = Vector2(left, center - half)
-	_text.size = Vector2(wide, half * 2.0)
+	_give_size(_text, Vector2(wide, half * 2.0))
 	_name.position = Vector2(left, center - half - unit * NAME_SIZE * 1.5)
-	_name.size = Vector2(wide, unit * NAME_SIZE * 1.6)
+	_give_size(_name, Vector2(wide, unit * NAME_SIZE * 1.6))
 	_card.position = Vector2(left, size.y * CARD_TOP)
-	_card.size = Vector2(wide, size.y * 0.26)
+	_give_size(_card, Vector2(wide, size.y * 0.26))
+
+
+# A label that was narrow is still as tall as its words were then, and
+# shrinks only once it has wrapped them anew.
+static func _give_size(label: Label, wanted: Vector2) -> void:
+	label.size = wanted
+	if label.size != wanted:
+		label.set_size.call_deferred(wanted)
