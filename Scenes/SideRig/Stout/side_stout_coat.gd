@@ -8,6 +8,8 @@ const _JADE := Color("7cc7a1")
 const _CORD := Color("d8452f")
 const _SASH_FROM: float = 1.99
 const _SASH_TO: float = 2.24
+## With a long skirt the coat itself ends in the sash.
+const _LONG_COAT_END: float = 2.3
 const _LAP: float = 2.9 ## Where the hem's border runs.
 
 var shape: SideStoutShape
@@ -19,6 +21,7 @@ var _s: SideSubject
 var _tones: SideStoutTones
 var _shade: PackedVector2Array
 var _under: PackedVector2Array
+var _skirt: SideSkirt
 
 
 func _init(brush: SideBrush, subject: SideSubject, tones: SideStoutTones) -> void:
@@ -26,7 +29,7 @@ func _init(brush: SideBrush, subject: SideSubject, tones: SideStoutTones) -> voi
 	_s = subject
 	_tones = tones
 	shape = SideStoutShape.new(subject.frame)
-	outline = shape.get_outline()
+	outline = shape.get_outline(_LONG_COAT_END if _is_long() or subject.has_bare_chest else SideStoutShape.HEM)
 	var top := shape.get_top()
 	neck = [SideHeads.make_neck(brush, subject).outline, SideBrush.limb(top, _s.at[SideRig.NECK], 5.6, 5.2)]
 	_shade = _get_shade()
@@ -45,12 +48,13 @@ func fill() -> void:
 	_brush.canvas.push_clip(outline)
 	_brush.fill(_shade, _tones.coat_dark)
 	_brush.fill(_under, _tones.coat_dark)
-	if not _s.is_back and _s.look.outfit != SideLook.Outfit.APRON:
+	if not _s.is_back and _s.look.outfit != SideLook.Outfit.APRON and not _s.has_bare_chest:
 		_brush.fill(SideBrush.blob(shape.across_all([Vector2(0.86, 0.74), Vector2(0.98, 0.84), Vector2(1.24, 0.89), Vector2(1.36, 0.84), Vector2(1.16, 0.78)])), _tones.coat_light)
 	_paint_collar()
 	_paint_folds()
 	_paint_over()
 	_brush.canvas.pop_clip(1)
+	_paint_costume()
 	_paint_sash()
 	if _s.look.has_beads and not _s.is_back:
 		_paint_beads()
@@ -87,7 +91,7 @@ func _trace(steps: int, mark: Callable, color: Color, width: float) -> void:
 
 # Bare skin between two crossed laps with their borders.
 func _paint_collar() -> void:
-	if _s.is_back:
+	if _s.is_back or _s.look.costume != null:
 		return
 	if _s.is_front or shape.is_seen(0.3, 4.0):
 		var points := PackedVector2Array()
@@ -104,7 +108,7 @@ func _paint_collar() -> void:
 func _paint_folds() -> void:
 	for angle: float in [-118.0, -84.0, 84.0, 118.0, 150.0, 206.0]:
 		_trace(3, func(k: float) -> Vector2: return Vector2(2.3 + 0.64 * k, angle), _tones.coat_dark, 0.9)
-	if not _tones.is_robed:
+	if not _tones.is_robed and _s.look.costume == null:
 		_trace(26, func(k: float) -> Vector2: return Vector2(_LAP, -180.0 + 360.0 * k), _tones.trim, 1.7)
 	if not _s.is_back:
 		return
@@ -170,7 +174,74 @@ func _paint_robe() -> void:
 		_trace(14, func(k: float) -> Vector2: return Vector2(0.1 + (1.62 + fold) * k, 98.0 - (196.0 - fold * 120.0) * pow(k, 0.8)), _tones.over_dark, 1.0)
 
 
+func _paint_costume() -> void:
+	const SHIRT_END: float = 2.62
+	const TO_SASH: float = 2.05
+	var costume := _s.look.costume
+	if costume == null:
+		return
+	if costume.cut == SideCostume.Cut.SHIRT:
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, outline, TO_SASH if costume.has_bare_chest else SHIRT_END))
+		return
+	var skirt: SideClothChart
+	if _skirt != null:
+		skirt = SideClothChart.on_skirt(_s, _skirt.outline, _skirt.first, _skirt.last)
+	else:
+		var edges := _get_edges()
+		skirt = SideClothChart.on_skirt(_s, outline, edges[0], edges[1])
+	SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, outline, TO_SASH), skirt)
+
+
+## The skirt of a long costume: it hangs from under the belly round both
+## legs. Painted before the coat.
+func paint_skirt() -> void:
+	const LEG := Vector3(8.0, 6.2, 5.0)
+	const FLARE: float = 2.2
+	const LENGTHS: Array[float] = [35.0, 21.0]
+	if not _is_long():
+		return
+	var edges := _get_edges()
+	_skirt = SideSkirt.new(edges[0][0], edges[1][0], _s.frame.face)
+	_skirt.can_sit = not _s.is_full
+	_skirt.down = Vector2.ZERO if _s.is_full else Vector2.DOWN
+	var length := LENGTHS[_s.look.costume.cut]
+	for index: int in 2:
+		var edge := edges[index]
+		# Falls on from the coat's hem, a little wider on both sides.
+		var out := signf((edge[0] - edges[1 - index][0]).x)
+		edge.append(edge[0] + Vector2(out * FLARE, length))
+		_skirt.add_sway(edge.slice(1))
+	for side: int in 2:
+		_skirt.add_leg(PackedVector2Array([_s.joint(SideRig.HIP, side), _s.joint(SideRig.KN, side), _s.joint(SideRig.AN, side)]), LEG)
+	_skirt.cut(length)
+	_brush.draw(_skirt.outline, _tones.coat)
+	if _s.is_plain:
+		return
+	_brush.canvas.push_clip(_skirt.outline)
+	_brush.fill(_skirt.get_shade(0.18, 0.06, 0.34), _tones.coat_dark)
+	_brush.canvas.pop_clip(1)
+
+
+func _is_long() -> bool:
+	return _s.look.costume != null and _s.look.costume.cut <= SideCostume.Cut.KNEE
+
+
+# Front and back edge of the coat below the sash.
+func _get_edges() -> Array[PackedVector2Array]:
+	var right := PackedVector2Array()
+	var left := PackedVector2Array()
+	for t: float in [2.1, 2.4, 2.7, SideStoutShape.HEM]:
+		right.append(shape.across(t, 1.0))
+		left.append(shape.across(t, 0.0))
+	var edges: Array[PackedVector2Array] = [right, left]
+	if _s.frame.face < 0.0:
+		edges.reverse()
+	return edges
+
+
 func _paint_sash() -> void:
+	if _s.look.costume != null and not _s.has_sash:
+		return
 	var low := shape.around(_SASH_TO, 1.4)
 	low.reverse()
 	var dark := _s.colors[SidePalette.SASH_DARK]

@@ -49,7 +49,14 @@ static func _get_tail_shift(s: SideSubject) -> Vector2:
 
 # Hair falls out of the hair above it: no line between the two.
 static func _melt_root(brush: SideBrush, s: SideSubject) -> void:
+	const UNDER_HAT := Rect2(-30.0, -14.5, 60.0, 40.0)
 	var head := SideHeads.make(brush, s)
-	if not head.cut.is_bald:
-		for part: PackedVector2Array in head.cut.back:
-			brush.fill(head.get_place() * part, s.colors[SidePalette.HAIR])
+	if head.cut.is_bald:
+		return
+	var has_hat := not SideHat.is_bare_topped(s.look.hat)
+	if has_hat:
+		brush.canvas.push_clip(head.get_place() * PackedVector2Array([UNDER_HAT.position, Vector2(UNDER_HAT.end.x, UNDER_HAT.position.y), UNDER_HAT.end, Vector2(UNDER_HAT.position.x, UNDER_HAT.end.y)]))
+	for part: PackedVector2Array in head.cut.back:
+		brush.fill(head.get_place() * part, s.colors[SidePalette.HAIR])
+	if has_hat:
+		brush.canvas.pop_clip(1)

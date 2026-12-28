@@ -36,12 +36,17 @@ func _init(subject: AboveSubject, head: AboveHead) -> void:
 
 ## What stands behind the head.
 func paint_under() -> void:
+	if SideTurnedHat.find(_hat) != null:
+		SideTurnedHat.find(_hat).paint_under(_brush, _s.colors, _head.get_spots())
 	if _hat == SideLook.Hat.FEATHER:
 		for side: float in [-1.0, 1.0]:
 			_paint_feather(PackedVector3Array([Vector3(-4, -27, 2 * side), Vector3(-11, -40, 6 * side), Vector3(-24, -46, 9 * side), Vector3(-36, -40, 11 * side)]))
 
 
 func paint() -> void:
+	if SideTurnedHat.find(_hat) != null:
+		SideTurnedHat.find(_hat).paint(_brush, _s.colors, _head.get_spots(), _s.is_plain)
+		return
 	match _hat:
 		SideLook.Hat.NONE:
 			_paint_race()
@@ -185,7 +190,7 @@ func _paint_hood(color: Color, is_deep: bool) -> void:
 func _paint_crown() -> void:
 	const POINTS: int = 7
 	const FOOT: float = -17.0
-	var gold := _s.colors[SidePalette.GOLD]
+	var gold := SideTrims.GOLD
 	var inner := AboveView.enclose(_ring(-20.6, 11.0))
 	var spikes: Array[PackedVector2Array] = []
 	for index: int in POINTS:
@@ -198,12 +203,14 @@ func _paint_crown() -> void:
 	for index: int in POINTS:
 		var way := _a.solid.head.basis * Vector3(cos(TAU * index / POINTS), 0.0, sin(TAU * index / POINTS))
 		if way.dot(_view.out) < 0.0:
-			_brush.draw(spikes[index], _s.colors[SidePalette.GOLD_SHADE], 2.4)
+			_brush.draw(spikes[index], gold.darkened(0.2), 2.4)
+			_brush.draw(SideBrush.dot(spikes[index][2], 1.3, 8), SideTrims.WHITE, 1.6)
 	_brush.fill(inner, _s.colors[SidePalette.HAIR])
 	for index: int in POINTS:
 		var way := _a.solid.head.basis * Vector3(cos(TAU * index / POINTS), 0.0, sin(TAU * index / POINTS))
 		if way.dot(_view.out) >= 0.0:
 			_brush.draw(spikes[index], gold, 2.4)
+			_brush.draw(SideBrush.dot(spikes[index][2], 1.3, 8), SideTrims.WHITE, 1.6)
 			if index % 2 == 0:
 				_brush.fill(SideBrush.dot((spikes[index][1] + spikes[index][3] + spikes[index][2]) / 3.0, 1.2, 8), _RUBY)
 
