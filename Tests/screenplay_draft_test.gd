@@ -158,7 +158,11 @@ func _test_actors() -> void:
 		traits.append("mũ " + phrase)
 	for phrase: String in words.builds:
 		if not words.builds[phrase] in [&"build.modern", &"build.apron", &"build.silk", &"build.monk"]:
-			traits.append(phrase)
+			traits.append("nữ, " + phrase if words.builds[phrase] in ScreenplayDresses.WOMENS else phrase)
+	for phrase: String in words.accessories:
+		traits.append_array([phrase, "%s đỏ" % phrase])
+	for phrase: String in words.hairs:
+		traits.append("tóc " + phrase)
 	for line: String in traits:
 		var read := ScreenplayParser.parse("Nhân vật Lan: %s\nChờ: 1" % line)
 		_check(read.is_valid(), "\"%s\" reads: %s" % [line, read.problems])

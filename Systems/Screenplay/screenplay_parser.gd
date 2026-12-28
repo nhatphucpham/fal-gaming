@@ -16,8 +16,6 @@ const WITH_PREVIOUS_MARK: String = "+"
 const MAX_DELAY_SEC: float = 120.0
 ## Who carries no weapon unless the script gives one.
 const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"body.stout", &"body.poor"]
-## Bodies that modern clothes are cut for; every grown woman has the same.
-const MODERN_BODIES: Array[StringName] = [&"", &"body.scholar", &"body.swordsman"]
 ## What a child is never told to do.
 ## Off whatever one is on, a statue or a horse.
 const DOWN_WORDS: Array[String] = ["leo xuống", "trèo xuống", "tụt xuống"]
@@ -26,8 +24,6 @@ const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.c
 const PERSONAL_EFFECTS: Array[StringName] = [
 	&"fx.dissolve", &"fx.ashes", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
 ]
-## Drawn for the stout man only.
-const STOUT_DRESSES: Array[StringName] = [&"build.apron", &"build.silk", &"build.monk"]
 ## As many as fill the widest frame.
 const MAX_CROWD: int = 40
 const MAX_WAIT_SEC: float = 30.0
@@ -144,7 +140,7 @@ func _read_actor(text: String) -> void:
 		# A rider who is given nothing carries a spear.
 		actor.class_id = &"class.spear"
 	if actor.gender == &"gender.male" and actor.body_id == &"" and actor.dress_id in [&"build.bare", &"build.wrap"]:
-		# Only the strong man has these clothes.
+		# These are the strong man's, unless the script names another body.
 		actor.body_id = &"body.fighter"
 	elif actor.gender == &"gender.male" and actor.body_id == &"" and actor.dress_id in [&"build.rags", &"build.homespun"]:
 		actor.body_id = &"body.poor"
@@ -155,22 +151,14 @@ func _read_actor(text: String) -> void:
 	if actor.body_id == &"body.elder" and not actor.is_armed_by_script:
 		# An old man leans on his cane unless he rides, an old woman carries nothing.
 		actor.class_id = &"class.cane" if actor.gender == &"gender.male" and not actor.is_mounted() else &"class.plain"
-	if (actor.dress_id == &"build.modern" or actor.body_id in UNARMED_BODIES) and not actor.is_armed_by_script:
-		# Nobody in jeans, no scholar, no poor man and no one with such fists or belly carries
+	if (actor.dress_id in ScreenplayDresses.MODERN or actor.body_id in UNARMED_BODIES) and not actor.is_armed_by_script:
+		# Nobody in clothes of today, no scholar, no poor man and no one with such fists or belly carries
 		# a sword unless told to.
 		actor.class_id = &"class.plain"
-	if actor.dress_id == &"build.modern" and not _can_be_modern(actor):
-		_problem("đồ hiện đại mới chỉ có cho người lớn dáng thon; %s chưa mặc được." % actor.name)
-	if STOUT_DRESSES.has(actor.dress_id) and not (actor.body_id == &"body.stout" and actor.gender == &"gender.male"):
-		_problem("tạp dề, áo gấm và cà sa mới chỉ có cho nam mập (thêm \"mập\"); %s chưa mặc được." % actor.name)
+	var misfit := ScreenplayDresses.find_problem(actor)
+	if misfit != "":
+		_problem(misfit)
 	_play.cast[actor.name] = actor
-
-
-# Only the side rig has them (see Docs/systems/stage.md).
-func _can_be_modern(actor: ScreenplayActor) -> bool:
-	if actor.body_id in [&"body.child", &"body.elder"]:
-		return false
-	return actor.gender == &"gender.female" or MODERN_BODIES.has(actor.body_id)
 
 
 # --- Lines and actions -----------------------------------------------------

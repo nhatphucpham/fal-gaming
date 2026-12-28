@@ -72,7 +72,7 @@ static func find_problem(actor: ScreenplayActor, action_id: StringName, phrase: 
 
 ## What an animal was given that only people wear, or "".
 static func find_dressing(actor: ScreenplayActor) -> String:
-	var has_clothes := actor.dress_id != &"" or actor.hat_id != &"" or actor.coat_color.a > 0.0 or actor.has_beads
+	var has_clothes := actor.dress_id != &"" or actor.hat_id != &"" or actor.coat_color.a > 0.0 or actor.has_beads or not actor.accessories.is_empty()
 	if has_clothes or actor.is_armed_by_script or actor.is_mounted():
 		return "%s là con vật nên không mặc đồ, cầm vũ khí hay cưỡi ngựa." % actor.name
 	var has_looks := actor.hair_id != &"" or actor.hair_color.a > 0.0 or actor.skin_color.a > 0.0 or actor.eye_color.a > 0.0 or actor.has_beard

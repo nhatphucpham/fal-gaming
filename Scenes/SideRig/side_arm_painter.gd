@@ -11,7 +11,14 @@ const _BEHIND_ELBOW: float = -4.0
 
 
 static func paint(brush: SideBrush, s: SideSubject, side: int, is_far: bool, part: Part = Part.WHOLE) -> void:
-	if not s.is_full and (s.is_modern or (s.v[SidePose.FEM] > 0.0 and part == Part.WHOLE)):
+	if part != Part.UPPER and _has_wide_sleeves(s):
+		var is_whole := part == Part.WHOLE
+		var arm := SideScholarArm.new(brush, s, side, is_far, SideScholarArm.Part.ALL if is_whole and not s.is_full else SideScholarArm.Part.FORE)
+		arm.paint(is_whole and s.is_full)
+		if s.is_full:
+			arm.blend_elbow(2.3)
+		return
+	if not s.is_full and (s.has_plain_sleeves or (s.v[SidePose.FEM] > 0.0 and part == Part.WHOLE)):
 		_paint_soft(brush, s, side, is_far)
 		return
 	match part:
@@ -39,6 +46,9 @@ static func paint(brush: SideBrush, s: SideSubject, side: int, is_far: bool, par
 
 
 static func paint_fist(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
+	if _has_wide_sleeves(s):
+		# Its painter draws the hand before the sleeve.
+		return
 	var hand := s.joint(SideRig.HA, side)
 	var open := s.v[SidePose.OPEN + side]
 	var skin := _get_skin(s, side, is_far)
@@ -47,9 +57,17 @@ static func paint_fist(brush: SideBrush, s: SideSubject, side: int, is_far: bool
 	brush.fill(SideBrush.limb(s.joint(SideRig.WR, side), hand, 1.7, 2.0), skin)
 
 
+static func _has_wide_sleeves(s: SideSubject) -> bool:
+	return s.look.costume != null and s.look.costume.has_wide_sleeves
+
+
+static func _has_bare_forearms(s: SideSubject) -> bool:
+	return s.look.costume != null and s.look.costume.has_short_sleeves
+
+
 ## A knitted sleeve hanging down is drawn whole even from front and back.
 static func is_straight(s: SideSubject, side: int) -> bool:
-	return s.is_modern and s.joint(SideRig.WR, side).y > s.joint(SideRig.EL, side).y + 6.0
+	return s.has_plain_sleeves and s.joint(SideRig.WR, side).y > s.joint(SideRig.EL, side).y + 6.0
 
 
 ## Forearm and hand as one shadow caster.
@@ -76,7 +94,7 @@ static func get_upper_shade(s: SideSubject, side: int) -> PackedVector2Array:
 ## Sleeve colour at the elbow; at the shoulder it is the coat's.
 static func get_sleeve_end(s: SideSubject, side: int) -> Color:
 	var coat := s.colors[SidePalette.COAT]
-	if not s.is_full or s.is_modern:
+	if not s.is_full or s.has_plain_sleeves:
 		return coat
 	return coat.lerp(s.colors[SidePalette.COAT_FAR], clampf(-s.get_lead(SideRig.SH, SideRig.EL, side) / 14.0, 0.0, 0.6))
 
@@ -105,9 +123,13 @@ static func _add_upper(brush: SideBrush, s: SideSubject, side: int, is_far: bool
 		brush.shade_under(shoulder, elbow, 3.6 - 1.1 * s.arm_width, s.colors[SidePalette.COAT_DARK], s.frame.face)
 
 
-# Bracers go with the sash; under armour they are of leather.
+# Bracers go with the sash; under armour they are of leather. Below a short
+# sleeve there is skin in their place.
 static func _get_leather(s: SideSubject, sash_id: int) -> Color:
 	const SHADE: float = 0.35
+	const BARE: Dictionary[int, int] = {SidePalette.SASH: SidePalette.SKIN, SidePalette.SASH_DARK: SidePalette.SKIN_DARK, SidePalette.SASH_SHADE: SidePalette.SKIN_DARK, SidePalette.SASH_FAR: SidePalette.SKIN_FAR}
+	if _has_bare_forearms(s) or s.has_bare_chest:
+		return s.colors[BARE[sash_id]]
 	if not s.look.has_armor:
 		return s.colors[sash_id]
 	return s.colors[SidePalette.GUARD].lerp(SideBrush.INK, 0.0 if s.is_plain or sash_id == SidePalette.SASH else SHADE)
@@ -126,7 +148,7 @@ static func _add_fore(brush: SideBrush, s: SideSubject, side: int, is_far: bool)
 
 
 static func _get_bracer(s: SideSubject, side: int, is_far: bool) -> Color:
-	if s.is_modern:
+	if s.has_plain_sleeves:
 		return s.colors[SidePalette.COAT_FAR] if is_far else get_sleeve_end(s, side)
 	if not s.is_full:
 		return _get_leather(s, SidePalette.SASH)
@@ -144,13 +166,17 @@ static func _trim_cuffs(brush: SideBrush, s: SideSubject, side: int, is_far: boo
 		return
 	var elbow := s.joint(SideRig.EL, side)
 	var wrist := s.joint(SideRig.WR, side)
-	if s.is_modern and s.is_full:
+	if s.has_plain_sleeves and s.is_full:
 		var color := s.colors[SidePalette.COAT_FAR] if is_far else get_sleeve_end(s, side)
 		brush.fill(SideBrush.limb(s.joint(SideRig.SH, side).lerp(elbow, 0.62), elbow, 2.1, 2.1), color)
+	if s.has_bare_chest:
+		return
 	var gold := s.colors[SidePalette.GOLD]
-	if not s.is_modern:
+	if not s.has_plain_sleeves:
 		brush.trim(SideBrush.across(elbow.lerp(wrist, 0.24), elbow, wrist, 2.8 - 0.45 * s.arm_width), gold, 1.1)
-	brush.trim(SideBrush.across(elbow.lerp(wrist, 0.94), elbow, wrist, 2.2 - 0.45 * s.arm_width), gold, 1.5 if s.is_modern else 1.1)
+	if _has_bare_forearms(s):
+		return
+	brush.trim(SideBrush.across(elbow.lerp(wrist, 0.94), elbow, wrist, 2.2 - 0.45 * s.arm_width), gold, 1.5 if s.has_plain_sleeves else 1.1)
 
 
 static func _paint_soft(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
@@ -168,7 +194,7 @@ static func _paint_soft(brush: SideBrush, s: SideSubject, side: int, is_far: boo
 	brush.add(sleeve.get_outline(), coat)
 	brush.shade_line(SideBrush.shifted(sleeve.spine, dark_by), 2.1, s.colors[SidePalette.COAT_FAR if is_far else SidePalette.COAT_DARK])
 	brush.flush()
-	if s.is_modern:
+	if s.has_plain_sleeves:
 		_trim_cuffs(brush, s, side, is_far)
 		return
 	var spine := sleeve.spine.slice(ELBOW_AT)
@@ -178,6 +204,8 @@ static func _paint_soft(brush: SideBrush, s: SideSubject, side: int, is_far: boo
 	brush.flush()
 	var last := spine.size() - 2
 	brush.trim(SideBrush.across(spine[0], spine[0], spine[1], 2.3), s.colors[SidePalette.GOLD], 1.2)
+	if _has_bare_forearms(s):
+		return
 	brush.trim(SideBrush.across(spine[last], spine[last], spine[last + 1], 1.8), s.colors[SidePalette.GOLD], 1.2)
 
 

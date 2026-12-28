@@ -27,6 +27,10 @@ var has_beard: bool = false
 ## Also has a beard. Only the side rig's stout man shows how long it is.
 var has_long_beard: bool = false
 var has_beads: bool = false
+## What it wears besides, by its place (`face`, `pin`, `ear`, `neck`,
+## `back`), and the colours the script gives these.
+var accessories: Dictionary[StringName, StringName] = {}
+var accessory_colors: Dictionary[StringName, Color] = {}
 ## An animal instead of a person: an id of ScreenplayBeasts.OWN.
 var beast_id: StringName = &""
 ## The horse it rides.
@@ -67,7 +71,15 @@ func get_voice() -> String:
 	return voice if voice != "" else DEFAULT_VOICES[gender]
 
 
+func wear(accessory_id: StringName, color: Color = NO_COLOR) -> void:
+	var slot := StringName(String(accessory_id).get_slice(".", 0))
+	accessories[slot] = accessory_id
+	accessory_colors.erase(slot)
+	if color.a > 0.0:
+		accessory_colors[slot] = color
+
+
 ## Every look field as text: the same text looks the same.
 func get_look_key() -> String:
 	return "|".join([gender, race_id, class_id, hair_id, hat_id, hair_color.to_html(), skin_color.to_html(),
-		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard), beast_id, mount_id])
+		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard), beast_id, mount_id, str(accessories), str(accessory_colors)])

@@ -224,6 +224,12 @@ func set_gone(part: float) -> void:
 	dissolve(figure, part, -_get_crown_y() / (BeastCasting.UNIT * body_scale))
 
 
+func set_flush(part: float) -> void:
+	if figure.rider != null and figure.rider.face.flush != part:
+		figure.rider.face.flush = part
+		_is_dirty = true
+
+
 ## A rider's: animals keep their own.
 func set_eyes(eyes_id: StringName) -> void:
 	if figure.rider != null:

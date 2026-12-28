@@ -106,6 +106,33 @@ a headband too (`SideHeadband`).
 | `OLD_MAN` | `ELDER_COAT` (short), `ELDER_LONG_COAT` | `TOPKNOT`, `SHAVED`; a beard unless told otherwise |
 | `OLD_WOMAN` | the same, in her own colours (`SideElderColors`) | `BUN` |
 
+Three more things go with any body, each a table of data drawn by one
+painter, so a new one needs no drawing for each body or view:
+
+- A costume (`SideCostume`, all in `SideCostumes`): áo dài, a suit, a tracksuit.
+  It names a cut (`LONG`, `KNEE`, `JACKET`, `SHIRT`, `SKIRT`), which picks the outfit of
+  that body from the table above, the colours, and what is drawn on the plain
+  cloth. A dress paints its cloth without its own trim when
+  `SideLook.costume` is set and calls `SideCostumePainter.paint`. The details
+  (`SideTrims`: collars, buttons, hems, a badge) are put at places of a
+  `SideClothChart`: how far down the cloth and how many degrees round the body.
+  The chart knows where that is seen, from any side and from above. `fits` says
+  whom nobody has cut it for: the strong man only has the `JACKET` ones.
+  An emperor's robe is drawn with `SideCourtTrims`; `go_with` names the hat a
+  man wears with a costume when the script names none.
+  Two of them show skin: `has_bare_chest` (grown men) and `has_bare_legs` (grown
+  women, below a short skirt that stays one closed cloth; lying down it is
+  `SideSkirt.lay` round both thighs). `flared` makes the hem of one stand out and
+  dyes the shorts under it: a skirt with a blouse has a waistband, a dress in one
+  piece has none and flares more. `SideLook.show_skin` then gives the coat
+  or the trousers the wearer's own skin colour. A body's own clothes of the
+  same name, the strong man's `BARE_CHEST`, win over the costume.
+- A hairdo (`SideHairdo`: braids, buns, tails, curls): one of the cuts, with
+  knots, ropes and falls at places on the head. Falls that swing are strands.
+- What is worn (`SideAccessory`), one in each place: `face`, `pin`, `ear`,
+  `neck`, `back`. `SideAccessoryPainter` draws it by `SideSpots`, which turns a
+  place on the head into one in the picture for every view; a cape is `SideCape`'s.
+
 All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
 `BROOM`, `BOW`, `STAFF` (a mage's), `TORCH`, `WAND` and the four with a shield
 (`SideLook.SHIELDS`): `SHIELD` with a sword, `SPEAR_SHIELD` with a short
@@ -404,7 +431,11 @@ faces while someone speaks.
 | New | Where |
 | --- | --- |
 | A character of a type there is | nothing: a `SideLook` with its colours, or the traits of a screenplay |
-| An outfit | an entry in `SideLook.Outfit`, its colours in `SidePalette`, its painter in `SideDress.get_dress`, its word in a `SideWardrobe` |
+| An outfit with a shape of its own | an entry in `SideLook.Outfit`, its colours in `SidePalette`, its painter in `SideDress.get_dress`, its word in a `SideWardrobe` |
+| A costume | an entry in `SideCostumes.make_all`, a word in the vocabulary's `builds`, a place in the lists of `ScreenplayDresses` |
+| A hairdo | an entry in `SideHairdo._make_all`, a word in `hairs` |
+| Something worn | an entry in `SideAccessory._make_all`, a word in `accessories` |
+| A hat drawn for all views at once | an entry in `SideLook.Hat` and `SideTurnedHat._make_all`, its word in `SideCasting.HATS` |
 | Hair | an entry in `SideLook.Hair`, a `SideHairCut.Kind` with its lines and the head's `_CUTS`, its loose strands in `SideCords`, its word in a `SideWardrobe` |
 | A head | a `SideHead` in `Head/`, a `SideBody.Head` entry and its line in `SideHeads` |
 | A hat | an entry in `SideLook.Hat`, its outline in `SideHatLines` and painter in `SideHat`, its word in `SideCasting.HATS` |

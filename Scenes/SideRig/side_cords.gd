@@ -23,6 +23,9 @@ class Cord:
 		anchor = joint
 
 
+## As long as fits a child, of a grown-up's.
+const CHILDS_HAIR: float = 0.62
+
 static var _long_hair: Dictionary[int, Cord] = {
 	SideStrands.HAIR: Cord.new(10, 5.6, SideRig.NAPE), SideStrands.LOCK: Cord.new(5, 2.5, SideRig.TEMPLE),
 	SideStrands.RIBBON_A: Cord.new(7, 4.6, SideRig.NAPE), SideStrands.RIBBON_B: Cord.new(6, 4.2, SideRig.NAPE),
@@ -56,6 +59,15 @@ static var _child_flaps: Dictionary[int, Cord] = {
 
 
 static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
+	var out := _get_own_cords(look)
+	if look.hairdo != null and look.hairdo.links > 0 and not SideHat.hides_hair(look.hat):
+		out[SideStrands.HAIR] = Cord.new(look.hairdo.links, look.hairdo.link_length * (CHILDS_HAIR if look.body == SideBodies.Kind.CHILD else 1.0), SideRig.NAPE)
+	if look.accessories.any(func(worn: SideAccessory) -> bool: return worn.is_cape):
+		out[SideStrands.CAPE] = SideCape.get_cord(SideBodies.get_body(look.body))
+	return out
+
+
+static func _get_own_cords(look: SideLook) -> Dictionary[int, Cord]:
 	var out: Dictionary[int, Cord] = {}
 	if look.body == SideBodies.Kind.CHILD:
 		return _get_child_cords(look)
@@ -74,6 +86,8 @@ static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 	match look.outfit:
 		SideLook.Outfit.ROBE, SideLook.Outfit.MODERN:
 			out.merge(_coat_tails)
+			if look.costume != null and look.costume.has_wide_sleeves:
+				out.merge(_cuffs)
 		SideLook.Outfit.GOWN:
 			out.merge(_gown_tails)
 			out.merge(_cuffs)

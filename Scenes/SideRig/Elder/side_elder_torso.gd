@@ -86,7 +86,7 @@ func paint_collar(sleeve: PackedVector2Array) -> void:
 	var dark := _s.colors[SidePalette.COAT_DARK]
 	if _s.is_back:
 		_brush.trim(SideBrush.curve(PackedVector2Array([_on_chest(-back[3], 2.0), _on_chest(-back[2], 8.0), _at(_trunk.waist, _spine, -back[1], -1.0)])), dark, 0.9)
-	else:
+	elif _s.look.costume == null:
 		_paint_lapel()
 	if not _s.is_full:
 		_brush.trim(SideBrush.curve(PackedVector2Array([_on_chest(-back[2] + 1.4, 12.0), _at(_trunk.waist, _spine, -back[1] + 3.2, -1.6)])), dark, 0.9)
@@ -96,6 +96,8 @@ func paint_collar(sleeve: PackedVector2Array) -> void:
 
 
 func paint_sash() -> void:
+	if _s.look.costume != null and not _s.has_sash:
+		return
 	var tall := _body.sash_height
 	var wide := _body.across[0]
 	var front := _body.ahead[0]

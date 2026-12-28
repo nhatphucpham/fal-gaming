@@ -51,7 +51,8 @@ func paint_skirt() -> void:
 		for index: int in range(4, mini(last, 20) + 1, 4):
 			line.append(light[index].lerp(dark[index], fold.x))
 		_brush.trim(line, _s.colors[int(fold.y)], 0.6)
-	_brush.trim(_get_hem(1.1), _s.colors[SidePalette.GOLD], 1.3)
+	if _s.look.costume == null:
+		_brush.trim(_get_hem(1.1), _s.colors[SidePalette.GOLD], 1.3)
 	_brush.canvas.pop_clip(1)
 
 
@@ -86,7 +87,7 @@ func paint_torso_with(arms: Array[SideChildArm]) -> void:
 func paint_collar() -> void:
 	if _s.is_plain:
 		return
-	if not _s.is_back:
+	if not _s.is_back and _s.look.costume == null:
 		var from := _rim(SideRig.NECK, -2.4, -1.4, 2.6)
 		var to := _at(SideRig.WAIST, 3.2 * _s.frame.face if _s.is_front else 5.4, 1.0)
 		_brush.canvas.push_clip(torso)
@@ -101,7 +102,14 @@ func paint_collar() -> void:
 	_brush.canvas.pop_clip(1)
 
 
+func paint_costume() -> void:
+	if _s.look.costume != null:
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8), SideClothChart.on_skirt(_s, skirt, _front, _behind))
+
+
 func paint_sash() -> void:
+	if _s.look.costume != null and not _s.has_sash:
+		return
 	var pelvis := _s.at[SideRig.PELVIS]
 	var waist := _s.at[SideRig.WAIST]
 	var sash := SideBrush.blob(PackedVector2Array([
@@ -138,6 +146,8 @@ func _cut_skirt() -> void:
 		fronts.append(middle + half)
 		backs.append(middle - half)
 	var hem: float = _HEMS.get(_s.look.outfit, 1.0)
+	if _s.look.costume != null and _s.look.outfit == SideLook.Outfit.CHILD_COAT:
+		hem *= _s.look.costume.get_coat_share()
 	fronts = _shorten(fronts, hem)
 	backs = _shorten(backs, hem)
 	if _s.look.outfit == SideLook.Outfit.CHILD_COAT:
@@ -167,7 +177,8 @@ func _close_skirt(fronts: PackedVector2Array, backs: PackedVector2Array) -> void
 	_closed.add_sway(backs.slice(1))
 	for side: int in 2:
 		_closed.add_leg(PackedVector2Array([_s.joint(SideRig.HIP, side), _s.joint(SideRig.KN, side), _s.joint(SideRig.AN, side)]), SideChildLeg.WIDTHS)
-	_closed.cut(minf(LENGTH, front.distance_to(fronts[-1]) - 0.4) if _s.is_full and not is_blown else LENGTH)
+	var length := LENGTH * (_s.look.costume.get_coat_share() if _s.look.costume != null else 1.0)
+	_closed.cut(minf(length, front.distance_to(fronts[-1]) - 0.4) if _s.is_full and not is_blown else length)
 	_front = _closed.first
 	_behind = _closed.last
 	skirt = _closed.outline

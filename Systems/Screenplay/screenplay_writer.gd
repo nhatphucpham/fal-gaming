@@ -222,6 +222,8 @@ func _list_traits(actor: ScreenplayActor) -> Array[String]:
 		traits.append(hair + _get_color(actor.hair_color))
 	if actor.hat_id != &"":
 		traits.append("mũ " + _say(_words.hats, actor.hat_id))
+	for slot: StringName in actor.accessories:
+		traits.append(_say(_words.accessories, actor.accessories[slot]) + _get_color(actor.accessory_colors.get(slot, ScreenplayActor.NO_COLOR)))
 	if actor.has_beard:
 		traits.append(_say(_words.builds, &"build.long_beard" if actor.has_long_beard else &"build.beard"))
 	if actor.has_beads:

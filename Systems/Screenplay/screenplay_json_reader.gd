@@ -22,7 +22,7 @@ const STEP_KEYS: Dictionary[String, Array] = {
 	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "crowd": ["people", "count", "together", "delay"], "prop": ["way", "target", "hold", "on", "color", "spot", "x", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
-const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
+const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "accessories": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
 
 
 ## What came of reading: the text, empty when there was nothing to make it

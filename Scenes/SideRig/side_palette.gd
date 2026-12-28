@@ -21,6 +21,8 @@ enum {
 const INK := Color("21162b")
 const EYE_WHITE := Color("fffaf2")
 const BLUSH := Color("ec5c5c")
+## What skin turns towards in anger.
+const FLUSH := Color("d3241c")
 const CAST := Color("210e32")
 const MOUTH := Color("7c2233")
 const TONGUE := Color("d9736f")
@@ -135,6 +137,14 @@ const _SKIN_TONES: Dictionary[int, Color] = {
 	SKIN_DARK: Color(0.885, 0.735, 0.694), SKIN_FAR: Color(0.906, 0.82, 0.825), SKIN_SHADE: Color(0.848, 0.73, 0.75),
 	SKIN_MID: Color(0.945, 0.906, 0.904), STUBBLE: Color(0.874, 0.856, 0.903),
 }
+## Families of colours made from one, for `add_tones`: how much light is left.
+const TROUSER_TONES: Dictionary[int, float] = {PANTS: 1.0, PANTS_DARK: 0.74, PANTS_FAR: 0.83, PANTS_FAR_DARK: 0.66, PANTS_MID: 0.82, PANTS_MID_DARK: 0.64, KNEE_SHADE: 0.8, SEAM: 0.6}
+const SHOE_TONES: Dictionary[int, float] = {SHOE: 1.0, SHOE_DARK: 0.72, SHOE_FAR: 0.82, SHOE_MID: 0.8, SHOE_MID_DARK: 0.62}
+const BOOT_TONES: Dictionary[int, float] = {BOOT: 1.0, BOOT_DARK: 0.7, BOOT_LIGHT: 1.3, BOOT_FAR: 0.84, BOOT_FAR_DARK: 0.62, GUARD: 1.15}
+const SASH_TONES: Dictionary[int, float] = {SASH: 1.0, SASH_DARK: 0.7, SASH_SHADE: 0.64, SASH_FAR: 0.74, SASH_FOLD: 1.4, KNOT: 1.0}
+## Skin where a coat or trousers would be, for `show_skin`.
+const CHEST_SKIN: Dictionary[int, int] = {COAT: SKIN, COAT_DARK: SKIN_DARK, COAT_LIGHT: SKIN_LIGHT, COAT_LIT: SKIN_LIGHT, COAT_FAR: SKIN_FAR, TAIL_FAR: SKIN_FAR}
+const LEG_SKIN: Dictionary[int, int] = {PANTS: SKIN, PANTS_DARK: SKIN_DARK, PANTS_FAR: SKIN_FAR, PANTS_FAR_DARK: SKIN_SHADE, PANTS_MID: SKIN_FAR, PANTS_MID_DARK: SKIN_SHADE, KNEE_SHADE: SKIN_FAR, SEAM: SKIN_DARK}
 const _SHADE := Color("4a0848")
 const _WARM_LIGHT := Color("ffcf96")
 const _MOONLIGHT := Color("c4d6f6")
@@ -175,6 +185,12 @@ func dye(table: Dictionary) -> void:
 		colors[id] = table[id]
 
 
+## Clothes that `table` names take the colours of the skin.
+func show_skin(table: Dictionary[int, int]) -> void:
+	for id: int in table:
+		colors[id] = colors[table[id]]
+
+
 ## A coat of another colour, with its own shade, light and far side.
 func dye_coat(coat: Color, is_modern: bool) -> void:
 	# Light cloth needs less purple in its shade.
@@ -197,6 +213,14 @@ func dye_coat(coat: Color, is_modern: bool) -> void:
 		colors[SASH_SHADE] = Color("5a1c36")
 		colors[SASH_FAR] = Color("64203a")
 		colors[SASH_FOLD] = Color("c06a6a")
+
+
+## Adds a family of tones of `color` to `table`, darker ones towards violet.
+static func add_tones(table: Dictionary, family: Dictionary[int, float], color: Color) -> void:
+	const VIOLET := Color("3a2350")
+	for id: int in family:
+		var light := family[id]
+		table[id] = color.lerp(VIOLET, (1.0 - light) * 0.9) if light <= 1.0 else color.lerp(_WARM_LIGHT, light - 1.0)
 
 
 func dye_hair(hair: Color) -> void:
