@@ -9,6 +9,7 @@ const _GOLD := SideTrims.GOLD
 const _BLACK := SideTrims.BLACK
 const _RED := Color("c8352f")
 const _JADE := Color("4fa58a")
+const _DENIM := Color("46619c")
 
 
 
@@ -32,7 +33,7 @@ static func _make_vietnamese() -> Array[SideCostume]:
 static func _make_courtly() -> Array[SideCostume]:
 	return [
 		_new(&"build.hanfu", SideCostume.Cut.LONG, Color("9ccfc4")).dye(_WHITE, Color("5a7f86"), Color("e78aa0"), Color("e78aa0")).with([&"has_wide_sleeves"]).draw(_hanfu, _hanfu_skirt),
-		_new(&"build.dragon", SideCostume.Cut.LONG, Color("e9b02f")).dye(Color("a5562a"), Color("3a2a35"), Color("b5282f"), Color("b5282f")).with([&"has_wide_sleeves"]).draw(_dragon, _dragon_skirt),
+		_new(&"build.dragon", SideCostume.Cut.LONG, Color("e2a01f")).dye(Color("6a2430"), Color("2a2433"), Color("26305c")).with([&"has_wide_sleeves", &"has_boots"]).draw(_dragon, _dragon_skirt).go_with(SideLook.Hat.IMPERIAL),
 		_new(&"build.official", SideCostume.Cut.LONG, Color("2f4f86")).dye(_WHITE, _BLACK, Color("27324f"), Color("8c2f3a")).with([&"has_wide_sleeves"]).draw(_official, _official_skirt),
 	]
 
@@ -59,8 +60,8 @@ static func _make_modern() -> Array[SideCostume]:
 		_new(&"build.hoodie", SideCostume.Cut.SHIRT, Color("6d8f77")).dye(Color("4a4a5e"), _WHITE, Color("52705c")).draw(_hoodie),
 		_new(&"build.trench", SideCostume.Cut.KNEE, Color("c9a26d")).dye(Color("4a4258"), Color("4b2f2f"), Color("a47f4f"), Color("a98150")).draw(_trench, _trench_skirt),
 		_new(&"build.frock", SideCostume.Cut.LONG, Color("e98fa4")).dye(_WHITE, Color("c85f78"), _WHITE, Color("c85f78")).with([&"is_womans", &"has_short_sleeves"]).draw(_frock, _frock_skirt),
-		_new(&"build.short_skirt", SideCostume.Cut.SKIRT, _WHITE).dye(Color("f4c4a0"), Color("8a3b44"), Color("d8545a"), Color("2f4478")).with([&"is_womans", &"has_short_sleeves", &"has_bare_legs"]).draw(_blouse, _short_skirt),
-		_new(&"build.short_frock", SideCostume.Cut.SKIRT, Color("f0b43c")).dye(Color("f4c4a0"), Color("fbf6ec"), _WHITE, Color("a8553a")).with([&"is_womans", &"has_short_sleeves", &"has_bare_legs"]).draw(_short_frock, _short_frock_skirt),
+		_new(&"build.short_skirt", SideCostume.Cut.SKIRT, _WHITE).dye(Color("f4c4a0"), Color("8a3b44"), Color("d8545a")).with([&"is_womans", &"has_short_sleeves", &"has_bare_legs"]).draw(_blouse, _short_skirt).flared(1.6, _DENIM),
+		_new(&"build.short_frock", SideCostume.Cut.SKIRT, Color("d2455c")).dye(Color("f4c4a0"), Color("fbf6ec"), _WHITE).with([&"is_womans", &"has_short_sleeves", &"has_bare_legs"]).draw(_short_frock, _short_frock_skirt).flared(4.6, Color("d2455c")),
 		_new(&"build.pupil", SideCostume.Cut.SHIRT, _WHITE).dye(Color("2f4478"), _BLACK, Color("2f4478")).draw(_pupil),
 		_new(&"build.doctor", SideCostume.Cut.KNEE, _WHITE).dye(Color("6b86a5"), Color("f0ece6"), Color("dcdde2")).draw(_doctor, _doctor_skirt),
 		_new(&"build.army", SideCostume.Cut.SHIRT, Color("6a7a45")).dye(Color("59683b"), Color("33302a"), Color("4c5a32")).draw(_army),
@@ -160,18 +161,21 @@ static func _hanfu_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void:
 
 
 static func _dragon(on: SideCostumePainter, cloth: SideClothChart) -> void:
-	var red := on.color(SidePalette.TRIM)
-	SideTrims.crossed_collar(on, cloth, red, 2.2)
-	SideTrims.dragon_round(on, cloth, 0.55, 6.0, 36.0, red)
-	SideTrims.dragon_round(on, cloth, 0.48, 180.0, 40.0, red)
+	SideCourtTrims.round_collar(on, cloth, on.color(SidePalette.TRIM))
+	for middle: float in [0.0, 180.0]:
+		SideCourtTrims.dragon_round(on, cloth, Vector2(0.48, middle), 0.26)
+	for side: float in [-90.0, 90.0]:
+		SideCourtTrims.cloud(on, cloth, Vector2(0.45, side), _RED)
+	SideCourtTrims.jade_belt(on, cloth, 0.83, 1.0)
 
 
 static func _dragon_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void:
-	var red := on.color(SidePalette.TRIM)
-	for turn: float in [-60.0, 0.0, 60.0, 120.0, 180.0, 240.0]:
-		SideTrims.dragon_round(on, cloth, 0.4, turn, 17.0, red)
-	SideTrims.waves(on, cloth, 0.72, [Color("3f7fb0"), _WHITE, Color("3f7fb0"), red])
-	SideTrims.hem(on, cloth, red, 0.06)
+	SideTrims.pleats(on, cloth, 60.0)
+	SideCourtTrims.sea(on, cloth, 0.66)
+	for turn: float in [0.0, 90.0, 180.0, 270.0]:
+		SideCourtTrims.dragon_round(on, cloth, Vector2(0.34, turn), 0.135)
+		SideCourtTrims.cloud(on, cloth, Vector2(0.18, turn + 45.0), _RED)
+		SideCourtTrims.cloud(on, cloth, Vector2(0.52, turn + 45.0), _RED)
 
 
 static func _official(on: SideCostumePainter, cloth: SideClothChart) -> void:
@@ -299,28 +303,39 @@ static func _frock_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void:
 	SideTrims.hem(on, cloth, on.color(SidePalette.GOLD), 0.05)
 
 
+# Tucked into the waistband of a skirt of another colour.
 static func _blouse(on: SideCostumePainter, cloth: SideClothChart) -> void:
-	SideTrims.buttons(on, cloth, on.color(SidePalette.GOLD), 4, 0.3)
+	const WAIST: float = 0.76
+	SideTrims.buttons(on, cloth, on.color(SidePalette.GOLD), 4, 0.2, 0.64)
 	SideTrims.shirt_collar(on, cloth, on.color(SidePalette.COAT))
+	on.below(cloth, WAIST, _DENIM)
+	on.band(cloth, WAIST, WAIST + 0.13, _DENIM.darkened(0.3), true)
 
 
-# Pleated, of the sash's colour: the coat's is the blouse's.
 static func _short_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void:
-	on.brush.fill(cloth.outline, on.color(SidePalette.SASH).lightened(0.16))
-	on.shade(cloth, on.color(SidePalette.SASH_DARK))
-	for turn: int in range(-165, 180, 30):
-		on.line(cloth, [Vector2(0.08, turn), Vector2(1.1, turn)], on.color(SidePalette.SASH_DARK), 1.0)
-	on.level(cloth, 0.88, _WHITE, 1.1)
+	on.brush.fill(cloth.outline, _DENIM)
+	on.shade(cloth, _DENIM.darkened(0.3))
+	for turn: int in range(-168, 180, 24):
+		on.line(cloth, [Vector2(0.0, turn), Vector2(1.1, turn)], _DENIM.darkened(0.35), 1.0)
+	on.level(cloth, 0.86, _WHITE, 1.1)
 
 
+# One piece from the shoulders to the hem: no belt, no seam at the waist.
 static func _short_frock(on: SideCostumePainter, cloth: SideClothChart) -> void:
+	_strew_dots(on, cloth, [0.34, 0.68], 60)
 	SideTrims.round_neck(on, cloth, on.color(SidePalette.GOLD))
-	on.line(cloth, [Vector2(0.2, 180.0), Vector2(1.0, 180.0)], on.color(SidePalette.COAT_DARK), 0.9)
 
 
 static func _short_frock_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void:
-	SideTrims.pleats(on, cloth, 45.0)
-	SideTrims.hem(on, cloth, on.color(SidePalette.GOLD), 0.09)
+	_strew_dots(on, cloth, [0.2, 0.44, 0.68], 40)
+	on.level(cloth, 0.82, on.color(SidePalette.COAT_DARK), 1.2)
+	SideTrims.hem(on, cloth, on.color(SidePalette.GOLD), 0.06)
+
+
+static func _strew_dots(on: SideCostumePainter, cloth: SideClothChart, rows: Array[float], gap: int) -> void:
+	for row: int in rows.size():
+		for turn: int in range(-180 + gap / 2 * (row % 2), 180, gap):
+			on.dot(cloth, Vector2(rows[row], turn), 0.85, _WHITE, false)
 
 
 static func _pupil(on: SideCostumePainter, cloth: SideClothChart) -> void:

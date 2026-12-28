@@ -43,7 +43,7 @@ static var table: Dictionary[StringName, Array] = {
 	&"fx.arrow": [FxFight, &"arrow", &"earth", 0.22, {"is_flying": true}],
 	&"fx.bolt": [FxFight, &"bolt", &"ice", 0.22, {"is_flying": true}],
 	&"fx.beam": [FxFight, &"beam", &"ice", 0.8, {"is_flying": true}],
-	&"fx.anger": [FxFeelings, &"anger", &"red", 1.8, {"scale": 0.7, "is_on_head": true, "follows": true, "mood": &"mood.angry"}],
+	&"fx.anger": [FxFeelings, &"anger", &"red", 1.8, {"scale": 0.7, "is_on_head": true, "follows": true, "flushes": true, "mood": &"mood.angry"}],
 	&"fx.startle": [FxFeelings, &"startle", &"gold", 1.3, {"scale": 0.75, "is_on_head": true, "follows": true, "mood": &"mood.surprise"}],
 	&"fx.sweat": [FxFeelings, &"sweat", &"water", 2.2, {"scale": 0.8, "is_on_head": true, "follows": true, "mood": &"mood.fear"}],
 	&"fx.hearts": [FxFeelings, &"hearts", &"red", 3.0, {"scale": 0.75, "is_on_head": true, "follows": true, "mood": &"mood.happy"}],

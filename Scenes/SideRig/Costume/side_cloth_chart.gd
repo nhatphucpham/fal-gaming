@@ -140,6 +140,14 @@ func get_lead(place: Vector2) -> float:
 	return cos(turn) * _sine + sin(turn) * _cosine
 
 
+## How many degrees round a `length` across the cloth is, seen from ahead.
+func get_degrees(down: float, length: float) -> float:
+	const MOST: float = 0.94
+	var row := _get_row(down)
+	var half := row.aside.length() if _is_above else row.half.length()
+	return rad_to_deg(asin(minf(MOST, length / maxf(half, 0.001))))
+
+
 func is_seen(place: Vector2) -> bool:
 	return get_lead(place) > -0.02
 

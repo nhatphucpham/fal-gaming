@@ -21,7 +21,7 @@ const HATS: Dictionary[StringName, SideLook.Hat] = {
 	&"hat.cone": SideLook.Hat.CONE, &"hat.crown": SideLook.Hat.CROWN, &"hat.feather": SideLook.Hat.FEATHER, &"hat.helm": SideLook.Hat.HELM,
 	&"hat.hood": SideLook.Hat.HOOD, &"hat.iron": SideLook.Hat.IRON, &"hat.wizard": SideLook.Hat.WIZARD,
 	&"hat.cap": SideLook.Hat.BASEBALL, &"hat.beanie": SideLook.Hat.BEANIE, &"hat.straw": SideLook.Hat.STRAW, &"hat.fedora": SideLook.Hat.FEDORA,
-	&"hat.official": SideLook.Hat.OFFICIAL, &"hat.quai_thao": SideLook.Hat.QUAI_THAO, &"hat.halo": SideLook.Hat.HALO, &"hat.wreath": SideLook.Hat.WREATH,
+	&"hat.official": SideLook.Hat.OFFICIAL, &"hat.quai_thao": SideLook.Hat.QUAI_THAO, &"hat.halo": SideLook.Hat.HALO, &"hat.wreath": SideLook.Hat.WREATH, &"hat.imperial": SideLook.Hat.IMPERIAL,
 }
 
 const RACES: Dictionary[StringName, SideLook.Race] = {
@@ -155,6 +155,8 @@ static func _put_hat(look: SideLook, actor: ScreenplayActor, wardrobe: SideWardr
 		return
 	if _is_soldier(actor):
 		look.hat = SideLook.Hat.IRON
+	elif look.costume != null and not look.is_female:
+		look.hat = look.costume.usual_hat
 	elif actor.body_id != &"" and not look.is_modern() and look.costume == null:
 		look.hat = wardrobe.usual_hat
 

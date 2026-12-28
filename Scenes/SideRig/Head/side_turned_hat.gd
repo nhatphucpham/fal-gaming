@@ -53,12 +53,18 @@ const _NARROW: float = 0.93
 const _BEND: float = 0.07
 const _STRAW := Color("e8c882")
 const _BLACK := Color("2e2838")
+const _GOLD := Color("efb93f")
+const _RUBY := Color("c8322f")
 
 var layers: Array[Layer] = []
 var flaps: Array[Flap] = []
 ## Of a wreath, all round.
 var flowers: Array[Color] = []
+## Set in gold round it: height, radius of the hat there, degrees from ahead.
+var jewels: Array[Vector3] = []
 var has_straps: bool = false
+## See SideBoardHat.
+var has_board: bool = false
 ## Leaves the hair and its knots to be seen.
 var is_bare_topped: bool = false
 var _bobble := Color.TRANSPARENT
@@ -78,6 +84,8 @@ func paint_under(brush: SideBrush, colors: PackedColorArray, spots: SideSpots) -
 		_paint_flap(brush, spots, flap, false)
 	if has_straps:
 		_paint_straps(brush, colors, spots, false)
+	if has_board:
+		SideBoardHat.paint_beads(brush, spots, false)
 
 
 func paint(brush: SideBrush, colors: PackedColorArray, spots: SideSpots, is_plain: bool) -> void:
@@ -91,6 +99,11 @@ func paint(brush: SideBrush, colors: PackedColorArray, spots: SideSpots, is_plai
 	for flap: Flap in flaps:
 		_paint_flap(brush, spots, flap, true)
 	_paint_flowers(brush, spots, true)
+	if not is_plain:
+		_paint_jewels(brush, spots)
+	if has_board:
+		SideBoardHat.paint_beads(brush, spots, true)
+		SideBoardHat.paint_board(brush, spots)
 
 
 # The outline of a ball of wool, in seven round tufts.
@@ -220,6 +233,21 @@ func _paint_flowers(brush: SideBrush, spots: SideSpots, is_over: bool) -> void:
 		brush.fill(SideBrush.dot(seen, size * 0.36, 8), Color("ffe08a"))
 
 
+func _paint_jewels(brush: SideBrush, spots: SideSpots) -> void:
+	const EDGE_ON: float = 0.25
+	const LARGE: float = 2.3
+	const SMALL: float = 1.4
+	const MIDDLE: float = -1.7
+	for jewel: Vector3 in jewels:
+		var angle := deg_to_rad(jewel.z)
+		if spots.get_way(Vector3(cos(angle), 0.0, sin(angle))) < EDGE_ON:
+			continue
+		var at: Vector2 = spots.see.call(Vector3(MIDDLE + jewel.y * cos(angle), jewel.x, jewel.y * _NARROW * sin(angle)))
+		var radius := (LARGE if is_zero_approx(jewel.z) else SMALL) * spots.size
+		brush.draw(SideBrush.dot(at, radius, 12), _GOLD, 1.6)
+		brush.fill(SideBrush.dot(at, radius * 0.55, 8), _RUBY)
+
+
 # From the brim to under the chin, with a tassel on each.
 func _paint_straps(brush: SideBrush, colors: PackedColorArray, spots: SideSpots, is_over: bool) -> void:
 	const TASSEL := Color("f3e6c8")
@@ -261,6 +289,7 @@ static func _make_all() -> void:
 	official.layers = [Layer.new(_BLACK, [Vector3(-15.0, 11.6, -1.6), Vector3(-24.0, 10.8, -1.8)]), Layer.new(_BLACK, [Vector3(-22.0, 8.6, -4.4), Vector3(-31.0, 7.4, -5.0)]), Layer.new(Color("d9a441"), [Vector3(-15.0, 11.8, -1.6), Vector3(-17.2, 11.7, -1.6)])]
 	official.layers[2].is_band = true
 	official.flaps = [Flap.new(_BLACK, PackedVector3Array([Vector3(-11.6, -19.4, 7.0), Vector3(-13.0, -21.8, 15.0), Vector3(-14.6, -22.0, 27.0), Vector3(-14.8, -18.4, 28.0), Vector3(-13.0, -17.8, 16.0), Vector3(-11.6, -17.6, 7.0)]), true)]
+	_make_imperial()
 	var flat := _add(SideLook.Hat.QUAI_THAO)
 	flat.layers = [Layer.new(_STRAW, [Vector3(-20.4, 21.6, -1.6), Vector3(-25.4, 22.4, -1.6), Vector3(-26.8, 14.0, -1.6)])]
 	flat.layers[0].seams = [-22.0, -26.0]
@@ -276,6 +305,20 @@ static func _make_all() -> void:
 	wreath.is_bare_topped = true
 	for index: int in 10:
 		wreath.flowers.append([Color("ff9fb8"), Color("fff6ea"), Color("ffcf5e")][index % 3])
+
+
+# An emperor's: a cap banded with gold under a board with strings of beads.
+static func _make_imperial() -> void:
+	const ROUND: Array[float] = [90.0, -90.0]
+	var hat := _add(SideLook.Hat.IMPERIAL)
+	hat.has_board = true
+	hat.layers = [
+		Layer.new(_BLACK, [Vector3(-15.0, 11.6, -1.6), Vector3(-26.0, 9.2, -1.8)]),
+		Layer.new(_GOLD, [Vector3(-15.0, 11.9, -1.6), Vector3(-17.4, 11.7, -1.6)]),
+	]
+	hat.layers[1].is_band = true
+	for turn: float in ROUND:
+		hat.jewels.append(Vector3(-20.6, 10.8, turn))
 
 
 static func _make_visor() -> PackedVector3Array:

@@ -32,9 +32,9 @@ enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED, PONYTAIL, HALF_UP, BUNS,
 ## RICH_CAP: tall, with a gold border and a jade. KERCHIEF: an old woman's,
 ## with a beak over the forehead. CONE: of straw. FEATHER, HELM: iron with
 ## pheasant's feathers or a plume. IRON: with guards for cheeks and nape.
-## The last eight are SideTurnedHat's: OFFICIAL has two wings, QUAI_THAO is
+## The last nine are SideTurnedHat's: OFFICIAL has two wings, IMPERIAL a board, QUAI_THAO is
 ## the wide disc of quan họ singers, HALO a bride's rolls of brocade.
-enum Hat { NONE, CAP, TURBAN, RICH_CAP, KERCHIEF, CONE, CROWN, FEATHER, HELM, HOOD, IRON, WIZARD, BASEBALL, BEANIE, STRAW, FEDORA, OFFICIAL, QUAI_THAO, HALO, WREATH }
+enum Hat { NONE, CAP, TURBAN, RICH_CAP, KERCHIEF, CONE, CROWN, FEATHER, HELM, HOOD, IRON, WIZARD, BASEBALL, BEANIE, STRAW, FEDORA, OFFICIAL, QUAI_THAO, HALO, WREATH, IMPERIAL }
 ## GHOST: only its colours tell. What the others have, see SideRace.
 enum Race { HUMAN, WOLF, FOX, DEMON, DRAGON, STONE, WOOD, GHOST }
 

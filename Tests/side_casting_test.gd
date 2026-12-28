@@ -17,6 +17,7 @@ func _initialize() -> void:
 	_test_all_words()
 	_test_costumes()
 	_test_bare_skin()
+	_test_emperor()
 	_test_worn_things()
 	if _failures == 0:
 		print("side_casting_test: OK")
@@ -310,6 +311,13 @@ func _test_bare_skin() -> void:
 		_check(not ScreenplayParser.parse("Nhân vật Na: %s, váy ngắn\nCảnh: rừng trúc\nNa: Chào.\n" % who).is_valid(), "no short skirt for \"%s\"" % who)
 	for who: String in ["bé gái", "bé trai", "nữ", "bà lão"]:
 		_check(not ScreenplayParser.parse("Nhân vật Na: %s, ở trần\nCảnh: rừng trúc\nNa: Chào.\n" % who).is_valid(), "\"%s\" keeps the clothes on" % who)
+
+
+func _test_emperor() -> void:
+	var cast := ScreenplayParser.parse("Nhân vật Vua: nam, long bào\nNhân vật Hoàng: nam, long bào, mũ vương miện\nNhân vật Hậu: nữ, long bào\nCảnh: rừng trúc\nVua: Chào.\n").cast
+	_check(SideCasting.make_look(cast["Vua"]).hat == SideLook.Hat.IMPERIAL, "an emperor's robe brings his cap")
+	_check(SideCasting.make_look(cast["Hoàng"]).hat == SideLook.Hat.CROWN, "unless the script names another")
+	_check(SideCasting.make_look(cast["Hậu"]).hat == SideLook.Hat.NONE, "a woman keeps her hair to be seen")
 
 
 func _test_worn_things() -> void:
