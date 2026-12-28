@@ -69,6 +69,9 @@ static func _put_one(draft: ScreenplayDraft, plan: StageTimeline, scene: int, ac
 		return _insert(draft, line, _make_step(&"act.stand", actor_name, x, cue.is_with_previous))
 	if _can_say_place(cue):
 		return _write_place(draft, line, x)
+	if time < cue.get_end() and StageActions.get_move(cue.id) in [StageActions.Move.STRIKE, StageActions.Move.THROWN]:
+		# In the middle of a fight it is there that they fight.
+		return _write_place(draft, line, x)
 	if not _is_leaving(cue):
 		# Carried off by a fight: a new step once that is over.
 		return _insert(draft, _find_end(cues, cue), _make_step(&"act.walk", actor_name, x, false))

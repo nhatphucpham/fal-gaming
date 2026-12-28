@@ -13,12 +13,14 @@ var _streams: Dictionary[String, AudioStream] = {}
 var _cast: Array[String] = []
 
 
-func keep(source: String, play: Screenplay, gathered: Dictionary[ScreenplayCue, AudioStream]) -> void:
+## With `is_whole` false the other voices are still on their way.
+func keep(source: String, play: Screenplay, gathered: Dictionary[ScreenplayCue, AudioStream], is_whole: bool = true) -> void:
 	_cast = _describe_cast(play)
 	_streams.clear()
 	var lines := source.split("\n")
 	for cue: ScreenplayCue in play.get_spoken_cues():
-		_streams[_get_key(lines, cue)] = gathered.get(cue)
+		if is_whole or gathered.has(cue):
+			_streams[_get_key(lines, cue)] = gathered.get(cue)
 
 
 ## Whether every line of a script was gathered, for the same cast.

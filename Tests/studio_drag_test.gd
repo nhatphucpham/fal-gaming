@@ -81,6 +81,8 @@ func _test_blocking() -> void:
 		["Lan vào từ trái\nLan cúi chào\nCảnh: làng quê\nHùng: Chào.", 1, "Lan", "Lan vào từ trái tới chỗ 33\nLan cúi chào\nCảnh: làng quê\nHùng: Chào."],
 		["Cảnh: rừng trúc\nHùng đứng sẵn bên phải\nLan đứng sẵn chỗ 0\nLan chém Hùng\nChờ: 2", 4, "Lan", "Cảnh: rừng trúc\nHùng đứng sẵn bên phải\nLan đứng sẵn chỗ 0\nLan chém Hùng\nLan đi tới chỗ 33\nChờ: 2"],
 		["Cảnh: rừng trúc\nHùng đứng sẵn sát phải\nLan đứng sẵn bên trái\nLan chém Hùng\n+ Âm thanh: sấm\nChờ: 2", 5, "Lan", "Cảnh: rừng trúc\nHùng đứng sẵn sát phải\nLan đứng sẵn bên trái\nLan chém Hùng\n+ Âm thanh: sấm\nLan đi tới chỗ 33\nChờ: 2"],
+		["Cảnh: rừng trúc\nHùng đứng sẵn bên phải\nLan đứng sẵn bên trái\nLan chém Hùng\nChờ: 2", 3, "Lan", "Cảnh: rừng trúc\nHùng đứng sẵn bên phải\nLan đứng sẵn bên trái\nLan chém Hùng chỗ 33\nChờ: 2"],
+		["Cảnh: rừng trúc\nHùng đứng sẵn bên phải\nLan đứng sẵn bên trái\nLan chém Hùng\nHùng bị đánh văng", 4, "Hùng", "Cảnh: rừng trúc\nHùng đứng sẵn bên phải\nLan đứng sẵn bên trái\nLan chém Hùng\nHùng bị đánh văng chỗ 33"],
 	]
 	for case: Array in cases:
 		var draft := ScreenplayDraft.new(CAST + case[0])

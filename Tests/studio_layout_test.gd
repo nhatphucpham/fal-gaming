@@ -206,18 +206,41 @@ func _test_scene(studio: StudioScreen) -> void:
 
 func _test_home(studio: StudioScreen) -> void:
 	var count := ScreenplayShelf.list_files().size()
-	var home := studio.open_home()
-	await process_frame
-	(home.find_child("short_dialogue", true, false) as PressButton).pressed.emit()
-	await create_timer(0.1).timeout
-	_check(ScreenplayShelf.list_files().size() == count + 1 and studio.source == ScreenplayTemplates.find("short_dialogue").text, "a film from a template")
+	studio.add_script(ScreenplayTemplates.find("short_dialogue").text)
 	_check(ScreenplayShelf.list_recent().size() == count + 1 and FileAccess.file_exists(TEST_DIR.path_join(ScreenplayShelf.list_recent()[0])), "one's own films come first")
 	var last := studio.file_name
-	home = studio.open_home()
+	var home := studio.open_home()
 	_check((home.find_child(last.validate_node_name(), true, false) as LibraryCard).is_chosen, "the open film is marked")
 	home.new_requested.emit(&"ratio.wide")
 	home.close()
 	_check(studio.screenplay.ratio_id == &"ratio.wide" and studio.screenplay.is_valid(), "a new film has its frame")
+	await _test_deleting(studio)
+
+
+func _test_deleting(studio: StudioScreen) -> void:
+	var own := studio.file_name
+	var text := studio.source
+	var sample: String = ScreenplayShelf._files_in(ScreenplayShelf.SAMPLES_DIR)[0]
+	var home := studio.open_home()
+	for file_name: String in [own, sample]:
+		var button: PressButton = home.find_child(file_name.validate_node_name(), true, false).get_node(HomePage.DELETE_BUTTON)
+		button.pressed.emit()
+		_check(not ScreenplayShelf.list_files().has(file_name), "%s is deleted" % file_name)
+		button.pressed.emit()
+		_check(ScreenplayShelf.list_files().has(file_name) and ScreenplayShelf.read(file_name) != "", "%s is brought back" % file_name)
+		button.pressed.emit()
+	_check(not FileAccess.file_exists(TEST_DIR.path_join(own)), "nothing is left of one's own")
+	home.close()
+	await process_frame
+	_check(studio.file_name != own and studio.file_name != sample and studio.source != "", "another film is opened: %s" % studio.file_name)
+	_check(ScreenplayShelf.make_new_name() != sample, "a deleted sample keeps its name")
+	ScreenplayShelf.save(own, text)
+	DirAccess.remove_absolute(TEST_DIR.path_join(sample))
+	for file_name: String in ScreenplayShelf.list_files():
+		ScreenplayShelf.delete(file_name)
+	home = studio.open_home()
+	home.close()
+	_check(ScreenplayShelf.list_files().size() == 1 and studio.screenplay.is_valid(), "with nothing left there is a new film")
 
 
 func _test_tall() -> void:
