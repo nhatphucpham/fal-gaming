@@ -79,6 +79,9 @@ and mistakes stay. `ScreenplayWriter` keeps the writer's own word where it
 still means the same. A line the parser does not understand is shown with
 its problem and opens as text.
 
+Scripts also come from templates and from JSON, written by hand or by an AI
+agent: see [Screenplays for agents](screenplay_agents.md).
+
 ## Data
 
 `Data/Screenplay/vocabulary.tres` (`ScreenplayVocabulary`): one dictionary

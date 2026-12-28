@@ -1,0 +1,38 @@
+# Template: Story trailer
+# Use when: you introduce a story in a few very short scenes and leave the viewer with a question.
+Tên: Người giữ thành
+Khung: dọc
+Nhân vật An: nam, giáp, thương, áo nâu, giọng Hải Đăng
+Nhân vật Nguyệt: nữ, tay không, tóc búi, áo tím, giọng Thùy Dung
+Nhân vật Ma Quân: quỷ, to lớn, áo đen, giọng Thái Sơn trầm
+
+# Scene 1: the story's world, in one line.
+Cảnh (The world): cổng thành, đêm, tàn lửa
+Nhạc: căng thẳng
+Máy quay: toàn cảnh
+An đứng sẵn bên trái
+Lời dẫn: Thành cuối cùng của loài người chỉ còn một người giữ cổng.
+
+# Scene 2: who the hero wants to protect.
+Cảnh (The one who stays): làng quê, hoàng hôn, hoa rơi
+An đứng sẵn bên trái
+Nguyệt đứng sẵn bên phải
+Nguyệt (buồn): Anh hứa sẽ về chứ?
+Máy quay: cận An
+An (nghẹn ngào): Anh hứa.
+
+# Scene 3: the threat, cut fast.
+Cảnh (The enemy): chiến trường, trăng máu, bão, cắt thẳng
+Nhạc: chiến trận
+Máy quay: tự động
+An đứng sẵn bên trái
+Ma Quân hiện ra
++ Hiệu ứng: ma khí ở Ma Quân
+Ma Quân (gian xảo): Mở cổng ra, ta trả nàng lại cho ngươi.
+Hiệu ứng: chớp trắng
+
+# A question for the viewer, then the story's title.
+Nhạc: tắt
+Lời dẫn: Một tòa thành, hay một người?
+Chữ: Người giữ thành
+Hiệu ứng: tối dần
