@@ -1107,14 +1107,23 @@ STUDIO_EFFECTS_EYES,Đổi mắt,Changing eyes
 STUDIO_EFFECTS_FRAME,Màn ảnh,The picture
 STUDIO_COLOR,Màu,Colour
 STUDIO_ACTIONS_LIFE,Đời thường,Everyday
-STUDIO_VIEWER,Xem nhân vật,View characters
+STUDIO_VIEWER,Nhân vật,Characters
 STUDIO_PICK_CHARACTER,Chọn nhân vật,Pick a character
 STUDIO_IN_THIS_FILM,Trong phim đang mở,In the open film
 STUDIO_SAMPLES,Nhân vật mẫu,Sample characters
 STUDIO_SAMPLES_RACES,Chủng tộc khác,Other peoples
 STUDIO_SAMPLES_BEASTS,Con vật,Animals
 STUDIO_SAMPLES_MOUNTS,Cưỡi ngựa,On horseback
-STUDIO_CHANGE_LOOK,Đổi trang phục và vóc dáng để xem thử,Try other clothes and builds
+STUDIO_CHANGE_LOOK,Chỉnh đồ,Change look
+STUDIO_NEW_CHARACTER,Tạo mới,Create new
+STUDIO_NEW_NAME,Người mới,Newcomer
+STUDIO_TO_FILM,Vào phim,Into film
+STUDIO_OWN_CHARACTERS,Nhân vật của bạn,Your characters
+STUDIO_REMOVE_AGAIN,Bấm lần nữa để xóa hẳn,Tap again to remove for good
+STUDIO_KEPT_FORMAT,Đã lưu %s vào Nhân vật của bạn.,Saved %s among your characters.
+STUDIO_KEPT_IN_FILM_FORMAT,Đã đổi %s trong phim.,Changed %s in the film.
+STUDIO_IN_FILM_FORMAT,Đã thêm %s vào phim. Kéo tên vào khung hình để đặt chỗ đứng.,Added %s to the film. Drag the name into the picture to place them.
+STUDIO_NOT_IN_FILM_FORMAT,Chưa đổi được trong phim. %s,Not changed in the film. %s
 STUDIO_PREVIOUS_ACTION,Động tác trước,Previous action
 STUDIO_NEXT_ACTION,Động tác sau,Next action
 STUDIO_TOUR,Diễn lần lượt mọi động tác,Play every action in turn
@@ -1147,5 +1156,4 @@ STUDIO_SAVED,Đã lưu tệp.,File saved.
 STUDIO_NOT_SAVED,Không lưu được tệp trên máy này.,This device could not save the file.
 STUDIO_MOVE_PANEL,Kéo để dời bảng. Bấm đúp để về bố cục đầu,Drag to move the panel. Double-click for the first layout
 STUDIO_RESIZE_PANEL,Kéo để chỉnh cỡ,Drag to resize
-STUDIO_DRAG_HINT,Kéo tên vào khung hình để đặt chỗ đứng,Drag the name into the picture to place them
 STUDIO_PUT_FORMAT,Đã đặt %s. Kịch bản: %s,Placed %s. Script: %s
