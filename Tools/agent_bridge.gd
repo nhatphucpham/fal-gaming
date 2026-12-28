@@ -11,7 +11,7 @@ const MAX_NAME_LENGTH: int = 60
 
 var _operations: Dictionary[String, Callable] = {
 	"guide": _get_guide, "catalog": _get_catalog, "schema": _get_schema, "templates": _list_templates, "template": _read_template, "check": _check,
-	"list": _list_scripts, "read": _read_script, "save": _save_script,
+	"list": _list_scripts, "read": _read_script, "save": _save_script, "film": _get_film,
 }
 
 
@@ -105,6 +105,20 @@ func _read_script(request: Dictionary) -> Dictionary:
 	if not ScreenplayShelf.list_files().has(file_name):
 		return {"error": "No screenplay \"%s\"." % request.get("name", "")}
 	return ScreenplayJsonWriter.write_data(ScreenplayShelf.read(file_name))
+
+
+# The script itself, for Tools/film_job.py, once it can be performed.
+func _get_film(request: Dictionary) -> Dictionary:
+	var file_name := _get_file_name(request)
+	if not ScreenplayShelf.list_files().has(file_name):
+		return {"error": "No screenplay \"%s\"." % request.get("name", "")}
+	var text := ScreenplayShelf.read(file_name)
+	var screenplay := ScreenplayParser.parse(text)
+	if not screenplay.is_valid():
+		return {"problems": screenplay.problems}
+	var answer := {"text": text}
+	answer.merge(_describe_length(screenplay))
+	return answer
 
 
 # Only what the studio can perform is saved, and nothing is replaced unasked.

@@ -12,6 +12,8 @@
 #include "battle/skill_data.h"
 #include "battle/skill_effect_data.h"
 #include "battle/unit_data.h"
+#include "film/film_tools.h"
+#include "film/windows_film_writer.h"
 #include "shapes/shape_canvas.h"
 #include "sim_clock.h"
 #include "synergy/formation_data.h"
@@ -46,6 +48,8 @@ void initialize_falemag_module(ModuleInitializationLevel p_level) {
 
 	// Data resources load in the editor too, so they are regular classes.
 	GDREGISTER_CLASS(ShapeCanvas);
+	GDREGISTER_ABSTRACT_CLASS(FilmTools);
+	GDREGISTER_CLASS(WindowsFilmWriter);
 	GDREGISTER_CLASS(SkillEffectData);
 	GDREGISTER_CLASS(SkillData);
 	GDREGISTER_CLASS(PassiveData);

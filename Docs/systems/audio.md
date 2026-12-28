@@ -62,6 +62,8 @@ write it, so the loops are WAV. The files are tracked with Git LFS.
   starts. `set_suspended(false)` resumes them and gives the bus back the
   player's own mute. This autoload always processes, so the tree's pause
   alone would not silence it (see [App lifecycle](app_lifecycle.md)).
+- While `film` is set (one step of a [film export](film_export.md)), what is
+  played goes into that film's sound track and not to the speakers.
 
 ## Hooks
 

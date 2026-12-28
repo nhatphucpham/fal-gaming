@@ -9,13 +9,17 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: "Xuất phim" makes the video right in the app, 1080p or 720p,
+  with voices, music and sounds, and smooth outlines. On Windows it lands in
+  the Videos folder; in a browser (Chrome, Edge, Safari on iPhones from iOS
+  16.4) it is saved or shared from the page. Nothing needs to be installed.
 - Xưởng phim: "Mẫu" starts a film from one of six finished templates (duel,
   narrated tale, karma story, short dialogue, character introduction, story
   trailer). "Nhập JSON" takes a script as JSON or text, pasted or from a file,
   and says where each mistake is. "Cho agent" gives the script as JSON and
   an English guide with every word the engine knows, for ChatGPT, Claude and other AI
   agents; on a computer with the source they can also write, check and save
-  scripts over MCP (`Tools/mcp_server.py`).
+  scripts and export the video over MCP (`Tools/mcp_server.py`).
 - Xưởng phim: drag a character on the picture, or from the names below it, to
   where they should stand; the script is written for you ("chỗ 25"). Drag the
   dots of the commands, the scenes or the timeline to put them at another side,

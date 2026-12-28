@@ -3,7 +3,8 @@
 Falemag is a 2D engine built with Godot 4.7.2 that performs screenplays:
 write a script in plain Vietnamese and its characters act, fight and speak
 it, with effects, sound and voices, on screen in the studio ("Xưởng phim",
-the first screen) or filmed to an MP4 with `Tools/render_screenplay.py`. See
+the first screen) or made into a video with "Xuất phim" (on
+a server, with `Tools/render_screenplay.py`). See
 [Screenplay](Docs/systems/screenplay.md) for the format and
 [Stage](Docs/systems/stage.md) for the performance.
 
