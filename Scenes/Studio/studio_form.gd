@@ -15,6 +15,7 @@ const SECONDS: Array[float] = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 8.0]
 var words := ScreenplayVocabulary.load_default()
 var stage := StageView.new()
 
+var _picture := StagePicture.new(stage)
 var _stage_box := Control.new()
 var _notice := StudioKit.make_label("", &"DimLabel", true)
 var _done_button: PressButton
@@ -27,8 +28,9 @@ func _init(title: String) -> void:
 		_seconds["%s giây" % String.num(seconds, 1)] = seconds
 	_stage_box.custom_minimum_size.y = PREVIEW_HEIGHT
 	_stage_box.clip_contents = true
-	_stage_box.add_child(stage)
-	_stage_box.resized.connect(func() -> void: stage.size = _stage_box.size)
+	stage.theme = StudioTheme.make_film_theme()
+	_stage_box.add_child(_picture)
+	_stage_box.resized.connect(func() -> void: _picture.size = _stage_box.size)
 	_stage_box.gui_input.connect(_on_stage_input)
 	head.add_child(_stage_box)
 	head.add_child(_notice)
@@ -53,7 +55,7 @@ func refresh() -> void:
 	var preview := ScreenplayParser.parse(_get_preview(line))
 	_done_button.disabled = not preview.is_valid()
 	_notice.text = line if preview.is_valid() else preview.problems[0].get_slice(": ", 1) if preview.problems.size() > 0 else ""
-	_notice.add_theme_color_override(&"font_color", Palette.TEXT_DIM if preview.is_valid() else Palette.GOLD)
+	_notice.theme_type_variation = &"DimLabel" if preview.is_valid() else &"ProblemLabel"
 	if not preview.is_valid():
 		# Not said yet: the place and those in it, without what is wrong.
 		preview = ScreenplayParser.parse(_get_preview("Chờ: 1"))
@@ -61,7 +63,7 @@ func refresh() -> void:
 		stage.open(preview)
 		stage.play()
 		AppLifecycleService.hold_full_frame_rate(self, true)
-	stage.visible = stage.timeline != null
+	_picture.visible = stage.timeline != null
 
 
 func _add_fields() -> void:
@@ -103,26 +105,26 @@ func _on_stage_input(event: InputEvent) -> void:
 ## A field that opens a sheet of choices; `apply` gets the value.
 func add_choice(label: String, groups: Array[ChoiceSheet.Group], value: Variant, apply: Callable) -> PressButton:
 	var shown := StudioChoices.find_phrase(groups, value)
-	var button := StudioKit.make_button(shown if shown != "" else str(value), func() -> void:
+	var button := StudioKit.make_field_button(shown if shown != "" else str(value), func() -> void:
 		var sheet := ChoiceSheet.new(label, groups, value)
 		sheet.chosen.connect(func(picked: Variant) -> void:
 			apply.call(picked)
 			refresh())
-		add_child(sheet), 0.0, true)
+		add_child(sheet))
 	_add_field(label, button)
 	return button
 
 
 ## A field written with the keyboard.
 func add_text(label: String, value: String, apply: Callable) -> void:
-	var button := StudioKit.make_button(value if value != "" else tr("STUDIO_TAP_TO_WRITE"), func() -> void:
+	var button := StudioKit.make_field_button(value if value != "" else tr("STUDIO_TAP_TO_WRITE"), func() -> void:
 		var editor := ScreenplayEditor.new()
 		editor.text = value
 		editor.heading = tr(label)
 		editor.closed.connect(func(text: String) -> void:
 			apply.call(ScreenplayWriter.clean_text(text))
 			refresh())
-		add_child(editor), 0.0, true)
+		add_child(editor))
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_add_field(label, button)
 
@@ -149,10 +151,10 @@ func add_seconds(value: float, is_optional: bool, apply: Callable) -> void:
 
 ## Yes or no.
 func add_switch(label: String, is_on: bool, apply: Callable) -> void:
-	var button := StudioKit.make_button("STUDIO_YES" if is_on else "STUDIO_NO", func() -> void:
-		apply.call(not is_on)
-		refresh())
-	_add_field(label, button)
+	# The page is built anew once the switch has finished its own press.
+	body.add_child(StudioKit.make_switch(label, is_on, func(is_now_on: bool) -> void:
+		apply.call(is_now_on)
+		refresh.call_deferred()))
 
 
 func _add_field(label: String, field: Control) -> void:

@@ -161,9 +161,10 @@ func remove_scene(index: int) -> void:
 
 # --- The film and its cast ---
 
-## Writes "Tên: ..." and the like where it stands, or on top.
+## Writes "Tên: ..." and the like where it stands, or on top. Of two such
+## lines the last counts, as it does when performed.
 func set_setting(command_id: StringName, text: String) -> void:
-	for line: int in lines.size():
+	for line: int in range(lines.size() - 1, -1, -1):
 		if _get_command(line) == command_id:
 			set_line(line, text)
 			return
@@ -274,13 +275,19 @@ func _is_about_the_film(line: int) -> bool:
 
 # What the line sets, or "" for a step: only what is not a cue.
 func _get_command(line: int) -> StringName:
-	var text := lines[line].strip_edges()
+	# Read as ScreenplayParser reads it.
+	var text := lines[line].replace("\u00a0", " ").replace("：", ":").strip_edges().trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges()
 	if not text.contains(":") or _is_remark(line):
 		return &""
 	if _cues.has(line):
 		return &"command.scene" if _cues[line].kind == ScreenplayCue.SCENE else &""
 	var command: StringName = _words.match_start(_words.commands, text).get("id", &"")
-	return command if command in [&"command.title", &"command.ratio", &"command.subtitles", &"command.mood_effects", &"command.actor", &"command.scene"] else &""
+	if command == &"command.actor":
+		return &"" if lines[line].strip_edges().begins_with(ScreenplayParser.WITH_PREVIOUS_MARK) else command
+	# A character may be called "Tên Cướp".
+	if play.cast.keys().any(func(actor_name: String) -> bool: return ScreenplayVocabulary.starts_with_words(ScreenplayVocabulary.fold(text), ScreenplayVocabulary.fold(actor_name))):
+		return &""
+	return command if command in [&"command.title", &"command.ratio", &"command.subtitles", &"command.mood_effects", &"command.scene"] else &""
 
 
 static func _spaced(block: PackedStringArray) -> PackedStringArray:

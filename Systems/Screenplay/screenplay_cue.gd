@@ -34,6 +34,10 @@ var color := ScreenplayActor.NO_COLOR
 ## `skill`: the tactics skill whose look the action uses.
 var skill_id: StringName = &""
 var spot_id: StringName = &""
+## The exact place the script asks for ("chỗ -30"), in stage units from the
+## middle; NAN for none. It wins over `spot_id`, which then only says from
+## which side somebody comes.
+var asked_x: float = NAN
 ## What is said or shown; a scene's own name, which only the writer sees.
 var text: String = ""
 var mood_id: StringName = &"mood.neutral"

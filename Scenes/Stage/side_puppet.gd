@@ -173,7 +173,7 @@ func set_crying(is_crying: bool) -> void:
 func set_stone(is_stone: bool) -> void:
 	figure.motion.is_frozen = is_stone
 	if figure.material != null or is_stone:
-		create_tween().tween_property(_get_material(), "shader_parameter/stone", 1.0 if is_stone else 0.0, STONE_SEC)
+		fades.start(_get_material(), ^"shader_parameter/stone", 1.0 if is_stone else 0.0, STONE_SEC)
 
 
 func set_gone(part: float) -> void:

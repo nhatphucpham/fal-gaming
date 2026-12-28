@@ -18,8 +18,8 @@ knows words and voices, not pictures: the performance is
   `ScreenplayShelf` lists, reads and saves scripts; `ScreenplayWriter` turns a
   cue or a character back into its line, and `ScreenplayDraft` changes a script
   by scenes and steps.
-- Pages: `Scenes/Studio/`. `StudioScreen` plays a script, `ScreenplayBuilder`
-  writes it by choosing, `StepForm`, `ActorForm` and `FilmForm` are its forms,
+- Pages: `Scenes/Studio/` (see [Studio](studio.md)). `ScreenplayBuilder`
+  writes a script by choosing, `StepForm`, `ActorForm` and `FilmForm` are its forms,
   `ChoiceSheet` one choice, `ScreenplayEditor` the keyboard.
 - Depends on: [Voice](voice.md).
 
@@ -55,6 +55,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> (<cảm xúc>): <lời>` | A spoken line; `hét` and `thì thầm` change the voice |
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
+| `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like: an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái`, `màu <màu>` and `trong <số> giây`: `Hiệu ứng: lửa màu xanh ở Lan trong 3 giây`. Eyes (`mắt quỷ`, `mắt lửa`...; back with `mắt thường`) and `tan thành tro` need a character |
 | `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
@@ -66,7 +67,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 
 ## Writing without the grammar
 
-"Sửa kịch bản" opens `ScreenplayBuilder`: the film, its cast, and its scenes in
+"Kịch bản" opens `ScreenplayBuilder`: the film, its cast, and its scenes in
 the order they are shown, one of them open with its steps. Each step is a line
 said, an action, narration, a sound, music, a camera move, an effect, a title
 card or a pause. A form asks for its parts and a small stage above performs it.

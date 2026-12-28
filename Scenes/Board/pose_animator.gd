@@ -126,6 +126,13 @@ func aims_off_hand() -> bool:
 
 
 func _process(delta: float) -> void:
+	step(delta)
+
+
+## Moves the animation on by `delta` seconds. The tree does it every frame;
+## an owner with a clock of its own (BoardPuppet) turns that off with
+## process_mode and calls this.
+func step(delta: float) -> void:
 	if _kit == null:
 		return
 	var dt := minf(delta * playback_speed, MAX_BATTLE_STEP_SEC)

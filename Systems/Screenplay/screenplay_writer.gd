@@ -77,6 +77,10 @@ func _write_action(cue: ScreenplayCue) -> String:
 		elif cue.id in EXITS:
 			parts.append("về")
 		parts.append(_say(_words.spots, cue.spot_id))
+	if not is_nan(cue.asked_x):
+		if cue.id in ENTRANCES and cue.spot_id != &"":
+			parts.append("tới")
+		parts.append("chỗ %d" % roundi(cue.asked_x))
 	return " ".join(parts) + _get_seconds(cue)
 
 

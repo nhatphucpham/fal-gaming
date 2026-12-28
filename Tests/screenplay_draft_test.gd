@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_test_steps()
 	_test_scenes()
 	_test_cast()
+	_test_odd_settings()
 	_test_stage()
 	_test_forms()
 	await _test_builder()
@@ -184,6 +185,16 @@ func _test_cast() -> void:
 	draft.set_setting(&"command.title", "Tên: Khác")
 	draft.set_setting(&"command.ratio", "Khung: ngang")
 	_check(draft.play.title == "Khác" and draft.play.ratio_id == &"ratio.wide", "the film's settings")
+
+
+func _test_odd_settings() -> void:
+	for odd: String in ["Khung：dọc", "+ Khung: dọc", "Khung\u00a0hình: dọc", "Khung: vuông\nKhung: dọc"]:
+		var draft := ScreenplayDraft.new("%s\nNhân vật Lan: nữ\nCảnh: làng quê\nLan cười" % odd)
+		draft.set_setting(&"command.ratio", "Khung: ngang")
+		_check(ScreenplayParser.parse(draft.get_text()).ratio_id == &"ratio.wide", "a frame can be changed where it says %s" % odd)
+	var bandit := ScreenplayDraft.new("Tên: Phim\nNhân vật Tên Cướp: nam\nCảnh: làng quê\nTên Cướp cười\nTên Cướp:")
+	bandit.set_setting(&"command.title", "Tên: Khác")
+	_check(bandit.lines[0] == "Tên: Khác" and bandit.lines[4] == "Tên Cướp:", "a character called like a command keeps their lines")
 
 
 func _test_stage() -> void:

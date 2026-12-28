@@ -46,6 +46,8 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 	_figure.facing = UnitPainter.FACING_DOWN
 	animator = PoseAnimator.new(_figure)
 	animator.redraws = StageRedraws.new(clock)
+	# Moved on by advance(), with the stage's clock.
+	animator.process_mode = Node.PROCESS_MODE_DISABLED
 	animator.set_class(look.unit.class_id)
 	animator.set_view(RigSolver.VIEW_FRONT)
 	_figure.animator = animator
@@ -169,6 +171,8 @@ func get_chest_y() -> float:
 
 
 func advance(delta: float, _x: float) -> void:
+	if animator.is_processing():
+		animator.step(delta)
 	for index: int in range(_strikes.size() - 1, -1, -1):
 		_strikes[index] -= delta
 		if _strikes[index] <= 0.0:

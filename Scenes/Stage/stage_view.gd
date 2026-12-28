@@ -14,6 +14,11 @@ extends Control
 signal finished()
 
 const END_FADE_SEC: float = 0.8
+## The steps a jump into the middle of a scene goes through it by.
+const SEEK_STEP_SEC: float = 0.05
+## How far from an actor's middle a finger still takes hold of them.
+const GRIP_X: float = 15.0
+const GRIP_TALL: float = 68.0
 const SCENE_FADE_SEC: float = 0.7
 ## The skills' drawings are made for board figures; on the
 ## stage they are this many units per pixel.
@@ -114,8 +119,9 @@ func show_poster() -> void:
 		var actor := _get_actor(names[index])
 		actor.place(x, -1.0 if x > 0.0 else 1.0)
 		actor.advance(1.0)
-	if names.size() == 1:
-		# Farther away, so the title stays above the head.
+	var frame := _play.get_frame_size()
+	if names.size() == 1 or frame.x > frame.y:
+		# Farther away, so the title stays above the heads.
 		_shots.direct(&"shot.wide", null, _get_troupe())
 	_shots.show_everyone(_get_troupe())
 	_shots.aim()
@@ -147,6 +153,8 @@ func rewind() -> void:
 ## stopped, with the music that plays by then.
 func seek_scene(line_number: int) -> void:
 	rewind()
+	# The last asked for, and by when the scene begins.
+	var asked: ScreenplayCue
 	var music: ScreenplayCue
 	var scenes := 0
 	for index: int in _play.cues.size():
@@ -154,17 +162,84 @@ func seek_scene(line_number: int) -> void:
 		if cue.line_number > line_number:
 			break
 		if cue.kind == ScreenplayCue.MUSIC:
-			music = cue
+			asked = cue
 		elif cue.kind == ScreenplayCue.SCENE:
 			time = cue.start
+			music = asked
 			_next_cue = index
 			_scene_count = scenes
 			scenes += 1
 	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].scene <= _scene_count and scenes > 0:
 		_next_placement += 1
-	if music != null and music.start < time:
+	if music != null:
 		_audio.play_music(music.id, music.level_id)
 		_audio.set_paused(true)
+
+
+## Goes to any moment, stopped: performs its scene that far without a sound.
+## Costs as many steps as the scene is long by then.
+func seek(to: float) -> void:
+	var line := 0
+	for cue: ScreenplayCue in _play.cues:
+		if cue.kind == ScreenplayCue.SCENE and cue.start <= to:
+			line = cue.line_number
+	var audio := AudioService.instance
+	var was_silent := audio != null and audio.is_silent
+	if audio != null:
+		audio.is_silent = true
+	seek_scene(line)
+	_audio.is_jumping = true
+	_audio.speak(null)
+	# Short of the end, which is dark.
+	to = minf(to, timeline.total_seconds - END_FADE_SEC - SEEK_STEP_SEC)
+	while time < to:
+		advance(minf(SEEK_STEP_SEC, to - time))
+		if to - time < 0.001:
+			break
+	_audio.is_jumping = false
+	_audio.hold_voice_at(time - _line_start)
+	if audio != null:
+		audio.is_silent = was_silent
+	pause()
+
+
+# --- By hand ---
+
+## Whoever stands at `point` of this control, the nearest first; "" for nobody.
+func find_actor_at(point: Vector2) -> String:
+	var at := _world.transform.affine_inverse() * point
+	var found := ""
+	var nearest := INF
+	for actor_name: String in _cast:
+		var actor := _cast[actor_name]
+		var far := absf(at.x - actor.position.x)
+		if actor.visible and far < minf(nearest, GRIP_X * actor.get_scale_factor()) and at.y < 6.0 and at.y > -GRIP_TALL * actor.get_scale_factor():
+			found = actor_name
+			nearest = far
+	return found
+
+
+func has_actor(actor_name: String) -> bool:
+	return _cast.has(actor_name)
+
+
+func get_actor_x(actor_name: String) -> float:
+	return _cast[actor_name].position.x
+
+
+## Where on the ground a point of this control is, in stage units.
+func get_ground_x(point: Vector2) -> float:
+	return (_world.transform.affine_inverse() * point).x
+
+
+## The point of this control where feet at `x` are.
+func get_ground_point(x: float) -> Vector2:
+	return _world.transform * Vector2(x, 0.0)
+
+
+## Puts an actor of the stopped stage at `x`, until it plays or jumps.
+func hold_actor(actor_name: String, x: float) -> void:
+	_cast[actor_name].place(x, _cast[actor_name].facing)
 
 
 func _process(delta: float) -> void:

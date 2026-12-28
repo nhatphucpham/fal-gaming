@@ -181,8 +181,8 @@ for test in Tests/*_test.gd; do
 	[ "$name" = smoke_test ] && continue
 	run_godot "$name" --script "res://Tests/$name.gd"
 done
-# Like CI, also start the main scene for two frames.
-run_godot main_scene_start --quit-after 2
+# Like CI, also start the main scene for long enough to load the studio.
+run_godot main_scene_start --quit-after 60
 echo
 echo "Passed: $passed"
 [ -z "$failed" ] || fail "Failed:$failed"
