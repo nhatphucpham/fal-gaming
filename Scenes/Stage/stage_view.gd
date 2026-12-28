@@ -541,6 +541,7 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	_fx.scene_seed = _play.cues.find(cue)
 	_backdrop.show_place(cue.id, cue.time_id, timeline.is_travelled(_scene_count))
 	_crowd.clear(_play.cues.find(cue), _camera.get_wide_zoom())
+	_crowd.show_light(_backdrop.light, not PLAIN_PLACES.has(cue.id))
 	_disasters.open_scene(cue.id, _backdrop.light, _get_cues_of_scene(cue))
 	_weather.weather_id = cue.weather_id
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
