@@ -20,11 +20,6 @@ const PRESSED: float = 5.0
 const SAD: float = 1.0
 const CROSS: float = 2.0
 
-## Lips and brow by mood.
-const _MOODS: Dictionary[StringName, Vector2] = {
-	&"mood.happy": Vector2(0, 0), &"mood.angry": Vector2(SULK, CROSS), &"mood.sad": Vector2(SULK, SAD), &"mood.fear": Vector2(POUT, SAD),
-	&"mood.surprise": Vector2(POUT, 0), &"mood.cold": Vector2(PRESSED, 0), &"mood.hurt": Vector2(SULK, SAD), &"mood.shout": Vector2(PRESSED, CROSS),
-}
 const _EYES: Array[SideExpression.Eye] = [SideExpression.Eye.OPEN, SideExpression.Eye.SHUT, SideExpression.Eye.HAPPY, SideExpression.Eye.SQUINT, SideExpression.Eye.SPIRAL]
 const _LIPS: Array[SideExpression.Mouth] = [
 	SideExpression.Mouth.REST, SideExpression.Mouth.LAUGH, SideExpression.Mouth.TREMBLE, SideExpression.Mouth.ROUND, SideExpression.Mouth.WAIL, SideExpression.Mouth.REST,
@@ -39,24 +34,22 @@ const _TEARS: Array[float] = [0.0, 0.5]
 static func read(s: SideSubject) -> SideExpression:
 	var out := SideExpression.new(s)
 	var v := s.v
-	var mood: Vector2 = _MOODS.get(s.face.mood_id, Vector2.ZERO)
-	var lips := v[SidePose.LIPS] if v[SidePose.LIPS] > 0.0 else mood.x
-	var brow := v[SidePose.BROW] if v[SidePose.BROW] > 0.0 else mood.y
+	var lips := v[SidePose.LIPS]
+	var brow := v[SidePose.BROW]
 	if is_weeping(s):
 		lips = CRY
 		brow = SAD
-	out.openness = 1.0
-	out.lift = 0.0
-	out.frown = 1.0 if brow == CROSS else (-1.0 if brow == SAD else 0.0)
-	if out.mouth != SideExpression.Mouth.SPEAK or lips in [LAUGH, CRY]:
+	if brow > 0.0:
+		out.frown = 1.0 if brow == CROSS else -1.0
+	if lips in [LAUGH, CRY] or (lips > 0.0 and out.mouth != SideExpression.Mouth.SPEAK):
 		out.mouth = _LIPS[int(lips)]
-	out.bend = 0.0 if lips == PRESSED else 1.0
+		out.bend = 0.0 if lips == PRESSED else 1.0
 	if v[SidePose.EYES] > 0.0:
 		out.eye = _EYES[int(v[SidePose.EYES])]
 	elif v[SidePose.MOOD] >= SideExpression.SHOUTING:
 		out.eye = SideExpression.Eye.SQUINT
-	out.gaze = Vector2(v[SidePose.LOOK_X] + 0.4 * v[SidePose.GAZE], v[SidePose.LOOK_Y] + 0.3 * v[SidePose.NOD])
-	out.has_wet_eyes = v[SidePose.TEAR] > 0.0
+	out.gaze -= Vector2(0.3 * v[SidePose.GAZE], 0.1 * v[SidePose.NOD])
+	out.has_wet_eyes = out.has_wet_eyes or v[SidePose.TEAR] > 0.0
 	# From the side they run in a stream of their own.
 	out.is_crying = is_weeping(s) and not s.is_side
 	return out

@@ -528,6 +528,9 @@ func _move_mouth() -> void:
 func _start_action(cue: ScreenplayCue) -> void:
 	var actor := _get_actor(cue.actor)
 	var target := _find_actor(cue.target)
+	if cue.id == &"act.face":
+		_start_face(cue, actor, target)
+		return
 	_troupe.move_child(actor, -1)
 	var fight: StageFight = timeline.fights.get(cue)
 	if fight != null:
@@ -535,8 +538,9 @@ func _start_action(cue: ScreenplayCue) -> void:
 	actor.perform(cue, target)
 	_audio.play_for_action(cue.id, actor.actor)
 	_plan_voice(cue, actor.actor)
-	if FxMoods.find_for_action(cue.id) != &"":
-		_show_mood_effect(actor, FxMoods.find_for_action(cue.id))
+	var feeling := FxMoods.find_for_action(cue.id) if cue.mood_id == &"mood.neutral" else FxMoods.find_for_mood(cue.mood_id)
+	if feeling != &"":
+		_show_mood_effect(actor, feeling)
 	var involved: Array[StageActor] = [actor]
 	if target != null and target != actor:
 		involved.append(target)
@@ -579,6 +583,14 @@ func _start_action(cue: ScreenplayCue) -> void:
 	_plan_blows(cue, actor, target)
 
 
+# The body goes on with what it is doing; in a fight the camera stays on both.
+func _start_face(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
+	actor.make_face(cue.mood_id, target)
+	_show_line_mood(actor, FxMoods.find_for_mood(cue.mood_id))
+	if not cue.is_with_previous and not timeline.fights.has(cue):
+		_shots.follow_face(actor)
+
+
 # Everyone who fights takes a guard when it begins and leaves it when it is
 # over, but the one who strikes last ends that blow with a flourish.
 func _join_fight(fight: StageFight, cue: ScreenplayCue, actor: StageActor) -> void:
@@ -599,8 +611,8 @@ func _join_fight(fight: StageFight, cue: ScreenplayCue, actor: StageActor) -> vo
 # Done because of the blow before it, which brings the effects.
 func _is_answer(cue: ScreenplayCue) -> bool:
 	var index := _play.cues.find(cue) - 1
-	# An effect or a sound may stand between them.
-	while index > 0 and _play.cues[index].kind != ScreenplayCue.ACT:
+	# An effect, a sound or a change of face may stand between them.
+	while index > 0 and StageFight.is_aside(_play.cues[index]):
 		index -= 1
 	return index >= 0 and _play.cues[index].answer_id == cue.id and _play.cues[index].target == cue.actor
 
@@ -690,7 +702,7 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 	_audio.play_hurt(target.actor)
 	if not is_answered:
 		target.take_hit()
-		target.set_mood(&"mood.hurt")
+		target.show_hurt()
 	_camera.shake(0.7 if is_last else 0.45)
 	if is_last and not is_wave:
 		_screen_fx.flash(Color.WHITE, 0.1)
@@ -725,7 +737,7 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 		if target != null and is_instance_valid(target) and cue.answer_id == &"" and cue.missed_until <= 0.0:
 			target.take_hit()
 			_audio.play_hurt(target.actor)
-			target.set_mood(&"mood.hurt")])
+			target.show_hurt()])
 
 
 func _start_effect(cue: ScreenplayCue) -> void:

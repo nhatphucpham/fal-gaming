@@ -86,6 +86,8 @@ func _write_action(cue: ScreenplayCue) -> String:
 		parts.append(_say(_words.skills, cue.skill_id))
 		if cue.target != "":
 			parts.append("vào")
+	elif cue.id == &"act.face":
+		parts.append(_say(_words.moods, cue.mood_id))
 	if cue.target != "":
 		parts.append(cue.target)
 	if cue.spot_id != &"":
@@ -98,7 +100,8 @@ func _write_action(cue: ScreenplayCue) -> String:
 		if cue.id in ENTRANCES and cue.spot_id != &"":
 			parts.append("tới")
 		parts.append("chỗ %d" % roundi(cue.asked_x))
-	return " ".join(parts) + _get_seconds(cue)
+	var face := " (%s)" % _say(_words.moods, cue.mood_id) if cue.id != &"act.face" and cue.mood_id != &"mood.neutral" else ""
+	return " ".join(parts) + _get_seconds(cue) + face
 
 
 func _write_crowd(cue: ScreenplayCue) -> String:

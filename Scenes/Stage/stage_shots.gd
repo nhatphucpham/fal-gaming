@@ -5,9 +5,13 @@ extends RefCounted
 ## holds a shot until "tự động" gives it back. Recomputed every frame, so
 ## shots follow characters that move.
 
-enum Kind { WIDE, GROUP, CLOSE, FACE }
+enum Kind { WIDE, GROUP, CLOSE, HEAD, FACE }
 
-const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise", &"mood.shock", &"mood.grief"]
+## In a shot of a head alone the frame is some four heads tall, room for
+## hair and shoulders.
+const HEAD_TALL: float = 12.0
+
+const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise", &"mood.shock", &"mood.grief", &"mood.moved", &"mood.panic", &"mood.worry", &"mood.regret"]
 const FIGURE_TALL: float = 60.0
 ## How much closer than CLOSE a face fills the frame, and how far before the
 ## feet it is.
@@ -17,6 +21,8 @@ const FACE_AHEAD: float = 3.0
 var camera: StageCamera
 
 var _kind: Kind = Kind.WIDE
+## Taken once, so that the shot does not breathe with the figure.
+var _head: Vector2
 var _cast: Array[StageActor] = []
 ## A place besides the cast to keep in the frame; NAN for none.
 var _far_x: float = NAN
@@ -65,6 +71,19 @@ func direct(shot_id: StringName, target: StageActor, everyone: Array[StageActor]
 func follow_line(speaker: StageActor, mood_id: StringName) -> void:
 	if not _is_held:
 		_frame(Kind.CLOSE if TIGHT_MOODS.has(mood_id) else Kind.GROUP, [speaker])
+
+
+## Only a face changes, so the camera goes to it. From somebody else close
+## up it cuts: a pan would show the empty ground between them.
+func follow_face(actor: StageActor) -> void:
+	if _is_held:
+		return
+	var is_cut := _kind in [Kind.CLOSE, Kind.HEAD] and not _cast.has(actor)
+	_head = actor.puppet.get_head_span()
+	_frame(Kind.HEAD, [actor])
+	if is_cut:
+		aim()
+		camera.cut()
 
 
 ## `far_x`: how far the action carries someone, NAN when nowhere. `room`:
@@ -118,6 +137,8 @@ func aim() -> void:
 	if spots.is_empty() or _kind == Kind.WIDE:
 		var middle := 0.0 if spots.is_empty() else (float(spots.min()) + float(spots.max())) / 2.0
 		camera.show_wide(middle)
+	elif _kind == Kind.HEAD:
+		camera.show_close(_cast[0].get_mark_x() + _cast[0].facing * _cast[0].puppet.get_head_x(), _head.x - _head.y * 0.5, _head.y / HEAD_TALL)
 	elif _kind == Kind.CLOSE:
 		camera.show_close(_cast[0].get_mark_x() + _cast[0].facing * _cast[0].puppet.get_head_x(), _cast[0].get_head_y(), _cast[0].get_frame_scale())
 	elif _kind == Kind.FACE:

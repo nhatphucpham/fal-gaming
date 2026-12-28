@@ -18,6 +18,18 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   people of today. They run from a disaster by themselves.
 - "động đất" is now the earthquake; for the cracked ground under one person
   write "nứt đất".
+- Films: characters have 29 faces instead of 13, clearly different and
+  drawn for every kind of person, young and old: also laughing, gentle, moved,
+  proud, playful, hateful, disgusted, resolved, doubting, thinking, dazed,
+  worried, panicking, shy, sorry and tired. A face now flows into the next.
+- A face can change without a word: "Lan tỏ vẻ nghi ngờ", and go with an
+  action: "Lan ngồi xuống (buồn)". Both are in the studio's forms, the
+  character viewer ("Nét mặt") and JSON.
+- Sadness and disappointment ("thất vọng", now a word too) no longer hang a
+  cloud, rain or a dark halo over the head: only a few motes or a leaf fall.
+- After a blow, given or taken, a character's earlier face comes back.
+- Wolves and foxes no longer smile through every feeling: the lips hang, the
+  mouth opens, fangs show.
 - Films: blows that follow one another in a script are now one flowing fight
   instead of turns. A counter starts while the first blow is still being
   recovered from, both keep their weapons up between blows, and "né đòn" or
