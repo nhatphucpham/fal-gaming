@@ -33,7 +33,7 @@ static func paint_dishes(brush: SideBrush, size: float, up: float, see: Callable
 		var middle: Vector2 = places[index]
 		var rim := middle - Vector2(0.0, HIGH * big)
 		var heap := PackedVector2Array([rim + Vector2(-radius * 0.86, 0.0), rim + Vector2(-radius * 0.45, -2.6 * big), rim + Vector2(radius * 0.1, -3.4 * big), rim + Vector2(radius * 0.55, -2.2 * big), rim + Vector2(radius * 0.86, 0.0)])
-		brush.draw(ShapeCanvas.smooth(heap, 3), DISHES[index][3], _LINE)
+		brush.draw(ShapeCanvas.smooth(heap, 6), DISHES[index][3], _LINE)
 		brush.draw(ShapeCanvas.smooth(PackedVector2Array([rim + Vector2(-radius, 0.0), rim + Vector2(radius, 0.0), middle + Vector2(radius * 0.5, 0.0), middle + Vector2(-radius * 0.5, 0.0)]), 1), _CHINA, _LINE)
 		brush.trim(PackedVector2Array([rim + Vector2(-radius * 0.8, 1.1 * big), rim + Vector2(radius * 0.8, 1.1 * big)]), _BLUE, 0.7)
 
@@ -47,13 +47,14 @@ static func paint_bowl(brush: SideBrush, s: SideSubject) -> void:
 
 ## The bowl itself; `place`: its foot is 3.2 below that.
 static func paint_rice(brush: SideBrush, place: Transform2D) -> void:
-	brush.draw(place * ShapeCanvas.smooth([Vector2(-4.4, -2.2), Vector2(-2.8, -4.6), Vector2(0.4, -5.4), Vector2(3.2, -4.4), Vector2(4.4, -2.2)], 3), _RICE, _LINE)
+	const BOWL_LINE: float = 1.7
+	brush.draw(place * ShapeCanvas.smooth([Vector2(-4.4, -2.2), Vector2(-2.8, -4.6), Vector2(0.4, -5.4), Vector2(3.2, -4.4), Vector2(4.4, -2.2)], 8), _RICE, BOWL_LINE)
 	brush.trim(place * PackedVector2Array([Vector2(-1.6, -3.6), Vector2(-0.6, -3.9)]), _RICE_DARK, 0.7)
 	brush.trim(place * PackedVector2Array([Vector2(1.2, -3.3), Vector2(2.2, -3.0)]), _RICE_DARK, 0.7)
-	var bowl := place * ShapeCanvas.smooth([Vector2(-5.4, -2.4), Vector2(5.4, -2.4), Vector2(4.2, 1.4), Vector2(2.0, 3.2), Vector2(-2.0, 3.2), Vector2(-4.2, 1.4)], 2)
+	var bowl := place * ShapeCanvas.smooth([Vector2(-5.4, -2.4), Vector2(-4.2, 1.2), Vector2(-2.0, 3.2), Vector2(2.0, 3.2), Vector2(4.2, 1.2), Vector2(5.4, -2.4)], 8)
 	brush.add(bowl, _CHINA)
 	brush.shade_area(place * PackedVector2Array([Vector2(-6, -3), Vector2(-3, -3), Vector2(-1.4, 1.6), Vector2(2, 4), Vector2(-6, 4)]), _CHINA_DARK)
-	brush.flush()
+	brush.flush(BOWL_LINE)
 	brush.trim(place * PackedVector2Array([Vector2(-4.6, -0.9), Vector2(4.6, -0.9)]), _BLUE, 0.8)
 
 
