@@ -3,13 +3,15 @@ extends Control
 ## Movie Maker mode with this scene, it plays the script given on the
 ## command line once, filling the frame, and quits. With `--list-voices
 ## <file>` it instead writes the frame size and the voice requests of the
-## script as JSON and quits. Voices come from the bundled lines and the
-## voice cache only; nothing is fetched here.
+## script as JSON and quits. `--oversampling <times>` (1 or 2) draws that
+## many times larger and shrinks, for smooth outlines. Voices come from the
+## bundled lines and the voice cache only; nothing is fetched here.
 ## [codeblock]
 ## godot --path . --write-movie film.avi --fixed-fps 30 res://Scenes/Stage/stage_movie.tscn -- script.txt
 ## [/codeblock]
 
 const LIST_FLAG: String = "--list-voices"
+const OVERSAMPLING_FLAG: String = "--oversampling"
 
 @onready var _voice: VoiceService = get_node("/root/Voice")
 
@@ -30,17 +32,21 @@ func _ready() -> void:
 		_write_list(screenplay, arguments[2])
 		get_tree().quit()
 		return
-	_film(screenplay)
+	var times := StagePicture.SHARPNESS
+	if arguments.size() >= 3 and arguments[1] == OVERSAMPLING_FLAG:
+		times = maxf(1.0, arguments[2].to_float())
+	_film(screenplay, times)
 
 
-func _film(screenplay: Screenplay) -> void:
+func _film(screenplay: Screenplay, oversampling: float) -> void:
 	_voice.enabled = false
 	Audio.set_muted(false)
 	get_window().content_scale_size = screenplay.get_frame_size()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var stage := StageView.new()
-	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(stage)
+	var picture := StagePicture.new(stage, oversampling)
+	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(picture)
 	var voices := await ScreenplayCasting.gather(screenplay, _voice)
 	# One frame, so the stage has its size.
 	await get_tree().process_frame
