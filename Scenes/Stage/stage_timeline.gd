@@ -3,8 +3,8 @@ extends RefCounted
 ## Plans a Screenplay: when each cue starts, how long it lasts and where
 ## the actors stand, before anything plays. Cues follow one another unless
 ## they start "with the previous one". Lengths of spoken lines come from
-## the voice when there is one, else from the length of the text. Stage
-## units are figure units: a figure is about 60 tall, x 0 is the middle.
+## the voice when there is one, else from the length of the text. Blows that
+## follow one another overlap instead: see StageFight. Stage units are figure units: a figure is about 60 tall, x 0 is the middle.
 ## [codeblock]
 ## var plan := StageTimeline.new(screenplay, func(cue): return 0.0)
 ## print(plan.total_seconds)
@@ -46,6 +46,8 @@ class Placement:
 
 var cues: Array[ScreenplayCue] = []
 var placements: Array[Placement] = []
+## The fights by each of their cues.
+var fights: Dictionary[ScreenplayCue, StageFight] = {}
 var total_seconds: float = 0.0
 
 var _play: Screenplay
@@ -64,6 +66,7 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 	_play = screenplay
 	_voice_seconds = voice_seconds
 	cues = screenplay.cues
+	fights = StageFight.find_all(cues)
 	var cursor := 0.0
 	var previous_start := 0.0
 	var previous: ScreenplayCue = null
@@ -80,13 +83,43 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 			previous.answer_id = cue.id
 			cue.start = previous.start + previous.impacts[-1]
 		_plan(cue)
-		previous = cue
+		var fight: StageFight = fights.get(cue)
+		if fight != null:
+			_fit_into(fight, cue, previous, previous_start)
+		if fight == null or cue.kind == ScreenplayCue.ACT:
+			previous = cue
 		previous_start = cue.start
-		cursor = maxf(cursor, cue.get_end())
-		if cue.kind == ScreenplayCue.ACT and cue.seconds > 0.0:
-			rested = maxf(rested, cue.get_end() + screenplay.get_rest_sec())
+		if fight == null or cue == fight.cues[-1]:
+			# Whatever was broken off in a fight ends earlier than planned.
+			cursor = maxf(cursor, cue.get_end() if fight == null else fight.get_end())
+			if cue.kind == ScreenplayCue.ACT and cue.seconds > 0.0:
+				rested = maxf(rested, cursor + screenplay.get_rest_sec())
 	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
 	total_seconds = cursor + END_SEC
+
+
+# Lets a planned cue of a fight start as early as the others allow.
+func _fit_into(fight: StageFight, cue: ScreenplayCue, previous: ScreenplayCue, previous_start: float) -> void:
+	var speed := _play.get_move_speed()
+	var move: SideMoves.Move = null
+	if cue.kind == ScreenplayCue.ACT:
+		move = StageActions.find_move(cue.id, _play.cast[cue.actor])
+	var home := cue.move_seconds + move.home_sec / speed if move != null else cue.seconds
+	var ready := cue.move_seconds + move.guard_sec / speed if move != null else cue.seconds
+	if move != null and fight.is_defence(cue, previous, _play.cast[cue.actor]):
+		StageFight.defend(cue, previous, speed, home)
+	elif cue != fight.cues[0] and not cue.is_with_previous and not _is_answer(cue, previous):
+		cue.start = fight.find_start(cue, previous_start)
+	if cue.asked_seconds > 0.0:
+		home = cue.seconds
+		ready = cue.seconds
+	elif move != null and fight.goes_on_after(cue) and not BeastCasting.fits(_play.cast[cue.actor]):
+		# No step back, no putting the weapon away: on guard at once.
+		cue.guard_sec = ready
+		cue.seconds = home
+		cue.rest_x = cue.to_x
+		_x[cue.actor] = cue.to_x
+	fight.note(cue, speed, home, home if StageFight.is_strike(cue) else ready)
 
 
 # Who is hit and then said to be struck is struck by that blow.

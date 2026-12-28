@@ -92,8 +92,11 @@ such as `scenes[0].steps[2]`.
   remembering.
 - Put actions between the lines, change the shot on an important line, and let
   the listener react (`act.think`, `act.shake_head`, `act.cry`).
-- The blow comes first, its effect `together` with it. `act.dodge` also needs
-  to be `together` with the other's blow.
+- The blow comes first, its effect `together` with it.
+- Write a fight as steps right after one another (blow, `act.dodge`, blow,
+  `act.block` `together` with it, blow): they overlap by themselves, and a
+  dodge or a block after a blow is in time for that blow. A line, a pause or
+  any calm action between them ends the fight.
 
 ## Words
 

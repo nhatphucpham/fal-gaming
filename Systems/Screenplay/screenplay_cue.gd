@@ -70,6 +70,12 @@ var is_skipping: bool = false
 var is_sneaking: bool = false
 ## The target was on guard: the blow clashes instead of hurting.
 var is_blocked: bool = false
+## The target got out of the way: blows before this, from the cue's start,
+## miss.
+var missed_until: float = 0.0
+## When the actor breaks the move off to be on guard again, from the cue's
+## start; 0 when it is shown to its end.
+var guard_sec: float = 0.0
 ## How the script says the target takes the last blow (an action of
 ## StageActions.STRUCK), empty when it is up to the stage.
 var answer_id: StringName = &""

@@ -22,6 +22,8 @@ const GRIP_TALL: float = 68.0
 ## The top of the head, for its middle: riders sit high.
 const HEAD_ROOM: float = 1.15
 const SCENE_FADE_SEC: float = 0.7
+## How far a dodge carries someone, in stage units.
+const DODGE_ROOM: float = 22.0
 ## When a staff hits the ground in `act.slam`.
 const SLAM_SEC: float = 0.78
 ## The skills' drawings are made for board figures; on the
@@ -58,6 +60,8 @@ var _turning: Array[StageActor] = []
 var _line_start: float = 0.0
 var _step_at: float = 0.0
 var _is_ending: bool = false
+## The fight that is on, or was the last.
+var _fight: StageFight
 
 var _backdrop := StageBackdrop.new()
 var _world := Node2D.new()
@@ -377,6 +381,7 @@ func _clear_stage(keeps_cover: bool = false) -> void:
 	_speaker = null
 	_turning.clear()
 	_mood_effects.clear()
+	_fight = null
 	_mouth = null
 	_fx.clear(keeps_cover)
 	_skill_fx.visible = false
@@ -456,6 +461,9 @@ func _start_action(cue: ScreenplayCue) -> void:
 	var actor := _get_actor(cue.actor)
 	var target := _find_actor(cue.target)
 	_troupe.move_child(actor, -1)
+	var fight: StageFight = timeline.fights.get(cue)
+	if fight != null:
+		_join_fight(fight, cue, actor)
 	actor.perform(cue, target)
 	_audio.play_for_action(cue.id, actor.actor)
 	_plan_voice(cue, actor.actor)
@@ -464,13 +472,20 @@ func _start_action(cue: ScreenplayCue) -> void:
 	var involved: Array[StageActor] = [actor]
 	if target != null and target != actor:
 		involved.append(target)
+	if fight != null:
+		# Everyone in it stays in the frame, whoever strikes.
+		for name: String in fight.company:
+			if has_actor(name) and not involved.has(_cast[name]) and _cast[name].visible:
+				involved.append(_cast[name])
 	var move := StageActions.get_move(cue.id)
 	var speed := _play.get_move_speed()
-	if move == StageActions.Move.ENTER or move == StageActions.Move.GO:
+	if fight == null and (move == StageActions.Move.ENTER or move == StageActions.Move.GO):
 		_shots.show_everyone(_get_troupe())
 		_later.append([cue.start + cue.move_seconds + 0.02, _turn_to_company.bind(actor)])
 	else:
-		_shots.follow_action(involved, _get_far_x(cue, actor))
+		_shots.follow_action(involved, _get_far_x(cue, actor), DODGE_ROOM if fight != null and fight.has_evasion() else 0.0)
+	if cue.guard_sec > 0.0:
+		_later.append([cue.start + cue.guard_sec, actor.take_guard.bind(cue)])
 	if move == StageActions.Move.EXIT or cue.id == &"act.vanish":
 		_later.append([cue.get_end(), _dismiss.bind(cue.actor)])
 	if cue.id == &"act.gather":
@@ -491,6 +506,23 @@ func _start_action(cue: ScreenplayCue) -> void:
 	elif cue.id == SideMoves.SWORD_WAVE:
 		_later.append([cue.start + cue.launch_sec, _launch_wave.bind(actor, target)])
 	_plan_blows(cue, actor, target)
+
+
+# Everyone who fights takes a guard when it begins and leaves it when it is
+# over, but the one who strikes last ends that blow with a flourish.
+func _join_fight(fight: StageFight, cue: ScreenplayCue, actor: StageActor) -> void:
+	if _fight != fight:
+		_fight = fight
+		for name: String in fight.fighters:
+			if has_actor(name):
+				_cast[name].set_fighting(true)
+				if _cast[name] != actor and has_actor(fight.fighters[name]) and not _cast[name].is_moving():
+					_cast[name].face_toward(get_actor_x(fight.fighters[name]))
+		_later.append([fight.get_end(), func() -> void:
+			for name: String in fight.fighters:
+				if has_actor(name):
+					_cast[name].set_fighting(false)])
+	actor.set_fighting(fight.fighters.has(cue.actor) and cue != fight.last_strike)
 
 
 # Where a move that leaves its place and comes back turns round.
@@ -525,6 +557,8 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 			_later.append([lands - StageActions.FLIGHT_SEC, func() -> void:
 				var far := actor.get_chest() + Vector2(actor.facing * 120.0, 0)
 				_fx.play(StageActions.get_missile(cue.id, actor.actor), actor.get_launch(), 1.0, target.get_chest() if target != null else far)])
+		if cue.impacts[blow] < cue.missed_until:
+			continue
 		_later.append([lands, _land_blow.bind(cue, actor, target, blow == blows - 1)])
 	# An animal's leap ends there by itself.
 	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5 and not BeastCasting.fits(actor.actor):
@@ -608,7 +642,7 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 		for effect_id: StringName in extra:
 			_fx.play(effect_id, feet if not StageSkills.is_on_caster(cue.skill_id) else actor.position)
 			_audio.play_for_effect(effect_id)
-		if target != null and is_instance_valid(target) and cue.answer_id == &"":
+		if target != null and is_instance_valid(target) and cue.answer_id == &"" and cue.missed_until <= 0.0:
 			target.take_hit()
 			_audio.play_hurt(target.actor)
 			target.set_mood(&"mood.hurt")])

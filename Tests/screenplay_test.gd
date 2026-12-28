@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_test_problems()
 	_test_timeline()
 	_test_pace()
+	_test_fights()
 	_test_sword_wave()
 	_test_effects()
 	_test_mood_effects()
@@ -107,6 +108,57 @@ func _test_pace() -> void:
 		_check(is_equal_approx(cues[5].start, cues[4].get_end()) and is_equal_approx(cues[6].start, cues[5].get_end()), "%s: a pause of the writer's own takes the place of the rest" % pace)
 	_check(ends[0] < ends[1] and ends[1] < ends[2], "slower films are longer: %s" % [ends])
 	_check(ScreenplayParser.parse(CAST).pace_id == &"pace.normal" and ScreenplayParser.parse("Nhịp: bay\n" + CAST).problems.size() >= 1, "a film without a pace has the usual one, an unknown one is a problem")
+
+
+func _test_fights() -> void:
+	const FIGHTERS: String = "Nhân vật Lan: nữ, kiếm\nNhân vật Hùng: nam, kiếm khách, kiếm\nCảnh: rừng trúc\nLan đứng sẵn bên trái\nHùng đứng sẵn bên phải\n"
+	var fight := "Lan chém Hùng\nHùng chém Lan\nLan né đòn\nLan chém liên hoàn Hùng\n+ Hùng đỡ đòn\nHùng chém Lan\nLan ngã\n"
+	var play := ScreenplayParser.parse(FIGHTERS + fight + "Hùng cúi chào\n")
+	_check(play.is_valid(), "the fight reads: %s" % ", ".join(play.problems))
+	var plan := StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
+	var cues := play.cues.slice(3)
+	var cut := StageActions.find_move(&"act.attack", play.cast["Lan"])
+	_check(plan.fights.size() == 7 and not plan.fights.has(cues[7]), "seven steps are one fight, the bow is not of it")
+	_check(cues[0].seconds < cut.seconds / play.get_move_speed() and cues[1].start < cues[0].get_end(), "a counter starts while the blow is recovered from")
+	var landed: Array[float] = []
+	for index: int in [0, 1, 3, 5]:
+		landed.append(cues[index].start + cues[index].impacts[-1])
+		var gap: float = cues[index].start + cues[index].impacts[0] - landed[-2] if landed.size() > 1 else 1.0
+		_check(gap > 0.4 and gap < 1.6, "blows follow at a pace the eye can keep: %.2f" % gap)
+	_check(cues[2].start < landed[1] and cues[1].missed_until > cues[1].impacts[0], "a dodge begins before the blow, which misses")
+	_check(cues[3].is_blocked and cues[3].missed_until == 0.0 and cues[4].start < landed[2], "a guard is up when the blow comes")
+	_check(cues[5].guard_sec == 0.0 and cues[5].seconds > cues[1].seconds, "the last blow is shown to its end")
+	_check(cues[6].start > landed[3] and cues[6].start < cues[5].get_end(), "who falls does so from the blow")
+	_check(is_equal_approx(cues[7].start, plan.fights[cues[0]].get_end() + play.get_rest_sec()), "then comes the rest")
+	for index: int in range(1, cues.size()):
+		_check(cues[index].start >= cues[index - 1].start, "steps start in the order of the script")
+	var lone := StageTimeline.new(ScreenplayParser.parse(FIGHTERS + "Lan chém Hùng\nLan: Xong.\nHùng chém Lan\n"), func(_cue: ScreenplayCue) -> float: return 0.0)
+	_check(lone.fights.is_empty(), "a line between two blows keeps them apart")
+	_test_fighting_stage(play, cues, landed[1])
+
+
+func _test_fighting_stage(play: Screenplay, cues: Array[ScreenplayCue], missed: float) -> void:
+	var stage := StageView.new()
+	stage.size = Vector2(360, 640)
+	root.add_child(stage)
+	stage.set_process(false)
+	stage.open(play)
+	stage.play()
+	while stage.time < cues[0].start + cues[0].impacts[-1]:
+		stage.advance(STEP_SEC)
+	var lan: SidePuppet = stage._cast["Lan"].puppet
+	var stays_out := true
+	var was_hit := false
+	while stage.time < cues[5].start:
+		stage.advance(STEP_SEC)
+		stays_out = stays_out and lan.figure.motion.is_sword_out() and lan.figure.motion._put_away == null
+		was_hit = was_hit or (absf(stage.time - missed) < 0.2 and lan.figure.motion.clip_id == &"clip.hit")
+	_check(stays_out, "the sword stays in the hand as long as they fight")
+	_check(not was_hit, "a dodged blow does not hurt")
+	while stage.is_playing:
+		stage.advance(STEP_SEC)
+	_check(not (stage._cast["Hùng"].puppet as SidePuppet)._is_fighting, "after the fight nobody is on guard")
+	stage.queue_free()
 
 
 # Actors of the side-view rig bring their own times, distances and speeds.

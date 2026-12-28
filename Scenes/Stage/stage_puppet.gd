@@ -74,7 +74,13 @@ func arrive(_x: float) -> void:
 	pass
 
 
-## Ends a gathering without its strike.
+## Between the blows of a fight it stands on guard.
+func set_fighting(_is_on: bool) -> void:
+	pass
+
+
+## Ends a gathering without its strike, or a blow before the weapon is put
+## away: back to how it stands meanwhile.
 func settle() -> void:
 	pass
 

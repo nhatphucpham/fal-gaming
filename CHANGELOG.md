@@ -9,6 +9,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: blows that follow one another in a script are now one flowing fight
+  instead of turns. A counter starts while the first blow is still being
+  recovered from, both keep their weapons up between blows, and "né đòn" or
+  "đỡ đòn" written after a blow comes in time for it: the blow misses or
+  meets the guard.
 - "Nhịp: chậm", "vừa" or "nhanh" sets how fast a whole film is acted, in a
   script and in the film's form ("Nhịp diễn"); "nhanh" is as it was before.
 - Films: eleven ways to be struck, shocked or heartbroken, each with a face of

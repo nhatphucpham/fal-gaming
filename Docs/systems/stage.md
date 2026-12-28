@@ -13,6 +13,7 @@ does not use the battle simulation.
   `Tools/render_screenplay.py`.
 - `StageTimeline` gives every cue its start, length, places and moment of
   impact before anything plays, from the length of the voices.
+- `StageFight` lets the steps of a fight overlap while it plans.
 - `StageView` runs it. A `StageActor` knows where someone stands and what
   the script asks; its `StagePuppet` is the body. `SideCasting` dresses the people
   (`SidePuppet`, moves in `SideMoves`; see [Side rig](side_rig.md)),
@@ -48,6 +49,17 @@ does not use the battle simulation.
   whatever flies keep their own speed. A `Chờ` right after an action counts
   from its end, so it can be shorter than the rest. What starts with `+`, and
   how a blow is taken, wait for nothing.
+- Steps of a fight that follow one another (blows, guards, dodges, ways to be
+  struck, and runs, rage or effects between them) are one `StageFight`: they
+  overlap instead of waiting for one another and for the rest. A blow is
+  broken off once its clip is back in place, before the weapon is put away
+  (`SideMoves.Move.guard_sec`); only the last is shown to its end. Whoever
+  strikes, blocks or dodges in it stands on guard meanwhile, and the camera
+  keeps everyone in it. A dodge or a roll after a blow, by its target, is in
+  time for it: the blow misses, and later ones of the same move meet a guard
+  (`ScreenplayCue.missed_until`). So is a guard, unless the next step strikes
+  whoever holds it: then it is for that one. A line without `+`, a `Chờ` and
+  any other action end the fight.
 - A melee action runs up to its target, lands its blows at `impacts` (one
   or several) and steps back; ranged ones stay. How long an action takes,
   when it lands and how close it starts are the actor's own: the timeline
