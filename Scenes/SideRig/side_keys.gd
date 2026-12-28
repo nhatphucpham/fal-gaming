@@ -23,6 +23,9 @@ extends RefCounted
 ## wrist folded onto the body.
 const _ELBOW_OUT: float = 0.62
 const _WRIST_BACK: float = 50.0
+## Of the arm's length, from shoulder to a hand at the lips.
+const _FOLDED: float = 0.7
+const _GIVES: float = 0.35 ## How far it goes on towards a place beyond that.
 ## Hand on the hilt in the scabbard, on the scabbard's mouth, and the draw's
 ## full pull along the scabbard.
 const HAND_HILT: String = "hilt"
@@ -316,7 +319,17 @@ func _place_arm(key: KeyPose, raw: SidePose, last: SidePose, trunk: SideRig.Trun
 		pose.v[SidePose.KF] = _ELBOW_OUT
 		pose.v[SidePose.W] = _WRIST_BACK
 		upper_arm *= _ELBOW_OUT
-	var bones := SideRig.two_bone(shoulder, SideRig.wrist_for(shoulder, _hand_point(hand, trunk, side, pose)), upper_arm, _body.forearm, 1.0)
+	var forearm := _body.forearm
+	var wrist := SideRig.wrist_for(shoulder, _hand_point(hand, trunk, side, pose))
+	if hand is Dictionary and hand.has("lips"):
+		# Folded, however short it is, and as long as it looks with the elbow
+		# out to the side.
+		var way := wrist - shoulder
+		var folded := (upper_arm + forearm) * _FOLDED
+		wrist = shoulder + way.limit_length(folded + maxf(way.length() - folded, 0.0) * _GIVES)
+		upper_arm *= cos(deg_to_rad(pose.v[SidePose.O + side]))
+		forearm *= cos(deg_to_rad(pose.v[SidePose.Q + side]))
+	var bones := SideRig.two_bone(shoulder, wrist, upper_arm, forearm, 1.0)
 	var upper := bones.x
 	if _is_natural:
 		upper = get_natural(upper, trunk.lean)
@@ -374,7 +387,8 @@ func _hand_point(hand: Variant, trunk: SideRig.Trunk, side: int, pose: SidePose)
 
 
 # "at": from between the feet, on the ground or furniture. "head": from the top of the neck, turned
-# with the head. "hip": from the pelvis, further out on a thick body. "knee":
+# with the head. "lips": from between them, turned alike, as far as the arm is
+# long. "hip": from the pelvis, further out on a thick body. "knee":
 # from the knee of the same side.
 func _get_anchored(place: Dictionary, trunk: SideRig.Trunk, side: int, pose: SidePose) -> Vector2:
 	var name: String = place.keys()[0]
@@ -384,6 +398,8 @@ func _get_anchored(place: Dictionary, trunk: SideRig.Trunk, side: int, pose: Sid
 			return at * _body.leg_scale
 		"head":
 			return trunk.neck + at.rotated(deg_to_rad(trunk.head_lean))
+		"lips":
+			return trunk.neck + (_body.lips + at * _body.arm_scale).rotated(deg_to_rad(trunk.head_lean))
 		"hip":
 			return trunk.pelvis + Vector2(at.x * _body.girth, at.y).rotated(deg_to_rad(pose.v[SidePose.SP]))
 		"knee":

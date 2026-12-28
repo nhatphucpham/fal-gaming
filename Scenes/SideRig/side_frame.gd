@@ -38,6 +38,7 @@ var pose: SidePose
 var body: SideBody
 var trunk: SideRig.Trunk
 var local := PackedVector2Array()
+var lips: Vector2 ## In the same space, where food goes in.
 var at := PackedVector2Array()
 ## Towards us is above 0.
 var depth := PackedFloat32Array()
@@ -271,6 +272,7 @@ func _place_head() -> void:
 	local[SideRig.TEMPLE] = trunk.neck + body.temple.rotated(tilt)
 	local[SideRig.CROWN] = trunk.neck + body.crown.rotated(tilt)
 	local[SideRig.CHIN] = trunk.neck + body.chin.rotated(tilt)
+	lips = trunk.neck + body.lips.rotated(tilt)
 	local[SideRig.KNOT] = trunk.neck + body.knot.rotated(tilt)
 	head_turn = deg_to_rad(lean + pose.v[SidePose.ROT])
 
@@ -474,14 +476,20 @@ func _get_aside(joint: int) -> float:
 	return z
 
 
-# Hands that hold a book or a letter are at its two edges.
+# Hands that hold a book or a letter are at its two edges, those with a bowl
+# and chopsticks before the mouth.
 func _bring_to_page(joint: int, z: float) -> float:
 	const FOLLOWS: Dictionary[int, float] = {SideRig.WR: 0.8, SideRig.HA: 1.0, SideRig.FI: 1.0}
 	const THERE: float = 0.7 ## All the way from this turn on.
 	const DRAWN_IN: float = 6.0 ## Half turned: the far leaf stands up to the reader.
 	var pair := (joint - SideRig.SH) % 2
 	var prop := int(pose.v[SidePose.PROP])
-	if joint < SideRig.SH or not FOLLOWS.has(joint - pair) or not SideReading.is_read(prop):
+	if joint < SideRig.SH or not FOLLOWS.has(joint - pair):
+		return z
+	if prop == SideProps.Held.RICE:
+		var place: float = SideMeal.ASIDE[pair] * body.arm_scale
+		return lerpf(z, place, FOLLOWS[joint - pair] * minf(absf(sine) / THERE, 1.0))
+	if not SideReading.is_read(prop):
 		return z
 	var edge := SideReading.get_half_width(prop) * body.arm_scale
 	if pair == SideRig.FAR:

@@ -303,7 +303,9 @@ keeps the spear; a cane is put aside. For the clips of
 (`loose`), a shield goes on the back and the sword away.
 
 Other places for a hand: `{"hip": point}`, `{"knee": point}` and
-`{"head": point}`, each from that part of the body, whatever its size.
+`{"head": point}`, each from that part of the body, whatever its size;
+`{"lips": point}` is as far from the lips as the arm is long, and keeps the
+arm folded.
 `Table.BENCH` is a bench while `set` goes to 1, and gets a table with a
 teapot as it goes on to 2. `Table.BOARD` is a table with a stool; from 1 to
 2 a meal is laid on it.
@@ -434,7 +436,8 @@ size.
 every weapon that goes with one.
 
 `Tests/side_rest_test.gd`: for every body with every weapon, a page that
-faces the eyes and eyes that look at it, chopsticks that come to the mouth,
+faces the eyes and eyes that look at it, chopsticks that come to the lips
+and never stand in the rice, folded arms,
 hands that are free for both, loops without a jump of the furniture,
 postures that last and the words for all of it.
 

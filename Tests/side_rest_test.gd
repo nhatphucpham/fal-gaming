@@ -90,22 +90,42 @@ func _test_reading(look: SideLook) -> void:
 				_check(SideReading.get_gaze(frame).y > LEAST_DOWN, "%s: the eyes look at it: %.2f" % [what, SideReading.get_gaze(frame).y])
 
 
-# The chopsticks come to the mouth.
+# With the bowl at the lips the chopsticks come to them, both arms folded and
+# the elbows under the shoulders; before and after, they are out of the rice.
 func _test_eating(look: SideLook) -> void:
-	const TO_MOUTH: float = 17.0
+	const TO_LIPS: float = 1.0
+	const RICE := Vector2(1.0, -6.0) ## From the hand under the bowl.
+	const OUT_OF_RICE: float = 5.0
+	const PICKED_UP: int = 14 ## The moment by which both hands have their things.
+	const MOST_REACH: float = 0.9
 	for posture: SideMotion.Posture in _get_postures(look):
 		if posture == SideMotion.Posture.STANDING:
 			continue
 		var motion := _play(look, &"act.eat", posture)
-		var nearest := INF
+		var size := motion.body.arm_scale
+		var to_lips := INF
+		var to_rice := INF
+		var reach := 0.0
+		var elbow := INF
 		var what := "%s eats, %s" % [_name(look), SideMotion.Posture.find_key(posture)]
-		for _moment: int in 40:
+		for moment: int in 60:
 			motion.step(0.05)
 			var frame := motion.frame
-			var lips := frame.local[SideRig.CHIN]
-			nearest = minf(nearest, frame.local[SideRig.HA].distance_to(lips) / motion.body.arm_scale)
+			var tip := SideMeal.get_tip(frame)
+			var use := frame.pose.v[SidePose.USE]
+			to_lips = minf(to_lips, tip.distance_to(frame.lips) / size)
+			if use <= 0.0 and moment > PICKED_UP:
+				to_rice = minf(to_rice, tip.distance_to(frame.local[SideRig.HA_B] + RICE * size) / size)
+			elif use >= 1.0:
+				for side: int in 2:
+					var shoulder := frame.local[SideRig.SH + side]
+					reach = maxf(reach, shoulder.distance_to(frame.local[SideRig.WR + side]) / (motion.body.upper_arm + motion.body.forearm))
+					elbow = minf(elbow, frame.local[SideRig.EL + side].y - shoulder.y)
 		_check(motion.frame.pose.v[SidePose.PROP] == SideProps.Held.RICE and _is_free_handed(motion), "%s: rice in free hands" % what)
-		_check(nearest < TO_MOUTH, "%s: the hand is never nearer to the mouth than %.1f" % [what, nearest])
+		_check(to_lips < TO_LIPS, "%s: the chopsticks are never nearer to the lips than %.1f" % [what, to_lips])
+		_check(to_rice > OUT_OF_RICE, "%s: the chopsticks stand %.1f from the rice" % [what, to_rice])
+		_check(reach < MOST_REACH, "%s: an arm is %.2f of its length" % [what, reach])
+		_check(elbow > 0.0, "%s: an elbow is %.1f over its shoulder" % [what, -elbow])
 
 
 # What goes on starts again where it ends: the same thing in the hand and the
