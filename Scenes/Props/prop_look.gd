@@ -27,6 +27,14 @@ var is_turned_away: bool = false
 ## and out of its top as they are seen, and how far each of these points to us.
 var ways := PackedVector2Array([Vector2.RIGHT, Vector2.UP, Vector2.ZERO])
 var nearness := Vector3(0.0, 0.0, 1.0)
+## From where one with a drawing for each side is seen: a view of PropPack.
+var seen: StringName = PropPack.SIDE
+## Held: how far its holder is turned to us, in degrees.
+var aim: float = 0.0
+## Only what lies over the hand is wanted.
+var is_over: bool = false
+## Of a thing with a lid or a door, 0..1.
+var opening: float = 0.0
 ## Held: how much of its width is seen, 0..1.
 var spread: float = 1.0
 

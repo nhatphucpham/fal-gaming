@@ -70,7 +70,15 @@ var is_hanging: bool = false
 ## Its drawing shows by itself how much of its length is seen.
 var has_ends: bool = false
 
+## Who may need a hold of their own: a child, and somebody with a belly.
+const ANYBODY: StringName = &"anybody"
+const CHILD: StringName = &"child"
+const STOUT: StringName = &"stout"
+const BUILDS: Array[StringName] = [ANYBODY, CHILD, STOUT]
+
 static var _holds: Dictionary[StringName, Array] = {}
+## By build and prop, for those of BUILDS after the first.
+static var _own_holds: Dictionary[StringName, Dictionary] = {}
 
 
 func _init(as_shape: Shape, where: Vector3, held_at: Vector2, near: Hand, far: Hand) -> void:
@@ -115,8 +123,24 @@ static func has(id: StringName) -> bool:
 	return _get_holds().has(id)
 
 
-static func get_hold(id: StringName, which: int) -> SideHold:
-	return _get_holds()[id][which]
+static func get_hold(id: StringName, which: int, build: StringName = ANYBODY) -> SideHold:
+	var own: Array = _own_holds.get(build, {}).get(id, [])
+	return (own if not own.is_empty() else _get_holds()[id])[which]
+
+
+static func get_build(body: SideBody) -> StringName:
+	return CHILD if body.is_harmless else (STOUT if body.has_belly else ANYBODY)
+
+
+## For a prop from a file: how it is carried and used; empty for none.
+static func put_hold(id: StringName, build: StringName, both: Array) -> void:
+	if build != ANYBODY and not _own_holds.has(build):
+		_own_holds[build] = {}
+	var holds: Dictionary = _get_holds() if build == ANYBODY else _own_holds[build]
+	if both.is_empty():
+		holds.erase(id)
+	else:
+		holds[id] = both
 
 
 static func _get_holds() -> Dictionary[StringName, Array]:

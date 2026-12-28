@@ -31,6 +31,7 @@ var _library := LibraryPanel.new()
 var _inspector := Inspector.new()
 var _desk := StudioDesk.new()
 var _stills := StillPainter.new()
+var _packs := PackDesk.new(_lay_over)
 var _is_expanded: bool = false
 ## The status says why lines are silent; a tap on it leads on.
 var _can_mend_voice: bool = false
@@ -55,6 +56,7 @@ func _ready() -> void:
 	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(ground)
 	add_child(_stills)
+	add_child(_packs)
 	_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
 	add_child(_desk)
 	_set_up_panels()
@@ -628,6 +630,12 @@ func _open_import() -> void:
 	_lay_over(sheet)
 
 
+# The open film may use the prop that came or went.
+func _on_props_changed() -> void:
+	_fill_library()
+	_open_source(source)
+
+
 func _open_agent_export() -> void:
 	_lay_over(AgentSheet.new(source, file_name.get_basename()))
 
@@ -824,6 +832,8 @@ func _connect_changing() -> void:
 	_library.drag_cancelled.connect(func() -> void:
 		cancel_step()
 		_hands.cancel())
+	_packs.changed.connect(_on_props_changed)
+	_packs.said.connect(_say)
 	_library.script_panel.line_picked.connect(_go_to_line)
 	_inspector.close_pressed.connect(_toggle_inspector)
 	_inspector.line_written.connect(_write_line)
@@ -856,6 +866,8 @@ func _open_tab(tab: StringName) -> void:
 			tools = [[&"add_person", "STUDIO_NEW_CHARACTER", open_viewer]]
 		LibraryShelves.SCENES:
 			tools = [[&"add_scene", "STUDIO_ADD_SCENE", add_scene]]
+		LibraryShelves.EFFECTS when not OS.has_feature("web"):
+			tools = [[&"import", "STUDIO_PACKS", _packs.open_list]]
 		LibraryShelves.SCRIPT:
 			tools = [[&"edit", "STUDIO_WRITE_SCRIPT", edit], [&"import", "STUDIO_IMPORT", _open_import], [&"agent", "STUDIO_AGENT", _open_agent_export]]
 	for tool: Array in tools:

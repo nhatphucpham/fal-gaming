@@ -40,6 +40,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Props can be added without installing the app again: drop a `.falasset` file
+  onto the window, or choose it with the button in the library's effects. One
+  page shows the thing from every side, opened and in its colours, and in the
+  hands of five people; "Chốt" keeps it, "Cần sửa" copies a note for whoever
+  drew it. Computers only.
+- "Đạo cụ: mở rương gỗ" and "đóng rương gỗ" open and shut a prop that has a lid
+  or a door.
 - Films: people sit down at a table ("ngồi vào bàn"), have a meal there with
   rice, dishes and chopsticks ("ăn cơm"), read a letter ("đọc thư", "đọc
   giấy") and drink tea. Reading and eating also work on a bench and on the

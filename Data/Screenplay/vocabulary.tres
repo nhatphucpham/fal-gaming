@@ -1349,7 +1349,9 @@ prop_ways = Dictionary[String, StringName]({
 "thêm một": &"way.add",
 "cất": &"way.away",
 "bỏ": &"way.away",
-"dọn": &"way.away"
+"dọn": &"way.away",
+"mở": &"way.open",
+"đóng": &"way.shut"
 })
 prop_holds = Dictionary[String, StringName]({
 "trên tay": &"hold.hand",

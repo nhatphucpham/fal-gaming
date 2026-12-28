@@ -38,6 +38,12 @@ class Row:
 	var glow := Color(0, 0, 0, 0)
 	var glow_at := Vector2.ZERO
 	var glow_radius: float = 0.0
+	## Has parts that swing or spin, and is painted again and again too.
+	var is_restless: bool = false
+	## How long it takes to open; 0 for what does not.
+	var open_seconds: float = 0.0
+	## The file it came from; null for what is drawn by the app's own code.
+	var pack: PropPack
 
 	func _init(painter: Callable, measures: Vector2) -> void:
 		paint = painter
@@ -84,6 +90,15 @@ static func has(id: StringName) -> bool:
 
 static func get_row(id: StringName) -> Row:
 	return _get_rows()[id]
+
+
+## For a prop from a file (PropPack).
+static func put_row(id: StringName, row: Row) -> void:
+	_get_rows()[id] = row
+
+
+static func erase_row(id: StringName) -> void:
+	_get_rows().erase(id)
 
 
 static func list_ids() -> Array[StringName]:

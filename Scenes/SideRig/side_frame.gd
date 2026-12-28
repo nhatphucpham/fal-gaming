@@ -433,6 +433,16 @@ func _project_all() -> void:
 		depth[joint] = seen.z
 
 
+## How far the hands that hold a prop are from where they should: more than
+## a hair means arms too short for it.
+func get_hold_miss() -> float:
+	var farthest := 0.0
+	for side: int in 2:
+		if held != null and held.hands[side] != null:
+			farthest = maxf(farthest, _with_aside(SideRig.HA + side).distance_to(held.hands[side].at))
+	return farthest
+
+
 func _get_aside(joint: int) -> float:
 	if _crossed.has(joint):
 		return _crossed[joint]

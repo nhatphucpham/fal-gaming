@@ -43,8 +43,9 @@ func _init(id: StringName, share: float, frame: SideFrame, swing: float, beat: f
 	const BELLY: float = 5.5
 	const TALL: float = 25.0
 	const STEEP: float = 0.45
-	var first := SideHold.get_hold(id, SideHold.CARRIED)
-	var last := SideHold.get_hold(id, SideHold.USED)
+	var build := SideHold.get_build(frame.body)
+	var first := SideHold.get_hold(id, SideHold.CARRIED, build)
+	var last := SideHold.get_hold(id, SideHold.USED, build)
 	hold = last if share > 0.5 else first
 	var trunk := frame.trunk
 	var body := frame.body
