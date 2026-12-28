@@ -8,7 +8,7 @@ extends RefCounted
 ## forearm, so the wrist stays firm (SideHaft). Keys as in
 ## SideKeys; the body's `manners` put them in place of the common ones.
 
-const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.blade_guard": 146.0, &"clip.shield_guard": 88.0}
+const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.blade_guard": 146.0}
 ## Frames on which blows land.
 const HITS: Dictionary[StringName, Array] = {
 	&"clip.blade_cut": [34], &"clip.blade_combo": [34, 53, 82, 108], &"clip.blade_critical": [133, 235],
@@ -17,18 +17,8 @@ const HITS: Dictionary[StringName, Array] = {
 ## first keys (as many as given), in the same time.
 const DRAWN_OPENINGS: Dictionary[StringName, Array] = {
 	&"clip.blade_cut": [5, _WIND_UP], &"clip.blade_combo": [3, _READY], &"clip.blade_critical": [3, _READY], &"clip.blade_guard": [3, _READY],
-	&"clip.shield_guard": [3, _READY],
 }
 const CLIPS: Dictionary[StringName, Array] = {
-	# The shield before chest and chin, the blade held back above it.
-	&"clip.shield_guard": [
-		[8, "io", {"x": 0, "y": 0, "rot": 0, "yaw": 0, "sp": 8, "bd": 3, "hd": -6, "tw": 0, "fa": 0, "ga": 0, "sc": 0, "sb": 0, "duo": 0, "hx": 0, "hy": 48.1, "fx": -8.7, "fy": 0, "gx": 9.6, "gy": 0, "sheathed": 1, "mood": 1, "eyes": 0, "hF": "hilt", "hB": "scab", "ghost": 0, "held": 0.95}],
-		[4, "j", {"sb": 7, "sheathed": 0, "pull": 1, "hF": "draw"}],
-		[6, "o", {"sp": 4, "bd": 1, "hd": -3, "sb": 0, "hy": 47.1, "fx": -11.5, "gx": 10.6, "pull": 0, "hF": Vector2(26.8, 8.6), "hB": Vector2(10, 16)}, {"blade": 116}],
-		[14, "io", {"sp": 9, "bd": 4, "hd": -8, "tw": -0.5, "hx": -2, "hy": 45.6, "fx": -15, "gx": 13, "hF": Vector2(-13, 14), "hB": Vector2(24, 4)}, {"blade": 128}],
-		[44, "io", {"hy": 45, "sp": 10, "hB": Vector2(23.4, 5)}, {"blade": 126}],
-		[44, "io", {"hy": 45.6, "sp": 9, "hB": Vector2(24, 4)}, {"blade": 128}],
-	],
 	&"clip.blade_guard": [
 		[8, "io", {"x": 0, "y": 0, "rot": 0, "yaw": 0, "sp": 8, "bd": 3, "hd": -6, "tw": 0, "fa": 0, "ga": 0, "sc": 0, "sb": 0, "duo": 0, "hx": 0, "hy": 48.1, "fx": -8.7, "fy": 0, "gx": 9.6, "gy": 0, "sheathed": 1, "mood": 1, "eyes": 0, "hF": "hilt", "hB": "scab", "ghost": 0, "held": 0.95}],
 		[4, "j", {"sb": 7, "sheathed": 0, "pull": 1, "hF": "draw"}],

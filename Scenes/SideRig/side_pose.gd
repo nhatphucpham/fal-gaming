@@ -36,6 +36,7 @@ enum {
 	LIPS, BROW, TEAR, LOOK_X, LOOK_Y, PUFF, JAW, ## A face a clip makes, see SideChildFace and SideElderFace; EYES says more there too.
 	WHIRL, SKETCH, FLARE, ## How far a pinwheel has turned and a drawing on the ground has come, see SideToys; the skirt spread by a spin.
 	SHAKE, ## How hard it shivers.
+	SHIELD, SLUNG, SK, ST, FAN, APART, ## It has a shield; 1 on the back, 0 in the far hand; how far that is turned to us and tilted back; how far a spear leans out, seen from the front; how far the feet stand apart there.
 	COUNT,
 }
 
@@ -51,11 +52,12 @@ const NAMES: Dictionary[String, int] = {
 	"prop": PROP, "use": USE, "table": TABLE, "set": SET, "word": WORD, "whirl": WHIRL, "sketch": SKETCH, "flare": FLARE,
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
 	"shake": SHAKE,
+	"slung": SLUNG, "sk": SK, "st": ST,
 	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW,
 }
 ## These jump to the new value instead of blending.
 const STEPPED: Array[int] = [
-	FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, LIPS, BROW, TEAR, PROP, TABLE, LOOSE, OVER,
+	FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, LIPS, BROW, TEAR, PROP, TABLE, LOOSE, OVER, SHIELD,
 ]
 const BASE: Dictionary[int, float] = {HY: 50.1, SP: 3.0, KF: 1.0, GRIP: 60.0, SHEATHED: 1.0, FOOT_X: -6.0, FOOT_X_B: 7.0, SA: 180.0, GF: 60.0, SPAN: 30.0}
 
