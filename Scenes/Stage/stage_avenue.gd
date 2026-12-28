@@ -22,6 +22,8 @@ const NEAR_SIZE: float = 6.0
 const DEEP: float = 300.0
 
 var _place_id: StringName = &"place.mountain"
+## Null for places without a script of their own.
+var _place: StagePlace
 var _light: StageLight
 var _road := Node2D.new()
 var _row := Node2D.new()
@@ -43,6 +45,7 @@ func _init() -> void:
 
 func show_place(place_id: StringName, light: StageLight) -> void:
 	_place_id = place_id
+	_place = StagePlaces.find(place_id)
 	_light = light
 	_road.queue_redraw()
 	for station: Node2D in _stations:
@@ -80,15 +83,13 @@ func _paint_road() -> void:
 	_strip(b, -ground.half, ground.half, ground.road)
 	for side: float in [-1.0, 1.0]:
 		_strip(b, side * ground.half - 1.4, side * ground.half + 1.4, ground.trim)
-		if not ground.is_paved and _place_id != &"place.palace":
+		if not ground.is_paved and not ground.is_indoors:
 			_strip(b, side * 11.0 - 1.6, side * 11.0 + 1.6, Color(ground.road.darkened(0.14), 0.7))
 	if ground.is_paved:
 		for lane: float in [-0.5, 0.0, 0.5]:
 			_strip(b, lane * ground.half - 0.4, lane * ground.half + 0.4, ground.road.darkened(0.2))
 	# The haze over what is far.
-	for index: int in 10:
-		var high := 22.0 * (1.0 - index / 10.0)
-		b.quad(-StageBrush.REACH, StageLens.EYE_Y, StageBrush.REACH * 2.0, high, Color(_light.sky_low, 0.075))
+	b.fade(StageLens.EYE_Y, StageLens.EYE_Y + 22.0, Color(ground.haze, 0.54), Color(ground.haze, 0.0))
 	b.finish(_road)
 
 
@@ -107,7 +108,7 @@ func _paint_station(station: Node2D, index: int) -> void:
 	var ground := StageGrounds.new(_place_id, _light)
 	if ground.is_paved:
 		b.quad(-ground.half, -0.5, ground.half * 2.0, 0.9, ground.road.darkened(0.2))
-	elif _place_id == &"place.palace":
+	elif ground.is_indoors:
 		for side: float in [-1.0, 1.0]:
 			b.quad(side * 120.0 - 86.0, -0.3, 172.0, 0.6, ground.soil.darkened(0.16))
 	_strew(b, ground)
@@ -118,7 +119,7 @@ func _paint_station(station: Node2D, index: int) -> void:
 
 # Tufts and stones beside the road, and a few on it.
 func _strew(b: StageBrush, ground: StageGrounds) -> void:
-	if _place_id == &"place.palace":
+	if ground.is_indoors or ground.is_bare or _place_id == &"place.tent":
 		return
 	var green := _light.near.lerp(_light.ground, 0.4)
 	for index: int in 9:
@@ -144,6 +145,9 @@ func _paint_side(b: StageBrush, ground: StageGrounds, side: float, index: int) -
 	var edge := side * (ground.half + 12.0)
 	var out := side * (ground.half + b.dice.randf_range(44.0, 60.0))
 	var dark := _light.near.darkened(0.06)
+	if _place != null:
+		_place.paint_roadside(b, ground.half, side, turn)
+		return
 	match _place_id:
 		&"place.camp":
 			if turn == 0:
@@ -160,6 +164,14 @@ func _paint_side(b: StageBrush, ground: StageGrounds, side: float, index: int) -
 				StageProps.palace_column(b, side * 66.0)
 			elif turn == 1:
 				b.lantern(side * 46.0, -84)
+		&"place.temple":
+			if turn % 2 == 0:
+				StageRooms.paint_pillar(b, side * 58.0)
+			elif turn == 1:
+				b.lantern(side * 46.0, -88)
+		&"place.tent":
+			if turn % 2 == 0:
+				StageRooms.paint_tent_post(b, side * 88.0)
 		&"place.bamboo":
 			for stem: int in 3:
 				var x := side * (ground.half + 10.0 + stem * 24.0 + b.dice.randf_range(-6, 6))

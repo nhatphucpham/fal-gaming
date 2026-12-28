@@ -11,7 +11,7 @@ extends RefCounted
 
 const LEADS: Dictionary[StringName, String] = {
 	ScreenplayCue.SCENE: "Cảnh", ScreenplayCue.MUSIC: "Nhạc", ScreenplayCue.SOUND: "Âm thanh", ScreenplayCue.CAMERA: "Máy quay",
-	ScreenplayCue.EFFECT: "Hiệu ứng", ScreenplayCue.CROWD: "Đám đông", ScreenplayCue.WAIT: "Chờ", ScreenplayCue.CARD: "Chữ", ScreenplayCue.NARRATE: "Lời dẫn",
+	ScreenplayCue.EFFECT: "Hiệu ứng", ScreenplayCue.CROWD: "Đám đông", ScreenplayCue.PROP: "Đạo cụ", ScreenplayCue.WAIT: "Chờ", ScreenplayCue.CARD: "Chữ", ScreenplayCue.NARRATE: "Lời dẫn",
 }
 ## Moves that come from a place rather than go to one.
 const ENTRANCES: Array[StringName] = [&"act.enter", &"act.run_in"]
@@ -75,6 +75,8 @@ func _write_cue(cue: ScreenplayCue) -> String:
 			return _write_action(cue)
 		ScreenplayCue.CROWD:
 			return "%s: %s" % [lead, _write_crowd(cue)]
+		ScreenplayCue.PROP:
+			return "%s: %s" % [lead, _write_prop(cue)]
 		ScreenplayCue.SCENE:
 			return _write_scene(cue)
 	return "%s: %s" % [lead, _write_thing(cue)]
@@ -120,6 +122,27 @@ func _write_crowd(cue: ScreenplayCue) -> String:
 	return " ".join(parts)
 
 
+func _write_prop(cue: ScreenplayCue) -> String:
+	var parts: Array[String] = [_say(_words.props, cue.id)]
+	if cue.way_id != &"":
+		parts.push_front(_say(_words.prop_ways, cue.way_id))
+	if cue.color.a > 0.0:
+		parts.append("màu" + _get_color(cue.color))
+	if cue.prop_id != &"":
+		parts.append("trên " + _say(_words.props, cue.prop_id))
+	if cue.hold_id != &"":
+		parts.append(_say(_words.prop_holds, cue.hold_id))
+	elif cue.target != "" or cue.spot_id != &"":
+		parts.append("ở")
+	if cue.target != "":
+		parts.append(cue.target)
+	if cue.spot_id != &"":
+		parts.append(_say(_words.spots, cue.spot_id))
+	if not is_nan(cue.asked_x):
+		parts.append("chỗ %d" % roundi(cue.asked_x))
+	return " ".join(parts)
+
+
 func _write_scene(cue: ScreenplayCue) -> String:
 	var parts: Array[String] = [_say(_words.places, cue.id), _say(_words.times, cue.time_id)]
 	if cue.weather_id != &"weather.clear":
@@ -135,6 +158,8 @@ func _write_thing(cue: ScreenplayCue) -> String:
 		ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots, ScreenplayCue.EFFECT: _words.effects,
 	}[cue.kind]
 	var text := _say(table, cue.id)
+	if cue.kind == ScreenplayCue.CAMERA and cue.prop_id != &"":
+		text += " " + _say(_words.props, cue.prop_id)
 	if cue.color.a > 0.0:
 		text += " màu" + _get_color(cue.color)
 	if cue.target != "":

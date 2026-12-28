@@ -10,19 +10,26 @@ extends Control
 ## backdrop.follow(camera, lens, frame_size)
 ## [/codeblock]
 
-## How much of the camera's move each layer takes, back to front.
+## How much of the camera's move each layer takes, back to front. That of the
+## ground is what the cast's feet take.
 const DEPTHS: Array[float] = [0.12, 0.35, 0.65, 1.0]
 const FAR: int = 0
 const MID: int = 1
 const NEAR: int = 2
 const GROUND: int = 3
 const STAR_COUNT: int = 90
+## What stands behind the ground is painted with its feet at y 0 and hidden
+## by the ground up to -9; it is lifted to the ground's far end.
+const LIFT: float = -9.0 - StageBrush.GROUND_TOP
+## How much of the camera's move the ground's far end takes: not as little as
+## NEAR, or grass would lean too far with it.
+const GROUND_END_DEPTH: float = 0.82
 
 ## Half as wide as what is repeated of each layer when a long walk leaves the
 ## painted middle behind.
 const REPEAT_HALVES: Array[float] = [330.0, 300.0, 236.0, 192.0]
 ## Seen along the road, how large the layer behind the road's end is.
-const END_SCALES: Dictionary[StringName, float] = {&"place.gate": 0.5, &"place.palace": 0.42}
+const END_SCALES: Dictionary[StringName, float] = {&"place.gate": 0.5, &"place.palace": 0.42, &"place.temple": 0.5, &"place.tent": 0.6}
 ## The clouds under a camera high above, nearer to it than the ground.
 const CLOUD_DEPTH: float = 1.7
 
@@ -31,12 +38,14 @@ var light := StageLight.new(&"time.day")
 var sets: Array[Node2D] = []
 ## Someone else paints the houses of the place, to burn or fall.
 var is_without_houses: bool = false
-## The camera looks at the stage from its side, where `get_transform_at` holds.
+## The camera looks at the stage from its side, where `get_ground_transform` holds.
 var is_from_side: bool = true
 ## Belongs over the characters: clouds between them and a camera above.
 var over := Node2D.new()
 
 var _place_id: StringName = &"place.mountain"
+# Seen along the road, how large the layers behind its end are.
+var _end_scale: float = 0.8
 var _time_id: StringName = &"time.day"
 var _layers: Array[Node2D] = []
 ## Each layer again beside itself, for long walks; see REPEAT_HALVES.
@@ -71,6 +80,8 @@ func _init() -> void:
 ## `is_endless`: somebody walks along the road for long in this scene.
 func show_place(place_id: StringName, time_id: StringName, is_endless: bool = false) -> void:
 	_place_id = place_id
+	var place := StagePlaces.find(place_id)
+	_end_scale = place.get_end_scale() if place != null else END_SCALES.get(place_id, 0.8)
 	_time_id = time_id
 	_is_plain = StagePlaces.PLAIN.has(place_id)
 	_is_endless = is_endless and not _is_plain
@@ -88,9 +99,32 @@ func show_place(place_id: StringName, time_id: StringName, is_endless: bool = fa
 	_set_repeated(_is_endless)
 
 
-## Seen from the side, where a layer of `depth` is now: its stage units to
-## pixels.
-func get_transform_at(depth: float) -> Transform2D:
+## Seen from the side, the ground: its stage units to pixels. It leans as the
+## camera goes sideways, what is farther staying behind.
+func get_ground_transform() -> Transform2D:
+	var ground := _get_transform_at(1.0)
+	# A long walk goes too far for that.
+	if not _is_endless:
+		ground.y.x = (_get_transform_at(GROUND_END_DEPTH).origin.x - ground.origin.x) / StageBrush.GROUND_TOP
+	return ground
+
+
+## The same for whoever stands on the ground at `y`: upright, and growing
+## less than the cast does as the camera goes closer.
+func get_lane_transform(y: float) -> Transform2D:
+	var lane := _get_transform_at(lerpf(1.0, DEPTHS[NEAR], y / StageBrush.GROUND_TOP))
+	lane.origin = get_ground_transform() * Vector2(0, y) - Vector2(0, y) * lane.y.y
+	return lane
+
+
+func _get_layer_transform(index: int) -> Transform2D:
+	if index == GROUND:
+		return get_ground_transform()
+	return _get_transform_at(DEPTHS[index]).translated_local(Vector2(0, -LIFT))
+
+
+# Of what is upright at one depth.
+func _get_transform_at(depth: float) -> Transform2D:
 	var wide_zoom := _camera.get_wide_zoom()
 	var layer_zoom := wide_zoom * pow(_camera.zoom / wide_zoom, depth)
 	var rest_y := _camera.get_feet_anchor() * size.y + _camera.get_drop()
@@ -118,7 +152,7 @@ func follow(camera: StageCamera, lens: StageLens, pixels: Vector2) -> void:
 		_avenue.visible = is_along and not _is_plain
 	if _aerial != null:
 		_aerial.visible = is_above and not _is_plain
-	over.visible = is_above and not _is_plain and lens.angle_id == &"angle.top" and _place_id != &"place.palace"
+	over.visible = is_above and not _is_plain and lens.angle_id == &"angle.top" and not StagePlaces.ROOFED.has(_place_id)
 	is_from_side = not is_along and not is_above
 	for index: int in _layers.size():
 		sets[index].visible = is_from_side
@@ -151,7 +185,7 @@ func _make_views(is_sky_seen: bool, is_along: bool, is_above: bool) -> void:
 
 func _follow_side(camera: StageCamera) -> void:
 	for index: int in _layers.size():
-		var where := get_transform_at(DEPTHS[index])
+		var where := _get_layer_transform(index)
 		_layers[index].transform = where
 		sets[index].transform = where
 		if _is_endless:
@@ -165,7 +199,7 @@ func _follow_along(camera: StageCamera, lens: StageLens) -> void:
 	var horizon := camera.get_transform() * Vector2(0.0, StageLens.EYE_Y)
 	var wide_zoom := camera.get_wide_zoom()
 	for index: int in [FAR, MID, NEAR]:
-		var layer_zoom: float = wide_zoom * pow(camera.zoom / wide_zoom, 0.6) * (END_SCALES.get(_place_id, 0.8) if index != FAR else 0.8)
+		var layer_zoom: float = wide_zoom * pow(camera.zoom / wide_zoom, 0.6) * (_end_scale if index != FAR else 0.8)
 		_layers[index].scale = Vector2(layer_zoom, layer_zoom)
 		_layers[index].position = Vector2(horizon.x, horizon.y + 4.0 * layer_zoom)
 

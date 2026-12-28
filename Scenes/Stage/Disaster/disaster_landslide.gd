@@ -175,11 +175,11 @@ func _paint_boulders(pen: FxPen, d: StageDisaster, is_behind: bool) -> void:
 		if s <= 0.0:
 			continue
 		var goal := _keep_off(d, (FxPen.rnd(index + 71.0) - 0.5) * 2.1 * d.reach)
-		var radius := 3.0 + 5.5 * FxPen.rnd(index + 72.0)
+		var ground := (HORIZON + 4.0 if is_behind else -2.5) + FxPen.rnd(index + 73.0)
+		var radius := (3.0 + 5.5 * FxPen.rnd(index + 72.0)) * (1.4 * StageBrush.get_size_at(ground) if is_behind else 1.0)
 		var from_x := -d.side * (d.reach + 40.0)
 		var x := lerpf(from_x, goal, FxPen.out(s))
 		var hop := absf(sin(FxPen.out(s) * PI * 5.0)) * 13.0 * pow(1.0 - s, 1.6)
-		var ground := (-5.5 if is_behind else -2.5) + FxPen.rnd(index + 73.0)
 		pen.oval(Vector2(x, ground + 0.4), Vector2(radius * 1.15, radius * 0.24), Color(0, 0, 0.05, 0.28))
 		pen.stone(Vector2(x, ground - radius * 0.72 - hop), radius, (x - goal) / radius + index, index * 13.0, colors)
 

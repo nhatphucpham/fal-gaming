@@ -1,7 +1,8 @@
 class_name StageCrowd
 extends Control
-## The people and animals in the background of a scene: small, in rows at
-## their own depth between the backdrop and the cast. The script says how
+## The people and animals in the background of a scene, all over the ground
+## between the backdrop and the cast: the farther, the smaller and the greyer
+## and darker. They stand in lanes, a little off them. The script says how
 ## many, who and what they do; the rest is chance, the same each time.
 ## People, a herd and a flock may be there at once, each a Troop.
 ## [codeblock]
@@ -10,9 +11,14 @@ extends Control
 ## crowd.follow(backdrop)
 ## [/codeblock]
 
-## Depth (how much of the camera's move a row takes), where its feet are and
-## how large its people are, back to front.
-const ROWS: Array[Vector3] = [Vector3(0.72, -6.6, 0.42), Vector3(0.82, -5.0, 0.5), Vector3(0.92, -3.0, 0.6)]
+## Where on the ground the middle of each lane is, back to front.
+const LANES: Array[float] = [-24.8, -22.4, -20.0, -17.6, -15.1, -12.6]
+## The lanes that fill first are far from each other.
+const LANE_TURNS: Array[int] = [3, 0, 5, 1, 4, 2]
+## How much of the haze's colour the nearest and the farthest lane have.
+const HAZE_SHARES := Vector2(0.06, 0.58)
+const _SHADE := Color("2f3136")
+const _HAZE: Shader = preload("res://Scenes/Stage/Crowd/crowd_haze.gdshader")
 ## From one look to the next; shares no divisor with how many there are.
 const LOOK_STRIDE: int = 5
 const USUAL_COUNT: int = 14
@@ -31,8 +37,10 @@ class Troop:
 	var walkers: Array[CrowdWalker] = []
 
 
+## Those of each lane, the nearer before the farther.
 var rows: Array[Node2D] = []
-## Over the people of each row: water they stand in.
+## Over the people of each lane: water they stand in. None until
+## `add_covers`, since few films have a disaster.
 var covers: Array[Node2D] = []
 
 ## By CrowdCasting.Troop.
@@ -46,12 +54,24 @@ var _reach: float = 100.0
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_disband()
-	for index: int in ROWS.size():
+	for index: int in LANES.size():
 		var row := Node2D.new()
-		var cover := Node2D.new()
+		row.y_sort_enabled = true
+		var haze := ShaderMaterial.new()
+		haze.shader = _HAZE
+		row.material = haze
 		add_child(row)
-		row.add_child(cover)
 		rows.append(row)
+
+
+## Fills `covers`, once.
+func add_covers() -> void:
+	if not covers.is_empty():
+		return
+	for row: Node2D in rows:
+		var cover := Node2D.new()
+		cover.transform = row.transform
+		row.add_sibling(cover)
 		covers.append(cover)
 
 
@@ -60,15 +80,14 @@ func _init() -> void:
 func clear(scene_seed: int, wide_zoom: float) -> void:
 	for row: Node2D in rows:
 		for child: Node in row.get_children():
-			if child is CrowdWalker:
-				row.remove_child(child)
-				child.queue_free()
+			row.remove_child(child)
+			child.queue_free()
 	_disband()
 	_seed = scene_seed
 	if wide_zoom <= 0.0:
 		return
 	_reach = size.x / wide_zoom / 2.0 * BEYOND
-	var pixels := maxf(wide_zoom * _get_screen_scale() * SidePuppet.UNIT * ROWS[-1].z * CLOSER, 0.5)
+	var pixels := maxf(wide_zoom * _get_screen_scale() * SidePuppet.UNIT * StageBrush.get_size_at(LANES[-1]) * CLOSER, 0.5)
 	if not is_equal_approx(pixels, _pixels):
 		_pixels = pixels
 		_reels.clear()
@@ -136,13 +155,25 @@ func advance(time: float) -> void:
 			walker.show_at(time)
 
 
+## The air between the eye and each lane under `light`; a plain ground, to
+## cut figures out of, `has_air` not.
+func show_light(light: StageLight, has_air: bool) -> void:
+	# A dark grey with a breath of the hour in it, never the pale of the sky.
+	var color := _SHADE.lerp(light.near, 0.2)
+	for index: int in rows.size():
+		var far := inverse_lerp(LANES[-1], LANES[0], LANES[index])
+		(rows[index].material as ShaderMaterial).set_shader_parameter(&"haze", Color(color, lerpf(HAZE_SHARES.x, HAZE_SHARES.y, far) if has_air else 0.0))
+
+
 ## Goes with the camera, as `backdrop` does.
 func follow(backdrop: StageBackdrop) -> void:
 	visible = backdrop.is_from_side
 	if not visible:
 		return
 	for index: int in rows.size():
-		rows[index].transform = backdrop.get_transform_at(ROWS[index].x)
+		rows[index].transform = backdrop.get_lane_transform(LANES[index])
+		if not covers.is_empty():
+			covers[index].transform = rows[index].transform
 	position = backdrop.position
 
 
@@ -184,29 +215,18 @@ func _add(troop: Troop, count: int, move_id: StringName, time: float, is_there: 
 	var is_flock := troop_index == CrowdCasting.Troop.BIRDS
 	var way := (1.0 if _seed % 2 == 0 else -1.0) if is_flock else 0.0
 	for index: int in range(first, first + maxi(count, 0)):
-		# Every look once before any comes again, and every row filled alike.
-		var row := (index * 2 + index / rows.size()) % rows.size()
+		# Every look once before any comes again, and every lane filled alike.
+		var lane := LANE_TURNS[(index + index / LANES.size()) % LANES.size()]
 		var kind := (index * LOOK_STRIDE + _seed) % looks.size()
-		var walker := CrowdWalker.new(looks[kind], ROWS[row].z, _seed * 1000 + index + troop_index * 400, _get_reel)
+		var walker := CrowdWalker.new(looks[kind], LANES[lane], _seed * 1000 + index + troop_index * 400, _get_reel)
 		walker.reach = _reach
 		# Spread over the street, not in one heap.
 		walker.first_place = lerpf(-1.0, 1.0, fposmod(index * SPREAD + 0.08 * walker.dice.randf(), 1.0))
 		if is_flock:
 			walker.first_place = walker.first_place * 0.5 - way * 0.4
-		walker.position.y = ROWS[row].y + walker.dice.randf_range(-0.7, 0.7)
-		_put_in_row(walker, row)
+		rows[lane].add_child(walker)
 		troop.walkers.append(walker)
 		walker.begin(move_id, time, is_there, way)
-
-
-# Farther ones first; the cover stays last.
-func _put_in_row(walker: CrowdWalker, row: int) -> void:
-	var at := 0
-	for other: Node in rows[row].get_children():
-		if other is CrowdWalker and (other as CrowdWalker).position.y < walker.position.y:
-			at = other.get_index() + 1
-	rows[row].add_child(walker)
-	rows[row].move_child(walker, at)
 
 
 func _get_reel(look: CrowdLook, act: CrowdLook.Act) -> CrowdReel:

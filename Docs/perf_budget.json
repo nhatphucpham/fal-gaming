@@ -3,26 +3,26 @@
 	"headless": {
 		"studio_idle": {
 			"redraws_per_sec": 1,
-			"nodes": 118,
+			"nodes": 120,
 			"frames_changed_share": 0.05
 		},
 		"studio_playing": {
 			"cpu_ms_per_frame": 6.0,
 			"redraws_per_sec": 114,
-			"nodes": 118
+			"nodes": 120
 		}
 	},
 	"rendered": {
 		"studio_idle": {
 			"draw_calls_max": 229,
 			"primitives_max": 79000,
-			"nodes": 118,
+			"nodes": 120,
 			"frames_drawn_share": 0.05
 		},
 		"studio_playing": {
 			"draw_calls_max": 246,
 			"primitives_max": 93500,
-			"nodes": 118
+			"nodes": 120
 		}
 	}
 }

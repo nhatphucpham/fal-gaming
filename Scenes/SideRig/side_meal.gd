@@ -42,7 +42,11 @@ static func paint_dishes(brush: SideBrush, size: float, up: float, see: Callable
 static func paint_bowl(brush: SideBrush, s: SideSubject) -> void:
 	var hand := s.at[SideRig.HA_B].lerp(s.at[SideRig.FI_B], 0.5)
 	var size := SideProps.SIZE * s.frame.body.arm_scale
-	var place := Transform2D(Vector2(size, 0.0), Vector2(0.0, size), hand + Vector2(1.0 * s.frame.face, -3.4))
+	paint_rice(brush, Transform2D(Vector2(size, 0.0), Vector2(0.0, size), hand + Vector2(1.0 * s.frame.face, -3.4)))
+
+
+## The bowl itself; `place`: its foot is 3.2 below that.
+static func paint_rice(brush: SideBrush, place: Transform2D) -> void:
 	brush.draw(place * ShapeCanvas.smooth([Vector2(-4.4, -2.2), Vector2(-2.8, -4.6), Vector2(0.4, -5.4), Vector2(3.2, -4.4), Vector2(4.4, -2.2)], 3), _RICE, _LINE)
 	brush.trim(place * PackedVector2Array([Vector2(-1.6, -3.6), Vector2(-0.6, -3.9)]), _RICE_DARK, 0.7)
 	brush.trim(place * PackedVector2Array([Vector2(1.2, -3.3), Vector2(2.2, -3.0)]), _RICE_DARK, 0.7)

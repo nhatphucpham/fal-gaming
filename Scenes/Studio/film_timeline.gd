@@ -70,7 +70,7 @@ const SCROLL_EDGE_PX: float = 46.0
 const SCROLL_PX_PER_SEC: float = 620.0
 const TRACKS: Dictionary[String, Array] = {
 	"STUDIO_TRACK_VOICE": [ScreenplayCue.SAY, ScreenplayCue.NARRATE],
-	"STUDIO_TRACK_ACTING": [ScreenplayCue.ACT, ScreenplayCue.CROWD, ScreenplayCue.WAIT],
+	"STUDIO_TRACK_ACTING": [ScreenplayCue.ACT, ScreenplayCue.CROWD, ScreenplayCue.PROP, ScreenplayCue.WAIT],
 	"STUDIO_TRACK_PICTURE": [ScreenplayCue.CAMERA, ScreenplayCue.EFFECT, ScreenplayCue.CARD],
 	"STUDIO_TRACK_SOUND": [ScreenplayCue.MUSIC, ScreenplayCue.SOUND],
 }

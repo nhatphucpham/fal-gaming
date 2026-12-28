@@ -1,0 +1,118 @@
+class_name SideCarried
+extends RefCounted
+## A prop of the store (PropCatalog) that a figure carries: in a hand, in
+## its arms or on its back. SideMotion bends the arms round it, the painters
+## show it in its place between body and arms. A hand that holds a weapon is
+## not free, so the other one takes the prop.
+## [codeblock]
+## figure.carry(SideCarried.new(&"prop.lute"))
+## [/codeblock]
+
+const FREE_PER_SEC: float = 4.0
+## Upper arm and forearm, near and far: 0 hangs down, 90 points ahead.
+const HAND_ARM := Vector2(12.0, 74.0)
+const HUG_ARMS: Array[Vector2] = [Vector2(-6.0, 88.0), Vector2(24.0, 104.0)]
+## Clips in which nobody can hold on to a thing with their arms.
+const LET_GO: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back", &"clip.collapse"]
+
+var id: StringName
+var row: PropCatalog.Row
+var hold_id: StringName
+var look: PropLook
+## The hand that has it, SideRig.NEAR or FAR.
+var side: int = SideRig.NEAR
+## On its way to the hands that already reach for it: shown by whoever moves
+## it, not by the figure.
+var is_coming: bool = false
+
+# How far each arm has gone from what the pose does to what the prop needs.
+var _weights := PackedFloat32Array([0.0, 0.0])
+
+
+func _init(prop_id: StringName, asked_hold: StringName = &"", color := ScreenplayActor.NO_COLOR) -> void:
+	id = prop_id
+	row = PropCatalog.get_row(prop_id)
+	hold_id = asked_hold if asked_hold != &"" else (row.hold_id if row.hold_id != &"" else PropCatalog.HAND)
+	look = PropLook.new(color)
+	look.is_held = true
+
+
+func is_on_back() -> bool:
+	return hold_id == PropCatalog.BACK
+
+
+## Bends the arms of `shown` round it. `is_gesturing`: a clip is telling
+## something with them.
+func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float) -> void:
+	var v := shown.v
+	var has_weapon := v[SidePose.SHEATHED] <= 0.0 or (v[SidePose.HOLD] > 0.0 and v[SidePose.LOOSE] <= 0.0)
+	side = SideRig.FAR if has_weapon else SideRig.NEAR
+	for arm: int in 2:
+		var is_needed := not is_on_back() and (arm == side or (hold_id == PropCatalog.HUG and not has_weapon))
+		if LET_GO.has(clip_id):
+			is_needed = false
+		elif is_gesturing:
+			# In the arms it stays with the far one while the near one gestures.
+			is_needed = is_needed and hold_id == PropCatalog.HUG and arm == SideRig.FAR and v[SidePose.TWO] < 0.5
+		_weights[arm] = move_toward(_weights[arm], float(is_needed), delta * FREE_PER_SEC)
+		var weight := smoothstep(0.0, 1.0, _weights[arm])
+		if weight <= 0.0:
+			continue
+		var goal := HUG_ARMS[arm] if hold_id == PropCatalog.HUG else HAND_ARM
+		var lean := SideRig.wrap(v[SidePose.SP]) * 0.5
+		v[SidePose.U + arm] = lerpf(SideRig.wrap(v[SidePose.U + arm]), goal.x + lean, weight)
+		v[SidePose.L + arm] = lerpf(SideRig.wrap(v[SidePose.L + arm]), goal.y + lean, weight)
+		for field: int in [SidePose.W, SidePose.O, SidePose.Q, SidePose.IN]:
+			v[field + arm] = lerpf(v[field + arm], 0.0, weight)
+		v[SidePose.OPEN + arm] = lerpf(v[SidePose.OPEN + arm], 0.25, weight)
+		if arm == SideRig.NEAR:
+			v[SidePose.KF] = lerpf(v[SidePose.KF], 1.0, weight)
+		elif has_weapon:
+			v[SidePose.TWO] = lerpf(v[SidePose.TWO], 0.0, weight)
+
+
+## Where it is on the figure: from the prop's own space to the one the figure
+## is drawn in.
+func get_place(frame: SideFrame, project: Callable) -> Transform2D:
+	const UP_THE_CHEST: float = 0.36
+	const BEFORE_CHEST: float = 9.0
+	const BEFORE_BELLY: float = 15.0
+	const BEHIND_BACK: float = 13.0
+	const BACK_TURN: float = 14.0
+	var trunk := frame.trunk
+	var ahead := SideRig.dir(90.0 - trunk.lean, 1.0)
+	var middle := trunk.waist.lerp(trunk.nape, UP_THE_CHEST)
+	var at: Vector2
+	var turn := row.turn
+	match hold_id:
+		PropCatalog.HUG:
+			at = project.call(middle + ahead * (BEFORE_BELLY if frame.body.has_belly else BEFORE_CHEST), 0.0)
+			turn += trunk.lean * 0.6
+		PropCatalog.BACK:
+			at = project.call(middle - ahead * BEHIND_BACK, 0.0)
+			turn = BACK_TURN + trunk.lean
+		_:
+			at = frame.at[SideRig.HA + side] if project == frame.project else project.call(frame.local[SideRig.HA + side], frame.aside[SideRig.HA + side])
+	return Transform2D(deg_to_rad(turn) + frame.rotation, at).translated_local(-row.grip)
+
+
+## Before the figure when it is on the back, between body and near arm
+## otherwise. What is in a hand is put away while it has a book or a bowl.
+func paint(brush: SideBrush, s: SideSubject) -> void:
+	if not _is_shown(s):
+		return
+	var before := brush.canvas.transform
+	look.is_mirrored = s.face.is_mirrored
+	brush.canvas.transform = before * get_place(s.frame, s.project)
+	PropCatalog.paint(id, brush, look)
+	brush.canvas.transform = before
+
+
+## The light it gives, over the whole figure.
+func paint_glow(brush: SideBrush, s: SideSubject) -> void:
+	if row.has_glow() and _is_shown(s):
+		PropGlow.paint(brush.canvas, get_place(s.frame, s.project) * row.glow_at, row, look.seconds)
+
+
+func _is_shown(s: SideSubject) -> bool:
+	return not is_coming and not (hold_id == PropCatalog.HAND and SideProps.is_held(s))

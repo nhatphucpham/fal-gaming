@@ -110,6 +110,16 @@ func release() -> void:
 	pass
 
 
+## Holds a prop of the store; only people have the hands for it.
+func carry(_carried: SideCarried) -> void:
+	pass
+
+
+## From the space of the prop it carries to its own.
+func get_carried_place() -> Transform2D:
+	return Transform2D(0.0, Vector2(0.0, get_chest_y()))
+
+
 func take_hit() -> void:
 	pass
 

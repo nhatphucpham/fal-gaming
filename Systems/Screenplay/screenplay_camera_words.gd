@@ -10,6 +10,7 @@ extends RefCounted
 ## [/codeblock]
 
 const KEEP: StringName = &"shot.keep"
+const PROP: StringName = &"shot.prop"
 ## Shots that were moves before there were any; nothing can be added to them.
 const PLAIN_SHOTS: Dictionary[StringName, StringName] = {&"shot.push": &"move.push", &"shot.shake": &"move.shake"}
 ## Seen from its side only: animals have no front or back drawn.
@@ -40,6 +41,11 @@ static func read_part(cue: ScreenplayCue, text: String, words: ScreenplayVocabul
 	if cut != null:
 		cue.is_cut = true
 		return text.substr(cut.get_end())
+	if cue.id == PROP and cue.prop_id == &"":
+		var prop := words.match_start(words.props, text)
+		if not prop.is_empty():
+			cue.prop_id = prop["id"]
+			return prop["rest"]
 	# The longest wins: "lia trái" is a move, "lia" a shot. The first thing
 	# said is a shot when it may be both.
 	var best := {}
@@ -64,6 +70,8 @@ static func settle(cue: ScreenplayCue, is_animal: bool) -> String:
 	var is_plain := cue.angle_id == &"" and cue.move_id == &"" and not cue.is_cut and cue.zoom == 1.0 and cue.shift == Vector2.ZERO
 	if cue.id == &"" and is_plain:
 		return "máy quay cần một cỡ cảnh, một góc hoặc một chuyển động, ví dụ \"Máy quay: cận mặt Lan, từ trước mặt\"."
+	if cue.id == PROP and cue.prop_id == &"":
+		return "cận đạo cụ nào? Ví dụ \"Máy quay: cận đạo cụ cây đàn\"."
 	if PLAIN_SHOTS.has(cue.id) and not is_plain:
 		if cue.move_id != &"":
 			return "một lần quay chỉ có một chuyển động máy."

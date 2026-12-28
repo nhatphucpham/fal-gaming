@@ -10,6 +10,10 @@ const ROUND_CORNERS: int = 7
 ## Layers are painted this far to each side, past any camera's reach.
 const REACH: float = 330.0
 const DEEP: float = 240.0
+## The ground, seen from the side: the cast stands at y 0, its far end is at
+## GROUND_TOP and the eye as high as EYE_Y, where it would run to for ever.
+const GROUND_TOP: float = -27.0
+const EYE_Y: float = -40.0
 ## A surface is closed once it has this many corners. Below 65536 they are
 ## counted in two bytes, and what is recorded meanwhile stays small.
 const SURFACE_CORNERS: int = 50000
@@ -89,12 +93,37 @@ func oval(center: Vector2, radius: Vector2, color: Color) -> void:
 
 ## A see-through patch, fading out towards its edge when it is `soft`.
 func blot(center: Vector2, radius: Vector2, color: Color, soft: bool = false) -> void:
-	var rings := 7 if soft else 1
-	for ring: int in rings:
-		var points := PackedVector2Array()
-		for index: int in 28:
-			points.append(center + Vector2.from_angle(TAU * index / 28.0) * radius * (1.0 - ring / float(rings)))
-		_mesh.draw_colored_polygon(points, Color(color, color.a / rings))
+	const CORNERS: int = 28
+	var points := PackedVector2Array()
+	for index: int in CORNERS + 1 if soft else CORNERS:
+		points.append(center + Vector2.from_angle(TAU * index / CORNERS) * radius)
+	if not soft:
+		_mesh.draw_colored_polygon(points, color)
+		return
+	var colors := PackedColorArray()
+	colors.resize(points.size())
+	colors.fill(Color(color, 0.0))
+	points.insert(0, center)
+	colors.insert(0, color)
+	_mesh.draw_shaded_polygon(points, colors)
+
+
+## A line without a hard edge, `width` at either end and never so thin that
+## it breaks into dots: it pales instead.
+func crease(from: Vector2, to: Vector2, from_width: float, to_width: float, color: Color) -> void:
+	const THINNEST: float = 0.9
+	var out := (to - from).orthogonal().normalized()
+	var from_color := Color(color, color.a * minf(from_width / THINNEST, 1.0))
+	var to_color := Color(color, color.a * minf(to_width / THINNEST, 1.0))
+	var from_out := out * maxf(from_width, THINNEST)
+	var to_out := out * maxf(to_width, THINNEST)
+	for side: float in [-1.0, 1.0]:
+		_mesh.draw_shaded_polygon(PackedVector2Array([from, to, to + to_out * side, from + from_out * side]), PackedColorArray([from_color, to_color, Color(color, 0.0), Color(color, 0.0)]))
+
+
+## From edge to edge, running from one colour at `top` to another at `low`.
+func fade(top: float, low: float, from: Color, to: Color) -> void:
+	_mesh.draw_shaded_polygon(PackedVector2Array([Vector2(-REACH, top), Vector2(REACH, top), Vector2(REACH, low), Vector2(-REACH, low)]), PackedColorArray([from, from, to, to]))
 
 
 ## The sun or moon with a halo.
@@ -123,25 +152,46 @@ func ridge(base_y: float, height: float, stride: float, phase: float, sharp: boo
 func mist(y: float, height: float, alpha: float) -> void:
 	for index: int in 9:
 		var center := Vector2(-REACH + index * 82.0 + dice.randf() * 30.0, y + dice.randf_range(-3, 3))
-		for ring: int in 5:
-			oval(center, Vector2(80.0, height) * (1.0 - ring * 0.18), Color(light.sky_low, alpha * 0.32))
+		blot(center, Vector2(80.0, height), Color(light.sky_low, minf(alpha * 1.6, 1.0)), true)
 
 
-## The floor: from behind the characters' feet down past the frame.
-func floor_plane(color: Color, top: float = -9.0) -> void:
-	quad(-REACH, top, REACH * 2.0, DEEP, color)
-	for band: int in 3:
-		quad(-REACH, 14.0 + band * 16.0, REACH * 2.0, DEEP, Color(0, 0, 0.05, 0.09))
+## How large something on the ground at `y` is beside the cast.
+static func get_size_at(y: float) -> float:
+	return 1.0 - y / EYE_Y
+
+
+## Where a line on the ground that runs away from the eye is at `y`, if it
+## passes the cast's feet at `x`.
+static func get_x_at(x: float, y: float) -> float:
+	return x * get_size_at(y)
+
+
+## The floor, from its far end down past the frame: paler in the distance.
+func floor_plane(color: Color) -> void:
+	quad(-REACH, GROUND_TOP, REACH * 2.0, DEEP, color)
+	var haze := light.mid.lerp(light.sky_low, 0.4)
+	fade(GROUND_TOP, -16.0, Color(haze, 0.36), Color(haze, 0.12))
+	fade(-16.0, -4.0, Color(haze, 0.12), Color(haze, 0.0))
+	var shade := Color(0, 0, 0.05, 0.25)
+	fade(2.0, 58.0, Color(shade, 0.0), shade)
+	fade(58.0, DEEP, shade, shade)
 
 
 func grass(count: int, color: Color, near_y: float = 34.0) -> void:
 	for index: int in count:
 		var base := Vector2(dice.randf_range(-190, 190), dice.randf_range(-8, near_y))
-		if absf(base.y) < 3.0:
-			continue
-		for blade: int in 3:
-			var tip := base + Vector2((blade - 1) * 1.7, -dice.randf_range(2.4, 5.0))
-			poly(PackedVector2Array([base + Vector2(blade - 1.5, 0), base + Vector2(blade - 0.7, 0), tip]), color)
+		if absf(base.y) >= 3.0:
+			_tuft(base, 1.0, color)
+	# Behind the cast, smaller and closer together.
+	for index: int in count:
+		var y := lerpf(GROUND_TOP + 1.0, -8.0, dice.randf())
+		_tuft(Vector2(dice.randf_range(-260, 260), y), get_size_at(y), color)
+
+
+func _tuft(base: Vector2, size: float, color: Color) -> void:
+	for blade: int in 3:
+		var tip := base + Vector2((blade - 1) * 1.7, -dice.randf_range(2.4, 5.0)) * size
+		poly(PackedVector2Array([base + Vector2(blade - 1.5, 0) * size, base + Vector2(blade - 0.7, 0) * size, tip]), color)
 
 
 func stones(count: int, color: Color) -> void:

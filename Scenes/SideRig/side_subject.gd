@@ -43,6 +43,8 @@ var far: int
 var arm_width: float
 ## Its coat goes on below the sash.
 var has_skirt: bool
+## A prop of the store it carries, or null.
+var carried: SideCarried
 ## Where a point of the figure's flat space is seen: func(point: Vector2,
 ## z: float) -> Vector2. The view from above has its own.
 var project: Callable

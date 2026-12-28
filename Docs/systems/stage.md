@@ -39,6 +39,17 @@ the studio or filmed to an MP4. It decides nothing about a story.
   like is a `CrowdReel`, one look doing one thing, filmed into meshes that all
   who look like that share. A `CrowdLook` knows how to film it: `CrowdPerson`
   or `CrowdAnimal`. `CrowdCasting` says who they are.
+- `PropKeeper` shows the props a script puts there or into someone's hands
+  (`PROP` cues; see [Props](props.md)); `shot.prop` films one.
+- `StageRooms` paints the insides of a temple and a tent.
+- `StagePlace` (`Scenes/Stage/Places/`) is a place with a script of its own:
+  its four layers, what stands beside its road and what lies on its ground
+  from above. `PlaceParts` holds what several of them share (flames, palms,
+  jars, lattices, pagodas). Things stand at `StagePlace.FOOT` in the near
+  layer; in the ground layer everything lies flat, because that layer leans
+  as the camera goes sideways, and `StageBrush.get_size_at()` says how large
+  it is there. `StageBrush.fade()`, `crease()` and a soft `blot()` are for
+  light, joints and haze: a see-through `quad()` or `poly()` shows its rim.
 - `StageWoods` paints the old forest, the one place too large for
   `StagePlaces`.
 - `Scenes/Stage/Disaster/`: `StageDisasters` plans what happens to the whole
@@ -169,6 +180,18 @@ the studio or filmed to an MP4. It decides nothing about a story.
 - What is filmed of a crowd is kept while the same film is opened again after
   a change, and forgotten when a film without those people opens
   (`StageCrowd.open_film`).
+- Seen from the side, the ground runs from the cast's feet (y 0) back to
+  `StageBrush.GROUND_TOP`, seen by an eye as high as `StageBrush.EYE_Y`:
+  something on it at `y` is `get_size_at(y)` as large as beside the cast.
+  `StageBackdrop` lifts the layers behind it by `LIFT`, so they are painted
+  with their feet at y 0. The ground leans as the camera goes sideways
+  (`get_ground_transform`): paint only flat things and small tufts on it, and
+  whatever is tall on the near layer.
+- A crowd stands all over that ground, in the lanes of `StageCrowd.LANES` and
+  a little off them. The farther a lane, the smaller its people and the
+  greyer and darker they are (`crowd_haze.gdshader`), except on a plain
+  ground. A disaster gives each lane a cover (`add_covers`), where it paints
+  the water its people stand in.
 - A crowd is chance with a seed: everyone's walks, stops and gestures come
   from dice of their own and depend on the time alone, so a film and a jump
   into it show the same people at the same places. Named before anything else
@@ -257,7 +280,8 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 | Eyes | `SideEyes.KINDS`, an entry with `eyes_id` in `StageEffects.table` |
 | Crowd | who: a row in `CrowdCasting.KINDS` (people) or `HERDS` (animals; any one animal is there already); what they do: a move in `CrowdWalker` |
 | Disaster | a `DisasterPainter`, its entry in `StageDisasters.table`, a group in `StudioChoices.EFFECT_GROUPS` |
-| Place | a painter in `StagePlaces.PAINTERS`, a row in `StageGrounds.ROWS`, and what stands beside its road (`StageAvenue`) and on its ground from above (`StageAerial`) |
+| Place | a `StagePlace` in `Scenes/Stage/Places/` registered in `StagePlaces.OWN` (and in `ROOFED` when it has a roof), a row in `StageGrounds.ROWS`, and its words in `vocabulary.tres`. The first twelve places are still painters in `StagePlaces.PAINTERS` |
+| Prop | a painter and a row in `PropCatalog` (see [Props](props.md)) |
 | Shot | `StageShots.TARGET_KINDS` and how `aim` frames it |
 | Angle | a row in `StageLens.ANGLES` |
 | Camera move | a row in `StageCameraMove.MOVES` |
@@ -271,7 +295,7 @@ Then add its words to the vocabulary.
 ## Tests
 
 `Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)),
-`Tests/disaster_test.gd` (crowds and disasters),
+`Tests/disaster_test.gd` (crowds and disasters), `Tests/prop_test.gd`,
 `Tests/side_rig_test.gd` and `Tests/beast_test.gd`. `Tests/camera_test.gd`:
 every angle with every move, every shot in three frames, long walks, and what a
 blow or a new scene does to an angle.

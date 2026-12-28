@@ -7,6 +7,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ## Unreleased
 
+### Changed
+
+- Films: people and animals in the background stand and walk all over the
+  ground instead of in one row: the farther, the smaller, greyer and darker. The
+  ground of every place reaches farther back for them, and what stands behind
+  it is a little higher in the picture.
+- "quỳ" and "quỳ xuống" go down on both knees, with a calm face. For one knee,
+  as before, write "quỳ một gối" or "khuỵu một gối".
+
 ### Removed
 
 - The games ("Trò chơi": the auto battle, "Chiến Dịch" and the sandbox) are
@@ -26,14 +35,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   twice at the same moment.
 - A character can be dragged in the middle of a blow or a fall, and the film
   stays there. Before, they walked to the place after it.
-
 - Whoever reads holds the book in both hands, turned to their own eyes, and
   looks down at it. Before, it was pressed against the face.
-
-### Changed
-
-- "quỳ" and "quỳ xuống" go down on both knees, with a calm face. For one knee,
-  as before, write "quỳ một gối" or "khuỵu một gối".
 
 ### Added
 
@@ -41,6 +44,23 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   rice, dishes and chopsticks ("ăn cơm"), read a letter ("đọc thư", "đọc
   giấy") and drink tea. Reading and eating also work on a bench and on the
   knees, for every character; weapons are put aside meanwhile.
+- Films: five more props: "bàn ăn", "ghế đẩu", "mâm cơm", "bát cơm" and
+  "quyển sách".
+- Films: twenty more places. Outdoors: "chợ quê", "phố cổ", "sân đình", "bãi
+  biển", "ruộng bậc thang", "thác nước", "hồ sen", "núi tuyết", "sa mạc",
+  "nghĩa địa", "tiên cảnh", "hang động", "núi lửa", "đầm lầy". Indoors: "trong
+  nhà", "quán trọ", "thư phòng", "khuê phòng", "ngục tối", "lò rèn". Each one
+  has every hour of the day and can be filmed from the side, along its road
+  and from above.
+- Films: props. "Đạo cụ: cây đàn ở Khiêm" puts a thing into someone's hands,
+  "Đạo cụ: bình lưu ly trên ban thờ" on another one, "Đạo cụ: chiếu chỗ -30" on
+  the ground; written again it goes to its new place, "thêm" puts one more and
+  "cất" takes it away. The first nineteen: two lutes and one in its cloth, mat,
+  glass vase and its shards, oil lamp, bowl of leaves, moxa, strings of coins,
+  brocade coat, scroll, sealed letter, plumeria tree, stone goat, plinth, altar,
+  locked door, wet footprints. "Máy quay: cận đạo cụ áo gấm" films one from
+  near. The library has a shelf of them, and JSON has `prop`.
+- Two places indoors: "trong đền" (the main hall of a temple) and "trong lều".
 - Voices are made line by line from the first one, and each is in the film as
   soon as it is ready, also while the film plays. The "Thoại" track and the
   script show how many there are and which line is being made.

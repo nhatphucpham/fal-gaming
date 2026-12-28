@@ -62,8 +62,8 @@ static var clips: Dictionary[StringName, Array] = {
 		[16, "io", {"fx": 8, "gx": 13, "sp": 22, "bd": 4, "hd": -6}], [30, "io", {"hx": 2, "hy": 48, "sp": 14, "fx": 5, "gx": 10}],
 		[18, "io", {"hF": Vector2(3.34, 29.7), "hB": Vector2(3.34, 29.7), "hx": 0, "hy": 50.1, "sp": 3, "bd": 0, "hd": 0, "fx": -3, "gx": 4}], [10, "io", {"set": 0}],
 	],
-	&"clip.eat_table": _lay_table(2.0) + _EAT_FROM_BOWL + _TAKE_FROM_DISH,
-	&"clip.dine": _SIT_DOWN + _lay_table(2.0) + _EAT_FROM_BOWL + _TAKE_FROM_DISH,
+	&"clip.eat_table": _lay_table() + _EAT_FROM_BOWL + _TAKE_FROM_DISH,
+	&"clip.dine": _SIT_DOWN + _lay_table() + _EAT_FROM_BOWL + _TAKE_FROM_DISH,
 	&"clip.eat_bowl": [[22, "io", _RICE, {"aim": 150}], [16, "l", {}]] + _EAT_FROM_BOWL + [[40, "io", {"hd": 0}], [16, "io", {"hd": 3}]],
 	&"clip.table_drink": _drink_at_table(),
 	## Down on one knee, then on the other, hands on the thighs.
@@ -81,8 +81,8 @@ static func needs_hands(clip_id: StringName) -> bool:
 	return _BUSY_ELSEWHERE.has(clip_id) or (clips.has(clip_id) and clip_id != &"clip.kneel_both")
 
 
-static func _lay_table(set_to: float) -> Array:
-	return [[26, "io", _RICE.merged(_AT_TABLE).merged({"set": set_to}), {"aim": 150}], [14, "l", {}]]
+static func _lay_table() -> Array:
+	return [[26, "io", _RICE.merged(_AT_TABLE).merged({"set": 2}), {"aim": 150}], [14, "l", {}]]
 
 
 # As at the tea table, with the pot on this one.

@@ -18,8 +18,8 @@ const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transiti
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
 	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "element", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
-	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "spot", "angle", "move", "seconds", "cut", "zoom", "shift", "together", "delay"],
-	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "crowd": ["people", "count", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
+	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "prop", "spot", "angle", "move", "seconds", "cut", "zoom", "shift", "together", "delay"],
+	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "crowd": ["people", "count", "together", "delay"], "prop": ["way", "target", "hold", "on", "color", "spot", "x", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
 const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
@@ -155,6 +155,9 @@ func _read_scene(scene: Dictionary, path: String) -> void:
 
 func _read_step(step: Dictionary, path: String) -> void:
 	var kinds := STEP_KEYS.keys().filter(func(key: String) -> bool: return step.has(key))
+	if kinds.has("camera"):
+		# There it says what the camera looks at.
+		kinds.erase("prop")
 	if kinds.size() != 1:
 		_problem(path, "một bước cần đúng một trong các mục: %s." % ", ".join(STEP_KEYS.keys()))
 		return
@@ -195,11 +198,13 @@ func _write_step(kind: String, step: Dictionary, path: String) -> String:
 		"sound":
 			return "Âm thanh: %s%s" % [_say(_words.sounds, text), _get_level(step, path)]
 		"camera":
-			return "Máy quay: " + _say(_words.shots, text) + _get_aim(step, " ", path) + _get_filming(step, path)
+			return "Máy quay: " + _say(_words.shots, text) + (" " + _say(_words.props, _get_text(step, "prop", path)) if step.has("prop") else "") + _get_aim(step, " ", path) + _get_filming(step, path)
 		"effect":
 			return "Hiệu ứng: " + _say(_words.effects, text) + _get_color(step, path) + _get_aim(step, " ở ", path)
 		"crowd":
 			return "Đám đông: " + _get_crowd(step, path) + _say(_words.crowd_moves, text)
+		"prop":
+			return "Đạo cụ: " + _get_prop(step, text, path)
 		"card":
 			return "Chữ: " + text
 	return text
@@ -293,6 +298,19 @@ func _get_crowd(step: Dictionary, path: String) -> String:
 		else:
 			_problem(path, "\"count\" phải là số người, từ 1 đến %d." % ScreenplayParser.MAX_CROWD)
 	return who + (_say(_words.get_crowds(), _get_text(step, "people", path)) + " " if step.has("people") else "")
+
+
+# "thêm bình lưu ly màu lục trên ban thờ ở Lan chỗ 12"
+func _get_prop(step: Dictionary, text: String, path: String) -> String:
+	var parts: PackedStringArray = [_say(_words.props, text)]
+	if step.has("way"):
+		parts.insert(0, _say(_words.prop_ways, _get_text(step, "way", path)))
+	if step.has("on"):
+		parts.append("trên " + _say(_words.props, _get_text(step, "on", path)))
+	if step.has("hold"):
+		parts.append(_say(_words.prop_holds, _get_text(step, "hold", path)))
+	var place := " chỗ " + _get_x(step, path) if step.has("x") else ""
+	return " ".join(parts) + _get_color(step, path) + _get_aim(step, " ", path, " ", place)
 
 
 func _get_level(step: Dictionary, path: String) -> String:

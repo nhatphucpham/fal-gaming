@@ -327,6 +327,10 @@ body can turn it away. The pose's `watch` (0..1) sends the eyes to the page,
 or to what the near hand holds, and lowers the lid; from the front the hands
 come together to its two edges.
 
+A prop of the store that a script gives to somebody is `SideMotion.carried`
+(`SideCarried`), whatever clip plays: it bends the arms that hold it and is
+painted between them. See [Props](props.md).
+
 ### From above
 
 `SideFigure.pitch` and `CreatureFigure.pitch`, in degrees, swap the drawing

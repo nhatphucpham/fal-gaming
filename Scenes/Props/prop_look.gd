@@ -1,0 +1,37 @@
+class_name PropLook
+extends RefCounted
+## How one prop is to be painted at this moment: the colour the script asks
+## for, the time of the stage and the way the ground is seen.
+## [codeblock]
+## var look := PropLook.new()
+## look.color = Color("3d5a94")
+## PropCatalog.paint(&"prop.brocade_coat", brush, look)
+## [/codeblock]
+
+## How much of its depth a thing on the ground shows from the stage's side.
+const SIDE_LYING: float = 0.3
+
+## NO_COLOR for the prop's own.
+var color := ScreenplayActor.NO_COLOR
+## On the stage's clock, for flames and smoke.
+var seconds: float = 0.0
+## Of depths on the ground.
+var lying: float = SIDE_LYING
+## Painted on a figure that is shown mirrored: writing is turned back.
+var is_mirrored: bool = false
+var is_held: bool = false
+
+
+func _init(asked_color := ScreenplayActor.NO_COLOR) -> void:
+	color = asked_color
+
+
+## The colour asked for, or `usual`.
+func get_color(usual: Color) -> Color:
+	return color if color.a > 0.0 else usual
+
+
+## From a place on the ground, x along the stage and y towards us, to the
+## picture.
+func lay(points: PackedVector2Array) -> PackedVector2Array:
+	return Transform2D(0.0, Vector2(1.0, lying), 0.0, Vector2.ZERO) * points

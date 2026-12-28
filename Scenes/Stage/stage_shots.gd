@@ -6,11 +6,16 @@ extends RefCounted
 ## shots follow characters that move. The cue may also move the camera round
 ## the stage (StageLens) and along it (StageCameraMove).
 
-enum Kind { WIDE, GROUP, CLOSE, HEAD, FACE, PORTRAIT, EYES }
+enum Kind { WIDE, GROUP, CLOSE, HEAD, FACE, PORTRAIT, EYES, PROP }
 
 const KEEP: StringName = &"shot.keep"
 const SKY: StringName = &"shot.sky"
 const EYES_SHOT: StringName = &"shot.eyes"
+const PROP_SHOT: StringName = &"shot.prop"
+## Around a prop the frame has room for this many times its size; small ones
+## are not shown larger than one of these stage units.
+const PROP_ROOM: float = 1.7
+const PROP_LEAST := Vector2(20.0, 14.0)
 ## What each shot of the script frames when it has a target.
 const TARGET_KINDS: Dictionary[StringName, Kind] = {
 	&"shot.close": Kind.CLOSE, &"shot.face": Kind.PORTRAIT, EYES_SHOT: Kind.EYES,
@@ -38,9 +43,13 @@ const FACE_SPAN: float = 0.5
 const FACE_AHEAD: float = 3.0
 
 var camera: StageCamera
+## func(prop_id: StringName) -> Rect2: where a prop is seen, in stage units.
+var get_prop_view: Callable
 var lens := StageLens.new()
 
 var _kind: Kind = Kind.WIDE
+## What a shot of a prop is about.
+var _prop_id: StringName = &""
 ## Taken once, so that the shot does not breathe with the figure.
 var _head: Vector2
 var _cast: Array[StageActor] = []
@@ -92,6 +101,9 @@ func film(cue: ScreenplayCue, target: StageActor, everyone: Array[StageActor]) -
 			_frame(_kind, [target])
 	else:
 		direct(cue.id, target, everyone)
+		if cue.id == PROP_SHOT:
+			_frame(Kind.PROP, everyone)
+			_prop_id = cue.prop_id
 	if _cast.is_empty():
 		_cast = everyone.duplicate()
 	var angle_id := cue.angle_id
@@ -295,6 +307,8 @@ func aim(everyone: Array[StageActor] = []) -> void:
 	if not spots.is_empty() and not is_nan(_far_x):
 		spots.append(_far_x)
 	_go_along()
+	if _kind == Kind.PROP and _show_prop():
+		return
 	if spots.is_empty() or _kind == Kind.WIDE:
 		var middle := 0.0 if spots.is_empty() else (float(spots.min()) + float(spots.max())) / 2.0
 		camera.show_wide(middle, 0.0 if spots.is_empty() else tall * lens.figure_tall)
@@ -312,6 +326,15 @@ func aim(everyone: Array[StageActor] = []) -> void:
 		camera.show_spot(Vector2(_get_x(head) + eyes.x, eyes.y), frame)
 	else:
 		camera.show_group(spots, tall, tall * lens.figure_tall)
+
+
+# False when it is not on the stage.
+func _show_prop() -> bool:
+	var view: Rect2 = get_prop_view.call(_prop_id)
+	if not view.has_area():
+		return false
+	camera.show_spot(view.get_center(), (view.size * PROP_ROOM).max(PROP_LEAST))
+	return true
 
 
 # Everyone gets a place beside whom the lens looks at; of a row side by side

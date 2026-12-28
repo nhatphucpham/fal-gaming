@@ -88,11 +88,18 @@ static func paint_ground(b: StageBrush) -> void:
 	for index: int in 130:
 		var at := Vector2(b.dice.randf_range(-190, 190), b.dice.randf_range(-7, 48))
 		b.oval(at, Vector2(b.dice.randf_range(0.8, 1.9), 0.45), b.light.lit([Color("8f7a40"), Color("77592f"), Color("76893f")][index % 3]))
+	# Farther back they lie closer.
+	for index: int in 26:
+		var y := b.dice.randf_range(StageBrush.GROUND_TOP, -7.0)
+		_patch(b, Vector2(b.dice.randf_range(-260, 260), y), b.dice.randf_range(14, 36) * StageBrush.get_size_at(y), earth.lerp(moss, 0.24) if index % 3 else earth.darkened(0.14))
+	for index: int in 90:
+		var at := Vector2(b.dice.randf_range(-260, 260), b.dice.randf_range(StageBrush.GROUND_TOP + 1.0, -7.0))
+		b.oval(at, Vector2(b.dice.randf_range(0.8, 1.9), 0.45) * StageBrush.get_size_at(at.y), b.light.lit([Color("8f7a40"), Color("77592f"), Color("76893f")][index % 3]))
 	b.stones(7, b.light.ground.darkened(0.2))
 	b.grass(70, earth.lerp(b.light.lit(_LEAF), 0.7))
 	# Over the edge where the ground meets the wood.
 	for index: int in 56:
-		_fern(b, Vector2(b.dice.randf_range(-250, 250), b.dice.randf_range(-8.5, -6)), b.dice.randf_range(3.5, 8), earth.lerp(b.light.lit(_LEAF), b.dice.randf_range(0.45, 0.75)))
+		_fern(b, Vector2(b.dice.randf_range(-250, 250), StageBrush.GROUND_TOP + b.dice.randf_range(0.5, 3.0)), b.dice.randf_range(3.5, 8), earth.lerp(b.light.lit(_LEAF), b.dice.randf_range(0.45, 0.75)))
 	for index: int in 14:
 		var x := b.dice.randf_range(26, 190) * (1.0 if index % 2 else -1.0)
 		_fern(b, Vector2(x, b.dice.randf_range(16, 46)), b.dice.randf_range(7, 12), earth.lerp(b.light.lit(_LEAF), 0.8))

@@ -140,6 +140,6 @@ func _paint_ground(pen: FxPen, d: StageDisaster) -> void:
 	for index: int in PATCHES:
 		var x := (float(index) / (PATCHES - 1) - 0.5) * 2.3 * d.reach
 		var age := _get_age_at(d, x)
-		pen.haze(Vector2(x, -7), 32.0, StageHouses.CHAR, 0.62 * smoothstep(0.1, 0.6, age), 0.3)
+		pen.haze(Vector2(x, HORIZON + 4.0), 32.0, StageHouses.CHAR, 0.62 * smoothstep(0.1, 0.6, age), 0.3)
 		if index % 2 == 0:
-			pen.glow(Vector2(x, -3), 60.0, _GLOW, 0.36 * _get_burning_at(d, x), 0.2)
+			pen.glow(Vector2(x, HORIZON + 6.0), 60.0, _GLOW, 0.36 * _get_burning_at(d, x), 0.2)

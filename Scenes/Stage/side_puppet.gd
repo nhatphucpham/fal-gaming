@@ -42,6 +42,7 @@ var _pending := SideMoves.Move.new()
 var _reach: float = 1.0
 var _approach: float = 0.0
 var _is_dirty: bool = true
+var _carried: SideCarried
 ## On the knees or a bench until something makes the figure stand.
 var _posture := SideMotion.Posture.STANDING
 ## Short bodies: their share of the reference's height.
@@ -149,6 +150,20 @@ func settle() -> void:
 func release() -> void:
 	if not _is_helpless():
 		_play(&"clip.release")
+
+
+## Null for nothing.
+func carry(carried: SideCarried) -> void:
+	_carried = carried
+	figure.carry(carried)
+	_is_dirty = true
+
+
+func get_carried_place() -> Transform2D:
+	var frame := figure.motion.frame
+	if pitch <= 0.0:
+		return figure.transform * _carried.get_place(frame, frame.project)
+	return figure.transform * _carried.get_place(frame, func(point: Vector2, z: float = 0.0) -> Vector2: return figure.see_aside(point, z))
 
 
 ## Ignored on the way somewhere, like the board's figure does.
@@ -386,6 +401,8 @@ func _refresh_when_due() -> void:
 func _paint() -> void:
 	_is_dirty = false
 	figure.face.time = _clock.call()
+	if _carried != null:
+		_carried.look.seconds = _clock.call()
 	figure.scale = Vector2(get_shown_facing(), 1.0) * UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()

@@ -2,13 +2,41 @@ class_name StagePlaces
 extends RefCounted
 ## The places a screenplay can be set in: for each, a painter per layer
 ## (StageBackdrop's far, mid, near, ground) with a StageBrush. A new place
-## is a new row here and its painters, plus its words in the vocabulary.
+## is a StagePlace of its own, registered in OWN, plus its ground
+## (StageGrounds) and its words in the vocabulary.
 
 ## Places that are one flat colour (green to cut the figures out).
 const PLAIN: Dictionary[StringName, Color] = {
 	&"place.green": Color("00b140"), &"place.white": Color("f4f1ea"), &"place.black": Color("0c0c10"),
 }
-## Painters by place: func(brush: StageBrush) per layer, far to ground.
+## No cloud drifts between these and a camera above.
+const ROOFED: Array[StringName] = [
+	&"place.palace", &"place.temple", &"place.tent", &"place.cave", &"place.home", &"place.inn", &"place.study", &"place.chamber", &"place.dungeon", &"place.forge",
+]
+## Places with a script of their own.
+const OWN: Dictionary[StringName, GDScript] = {
+	&"place.market": preload("res://Scenes/Stage/Places/place_market.gd"),
+	&"place.street": preload("res://Scenes/Stage/Places/place_street.gd"),
+	&"place.yard": preload("res://Scenes/Stage/Places/place_yard.gd"),
+	&"place.beach": preload("res://Scenes/Stage/Places/place_beach.gd"),
+	&"place.terraces": preload("res://Scenes/Stage/Places/place_terraces.gd"),
+	&"place.falls": preload("res://Scenes/Stage/Places/place_falls.gd"),
+	&"place.lotus": preload("res://Scenes/Stage/Places/place_lotus.gd"),
+	&"place.snow": preload("res://Scenes/Stage/Places/place_snow.gd"),
+	&"place.desert": preload("res://Scenes/Stage/Places/place_desert.gd"),
+	&"place.graveyard": preload("res://Scenes/Stage/Places/place_graveyard.gd"),
+	&"place.heaven": preload("res://Scenes/Stage/Places/place_heaven.gd"),
+	&"place.cave": preload("res://Scenes/Stage/Places/place_cave.gd"),
+	&"place.lava": preload("res://Scenes/Stage/Places/place_lava.gd"),
+	&"place.swamp": preload("res://Scenes/Stage/Places/place_swamp.gd"),
+	&"place.home": preload("res://Scenes/Stage/Places/place_home.gd"),
+	&"place.inn": preload("res://Scenes/Stage/Places/place_inn.gd"),
+	&"place.study": preload("res://Scenes/Stage/Places/place_study.gd"),
+	&"place.chamber": preload("res://Scenes/Stage/Places/place_chamber.gd"),
+	&"place.dungeon": preload("res://Scenes/Stage/Places/place_dungeon.gd"),
+	&"place.forge": preload("res://Scenes/Stage/Places/place_forge.gd"),
+}
+## Painters of the others: func(brush: StageBrush) per layer, far to ground.
 const PAINTERS: Dictionary[StringName, Array] = {
 	&"place.mountain": [&"_far_peaks", &"_mid_peaks", &"_near_pines", &"_ground_pass"],
 	&"place.camp": [&"_far_hills", &"_mid_hills", &"_near_tents", &"_ground_dirt"],
@@ -20,10 +48,25 @@ const PAINTERS: Dictionary[StringName, Array] = {
 	&"place.river": [&"_far_peaks", &"_mid_river", &"_near_reeds", &"_ground_bank"],
 	&"place.village": [&"_far_hills", &"_mid_hills", &"_near_houses", &"_ground_dirt"],
 	&"place.ruins": [&"_far_peaks", &"_mid_hills", &"_near_ruins", &"_ground_flags"],
+	&"place.temple": [&"_far_temple", &"_mid_temple", &"_near_temple", &"_ground_temple"],
+	&"place.tent": [&"_far_tent", &"_mid_tent", &"_near_tent", &"_ground_tent"],
 }
 
 
+static func has(place_id: StringName) -> bool:
+	return OWN.has(place_id) or PAINTERS.has(place_id) or PLAIN.has(place_id)
+
+
+## The place's own script at work, or null for one of PAINTERS or PLAIN.
+static func find(place_id: StringName) -> StagePlace:
+	return OWN[place_id].new() if OWN.has(place_id) else null
+
+
 static func paint(place_id: StringName, depth: int, brush: StageBrush) -> void:
+	var place := find(place_id)
+	if place != null:
+		place.paint(depth, brush)
+		return
 	var painters: Array = PAINTERS.get(place_id, PAINTERS[&"place.mountain"])
 	Callable(StagePlaces, painters[depth]).call(brush)
 
@@ -66,10 +109,10 @@ static func _mid_bamboo(b: StageBrush) -> void:
 
 
 static func _mid_river(b: StageBrush) -> void:
-	b.ridge(-14, 20, 26, 1.0, false, b.light.mid)
-	b.quad(-StageBrush.REACH, -16, StageBrush.REACH * 2, 200, b.light.sky_low.lerp(b.light.mid, 0.35))
+	b.ridge(-20, 20, 26, 1.0, false, b.light.mid)
+	b.quad(-StageBrush.REACH, -22, StageBrush.REACH * 2, 200, b.light.sky_low.lerp(b.light.mid, 0.35))
 	for index: int in 40:
-		var at := Vector2(b.dice.randf_range(-260, 260), b.dice.randf_range(-14, 2))
+		var at := Vector2(b.dice.randf_range(-260, 260), b.dice.randf_range(-20, -6))
 		b.line(at, at + Vector2(b.dice.randf_range(6, 18), 0), Color(b.light.sky_low.lightened(0.3), 0.5), 0.5)
 
 
@@ -196,6 +239,40 @@ static func _near_columns(b: StageBrush) -> void:
 	b.lantern(62, -84)
 
 
+# --- Rooms ---
+
+static func _far_temple(b: StageBrush) -> void:
+	StageRooms.paint_temple_far(b)
+
+
+static func _mid_temple(b: StageBrush) -> void:
+	StageRooms.paint_temple_middle(b)
+
+
+static func _near_temple(b: StageBrush) -> void:
+	StageRooms.paint_temple_near(b)
+
+
+static func _ground_temple(b: StageBrush) -> void:
+	StageRooms.paint_temple_ground(b)
+
+
+static func _far_tent(b: StageBrush) -> void:
+	StageRooms.paint_tent_far(b)
+
+
+static func _mid_tent(b: StageBrush) -> void:
+	StageRooms.paint_tent_middle(b)
+
+
+static func _near_tent(b: StageBrush) -> void:
+	StageRooms.paint_tent_near(b)
+
+
+static func _ground_tent(b: StageBrush) -> void:
+	StageRooms.paint_tent_ground(b)
+
+
 # --- Ground ---
 
 static func _ground_pass(b: StageBrush) -> void:
@@ -223,6 +300,9 @@ static func _ground_leaves(b: StageBrush) -> void:
 	for index: int in 90:
 		var at := Vector2(b.dice.randf_range(-190, 190), b.dice.randf_range(-6, 44))
 		b.oval(at, Vector2(b.dice.randf_range(1.5, 3.2), 0.6), b.light.lit(Color("a8a45a")))
+	for index: int in 90:
+		var at := Vector2(b.dice.randf_range(-260, 260), b.dice.randf_range(StageBrush.GROUND_TOP + 1.0, -6.0))
+		b.oval(at, Vector2(b.dice.randf_range(1.5, 3.2), 0.6) * StageBrush.get_size_at(at.y), b.light.lit(Color("a8a45a")))
 
 
 static func _ground_woods(b: StageBrush) -> void:
@@ -232,22 +312,22 @@ static func _ground_woods(b: StageBrush) -> void:
 static func _ground_flags(b: StageBrush) -> void:
 	var stone := b.light.lit(Color("8b8678"))
 	b.floor_plane(stone)
-	for row: float in [-4.0, 5.0, 17.0, 33.0, 54.0]:
+	for row: float in [-24.5, -21.6, -18.2, -14.2, -9.6, -4.0, 5.0, 17.0, 33.0, 54.0]:
 		b.line(Vector2(-StageBrush.REACH, row), Vector2(StageBrush.REACH, row), stone.darkened(0.2), 0.7)
-	for index: int in 25:
-		var x := (index - 12) * 19.0
-		b.line(Vector2(x * 0.86, -9), Vector2(x * 1.9, 80), stone.darkened(0.2), 0.6)
+	for index: int in 61:
+		var x := (index - 30) * 19.0
+		b.line(Vector2(StageBrush.get_x_at(x, StageBrush.GROUND_TOP), StageBrush.GROUND_TOP), Vector2(StageBrush.get_x_at(x, 80.0), 80), stone.darkened(0.2), 0.6)
 
 
 static func _ground_tiles(b: StageBrush) -> void:
 	var tile := b.light.lit(Color("6b4436"))
 	b.floor_plane(tile)
-	b.poly(PackedVector2Array([Vector2(-34, -9), Vector2(34, -9), Vector2(96, 120), Vector2(-96, 120)]), b.light.lit(Color("a83226")))
+	b.poly(PackedVector2Array([Vector2(-26, StageBrush.GROUND_TOP), Vector2(26, StageBrush.GROUND_TOP), Vector2(96, 120), Vector2(-96, 120)]), b.light.lit(Color("a83226")))
 	for side: float in [-1.0, 1.0]:
-		b.line(Vector2(side * 31, -9), Vector2(side * 88, 120), b.light.lit(Palette.GOLD), 1.6)
+		b.line(Vector2(side * 23.5, StageBrush.GROUND_TOP), Vector2(side * 88, 120), b.light.lit(Palette.GOLD), 1.6)
 
 
 static func _ground_bank(b: StageBrush) -> void:
-	b.floor_plane(b.light.lit(Color("b3a274")), -5.0)
+	b.floor_plane(b.light.lit(Color("b3a274")))
 	b.stones(44, b.light.lit(Color("8d8672")))
 	b.grass(20, b.light.near.lerp(b.light.ground, 0.4))
