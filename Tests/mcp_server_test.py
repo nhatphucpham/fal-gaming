@@ -2,9 +2,10 @@
 """Test of Tools/mcp_server.py with a real engine: both protocol eras, every
 tool, mistakes, and that nothing but messages reaches stdout.
 
-    python3 Tests/mcp_server_test.py --godot path/to/godot
+    python3 Tests/mcp_server_test.py --godot path/to/godot [--films folder]
 
-Saves one script to the studio's folder and removes it again.
+Saves one script to the studio's folder and removes it again. With --films, on
+a machine with a screen, it also exports a film there and cancels another.
 """
 
 import argparse
@@ -15,12 +16,13 @@ import sys
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT_NAME = "mcp_server_test_script"
+MAX_LOOKS = 15
 MODERN = {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}}
 
 
 class Client:
-    def __init__(self, godot):
-        command = [sys.executable, os.path.join(PROJECT, "Tools", "mcp_server.py")] + (["--godot", godot] if godot else [])
+    def __init__(self, godot, films=None):
+        command = [sys.executable, os.path.join(PROJECT, "Tools", "mcp_server.py")] + (["--godot", godot] if godot else []) + (["--films", films] if films else [])
         self.server = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
         self.last_id = 0
 
@@ -49,7 +51,7 @@ def test_protocol(client):
     found = client.request("server/discover", MODERN)["result"]
     assert found["resultType"] == "complete" and found["supportedVersions"] == ["2026-07-28"], found
     listed = client.request("tools/list", MODERN)["result"]
-    assert listed["resultType"] == "complete" and "ttlMs" in listed and len(listed["tools"]) == 8, listed
+    assert listed["resultType"] == "complete" and "ttlMs" in listed and len(listed["tools"]) == 11, listed
     assert "resultType" not in client.request("tools/list")["result"]
     old = {"_meta": {"io.modelcontextprotocol/protocolVersion": "1900-01-01"}}
     assert client.request("tools/list", old)["error"]["code"] == -32022
@@ -98,12 +100,50 @@ def test_writing(client):
     assert client.call("check_screenplay")[0]
 
 
+def test_export_mistakes(client):
+    assert client.call("check_export")[0], "nothing was started"
+    assert client.call("cancel_export")[0]
+    assert client.call("export_film", name="no_such_script")[0]
+    assert client.call("export_film", name="ke_giu_cua_ai", size=99)[0]
+
+
+def test_export(client, films):
+    film = {
+        "format": "falemag.screenplay", "version": 1, "title": "Thử xuất phim", "frame": "ngang",
+        "cast": [{"name": "Lan", "traits": ["nữ", "kiếm"]}],
+        "scenes": [{"place": "đèo núi", "steps": [{"who": "Lan", "act": "vào", "spot": "trái"}, {"wait": 2}]}],
+    }
+    is_error, saved = client.call("save_screenplay", name=SCRIPT_NAME, screenplay=film, overwrite=True)
+    assert not is_error and saved["saved"], saved
+    try:
+        is_error, answer = client.call("export_film", name=SCRIPT_NAME, size=360)
+        assert not is_error and answer["estimated_seconds"] > 1 and "text" not in answer, answer
+        assert client.call("export_film", name=SCRIPT_NAME)[0], "one film at a time"
+        for _ in range(MAX_LOOKS):
+            is_error, answer = client.call("check_export")
+            if is_error or answer["state"] == "done":
+                break
+        assert not is_error and answer["state"] == "done", answer
+        assert (answer["width"], answer["height"]) == (640, 360) and os.path.getsize(answer["path"]) > 10000, answer
+        assert client.call("check_export")[1] == answer, "the answer stays"
+        before = sorted(os.listdir(films))
+        client.call("export_film", name=SCRIPT_NAME, size=1080)
+        assert client.call("cancel_export")[1]["state"] == "cancelled"
+        assert sorted(os.listdir(films)) == before, "a cancelled film leaves nothing"
+    finally:
+        os.remove(saved["path"])
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--godot")
-    client = Client(parser.parse_args().godot)
-    for test in (test_protocol, test_words, test_writing):
+    parser.add_argument("--films")
+    arguments = parser.parse_args()
+    client = Client(arguments.godot, arguments.films)
+    for test in (test_protocol, test_words, test_writing, test_export_mistakes):
         test(client)
+    if arguments.films:
+        test_export(client, arguments.films)
     client.server.stdin.close()
     assert client.server.wait(timeout=10) == 0
     print("mcp_server_test: OK")

@@ -20,6 +20,19 @@ static func play_music(id: StringName, extra_db: float = 0.0) -> void:
 		AudioService.instance.play_music(id, extra_db)
 
 
+## The sound track being made now, which gets what is played instead of the
+## speakers; null outside a step of a FilmExport.
+static func get_film() -> FilmSound:
+	return AudioService.instance.film if AudioService.instance != null else null
+
+
+## Sends what is played from now on to a film's sound track, not to the
+## speakers; null ends that.
+static func set_film(film: FilmSound) -> void:
+	if AudioService.instance != null:
+		AudioService.instance.film = film
+
+
 ## Battle speed 1, 2 or 4: effects pitch up a little with it.
 static func set_battle_speed(speed: int) -> void:
 	if AudioService.instance != null:

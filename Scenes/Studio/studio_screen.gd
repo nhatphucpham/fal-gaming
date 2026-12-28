@@ -445,7 +445,11 @@ func _lay_over(sheet: StudioSheet) -> void:
 
 
 func _open_export() -> void:
-	_say_coming()
+	if not _is_ready_to_play:
+		# The page already says what is wrong, or that it is loading.
+		return
+	_pause()
+	add_child(ExportSheet.new(screenplay))
 
 
 func _say_coming() -> void:

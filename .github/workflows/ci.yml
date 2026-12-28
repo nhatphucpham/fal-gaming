@@ -149,6 +149,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/voice_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_draft_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/film_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_json_test.gd
           python3 Tests/mcp_server_test.py --godot "$GODOT"
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_test.gd
@@ -196,6 +197,54 @@ jobs:
           GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64"
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tools/perf_probe.gd -- --budget=Docs/perf_budget.json --summary="$GITHUB_STEP_SUMMARY"
           xvfb-run -a -s "-screen 0 400x700x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --resolution 360x640 --path "$GITHUB_WORKSPACE" --script res://Tools/perf_probe.gd -- --budget=Docs/perf_budget.json --summary="$GITHUB_STEP_SUMMARY"
+
+  # Films are written with the encoders of Windows there (Media Foundation),
+  # which only a Windows machine can try.
+  windows-film:
+    name: Film on Windows
+    needs: native
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+      - name: Download Windows library
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: falemag-windows-x86_64
+          path: bin
+      - name: Install Godot 4.7.2
+        run: |
+          curl --fail --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
+          echo "731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953  godot.zip" | sha256sum --check
+          # Windows' own tar opens zip files; Git Bash has no unzip.
+          /c/Windows/System32/tar.exe -xf godot.zip -C "$RUNNER_TEMP"
+          rm godot.zip
+      - name: Write a film
+        run: |
+          mkdir -p .godot && echo "res://falemag.gdextension" > .godot/extension_list.cfg
+          GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_win64_console.exe"
+          "$GODOT" --headless --editor --path . --import
+          "$GODOT" --headless --path . --script res://Tests/film_test.gd -- --needs-encoder
+      # The runner draws in software through Direct3D (ANGLE).
+      - name: Film the sample screenplay
+        timeout-minutes: 15
+        run: |
+          GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_win64_console.exe"
+          "$GODOT" --rendering-driver opengl3_angle --audio-driver Dummy --resolution 90x160 --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_cua_ai.txt films 360
+      # As an agent does it, with the window minimized.
+      - name: Film over MCP
+        timeout-minutes: 10
+        run: python Tests/mcp_server_test.py --godot "$RUNNER_TEMP/Godot_v4.7.2-stable_win64_console.exe" --films films/mcp
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: falemag-windows-film
+          path: films/**/*.mp4
+          retention-days: 7
+          if-no-files-found: error
 
   android:
     needs: godot
