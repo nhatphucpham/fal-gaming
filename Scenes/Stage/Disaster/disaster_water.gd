@@ -436,8 +436,6 @@ func _paint_breaking(pen: FxPen, d: StageDisaster) -> void:
 	var level := get_level(d, 0.0)
 	var tall := lerpf(lerpf(FIRST, TALLEST, up), level, FxPen.out(down))
 	var thick := smoothstep(0.0, 0.22, d.part(WAVE_OVER - 0.02, WAVE_FULL)) * (1.0 - smoothstep(0.35, 1.0, down))
-	var foam := _get_foam(d)
-	var colors := _get_colors(d)
 	_paint_wall(pen, d, 0.0, tall, thick, 90.0)
 	_paint_churn(pen, d, tall, thick, -1.0 if down <= 0.0 else 1.0)
 
@@ -456,8 +454,8 @@ func _paint_churn(pen: FxPen, d: StageDisaster, tall: float, thick: float, way: 
 		var at := Vector2((FxPen.rnd(m) - 0.5) * 2.5 * d.reach, lerpf(FOOT, -tall, FxPen.rnd(m + 2.0)) + way * 50.0 * s)
 		if at.y < -tall + 8.0:
 			continue
-		var radius := (14.0 + 26.0 * FxPen.rnd(m + 4.0)) * (0.6 + 0.6 * s)
-		pen.haze(at, radius, foam.lerp(colors[0], 0.35 * FxPen.rnd(m + 5.0)), 0.75 * thick * sin(PI * s), 0.75)
+		var radius := (26.0 + 46.0 * FxPen.rnd(m + 4.0)) * (0.6 + 0.6 * s)
+		pen.haze(at, radius, foam.lerp(colors[0], 0.35 * FxPen.rnd(m + 5.0)), 0.34 * thick * sin(PI * s), 0.6)
 	for index: int in 40:
 		var n := index + 900.0
 		var turn := d.time * (1.0 + 0.6 * FxPen.rnd(n)) + FxPen.rnd(n + 1.0)
