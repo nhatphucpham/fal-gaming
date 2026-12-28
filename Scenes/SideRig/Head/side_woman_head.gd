@@ -36,11 +36,10 @@ func _prepare() -> void:
 
 func _paint_locks() -> void:
 	if view == View.SIDE and _s.look.hairdo == null and not (_s.is_short_haired or cut.is_bald or cut.covers_ears):
-		# The lock is a strand of the figure's space, not of the head's.
-		var before := _brush.canvas.transform
+		# It hangs in the figure's space, not in the head's.
 		_brush.canvas.transform = _brush.place
 		SideClothPainter.paint_lock(_brush, _s, get_place(), [skull.face_side, cut.side[0]])
-		_brush.canvas.transform = before
+		_move(get_place())
 
 
 # How far the hair's end hangs ahead of its root.

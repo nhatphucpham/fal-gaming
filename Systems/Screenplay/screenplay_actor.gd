@@ -57,6 +57,15 @@ func is_mounted() -> bool:
 	return mount_id != &""
 
 
+func copy() -> ScreenplayActor:
+	var other := ScreenplayActor.new()
+	for property: Dictionary in get_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var value: Variant = get(property["name"])
+			other.set(property["name"], value.duplicate() if value is Array else value)
+	return other
+
+
 ## The TTS voice, picked by gender when the script names none.
 func get_voice() -> String:
 	return voice if voice != "" else DEFAULT_VOICES[gender]

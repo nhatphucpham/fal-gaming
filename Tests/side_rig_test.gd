@@ -330,8 +330,10 @@ func _check_painting(motion: SideMotion, look: SideLook, face: SideFace, what: S
 	painter.paint(motion.frame, motion.strands.points, look, face)
 	var count := painter.canvas.get_triangle_count()
 	_check(count > 1500 and count < MOST_TRIANGLES, "%s is %d triangles" % [what, count])
+	# Nothing floats over somebody who only stands there.
+	var highest := 115.0 if motion.clip_id == &"clip.stand" else 260.0
 	for point: Vector2 in painter.canvas.get_points():
-		if not point.is_finite() or absf(point.x) > 330.0 or absf(point.y) > 260.0:
+		if not point.is_finite() or absf(point.x) > 330.0 or absf(point.y) > highest:
 			_check(false, "%s paints at %s" % [what, point])
 			break
 	painter.canvas.clear()

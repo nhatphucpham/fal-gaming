@@ -148,6 +148,12 @@ const SEATED: Array[StringName] = [
 	&"clip.elder_laugh", &"clip.elder_cry", &"clip.cough", &"clip.elder_cough", &"clip.stroke_beard", &"clip.scold",
 	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think",
 ]
+## Gestures that can be made astride a statue: children sit there.
+const PERCHED: Array[StringName] = [
+	&"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.cheer", &"clip.laugh", &"clip.cry", &"clip.think", &"clip.look", &"clip.call",
+	&"clip.child_wave", &"clip.child_clap", &"clip.child_cheer", &"clip.child_laugh", &"clip.child_cry", &"clip.child_sulk", &"clip.child_pinwheel", &"clip.child_bow",
+	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think", &"clip.elder_laugh", &"clip.elder_cry",
+]
 ## Done in every posture: reading.
 const ANYWHERE: Array[StringName] = [&"clip.read", &"clip.child_read", &"clip.read_letter"]
 ## What a figure does low down, by posture: the hip and feet of it ("y" and
@@ -171,6 +177,10 @@ const _LOW: Dictionary[SideMotion.Posture, Dictionary] = {
 		"pose": {"y": 0, "hy": 29.8, "hx": -4.0, "fx": 17.0, "fy": 0, "fa": 0, "gx": 22.0, "gy": 0, "ga": 0, "table": 5, "set": 1},
 		"own": [&"clip.sit_table", &"clip.at_table", &"clip.eat_table", &"clip.dine", &"clip.table_drink"], "gestures": SEATED, "rest": &"clip.at_table", "up": &"clip.leave_table",
 		"instead": {&"clip.eat": &"clip.eat_table", &"clip.dine": &"clip.eat_table", &"clip.drink": &"clip.table_drink", &"clip.elder_drink": &"clip.table_drink"},
+	},
+	SideMotion.Posture.PERCHED: {
+		"pose": SideClimbClips.PERCHED, "own": [&"clip.climb_on", &"clip.perched"], "gestures": PERCHED, "rest": &"clip.perched", "up": &"clip.climb_off",
+		"instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl", &"clip.sit": &"clip.perched", &"clip.child_wave": &"clip.perched_wave"},
 	},
 }
 

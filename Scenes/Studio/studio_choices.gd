@@ -21,6 +21,7 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 	],
 	"STUDIO_ACTIONS_BODY": [
 		&"act.kneel_both", &"act.kneel", &"act.sit", &"act.sit_table", &"act.huddle", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
+		&"act.climb_on", &"act.climb_over", &"act.climb_down", &"act.climb_out", &"act.mount", &"act.dismount",
 	],
 	"STUDIO_ACTIONS_LIFE": [
 		&"act.read", &"act.read_letter", &"act.write", &"act.fan", &"act.drink", &"act.recite", &"act.eat", &"act.dine", &"act.chew", &"act.thread", &"act.sweep", &"act.pray", &"act.stroke_beard",

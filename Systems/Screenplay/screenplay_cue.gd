@@ -53,7 +53,8 @@ var count: int = 0
 var crowd_id: StringName = &""
 ## Of a prop: that it is one more or goes away (empty: it is put there), how
 ## `target` carries it (empty: as such a thing is carried) and what it is put
-## on. A camera cue has the prop it looks at in `prop_id`.
+## on. A camera cue has the prop it looks at in `prop_id`, an action what is
+## climbed.
 var way_id: StringName = &""
 var hold_id: StringName = &""
 var prop_id: StringName = &""
@@ -99,6 +100,14 @@ var goes_on: bool = false
 var came_on: bool = false
 ## Where the middle of the stage is by then: long walks take it along.
 var origin_x: float = 0.0
+## Where the prop stands that is climbed, and which; whether it stands there
+## without having been asked for.
+var climbed_id: StringName = &""
+var climbed_x: float = 0.0
+var brings_prop: bool = false
+## The horse that is got on or down from, and who the actor is afterwards.
+var horse_name: String = ""
+var becomes: ScreenplayActor
 var is_running: bool = false
 var is_sprinting: bool = false
 var is_skipping: bool = false
@@ -129,6 +138,11 @@ func clear_plan() -> void:
 	goes_on = false
 	came_on = false
 	origin_x = 0.0
+	climbed_id = &""
+	climbed_x = 0.0
+	brings_prop = false
+	horse_name = ""
+	becomes = null
 	is_running = false
 	is_sprinting = false
 	is_skipping = false

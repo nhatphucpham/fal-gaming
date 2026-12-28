@@ -29,7 +29,7 @@ const TURNS: Dictionary[View, StringName] = {View.FRONT: &"act.face_us", View.BA
 const EYES_PREFIX: String = "fx.eyes_"
 ## Not strikes, but nothing to see without an opponent.
 const DUELS: Array[StringName] = [&"act.skill", &"act.block", &"act.sword_wave", &"act.palm", &"act.chant"]
-const COMING: Array[StringName] = [&"act.appear"]
+const COMING: Array[StringName] = [&"act.appear", &"act.climb_out"]
 
 
 class Group:
@@ -114,6 +114,8 @@ func write(cue: ScreenplayCue) -> String:
 	elif COMING.has(cue.id):
 		script.append_array([_say(cue.id, &"spot.center")])
 	else:
+		if move == StageActions.Move.CLIMB:
+			script.append(WIDE_LINE)
 		script.append(_say(&"act.stand", &"spot.left" if is_fight else &"spot.center"))
 		if is_fight:
 			script.append("%s đứng sẵn bên phải" % _partner)

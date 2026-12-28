@@ -2,10 +2,14 @@ name: CI
 
 # Branch pushes are built through their pull request, so a push builds only on
 # master. That keeps one run per commit instead of two.
+# A pull request gets the short run: the Linux library and the tests, with one
+# body in the slowest of them. Everything else runs on master, on a pull
+# request that touches what it covers (see the scope job), and by hand.
 on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
 
 # A newer commit on a pull request cancels the run for the older one. Runs on
 # master get a group of their own, so no build is cancelled or left waiting
@@ -24,28 +28,49 @@ env:
 # 26.04 (actions/runner-images#14748), which would change the compiler, glibc
 # and preinstalled Android SDK under the build. Move to a newer image on purpose.
 jobs:
+  scope:
+    name: Scope
+    runs-on: ubuntu-24.04
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+      libraries: ${{ steps.scope.outputs.libraries }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Choose between the short run and the full one
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # What the Linux tests cannot vouch for: C++, exports and films.
+          FULL_PATHS: ^(Native/|SConstruct$|\.gitmodules$|falemag\.gdextension$|export_presets\.cfg$|Systems/Film/|Scenes/Stage/film_export\.gd$|Tools/(export_film\.gd|web_cache_bust\.py)$|Tests/(film_test\.gd|mcp_server_test\.py)$)
+          LINUX: |
+            {"name": "linux-x86_64", "os": "ubuntu-24.04", "flags": "platform=linux arch=x86_64"}
+          OTHERS: |
+            {"name": "windows-x86_64", "os": "windows-latest", "flags": "platform=windows arch=x86_64"}
+            {"name": "android-arm64", "os": "ubuntu-24.04", "flags": "platform=android arch=arm64 ndk_version=28.1.13356709"}
+            {"name": "android-arm32", "os": "ubuntu-24.04", "flags": "platform=android arch=arm32 ndk_version=28.1.13356709"}
+            {"name": "web-wasm32", "os": "ubuntu-24.04", "flags": "platform=web threads=no"}
+        run: |
+          full=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            changed="$(git -c core.quotePath=false diff --name-only "$BASE_SHA...$HEAD_SHA")"
+            grep -Eq "$FULL_PATHS" <<< "$changed" || full=false
+          fi
+          libraries="$LINUX"
+          if [ "$full" = true ]; then libraries="$LINUX$OTHERS"; fi
+          echo "full=$full" | tee -a "$GITHUB_OUTPUT"
+          echo "libraries=$(jq --slurp --compact-output . <<< "$libraries")" | tee -a "$GITHUB_OUTPUT"
+
   native:
     name: Native (${{ matrix.name }})
+    needs: scope
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: linux-x86_64
-            os: ubuntu-24.04
-            flags: platform=linux arch=x86_64
-          - name: windows-x86_64
-            os: windows-latest
-            flags: platform=windows arch=x86_64
-          - name: android-arm64
-            os: ubuntu-24.04
-            flags: platform=android arch=arm64 ndk_version=28.1.13356709
-          - name: android-arm32
-            os: ubuntu-24.04
-            flags: platform=android arch=arm32 ndk_version=28.1.13356709
-          - name: web-wasm32
-            os: ubuntu-24.04
-            flags: platform=web threads=no
+        include: ${{ fromJSON(needs.scope.outputs.libraries) }}
     defaults:
       run:
         shell: bash
@@ -97,7 +122,7 @@ jobs:
           if-no-files-found: error
 
   godot:
-    needs: native
+    needs: [scope, native]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -118,6 +143,8 @@ jobs:
           echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $RUNNER_TEMP/godot.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
       - name: Import and test project
+        env:
+          FULL: ${{ needs.scope.outputs.full }}
         run: |
           # Godot 4.7.2 crashes on exit when the first import of a fresh checkout
           # discovers a GDExtension. Listing the extension up front makes the
@@ -144,11 +171,19 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_cut_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_layout_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_rig_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_combination_test.gd
+          # Every body takes minutes, so each has a process of its own; NONE is
+          # what the test does without them. The short run tries one body.
+          BODIES="NONE WOMAN"
+          if [ "$FULL" = true ]; then
+            BODIES="NONE $(sed -n 's/^enum Kind {\(.*\)}$/\1/p' Scenes/SideRig/side_bodies.gd | tr -d ,)"
+          fi
+          [[ "$BODIES" == *WOMAN* ]]
+          printf -- '--body=%s\n' $BODIES | xargs -n 1 -P 4 "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_combination_test.gd --
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_casting_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_child_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_shield_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_rest_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/climb_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_stout_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/beast_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/perf_budget_test.gd
@@ -175,7 +210,8 @@ jobs:
   # which only a Windows machine can try.
   windows-film:
     name: Film on Windows
-    needs: native
+    needs: [scope, native]
+    if: needs.scope.outputs.full == 'true'
     runs-on: windows-latest
     defaults:
       run:
@@ -220,7 +256,8 @@ jobs:
           if-no-files-found: error
 
   android:
-    needs: godot
+    needs: [scope, godot]
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -284,7 +321,8 @@ jobs:
           if-no-files-found: error
 
   web:
-    needs: godot
+    needs: [scope, godot]
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

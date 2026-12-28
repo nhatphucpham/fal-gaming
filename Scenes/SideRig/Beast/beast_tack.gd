@@ -72,6 +72,14 @@ static func paint_bridle(pen: BeastPen, frame: BeastFrame, hand: Vector2) -> voi
 	pen.leave()
 
 
+## Everything on a horse that waits for its rider.
+static func paint_waiting(pen: BeastPen, frame: BeastFrame) -> void:
+	const HANGING := Vector2(8.0, 31.0)
+	paint_saddle(pen, frame)
+	paint_bridle(pen, frame, get_pommel(frame))
+	paint_stirrup(pen, get_seat(frame) * HANGING)
+
+
 ## Under a foot whose ankle is at `ankle`.
 static func paint_stirrup(pen: BeastPen, ankle: Vector2) -> void:
 	var tread := PackedVector2Array([ankle + Vector2(-5.4, 4.8), ankle + Vector2(3.6, 4.8)])

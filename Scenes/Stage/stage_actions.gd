@@ -7,8 +7,9 @@ extends RefCounted
 
 ## How an action moves its actor: nowhere, in from a wing, out to a wing,
 ## to a spot or another actor, up to its target to strike, or thrown
-## backwards by a blow, or along the road for as long as the script says.
-enum Move { NONE, ENTER, EXIT, GO, STRIKE, THROWN, TRAVEL }
+## backwards by a blow, along the road for as long as the script says, or up
+## to a thing and over, onto or into it.
+enum Move { NONE, ENTER, EXIT, GO, STRIKE, THROWN, TRAVEL, CLIMB }
 
 const SECONDS: String = "seconds"
 const MOVE: String = "move"
@@ -125,6 +126,12 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.scold": {"seconds": 0.8},
 	&"act.sweep": {"seconds": 1.4},
 	&"act.voice": {"seconds": 1.5},
+	&"act.climb_on": {"seconds": 1.9, "move": Move.CLIMB},
+	&"act.climb_over": {"seconds": 2.8, "move": Move.CLIMB},
+	&"act.climb_down": {"seconds": 1.7, "move": Move.CLIMB},
+	&"act.climb_out": {"seconds": 2.0, "move": Move.CLIMB},
+	&"act.mount": {"seconds": 2.4, "move": Move.CLIMB},
+	&"act.dismount": {"seconds": 1.9, "move": Move.CLIMB},
 	&"act.graze": {"seconds": 3.0},
 	&"act.lie": {"seconds": 1.4},
 	&"act.creep": {"seconds": 0.15, "move": Move.GO},
@@ -227,9 +234,10 @@ static func is_cut(action_id: StringName, actor: ScreenplayActor) -> bool:
 	return not BLUNT_CLASSES.has(actor.class_id) and not is_push and not is_ranged(action_id, actor)
 
 
-## Can only be seen from the stage's side: a blow and what it throws.
+## Can only be seen from the stage's side: a blow and what
+## it throws, and a climb.
 static func is_from_side(action_id: StringName) -> bool:
-	return ACTIONS[action_id].has(STRIKES) or action_id == &"act.skill"
+	return ACTIONS[action_id].has(STRIKES) or action_id == &"act.skill" or get_move(action_id) == Move.CLIMB
 
 
 ## Blocks the next blow. Kneeling down only does behind a shield.

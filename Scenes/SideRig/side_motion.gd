@@ -12,9 +12,9 @@ extends RefCounted
 ## [/codeblock]
 
 enum Gait { NONE, WALK, RUN, SKIP, SNEAK }
-## Gestures can be made on one knee, on a bench, at a table or on both knees;
-## see SideGestures.
-enum Posture { STANDING, KNEELING, SEATED, AT_TABLE, ON_KNEES }
+## Gestures can be made on one knee, on a bench, at a table, on both knees or
+## astride a statue; see SideGestures.
+enum Posture { STANDING, KNEELING, SEATED, AT_TABLE, ON_KNEES, PERCHED }
 
 const STEPS_PER_SEC: float = 120.0
 const STEP_SEC: float = 1.0 / STEPS_PER_SEC
@@ -87,6 +87,8 @@ var is_frozen: bool = false
 var carried: SideCarried
 ## On horseback: holds the figure in the saddle.
 var seat: SideSeat
+## On its way up, over or down something, or on top of it.
+var climb: SideClimb
 ## Where it is looked at from, in degrees: 0 from its side, 90 from before
 ## it, -90 from behind.
 var view_aim: float = 0.0:
@@ -223,6 +225,11 @@ func has_ended() -> bool:
 	return gait == Gait.NONE and _loop_frames <= 0.0 and _clip_frame >= _keys.total_frames
 
 
+## Frames of the present clip that are over, and those still to come.
+func get_frames() -> Vector2:
+	return Vector2(_clip_frame, maxf(_keys.total_frames - _clip_frame, 0.0))
+
+
 ## Seconds between two footfalls at the last step's speed, which is slow
 ## while setting off; 0 when no foot falls.
 func get_step_sec() -> float:
@@ -265,6 +272,10 @@ func _tick(moved: float) -> void:
 		_arms.reset()
 	if shown.v[SidePose.SHAKE] > 0.0:
 		SideArms.shiver(shown, _steps * STEP_SEC * CLIP_FPS)
+	if climb != null:
+		# What it holds on to does not turn with it.
+		shown.v[SidePose.AIM] = 0.0
+		shown.v[SidePose.YAW] = 0.0
 	shown.v[SidePose.AIM] += view_aim
 	_going = move_toward(_going, float(gait != Gait.NONE), STEP_SEC / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
@@ -274,6 +285,10 @@ func _tick(moved: float) -> void:
 	shown.v[SidePose.X] *= reach * body.way_scale
 	shown.v[SidePose.Y] *= body.way_scale
 	_close_in(shown)
+	if climb != null:
+		climb.lay(shown, body, clip_id, _clip_frame, STEP_SEC)
+		if climb.is_over():
+			climb = null
 	if seat != null:
 		seat.lay(shown, body, STEP_SEC)
 	_shown_reach = reach

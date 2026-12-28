@@ -46,6 +46,8 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.shock": &"clip.shock", &"act.gasp": &"clip.gasp", &"act.collapse": &"clip.collapse",
 	&"act.grieve": &"clip.grieve", &"act.clutch_head": &"clip.clutch_head", &"act.wail": &"clip.wail",
 	&"act.stroke_beard": &"clip.stroke_beard", &"act.scold": &"clip.scold", &"act.sweep": &"clip.sweep",
+	&"act.climb_on": &"clip.climb_on", &"act.climb_over": &"clip.climb_over", &"act.climb_down": &"clip.climb_down", &"act.climb_out": &"clip.climb_out",
+	&"act.mount": &"clip.mount", &"act.dismount": &"clip.dismount",
 	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage", &"act.rune": &"clip.point", &"act.light": &"clip.point",
 }
 ## What a harmless body (SideBody.is_harmless) does instead of a fight: no
@@ -57,6 +59,7 @@ const CALM: Dictionary[StringName, StringName] = {
 	&"act.hit_face": &"clip.shock", &"act.hit_belly": &"clip.shock", &"act.hit_back": &"clip.shock", &"act.knocked_back": &"clip.child_trip", &"act.wounded": &"clip.collapse",
 	&"act.bash": &"clip.rage", &"act.stab": &"clip.rage", &"act.parry": &"clip.tremble", &"act.brace": &"clip.tremble",
 	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage", &"act.palm": &"clip.rage", &"act.chant": &"clip.pray",
+	&"act.mount": &"clip.climb_on", &"act.dismount": &"clip.climb_off",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
 ## its way is stretched so that blows land at any distance. In rig units.

@@ -61,6 +61,8 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> sốc`, `bịt miệng`, `khuỵu xuống`, `đau khổ`, `ôm đầu`, `gào khóc` | Shock and grief; the last four go on until the next action. `(sốc)` and `(tuyệt vọng)` are moods of a line |
 | `<tên> tỏ vẻ <cảm xúc>` | Only the face changes, without a word; also `tỏ ra`, `lộ vẻ`, `vẻ mặt`, `nét mặt`, `biểu cảm`. `Lan tỏ vẻ nghi ngờ Hùng` looks at him too. Not for animals |
 | `<tên> <hành động> (<cảm xúc>)` | The face that goes with an action: `Lan ngồi xuống (buồn)`, `Lan chém Hùng (căm hận)` |
+| `<tên> leo lên tượng`, `leo qua tường`, `chui xuống hầm`, `chui lên` | Climbs the nearest prop that can be climbed so; a prop (`leo lên dê đá`) or a place (`leo qua tường chỗ 60`) names another. Without one it stands there from the scene's beginning. `leo xuống` gets down from a statue |
+| `<tên> lên ngựa <tên ngựa>`, `xuống ngựa` | Gets on a horse of the cast (without a name the first that is free, or one nobody has spoken of) and rides it until `xuống ngựa` or the next scene. A horse with a rider does nothing by itself |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
 | `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like, and after a blow or "bị đánh văng" (where they strike from, where they land): an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
@@ -78,6 +80,9 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Chờ:` | Seconds of nothing |
 | `+` before a line | Happens together with the line before it |
 | `+1.5` before a line | Starts 1.5 seconds after the line before it does (no space after the `+`). The studio writes it when a step is dragged on the timeline |
+
+`ScreenplayMounts` knows who rides whom by now: the parser asks it what
+somebody can do, `StageTimeline` whom to show.
 
 ## Writing without the grammar
 
