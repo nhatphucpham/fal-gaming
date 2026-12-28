@@ -40,6 +40,7 @@ enum {
 	ASTRIDE, ## In the saddle: the far leg is behind the horse. SideSeat sets it.
 	WARD, ## How far a dome of light stands before the body, see SideLight.
 	SHIELD, SLUNG, SK, ST, FAN, APART, ## It has a shield; 1 on the back, 0 in the far hand; how far that is turned to us and tilted back; how far a spear leans out, seen from the front; how far the feet stand apart there.
+	ACROSS, ## How far the near arm reaches across the body to the scabbard, 0..1; see SideCross.
 	CLOSE, ## How much of the way to a target it has covered before its blows, 0..1; see SideMotion.approach.
 	COUNT,
 }

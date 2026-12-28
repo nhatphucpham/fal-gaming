@@ -109,6 +109,11 @@ func _init(clip: Array, body: SideBody, weapon: SideWeapon, first: SidePose = nu
 		_add_cues(_keys[-1])
 
 
+## The frame on which the key at `index` begins.
+func get_start(index: int) -> float:
+	return _keys[index].start
+
+
 ## The pose at `frame`, and in `free` how freely the arms trail.
 func get_pose(frame: float, free: PackedFloat32Array) -> SidePose:
 	var index := _keys.size() - 1
@@ -295,6 +300,7 @@ func _place_arm(key: KeyPose, raw: SidePose, last: SidePose, trunk: SideRig.Trun
 		hand = FREE_PLACES[hand]
 	if side == SideRig.NEAR:
 		pose.v[SidePose.KF] = hand[2] if hand is Array else 1.0
+		pose.v[SidePose.ACROSS] = 1.0 if hand is String else 0.0
 	if hand is Array:
 		var turn := 0.0 if last == null else 360.0 * roundf((last.v[SidePose.U + side] - float(hand[0])) / 360.0)
 		pose.v[SidePose.U + side] = hand[0] + turn

@@ -37,6 +37,7 @@ var is_from_side: bool = true
 var over := Node2D.new()
 
 var _place_id: StringName = &"place.mountain"
+var _time_id: StringName = &"time.day"
 var _layers: Array[Node2D] = []
 ## Each layer again beside itself, for long walks; see REPEAT_HALVES.
 var _repeats: Array[Control] = []
@@ -46,6 +47,9 @@ var _is_plain: bool = false
 var _sky: StageSky
 var _avenue: StageAvenue
 var _aerial: StageAerial
+## Each layer's scenery, for the layer and its repeats, and what it shows.
+var _scenery: Dictionary[int, ArrayMesh] = {}
+var _scenery_key: String = ""
 var _time: float = 0.0
 var _camera: StageCamera
 
@@ -67,6 +71,7 @@ func _init() -> void:
 ## `is_endless`: somebody walks along the road for long in this scene.
 func show_place(place_id: StringName, time_id: StringName, is_endless: bool = false) -> void:
 	_place_id = place_id
+	_time_id = time_id
 	_is_plain = StagePlaces.PLAIN.has(place_id)
 	_is_endless = is_endless and not _is_plain
 	light = StageLight.new(time_id)
@@ -198,10 +203,22 @@ func _draw() -> void:
 func _paint_layer(layer: Node2D, depth: int) -> void:
 	if StagePlaces.PLAIN.has(_place_id):
 		return
-	var brush := StageBrush.new(light)
-	brush.is_without_houses = is_without_houses
-	StagePlaces.paint(_place_id, depth, brush)
-	brush.finish(layer)
+	StageBrush.show_mesh(layer, _get_scenery(depth))
+
+
+# Painted when it is first seen, and kept while the place stays the same: the
+# next scene there, or the same one again, costs nothing.
+func _get_scenery(depth: int) -> ArrayMesh:
+	var key := "%s %s %s" % [_place_id, _time_id, is_without_houses]
+	if key != _scenery_key:
+		_scenery.clear()
+		_scenery_key = key
+	if not _scenery.has(depth):
+		var brush := StageBrush.new(light)
+		brush.is_without_houses = is_without_houses
+		StagePlaces.paint(_place_id, depth, brush)
+		_scenery[depth] = brush.make_mesh()
+	return _scenery[depth]
 
 
 # Three pieces of each layer, every other one mirrored so that their edges

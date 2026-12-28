@@ -104,7 +104,7 @@ func _paint_full() -> void:
 	if s.is_front:
 		_paint_upright_spear()
 	for arm: SideBrawlerArm in arms:
-		if arm.get_lead() > _AHEAD:
+		if _is_ahead(arm):
 			_paint_arm_ahead(arm, torso)
 	SideHeads.paint(_brush, s)
 	if s.is_back:
@@ -117,8 +117,13 @@ func _paint_clasp() -> void:
 			SideBrawlerArm.new(_brush, _s, side, false).paint_hand()
 
 
+# A hand at the scabbard passes before the body, however little it leads.
+func _is_ahead(arm: SideBrawlerArm) -> bool:
+	return arm.get_lead() > _AHEAD or (_s.is_front and arm.side == SideRig.NEAR and _s.v[SidePose.ACROSS] > 0.5)
+
+
 func _paint_arm_behind(arm: SideBrawlerArm) -> void:
-	if arm.get_lead() > _AHEAD:
+	if _is_ahead(arm):
 		arm.paint_upper()
 	elif arm.get_lead() < _BEHIND and arm.wrist.y - arm.elbow.y < _RAISED:
 		arm.paint_fore()

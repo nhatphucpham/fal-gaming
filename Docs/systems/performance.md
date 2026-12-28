@@ -111,6 +111,10 @@ How the pieces work:
   `UI/mesh_canvas.gd`; the figures in the native `ShapeCanvas`), since the GL
   Compatibility renderer gives every polygon, line, arc and circle its own
   draw call (only rects batch).
+- Scenery (`StageBrush`) is kept as meshes with colours in bytes and indices in
+  two (`MeshCanvas.add_to`), and round opaque shapes get their soft edge in
+  one ring (`draw_soft_polygon`). In the browser memory that was asked for once
+  is never given back, so the largest moment counts, not only what stays.
 - The timeline's strip is one mesh; while a film plays only the playhead moves.
 - The library's pictures are painted one at a time, only those in sight, only
   while no film plays, and are kept (`StillPainter`). The panels it needs are
@@ -130,6 +134,16 @@ under xvfb at 360 x 640, where frame times are meaningless.
 | studio_playing | draw calls | 245 | 243 |
 | studio_playing | CPU ms per frame (headless) | 3.6 | 3.8 |
 | both | redraws and frames changed at rest | 0 | 0 |
+
+Buffers of one scene at 1280 x 720, before and after scenery became shared
+meshes (2026-12-28):
+
+| Scene | Before, MB | After, MB |
+| --- | ---: | ---: |
+| old forest | 58.5 | 14.0 |
+| old forest, a long walk | 174.7 | 14.0 |
+| old forest from the sky | 168.5 | 10.1 |
+| village | 1.6 | 0.9 |
 
 ## How to extend
 

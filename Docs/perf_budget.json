@@ -15,13 +15,13 @@
 	"rendered": {
 		"studio_idle": {
 			"draw_calls_max": 229,
-			"primitives_max": 86000,
+			"primitives_max": 79000,
 			"nodes": 120,
 			"frames_drawn_share": 0.05
 		},
 		"studio_playing": {
 			"draw_calls_max": 246,
-			"primitives_max": 105000,
+			"primitives_max": 93500,
 			"nodes": 120
 		}
 	}

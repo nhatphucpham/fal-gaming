@@ -52,13 +52,13 @@ func _paint_near_arm(torso: SideScholarTorso) -> void:
 		SideGrip.paint_fist(_brush, _s, SideRig.FAR)
 	near.paint()
 	torso.blend_shoulder(near)
-	if SideGrip.holds(_s, SideRig.NEAR):
+	if SideGrip.holds(_s, SideRig.NEAR) or SideGrip.rests(_s):
 		SideGrip.paint_fist(_brush, _s, SideRig.NEAR)
 
 
 func _paint_fists() -> void:
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
-		if SideGrip.holds(_s, side):
+		if SideGrip.holds(_s, side) or side == SideRig.NEAR and SideGrip.rests(_s):
 			SideGrip.paint_fist(_brush, _s, side)
 
 

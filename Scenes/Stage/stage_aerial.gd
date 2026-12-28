@@ -25,6 +25,8 @@ var _upright: float = 1.0
 var _lying: float = 0.5
 var _ground := Node2D.new()
 var _tiles: Array[Node2D] = []
+## The stretch, the same on every tile; null until one is seen.
+var _stretch: ArrayMesh
 
 
 func _init() -> void:
@@ -58,6 +60,7 @@ func follow(lens: StageLens, center_x: float) -> void:
 
 
 func _repaint() -> void:
+	_stretch = null
 	_ground.queue_redraw()
 	for tile: Node2D in _tiles:
 		tile.queue_redraw()
@@ -81,6 +84,12 @@ func _paint_ground() -> void:
 
 
 func _paint_tile(tile: Node2D) -> void:
+	if _stretch == null:
+		_stretch = _paint_stretch()
+	StageBrush.show_mesh(tile, _stretch)
+
+
+func _paint_stretch() -> ArrayMesh:
 	var b := StageBrush.new(_light)
 	var ground := StageGrounds.new(_place_id, _light)
 	if ground.is_paved:
@@ -95,7 +104,7 @@ func _paint_tile(tile: Node2D) -> void:
 	var clear := (TALLEST * _upright + 14.0) / _lying
 	for row: float in FRONT_ROWS:
 		_paint_row(b, ground, row + maxf(0.0, clear - FRONT_ROWS[0]))
-	b.finish(tile)
+	return b.make_mesh()
 
 
 func _pave(b: StageBrush, ground: StageGrounds) -> void:

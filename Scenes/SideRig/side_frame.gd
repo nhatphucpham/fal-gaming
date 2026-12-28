@@ -30,6 +30,8 @@ const HELD_OUT: Dictionary[int, float] = {SideRig.SH: 2.0, SideRig.EL: 6.4, Side
 const STAGGER: Dictionary[int, float] = {SideRig.KN: 2.4, SideRig.AN: 3.6, SideRig.TOE: 3.6, SideRig.SOLE: 3.6}
 ## With a shield the blade stays in the hand's plane, out from the body.
 const BLADE: Array[int] = [SideRig.TIP, SideRig.MID]
+## The joints that move when the near arm reaches across the body.
+const REACHING: Array[int] = [SideRig.EL, SideRig.WR, SideRig.HA, SideRig.FI]
 const ARM_ENDS: Array[int] = [SideRig.WR, SideRig.WR_B, SideRig.HA, SideRig.HA_B, SideRig.FI, SideRig.FI_B]
 
 var pose: SidePose
@@ -77,6 +79,14 @@ var is_weapon_free: bool = false
 
 ## How much nearer to its own side an arm's joint is spread, by joint.
 var _spread: Dictionary[int, float] = {}
+## Where an arm that reaches across the body has its joints, sideways.
+var _crossed: Dictionary[int, float] = {}
+## How far the near arm is on its way across, 0..1, and its elbow, wrist, hand
+## and fingertips as they were before, with z to its own side.
+var across: float = 0.0
+var uncrossed := PackedVector3Array()
+## The blade is on its way in or out of the scabbard: its tip is at the mouth.
+var is_blade_sliding: bool = false
 var _hip := Vector2.ZERO
 var _spin := Vector2(1.0, 0.0)
 var _root := Vector2.ZERO
@@ -101,6 +111,7 @@ func _init(solved_pose: SidePose, of_body: SideBody) -> void:
 	_place_head()
 	_find_view()
 	_adjust_for_view()
+	_reach_across()
 	_stay_above_ground()
 	if pose.v[SidePose.SHIELD] > 0.0 and pose.v[SidePose.HOLD] <= 0.0:
 		_keep_blade_up()
@@ -214,7 +225,8 @@ func _place_sword() -> void:
 	elif v[SidePose.BARE] <= 0.0 and v[SidePose.SHEATHED] <= 0.0 and v[SidePose.PULL] <= 0.0:
 		blade += _pass_haft_under(blade, body.hilt_length - body.guard_at.x, 1.0 - v[SidePose.DUO])
 	var hand := local[SideRig.HA]
-	local[SideRig.TIP] = trunk.mouth if v[SidePose.PULL] > 0.0 else hand + SideRig.dir(blade, SideRig.BLADE)
+	is_blade_sliding = v[SidePose.PULL] > 0.0
+	local[SideRig.TIP] = trunk.mouth if is_blade_sliding else hand + SideRig.dir(blade, SideRig.BLADE)
 	local[SideRig.MID] = hand + SideRig.dir(blade, 15.0)
 	if v[SidePose.DUO] > 0.0:
 		_hold_with_both(hand + SideRig.dir(blade + 180.0, PAIR), v[SidePose.DUO])
@@ -311,6 +323,49 @@ func _hold_scabbard(weight: float) -> void:
 	local[SideRig.FI_B] = local[SideRig.FI_B].lerp(grip + SideRig.dir(bones.y, 2.5), weight)
 
 
+# The near hand goes to the scabbard at the far hip and takes the sword along.
+func _reach_across() -> void:
+	const LET_GO: float = 4.0
+	var v := pose.v
+	# Lets go early, so that a blow out of the scabbard has its full reach.
+	var weight := pow(v[SidePose.ACROSS], LET_GO)
+	if weight <= 0.0 or v[SidePose.BARE] > 0.0 or v[SidePose.SHIELD] > 0.0 or v[SidePose.HOLD] > 0.0:
+		return
+	across = weight
+	var mouth := _with_aside(SideRig.MOUTH)
+	var axis := (_with_aside(SideRig.SCABBARD_END) - mouth).normalized()
+	var hand := Vector3(local[SideRig.HA].x, local[SideRig.HA].y, mouth.z)
+	var arm := SideCross.reach(_with_aside(SideRig.SH), hand, mouth, axis, is_blade_sliding, body)
+	var before := local[SideRig.HA]
+	for index: int in REACHING.size():
+		var joint := REACHING[index]
+		uncrossed.append(_with_aside(joint))
+		var place := uncrossed[index].lerp(arm[index], weight)
+		local[joint] = Vector2(place.x, place.y)
+		_crossed[joint] = place.z
+	var moved := local[SideRig.HA] - before
+	if not is_blade_sliding:
+		local[SideRig.TIP] += moved
+		is_blade_sliding = weight > 0.5 and _is_in_scabbard()
+	local[SideRig.MID] += moved
+	for joint: int in BLADE:
+		_crossed[joint] = _crossed[SideRig.HA]
+	if is_blade_sliding:
+		local[SideRig.TIP] = trunk.mouth
+
+
+# The point is past the scabbard's mouth and the blade lies along it.
+func _is_in_scabbard() -> bool:
+	const ALONG: float = 0.94
+	var axis := SideRig.dir(trunk.scabbard_angle, 1.0)
+	var blade := local[SideRig.TIP] - local[SideRig.HA]
+	return blade.normalized().dot(axis) > ALONG and (local[SideRig.TIP] - trunk.mouth).dot(axis) > 0.0
+
+
+func _with_aside(joint: int) -> Vector3:
+	return Vector3(local[joint].x, local[joint].y, _get_aside(joint))
+
+
 # A body that tips over swings its feet through the ground: it is lifted by
 # as much. A little below the line is right, the near foot stands there.
 func _stay_above_ground() -> void:
@@ -358,6 +413,8 @@ func _project_all() -> void:
 
 
 func _get_aside(joint: int) -> float:
+	if _crossed.has(joint):
+		return _crossed[joint]
 	var v := pose.v
 	var duo := v[SidePose.DUO]
 	var z: float = body.depth[joint] + _spread.get(joint, 0.0)
