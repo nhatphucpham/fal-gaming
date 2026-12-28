@@ -49,7 +49,7 @@ func _init() -> void:
 	_words = ScreenplayVocabulary.load_default()
 	_traits = ScreenplayTraits.new(_words)
 	_commands = {
-		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.subtitles": _read_subtitles, &"command.mood_effects": _read_mood_effects,
+		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.pace": _read_pace, &"command.subtitles": _read_subtitles, &"command.mood_effects": _read_mood_effects,
 		&"command.scene": _read_scene, &"command.music": _read_music, &"command.camera": _read_camera,
 		&"command.effect": _read_effect, &"command.sound": _read_sound, &"command.wait": _read_wait,
 		&"command.card": _read_card, &"command.narrate": _read_narration,
@@ -266,6 +266,14 @@ func _read_ratio(text: String, _options: String) -> void:
 		_problem("khung hình phải là dọc, ngang hoặc vuông.")
 		return
 	_play.ratio_id = ratio
+
+
+func _read_pace(text: String, _options: String) -> void:
+	var pace: Variant = _words.find(_words.paces, text)
+	if pace == null:
+		_problem("nhịp diễn phải là chậm, vừa hoặc nhanh.")
+		return
+	_play.pace_id = pace
 
 
 func _read_subtitles(text: String, _options: String) -> void:

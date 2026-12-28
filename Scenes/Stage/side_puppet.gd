@@ -223,7 +223,7 @@ func advance(delta: float, x: float) -> void:
 	var motion := figure.motion
 	motion.travel += (x - _x) * facing / (UNIT * body_scale)
 	_x = x
-	motion.step(delta)
+	motion.step(delta if _is_going() else delta * move_speed)
 	if motion.has_ended() and not SideGestures.RESTS.has(motion.clip_id):
 		_play(_rest_id)
 	_refresh_when_due()

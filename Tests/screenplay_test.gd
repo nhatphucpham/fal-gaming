@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_test_parser()
 	_test_problems()
 	_test_timeline()
+	_test_pace()
 	_test_sword_wave()
 	_test_effects()
 	_test_mood_effects()
@@ -85,6 +86,27 @@ func _test_timeline() -> void:
 	var staging := StageTimeline.new(ScreenplayParser.parse(CAST + "Chờ: 2\nLan hiện ra\nHùng: Ta ở đây từ đầu.\nHùng ra\nHùng: Ta quay lại.\n"), func(_cue: ScreenplayCue) -> float: return 1.0)
 	var times := staging.placements.map(func(placement: StageTimeline.Placement) -> String: return "%s %s" % [placement.actor, "at once" if placement.time == 0.0 else "later"])
 	_check(times == ["Hùng at once", "Lan later", "Hùng later"], "who speaks was there, who appears or returns was not: %s" % [times])
+
+
+# The pace of a film stretches the moves and rests after them, and nothing else.
+func _test_pace() -> void:
+	const FIGHT: String = "Lan chém liên hoàn Hùng\nHùng gật đầu\n+ Lan gật đầu\nLan bắn cung Hùng\nChờ: 0.1\nLan ra bên phải\n"
+	var ends: Array[float] = []
+	for pace: String in ["nhanh", "vừa", "chậm"]:
+		var play := ScreenplayParser.parse("Nhịp: %s\n" % pace + CAST + FIGHT)
+		_check(play.is_valid(), "a pace reads: %s" % ", ".join(play.problems))
+		ends.append(StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0).total_seconds)
+		var speed := play.get_move_speed()
+		var rest := play.get_rest_sec()
+		var cues := play.cues
+		var combo := StageActions.find_move(&"act.combo", play.cast["Lan"])
+		_check(is_equal_approx(cues[1].seconds - cues[1].move_seconds, combo.seconds / speed) and is_equal_approx(cues[1].impacts[2] - cues[1].move_seconds, combo.impacts[2] / speed), "%s: blows land as late as the move is slow" % pace)
+		_check(is_equal_approx(cues[2].start, cues[1].get_end() + rest) and cues[3].start == cues[2].start, "%s: a rest after an action, not before what goes along" % pace)
+		var shot := StageActions.find_move(&"act.shoot", play.cast["Lan"])
+		_check(is_equal_approx(cues[4].impacts[0] - StageActions.FLIGHT_SEC, (shot.impacts[0] - StageActions.FLIGHT_SEC) / speed), "%s: an arrow flies as fast as ever" % pace)
+		_check(is_equal_approx(cues[5].start, cues[4].get_end()) and is_equal_approx(cues[6].start, cues[5].get_end()), "%s: a pause of the writer's own takes the place of the rest" % pace)
+	_check(ends[0] < ends[1] and ends[1] < ends[2], "slower films are longer: %s" % [ends])
+	_check(ScreenplayParser.parse(CAST).pace_id == &"pace.normal" and ScreenplayParser.parse("Nhịp: bay\n" + CAST).problems.size() >= 1, "a film without a pace has the usual one, an unknown one is a problem")
 
 
 # Actors of the side-view rig bring their own times, distances and speeds.

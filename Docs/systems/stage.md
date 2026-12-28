@@ -41,6 +41,13 @@ does not use the battle simulation.
 - Time comes only from `StageView.advance(delta)`, so a film drawn slower
   than real time is the same as the preview. Fades go through
   `StageFades`, never the tree.
+- `Screenplay.PACES` says how a film is acted: how fast clips play beside the
+  speed they were drawn at (the preview pages' "Thường"), and how long nothing
+  new begins after an action. `nhanh` is the drawn speed without a rest. What
+  a clip sets off is timed with it; walking, running, voices, effects and
+  whatever flies keep their own speed. A `Chờ` right after an action counts
+  from its end, so it can be shorter than the rest. What starts with `+`, and
+  how a blow is taken, wait for nothing.
 - A melee action runs up to its target, lands its blows at `impacts` (one
   or several) and steps back; ranged ones stay. How long an action takes,
   when it lands and how close it starts are the actor's own: the timeline

@@ -16,6 +16,9 @@ const SMALL_SCALE: float = 0.8
 ## 1 looks right, -1 left.
 var facing: float = 1.0
 var body_scale: float = 1.0
+## Of its clips, beside the one they were drawn at. Walking and running go by
+## the way covered instead.
+var move_speed: float = 1.0
 ## Slow changes of colour, stepped by the actor.
 var fades := StageFades.new()
 

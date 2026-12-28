@@ -465,6 +465,7 @@ func _start_action(cue: ScreenplayCue) -> void:
 	if target != null and target != actor:
 		involved.append(target)
 	var move := StageActions.get_move(cue.id)
+	var speed := _play.get_move_speed()
 	if move == StageActions.Move.ENTER or move == StageActions.Move.GO:
 		_shots.show_everyone(_get_troupe())
 		_later.append([cue.start + cue.move_seconds + 0.02, _turn_to_company.bind(actor)])
@@ -476,15 +477,15 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_fx.play(&"fx.aura", actor.position, actor.get_scale_factor(), Vector2.ZERO, cue.seconds, actor)
 		_later.append([cue.get_end(), actor.settle.bind(cue)])
 	elif cue.id == &"act.rage":
-		_later.append([cue.start + 0.4, func() -> void:
+		_later.append([cue.start + 0.4 / speed, func() -> void:
 			_fx.play(&"fx.shockwave", actor.position)
 			_camera.shake(0.9)])
 	elif cue.id == &"act.fall":
-		_later.append([cue.start + 0.6, func() -> void:
+		_later.append([cue.start + 0.6 / speed, func() -> void:
 			_fx.play(&"fx.dust", actor.position)
 			_camera.shake(0.5)])
 	elif cue.id == &"act.slam":
-		_later.append([cue.start + SLAM_SEC, _camera.shake.bind(0.9)])
+		_later.append([cue.start + SLAM_SEC / speed, _camera.shake.bind(0.9)])
 	elif cue.id == &"act.skill":
 		_start_skill(cue, actor, target)
 	elif cue.id == SideMoves.SWORD_WAVE:
@@ -507,7 +508,7 @@ func _plan_voice(cue: ScreenplayCue, actor: ScreenplayActor) -> void:
 	# Wings are heard on the way, a voice on arrival.
 	var start := cue.start + (0.0 if cue.id == &"act.fly" else cue.move_seconds)
 	for second: float in BeastVoices.get_times(cue.id, actor):
-		_later.append([start + second, Sound.play.bind(sound_id)])
+		_later.append([start + second / _play.get_move_speed(), Sound.play.bind(sound_id)])
 
 
 func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
@@ -527,9 +528,10 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 		_later.append([lands, _land_blow.bind(cue, actor, target, blow == blows - 1)])
 	# An animal's leap ends there by itself.
 	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5 and not BeastCasting.fits(actor.actor):
-		_later.append([cue.get_end() - 0.45, func() -> void:
+		var speed := _play.get_move_speed()
+		_later.append([cue.get_end() - 0.45 / speed, func() -> void:
 			if is_instance_valid(actor):
-				actor.glide(cue.rest_x, 0.3)])
+				actor.glide(cue.rest_x, 0.3 / speed)])
 
 
 # Out of the cut, through whoever stands there, and gone behind them.
@@ -686,6 +688,7 @@ func _get_actor(actor_name: String) -> StageActor:
 	if _cast.has(actor_name):
 		return _cast[actor_name]
 	var actor := StageActor.new(_play.cast[actor_name], _get_time)
+	actor.puppet.move_speed = _play.get_move_speed()
 	_troupe.add_child(actor)
 	_cast[actor_name] = actor
 	return actor

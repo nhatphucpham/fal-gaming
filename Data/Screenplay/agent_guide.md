@@ -28,8 +28,10 @@ such as `scenes[0].steps[2]`.
 ## The parts
 
 - `title`, `frame` (`ratio.tall` for TikTok and Reels, `ratio.wide` for
-  YouTube, `ratio.square`), `subtitles` (on unless false), `mood_effects`
-  (on unless false: strong moods and feelings bring effects by themselves).
+  YouTube, `ratio.square`), `pace` (how fast it is acted: `pace.normal` unless said,
+  `pace.slow`, or `pace.fast` without a rest between actions), `subtitles` (on
+  unless false), `mood_effects` (on unless false: strong moods and feelings
+  bring effects by themselves).
 - `cast`: each character has a `name`, `traits` and a `voice`. `traits` are
   short pieces in any order: gender, build, weapon, race, kind of clothes and
   beard, by id or by word. Hair, hats and colours can also be written out in

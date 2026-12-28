@@ -9,6 +9,8 @@ commands = Dictionary[String, StringName]({
 "tựa đề": &"command.title",
 "khung": &"command.ratio",
 "khung hình": &"command.ratio",
+"nhịp": &"command.pace",
+"nhịp diễn": &"command.pace",
 "phụ đề": &"command.subtitles",
 "hiệu ứng cảm xúc": &"command.mood_effects",
 "nhân vật": &"command.actor",
@@ -1035,6 +1037,12 @@ voices = Dictionary[String, StringName]({
 "Đức Trí": &"gender.male",
 "Quốc Tuấn": &"gender.male",
 "Ông Cụ": &"gender.male"
+})
+paces = Dictionary[String, StringName]({
+"chậm": &"pace.slow",
+"vừa": &"pace.normal",
+"thường": &"pace.normal",
+"nhanh": &"pace.fast"
 })
 ratios = Dictionary[String, StringName]({
 "dọc": &"ratio.tall",

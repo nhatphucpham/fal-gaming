@@ -9,6 +9,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- "Nhịp: chậm", "vừa" or "nhanh" sets how fast a whole film is acted, in a
+  script and in the film's form ("Nhịp diễn"); "nhanh" is as it was before.
 - Films: eleven ways to be struck, shocked or heartbroken, each with a face of
   its own, for every character: "trúng mặt", "trúng bụng", "trúng lưng", "bị
   đánh văng", "trọng thương", "sốc", "bịt miệng", "khuỵu xuống", "đau khổ",
@@ -276,6 +278,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films are acted more slowly: moves play at three quarters of the speed they
+  were drawn at, and each action is followed by a short rest before the next
+  thing happens. Walking, running and what flies are as fast as before.
 - Films: riders are the same side-view figures as everyone else, on a horse of
   their own; the camera leaves room for a horse, and figures are drawn faster.
 - Films: a hand on a weapon shows what the view lets us see of it: from the

@@ -67,7 +67,14 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 	var cursor := 0.0
 	var previous_start := 0.0
 	var previous: ScreenplayCue = null
+	# Until when nothing new begins, for the eye to take in what was done.
+	var rested := 0.0
 	for cue: ScreenplayCue in cues:
+		if cue.kind == ScreenplayCue.WAIT:
+			# The writer says how long.
+			rested = 0.0
+		elif not cue.is_with_previous:
+			cursor = maxf(cursor, rested)
 		cue.start = previous_start if cue.is_with_previous else cursor
 		if _is_answer(cue, previous):
 			previous.answer_id = cue.id
@@ -76,6 +83,8 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 		previous = cue
 		previous_start = cue.start
 		cursor = maxf(cursor, cue.get_end())
+		if cue.kind == ScreenplayCue.ACT and cue.seconds > 0.0:
+			rested = maxf(rested, cue.get_end() + screenplay.get_rest_sec())
 	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
 	total_seconds = cursor + END_SEC
 
@@ -211,11 +220,11 @@ func _get_thrown_x(cue: ScreenplayCue) -> float:
 
 func _plan_blows(cue: ScreenplayCue) -> void:
 	var performer := _play.cast[cue.actor]
-	cue.seconds = cue.move_seconds + StageActions.get_seconds(cue.id, performer)
+	cue.seconds = cue.move_seconds + StageActions.get_seconds(cue.id, performer, _play.get_move_speed())
 	if cue.asked_seconds > 0.0 and cue.move_seconds <= 0.0:
 		cue.seconds = maxf(cue.asked_seconds, cue.seconds)
 	cue.is_blocked = _guards.get(cue.target, false)
-	for impact: float in StageActions.get_impacts(cue.id, performer):
+	for impact: float in StageActions.get_impacts(cue.id, performer, _play.get_move_speed()):
 		cue.impacts.append(cue.move_seconds + impact)
 	if cue.id == SideMoves.SWORD_WAVE:
 		cue.launch_sec = cue.impacts[0]

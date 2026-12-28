@@ -88,7 +88,7 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 		_start_move(cue)
 	elif cue.to_x != cue.from_x and StageActions.get_move(cue.id) == StageActions.Move.THROWN:
 		face(cue.from_x - cue.to_x)
-		glide(cue.to_x, THROWN_SEC)
+		glide(cue.to_x, THROWN_SEC / puppet.move_speed)
 		_is_thrown = true
 	elif absf(cue.to_x - cue.from_x) > 0.5:
 		glide(cue.to_x, cue.seconds)
