@@ -55,6 +55,8 @@ var _next_placement: int = 0
 ## How many scenes have begun.
 var _scene_count: int = 0
 var _cast: Dictionary[String, StageActor] = {}
+## Who they are by now: whoever has got on a horse is one with it.
+var _performers: Dictionary[String, ScreenplayActor] = {}
 ## [time, Callable] to run when the clock gets there.
 var _later: Array[Array] = []
 ## The effect each character's last feeling brought.
@@ -566,6 +568,8 @@ func _open_scene(cue: ScreenplayCue) -> void:
 			_crowd.show_cue(asked, cue.start, true)
 		elif asked.kind == ScreenplayCue.PROP and _is_opening(asked):
 			opening.append(asked)
+		elif asked.brings_prop:
+			props.stand(asked.climbed_id, asked.climbed_x)
 	_screen_fx.clear()
 	if cue.transition_id == &"transition.flash":
 		_screen_fx.flash()
@@ -609,6 +613,7 @@ func _clear_stage(keeps_cover: bool = false) -> void:
 	for actor: Node in _troupe.get_children():
 		actor.queue_free()
 	_cast.clear()
+	_performers.clear()
 	_later.clear()
 	_speaker = null
 	_turning.clear()
@@ -737,8 +742,12 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_shots.follow_action(involved, _get_far_x(cue, actor), DODGE_ROOM if fight != null and fight.has_evasion() else 0.0)
 	if cue.guard_sec > 0.0:
 		_later.append([cue.start + cue.guard_sec, actor.take_guard.bind(cue)])
-	if move == StageActions.Move.EXIT or cue.id == &"act.vanish":
+	if move == StageActions.Move.EXIT or cue.id == &"act.vanish" or cue.id == &"act.climb_down":
 		_later.append([cue.get_end(), _dismiss.bind(cue.actor)])
+	if cue.id == &"act.mount":
+		_later.append([cue.start + cue.move_seconds, _mount.bind(cue)])
+	elif cue.id == &"act.dismount":
+		_later.append([cue.get_end(), _dismount.bind(cue)])
 	if cue.id == &"act.gather":
 		_fx.play(&"fx.aura", actor.position, actor.get_scale_factor(), Vector2.ZERO, cue.seconds, actor)
 		_later.append([cue.get_end(), actor.settle.bind(cue)])
@@ -1048,10 +1057,57 @@ func _play_steps() -> void:
 func _get_actor(actor_name: String) -> StageActor:
 	if _cast.has(actor_name):
 		return _cast[actor_name]
-	var actor := StageActor.new(_play.cast[actor_name], _get_time)
+	return _add_actor(actor_name, _performers.get(actor_name, timeline.get_actor(actor_name)))
+
+
+func _add_actor(actor_name: String, performer: ScreenplayActor) -> StageActor:
+	var actor := StageActor.new(performer, _get_time)
 	actor.puppet.move_speed = _play.get_move_speed()
+	if ScreenplayMounts.is_horse(performer) and timeline.is_saddled(actor_name):
+		(actor.puppet as BeastPuppet).set_saddled(true)
 	_troupe.add_child(actor)
 	_cast[actor_name] = actor
+	_performers[actor_name] = performer
+	return actor
+
+
+# Somebody has come to a horse: from now on the two are one.
+func _mount(cue: ScreenplayCue) -> void:
+	var person := _get_actor(cue.actor)
+	var horse := _get_actor(cue.horse_name)
+	_dismiss(cue.horse_name)
+	var rider := _change_actor(cue.actor, cue.becomes)
+	rider.place(horse.position.x, horse.facing)
+	(rider.puppet as BeastPuppet).take_pair(horse.puppet as BeastPuppet, person.puppet as SidePuppet)
+	rider.puppet.perform(cue, -1.0)
+	_shots.replace(horse, rider)
+	_shots.show_everyone(_get_troupe())
+
+
+# And two again.
+func _dismount(cue: ScreenplayCue) -> void:
+	var rider := _get_actor(cue.actor)
+	var pair := rider.puppet as BeastPuppet
+	var person := _change_actor(cue.actor, cue.becomes)
+	person.place(rider.position.x, rider.facing)
+	(person.puppet as SidePuppet).take_motion(pair.figure.rider.motion)
+	var horse := _add_actor(cue.horse_name, timeline.get_actor(cue.horse_name))
+	horse.place(rider.position.x, rider.facing)
+	(horse.puppet as BeastPuppet).take_horse(pair)
+	_troupe.move_child(horse, 0)
+	_troupe.move_child(person, -1)
+
+
+# `actor_name` is somebody else to look at from now on.
+func _change_actor(actor_name: String, performer: ScreenplayActor) -> StageActor:
+	var old := _cast[actor_name]
+	_dismiss(actor_name)
+	var actor := _add_actor(actor_name, performer)
+	actor.take_face(old)
+	if _speaker == old:
+		_speaker = actor
+	_turning.erase(old)
+	_shots.replace(old, actor)
 	return actor
 
 

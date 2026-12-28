@@ -86,6 +86,20 @@ func reset() -> void:
 	_go_plain()
 
 
+## `new` stands for `old` from now on.
+func replace(old: StageActor, new: StageActor) -> void:
+	for cast: Array[StageActor] in [_cast] + ([_before_face[1]] if not _before_face.is_empty() else []):
+		if cast.has(old):
+			cast[cast.find(old)] = new
+	if _subject == old:
+		_subject = new
+	if _followed == old:
+		_followed = new
+	if _lanes.has(old):
+		_lanes[new] = _lanes[old]
+		_lanes.erase(old)
+
+
 ## A camera cue of the script, with its angle and its move.
 func film(cue: ScreenplayCue, target: StageActor, everyone: Array[StageActor]) -> void:
 	if cue.id == &"shot.push" or cue.id == &"shot.shake":

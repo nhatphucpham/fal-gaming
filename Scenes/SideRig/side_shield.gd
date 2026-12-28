@@ -95,11 +95,16 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		if _has_spear:
 			first.merge(SideSpear.STOOD_AWAY, true)
 		return out
+	if SideClimbClips.clips.has(clip_id) and not _has_spear:
+		first.merge({"slung": 1, "sheathed": 1, "hold": 0}, true)
+		return out
+	# On the back too while one hand climbs and the other has the spear.
+	var is_slung := _is_slung or SideClimbClips.clips.has(clip_id)
 	var is_rest := clip_id == clips[&"clip.stand"]
-	if SideShieldClips.CLIPS.has(clip_id) and not (is_rest and _is_slung):
+	if SideShieldClips.CLIPS.has(clip_id) and not (is_rest and is_slung):
 		return keys
 	var is_kneeling := clip_id == &"clip.kneel"
-	if is_kneeling and not _is_slung:
+	if is_kneeling and not is_slung:
 		return SideShieldClips.CLIPS[&"clip.shield_spear_kneel" if _has_spear else &"clip.shield_kneel"]
 	var is_low := false
 	for key: Array in out:
@@ -114,14 +119,14 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 			_set_option(key, "blade", _LAID_BLADE)
 	if _has_spear:
 		SidePainClips.lay_down(clip_id, out, SideSpear.LAID)
-	if not _is_slung:
+	if not is_slung:
 		SidePainClips.lay_down(clip_id, out, _ON_CHEST)
-	if is_rest or not _is_slung:
+	if is_rest or not is_slung:
 		first["held"] = 0.96
 	if is_rest:
 		first.merge({"aB": [-3, 6], "oB": 2, "qB": 5, "openB": 0.6}, true)
-	first["slung"] = 1 if _is_slung else 0
-	if not _is_slung:
+	first["slung"] = 1 if is_slung else 0
+	if not is_slung:
 		first.merge(_CARRIED, true)
 	first.merge(_get_held(clip_id), true)
 	if not _has_spear:

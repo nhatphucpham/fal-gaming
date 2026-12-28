@@ -13,7 +13,7 @@ const DOWN_LOW: float = 42.0
 const SITTING_LOW: float = 23.0
 ## By posture.
 const LOW: Dictionary[SideMotion.Posture, float] = {
-	SideMotion.Posture.KNEELING: 14.0, SideMotion.Posture.SEATED: 13.0, SideMotion.Posture.AT_TABLE: 12.0, SideMotion.Posture.ON_KNEES: 14.5,
+	SideMotion.Posture.KNEELING: 14.0, SideMotion.Posture.SEATED: 13.0, SideMotion.Posture.AT_TABLE: 12.0, SideMotion.Posture.ON_KNEES: 14.5, SideMotion.Posture.PERCHED: 5.0,
 }
 ## Where the crown of the reference's head is, in rig units.
 const CROWN_Y: float = -97.0
@@ -45,6 +45,10 @@ var _is_dirty: bool = true
 var _carried: SideCarried
 ## On the knees or a bench until something makes the figure stand.
 var _posture := SideMotion.Posture.STANDING
+## What the script had it climb last, and stage units to the right that a
+## climb has carried it and its actor does not know of yet.
+var _climbed: ScreenplayCue
+var _own_way: float = 0.0
 ## Short bodies: their share of the reference's height.
 var _tallness: float = 1.0
 
@@ -71,6 +75,11 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 		return
 	if not SideMoves.has_move(cue.id):
 		return
+	if cue.becomes != null:
+		# That is shown by the horse and its rider in one.
+		return
+	if cue.climbed_id != &"":
+		_climbed = cue
 	var move := SideMoves.find(cue.id, figure.motion.weapon, figure.motion.body)
 	if cue.id == &"act.rise" and _posture != SideMotion.Posture.STANDING:
 		move.clip_id = SideGestures.get_way_up(_posture)
@@ -87,6 +96,15 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 		_pending = move
 	else:
 		_play(move.clip_id)
+
+
+## Goes on with the motion of a rider who has got down.
+func take_motion(motion: SideMotion) -> void:
+	motion.seat = null
+	motion.climb = null
+	figure.motion = motion
+	motion.forget_travel(motion.travel)
+	_is_dirty = true
 
 
 func get_far(cue: ScreenplayCue) -> float:
@@ -121,8 +139,17 @@ func ease_move(part: float, seconds: float) -> float:
 	return ease_ramps(part, seconds)
 
 
+func take_way() -> float:
+	var way := _own_way
+	_own_way = 0.0
+	return way
+
+
 func arrive(x: float) -> void:
 	_x = x
+	_own_way = 0.0
+	figure.motion.climb = null
+	_show_pit()
 	figure.motion.forget_travel(figure.motion.travel)
 	_is_dirty = true
 
@@ -268,7 +295,7 @@ func _turn_in_view() -> void:
 # Until it is painted again. Seen from before or behind, going on is not
 # going aside.
 func _stay_where_painted() -> void:
-	figure.position.x = _painted_x - _x if absf(view_aim) < SideMotion.FACING_FROM_DEG else 0.0
+	figure.position.x = _painted_x - _x - _own_way if absf(view_aim) < SideMotion.FACING_FROM_DEG else 0.0
 
 
 func get_coat_color() -> Color:
@@ -290,12 +317,18 @@ func get_head_y() -> float:
 		low = LOW[_posture]
 	elif LOW_CLIPS.has(figure.motion.clip_id):
 		low = SITTING_LOW
-	return (HEAD_Y * _tallness + low * figure.motion.body.stature) * body_scale
+	return (HEAD_Y * _tallness + low * figure.motion.body.stature) * body_scale + _get_rise()
 
 
 func get_chest_y() -> float:
 	var body := figure.motion.body
-	return -body.chest_height * UNIT * _tallness / body.stature * body_scale
+	return -body.chest_height * UNIT * _tallness / body.stature * body_scale + _get_rise()
+
+
+# How far up it has climbed; up is negative.
+func _get_rise() -> float:
+	var climb := figure.motion.climb
+	return -climb.place.y * UNIT * body_scale if climb != null else 0.0
 
 
 func get_launch() -> Vector2:
@@ -325,12 +358,15 @@ func advance(delta: float, x: float) -> void:
 	var motion := figure.motion
 	motion.travel += (x - _x) * facing / (UNIT * body_scale)
 	_x = x
+	var climb := motion.climb
+	var before := climb.place.x if climb != null else 0.0
 	motion.step(delta if _is_going() else delta * move_speed)
+	_own_way = (climb.place.x - before) * facing * UNIT * body_scale if climb != null else 0.0
 	if motion.has_ended() and not SideGestures.RESTS.has(motion.clip_id):
 		_play(_rest_id)
 	_refresh_when_due()
 	if motion.is_frozen:
-		_painted_x = x
+		_painted_x = x + _own_way
 	_stay_where_painted()
 
 
@@ -340,10 +376,37 @@ func _play(clip_id: StringName) -> void:
 		clip_id = &"clip.stand_facing"
 	motion.reach = _reach if SideMoves.LUNGES.has(clip_id) else 1.0
 	motion.approach = _approach if SideMoves.APPROACHES.has(clip_id) else 0.0
+	_climb(clip_id)
 	# It goes down on its knee by itself.
 	var posture := SideMotion.Posture.STANDING if clip_id == &"clip.wounded" else _posture
 	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), posture)
 	_is_dirty = true
+
+
+# Begins a climb with the clip that does, and comes down for one that does
+# not belong up there.
+func _climb(clip_id: StringName) -> void:
+	var motion := figure.motion
+	if SideClimbClips.WAYS.has(clip_id):
+		if clip_id != &"clip.climb_off":
+			motion.climb = StageClimbs.make_way(_climbed, _x, facing, UNIT * body_scale)
+	elif motion.climb != null and _posture != SideMotion.Posture.PERCHED:
+		motion.climb.let_go()
+
+
+# In a cellar's mouth it is seen down to the near rim.
+func _show_pit() -> void:
+	const FRAME: float = 30.0
+	var climb := figure.motion.climb
+	if climb != null and _climbed.climbed_id != &"" and PropCatalog.get_row(_climbed.climbed_id).climb_id == StageClimbs.DOWN:
+		var middle := climb.middle - climb.place.x
+		# From above, the figure's own height comes on top.
+		var rim := figure.see(Vector2(middle, climb.place.y - climb.height)).y if pitch > 0.0 else -climb.height
+		# Deep down nothing of it is before the frame either.
+		var deep := clampf(remap(climb.place.y, -16.0, -30.0, 0.0, FRAME), 0.0, FRAME)
+		show_pit(figure, Vector4(middle - climb.half - deep, middle + climb.half + deep, rim, 6.0))
+	elif figure.material != null:
+		show_pit(figure, Vector4.ZERO)
 
 
 func _stand() -> void:
@@ -404,5 +467,6 @@ func _paint() -> void:
 	if _carried != null:
 		_carried.look.seconds = _clock.call()
 	figure.scale = Vector2(get_shown_facing(), 1.0) * UNIT * body_scale
-	_painted_x = _x
+	_painted_x = _x + _own_way
+	_show_pit()
 	figure.refresh()

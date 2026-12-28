@@ -34,6 +34,10 @@ class Row:
 	var is_set: bool = false
 	## Where something that is put on it stands.
 	var top: float = 0.0
+	## What people climb: how (StageClimbs), and its top, from its origin: from
+	## where to where, and how high ("size.y").
+	var climb_id: StringName = &""
+	var ledge := Rect2()
 	## Its light and how far that reaches; it is painted again and again.
 	var glow := Color(0, 0, 0, 0)
 	var glow_at := Vector2.ZERO
@@ -58,6 +62,11 @@ class Row:
 	func scenery(stand_at: float = 0.0) -> Row:
 		is_set = true
 		top = stand_at
+		return self
+
+	func climbed(id: StringName, from: float, to: float, height: float) -> Row:
+		climb_id = id
+		ledge = Rect2(from, 0.0, to - from, height)
 		return self
 
 	func lit(color: Color, at: Vector2, radius: float) -> Row:
@@ -117,10 +126,13 @@ static func _get_rows() -> Dictionary[StringName, Row]:
 			&"prop.rice_bowl": Row.new(PropMeal.paint_rice_bowl, Vector2(12, 9)).carried(HAND, Vector2(0, -0.5)),
 			&"prop.book": Row.new(PropPapers.paint_book, Vector2(21, 7)).carried(HAND, Vector2(0, -2.6), -14.0),
 			&"prop.plumeria": Row.new(PropYard.paint_plumeria, Vector2(210, 250)).scenery(),
-			&"prop.stone_goat": Row.new(PropYard.paint_goat, Vector2(50, 60)).scenery(50.0),
+			&"prop.stone_goat": Row.new(PropYard.paint_goat, Vector2(50, 60)).scenery(50.0).climbed(StageClimbs.ON, -21.0, 9.0, 40.6),
 			&"prop.plinth": Row.new(PropYard.paint_plinth, Vector2(50, 25)).scenery(25.0),
 			&"prop.altar": Row.new(PropYard.paint_altar, Vector2(124, 78)).scenery(54.0),
 			&"prop.locked_door": Row.new(PropYard.paint_door, Vector2(236, 168)).scenery(),
+			&"prop.stone_elephant": Row.new(PropClimb.paint_elephant, Vector2(94, 58)).scenery(44.0).climbed(StageClimbs.ON, -36.0, 10.0, 44.0),
+			&"prop.wall": Row.new(PropClimb.paint_wall, Vector2(24, 77)).scenery(76.0).climbed(StageClimbs.OVER, -10.0, 10.0, 76.0),
+			&"prop.cellar": Row.new(PropClimb.paint_cellar, Vector2(80, 50)).scenery().climbed(StageClimbs.DOWN, -23.0, 24.0, 7.0),
 			&"prop.wet_footprints": Row.new(PropYard.paint_footprints, Vector2(164, 34)).flat(),
 		}
 	return _rows

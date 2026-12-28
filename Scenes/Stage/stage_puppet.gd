@@ -299,6 +299,12 @@ func dissolve(figure: CanvasItem, part: float, tall: float = 100.0) -> void:
 		material.set_shader_parameter(&"gone", part)
 
 
+## Cuts `figure` off below the line `pit.z` between `pit.x` and `pit.y`, and
+## below `pit.w` beside that, in its own units; nothing for ZERO.
+static func show_pit(figure: CanvasItem, pit: Vector4) -> void:
+	_get_figure_material(figure).set_shader_parameter(&"pit", pit)
+
+
 # Made when first needed: a figure without one shares its draw call.
 static func _get_figure_material(figure: CanvasItem) -> ShaderMaterial:
 	if figure.material == null:

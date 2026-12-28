@@ -70,6 +70,44 @@ func perform(cue: ScreenplayCue, _distance: float) -> void:
 		_start(clip_id, reach, is_animals)
 
 
+## Shows the very horse that `horse` showed, with its breath and its tail, and
+## whoever `person` showed beside it.
+func take_pair(horse: BeastPuppet, person: SidePuppet) -> void:
+	var rider := figure.rider
+	_take_figure(horse)
+	rider.take_motion(person.figure.motion, person.body_scale / horse.body_scale)
+	rider.motion.seat.forget()
+	rider.motion.seat.share = 0.0
+	figure.rider = rider
+	rider.follow(figure.motion)
+	rider.motion.forget_travel(rider.motion.travel)
+
+
+## The horse of a pair, now that its rider stands beside it.
+func take_horse(pair: BeastPuppet) -> void:
+	_take_figure(pair)
+	figure.rider = null
+	set_saddled(true)
+
+
+func set_saddled(is_on: bool) -> void:
+	figure.is_saddled = is_on
+	_is_dirty = true
+
+
+func _take_figure(other: BeastPuppet) -> void:
+	remove_child(figure)
+	figure.queue_free()
+	figure = other.figure
+	other.remove_child(figure)
+	# Whoever let go of it may still be asked something.
+	other.figure = CreatureFigure.new(CreatureRig.make(BeastCasting.get_animal_id(other._actor)))
+	other.add_child(other.figure)
+	add_child(figure)
+	_painted_x = other._painted_x
+	_is_dirty = true
+
+
 func start_moving(cue: ScreenplayCue) -> void:
 	if figure.motion.is_frozen:
 		return

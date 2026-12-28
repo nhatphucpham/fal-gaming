@@ -63,6 +63,15 @@ func show_cue(cue: ScreenplayCue, target: StageActor, origin_x: float, is_there:
 	piece.queue_redraw()
 
 
+## Stands there from the scene's beginning, though the script never put it
+## there: somebody will climb it.
+func stand(prop_id: StringName, x: float) -> void:
+	var piece := PropPiece.new(prop_id, ScreenplayActor.NO_COLOR)
+	piece.x = x
+	_pieces.append(piece)
+	_lay_in_order(piece)
+
+
 func advance(delta: float, now: float) -> void:
 	for piece: PropPiece in _pieces.duplicate():
 		if piece.holder != null and not is_instance_valid(piece.holder):

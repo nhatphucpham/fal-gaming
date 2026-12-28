@@ -49,6 +49,10 @@ only in measures, coat and head.
   a bare-handed attack makes it rear. When a rider falls, the horse lies down
   and the rider sinks onto its neck.
 
+- Getting on and off is a clip of the rider (`clip.mount`, `clip.dismount`):
+  beside the horse the figure is painted before it, and `SideSeat.share` takes
+  it into the saddle.
+
 ## Public API
 
 | Member | Kind | Description |
@@ -94,5 +98,5 @@ Animals take about 9 MB, loaded only once a script has one: `CreatureRig` and
   tiger, and a rabbit is mute, until they have sounds of their own.
 - Dogs lend their snarl and whimper to the wolf, foxes share theirs; see
   [Audio](audio.md) for the lion behind the tiger.
-- Only horses carry a rider, and a rider cannot get off.
+- Only horses carry a rider. Children get on and off as onto a statue.
 - Riders have no cane or broom.

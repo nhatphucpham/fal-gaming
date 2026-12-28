@@ -124,18 +124,23 @@ func _add_action_fields() -> void:
 		add_choice("STUDIO_ELEMENT", StudioChoices.from_optional(words.elements, &""), cue.element_id, func(id: StringName) -> void: cue.element_id = id)
 	else:
 		cue.element_id = &""
+	var climb := StageClimbs.find(cue.id)
+	if climb == null:
+		cue.prop_id = &""
+	else:
+		add_choice("STUDIO_STEP_PROP", StudioChoices.from_optional(_list_climbed(climb), &""), cue.prop_id, func(id: StringName) -> void: cue.prop_id = id)
 	if cue.id == &"act.stand":
 		cue.mood_id = &"mood.neutral"
 	else:
 		_add_mood_field()
-	if cue.id == &"act.stand":
+	if cue.id == &"act.stand" or cue.id == &"act.dismount" or climb != null:
 		cue.target = ""
 	else:
 		_add_target_field("STUDIO_WITH_WHOM")
 	var moves := StageActions.get_move(cue.id)
 	if moves in [StageActions.Move.EXIT, StageActions.Move.TRAVEL]:
 		cue.asked_x = NAN
-	if cue.id == &"act.stand" or moves == StageActions.Move.TRAVEL or (moves in [StageActions.Move.ENTER, StageActions.Move.EXIT, StageActions.Move.GO] and cue.target == ""):
+	if cue.id == &"act.stand" or climb != null or moves == StageActions.Move.TRAVEL or (moves in [StageActions.Move.ENTER, StageActions.Move.EXIT, StageActions.Move.GO] and cue.target == ""):
 		_add_spot_field()
 	else:
 		cue.spot_id = &""
@@ -146,6 +151,14 @@ func _add_action_fields() -> void:
 			cue.asked_x = NAN
 	if cue.id != &"act.stand":
 		add_seconds(cue.asked_seconds, true, _set_seconds)
+
+
+func _list_climbed(climb: StageClimbs.Climb) -> Dictionary[String, StringName]:
+	var things: Dictionary[String, StringName] = {}
+	for phrase: String in words.props:
+		if PropCatalog.get_row(words.props[phrase]).climb_id == climb.climb_id:
+			things[phrase] = words.props[phrase]
+	return things
 
 
 func _add_crowd_fields() -> void:

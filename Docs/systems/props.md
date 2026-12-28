@@ -14,7 +14,7 @@ A character's weapon is not a prop: it belongs to the
 
 - Layer: presentation, `Scenes/Props/`.
 - `PropCatalog`: the registry, one row per prop. `PropInstruments`,
-  `PropHousewares`, `PropMeal`, `PropPapers` and `PropYard` draw them with a
+  `PropHousewares`, `PropMeal`, `PropPapers`, `PropYard` and `PropClimb` draw them with a
   `SideBrush`; the table, stool and dishes of `PropMeal` are those of the side
   rig (`SideBoard`, `SideMeal`), drawn there once;
   `PropLook` is what a drawing may differ in (colour, time, whether it is seen
@@ -42,6 +42,9 @@ A character's weapon is not a prop: it belongs to the
   what is changing hands is in front.
 - From above (`angle.high`, `angle.top`) flat things show their whole face.
   Along the road (`angle.front`, `angle.behind`) scenery is left out.
+- Climbed: a row with `climbed(kind, from, to, height)` can be got on, over or
+  into (`StageClimbs`); the three numbers are its edge, in rig units, and the
+  hands and feet keep to them.
 - Everything goes when the scene changes.
 - Time is the stage's, so a film shows the same flame in every run.
 
@@ -63,7 +66,7 @@ A prop needed by one film goes into this store, not into that film:
    units: the middle of what it stands on is (0, 0), up is negative, a person
    is 100 tall. Put every outline through `look.lay` when it lies flat.
 2. A row in `PropCatalog`: how it is drawn, its size, and `carried(...)` with
-   the grip, `flat()`, `scenery(top)` or `lit(...)` when they apply.
+   the grip, `flat()`, `scenery(top)`, `climbed(...)` or `lit(...)` when they apply.
 3. Its words in `props` of `Data/Screenplay/vocabulary.tres`. The parser, the
    form, the library's shelf, JSON and the agents' guide then know it.
 4. A look at it on the stage from the side and from above, held if it can be.
@@ -78,7 +81,7 @@ putting, handing over, taking away, scene changes and close-ups.
 
 - Animals and riders hold nothing.
 - A character holds one prop at a time.
-- Nobody sits down on a prop: "ngồi vào bàn" and "ăn cơm" bring their own
+- Nobody sits down on a prop but a statue they climb: "ngồi vào bàn" and "ăn cơm" bring their own
   table and stool, so a film needs no `bàn ăn` there.
 - A prop does nothing by itself: a vase that breaks is a vase taken away and
   shards put down.

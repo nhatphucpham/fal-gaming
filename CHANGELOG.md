@@ -42,6 +42,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: people climb. "leo lên tượng" sits a child or a grown-up astride a
+  stone elephant ("leo xuống" gets them down), "leo qua tường" goes over a
+  wall, "chui xuống hầm" and "chui lên" down into a cellar and out of it. What
+  is climbed is the nearest such prop; without one it stands there from the
+  beginning of the scene.
+- Films: "lên ngựa" and "xuống ngựa". Whoever gets on a horse rides it from
+  then on; whoever gets down walks, and the horse waits.
+- Films: three more props: "voi đá", "bức tường" and "cửa hầm".
 - Films: people sit down at a table ("ngồi vào bàn"), have a meal there with
   rice, dishes and chopsticks ("ăn cơm"), read a letter ("đọc thư", "đọc
   giấy") and drink tea. Reading and eating also work on a bench and on the
