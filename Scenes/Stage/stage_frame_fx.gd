@@ -36,7 +36,7 @@ func _draw() -> void:
 			shot.fit_frame(size)
 		if effect.over.is_valid():
 			shot.focus = _get_focus(shot)
-			_pen.begin(shot.home, shot.get_opacity())
+			_pen.begin(shot.home, shot.get_opacity(), shot.get_seed())
 			effect.over.call(_pen, shot)
 		if effect.grade.is_valid():
 			grade = effect.grade.call(shot)

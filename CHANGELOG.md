@@ -290,6 +290,23 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films are acted more slowly: moves play at three quarters of the speed they
   were drawn at, and each action is followed by a short rest before the next
   thing happens. Walking, running and what flies are as fast as before.
+- Films: effects are calmer. Explosions, lightning, auras, blows and slashes
+  are smaller and fainter, shake and flash less, and no longer hide the
+  characters. Feelings that show by themselves are a breath, a drop of sweat
+  or a few motes instead of comic signs, and come less often.
+- Films: anger ("bực tức") no longer has the two puffs of steam beside the
+  head, which looked like wings; the vein sits clear of the face.
+- Films: an effect that is used again takes another shape: explosions,
+  lightning, slashes, blows, sparks, auras, dust and the feelings each have
+  three or more, in turn.
+- Films: a sword leaves twelve kinds of light instead of one moon turned four
+  ways: six for a plain cut, three for the end of a combo or a critical hit,
+  three for a spear's thrust, in a colour that goes with the coat of whoever
+  strikes.
+- Films: blades and arrows wound in red ink, in five ways ("vết thương",
+  "trúng kiếm"), fists and staves keep a dull hit, now in five ways too. Both
+  land where the blow does: face, belly or back. "trọng thương" and the other
+  ways to be struck show it also when nobody is seen to strike.
 - Films: riders are the same side-view figures as everyone else, on a horse of
   their own; the camera leaves room for a horse, and figures are drawn faster.
 - Films: a hand on a weapon shows what the view lets us see of it: from the

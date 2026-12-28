@@ -16,7 +16,7 @@ func fire(pen: FxPen, p: FxShot) -> void:
 	var tongues: Array[PackedFloat32Array] = []
 	for index: int in FLAMES.size():
 		var flame := FLAMES[index]
-		var tall := flame.y * (1.0 + 0.16 * sin(t * (6.2 + index) + index * 2) + 0.08 * sin(t * 13.0 + index))
+		var tall := flame.y * (0.78 + 0.36 * FxPen.rnd(index + 31)) * (1.0 + 0.16 * sin(t * (6.2 + index) + index * 2) + 0.08 * sin(t * 13.0 + index))
 		tongues.append(PackedFloat32Array([flame.x, tall, flame.z, t * 8.5 + index * 1.7, 0.1 * sin(t * 1.9 + index * 0.5) - flame.x * 0.006]))
 	pen.blaze(tongues, 0.0, p.colors)
 	for index: int in 4:
@@ -77,7 +77,7 @@ func explosion(pen: FxPen, p: FxShot) -> void:
 	pen.hoop(Vector2(0, -2), Vector2(105.0 * wave + 1.0, 17.0 * wave + 0.2), 6.0 * (1.0 - FxPen.part(t, 0.0, 0.5)), Color(p.colors[3], 1.0 - FxPen.part(t, 0.05, 0.5)))
 	_paint_ball(pen, p)
 	_paint_debris(pen, p)
-	if t < 0.15:
+	if t < 0.15 and p.get_form(3) == 0:
 		var flash := 1.0 - t / 0.15
 		pen.star(Vector2(0, -26), 78.0 * (0.6 + 0.4 * flash), 9, 0.42, 0.2, p.colors[3])
 		pen.star(Vector2(0, -26), 58.0 * (0.5 + 0.5 * flash), 9, 0.45, 0.2, Color.WHITE)
@@ -92,6 +92,8 @@ func _paint_ball(pen: FxPen, p: FxShot) -> void:
 	const HIDES_SMOKE: float = 0.1
 	var t := p.time
 	var smoke := FxPalette.get_set(&"smoke")
+	# Round, a column, or low along the ground.
+	var shape: Vector2 = [Vector2.ONE, Vector2(0.62, 1.4), Vector2(1.35, 0.6)][p.get_form(3)]
 	var puffs := PackedVector3Array()
 	var burning := PackedVector3Array()
 	var burnt := PackedFloat32Array()
@@ -101,7 +103,7 @@ func _paint_ball(pen: FxPen, p: FxShot) -> void:
 		var age := FxPen.part(t, 0.2 + 0.25 * FxPen.rnd(index + 5), 0.75 + 0.3 * FxPen.rnd(index + 5))
 		var rise := 34.0 * FxPen.ease_in(FxPen.part(t, 0.3, 2.2)) * (0.7 + 0.6 * FxPen.rnd(index))
 		var radius := (11.0 + 8.0 * FxPen.rnd(index + 20)) * FxPen.spring(t / 0.3) * (1.0 - pow(FxPen.part(t, 0.95 + 0.6 * FxPen.rnd(index + 2), 1.7 + 0.5 * FxPen.rnd(index + 2)), 1.4))
-		var center := Vector2(-cos(angle), -sin(angle)) * reach * 1.1 + Vector2(0, -7.0 - rise)
+		var center := Vector2(-cos(angle), -sin(angle)) * reach * 1.1 * shape + Vector2(0, -7.0 - rise)
 		if age > HIDES_SMOKE:
 			puffs.append(Vector3(center.x, center.y, radius))
 		if age < 1.0:
@@ -135,11 +137,13 @@ func _paint_debris(pen: FxPen, p: FxShot) -> void:
 
 func smoke(pen: FxPen, p: FxShot) -> void:
 	const COUNT: int = 20
+	# The air draws it to one side or the other, or not at all.
+	var drift: float = [31.0, -26.0, 5.0][p.get_form(3)]
 	var puffs: Array[Vector4] = []
 	for index: int in COUNT:
 		var turn := p.time * 0.24 + float(index) / COUNT
 		var s := fposmod(turn, 1.0)
-		var x := (FxPen.rnd(index + floorf(turn) * 3.0) - 0.5) * 16.0 * (1.0 + 2.4 * s) + 31.0 * s * s + sin(s * 7.0 + index) * 4.0
+		var x := (FxPen.rnd(index + floorf(turn) * 3.0) - 0.5) * 16.0 * (1.0 + 2.4 * s) + drift * s * s + sin(s * 7.0 + index) * 4.0
 		var radius := (4.0 + 16.0 * sqrt(s)) * (1.0 - FxPen.ease_in(FxPen.part(s, 0.55, 1.0))) * minf(1.0, s * 9.0) * (0.75 + 0.5 * FxPen.rnd(index))
 		# It takes a moment to climb when it has only begun.
 		puffs.append(Vector4(x, -4.0 - 135.0 * s, radius * FxPen.part(p.time * 0.8, s - 0.12, s), s))

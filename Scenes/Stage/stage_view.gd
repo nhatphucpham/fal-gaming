@@ -23,7 +23,7 @@ const GRIP_TALL: float = 68.0
 const HEAD_ROOM: float = 1.15
 const SCENE_FADE_SEC: float = 0.7
 ## How far a dodge carries someone, in stage units.
-const DODGE_ROOM: float = 22.0
+const DODGE_ROOM: float = 30.0
 ## When a staff hits the ground in `act.slam`.
 const SLAM_SEC: float = 0.78
 ## The skills' drawings are made for board figures; on the
@@ -52,7 +52,8 @@ var _cast: Dictionary[String, StageActor] = {}
 ## [time, Callable] to run when the clock gets there.
 var _later: Array[Array] = []
 ## The effect each character's last feeling brought.
-var _mood_effects: Dictionary[StageActor, StringName] = {}
+var _mood_effects: Dictionary[StageActor, Array] = {}
+var _mood_effect_at: float = -INF
 var _mouth: StageMouth
 var _speaker: StageActor
 ## Still to turn to the speaker.
@@ -355,6 +356,7 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	# Ink or a whipping camera that hides the frame now is the transition.
 	var is_covered := _fx.has_cover()
 	_clear_stage(is_covered)
+	_fx.scene_seed = _play.cues.find(cue)
 	_backdrop.show_place(cue.id, cue.time_id)
 	_weather.weather_id = cue.weather_id
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
@@ -382,6 +384,7 @@ func _clear_stage(keeps_cover: bool = false) -> void:
 	_turning.clear()
 	_mood_effects.clear()
 	_fight = null
+	_mood_effect_at = -INF
 	_mouth = null
 	_fx.clear(keeps_cover)
 	_skill_fx.visible = false
@@ -406,7 +409,7 @@ func _start_line(cue: ScreenplayCue, speaker: StageActor) -> void:
 		return
 	_mouth = StageMouth.new(stream, spoken)
 	speaker.start_line(cue.mood_id)
-	_show_mood_effect(speaker, FxMoods.find_for_mood(cue.mood_id))
+	_show_line_mood(speaker, FxMoods.find_for_mood(cue.mood_id))
 	_shots.follow_line(speaker, cue.mood_id)
 	_turning = _get_troupe().filter(func(listener: StageActor) -> bool: return listener != speaker and not (listener.is_moving() or listener.is_down()))
 	_turn_listeners()
@@ -422,18 +425,24 @@ func _turn_listeners() -> void:
 				listener.face_toward(_speaker.position.x)
 
 
-# Once when the feeling comes, not again with every line that keeps it.
+# Lines are many: a feeling shows once in a scene, and soon after another
+# not at all.
+func _show_line_mood(actor: StageActor, effect_id: StringName) -> void:
+	const PAUSE_SEC: float = 4.0
+	if effect_id != &"" and time - _mood_effect_at >= PAUSE_SEC and not _mood_effects.get(actor, []).has(effect_id):
+		_show_mood_effect(actor, effect_id)
+
+
 func _show_mood_effect(actor: StageActor, effect_id: StringName) -> void:
-	if not _play.has_mood_effects or _mood_effects.get(actor, &"") == effect_id:
+	if not _play.has_mood_effects:
 		return
-	_mood_effects[actor] = effect_id
-	if effect_id == &"":
-		return
+	_mood_effects.get_or_add(actor, []).append(effect_id)
+	_mood_effect_at = time
 	# Short as they are, they wait for a camera still on its way.
 	var wait := 0.0 if _is_in_frame(actor) else _CAMERA_COMES_SEC
 	_later.append([time + wait, func() -> void:
-		if is_instance_valid(actor) and _mood_effects.get(actor, &"") == effect_id:
-			_fx.play(effect_id, actor.position, actor.get_scale_factor(), Vector2.ZERO, 0.0, actor)])
+		if is_instance_valid(actor):
+			_fx.play_quiet(effect_id, actor)])
 
 
 func _is_in_frame(actor: StageActor) -> bool:
@@ -493,14 +502,17 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_later.append([cue.get_end(), actor.settle.bind(cue)])
 	elif cue.id == &"act.rage":
 		_later.append([cue.start + 0.4 / speed, func() -> void:
-			_fx.play(&"fx.shockwave", actor.position)
-			_camera.shake(0.9)])
+			_fx.play(&"fx.kicked_dust", actor.position, actor.get_scale_factor(), actor.position + Vector2(actor.facing, 0))
+			_camera.shake(0.55)])
 	elif cue.id == &"act.fall":
 		_later.append([cue.start + 0.6 / speed, func() -> void:
 			_fx.play(&"fx.dust", actor.position)
-			_camera.shake(0.5)])
+			_camera.shake(0.4)])
+	elif StageActions.STRUCK.has(cue.id) and not _is_answer(cue):
+		# Nobody is seen to strike.
+		StageBlows.play_struck(_fx, actor, cue.id)
 	elif cue.id == &"act.slam":
-		_later.append([cue.start + SLAM_SEC / speed, _camera.shake.bind(0.9)])
+		_later.append([cue.start + SLAM_SEC / speed, _camera.shake.bind(0.65)])
 	elif cue.id == &"act.skill":
 		_start_skill(cue, actor, target)
 	elif cue.id == SideMoves.SWORD_WAVE:
@@ -523,6 +535,15 @@ func _join_fight(fight: StageFight, cue: ScreenplayCue, actor: StageActor) -> vo
 				if has_actor(name):
 					_cast[name].set_fighting(false)])
 	actor.set_fighting(fight.fighters.has(cue.actor) and cue != fight.last_strike)
+
+
+# Done because of the blow before it, which brings the effects.
+func _is_answer(cue: ScreenplayCue) -> bool:
+	var index := _play.cues.find(cue) - 1
+	# An effect or a sound may stand between them.
+	while index > 0 and _play.cues[index].kind != ScreenplayCue.ACT:
+		index -= 1
+	return index >= 0 and _play.cues[index].answer_id == cue.id and _play.cues[index].target == cue.actor
 
 
 # Where a move that leaves its place and comes back turns round.
@@ -587,38 +608,38 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 	var is_cut := StageActions.is_cut(cue.id, actor.actor)
 	if target == null or not is_instance_valid(target):
 		if is_cut:
-			_fx.play(&"fx.slash", actor.position + Vector2(actor.facing * 12.0, 0), 1.0, actor.position + Vector2(actor.facing * 60.0, 0))
+			StageBlows.play_slash(_fx, cue, actor, actor.position + Vector2(actor.facing * 12.0, 0), is_last)
 		return
 	var is_answered := is_last and cue.answer_id != &""
 	if cue.answer_id != &"act.hit_back":
 		target.face_toward(actor.position.x)
 	if is_cut:
-		_fx.play(&"fx.slash", target.position - Vector2(actor.facing * 10.0, 0), 0.9, target.position + Vector2(actor.facing * 60.0, 0))
+		StageBlows.play_slash(_fx, cue, actor, target.position - Vector2(actor.facing * 10.0, 0), is_last)
 	if cue.is_blocked:
-		_fx.play(&"fx.sparks", target.position - Vector2(actor.facing * 12.0, 0), target.get_scale_factor())
+		_fx.play(&"fx.sparks", target.position - Vector2(actor.facing * 12.0, 0), target.get_scale_factor(), target.position + Vector2(actor.facing * 60.0, 0))
 		Sound.play(&"clash")
 		if not is_answered:
 			target.take_blocked_hit()
-		_camera.shake(0.45)
+		_camera.shake(0.35)
 		return
 	var is_wave := cue.id == SideMoves.SWORD_WAVE
 	if is_wave:
 		_burst_wave(target)
 	else:
-		_fx.play(&"fx.hit", target.position, target.get_scale_factor())
+		StageBlows.play_hit(_fx, target, actor.facing, StageBlows.is_piercing(cue.id, actor.actor), cue.answer_id if is_last else &"")
 	Sound.play(&"hit_heavy")
 	_audio.play_hurt(target.actor)
 	if not is_answered:
 		target.take_hit()
 		target.set_mood(&"mood.hurt")
-	_camera.shake(1.0 if is_last else 0.7)
+	_camera.shake(0.7 if is_last else 0.45)
 	if is_last and not is_wave:
-		_screen_fx.flash(Color.WHITE, 0.28)
+		_screen_fx.flash(Color.WHITE, 0.1)
 
 
 # A smaller burst than a blade's, as cold as the wave itself.
 func _burst_wave(target: StageActor) -> void:
-	const PART: float = 0.7
+	const PART: float = 0.9
 	var size := target.get_scale_factor()
 	var up := StageEffects.find(&"fx.hit").lift * StageFx.UNIT * size * (1.0 - PART)
 	_fx.play(&"fx.hit", target.position - Vector2(0, up), size * PART).colors = FxPalette.get_set(&"ice")
@@ -636,8 +657,8 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 		Sound.play(look.path_sound)])
 	_later.append([cue.start + look.get_impact_start(), func() -> void:
 		Sound.play(look.impact_sound)
-		_camera.shake(1.2)
-		_screen_fx.flash(look.color_main.lerp(Color.WHITE, 0.6), 0.4)
+		_camera.shake(0.8)
+		_screen_fx.flash(look.color_main.lerp(Color.WHITE, 0.6), 0.15)
 		var extra := StageSkills.get_extra_effects(cue.skill_id)
 		for effect_id: StringName in extra:
 			_fx.play(effect_id, feet if not StageSkills.is_on_caster(cue.skill_id) else actor.position)
