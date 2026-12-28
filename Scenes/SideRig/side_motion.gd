@@ -228,7 +228,7 @@ func has_ended() -> bool:
 func get_step_sec() -> float:
 	if gait == Gait.NONE or _speed <= 1.0:
 		return 0.0
-	return minf(_get_stride() / 2.0 / _speed, LONGEST_STEP_SEC)
+	return minf(get_stride() / 2.0 / _speed, LONGEST_STEP_SEC)
 
 
 ## How long it has been playing.
@@ -356,7 +356,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 	if absf(view_aim) > FACING_FROM_DEG and (gait == Gait.WALK or gait == Gait.RUN):
 		pose = _next_facing_pose(moved)
 	elif gait == Gait.WALK or gait == Gait.SNEAK:
-		_phase += absf(moved) / _get_stride()
+		_phase += absf(moved) / get_stride()
 		pose = _manner.make_walk(_phase) if gait == Gait.WALK else _manner.make_sneak(_phase)
 		weapon.mark(pose)
 		if _is_guarded:
@@ -364,13 +364,13 @@ func _next_gait_pose(moved: float) -> SidePose:
 		else:
 			weapon.carry(pose, body, _phase, false, 0.0 if gait == Gait.WALK else 1.0)
 	elif gait == Gait.SKIP:
-		_phase += absf(moved) / _get_stride()
+		_phase += absf(moved) / get_stride()
 		pose = _manner.make_skip(_phase)
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, 0.0)
 	else:
 		_effort = move_toward(_effort, effort_goal, EFFORT_PER_SEC * STEP_SEC)
-		_phase += absf(moved) / _get_stride()
+		_phase += absf(moved) / get_stride()
 		var low := 0.0
 		if effort_goal > 0.5 and _gait_time < PUSH_OFF_SEC:
 			low = pow(sin(PI * _gait_time / PUSH_OFF_SEC), 2.0)
@@ -384,7 +384,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 
 # Walks and runs have a drawing of their own from before and behind.
 func _next_facing_pose(moved: float) -> SidePose:
-	_phase += absf(moved) / _get_stride()
+	_phase += absf(moved) / get_stride()
 	var is_run := gait == Gait.RUN
 	var pose := _manner.make_run_facing(_phase, view_aim) if is_run else _manner.make_walk_facing(_phase, view_aim)
 	# What the view adds is added to every pose alike.
@@ -397,7 +397,8 @@ func _next_facing_pose(moved: float) -> SidePose:
 	return pose
 
 
-func _get_stride() -> float:
+## How far one whole turn of the feet carries it, in rig units.
+func get_stride() -> float:
 	match gait:
 		Gait.WALK:
 			return _manner.walk_stride * body.leg_scale * (weapon.guarded_step if _is_guarded else 1.0)

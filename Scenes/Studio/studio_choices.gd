@@ -38,6 +38,7 @@ const EFFECT_GROUPS: Dictionary[String, Array] = {
 	"STUDIO_ACTIONS_FIGHT": [
 		&"fx.sword_wave", &"fx.palm", &"fx.heaven", &"fx.slash", &"fx.hit", &"fx.wound", &"fx.sparks", &"fx.glint", &"fx.shockwave", &"fx.quake", &"fx.dust", &"fx.kicked_dust", &"fx.splash",
 	],
+	"STUDIO_EFFECTS_DISASTER": [&"fx.house_fire", &"fx.forest_fire", &"fx.tide", &"fx.flood", &"fx.tsunami", &"fx.earthquake", &"fx.landslide", &"fx.calm_down"],
 	"STUDIO_EFFECTS_EYES": [
 		&"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
 	],

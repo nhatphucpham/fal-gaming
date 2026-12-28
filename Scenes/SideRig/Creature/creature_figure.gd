@@ -12,6 +12,7 @@ extends Node2D
 ## [/codeblock]
 
 var motion: CreatureMotion
+var has_shade: bool = true
 ## Sits on a horse; may be null.
 var rider: BeastRider:
 	set(value):
@@ -28,6 +29,8 @@ var pitch: float = 0.0:
 			_above = AboveCreature.make(motion.rig, AboveView.new(value)) if value > 0.0 else null
 
 var _above: AboveCreature
+## Set while a mesh is made, which is on no screen yet.
+var _asked_pixels: float = 0.0
 
 
 func _init(rig: CreatureRig) -> void:
@@ -48,6 +51,15 @@ func _draw() -> void:
 	motion.rig.pen.canvas.commit(get_canvas_item())
 
 
+## The motion's present moment as a mesh, to be shown many times: for herds
+## too far away to be painted afresh. `pixels` a unit of it will have.
+func make_mesh(pixels: float) -> ArrayMesh:
+	_asked_pixels = pixels
+	record()
+	_asked_pixels = 0.0
+	return motion.rig.pen.canvas.make_mesh()
+
+
 ## Fills the canvas without showing it.
 func record() -> void:
 	var rig := motion.rig
@@ -62,7 +74,7 @@ func record() -> void:
 		_record_above()
 		return
 	var shade := rig.get_shade()
-	if shade.y > 0.0:
+	if has_shade and shade.y > 0.0:
 		rig.pen.fill(BeastPen.oval(Vector2(shade.x, 1.0), Vector2(shade.y, shade.z)), SideFigure.SHADE)
 	motion.fx.paint(rig, motion.travel, false)
 	if rider != null:
@@ -104,6 +116,8 @@ func _record_above() -> void:
 
 
 func _get_pixels_per_unit() -> float:
+	if _asked_pixels > 0.0:
+		return _asked_pixels
 	if not is_inside_tree():
 		return 1.0
 	return absf((get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().y)

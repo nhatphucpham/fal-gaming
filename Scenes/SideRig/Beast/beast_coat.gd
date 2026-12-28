@@ -6,7 +6,7 @@ extends RefCounted
 const NONE := Color(0, 0, 0, 0)
 
 var kind_id: StringName
-## `tiger`, `tabby`, `saddle`, `patch` or none: see BeastMarks.
+## `tiger`, `tabby`, `saddle`, `patch`, `spots` or none: see BeastMarks.
 var mark_id: StringName = &""
 
 var base: Color
@@ -42,6 +42,7 @@ var stripe := NONE
 var stripe_far := NONE
 var saddle := NONE
 var patch := NONE
+var spot := NONE
 var tail_tip := NONE
 ## Near lower legs, their shade (also the far ones), the far ones' shade.
 var sock := NONE
@@ -60,6 +61,8 @@ var has_slit_eyes: bool = false
 var has_short_horns: bool = false
 var has_dark_tail: bool = false
 var has_drooping_ears: bool = false
+var has_antlers: bool = false
+var has_tusks: bool = false
 
 
 func _init(values: Dictionary) -> void:

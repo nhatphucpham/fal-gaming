@@ -18,15 +18,17 @@ on events, and nothing ever waits for a sound.
 ## Data
 
 `SoundData`: `id` (`coin`, `music_prep`), `stream`, `volume_db` (-40..6),
-`is_music`. The bank has the [stage](stage.md)'s 28 effects (blows, magic,
-drums, weather, `coin`, `win`, `lose`, ...), 22 recorded animal sounds (below)
-and 4 music loops (`music_prep`, `music_battle`, `music_sad`, `music_tense`).
+`is_music`. The bank has the [stage](stage.md)'s 33 effects (blows, magic,
+drums, weather, `coin`, `win`, `lose`, ..., and for its disasters
+`fire_crackle`, `earth_rumble`, `water_roar`, `wave_wash` and `wave_crash`,
+which swell and fade so that one can follow another), 22 recorded animal
+sounds (below) and 4 music loops (`music_prep`, `music_battle`, `music_sad`, `music_tense`).
 
 All are 16-bit mono 22050 Hz WAVs, and all but the animals are made by `Tools/make_sfx.gd` from code
 (tones, noise, envelopes; effects end with a 6 ms fade, everything is
 normalised to -1.9 dBFS). The music loops are 4 s WAVs with a `smpl` loop
 chunk, which Godot's importer turns into a forward loop. Sizes: effects
-1.2 MB in all, music 1.2 MB. OGG would be smaller but Godot cannot
+2.2 MB in all, music 1.2 MB. OGG would be smaller but Godot cannot
 write it, so the loops are WAV. The files are tracked with Git LFS.
 
 ### Recorded animals

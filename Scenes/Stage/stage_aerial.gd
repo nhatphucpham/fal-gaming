@@ -181,6 +181,8 @@ func _paint_row(b: StageBrush, ground: StageGrounds, row: float) -> void:
 			&"place.bamboo":
 				for stem: int in 2:
 					_bamboo(b, at + Vector2(stem * 30.0 - 15.0, b.dice.randf_range(-7, 7)))
+			&"place.forest":
+				_great_tree(b, at + Vector2(b.dice.randf_range(-12, 12), 0), b.dice.randf_range(52, 84))
 			_:
 				_tree(b, at + Vector2(b.dice.randf_range(-14, 14), 0), b.dice.randf_range(28, 62))
 
@@ -196,6 +198,19 @@ func _tree(b: StageBrush, at: Vector2, tall: float) -> void:
 		var up := lerpf(0.28, 1.0, tier / 4.0) * tall * _upright
 		var half := wide * (1.0 - tier * 0.21)
 		b.oval(at - Vector2(0, up), Vector2(half, half * lerpf(0.55, 1.0, _lying)), color.darkened(0.12).lerp(color.lightened(0.16), tier / 4.0))
+
+
+# Wide crowns that all but close over the ground.
+func _great_tree(b: StageBrush, at: Vector2, tall: float) -> void:
+	const HEAPS: int = 5
+	var wide := tall * 0.46
+	var top := at - Vector2(0, tall * 0.8 * _upright)
+	_shade(b, at, wide * 0.85)
+	b.line(at, top, _light.lit(Palette.WOOD).darkened(0.3), tall * 0.1)
+	for heap: int in HEAPS:
+		var way := Vector2.from_angle(PI * 1.5 + TAU * heap / HEAPS)
+		StageWoods.paint_crown(b, top + way * Vector2(wide, wide * _lying) * 0.5, wide * 0.55, 0.06 * way.y)
+	StageWoods.paint_crown(b, top - Vector2(0, tall * 0.1 * _upright), wide * 0.62, -0.05)
 
 
 func _bamboo(b: StageBrush, at: Vector2) -> void:

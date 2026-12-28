@@ -11,7 +11,7 @@ extends RefCounted
 
 const LEADS: Dictionary[StringName, String] = {
 	ScreenplayCue.SCENE: "Cảnh", ScreenplayCue.MUSIC: "Nhạc", ScreenplayCue.SOUND: "Âm thanh", ScreenplayCue.CAMERA: "Máy quay",
-	ScreenplayCue.EFFECT: "Hiệu ứng", ScreenplayCue.WAIT: "Chờ", ScreenplayCue.CARD: "Chữ", ScreenplayCue.NARRATE: "Lời dẫn",
+	ScreenplayCue.EFFECT: "Hiệu ứng", ScreenplayCue.CROWD: "Đám đông", ScreenplayCue.WAIT: "Chờ", ScreenplayCue.CARD: "Chữ", ScreenplayCue.NARRATE: "Lời dẫn",
 }
 ## Moves that come from a place rather than go to one.
 const ENTRANCES: Array[StringName] = [&"act.enter", &"act.run_in"]
@@ -73,6 +73,8 @@ func _write_cue(cue: ScreenplayCue) -> String:
 			return "%s: %s" % [lead, String.num(cue.asked_seconds, 1)]
 		ScreenplayCue.ACT:
 			return _write_action(cue)
+		ScreenplayCue.CROWD:
+			return "%s: %s" % [lead, _write_crowd(cue)]
 		ScreenplayCue.SCENE:
 			return _write_scene(cue)
 	return "%s: %s" % [lead, _write_thing(cue)]
@@ -104,6 +106,18 @@ func _write_action(cue: ScreenplayCue) -> String:
 		parts.append("chỗ %d" % roundi(cue.asked_x))
 	var face := " (%s)" % _say(_words.moods, cue.mood_id) if cue.id != &"act.face" and cue.mood_id != &"mood.neutral" else ""
 	return " ".join(parts) + _get_seconds(cue) + face
+
+
+func _write_crowd(cue: ScreenplayCue) -> String:
+	var parts: Array[String] = []
+	if cue.count > 0:
+		parts.append(str(cue.count))
+	if cue.crowd_id != &"":
+		parts.append(_say(_words.get_crowds(), cue.crowd_id))
+	elif cue.count > 0:
+		parts.append("người")
+	parts.append(_say(_words.crowd_moves, cue.id))
+	return " ".join(parts)
 
 
 func _write_scene(cue: ScreenplayCue) -> String:

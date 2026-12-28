@@ -46,6 +46,22 @@ func _init(coat: BeastCoat, frame: BeastFrame, neck: BeastTube) -> void:
 			_color = coat.patch
 			_body.append(_get_patch(frame, Vector2(0.1, 0.25), Vector2(0.2, 0.5), 0.0))
 			_body.append(_get_patch(frame, Vector2(0.62, 0.12), Vector2(0.15, 0.4), 2.0))
+		&"spots":
+			_color = coat.spot
+			_body = _get_spots(frame)
+
+
+## Rows of light flecks along the flank of a deer.
+static func _get_spots(frame: BeastFrame) -> Array[PackedVector2Array]:
+	const ROWS: int = 3
+	const IN_ROW: int = 9
+	var spots: Array[PackedVector2Array] = []
+	for row: int in ROWS:
+		for index: int in IN_ROW - row:
+			var along := 0.06 + (index + 0.5 * (row % 2) + 0.18 * sin(index * 7.0 + row * 3.0)) * 0.105
+			var down := 0.17 + row * 0.16 + 0.03 * sin(index * 4.0 + row)
+			spots.append(BeastPen.oval(frame.on(along, down), Vector2(1.7, 1.25) * frame.kind.unit * (1.0 - 0.12 * row)))
+	return spots
 
 
 func paint_body(pen: BeastPen) -> void:

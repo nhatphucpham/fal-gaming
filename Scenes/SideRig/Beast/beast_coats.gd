@@ -64,6 +64,30 @@ const COATS: Dictionary[StringName, Dictionary] = {
 		"kind_id": &"cat", "mark_id": &"tabby",
 		"base": Color("b99a72"), "shade": Color("92754f"), "light": Color("d2b48c"), "far": Color("7a6048"), "far_shade": Color("64503f"), "belly": Color("f6ead6"), "belly_shade": Color("cfbda6"), "stripe": Color("5f4738"), "stripe_far": Color("4b382f"), "tail_tip": Color("5f4738"),
 	},
+	&"deer": {
+		"kind_id": &"deer", "mark_id": &"spots", "has_antlers": true,
+		"base": Color("b9773f"), "shade": Color("945a34"), "light": Color("d39a5e"), "far": Color("7f4d33"), "far_shade": Color("693f2e"), "belly": Color("f3e2c6"), "belly_shade": Color("cfb296"), "spot": Color("f6e6c8"), "muzzle": Color("4a3230"), "ear_inside": Color("ecc9ac"), "horn": Color("d8c4a0"), "horn_shade": Color("a78d70"), "hoof": Color("3f3034"), "hoof_far": Color("32272d"), "tail_tip": Color("fff4e2"),
+	},
+	&"doe": {
+		"kind_id": &"doe", "mark_id": &"spots",
+		"base": Color("c78a50"), "shade": Color("a0683d"), "light": Color("dfae74"), "far": Color("8b5a3a"), "far_shade": Color("744a33"), "belly": Color("f8ead2"), "belly_shade": Color("d6bca0"), "spot": Color("fbeed4"), "muzzle": Color("4a3230"), "ear_inside": Color("f0d0b4"), "hoof": Color("3f3034"), "hoof_far": Color("32272d"), "tail_tip": Color("fff4e2"),
+	},
+	&"boar": {
+		"kind_id": &"boar", "mark_id": &"saddle", "has_tusks": true,
+		"base": Color("6b5348"), "shade": Color("4e3b38"), "light": Color("876c5c"), "far": Color("463534"), "far_shade": Color("392b2d"), "saddle": Color("42312f"), "ear": Color("57423b"), "ear_inside": Color("35282b"), "muzzle": Color("8b6c62"), "blush": Color("5a453f"), "hair": Color("2f2426"), "hoof": Color("2f262b"), "hoof_far": Color("272025"),
+	},
+	&"bear": {
+		"kind_id": &"bear",
+		"base": Color("4a3b3c"), "shade": Color("352a2e"), "light": Color("665250"), "far": Color("302629"), "far_shade": Color("272024"), "muzzle": Color("b08a68"), "muzzle_shade": Color("8a6850"), "blaze": Color("ead9b4"), "ear_inside": Color("2c2326"), "tail_tip": Color("4a3b3c"),
+	},
+	&"rabbit": {
+		"kind_id": &"rabbit",
+		"base": Color("b8a089"), "shade": Color("94806f"), "light": Color("d0bba4"), "far": Color("7f6d60"), "far_shade": Color("6b5b51"), "belly": Color("fbf4ea"), "belly_shade": Color("d8cabd"), "ear_inside": Color("e6aea6"), "tail_tip": Color("ffffff"),
+	},
+	&"white_rabbit": {
+		"kind_id": &"rabbit",
+		"base": Color("f8f5f3"), "shade": Color("d3cbd4"), "light": Color("ffffff"), "far": Color("b3a9b8"), "far_shade": Color("9d93a5"), "belly": Color("ffffff"), "belly_shade": Color("ddd6e0"), "ear_inside": Color("f0a9ae"), "eye": Color("c8404e"), "tail_tip": Color("ffffff"),
+	},
 }
 
 static var _coats: Dictionary[StringName, BeastCoat] = {}

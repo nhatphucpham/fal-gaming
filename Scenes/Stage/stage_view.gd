@@ -75,6 +75,8 @@ var _seek_to: float = NAN
 var _fight: StageFight
 
 var _backdrop := StageBackdrop.new()
+var _crowd := StageCrowd.new()
+var _disasters := StageDisasters.new(_backdrop, _crowd)
 var _world := Node2D.new()
 var _troupe := Node2D.new()
 var _fx := StageFx.new()
@@ -95,15 +97,16 @@ func _init() -> void:
 	_skill_fx.visible = false
 	_fx.lens = _shots.lens
 	_fx.get_lane = _shots.get_lane
-	for child: Node in [_fx.behind, _troupe, _skill_fx, _fx]:
+	for child: Node in [_fx.behind, _troupe, _skill_fx, _disasters.front, _fx]:
 		_world.add_child(child)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.draw.connect(_draw_shade)
-	for layer: Node in [_backdrop, _weather.behind, _world, _backdrop.over, _weather, _shade, _fx.over, _screen_fx, _captions]:
+	for layer: Node in [_backdrop, _crowd, _weather.behind, _world, _backdrop.over, _weather, _disasters.over, _shade, _fx.over, _screen_fx, _captions]:
 		add_child(layer)
 		if layer is Control:
 			layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_audio)
+	add_child(_disasters)
 	resized.connect(_on_resized)
 
 
@@ -364,6 +367,8 @@ func advance(delta: float) -> void:
 	_move_mouth()
 	_play_steps()
 	_fx.advance(delta)
+	_crowd.advance(time)
+	_show_disasters()
 	if _skill_fx.visible:
 		_skill_fx.time += delta
 		_skill_fx.visible = _skill_fx.time < _skill_fx.get_end_time()
@@ -400,10 +405,33 @@ func _on_resized() -> void:
 
 
 func _show_world() -> void:
-	_world.transform = _camera.get_transform()
+	var sway := _disasters.get_sway()
+	_world.transform = _camera.get_transform().translated(sway)
+	_backdrop.position = sway
 	_fx.show_view(_world.transform, size)
 	_backdrop.follow(_camera, _shots.lens, size)
+	_crowd.follow(_backdrop)
 	_show_troupe()
+
+
+func _show_disasters() -> void:
+	if _disasters.is_empty():
+		return
+	const TALL: float = 52.0
+	var spots := PackedFloat32Array()
+	var least := TALL
+	for actor: StageActor in _cast.values():
+		spots.append(actor.position.x)
+		least = minf(least, TALL * actor.get_scale_factor())
+	_disasters.show_at(time, spots, least, size.x / _camera.get_wide_zoom() / 2.0, size)
+	var tint := _disasters.get_tint()
+	_troupe.modulate = _get_cast_light() * tint
+	_crowd.modulate = _troupe.modulate
+
+
+# Of the hour and the place; plain grounds have none.
+func _get_cast_light() -> Color:
+	return _backdrop.light.tint if _shade.visible else Color.WHITE
 
 
 # Everyone where the lens sees them; along the stage the nearest are in front.
@@ -457,8 +485,13 @@ func _start_cue(cue: ScreenplayCue) -> void:
 			_audio.play_sound(cue.id, cue.level_id)
 		ScreenplayCue.CARD:
 			_captions.show_card(cue.text, cue.seconds)
+		ScreenplayCue.EFFECT when StageDisasters.has(cue.id):
+			_start_disaster(cue)
 		ScreenplayCue.EFFECT:
 			_start_effect(cue)
+		ScreenplayCue.CROWD:
+			if not _is_opening(cue):
+				_crowd.show_cue(cue, time, cue.start <= 0.01)
 		ScreenplayCue.CAMERA:
 			_shots.film(cue, _find_actor(cue.target), _get_troupe())
 
@@ -469,9 +502,16 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	_clear_stage(is_covered)
 	_fx.scene_seed = _play.cues.find(cue)
 	_backdrop.show_place(cue.id, cue.time_id, timeline.is_travelled(_scene_count))
+	_crowd.clear(_play.cues.find(cue), _camera.get_wide_zoom())
+	_disasters.open_scene(cue.id, _backdrop.light, _get_cues_of_scene(cue))
 	_weather.weather_id = cue.weather_id
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
-	_troupe.modulate = _backdrop.light.tint if _shade.visible else Color.WHITE
+	_troupe.modulate = _get_cast_light()
+	_crowd.modulate = _troupe.modulate
+	# There before the picture has faded in.
+	for asked: ScreenplayCue in _get_cues_of_scene(cue):
+		if asked.kind == ScreenplayCue.CROWD and _is_opening(asked):
+			_crowd.show_cue(asked, cue.start, true)
 	_screen_fx.clear()
 	if cue.transition_id == &"transition.flash":
 		_screen_fx.flash()
@@ -486,6 +526,28 @@ func _open_scene(cue: ScreenplayCue) -> void:
 		_camera.cut()])
 
 
+# From its heading to the next one.
+func _get_cues_of_scene(heading: ScreenplayCue) -> Array[ScreenplayCue]:
+	var cues: Array[ScreenplayCue] = []
+	for cue: ScreenplayCue in _play.cues.slice(_play.cues.find(heading) + 1):
+		if cue.kind == ScreenplayCue.SCENE:
+			break
+		cues.append(cue)
+	return cues
+
+
+# Asked for before anything has happened in its scene: people are there
+# already when it opens.
+func _is_opening(cue: ScreenplayCue) -> bool:
+	var index := _play.cues.find(cue)
+	for before: ScreenplayCue in _play.cues.slice(0, index + 1):
+		if before.kind == ScreenplayCue.SCENE and cue.start - before.get_end() > 0.01:
+			continue
+		if before.kind == ScreenplayCue.SCENE:
+			return true
+	return false
+
+
 func _clear_stage(keeps_cover: bool = false) -> void:
 	for actor: Node in _troupe.get_children():
 		actor.queue_free()
@@ -498,6 +560,8 @@ func _clear_stage(keeps_cover: bool = false) -> void:
 	_mood_effect_at = -INF
 	_mouth = null
 	_fx.clear(keeps_cover)
+	_crowd.clear(0, _camera.get_wide_zoom())
+	_disasters.open_scene(&"", _backdrop.light, [])
 	_skill_fx.visible = false
 	_shots.reset()
 
@@ -858,6 +922,17 @@ func _start_effect(cue: ScreenplayCue) -> void:
 				target.set_mood(&"mood.neutral")
 		_:
 			_play_effect(cue, target)
+
+
+# It was planned when the scene opened; now it is heard, seen as a whole
+# and run from.
+func _start_disaster(cue: ScreenplayCue) -> void:
+	for sound: Array in StageDisasters.get_sounds(cue, minf(timeline.total_seconds, _disasters.get_calm_start(cue)) - cue.start):
+		_later.append([cue.start + sound[0], _audio.play_sound.bind(sound[1], sound[2])])
+	if cue.id == StageDisasters.CALM:
+		return
+	_crowd.scare(time, StageDisasters.get_side(cue) if cue.spot_id != &"" else 0.0, StageDisasters.makes_leave(cue.id))
+	_shots.show_place(_get_troupe())
 
 
 # One that has a painter, with the shakes, the flash and the shot it asks for.

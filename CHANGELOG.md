@@ -35,6 +35,25 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - "đi dọc đường" and "chạy dọc đường": a long walk with the camera beside,
   behind, before or above, which goes on when only the shot changes.
 - A template that shows every way to film: "Camera angles".
+- Films: disasters that change the whole place: "cháy nhà", "thủy triều dâng",
+  "lũ", "sóng thần", "động đất" and "núi sập", with sounds of their own. Water
+  comes up around the people standing in it, houses burn, lean and fall, and
+  "lắng xuống", "lửa tắt" or "nước rút" ends it.
+- Films: crowds of small people who walk about, stop and look around in the
+  background: "Đám đông: 20 dân làng đi lại", also soldiers, children and
+  people of today. They run from a disaster by themselves.
+- Films: a real forest ("rừng", "rừng già", "rừng rậm") with trees behind
+  trees, light falling through the leaves, ferns and moss.
+- The library has shelves for disasters and for crowds and herds, with pictures.
+- Films: herds and flocks: "Đàn thú: 12 con thú rừng đi lại", "8 con nai gặm
+  cỏ", "6 con cò bay qua", or any other animal. They wander, graze and run
+  from a disaster, beside a crowd of people if you like.
+- New animals, also as characters: stag ("hươu"), doe ("nai"), boar ("lợn
+  rừng"), bear ("gấu"), brown and white rabbit ("thỏ").
+- Films: "cháy rừng", a forest fire that spreads from one side and up the trees.
+- "rừng" is now the forest; for bamboo write "rừng trúc" or "rừng tre".
+- "động đất" is now the earthquake; for the cracked ground under one person
+  write "nứt đất".
 - Xưởng phim has a new layout. On the left a library with pictures: ready
   scenes, characters, places, effects and shots, words, sounds, and the script
   beside the film. Tap something to put it into the film, or drag it onto the

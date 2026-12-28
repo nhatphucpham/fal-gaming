@@ -95,6 +95,8 @@ var tail_sway: float
 var tail_curl: float = 0.0
 var tail_end: float = 0.8
 
+## Goes everywhere in bounds, however slowly.
+var is_hopping: bool = false
 ## Stride in rig units and length in frames at 60 a second, by gait.
 var gaits: Dictionary[StringName, Vector2] = {}
 
@@ -109,6 +111,11 @@ func _init(values: Dictionary) -> void:
 		else:
 			assert(field in self, "BeastKind: there is no measure %s" % field)
 			set(field, value)
+
+
+## Horses and deer: the head is carried high and reaches far down.
+func has_long_neck() -> bool:
+	return head_id in [&"horse", &"deer"]
 
 
 ## Height of the withers above the ground.

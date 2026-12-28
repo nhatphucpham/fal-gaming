@@ -27,6 +27,12 @@ const END_SCALES: Dictionary[StringName, float] = {&"place.gate": 0.5, &"place.p
 const CLOUD_DEPTH: float = 1.7
 
 var light := StageLight.new(&"time.day")
+## Over each layer, moving with it: what happens to the place (StageDisasters).
+var sets: Array[Node2D] = []
+## Someone else paints the houses of the place, to burn or fall.
+var is_without_houses: bool = false
+## The camera looks at the stage from its side, where `get_transform_at` holds.
+var is_from_side: bool = true
 ## Belongs over the characters: clouds between them and a camera above.
 var over := Node2D.new()
 
@@ -41,6 +47,7 @@ var _sky: StageSky
 var _avenue: StageAvenue
 var _aerial: StageAerial
 var _time: float = 0.0
+var _camera: StageCamera
 
 
 func _init() -> void:
@@ -50,6 +57,8 @@ func _init() -> void:
 		layer.draw.connect(_paint_layer.bind(layer, depth))
 		add_child(layer)
 		_layers.append(layer)
+		sets.append(Node2D.new())
+		add_child(sets[depth])
 	over.visible = false
 	over.draw.connect(_paint_over)
 	resized.connect(queue_redraw)
@@ -74,6 +83,15 @@ func show_place(place_id: StringName, time_id: StringName, is_endless: bool = fa
 	_set_repeated(_is_endless)
 
 
+## Seen from the side, where a layer of `depth` is now: its stage units to
+## pixels.
+func get_transform_at(depth: float) -> Transform2D:
+	var wide_zoom := _camera.get_wide_zoom()
+	var layer_zoom := wide_zoom * pow(_camera.zoom / wide_zoom, depth)
+	var rest_y := _camera.get_feet_anchor() * size.y + _camera.get_drop()
+	return Transform2D(0.0, Vector2(layer_zoom, layer_zoom), 0.0, Vector2(size.x / 2.0 - _camera.x * depth * layer_zoom, lerpf(rest_y, _camera.get_feet_y(), depth)))
+
+
 func drift(time: float) -> void:
 	_time = time
 	if _sky != null and _sky.visible:
@@ -83,6 +101,7 @@ func drift(time: float) -> void:
 ## Moves the layers with `camera`, which shows the stage through `lens` in a
 ## frame of `pixels`.
 func follow(camera: StageCamera, lens: StageLens, pixels: Vector2) -> void:
+	_camera = camera
 	var is_along := lens.is_along()
 	var is_above := lens.kind == StageLens.Kind.ABOVE
 	var is_sky_seen := not _is_plain and not is_above and (camera.tilt > 0.001 or lens.angle_id == &"angle.low")
@@ -95,7 +114,9 @@ func follow(camera: StageCamera, lens: StageLens, pixels: Vector2) -> void:
 	if _aerial != null:
 		_aerial.visible = is_above and not _is_plain
 	over.visible = is_above and not _is_plain and lens.angle_id == &"angle.top" and _place_id != &"place.palace"
+	is_from_side = not is_along and not is_above
 	for index: int in _layers.size():
+		sets[index].visible = is_from_side
 		_layers[index].visible = not is_above and not _is_endless and (not is_along or index <= MID or (index == NEAR and _place_id == &"place.gate"))
 	for index: int in _repeats.size():
 		_repeats[index].visible = _is_endless and not is_above and not is_along
@@ -124,16 +145,12 @@ func _make_views(is_sky_seen: bool, is_along: bool, is_above: bool) -> void:
 
 
 func _follow_side(camera: StageCamera) -> void:
-	var wide_zoom := camera.get_wide_zoom()
-	var rest_y := camera.get_feet_anchor() * size.y + camera.get_drop()
 	for index: int in _layers.size():
-		var depth := DEPTHS[index]
-		var layer_zoom := wide_zoom * pow(camera.zoom / wide_zoom, depth)
-		var at := Vector2(size.x / 2.0 - camera.x * depth * layer_zoom, lerpf(rest_y, camera.get_feet_y(), depth))
-		_layers[index].scale = Vector2(layer_zoom, layer_zoom)
-		_layers[index].position = at
+		var where := get_transform_at(DEPTHS[index])
+		_layers[index].transform = where
+		sets[index].transform = where
 		if _is_endless:
-			_lay_repeats(index, camera.x * depth, layer_zoom, at)
+			_lay_repeats(index, camera.x * DEPTHS[index], where.x.x, where.origin)
 
 
 # At the end of the road, where the horizon is.
@@ -164,9 +181,11 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), StagePlaces.PLAIN[_place_id])
 		return
 	var low := size.y * 0.74
-	var corners := PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, low), Vector2(0, low)])
+	# A little past the frame: the ground may shake.
+	var past := size.y * 0.03
+	var corners := PackedVector2Array([Vector2(-past, -past), Vector2(size.x + past, -past), Vector2(size.x + past, low), Vector2(-past, low)])
 	draw_polygon(corners, PackedColorArray([light.sky_top, light.sky_top, light.sky_low, light.sky_low]))
-	draw_rect(Rect2(0, low, size.x, size.y - low), light.sky_low)
+	draw_rect(Rect2(-past, low, size.x + past * 2.0, size.y - low + past), light.sky_low)
 	if light.stars <= 0.0:
 		return
 	var dice := RandomNumberGenerator.new()
@@ -180,6 +199,7 @@ func _paint_layer(layer: Node2D, depth: int) -> void:
 	if StagePlaces.PLAIN.has(_place_id):
 		return
 	var brush := StageBrush.new(light)
+	brush.is_without_houses = is_without_houses
 	StagePlaces.paint(_place_id, depth, brush)
 	brush.finish(layer)
 
@@ -201,6 +221,7 @@ func _set_repeated(is_on: bool) -> void:
 			layer.draw.connect(_paint_layer.bind(layer, depth))
 			piece.add_child(layer)
 			add_child(piece)
+			move_child(piece, sets[depth].get_index())
 			_repeats.append(piece)
 
 

@@ -26,6 +26,20 @@ const WHITE_PLACE: String = "Cảnh: phông trắng"
 ## Who shows the effects and the shots.
 const MODEL: String = "Liễu Mi"
 const MODEL_SCRIPT: String = "Khung: ngang\nNhân vật Liễu Mi: nữ, kiếm, tóc dài đen, áo đỏ\nNhân vật Văn An: nam, thư sinh, khăn nho\nCảnh: đèo núi, đêm\nLiễu Mi đứng sẵn chỗ -20\n+ Văn An đứng sẵn chỗ 45\nChờ: 0.8\n%s\nChờ: 2"
+## Where a disaster is shown, by its effect; the others in OPEN_PLACE.
+const DISASTER_PLACES: Dictionary[StringName, String] = {&"fx.forest_fire": FOREST}
+const FOREST: String = "Cảnh: rừng già, ngày"
+## A fire is small at first: its still is of a later moment.
+const SLOW_DISASTERS: Array[StringName] = [&"fx.house_fire", &"fx.forest_fire"]
+const SLOW_LOOK: String = "\nChờ: 7\nMáy quay: toàn cảnh"
+const OPEN_PLACE: String = "Cảnh: làng quê, ngày"
+## Those who walk about behind the characters, as a step says it.
+const CROWDS: Array[String] = [
+	"Đám đông: 14 dân làng đi lại", "Đám đông: 14 lính đi lại", "Đám đông: 10 trẻ con đi lại", "Đám đông: 14 người hiện đại đi lại",
+	"Đàn thú: 12 con thú rừng đi lại", "Đàn thú: 8 con nai gặm cỏ", "Đàn thú: 8 con ngựa gặm cỏ", "Đàn thú: 6 con cò bay qua",
+]
+## Those of CROWDS shown in the forest.
+const FOREST_CROWDS: Array[int] = [4, 5]
 ## Shots of one person.
 const CLOSE_SHOTS: Array[StringName] = [&"shot.medium", &"shot.close", &"shot.push", &"shot.pan"]
 
@@ -114,9 +128,30 @@ static func _list_effects() -> Array[Shelf]:
 	for group: ChoiceSheet.Group in StudioChoices.get_effects(words):
 		var shelf := Shelf.new(group.title, WIDE)
 		for phrase: String in group.choices:
-			shelf.items.append(_picture_step(phrase, "Hiệu ứng: %s%s" % [phrase, " ở %s" if group.title != "STUDIO_EFFECTS_FRAME" else ""]))
+			if group.title == "STUDIO_EFFECTS_DISASTER":
+				shelf.items.append(_picture_disaster(phrase, group.choices[phrase]))
+			else:
+				shelf.items.append(_picture_step(phrase, "Hiệu ứng: %s%s" % [phrase, " ở %s" if group.title != "STUDIO_EFFECTS_FRAME" else ""]))
 		shelves.append(shelf)
+	shelves.append(_list_crowds())
 	return shelves
+
+
+static func _list_crowds() -> Shelf:
+	var shelf := Shelf.new("STUDIO_STEP_CROWD", WIDE)
+	for i in CROWDS.size():
+		var place := FOREST if FOREST_CROWDS.has(i) else OPEN_PLACE
+		var order := StillPainter.Order.new("Khung: ngang\n%s\n%s\nChờ: 2" % [place, CROWDS[i]], StillPainter.Moment.SCENE)
+		shelf.items.append(LibraryItem.make_pictured(LibraryItem.Kind.STEP, capitalize(CROWDS[i].get_slice(": ", 1)), CROWDS[i], order))
+	return shelf
+
+
+# It takes the whole place, so nobody is asked for.
+static func _picture_disaster(phrase: String, id: StringName) -> LibraryItem:
+	var line := "Hiệu ứng: %s" % phrase
+	var place: String = DISASTER_PLACES.get(id, OPEN_PLACE)
+	var shown := line + SLOW_LOOK if SLOW_DISASTERS.has(id) else line
+	return LibraryItem.make_pictured(LibraryItem.Kind.STEP, capitalize(phrase), line, StillPainter.Order.new("Khung: ngang\n%s\n%s\nChờ: 2" % [place, shown], StillPainter.Moment.STEP))
 
 
 static func _picture_step(phrase: String, line: String) -> LibraryItem:

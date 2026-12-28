@@ -345,6 +345,21 @@ void ShapeCanvas::commit(const RID &p_item) {
 	clear();
 }
 
+Ref<ArrayMesh> ShapeCanvas::make_mesh() {
+	Ref<ArrayMesh> mesh;
+	mesh.instantiate();
+	if (!indices.empty()) {
+		Array arrays;
+		arrays.resize(Mesh::ARRAY_MAX);
+		arrays[Mesh::ARRAY_VERTEX] = packed<PackedVector2Array>(points);
+		arrays[Mesh::ARRAY_COLOR] = packed<PackedColorArray>(colors);
+		arrays[Mesh::ARRAY_INDEX] = packed<PackedInt32Array>(indices);
+		mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arrays);
+	}
+	clear();
+	return mesh;
+}
+
 void ShapeCanvas::clear() {
 	points.clear();
 	colors.clear();
@@ -772,6 +787,7 @@ void ShapeCanvas::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("push_cut", "points"), &ShapeCanvas::push_cut);
 	ClassDB::bind_method(D_METHOD("pop_clip", "count"), &ShapeCanvas::pop_clip, DEFVAL(1));
 	ClassDB::bind_method(D_METHOD("commit", "item"), &ShapeCanvas::commit);
+	ClassDB::bind_method(D_METHOD("make_mesh"), &ShapeCanvas::make_mesh);
 	ClassDB::bind_method(D_METHOD("clear"), &ShapeCanvas::clear);
 	ClassDB::bind_method(D_METHOD("get_triangle_count"), &ShapeCanvas::get_triangle_count);
 	ClassDB::bind_method(D_METHOD("get_points"), &ShapeCanvas::get_points);

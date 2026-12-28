@@ -10,6 +10,7 @@ const ROWS: Dictionary[StringName, Dictionary] = {
 	&"place.camp": {"soil": Color("9a7650"), "share": 0.55, "road": Color("a98458"), "half": 34.0},
 	&"place.road": {"soil": Color("8f9160"), "share": 0.0, "road": Color("b3925f"), "half": 30.0},
 	&"place.bamboo": {"soil": Color("6f7d48"), "share": 0.5, "road": Color("93905a"), "half": 24.0},
+	&"place.forest": {"soil": Color("566634"), "share": 0.75, "road": Color("7d7448"), "half": 22.0},
 	&"place.palace": {"soil": Color("6b4436"), "share": 1.0, "road": Color("a83226"), "half": 30.0, "trim": Color("c9a24b")},
 	&"place.gate": {"soil": Color("8f8a78"), "share": 0.6, "road": Color("8b8678"), "half": 44.0, "paved": true},
 	&"place.river": {"soil": Color("b3a274"), "share": 1.0, "road": Color("c0ae7e"), "half": 26.0, "water": true},

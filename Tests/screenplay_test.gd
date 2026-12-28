@@ -415,7 +415,8 @@ func _test_vocabulary() -> void:
 	for action_id: StringName in words.actions.values():
 		_check(StageActions.ACTIONS.has(action_id), "action %s is known to the stage" % action_id)
 	for effect_id: StringName in words.effects.values():
-		_check(StageFx.has_effect(effect_id) or effect_id in [&"fx.flash", &"fx.shake", &"fx.fade_out", &"fx.fade_in", &"fx.blood_moon", &"fx.eyes_normal"], "effect %s has a painter" % effect_id)
+		_check(StageFx.has_effect(effect_id) or StageDisasters.has(effect_id) or effect_id in [&"fx.flash", &"fx.shake", &"fx.fade_out", &"fx.fade_in", &"fx.blood_moon", &"fx.eyes_normal"], "effect %s has a painter" % effect_id)
+	_check(StageDisasters.table.keys().all(func(id: StringName) -> bool: return words.effects.values().has(id)), "every disaster has a word")
 	for place_id: StringName in words.places.values():
 		_check(StagePlaces.PAINTERS.has(place_id) or StagePlaces.PLAIN.has(place_id), "place %s has painters" % place_id)
 	for time_id: StringName in words.times.values():

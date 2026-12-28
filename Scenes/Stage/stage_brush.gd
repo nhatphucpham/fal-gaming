@@ -9,6 +9,8 @@ const REACH: float = 330.0
 const DEEP: float = 240.0
 
 var light: StageLight
+## The houses are left to someone else.
+var is_without_houses: bool = false
 var dice := RandomNumberGenerator.new()
 
 var _mesh := MeshCanvas.new()
@@ -28,6 +30,12 @@ func poly(points: PackedVector2Array, color: Color) -> void:
 	var edge := points.duplicate()
 	edge.append(points[0])
 	_mesh.draw_polyline(edge, color, EDGE, true)
+
+
+## Light or shade over what is there, without the soft edge, which would
+## show as a line round anything see-through.
+func wash(points: PackedVector2Array, color: Color) -> void:
+	_mesh.draw_colored_polygon(points, color)
 
 
 func quad(x: float, y: float, width: float, height: float, color: Color) -> void:
