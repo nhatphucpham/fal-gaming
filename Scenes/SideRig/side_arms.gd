@@ -65,6 +65,15 @@ func step(pose: SidePose, free: PackedFloat32Array, delta: float) -> void:
 	_is_new = false
 
 
+## The whole body of `pose` shivers, `at` frames into it: two waves that
+## never quite meet, so it does not look like a machine.
+static func shiver(pose: SidePose, at: float) -> void:
+	const FIELDS: Dictionary[int, float] = {SidePose.HX: 0.22, SidePose.BD: 0.7, SidePose.HD: -0.9, SidePose.L: 1.4, SidePose.L_B: -1.2}
+	var wave := (sin(at * 0.95) + 0.5 * sin(at * 1.63 + 1.0)) * pose.v[SidePose.SHAKE]
+	for field: int in FIELDS:
+		pose.v[field] += wave * FIELDS[field]
+
+
 func _get_give(pose: SidePose, side: int) -> float:
 	if not is_firm:
 		return 1.0

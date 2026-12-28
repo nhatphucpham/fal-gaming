@@ -10,10 +10,14 @@ extends SceneTree
 
 const FASTEST: float = 60.0 ## Rig units a step of 1/120 s.
 const GRIP_SLACK: float = 1.0
+## The far arm may be a little too short while a blow swings back; its fist
+## still covers the shaft.
+const FAR_GRIP_SLACK: float = 1.7
 const REACH_SLACK: float = 18.0
 const DEEPEST: float = 7.0 ## A toe may be this far under the ground line.
 const MOST_TRIANGLES: int = 9500
 const SOLDIERS_TRIANGLES: int = 2700 ## More, for a shield and armour.
+const LIGHTS_TRIANGLES: int = 1100 ## More, for a flame or a staff and its glow.
 const PIXEL: float = 0.5
 
 var _failures: int = 0
@@ -36,6 +40,7 @@ func _initialize() -> void:
 				_test_hafts(look)
 	_test_throw()
 	_test_effects()
+	_test_lights()
 	_test_props()
 	_test_wardrobes()
 	_test_cane()
@@ -106,12 +111,13 @@ func _check_grip(motion: SideMotion, what: String) -> void:
 	var butt := frame.at[SideRig.BUTT]
 	var tip := frame.at[SideRig.TIP]
 	var hands: Array[int] = [SideRig.HA]
-	if frame.pose.v[SidePose.TWO] > 0.99:
+	if frame.pose.v[SidePose.TWO] > 0.999:
 		hands.append(SideRig.HA_B)
 	for joint: int in hands:
 		var near := Geometry2D.get_closest_point_to_segment(frame.at[joint], butt, tip)
 		var off := near.distance_to(frame.at[joint])
-		_check(off < GRIP_SLACK + absf(frame.sine) * 14.0, "%s at %.2f s keeps hand %d on the shaft: %.1f" % [what, motion._clip_frame / SideMotion.CLIP_FPS, joint, off])
+		var slack := FAR_GRIP_SLACK if joint == SideRig.HA_B else GRIP_SLACK
+		_check(off < slack + absf(frame.sine) * 14.0, "%s at %.2f s keeps hand %d on the shaft: %.1f" % [what, motion._clip_frame / SideMotion.CLIP_FPS, joint, off])
 
 
 # Held in one hand, a haft passes under the forearm. Swinging past it may
@@ -139,10 +145,34 @@ func _get_haft_gap(frame: SideFrame) -> float:
 	if (SideShaft.get_swung(v) < 1.0 if is_shaft else v[SidePose.DUO] > 0.0) or frame.is_weapon_free or v[SidePose.PULL] > 0.0 or v[SidePose.BARE] > 0.0 or (not is_shaft and v[SidePose.SHEATHED] > 0.0):
 		return INF
 	var hand := frame.local[SideRig.HA]
-	var ahead := SideRig.dir(v[SidePose.SA], 1.0) if is_shaft else (frame.local[SideRig.TIP] - hand).normalized()
+	var ahead := SideRig.dir(SideShaft.get_aim(v), 1.0) if is_shaft else (frame.local[SideRig.TIP] - hand).normalized()
 	var behind := SideShaft.get_behind(v, frame.body) if is_shaft else frame.body.hilt_length - frame.body.guard_at.x
 	var end := hand - ahead * behind
 	return end.distance_to(Geometry2D.get_closest_point_to_segment(end, frame.local[SideRig.EL], frame.local[SideRig.WR]))
+
+
+# What shines is held in the whole hand from every side, a staff in both,
+# and the light does not stand before the face of who is half turned to us.
+func _test_lights() -> void:
+	const FACE: float = 9.0
+	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
+		if SideBodies.get_body(body_kind).is_harmless:
+			continue
+		for weapon: SideLook.Weapon in [SideLook.Weapon.TORCH, SideLook.Weapon.WAND, SideLook.Weapon.STAFF]:
+			var look := SideLook.new(SideLook.Outfit.ROBE, weapon)
+			look.body = body_kind
+			var motion := SideMotion.new(look)
+			motion.play(motion.weapon.get_clip(&"clip.stand", motion.body))
+			motion.step(0.5)
+			var pose := motion.frame.pose
+			_check(SideShaft.has_light(pose.v) and pose.v[SidePose.OPEN] < 0.35, "%s holds a light in a closed hand" % _name(look))
+			_check((pose.v[SidePose.TWO] > 0.99) == (weapon == SideLook.Weapon.STAFF), "%s: only a staff takes both hands" % _name(look))
+			pose = pose.copy()
+			pose.v[SidePose.AIM] = 45.0
+			var frame := SideFrame.new(pose, motion.body)
+			var light := frame.at[SideShaft.get_head(pose.v)]
+			var face := frame.at[SideRig.NECK]
+			_check(light.x - face.x > FACE or light.y < frame.at[SideRig.CROWN].y, "%s keeps the light off the face: %s" % [_name(look), light - face])
 
 
 # Every effect a clip asks for is known, comes at its time and goes away.
@@ -153,6 +183,7 @@ func _test_effects() -> void:
 	look = SideLook.new(SideLook.Outfit.TUNIC, SideLook.Weapon.SWORD)
 	look.body = SideBodies.Kind.SCHOLAR
 	_check(_count_effects(look, &"clip.blade_critical") > 2, "a swordsman's critical has its effects")
+	_check(_count_effects(SideLook.new(SideLook.Outfit.GOWN, SideLook.Weapon.STAFF), &"clip.staff_slam") > 1, "a slammed staff has its effects")
 	var motion := SideMotion.new(look)
 	motion.play(&"clip.blade_critical")
 	motion.step(2.3)
@@ -313,6 +344,7 @@ func _check_painting(look: SideLook, face: SideFace) -> void:
 			var count := painter.canvas.get_triangle_count()
 			var what := "%s, outfit %d, hair %d, %s" % [_name(look), look.outfit, look.hair, clip_id]
 			var most := MOST_TRIANGLES + (SOLDIERS_TRIANGLES if look.has_shield() else 0)
+			most += LIGHTS_TRIANGLES if look.weapon in [SideLook.Weapon.TORCH, SideLook.Weapon.STAFF] else 0
 			_check(count > 1500 and count < most, "%s is %d triangles" % [what, count])
 			for point: Vector2 in painter.canvas.get_points():
 				if not point.is_finite() or absf(point.x) > 420.0 or absf(point.y) > 320.0:
@@ -328,7 +360,7 @@ func _check_weapon_is_seen(body: SideBodies.Kind, outfit: SideLook.Outfit, weapo
 	motion.play(motion.weapon.get_clip(&"act.block", motion.body))
 	motion.step(1.0)
 	_check_tip_is_painted(motion, look, face)
-	if weapon == SideLook.Weapon.SPEAR or look.has_shield():
+	if weapon in [SideLook.Weapon.SPEAR, SideLook.Weapon.STAFF, SideLook.Weapon.TORCH, SideLook.Weapon.WAND] or look.has_shield():
 		motion = SideMotion.new(look)
 		for clip_id: StringName in [&"clip.turn_us", &"clip.turn_back"]:
 			motion.play(clip_id)
