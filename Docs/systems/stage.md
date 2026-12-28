@@ -35,13 +35,17 @@ does not use the battle simulation.
 ## Behaviour
 
 - Time comes only from `StageView.advance(delta)`, so a film drawn slower
-  than real time is the same as the preview.
+  than real time is the same as the preview. Fades go through `StageFades`
+  and the riders' `PoseAnimator` is stepped by its puppet, never by the tree.
 - A melee action runs up to its target, lands its blows at `impacts` (one
   or several) and steps back; ranged ones stay. How long an action takes,
   when it lands and how close it starts are the actor's own: the timeline
   asks `StageActions`, which asks `SideMoves` for the side rig. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
-  the next one. `đỡ` guards against the next blow only.
+  the next one. What flies from a ranged action is `StageActions.get_missile`:
+  an arrow, a bolt of light or, from a mage's critical, a beam
+  (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
+  `đỡ` guards against the next blow only.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.
@@ -66,6 +70,9 @@ does not use the battle simulation.
 
 ## Filming
 
+The app films by itself: see [Film export](film_export.md). On a server
+without a screen:
+
 ```
 python3 Tools/render_screenplay.py Screenplays/ke_giu_cua_ai.txt film.mp4
 ```
@@ -74,8 +81,9 @@ It fetches the missing voices (the key is `FALEMAG_TTS_KEY`), films with
 Godot's Movie Maker and encodes H.264/AAC at about -16 LUFS. Movie Maker takes
 its frame size from the project settings only, so the tool writes an
 `override.cfg` for the run and removes it; do not run the game from the
-same folder meanwhile. 45 s at 1080x1920 take about 4 minutes on 4 cores
-without a GPU. Needs Python 3, ffmpeg and, without a display, `xvfb-run`.
+same folder meanwhile. It draws twice as large and shrinks, for smooth
+outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s at
+1080x1920 took about 4 minutes that way on 4 cores without a GPU. Needs Python 3, ffmpeg and, without a display, `xvfb-run`.
 
 ## How to extend
 
@@ -98,8 +106,6 @@ Then add its words to the vocabulary.
 
 ## Known limits
 
-- Films are made on a computer with the tool; the app itself, and the web
-  page, only preview.
 - Pausing starts the music over; the voice goes on where it was.
 - Riders are still the board's figures, everyone else is the side rig's.
   Modern clothes are cut for grown women and slender men; the parser says so

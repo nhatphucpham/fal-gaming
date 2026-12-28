@@ -69,6 +69,8 @@ var far_arm := Transform2D.IDENTITY
 ## lifted (degrees ahead and behind, units sideways); see SideBelly.
 var belly := Vector3.ZERO
 var hem := Vector3.ZERO
+## Of the flame or magic at the end of what it holds; see SideFlame.
+var light := SideLight.State.new()
 
 ## The weapon was thrown: its joints are where it flies or sticks.
 var is_weapon_free: bool = false
@@ -198,7 +200,7 @@ func _place_sword() -> void:
 	var v := pose.v
 	var blade := v[SidePose.L] + v[SidePose.W] * 0.5 + v[SidePose.GRIP]
 	if v[SidePose.HOLD] > 0.0:
-		v[SidePose.SA] += _pass_haft_under(v[SidePose.SA], SideShaft.get_behind(v, body), SideShaft.get_swung(v))
+		v[SidePose.SA] += _pass_haft_under(SideShaft.get_aim(v), SideShaft.get_behind(v, body), SideShaft.get_swung(v))
 	elif v[SidePose.BARE] <= 0.0 and v[SidePose.SHEATHED] <= 0.0 and v[SidePose.PULL] <= 0.0:
 		blade += _pass_haft_under(blade, body.hilt_length - body.guard_at.x, 1.0 - v[SidePose.DUO])
 	var hand := local[SideRig.HA]
@@ -352,7 +354,7 @@ func _get_aside(joint: int) -> float:
 	if duo > 0.0 and CLASP.has(joint):
 		z += (CLASP[joint] - z) * duo
 	if is_flat and body.wide[joint] != SideBody.NONE:
-		z += (_wide_of(joint) - body.depth[joint]) * absf(sine)
+		z += (_wide_of(joint) - body.depth[joint]) * absf(sine) * (1.0 - _get_clasped(joint))
 		if body.tuck[joint] != 0.0:
 			z -= body.tuck[joint] * (sine if sine > 0.0 else -0.55 * sine) * clampf((v[SidePose.L + (joint - SideRig.SH) % 2] - 30.0) / 60.0, 0.0, 1.0)
 	if grab > 0.0:
@@ -412,6 +414,12 @@ func _wide_of(joint: int) -> float:
 	if joint == SideRig.KN or joint == SideRig.KN_B:
 		return body.wide[joint] * (1.0 - 0.32 * v[SidePose.KNEE])
 	return body.wide[joint]
+
+
+# Arms that hold a staff together know themselves how far out they are.
+func _get_clasped(joint: int) -> float:
+	var v := pose.v
+	return v[SidePose.TWO] if int(v[SidePose.HOLD]) == SideShaft.STAFF and joint >= SideRig.EL and joint < SideRig.HIP else 0.0
 
 
 # How far the scabbard hand is moved to where the scabbard is.

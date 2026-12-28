@@ -5,6 +5,8 @@ extends RefCounted
 ## that steps ahead always lifts the cloth with it.
 
 const TUNIC_LINKS: int = 6
+## Of the sash, from the front.
+const SASH_HALF: float = 7.4
 const _HEM: int = 13
 
 ## Everything the cloth covers, as one or more outlines.
@@ -51,6 +53,7 @@ func _lay_edges() -> void:
 		var middle := (a + b) / 2.0
 		_front.append(middle + out + Vector2(face * flat * 1.6 * minf(1.0, t * 4.0), 0.0))
 		_back.append(middle - out)
+	SideSkirt.tuck_in(_front, _back, SASH_HALF, clampf((_wide - 0.7) / 0.3, 0.0, 1.0))
 	_front = _soften(_front)
 	_back = _soften(_back)
 

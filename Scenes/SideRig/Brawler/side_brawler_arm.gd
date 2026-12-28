@@ -208,9 +208,12 @@ func _paint_fist(skin: Color, cloth: Color) -> void:
 	_brush.fill(place * PackedVector2Array([Vector2(-5.0, -6.0), Vector2(0.7, -6.0), Vector2(0.4, 6.0), Vector2(-5.0, 6.0)]), cloth)
 	_brush.trim(place * PackedVector2Array([Vector2(-1.2, -6.0), Vector2(-1.5, 6.0)]), _s.colors[SidePalette.WRAP_DARK], 0.8)
 	_brush.canvas.pop_clip(1)
+	var shown := SideGrip.get_shown(_s, side)
+	if shown <= 0.12:
+		return
 	for knuckle: float in [-1.7, 0.3, 2.1]:
-		_brush.trim(place * PackedVector2Array([Vector2(2.4, knuckle), Vector2(4.5, knuckle)]), _s.colors[SidePalette.SKIN_DARK], 0.7)
-	if side == _s.near:
+		_brush.trim(place * PackedVector2Array([Vector2(lerpf(3.6, 2.4, shown), knuckle), Vector2(4.5, knuckle)]), _s.colors[SidePalette.SKIN_DARK], 0.7)
+	if shown > 0.5:
 		_brush.trim(SideBrush.curve(place * PackedVector2Array([Vector2(0.8, 2.6), Vector2(2.3, 1.6), Vector2(2.9, -0.6)])), SideBrush.INK, 0.7)
 
 

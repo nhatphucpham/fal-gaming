@@ -15,6 +15,7 @@ const MOVE: String = "move"
 const IS_RUN: String = "is_run"
 const IS_SPRINT: String = "is_sprint"
 const IS_SKIP: String = "is_skip"
+const IS_SNEAK: String = "is_sneak"
 const STRIKES: String = "strikes"
 
 const ACTIONS: Dictionary[StringName, Dictionary] = {
@@ -28,6 +29,7 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.walk": {"seconds": 0.15, "move": Move.GO},
 	&"act.run": {"seconds": 0.15, "move": Move.GO, "is_run": true},
 	&"act.dash": {"seconds": 0.15, "move": Move.GO, "is_run": true, "is_sprint": true},
+	&"act.sneak": {"seconds": 0.15, "move": Move.GO, "is_sneak": true},
 	&"act.attack": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
 	&"act.combo": {"seconds": 1.9, "move": Move.STRIKE, "strikes": 3},
 	&"act.critical": {"seconds": 2.9, "move": Move.STRIKE, "strikes": 5},
@@ -96,6 +98,10 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.stroke_beard": {"seconds": 1.4},
 	&"act.scold": {"seconds": 0.8},
 	&"act.sweep": {"seconds": 1.4},
+	&"act.slam": {"seconds": 1.3},
+	&"act.sweep_staff": {"seconds": 1.3},
+	&"act.rune": {"seconds": 0.8},
+	&"act.light": {"seconds": 0.8},
 	&"act.petrify": {"seconds": 0.8},
 	&"act.thaw": {"seconds": 0.5},
 }
@@ -109,9 +115,11 @@ const STRIKE_GAPS: Dictionary[StringName, float] = {&"class.spear": 42.0, &"clas
 const DEFAULT_STRIKE_GAP: float = 31.0
 const DEFAULT_IMPACT_SEC: float = 0.24
 const FLIGHT_SEC: float = 0.22
-const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom"]
+const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom", &"class.torch"]
 const SHIELD_CLASSES: Array[StringName] = [&"class.shield", &"class.shield_spear", &"class.shield_back", &"class.shield_spear_back"]
-const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage"]
+const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage", &"class.wand"]
+## What they let fly is light.
+const MAGIC_CLASSES: Array[StringName] = [&"class.mage", &"class.wand"]
 ## Seconds between the blows of a combo.
 const COMBO_STEP_SEC: float = 0.5
 
@@ -121,6 +129,8 @@ const BOARD_SPEEDS := Vector3(48.0, 105.0, 150.0)
 const SIDE_SPEEDS := Vector3(36.0, 84.0, 186.0)
 ## A side-view actor gets up to speed, and down again, over this long.
 const RAMP_SEC: float = 0.25
+## Creeping, as a share of a walk.
+const SNEAK_PACE: float = 0.62
 
 
 static func get_move(action_id: StringName) -> Move:
@@ -178,6 +188,14 @@ static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
 	return is_ranged(action_id, actor)
 
 
+## The effect that flies there, if something does: see has_missile().
+static func get_missile(action_id: StringName, actor: ScreenplayActor) -> StringName:
+	if not MAGIC_CLASSES.has(actor.class_id):
+		return &"fx.arrow"
+	var is_side := SideCasting.fits(actor) and SideMoves.has_move(action_id)
+	return &"fx.beam" if is_side and SideMoves.BEAMS.has(SideCasting.find_move(action_id, actor).clip_id) else &"fx.bolt"
+
+
 ## How long the actor needs for `distance` stage units, going the way of `cue`.
 static func get_travel_sec(distance: float, actor: ScreenplayActor, cue: ScreenplayCue) -> float:
 	if distance <= 0.0:
@@ -188,4 +206,6 @@ static func get_travel_sec(distance: float, actor: ScreenplayActor, cue: Screenp
 	if is_side:
 		var pace := SideCasting.get_body(actor).pace
 		speed *= pace.z if cue.is_skipping else (pace.y if cue.is_sprinting else pace.x)
+	if cue.is_sneaking:
+		speed *= SNEAK_PACE
 	return distance / speed + (RAMP_SEC if is_side else 0.0)

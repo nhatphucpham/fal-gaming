@@ -22,6 +22,8 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	canvas.transform = _brush.place
 	_brush.is_plain = is_plain
 	var subject := SideSubject.new(frame, strands, look, face, look.get_faded(ghost_age) if is_plain else look.palette, is_plain)
+	if not is_plain:
+		SideLight.paint_glow(canvas, subject)
 	if frame.is_weapon_free:
 		SideSpearPainter.paint(_brush, subject)
 	SideProps.paint_behind(_brush, subject)
@@ -30,3 +32,5 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	SideArmorPainter.paint_shoulders(_brush, subject)
 	SideLoadPainter.paint(_brush, subject, SideLoadPainter.Place.AHEAD)
 	SideProps.paint_front(_brush, subject)
+	if not is_plain:
+		SideLight.paint_front(canvas, subject)

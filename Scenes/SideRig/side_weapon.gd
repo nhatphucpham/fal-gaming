@@ -47,6 +47,7 @@ static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
 			SideLook.Weapon.NONE: SideWeapon, SideLook.Weapon.SWORD: SideSword, SideLook.Weapon.SPEAR: SideSpear,
 			SideLook.Weapon.CANE: SideCane, SideLook.Weapon.BROOM: SideBroom,
 			SideLook.Weapon.BOW: SideBow, SideLook.Weapon.STAFF: SideStaff,
+			SideLook.Weapon.TORCH: SideTorch, SideLook.Weapon.WAND: SideWand,
 		}
 		_sets[kind] = SideShield.new(kind) if SideLook.SHIELDS.has(kind) else scripts[kind].new()
 	return _sets[kind]
@@ -62,6 +63,11 @@ func get_clip(id: StringName, body: SideBody) -> StringName:
 ## Makes a common clip one that is played with this weapon in the hand.
 func adapt(_clip_id: StringName, keys: Array) -> Array:
 	return keys
+
+
+## How `body` walks and runs with it.
+func get_gait(body: SideBody) -> SideGait:
+	return body.gait
 
 
 ## Writes what every pose with this weapon has in common.

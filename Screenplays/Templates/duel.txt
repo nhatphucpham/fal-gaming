@@ -1,0 +1,42 @@
+# Template: Duel
+# Use when: two people with a score to settle meet, fight, and the truth comes out.
+Tên: Trận đấu ở rừng trúc
+Khung: dọc
+# Change both people's names, looks, weapons and voices.
+Nhân vật Vân: nữ, kiếm, tóc dài đen, áo trắng, giọng Mai Anh
+Nhân vật Khải: nam, kiếm khách, kiếm, áo đen, giọng Thái Sơn trầm
+
+# Opening: why they meet here.
+Cảnh (Meeting): rừng trúc, hoàng hôn, lá rơi
+Nhạc: căng thẳng
+Âm thanh: gió, nhỏ
+Khải đứng sẵn bên phải
+Vân vào từ trái
+Vân (lạnh lùng): Mười năm rồi, cuối cùng ta cũng tìm được ngươi.
+Khải (bình thản): Ta vẫn đợi ngày này.
+Máy quay: cận Vân
+Vân (giận): Rút kiếm đi!
+
+# Fight: two or three blows are enough, the last the strongest.
+Cảnh (Fight): rừng trúc, đêm, sương mù, chớp sáng
+Nhạc: chiến trận
+Khải đứng sẵn bên phải
++ Vân đứng sẵn bên trái
+Máy quay: tự động
+Khải đỡ đòn
+Vân chém Khải
+Khải chém Vân
++ Vân né đòn
+Vân chém liên hoàn Khải
+Hiệu ứng: vệt chém ở Khải
+Khải quỳ xuống
+Nhạc: tắt
+
+# Truth: one line that changes how the whole fight is seen.
+Khải (yếu ớt): Đêm đó... người ta cứu là ngươi.
+Vân (ngạc nhiên): Ngươi nói gì?
+Nhạc: buồn
+Máy quay: cận Vân
+Vân khóc
+Lời dẫn: Có mối thù nuôi mười năm, chỉ để nhận ra mình đã nhầm người.
+Hiệu ứng: tối dần

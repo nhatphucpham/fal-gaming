@@ -12,7 +12,12 @@ extends RefCounted
 const SHOOT: StringName = &"act.shoot"
 ## What it lets go is the stage's to fly; a thrown spear is the rig's.
 ## The stage flies the arrow or the light of these.
-const MISSILES: Array[StringName] = [&"clip.shoot", &"clip.shoots", &"clip.shoot_far", &"clip.staff_bolt", &"clip.staff_bolts", &"clip.staff_critical"]
+const MISSILES: Array[StringName] = [
+	&"clip.shoot", &"clip.shoots", &"clip.shoot_far", &"clip.staff_bolt", &"clip.staff_bolts", &"clip.staff_critical",
+	&"clip.wand_bolt", &"clip.wand_bolts", &"clip.wand_critical",
+]
+## Of these it is a whole beam, not a bolt.
+const BEAMS: Array[StringName] = [&"clip.staff_critical", &"clip.wand_critical"]
 ## Clip by action. Fights name none here: every weapon has its own.
 const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.attack": &"", &"act.combo": &"", &"act.critical": &"", &"act.block": &"", &"act.dodge": &"", &"act.raise": &"",
@@ -32,6 +37,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.sit": &"clip.sit", &"act.tell": &"clip.tell", &"act.chew": &"clip.chew", &"act.thread": &"clip.thread",
 	&"act.back_ache": &"clip.pound_back", &"act.call": &"clip.call", &"act.pray": &"clip.pray",
 	&"act.stroke_beard": &"clip.stroke_beard", &"act.scold": &"clip.scold", &"act.sweep": &"clip.sweep",
+	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage", &"act.rune": &"clip.point", &"act.light": &"clip.point",
 }
 ## What a harmless body (SideBody.is_harmless) does instead of a fight: no
 ## weapon, no blow. Scripts that ask for one are turned down earlier, by
@@ -40,6 +46,7 @@ const CALM: Dictionary[StringName, StringName] = {
 	&"act.attack": &"clip.rage", &"act.combo": &"clip.rage", &"act.critical": &"clip.rage", &"act.shoot": &"clip.point",
 	&"act.block": &"clip.tremble", &"act.dodge": &"clip.tremble", &"act.raise": &"clip.cheer",
 	&"act.bash": &"clip.rage", &"act.stab": &"clip.rage", &"act.parry": &"clip.tremble", &"act.brace": &"clip.tremble",
+	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
 ## its way is stretched so that blows land at any distance. In rig units.
@@ -51,6 +58,7 @@ const LUNGES: Dictionary[StringName, Vector2] = {
 	&"clip.spear_thrust": Vector2(27.0, 124.0), &"clip.spear_thrusts": Vector2(32.0, 124.0), &"clip.spear_critical": Vector2(26.0, 124.0),
 	&"clip.spear_throw": Vector2(82.0, 82.0),
 	&"clip.cane_tap": Vector2(30.0, 60.0), &"clip.cane_beat": Vector2(30.0, 60.0), &"clip.cane_critical": Vector2(40.0, 62.0),
+	&"clip.torch_strike": Vector2(24.0, 62.0), &"clip.torch_sweeps": Vector2(16.0, 60.0), &"clip.torch_critical": Vector2(40.0, 34.0),
 }
 ## Clips that are never stretched: the figure goes up to its target first
 ## (SideMotion.approach). Where the middle one of its blows is struck, and
@@ -68,7 +76,8 @@ const GUARDED: Array[StringName] = [&"clip.shield_parry", &"clip.shield_brace", 
 const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.
 const LOOP_SEC: Dictionary[StringName, float] = {
-	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.cane_guard": 0.9, &"clip.shield_guard": 0.9, &"clip.shield_spear_guard": 0.9, &"clip.shy": 3.2,
+	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.cane_guard": 0.9, &"clip.shield_guard": 0.9, &"clip.shield_spear_guard": 0.9,
+	&"clip.torch_guard": 0.9, &"clip.wand_guard": 1.0, &"clip.staff_guard": 1.0, &"clip.shy": 3.2,
 	&"clip.read": 3.4, &"clip.fan": 3.0, &"clip.drink": 4.6, &"clip.recite": 3.6,
 	&"clip.child_read": 3.4, &"clip.child_fan": 3.0, &"clip.huddle": 3.0,
 }

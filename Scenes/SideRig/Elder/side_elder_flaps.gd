@@ -79,6 +79,7 @@ func _spread(open: float) -> void:
 		half.y *= 1.0 - open * 0.8
 		_first.append(middle + half)
 		_last.append(middle - half)
+	SideSkirt.tuck_in(_first, _last, _body.across[0] - 0.4, clampf((open - 0.7) / 0.3, 0.0, 1.0))
 	_first = _stretch(_first, share)
 	_last = _stretch(_last, share)
 

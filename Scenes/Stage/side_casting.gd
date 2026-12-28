@@ -14,6 +14,7 @@ const WEAPONS: Dictionary[StringName, SideLook.Weapon] = {
 	&"class.plain": SideLook.Weapon.NONE, &"class.sword": SideLook.Weapon.SWORD, &"class.spear": SideLook.Weapon.SPEAR,
 	&"class.cane": SideLook.Weapon.CANE, &"class.broom": SideLook.Weapon.BROOM,
 	&"class.archer": SideLook.Weapon.BOW, &"class.shield": SideLook.Weapon.SHIELD, &"class.mage": SideLook.Weapon.STAFF,
+	&"class.torch": SideLook.Weapon.TORCH, &"class.wand": SideLook.Weapon.WAND,
 	&"class.shield_spear": SideLook.Weapon.SPEAR_SHIELD, &"class.shield_back": SideLook.Weapon.SLUNG_SHIELD, &"class.shield_spear_back": SideLook.Weapon.SLUNG_SPEAR_SHIELD,
 }
 ## A headband is no hat, see SideLook.has_headband.
@@ -120,7 +121,7 @@ static func _is_soldier(actor: ScreenplayActor) -> bool:
 static func _get_wardrobe(actor: ScreenplayActor) -> SideWardrobe:
 	var type := actor.body_id
 	if type == &"":
-		type = &"body.scholar" if actor.class_id in [&"class.plain", &"class.mage"] else &"body.swordsman"
+		type = &"body.scholar" if actor.class_id in [&"class.plain", &"class.mage", &"class.wand"] else &"body.swordsman"
 	return SideWardrobe.get_wardrobe(type, actor.gender)
 
 

@@ -152,7 +152,7 @@ func _is_raised(side: int) -> bool:
 
 func _paint_fore(side: int) -> void:
 	SideArmPainter.paint(_brush, _s, side, false, SideArmPainter.Part.FORE)
-	SideArmPainter.paint_fist(_brush, _s, side, false)
+	_paint_hand(side)
 
 
 # Upper arms always lie behind the body's edge; a forearm comes before the
@@ -161,7 +161,7 @@ func _paint_arm_behind(side: int) -> void:
 	var lead := _get_lead(side)
 	if SideArmPainter.is_straight(_s, side) and lead <= _FORE_AHEAD:
 		SideArmPainter.paint(_brush, _s, side, false)
-		SideArmPainter.paint_fist(_brush, _s, side, false)
+		_paint_hand(side)
 		return
 	if lead < _FORE_BEHIND:
 		_paint_fore(side)

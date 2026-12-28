@@ -90,6 +90,8 @@ func start_moving(cue: ScreenplayCue) -> void:
 	figure.motion.reach = 1.0
 	if cue.is_skipping:
 		figure.motion.go(SideMotion.Gait.SKIP)
+	elif cue.is_sneaking:
+		figure.motion.go(SideMotion.Gait.SNEAK)
 	else:
 		figure.motion.go(SideMotion.Gait.RUN if cue.is_running else SideMotion.Gait.WALK)
 	figure.motion.effort_goal = 1.0 if cue.is_sprinting else 0.0
@@ -207,7 +209,8 @@ func get_chest_y() -> float:
 
 
 func get_launch() -> Vector2:
-	return figure.transform * figure.motion.frame.at[SideRig.BUTT if figure.look.weapon == SideLook.Weapon.STAFF else SideRig.HA_B]
+	var frame := figure.motion.frame
+	return figure.transform * frame.at[SideShaft.get_head(frame.pose.v) if SideShaft.has_light(frame.pose.v) else SideRig.HA_B]
 
 
 func advance(delta: float, x: float) -> void:
