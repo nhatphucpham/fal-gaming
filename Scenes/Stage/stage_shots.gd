@@ -71,11 +71,17 @@ func follow_line(speaker: StageActor, mood_id: StringName) -> void:
 		_frame(Kind.CLOSE if TIGHT_MOODS.has(mood_id) else Kind.GROUP, [speaker])
 
 
-## Only a face changes, so the camera goes to it.
+## Only a face changes, so the camera goes to it. From somebody else close
+## up it cuts: a pan would show the empty ground between them.
 func follow_face(actor: StageActor) -> void:
-	if not _is_held:
-		_head = actor.puppet.get_head_span()
-		_frame(Kind.HEAD, [actor])
+	if _is_held:
+		return
+	var is_cut := _kind in [Kind.CLOSE, Kind.HEAD] and not _cast.has(actor)
+	_head = actor.puppet.get_head_span()
+	_frame(Kind.HEAD, [actor])
+	if is_cut:
+		aim()
+		camera.cut()
 
 
 ## `far_x`: how far the action carries someone, NAN when nowhere.
