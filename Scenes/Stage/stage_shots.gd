@@ -279,21 +279,21 @@ func aim(everyone: Array[StageActor] = []) -> void:
 	_go_along()
 	if spots.is_empty() or _kind == Kind.WIDE:
 		var middle := 0.0 if spots.is_empty() else (float(spots.min()) + float(spots.max())) / 2.0
-		camera.show_wide(middle, 0.0 if spots.is_empty() else tall * lens.upright)
+		camera.show_wide(middle, 0.0 if spots.is_empty() else tall * lens.figure_tall)
 	elif _kind == Kind.HEAD:
 		camera.show_close(_get_x(_cast[0]) + _get_ahead(_cast[0]) * _cast[0].puppet.get_head_x(), _head.x - _head.y * 0.5, _head.y / HEAD_TALL)
 	elif _kind == Kind.CLOSE:
-		camera.show_close(_get_x(_cast[0]) + _get_ahead(_cast[0]) * _cast[0].puppet.get_head_x(), _cast[0].get_head_y() * lens.upright, _cast[0].get_frame_scale())
+		camera.show_close(_get_x(_cast[0]) + _get_ahead(_cast[0]) * _cast[0].puppet.get_head_x(), _cast[0].get_head_y() * lens.figure_tall, _cast[0].get_frame_scale())
 	elif _kind == Kind.FACE:
 		var face := _cast[0]
-		camera.show_close(_get_x(face) + _get_ahead(face) * FACE_AHEAD * face.get_scale_factor(), face.get_head_y() * lens.upright, face.get_scale_factor() * FACE_SPAN)
+		camera.show_close(_get_x(face) + _get_ahead(face) * FACE_AHEAD * face.get_scale_factor(), face.get_head_y() * lens.figure_tall, face.get_scale_factor() * FACE_SPAN)
 	elif _kind == Kind.PORTRAIT or _kind == Kind.EYES:
 		var head := _cast[0]
 		var eyes := head.puppet.get_eyes()
 		var frame := (PORTRAIT_FRAME if _kind == Kind.PORTRAIT else EYES_FRAME) * head.puppet.get_head_size()
-		camera.show_spot(Vector2(_get_x(head) + eyes.x, eyes.y * lens.upright), frame)
+		camera.show_spot(Vector2(_get_x(head) + eyes.x, eyes.y), frame)
 	else:
-		camera.show_group(spots, tall, tall * lens.upright)
+		camera.show_group(spots, tall, tall * lens.figure_tall)
 
 
 # Everyone gets a place beside whom the lens looks at; of a row side by side

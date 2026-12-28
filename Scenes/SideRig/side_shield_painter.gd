@@ -26,11 +26,11 @@ static func paint(brush: SideBrush, s: SideSubject, place: SideLoadPainter.Place
 	if s.is_side and slung > 0.0 and slung < 1.0:
 		# Between back and hand it passes behind the far shoulder.
 		if place == SideLoadPainter.Place.BEHIND:
-			_paint_shield(brush, s, shape)
+			paint_disc(brush, s, shape)
 	elif place == (_find_slung_place(s, shape) if is_slung else _find_place(s, shape)):
 		if is_slung and place == SideLoadPainter.Place.MIDDLE:
 			_paint_ties(brush, s, shape)
-		_paint_shield(brush, s, shape)
+		paint_disc(brush, s, shape)
 		if is_slung and s.is_back and place == SideLoadPainter.Place.AHEAD:
 			SideHeads.paint_loose_hair(brush, s)
 	if place != SideLoadPainter.Place.BEHIND:
@@ -75,7 +75,8 @@ static func _paint_weapon(brush: SideBrush, s: SideSubject, is_ahead: bool) -> v
 		SideCouchPainter.paint(brush, s)
 
 
-static func _paint_shield(brush: SideBrush, s: SideSubject, shape: SideShieldShape) -> void:
+## The shield alone, whichever side of it is seen.
+static func paint_disc(brush: SideBrush, s: SideSubject, shape: SideShieldShape) -> void:
 	var outline := shape.get_outline()
 	var wood := s.colors[SidePalette.COAT_DARK] if s.is_plain else _FACE
 	if s.is_plain:
@@ -174,4 +175,4 @@ static func _paint_ties(brush: SideBrush, s: SideSubject, shape: SideShieldShape
 static func _at_spine(s: SideSubject, point: Vector3) -> Vector2:
 	var trunk := s.frame.trunk
 	var down := (trunk.waist - trunk.neck).normalized()
-	return s.frame.project(trunk.neck + Vector2(down.y, -down.x) * point.x + down * point.y, point.z)
+	return s.project.call(trunk.neck + Vector2(down.y, -down.x) * point.x + down * point.y, point.z)

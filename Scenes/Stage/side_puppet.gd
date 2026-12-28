@@ -214,7 +214,7 @@ func get_tones() -> PackedColorArray:
 
 
 func get_crown() -> Vector2:
-	return figure.transform * figure.motion.frame.at[SideRig.CROWN]
+	return _get_place(SideRig.CROWN)
 
 
 func get_eyes() -> Vector2:
@@ -222,6 +222,8 @@ func get_eyes() -> Vector2:
 	const EYES_UP: float = 0.96
 	const EYES_AHEAD: float = 4.4
 	var frame := figure.motion.frame
+	if pitch > 0.0:
+		return figure.transform * figure.see(frame.local[SideRig.NECK].lerp(frame.local[SideRig.CROWN], EYES_UP) + Vector2(EYES_AHEAD, 0.0))
 	var ahead := EYES_AHEAD * maxf(0.0, frame.cosine) if frame.is_flat else EYES_AHEAD * frame.face
 	return figure.transform * (frame.at[SideRig.NECK].lerp(frame.at[SideRig.CROWN], EYES_UP) + Vector2(ahead, 0.0))
 
@@ -237,6 +239,7 @@ func _lay_taper(part: float) -> void:
 
 func _turn_in_view() -> void:
 	figure.motion.view_aim = view_aim
+	figure.pitch = pitch
 	_paint()
 	_stay_where_painted()
 
@@ -252,8 +255,9 @@ func get_coat_color() -> Color:
 
 
 func get_head_span() -> Vector2:
-	var crown := figure.motion.frame.at[SideRig.CROWN].y
-	var neck := figure.motion.frame.at[SideRig.NECK].y
+	var frame := figure.motion.frame
+	var crown := figure.see(frame.local[SideRig.CROWN]).y if pitch > 0.0 else frame.at[SideRig.CROWN].y
+	var neck := figure.see(frame.local[SideRig.NECK]).y if pitch > 0.0 else frame.at[SideRig.NECK].y
 	return Vector2(neck, neck - crown) * UNIT * body_scale
 
 
@@ -277,7 +281,17 @@ func get_chest_y() -> float:
 
 func get_launch() -> Vector2:
 	var frame := figure.motion.frame
-	return figure.transform * frame.at[SideShaft.get_head(frame.pose.v) if SideShaft.has_light(frame.pose.v) else SideRig.HA_B]
+	return _get_place(SideShaft.get_head(frame.pose.v) if SideShaft.has_light(frame.pose.v) else SideRig.HA_B)
+
+
+# Where a joint is on the stage. From above, a height on the stage is seen
+# shorter: this is the one that is seen where the joint is.
+func _get_place(joint: int) -> Vector2:
+	var frame := figure.motion.frame
+	if pitch <= 0.0:
+		return figure.transform * frame.at[joint]
+	var seen := figure.transform * figure.see(frame.local[joint])
+	return Vector2(seen.x, seen.y / cos(deg_to_rad(pitch)))
 
 
 func advance(delta: float, x: float) -> void:

@@ -22,7 +22,17 @@ var motion: SideMotion
 var look: SideLook
 var face := SideFace.new()
 
+## In degrees: how steeply it is looked down on. Above 0 it is AbovePainter's
+## drawing, not the side view's.
+var pitch: float = 0.0:
+	set(value):
+		if value != pitch:
+			pitch = value
+			_view = AboveView.new(value) if value > 0.0 else null
+
 var _painter := SidePainter.new()
+var _above := AbovePainter.new(_painter.brush)
+var _view: AboveView
 
 
 func _init(worn: SideLook) -> void:
@@ -33,6 +43,12 @@ func _init(worn: SideLook) -> void:
 ## Paints the motion's present moment on the next frame.
 func refresh() -> void:
 	queue_redraw()
+
+
+## Where a point of the figure's flat space is seen from above, for a `pitch`
+## above 0.
+func see(point: Vector2) -> Vector2:
+	return _view.project(motion.frame.stand(point, 0.0))
 
 
 func get_triangle_count() -> int:
@@ -52,6 +68,9 @@ func record() -> void:
 	var pixel := 1.0 / maxf(_get_pixels_per_unit(), 0.01)
 	canvas.feather = FEATHER_PX * pixel
 	canvas.transform = Transform2D()
+	if _view != null:
+		_record_above(canvas, pixel)
+		return
 	SideTraces.paint_shade(canvas, motion.frame, SHADE)
 	canvas.tolerance = AFTERIMAGE_STRAY_PX * pixel
 	_paint_afterimages()
@@ -64,6 +83,24 @@ func record() -> void:
 	motion.fx.paint(canvas, motion, true)
 
 
+func _record_above(canvas: ShapeCanvas, pixel: float) -> void:
+	var frame := motion.frame
+	# Effects are drawings of a side view; they only lie down a little.
+	var lying := Transform2D(0.0, Vector2(1.0, cos(deg_to_rad(pitch))), 0.0, Vector2.ZERO)
+	SideTraces.paint_shade_above(canvas, frame, SHADE, _view)
+	canvas.tolerance = AFTERIMAGE_STRAY_PX * pixel
+	_paint_afterimages()
+	canvas.tolerance = STRAY_PX * pixel
+	motion.fx.base = lying
+	motion.fx.paint(canvas, motion, false)
+	_above.paint(frame, motion.strands.points, look, face, _view)
+	if motion.fx.ink == null:
+		var hand := AboveSolid.new(frame).at[SideRig.HA].z
+		SideTraces.paint_trail(canvas, SideTraces.see_from_above(motion.trail, _view, hand), motion.weapon.trail_color)
+	motion.fx.paint(canvas, motion, true)
+	motion.fx.base = Transform2D()
+
+
 # The oldest first; once the blow is over the ones left grow paler.
 func _paint_afterimages() -> void:
 	var count := motion.afterimages.size()
@@ -71,7 +108,10 @@ func _paint_afterimages() -> void:
 	for index: int in count:
 		var image := motion.afterimages[index]
 		var age := count - 1 - index + (0 if is_leaving else SideMotion.AFTERIMAGES - count)
-		_painter.paint(image.frame, image.points, look, face, age, image.travel - motion.travel)
+		if _view != null:
+			_above.paint(image.frame, image.points, look, face, _view, age, image.travel - motion.travel)
+		else:
+			_painter.paint(image.frame, image.points, look, face, age, image.travel - motion.travel)
 
 
 func _get_pixels_per_unit() -> float:

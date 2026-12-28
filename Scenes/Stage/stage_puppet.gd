@@ -29,6 +29,13 @@ var taper: float = 0.0:
 		if value != taper:
 			taper = value
 			_lay_taper(value)
+## How steeply it is looked down on, in degrees: above 0 it is drawn as it is
+## seen from above.
+var pitch: float = 0.0:
+	set(value):
+		if value != pitch:
+			pitch = value
+			_turn_in_view()
 ## Of its clips, beside the one they were drawn at. Walking and running go by
 ## the way covered instead.
 var move_speed: float = 1.0
@@ -184,7 +191,7 @@ func get_head_y() -> float:
 
 ## Between its eyes at this moment, from its feet.
 func get_eyes() -> Vector2:
-	return Vector2(facing * get_head_x(), get_head_y())
+	return Vector2(facing * get_head_x(), get_head_y() * cos(deg_to_rad(pitch)))
 
 
 ## Beside a grown person's head.
@@ -196,7 +203,7 @@ func get_head_size() -> float:
 ## the neck begins (up is negative), y how tall it is.
 func get_head_span() -> Vector2:
 	const TALL: float = 11.0
-	return Vector2(get_head_y(), TALL * body_scale)
+	return Vector2(get_head_y(), TALL * body_scale) * cos(deg_to_rad(pitch))
 
 
 func get_chest_y() -> float:

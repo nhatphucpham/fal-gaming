@@ -49,8 +49,11 @@ class Surface:
 
 
 static func paint_spread(pen: BeastPen, frame: BirdFrame, coat: BirdCoat, is_far: bool) -> void:
-	var surface := Surface.new(frame, is_far)
-	var line := frame.kind.line
+	paint_surface(pen, Surface.new(frame, is_far), frame.kind.line, coat, is_far)
+
+
+## Feathers on any wing's surface; `is_far` ones are darker.
+static func paint_surface(pen: BeastPen, surface: Surface, line: float, coat: BirdCoat, is_far: bool) -> void:
 	var dark := coat.far_shade if is_far else coat.wing_edge
 	var cover := coat.far if is_far else coat.wing
 	var layer := BirdPlume.new()

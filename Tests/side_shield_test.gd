@@ -184,7 +184,7 @@ func _check_opened(look: SideLook, move: SideMoves.Move, what: String) -> void:
 	motion.play(move.clip_id)
 	motion.step(move.impacts[-1])
 	_check(motion.frame.pose.v[SidePose.SLUNG] == 0.0, "%s: the shield is in the hand" % what)
-	_check(not SideShieldShape.new(motion.frame).is_outside_seen, "%s: the shield is open when the last blow lands" % what)
+	_check(not SideShieldShape.new(motion.frame, motion.frame.project).is_outside_seen, "%s: the shield is open when the last blow lands" % what)
 
 
 func _test_carrying(look: SideLook) -> void:

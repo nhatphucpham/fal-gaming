@@ -57,7 +57,8 @@ var _goes_on: bool = false
 var _came_on: bool = false
 ## Beside where it stands, and how large, the lens shows it.
 var _seen_beside := Vector2.ZERO
-var _seen_scale := Vector2.ONE
+## Of heights on the stage as they are seen.
+var _seen_tall: float = 1.0
 var _is_speaking: bool = false
 ## The face it goes back to when a passing one has passed.
 var _kept_mood: StringName = &"mood.neutral"
@@ -261,18 +262,19 @@ func is_travelling() -> bool:
 
 ## Shows it as `lens` sees it, `aside` of the stage's line.
 func show_in(lens: StageLens, aside: float) -> void:
-	var seen := lens.place(position.x, aside)
+	var seen := lens.place_figure(position.x, aside)
 	_seen_beside = seen.origin - position
-	_seen_scale = seen.get_scale()
+	_seen_tall = seen.get_scale().y * lens.upright
 	puppet.position = _seen_beside
-	puppet.scale = _seen_scale
+	puppet.scale = seen.get_scale()
 	puppet.view_aim = lens.get_aim(facing)
 	puppet.taper = lens.taper
+	puppet.pitch = lens.pitch
 
 
 ## Its chest in the picture; `get_chest` is where it is on the stage.
 func get_seen_chest() -> Vector2:
-	return position + _seen_beside + Vector2(0.0, puppet.get_chest_y() * _seen_scale.y)
+	return position + _seen_beside + Vector2(0.0, puppet.get_chest_y() * _seen_tall)
 
 
 func is_moving() -> bool:
