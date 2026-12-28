@@ -212,6 +212,36 @@ func get_crown() -> Vector2:
 	return figure.transform * figure.motion.frame.at[SideRig.CROWN]
 
 
+func get_eyes() -> Vector2:
+	# Of the way from the neck to the crown joint, which is inside the head.
+	const EYES_UP: float = 0.96
+	const EYES_AHEAD: float = 4.4
+	var frame := figure.motion.frame
+	var ahead := EYES_AHEAD * maxf(0.0, frame.cosine) if frame.is_flat else EYES_AHEAD * frame.face
+	return figure.transform * (frame.at[SideRig.NECK].lerp(frame.at[SideRig.CROWN], EYES_UP) + Vector2(ahead, 0.0))
+
+
+func get_head_size() -> float:
+	const GROWN: float = 11.6
+	return -figure.motion.body.crown.y / GROWN * body_scale
+
+
+func _lay_taper(part: float) -> void:
+	set_figure_taper(figure, part, 100.0)
+
+
+func _turn_in_view() -> void:
+	figure.motion.view_aim = view_aim
+	_paint()
+	_stay_where_painted()
+
+
+# Until it is painted again. Seen from before or behind, going on is not
+# going aside.
+func _stay_where_painted() -> void:
+	figure.position.x = _painted_x - _x if absf(view_aim) < SideMotion.FACING_FROM_DEG else 0.0
+
+
 func get_coat_color() -> Color:
 	return figure.look.palette.colors[SidePalette.COAT]
 
@@ -249,8 +279,7 @@ func advance(delta: float, x: float) -> void:
 	_refresh_when_due()
 	if motion.is_frozen:
 		_painted_x = x
-	# Stays where it was painted until it is painted again.
-	figure.position.x = _painted_x - x
+	_stay_where_painted()
 
 
 func _play(clip_id: StringName) -> void:
@@ -318,11 +347,15 @@ func _refresh_when_due() -> void:
 	var is_still := motion.is_frozen or (not motion.is_acting() and not motion.fx.is_busy() and _step % CALM_STEPS != 0)
 	if is_still and not _is_dirty:
 		return
-	_is_dirty = false
 	figure.face.is_blinking = _redraws.get_blink() == 1
 	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY or _is_weeping():
 		figure.face.tear_phase = fposmod(_clock.call() * 0.8, 1.0)
+	_paint()
+
+
+func _paint() -> void:
+	_is_dirty = false
 	figure.face.eyes_time = _clock.call()
-	figure.scale = Vector2(facing, 1.0) * UNIT * body_scale
+	figure.scale = Vector2(get_shown_facing(), 1.0) * UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()

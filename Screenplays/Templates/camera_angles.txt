@@ -1,0 +1,43 @@
+# Template: Camera angles
+# Use when: you want to see every way to film: from behind, from the front, from the sky, eyes, and a camera that moves.
+Tên: Đường về
+Khung: dọc
+Nhân vật Lan: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh
+Nhân vật Mẹ: bà lão, giọng Thùy Dung trầm
+
+# Scene 1: from the sky down to the place, then one walk seen from four sides.
+# "đi dọc đường" goes on without a stop when only the camera changes between.
+Cảnh (The way home): con đường, hoàng hôn
++ Lan đứng sẵn giữa
++ Máy quay: toàn cảnh, hạ xuống trong 3.5 giây
+Nhạc: buồn, nhỏ
+Lời dẫn: Mười năm, nàng mới trở lại con đường này.
+Lan đi dọc đường trong 3 giây
+Máy quay: trung cảnh Lan, từ sau lưng
+Lan đi dọc đường trong 4 giây
+Máy quay: trung cảnh Lan, từ trước mặt
+Lan đi dọc đường trong 4 giây
+Máy quay: trung cảnh Lan, từ trên trời
+Lan đi dọc đường trong 4 giây
+
+# Closer and closer: the face, then only the eyes.
+Máy quay: cận mặt Lan, từ góc chếch, cắt thẳng
+Lan (buồn): Khói bếp nhà ai vẫn còn.
+Máy quay: cận mắt Lan, đẩy vào trong 3 giây, cắt thẳng
+
+# Scene 2: from the ground up, over a shoulder, and away.
+Cảnh (The door): làng quê, hoàng hôn
++ Mẹ đứng sẵn bên phải
++ Lan đứng sẵn bên trái
++ Máy quay: trung cảnh Lan, từ dưới lên
+Lan: Mẹ ơi!
+Máy quay: cận mặt Mẹ, cầm tay
+Mẹ (nghẹn ngào): Con về thật rồi sao?
+Máy quay: toàn cảnh, kéo ra, cắt thẳng
+Lan chạy tới Mẹ
+Mẹ khóc trong 2 giây
+Máy quay: từ trên cao, đi theo Lan
+Lời dẫn: Nhà là nơi có người còn đợi.
+# Up to the sky for the last words.
+Máy quay: toàn cảnh, ngước lên trời trong 4 giây
+Hiệu ứng: tối dần

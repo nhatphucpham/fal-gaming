@@ -9,6 +9,17 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films can be shot from every side. "Máy quay: cận mắt Lan, từ trước mặt,
+  đẩy vào, trong 3 giây" says how much is seen (now also "cận mặt", "cận mắt",
+  "bầu trời"), from where ("bên cạnh", "góc chếch", "trước mặt", "sau lưng",
+  "trên cao", "trên trời", "dưới lên") and how the camera moves ("đẩy vào",
+  "kéo ra", "lia trái", "lia phải", "ngước lên", "hạ xuống", "đi theo", "lướt
+  tới", "cầm tay"). "cắt thẳng", "phóng 1.3" and "lệch 10 -5" set the rest.
+  JSON has a key for each, and so has the form of a camera step.
+- "đi dọc đường" and "chạy dọc đường": a long walk with the camera beside,
+  behind, before or above, which goes on when only the shot changes.
+- A template that shows every way to film: "Camera angles".
+
 - Films: blows that follow one another in a script are now one flowing fight
   instead of turns. A counter starts while the first blow is still being
   recovered from, both keep their weapons up between blows, and "né đòn" or
@@ -287,6 +298,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: "cận mặt" and "đặc tả" now show the face alone; "cận" and "cận cảnh"
+  are the head and shoulders they were.
 - Films are acted more slowly: moves play at three quarters of the speed they
   were drawn at, and each action is followed by a short rest before the next
   thing happens. Walking, running and what flies are as fast as before.

@@ -3,9 +3,26 @@ extends RefCounted
 ## The director's eye: which characters the camera frames and how close.
 ## On its own it follows whoever speaks or acts; a camera cue of the script
 ## holds a shot until "tự động" gives it back. Recomputed every frame, so
-## shots follow characters that move.
+## shots follow characters that move. The cue may also move the camera round
+## the stage (StageLens) and along it (StageCameraMove).
 
-enum Kind { WIDE, GROUP, CLOSE, FACE }
+enum Kind { WIDE, GROUP, CLOSE, FACE, PORTRAIT, EYES }
+
+const KEEP: StringName = &"shot.keep"
+const SKY: StringName = &"shot.sky"
+const EYES_SHOT: StringName = &"shot.eyes"
+## What each shot of the script frames when it has a target.
+const TARGET_KINDS: Dictionary[StringName, Kind] = {
+	&"shot.close": Kind.CLOSE, &"shot.face": Kind.PORTRAIT, EYES_SHOT: Kind.EYES,
+}
+## Of a grown figure's head: width and height of the frame, stage units.
+const PORTRAIT_FRAME := Vector2(24.0, 24.0)
+const EYES_FRAME := Vector2(9.5, 7.5)
+## Nobody this much larger, being nearer, stands before whom a shot is about;
+## only a wide one has room for a back at its edge.
+const NEAREST_OTHER: float = 1.15
+## Seen along the stage, those who stand in a line step this far aside.
+const LANE: float = 25.0
 
 const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise", &"mood.shock", &"mood.grief"]
 const FIGURE_TALL: float = 60.0
@@ -15,6 +32,7 @@ const FACE_SPAN: float = 0.5
 const FACE_AHEAD: float = 3.0
 
 var camera: StageCamera
+var lens := StageLens.new()
 
 var _kind: Kind = Kind.WIDE
 var _cast: Array[StageActor] = []
@@ -25,6 +43,14 @@ var _room: float = 0.0
 var _is_held: bool = false
 ## The kind, the cast, the far x and the room of the shot `look_into` left.
 var _before_face: Array = []
+## Goes along with whoever it frames instead of waiting where they go.
+var _is_following: bool = false
+## Whom it went along with on the last frame, and where they were.
+var _followed: StageActor
+var _followed_x: float = 0.0
+## Whom the lens looks at, and how far aside of them the others are.
+var _subject: StageActor
+var _lanes: Dictionary[StageActor, float] = {}
 
 
 func _init(stage_camera: StageCamera) -> void:
@@ -35,12 +61,111 @@ func reset() -> void:
 	_kind = Kind.WIDE
 	_cast.clear()
 	_is_held = false
+	_subject = null
+	_followed = null
+	_go_plain()
 
 
-## A camera cue of the script.
+## A camera cue of the script, with its angle and its move.
+func film(cue: ScreenplayCue, target: StageActor, everyone: Array[StageActor]) -> void:
+	if cue.id == &"shot.push" or cue.id == &"shot.shake":
+		direct(cue.id, target, everyone)
+		return
+	var old_angle := lens.angle_id
+	var old_way := lens.way
+	var is_on_sky := camera.is_on_sky
+	_go_plain()
+	if cue.id == KEEP:
+		_is_held = true
+		if target != null:
+			_frame(_kind, [target])
+	else:
+		direct(cue.id, target, everyone)
+	if _cast.is_empty():
+		_cast = everyone.duplicate()
+	var angle_id := cue.angle_id
+	if angle_id == &"":
+		angle_id = &"angle.front" if cue.id == EYES_SHOT and target != null and not BeastCasting.fits(target.actor) else (old_angle if cue.id == KEEP else StageLens.SIDE_ANGLE)
+	_subject = target if target != null else (_cast[0] if not _cast.is_empty() else null)
+	lens.look(angle_id, _subject.facing if _subject != null else 1.0)
+	_share_lanes(target != null or _cast.size() == 1)
+	camera.magnify = cue.zoom / lens.room
+	camera.shift = cue.shift / 100.0
+	camera.own_anchor = lens.anchor
+	camera.is_on_sky = cue.id == SKY or (cue.id == KEEP and is_on_sky)
+	_is_following = cue.move_id == StageCameraMove.FOLLOW or lens.is_along()
+	aim()
+	if cue.is_cut or lens.angle_id != old_angle or (lens.is_along() and lens.way != old_way):
+		camera.cut()
+	camera.start_move(StageCameraMove.new(cue.move_id, cue.asked_seconds) if cue.move_id != &"" else null)
+
+
+## Back to the stage's side, for what can only be seen from there: a blow, a
+## flying arrow. The shot was for the view that is gone, so it is let go.
+func show_side() -> void:
+	if not lens.is_along():
+		return
+	_go_plain()
+	_is_held = false
+	aim()
+	camera.cut()
+
+
+## How far aside of the stage's line someone is seen.
+func get_lane(actor: StageActor) -> float:
+	return _lanes.get(actor, 0.0) if lens.is_along() else 0.0
+
+
+## Stands between the camera and whom a close shot is about, or behind it.
+func is_in_the_way(actor: StageActor) -> bool:
+	if not lens.is_along():
+		return false
+	var size := lens.get_size(actor.position.x)
+	return size <= 0.0 or (_kind != Kind.WIDE and not _cast.has(actor) and size > NEAREST_OTHER)
+
+
+# From the side, without a move or anything else a cue has added.
+func _go_plain() -> void:
+	lens.look(StageLens.SIDE_ANGLE)
+	camera.start_move(null)
+	camera.magnify = 1.0
+	camera.shift = Vector2.ZERO
+	camera.own_anchor = -1.0
+	camera.is_on_sky = false
+	_is_following = false
+
+
+# Whom it is about in the middle and the others beside, or all side by side.
+func _share_lanes(has_middle: bool) -> void:
+	_lanes.clear()
+	if has_middle:
+		if _subject != null:
+			_lanes[_subject] = 0.0
+		return
+	for index: int in _cast.size():
+		_lanes[_cast[index]] = (index - (_cast.size() - 1) / 2.0) * LANE * 1.2
+
+
+# Whoever comes later gets the next free lane, by turns right and left.
+func _give_lane(actor: StageActor) -> void:
+	if _lanes.has(actor):
+		return
+	var taken := _lanes.values()
+	var step := 1
+	while true:
+		for side: float in [1.0, -1.0]:
+			var lane := side * step * LANE
+			if not taken.any(func(other: float) -> bool: return absf(other - lane) < LANE * 0.8):
+				_lanes[actor] = lane
+				return
+		step += 1
+
+
+## A camera cue of the script, seen from the side and at rest.
 func direct(shot_id: StringName, target: StageActor, everyone: Array[StageActor]) -> void:
 	match shot_id:
 		&"shot.auto":
+			_go_plain()
 			_is_held = false
 			_frame(Kind.GROUP, everyone)
 			return
@@ -51,10 +176,12 @@ func direct(shot_id: StringName, target: StageActor, everyone: Array[StageActor]
 			camera.shake(1.0)
 			return
 	_is_held = true
-	if shot_id == &"shot.wide":
+	if shot_id == &"shot.wide" or shot_id == SKY:
 		_frame(Kind.WIDE, everyone)
-	elif shot_id == &"shot.close" and target != null:
-		_frame(Kind.CLOSE, [target])
+		if target != null:
+			_cast = [target]
+	elif TARGET_KINDS.has(shot_id) and target != null:
+		_frame(TARGET_KINDS[shot_id], [target])
 	elif target != null:
 		_frame(Kind.GROUP, [target])
 	else:
@@ -79,6 +206,8 @@ func follow_action(involved: Array[StageActor], far_x: float = NAN, room: float 
 ## So close that only the face is left, whatever the script holds: for eyes
 ## that change.
 func look_into(actor: StageActor) -> void:
+	if actor != _subject:
+		show_side()
 	if _kind != Kind.FACE:
 		_before_face = [_kind, _cast, _far_x, _room]
 	_frame(Kind.FACE, [actor])
@@ -98,27 +227,86 @@ func show_everyone(everyone: Array[StageActor]) -> void:
 		_frame(Kind.GROUP if everyone.size() > 0 else Kind.WIDE, everyone)
 
 
-## Points the camera at the current shot.
-func aim() -> void:
+## Points the camera at the current shot. `everyone`: who is on stage, for
+## the places they are seen at along it.
+func aim(everyone: Array[StageActor] = []) -> void:
+	if lens.is_along():
+		_look_along(everyone)
 	var spots: Array[float] = []
 	var tall := FIGURE_TALL
 	for actor: StageActor in _cast:
-		if is_instance_valid(actor) and actor.visible and not actor.is_queued_for_deletion():
-			var extra := actor.puppet.get_extra_length() + _room
-			spots.append_array([actor.get_mark_x() - extra, actor.get_mark_x() + extra] as Array[float])
-			tall = maxf(tall, FIGURE_TALL * actor.get_scale_factor())
+		if _is_there(actor):
+			var size := lens.get_size(actor.position.x)
+			var extra := (actor.puppet.get_extra_length() + _room) * size
+			var x := _get_x(actor)
+			spots.append_array([x - extra, x + extra] as Array[float])
+			tall = maxf(tall, FIGURE_TALL * actor.get_scale_factor() * size)
 	if not spots.is_empty() and not is_nan(_far_x):
 		spots.append(_far_x)
+	_go_along()
 	if spots.is_empty() or _kind == Kind.WIDE:
 		var middle := 0.0 if spots.is_empty() else (float(spots.min()) + float(spots.max())) / 2.0
-		camera.show_wide(middle)
+		camera.show_wide(middle, 0.0 if spots.is_empty() else tall * lens.upright)
 	elif _kind == Kind.CLOSE:
-		camera.show_close(_cast[0].get_mark_x() + _cast[0].facing * _cast[0].puppet.get_head_x(), _cast[0].get_head_y(), _cast[0].get_frame_scale())
+		camera.show_close(_get_x(_cast[0]) + _get_ahead(_cast[0]) * _cast[0].puppet.get_head_x(), _cast[0].get_head_y() * lens.upright, _cast[0].get_frame_scale())
 	elif _kind == Kind.FACE:
 		var face := _cast[0]
-		camera.show_close(face.get_mark_x() + face.facing * FACE_AHEAD * face.get_scale_factor(), face.get_head_y(), face.get_scale_factor() * FACE_SPAN)
+		camera.show_close(_get_x(face) + _get_ahead(face) * FACE_AHEAD * face.get_scale_factor(), face.get_head_y() * lens.upright, face.get_scale_factor() * FACE_SPAN)
+	elif _kind == Kind.PORTRAIT or _kind == Kind.EYES:
+		var head := _cast[0]
+		var eyes := head.puppet.get_eyes()
+		var frame := (PORTRAIT_FRAME if _kind == Kind.PORTRAIT else EYES_FRAME) * head.puppet.get_head_size()
+		camera.show_spot(Vector2(_get_x(head) + eyes.x, eyes.y * lens.upright), frame)
 	else:
-		camera.show_group(spots, tall)
+		camera.show_group(spots, tall, tall * lens.upright)
+
+
+# Everyone gets a place beside whom the lens looks at; of a row side by side
+# the nearest one is looked at.
+func _look_along(everyone: Array[StageActor]) -> void:
+	for actor: StageActor in everyone:
+		_give_lane(actor)
+	if _lanes.get(_subject, 0.0) == 0.0 and _is_there(_subject):
+		lens.eye_x = _subject.position.x
+		return
+	var nearest := INF
+	for actor: StageActor in _cast:
+		if _is_there(actor) and actor.position.x * lens.way < nearest:
+			nearest = actor.position.x * lens.way
+			lens.eye_x = actor.position.x
+
+
+# Where in the picture someone stands, or will once they are there.
+func _get_x(actor: StageActor) -> float:
+	if lens.is_along():
+		return get_lane(actor) * lens.get_size(actor.position.x)
+	return actor.position.x if _goes_with(actor) else actor.get_mark_x()
+
+
+func _get_ahead(actor: StageActor) -> float:
+	return 0.0 if lens.is_along() else actor.facing
+
+
+func _goes_with(actor: StageActor) -> bool:
+	return _is_following or actor.is_travelling()
+
+
+# The camera takes every step of whom it follows.
+func _go_along() -> void:
+	var follows: StageActor = null
+	if not lens.is_along():
+		for actor: StageActor in _cast:
+			if _is_there(actor) and _goes_with(actor) and (follows == null or actor == _followed):
+				follows = actor
+	if follows != null and follows == _followed:
+		camera.carry(follows.position.x - _followed_x)
+	_followed = follows
+	if follows != null:
+		_followed_x = follows.position.x
+
+
+static func _is_there(actor: StageActor) -> bool:
+	return is_instance_valid(actor) and actor.visible and not actor.is_queued_for_deletion()
 
 
 func _frame(kind: Kind, cast: Array[StageActor]) -> void:

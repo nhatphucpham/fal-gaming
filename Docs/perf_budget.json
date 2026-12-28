@@ -3,12 +3,12 @@
 	"headless": {
 		"studio_idle": {
 			"redraws_per_sec": 1,
-			"nodes": 100
+			"nodes": 101
 		},
 		"studio_playing": {
 			"cpu_ms_per_frame": 6.0,
 			"redraws_per_sec": 114,
-			"nodes": 100
+			"nodes": 101
 		},
 		"title": {
 			"cpu_ms_per_frame": 4.6,

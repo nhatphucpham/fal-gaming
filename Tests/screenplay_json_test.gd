@@ -42,6 +42,7 @@ func _initialize() -> void:
 	await process_frame
 	ScreenplayShelf.user_dir = TEST_DIR
 	_test_round_trip()
+	_test_camera()
 	_test_every_word()
 	_test_exact_places()
 	_test_problems()
@@ -66,7 +67,7 @@ func _describe(source: String) -> Array:
 	var cues := play.cues.map(func(cue: ScreenplayCue) -> Array:
 		var style := cue.voice_style
 		return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.spot_id, cue.text, cue.mood_id, cue.voice, cue.asked_seconds,
-			cue.level_id, cue.transition_id, cue.is_with_previous, [style.speed, style.pitch, style.volume, style.effort] if style != null else []])
+			cue.level_id, cue.transition_id, cue.is_with_previous, cue.angle_id, cue.move_id, cue.is_cut, cue.zoom, cue.shift, [style.speed, style.pitch, style.volume, style.effort] if style != null else []])
 	var cast := play.cast.values().map(func(actor: ScreenplayActor) -> Array: return [actor.name, actor.get_look_key(), actor.is_big, actor.is_small, actor.voice, actor.voice_tones])
 	return [play.title, play.ratio_id, play.pace_id, play.has_subtitles, cast, cues, play.problems.size()]
 
@@ -128,10 +129,27 @@ func _test_exact_places() -> void:
 	_check(not _read_film_of({"who": "Lan", "act": "act.stand", "x": "giữa"}).problems.is_empty(), "a place that is no number is a problem")
 
 
+func _test_camera() -> void:
+	var cue := _read_step({"camera": "shot.eyes", "target": "Lan", "angle": "angle.front", "move": "move.push", "seconds": 4, "cut": true, "zoom": 1.3, "shift": [10, -5]})
+	_check(cue.id == &"shot.eyes" and cue.target == "Lan" and cue.angle_id == &"angle.front" and cue.move_id == &"move.push", "a shot, whom, from where and how")
+	_check(cue.asked_seconds == 4.0 and cue.is_cut and is_equal_approx(cue.zoom, 1.3) and cue.shift.is_equal_approx(Vector2(10, -5)), "for how long, how close and how far beside")
+	for wrong: Dictionary in [{"zoom": "gần"}, {"zoom": 0}, {"shift": 10}, {"shift": [1]}, {"shift": [1, "a"]}, {"cut": "có"}, {"angle": "angle.inside"}, {"move": "move.fly"}]:
+		_check(not _read_film_of({"camera": "shot.close", "target": "Lan"}.merged(wrong)).problems.is_empty(), "%s is a problem" % wrong)
+	var guide := FileAccess.get_file_as_string("res://Data/Screenplay/agent_guide.md")
+	var steps := 0
+	for line: String in guide.get_slice("## The camera", 1).get_slice("## Rules", 0).split("\n"):
+		if line.begins_with("{"):
+			steps += 1
+			var reading := _read_film_of(JSON.parse_string(line.trim_suffix(",")))
+			_check(reading.problems.is_empty() and ScreenplayParser.parse(reading.text).is_valid(), "the guide's step works: %s %s" % [line, reading.problems])
+	_check(steps >= 8, "the guide shows how to film")
+
+
 func _test_every_word() -> void:
 	for entry: Array in [
 		[_words.actions, {"who": "Lan", "target": "Hùng Anh", "spot": "spot.left", "seconds": 2}, "act"], [_words.musics, {"level": "nhỏ"}, "music"], [_words.sounds, {"level": "level.loud"}, "sound"],
-		[_words.shots, {"target": "hùng anh"}, "camera"], [_words.effects, {"target": "Lan", "together": true}, "effect"],
+		[_words.shots, {"target": "hùng anh"}, "camera"], [_words.angles, {"camera": "shot.close", "target": "Lan"}, "angle"], [_words.camera_moves, {"camera": "shot.close", "target": "Lan"}, "move"],
+		[_words.effects, {"target": "Lan", "together": true}, "effect"],
 	]:
 		var table: Dictionary = entry[0]
 		for word: String in table.keys() + table.values().map(func(id: StringName) -> String: return String(id)):

@@ -29,6 +29,14 @@ var id: StringName = &""
 ## The place's time of day and weather (scene cues).
 var time_id: StringName = &"time.day"
 var weather_id: StringName = &"weather.clear"
+## A camera cue: from where it looks, how it moves, that it cuts instead of
+## easing there, how much closer than usual, and how far beside (hundredths
+## of the frame, right and down). `asked_seconds` is how long the move takes.
+var angle_id: StringName = &""
+var move_id: StringName = &""
+var is_cut: bool = false
+var zoom: float = 1.0
+var shift := Vector2.ZERO
 ## Of an effect; NO_COLOR for its own.
 var color := ScreenplayActor.NO_COLOR
 ## `skill`: the tactics skill whose look the action uses.
@@ -64,6 +72,12 @@ var to_x: float = 0.0
 var rest_x: float = 0.0
 ## Seconds of walking or running at the cue's beginning.
 var move_seconds: float = 0.0
+## A long walk that goes on into the next cue, or comes out of the one before,
+## without a stop.
+var goes_on: bool = false
+var came_on: bool = false
+## Where the middle of the stage is by then: long walks take it along.
+var origin_x: float = 0.0
 var is_running: bool = false
 var is_sprinting: bool = false
 var is_skipping: bool = false

@@ -52,6 +52,16 @@ func oval(center: Vector2, radius: Vector2, color: Color) -> void:
 	poly(points, color)
 
 
+## A see-through patch, fading out towards its edge when it is `soft`.
+func blot(center: Vector2, radius: Vector2, color: Color, soft: bool = false) -> void:
+	var rings := 7 if soft else 1
+	for ring: int in rings:
+		var points := PackedVector2Array()
+		for index: int in 28:
+			points.append(center + Vector2.from_angle(TAU * index / 28.0) * radius * (1.0 - ring / float(rings)))
+		_mesh.draw_colored_polygon(points, Color(color, color.a / rings))
+
+
 ## The sun or moon with a halo.
 func sky_disc() -> void:
 	for ring: int in 16:

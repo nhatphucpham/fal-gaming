@@ -90,6 +90,7 @@ After building, run the editor import, `Tests/smoke_test.gd`,
 `Tests/audio_test.gd`, `Tests/character_viewer_test.gd`, `Tests/unit_pose_test.gd`,
 `Tests/pose_animator_test.gd`, `Tests/pose_cast_test.gd`,
 `Tests/pose_stone_test.gd`, `Tests/voice_test.gd`, `Tests/film_test.gd`,
+`Tests/camera_test.gd`,
 `Tests/perf_budget_test.gd`, `Tests/idle_frames_test.gd`,
 `Tests/app_lifecycle_test.gd`, the tactics tests
 (`Tests/tactics_test.gd`, `Tests/tactics_squad_test.gd`,

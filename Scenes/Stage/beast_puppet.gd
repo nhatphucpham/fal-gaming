@@ -310,3 +310,7 @@ func _refresh_when_due() -> void:
 	figure.scale = Vector2(facing, 1.0) * BeastCasting.UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()
+
+
+func _lay_taper(part: float) -> void:
+	set_figure_taper(figure, part, 100.0)

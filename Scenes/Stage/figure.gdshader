@@ -6,12 +6,15 @@ uniform float stone : hint_range(0.0, 1.0) = 0.0;
 uniform float gone : hint_range(0.0, 1.0) = 0.0;
 // From the feet to the crown, in rig units.
 uniform float tall = 100.0;
+// Seen from above or below: how much wider the crown is than the feet.
+uniform float taper = 0.0;
 
 // In rig units: the feet at 0, the crown near -tall.
 varying vec2 place;
 
 void vertex() {
 	place = VERTEX;
+	VERTEX.x *= 1.0 + taper * clamp(-VERTEX.y / tall, 0.0, 1.2);
 }
 
 void fragment() {

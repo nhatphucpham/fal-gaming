@@ -300,6 +300,7 @@ faces while someone speaks.
 | `SideMotion.play(id, keeps_facing := true, posture := STANDING)` | method | Eases into a clip; with `false` it turns to the side first; `posture`: made on the knees or on a bench |
 | `SideMotion.go(gait)` | method | `travel` (rig units) drives the feet, so a standing foot never slides |
 | `SideMotion.step(seconds)` | method | The only source of time |
+| `SideMotion.view_aim` | property | From where the figure is seen, in degrees beside its own pose: 90 from before, -90 from behind. Walking and running then use the clips drawn for those views; hair and cloth hang still at once |
 | `SideMotion.reach` | property | Stretches a clip's way ahead so that blows land at any distance |
 | `SideMotion.frame.at[SideRig.<joint>]` | property | Where a joint is seen |
 | `ShapeCanvas.fill/stroke/push_clip/push_cut/commit` | methods | Shapes with soft edges in one draw call; `tolerance` and `feather` in the caller's units |
