@@ -8,9 +8,17 @@ const _WALK_BEAT: float = 1.6
 const _RUN_BEAT: float = 1.05
 const _HIP_WALK: float = 1.4
 const _HIP_RUN: float = 1.0
+const _WALK: Array[Vector4] = [Vector4(WALK_DOWN, 0, 0, 0), Vector4(0.7, -9.6, 5.8, 48), Vector4(0.82, 2.9, 3.3, 12), Vector4(0.92, 12.5, 1.9, -11), Vector4(1, 0, 0, 0)]
+## Where a foot turns on the ground, from the ankle: heel and ball.
+const _HEEL: float = -2.5
+const _BALL: float = 6.35
+const _HIGH: float = 3.08 ## The ankle over the sole.
+const _LANDS_AT: float = 15.6
 
 
 func _init() -> void:
+	walk_stride = 57.7
+	walk_swing = _WALK
 	glide = _RUN
 	run_ahead = Vector2(14.0, 18.0)
 	run_back = Vector2(34.0, 44.0)
@@ -63,3 +71,20 @@ func make_run(phase: float, effort: float, low: float) -> SidePose:
 
 func make_run_facing(phase: float, aim: float) -> SidePose:
 	return _turn(make_run(phase, 0.0, 0.0), phase, aim, _HIP_RUN)
+
+
+# A longer step than a woman's, from heel to toe, the heel lifting less.
+func _roll_foot(u: float) -> Vector3:
+	var toe := 0.0
+	if u < 0.09:
+		toe = -15.0 * pow(1.0 - u / 0.09, 1.5)
+	elif u > 0.38:
+		toe = 42.0 * pow((u - 0.38) / 0.22, 2.0)
+	return _roll(_LANDS_AT - walk_stride * u, toe)
+
+
+# The foot at `x`, turned by `toe` degrees on its heel or ball.
+func _roll(x: float, toe: float) -> Vector3:
+	var turned := deg_to_rad(toe)
+	var pivot := _HEEL if toe < 0.0 else _BALL
+	return Vector3(x + pivot - (pivot * cos(turned) - _HIGH * sin(turned)), pivot * sin(turned) + _HIGH * cos(turned) - _HIGH, toe)

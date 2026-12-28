@@ -477,7 +477,7 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 
 
 func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_last: bool) -> void:
-	var is_cut := StageActions.has_blade(actor.actor) and not StageActions.is_ranged(cue.id, actor.actor)
+	var is_cut := StageActions.is_cut(cue.id, actor.actor)
 	if target == null or not is_instance_valid(target):
 		if is_cut:
 			_fx.play(&"fx.slash", actor.position + Vector2(actor.facing * 12.0, 0), 1.0, actor.position + Vector2(actor.facing * 60.0, 0))

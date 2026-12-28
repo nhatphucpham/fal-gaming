@@ -76,7 +76,7 @@ func _test_standard(look: SideLook) -> void:
 		_check(SideClips.has_clip(move.clip_id), "%s has a clip for %s: %s" % [_name(look), action_id, move.clip_id])
 		var strikes := action_id in [&"act.attack", &"act.combo", &"act.critical"]
 		_check(not strikes or not move.impacts.is_empty(), "%s lands a blow in %s" % [_name(look), action_id])
-		_check(not strikes or SideMoves.LUNGES.has(move.clip_id) != weapon.is_ranged, "%s can be made to reach, or strikes from afar" % move.clip_id)
+		_check(not strikes or (SideMoves.LUNGES.has(move.clip_id) or SideMoves.APPROACHES.has(move.clip_id)) != weapon.is_ranged, "%s can be made to reach, or strikes from afar" % move.clip_id)
 		_check(not strikes or SideMoves.MISSILES.has(move.clip_id) == weapon.is_ranged, "%s: the stage knows what flies" % move.clip_id)
 
 
@@ -231,6 +231,7 @@ func _test_reach(look: SideLook) -> void:
 			var move := SideMoves.find(action_id, motion.weapon, motion.body)
 			motion.play(move.clip_id)
 			motion.reach = SideMoves.get_reach(move.clip_id, distance)
+			motion.approach = SideMoves.get_approach(move.clip_id, distance, motion.body)
 			var farthest := -INF
 			while motion._clip_frame / SideMotion.CLIP_FPS < move.impacts[0] + 0.07:
 				motion.step(SideMotion.STEP_SEC)

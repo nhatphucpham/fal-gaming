@@ -21,6 +21,7 @@ const BEAMS: Array[StringName] = [&"clip.staff_critical", &"clip.wand_critical"]
 ## Clip by action. Fights name none here: every weapon has its own.
 const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.attack": &"", &"act.combo": &"", &"act.critical": &"", &"act.block": &"", &"act.dodge": &"", &"act.raise": &"",
+	&"act.bash": &"", &"act.stab": &"", &"act.parry": &"", &"act.brace": &"",
 	&"act.shoot": &"clip.shoot", &"act.roll": &"clip.roll",
 	&"act.hit": &"clip.hit", &"act.fall": &"clip.fall", &"act.rise": &"clip.rise", &"act.kneel": &"clip.kneel", &"act.gather": &"clip.gather",
 	&"act.bow": &"clip.bow", &"act.nod": &"clip.nod", &"act.shake_head": &"clip.shake_head", &"act.point": &"clip.point",
@@ -44,6 +45,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 const CALM: Dictionary[StringName, StringName] = {
 	&"act.attack": &"clip.rage", &"act.combo": &"clip.rage", &"act.critical": &"clip.rage", &"act.shoot": &"clip.point",
 	&"act.block": &"clip.tremble", &"act.dodge": &"clip.tremble", &"act.raise": &"clip.cheer",
+	&"act.bash": &"clip.rage", &"act.stab": &"clip.rage", &"act.parry": &"clip.tremble", &"act.brace": &"clip.tremble",
 	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
@@ -55,11 +57,21 @@ const LUNGES: Dictionary[StringName, Vector2] = {
 	&"clip.punch": Vector2(60.0, 44.0), &"clip.punches": Vector2(74.0, 44.0), &"clip.fist_critical": Vector2(78.0, 44.0),
 	&"clip.spear_thrust": Vector2(27.0, 124.0), &"clip.spear_thrusts": Vector2(32.0, 124.0), &"clip.spear_critical": Vector2(26.0, 124.0),
 	&"clip.spear_throw": Vector2(82.0, 82.0),
-	&"clip.shield_cut": Vector2(40.0, 70.0), &"clip.shield_cuts": Vector2(36.0, 70.0), &"clip.shield_critical": Vector2(60.0, 34.0),
-	&"clip.shield_spear_thrust": Vector2(30.0, 100.0), &"clip.shield_spear_thrusts": Vector2(30.0, 100.0), &"clip.shield_spear_critical": Vector2(60.0, 34.0),
 	&"clip.cane_tap": Vector2(30.0, 60.0), &"clip.cane_beat": Vector2(30.0, 60.0), &"clip.cane_critical": Vector2(40.0, 62.0),
 	&"clip.torch_strike": Vector2(24.0, 62.0), &"clip.torch_sweeps": Vector2(16.0, 60.0), &"clip.torch_critical": Vector2(40.0, 34.0),
 }
+## Clips that are never stretched: the figure goes up to its target first
+## (SideMotion.approach). Where the middle one of its blows is struck, and
+## how far short of the target. In rig units.
+const APPROACHES: Dictionary[StringName, Vector2] = {
+	&"clip.shield_cut": Vector2(24.0, 70.0), &"clip.shield_cuts": Vector2(23.0, 70.0), &"clip.shield_critical": Vector2(48.0, 34.0),
+	&"clip.shield_bash": Vector2(48.0, 34.0), &"clip.shield_stabs": Vector2(23.0, 70.0),
+	&"clip.shield_spear_thrust": Vector2(26.0, 100.0), &"clip.shield_spear_thrusts": Vector2(26.0, 100.0), &"clip.shield_spear_critical": Vector2(48.0, 34.0),
+	&"clip.shield_spear_bash": Vector2(48.0, 34.0), &"clip.shield_spear_stabs": Vector2(23.0, 100.0),
+}
+## Clips that take blows on a shield, whatever strikes meanwhile, and end in
+## a guard, which then lasts.
+const GUARDED: Array[StringName] = [&"clip.shield_parry", &"clip.shield_brace", &"clip.shield_spear_parry", &"clip.shield_spear_brace"]
 ## Clips that go past the target or far from their place, and how far.
 const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.
@@ -117,3 +129,12 @@ static func get_reach(clip_id: StringName, distance: float) -> float:
 	if distance < 0.0 or not LUNGES.has(clip_id):
 		return 1.0
 	return maxf((distance - LUNGES[clip_id].y) / LUNGES[clip_id].x, 0.1)
+
+
+## How far to go before the clip itself, to strike something `distance` rig
+## units away; never further back than the clip goes ahead.
+static func get_approach(clip_id: StringName, distance: float, body: SideBody) -> float:
+	if distance < 0.0 or not APPROACHES.has(clip_id):
+		return 0.0
+	var own := APPROACHES[clip_id].x * body.way_scale
+	return maxf(distance - APPROACHES[clip_id].y - own, -own)

@@ -224,6 +224,8 @@ static func ease_value(ease_id: String, t: float) -> float:
 			return 1.0 - pow(1.0 - minf(1.0, t * 1.4), 2.0)
 		"lash":
 			return pow(t, 1.5)
+		"s":
+			return smoothstep(0.0, 1.0, t)
 		"io":
 			return 4.0 * t * t * t if t < 0.5 else 1.0 - pow(2.0 - 2.0 * t, 3.0) / 2.0
 	return t

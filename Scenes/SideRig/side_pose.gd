@@ -38,6 +38,7 @@ enum {
 	SHAKE, ## How hard it shivers.
 	WARD, ## How far a dome of light stands before the body, see SideLight.
 	SHIELD, SLUNG, SK, ST, FAN, APART, ## It has a shield; 1 on the back, 0 in the far hand; how far that is turned to us and tilted back; how far a spear leans out, seen from the front; how far the feet stand apart there.
+	CLOSE, ## How much of the way to a target it has covered before its blows, 0..1; see SideMotion.approach.
 	COUNT,
 }
 
@@ -54,7 +55,7 @@ const NAMES: Dictionary[String, int] = {
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
 	"shake": SHAKE, "ward": WARD,
 	"slung": SLUNG, "sk": SK, "st": ST,
-	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW,
+	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW, "close": CLOSE,
 }
 ## These jump to the new value instead of blending.
 const STEPPED: Array[int] = [

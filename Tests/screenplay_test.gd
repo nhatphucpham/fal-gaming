@@ -71,6 +71,10 @@ func _test_timeline() -> void:
 	_check(absf(cues[4].to_x - cues[2].to_x) >= StageTimeline.MIN_GAP, "a swordsman stops before the target")
 	_check(cues[4].impacts[0] > cues[4].move_seconds, "the blow lands after the run")
 	_check(not cues[4].is_blocked and cues[6].is_blocked, "a guard blocks the next blow only")
+	for weapon: String in ["khiên", "kiếm"]:
+		var kneeling := ScreenplayParser.parse("Nhân vật Lan: nữ, kiếm\nNhân vật Hùng: nam, %s\nCảnh: rừng trúc\nHùng quỳ đỡ\n+ Lan chém Hùng\n" % weapon)
+		StageTimeline.new(kneeling, func(_cue: ScreenplayCue) -> float: return 0.0)
+		_check(kneeling.cues[-1].is_blocked == (weapon == "khiên"), "kneeling blocks behind a shield only: %s" % weapon)
 	_check(plan.total_seconds > cues[-1].get_end(), "the film runs a little past the last cue")
 	_test_side_moves()
 	var staging := StageTimeline.new(ScreenplayParser.parse(CAST + "Chờ: 2\nLan hiện ra\nHùng: Ta ở đây từ đầu.\nHùng ra\nHùng: Ta quay lại.\n"), func(_cue: ScreenplayCue) -> float: return 1.0)

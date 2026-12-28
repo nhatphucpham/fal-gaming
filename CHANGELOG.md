@@ -120,6 +120,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   Armour bulges over the chest, its shoulders are one with it; a woman
   soldier wears blue unless told otherwise, and any woman's long hair
   shows, tied, below an iron helmet.
+- Films: shield bearers now move exactly as in the approved design: every
+  cut, thrust, parry, step and stride. They also strike with the shield
+  ("đập khiên"), thrust twice ("đâm"), take two blows in a row ("đỡ liên
+  tiếp") and kneel behind the shield ("quỳ sau khiên"). Scholars and
+  swordsmen walk with the step of their design too.
 - A cane ("gậy") and a broom ("chổi") that anybody can carry, lean on and
   strike with.
 - Eleven more things a script can ask for: "ngồi", "kể chuyện", "nhai trầu",

@@ -18,7 +18,7 @@ const BLOW: StringName = &"blow"
 ## A fist's effects are this far past the hand.
 const _PAST_HAND: float = 5.0
 ## Kinds that belong to the weapon, not to the ground beside the body.
-const _AT_JOINTS: Dictionary[StringName, int] = {&"click": SideRig.MOUTH, &"clang": SideRig.HA_B, &"glint": SideRig.TIP, &"steam": SideRig.HA}
+const _AT_JOINTS: Dictionary[StringName, int] = {&"click": SideRig.MOUTH, &"clang": SideRig.HA_B, &"pierce": SideRig.TIP, &"glint": SideRig.TIP, &"steam": SideRig.HA}
 
 ## Kinds that belong to the light of a torch, wand or staff.
 const _AT_LIGHT: Array[StringName] = [&"flash", CHARGE, TRACE, &"rune", &"embers"]
@@ -64,6 +64,8 @@ func _add(kind: StringName, cue: SideKeys.Cue, frame: SideFrame, travel: float, 
 	fx.seed_number = roundi(cue.frame)
 	if _AT_JOINTS.has(kind):
 		fx.at = frame.at[_AT_JOINTS[kind]] + cue.offset
+	if kind == &"pierce":
+		fx.angle = (frame.at[SideRig.TIP] - frame.at[SideRig.HA]).angle()
 	elif _AT_LIGHT.has(kind):
 		fx.at = frame.at[SideShaft.get_head(frame.pose.v)] + cue.offset
 	elif kind == &"stomp":

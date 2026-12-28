@@ -365,6 +365,10 @@ func _get_aside(joint: int) -> float:
 		z += body.show_behind[joint] * clampf((v[SidePose.L + side] - 35.0) / 50.0, 0.0, 1.0) * -sine
 	if v[SidePose.SHIELD] > 0.0 and joint >= SideRig.SH and joint < SideRig.BUTT:
 		var pair := (joint - SideRig.SH) % 2
+		if joint >= SideRig.WR and is_flat and body.wide[joint] != SideBody.NONE:
+			# A hand before the body is not pushed out again.
+			var own: float = (body.depth[joint] + _spread.get(joint, 0.0)) / body.depth[SideRig.SH + pair]
+			z -= (_wide_of(joint) - body.depth[joint]) * absf(sine) * (1.0 - clampf(own, 0.0, 1.0))
 		var out: float = HELD_OUT.get(joint - pair, 0.0) * _opened + STAGGER.get(joint - pair, 0.0) * v[SidePose.APART]
 		z += out if pair == SideRig.NEAR else -out
 	return z
