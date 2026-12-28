@@ -31,13 +31,34 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   designed on: paler glows, steady rain, a finer dome, the rims of "hồi ức"
   and "nguy kịch", the blade's own trail. The page's names work in scripts.
 - Two more weathers: "đom đóm" and "nắng xiên".
+- Films: nineteen animals from the side: horses (brown, white, black),
+  buffalo, cow, pig, tiger, white tiger, cat, two dogs, wolf, fox, the
+  nine-tailed white fox, rooster, hen, two ducks and heron ("Nhân vật Hổ: con
+  hổ"). They walk, run, call, fight, lie down, get hurt and can speak lines.
+- Films: animals are heard, from real recordings: they neigh, moo, grunt,
+  roar, meow, bark, howl, crow, cluck, quack and croak as their mouths open,
+  snarl when they strike, cry out when hurt, and birds beat their wings.
+  "Âm thanh:" knows them too ("hổ gầm", "ngựa hí", "gà gáy"...).
+- Films: animals move at the pace their gaits were drawn for, and their
+  outlines stay smooth in close-ups.
+- Nine actions only animals do: "gầm" (or "hí", "sủa", "gáy"...), "gặm cỏ",
+  "nằm", "rình", "chạy kiệu", "bay", "vỗ cánh", "chồm" and "vồ".
+- Films: anyone can ride a brown, white or black horse ("cưỡi ngựa trắng") with
+  their own body, clothes and weapon.
+- Films: the strong man's spear "chí mạng" now calls up its tiger of flame.
+- A Windows installer, in Vietnamese and without administrator rights; it
+  installs over an older version and keeps scripts and settings.
+- Xưởng phim: "Xuất phim" makes the video right in the app, 1080p or 720p,
+  with voices, music and sounds, and smooth outlines. On Windows it lands in
+  the Videos folder; in a browser (Chrome, Edge, Safari on iPhones from iOS
+  16.4) it is saved or shared from the page. Nothing needs to be installed.
 - Xưởng phim: "Mẫu" starts a film from one of six finished templates (duel,
   narrated tale, karma story, short dialogue, character introduction, story
   trailer). "Nhập JSON" takes a script as JSON or text, pasted or from a file,
   and says where each mistake is. "Cho agent" gives the script as JSON and
   an English guide with every word the engine knows, for ChatGPT, Claude and other AI
   agents; on a computer with the source they can also write, check and save
-  scripts over MCP (`Tools/mcp_server.py`).
+  scripts and export the video over MCP (`Tools/mcp_server.py`).
 - Xưởng phim: drag a character on the picture, or from the names below it, to
   where they should stand; the script is written for you ("chỗ 25"). Drag the
   dots of the commands, the scenes or the timeline to put them at another side,
@@ -136,11 +157,24 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   Armour bulges over the chest, its shoulders are one with it; a woman
   soldier wears blue unless told otherwise, and any woman's long hair
   shows, tied, below an iron helmet.
+- Films: shield bearers now move exactly as in the approved design: every
+  cut, thrust, parry, step and stride. They also strike with the shield
+  ("đập khiên"), thrust twice ("đâm"), take two blows in a row ("đỡ liên
+  tiếp") and kneel behind the shield ("quỳ sau khiên"). Scholars and
+  swordsmen walk with the step of their design too.
 - A cane ("gậy") and a broom ("chổi") that anybody can carry, lean on and
   strike with.
 - Eleven more things a script can ask for: "ngồi", "kể chuyện", "nhai trầu",
   "xâu kim", "ho", "đấm lưng", "gọi", "khấn", "vuốt râu", "mắng", "quét sân".
   Whoever sits stays on the bench through small gestures until told otherwise.
+- Films: anybody can carry a torch ("đuốc", "cầm đuốc"), a short wand ("gậy
+  phép") or a mage's staff ("trượng phép"), each with its own way to stand,
+  walk, run, strike, guard, dodge and finish a fight. The torch burns, trails
+  its flame and lights its bearer; the staff is taller than its owner and held
+  in both hands but to slam it or to let light fly.
+- More things a script can ask for: "rón rén", "dò đường", "soi đường",
+  "châm lửa" (a brazier), "nện trượng", "quét trượng", "vẽ vòng phép". Whoever
+  holds nothing fitting makes a similar gesture.
 - `Tools/render_screenplay.py` films a script into an MP4 (upright, wide or
   square).
 - Twelve sounds (sword, thunder, fire, gong, heartbeat...) and two pieces
@@ -224,11 +258,21 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: archers, mages with a glowing staff, shield bearers, armour ("giáp"),
   helmets, hoods, crowns, cone and wizard's hats, men in modern clothes, strong,
   stout and poor women, small men, and the wolf, fox, demon, dragon, stone,
-  wood and ghost peoples are now played by the side-view figures too. Only
-  riders keep the old one. Any hat goes on anyone, children included.
+  wood and ghost peoples are now played by the side-view figures too. Any hat
+  goes on anyone, children included.
 
 ### Changed
 
+- Films: riders are the same side-view figures as everyone else, on a horse of
+  their own; the camera leaves room for a horse, and figures are drawn faster.
+- Films: a hand on a weapon shows what the view lets us see of it: from the
+  side the back of the hand and the ends of the fingers, from the front the
+  whole grip, from behind no fingers.
+- Films: standing, walking, running and every move with a torch, a wand or a
+  mage's staff now go exactly as in the approved drawing.
+- Films: seen from the front or back, gowns, tunics and old people's coats
+  hang from the sash instead of standing out beside it.
+- Films: "gậy phép" now gives a short wand; the tall staff is "trượng phép".
 - The studio has new colours, icons, switches and the Be Vietnam Pro font, made
   for Vietnamese. On a computer the window opens wide, 1280 x 720.
 - Films: every side-view figure has a newly drawn head and neck, the same

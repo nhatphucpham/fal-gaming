@@ -199,6 +199,10 @@ func _test_catalog() -> void:
 	for word: Dictionary in actions:
 		listed += 1 + word["also"].size()
 	_check(listed == _words.actions.size(), "every way to say an action is listed")
+	var tiger: Dictionary = catalog["beasts"]["words"].filter(func(word: Dictionary) -> bool: return word["id"] == "tiger")[0]
+	_check(tiger["can_do"].has(&"act.pounce") and not tiger["can_do"].has(&"act.fly"), "the catalog says what an animal does")
+	var animals := ScreenplayJsonReader.read("{\"cast\": [{\"name\": \"Mun\", \"traits\": [\"tiger\"]}, {\"name\": \"Lan\", \"traits\": [\"gender.female\", \"cưỡi ngựa\"]}], \"scenes\": [{\"steps\": [{\"who\": \"Mun\", \"act\": \"act.pounce\", \"target\": \"Lan\"}]}]}")
+	_check(animals.problems.is_empty() and animals.screenplay.cast["Mun"].is_beast() and animals.screenplay.cast["Lan"].is_mounted(), "animals and riders read: %s" % [animals.problems])
 	_check(ScreenplayCatalog.describe(["moods"]).keys() == ["moods"], "one table alone")
 	var steps: Array = ScreenplayCatalog.make_schema()["properties"]["scenes"]["items"]["properties"]["steps"]["items"]["oneOf"]
 	_check(steps.size() == ScreenplayJsonReader.STEP_KEYS.size() and steps[1]["properties"]["act"]["enum"].has("act.attack"), "the schema knows every step and its words")

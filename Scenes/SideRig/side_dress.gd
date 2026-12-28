@@ -41,6 +41,7 @@ func paint(brush: SideBrush, subject: SideSubject) -> void:
 	_s = subject
 	if _s.is_full:
 		_paint_full()
+		_paint_clasped_staff()
 	else:
 		_paint_side()
 
@@ -55,10 +56,22 @@ func _paint_full() -> void:
 	pass
 
 
+# Before everything else, see SideSubject.is_clasping.
+func _paint_clasped_staff() -> void:
+	if _s.is_clasping:
+		SideSpearPainter.paint(_brush, _s)
+		_paint_clasp()
+
+
+# The hands on the staff that was just painted.
+func _paint_clasp() -> void:
+	SideGrip.paint_clasp(_brush, _s)
+
+
 # A drawn sword; at the hip its blade lies behind the body, with the
 # scabbard.
 func _paint_sword() -> void:
-	if not SideGrip.holds(_s, SideRig.NEAR):
+	if _s.has_spear or not SideGrip.holds(_s, SideRig.NEAR):
 		return
 	if SideGearPainter.is_at_hip(_s):
 		SideGrip.paint_hilt(_brush, _s)
@@ -68,5 +81,5 @@ func _paint_sword() -> void:
 
 # Turned to or from us a figure holds its spear before itself.
 func _paint_upright_spear() -> void:
-	if _s.has_spear:
+	if _s.has_spear and not _s.is_clasping:
 		SideSpearPainter.paint(_brush, _s)

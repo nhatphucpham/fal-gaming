@@ -34,7 +34,7 @@ static func make_files() -> Dictionary[String, String]:
 static func make_guide() -> String:
 	var example := ScreenplayTemplates.find(EXAMPLE_ID)
 	return FileAccess.get_file_as_string(GUIDE_PATH).format({
-		"example": ScreenplayJsonWriter.write(example.text, true).strip_edges() if example != null else "", "words": _list_words(),
+		"example": ScreenplayJsonWriter.write(example.text, true).strip_edges() if example != null else "", "words": _list_words(), "animal_actions": ", ".join(ScreenplayBeasts.COMMON.map(func(id: StringName) -> String: return "`%s`" % id)),
 	}, "{{_}}")
 
 
@@ -74,5 +74,8 @@ static func _name_word(word: Dictionary) -> String:
 	var words := ", ".join([word["word"]] + word["also"])
 	if word.has("needs_target"):
 		words += "; needs a `target`"
+	if word.has("can_do"):
+		var own: Array = word["can_do"].filter(func(id: StringName) -> bool: return not ScreenplayBeasts.COMMON.has(id))
+		words += "; also does %s" % ", ".join(own.map(func(id: StringName) -> String: return "`%s`" % id))
 	var has_id: bool = word["id"] != "" and not (word["id"] as String).begins_with("#")
 	return "- `%s`: %s" % [word["id"], words] if has_id else "- " + words

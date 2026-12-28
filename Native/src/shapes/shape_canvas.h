@@ -86,6 +86,8 @@ private:
 	struct Clip {
 		// Convex, turning from +x to +y.
 		std::vector<std::vector<Vector2>> parts;
+		// One per part.
+		std::vector<Rect2> part_bounds;
 		// Pairs of points: the border.
 		std::vector<Vector2> edges;
 		Rect2 bounds;
@@ -129,6 +131,7 @@ private:
 	// The same for both edges of a strip, which keep their points in pairs.
 	void thin_strip(Line &p_left, Line &p_right) const;
 	bool lies_between(const Line &p_points, int p_kept, int p_last) const;
+	static Line grown(const Line &p_points, float p_by);
 	Line placed(const PackedVector2Array &p_points) const;
 	static Shape cut_half(const Shape &p_shape, const Vector2 &p_origin, const Vector2 &p_normal);
 };

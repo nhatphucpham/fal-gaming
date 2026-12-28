@@ -51,6 +51,8 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Phụ đề: tắt` | No subtitles |
 | `Hiệu ứng cảm xúc: tắt` | Moods bring no effects (anger mark, sweat, gloom...) by themselves |
 | `Nhân vật <tên>:` | Gender, weapon (`kiếm`, `thương`, `khiên`, `thương khiên`, `khiên sau lưng`, `thương khiên sau lưng`, `cung`, `trượng`, `gậy`, `chổi`, `tay không`), race, build, body (`võ sĩ`, `lực lưỡng`, `thư sinh`, `kiếm khách`, `mập`, `nghèo`, `gầy yếu`, `ăn xin`, `ông lão`, `bà lão`, `người già`, `bé gái`, `bé trai`, `trẻ con`), clothes (`mình trần`, `võ phục`, `áo dài`, `áo ngắn`, `áo rách`, `áo vải thô`, `đồ hiện đại`; with `mập` also `tạp dề`, `áo gấm`, `cà sa`), `khăn nho`, `khăn xếp`, `khăn mỏ quạ`, `quấn khăn`, `mũ phú hộ`, `chuỗi hạt`, `tóc`, `áo`, `da`, `mắt`, `mũ`, `râu`, `râu dài`, `giọng <tên giọng> <trầm/cao/chậm/nhanh/già>`; commas between, any order |
+| `Nhân vật <tên>: con hổ` | An animal: `con ngựa`, `ngựa trắng`, `ngựa ô`, `con trâu`, `con bò`, `con heo`, `con hổ`, `bạch hổ`, `con mèo`, `con chó`, `chó mực`, `con sói`, `con cáo`, `cáo chín đuôi`, `gà trống`, `gà mái`, `con vịt`, `vịt trắng`, `con cò`. It takes a size and a voice, nothing people wear |
+| `Nhân vật <tên>: nữ, kiếm, cưỡi ngựa trắng` | A rider; a spear when no weapon is named |
 | `Cảnh:` | A new place, with a time of day, weather and a way in (`chuyển mờ`, the default, `cắt thẳng`, `chớp sáng`). `Cảnh (Gặp nhau): ...` gives it a name only the writer sees |
 | `<tên> (<cảm xúc>): <lời>` | A spoken line; `hét` and `thì thầm` change the voice |
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
@@ -138,6 +140,8 @@ everywhere, every form, and a film written from nothing through the pages.
 - Vietnamese only.
 - A child (`bé gái`, `trẻ con`...) with a weapon, or told to fight, is a problem
   for the writer (`ScreenplayParser.VIOLENT_ACTIONS`).
+- Animals and riders do only what `ScreenplayBeasts` lists; anything else is a
+  problem for the writer ("Hổ là con vật nên không ...").
 - No branches, variables or loops: a film is one line of time.
 - A step is moved within its scene only; across scenes, as text.
 - The web plays only baked voices; other lines move the mouth in silence.

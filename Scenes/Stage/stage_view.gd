@@ -19,11 +19,16 @@ const SEEK_STEP_SEC: float = 0.05
 ## How far from an actor's middle a finger still takes hold of them.
 const GRIP_X: float = 15.0
 const GRIP_TALL: float = 68.0
+## The top of the head, for its middle: riders sit high.
+const HEAD_ROOM: float = 1.15
 const SCENE_FADE_SEC: float = 0.7
+## When a staff hits the ground in `act.slam`.
+const SLAM_SEC: float = 0.78
 ## The skills' drawings are made for board figures; on the
 ## stage they are this many units per pixel.
 const SKILL_SCALE: float = 1.0 / 2.0
 const POSTER_CAST: int = 4
+const POSTER_GAP: float = 70.0
 const NARRATOR_COLOR := Color("d9cfba")
 ## How soon a camera going over to someone has them in the picture.
 const _CAMERA_COMES_SEC: float = 0.6
@@ -115,7 +120,7 @@ func show_poster() -> void:
 	_screen_fx.clear()
 	var names := _play.cast.keys().slice(0, POSTER_CAST)
 	for index: int in names.size():
-		var x := (index - (names.size() - 1) / 2.0) * StageTimeline.TALK_GAP * 1.6
+		var x := (index - (names.size() - 1) / 2.0) * POSTER_GAP
 		var actor := _get_actor(names[index])
 		actor.place(x, -1.0 if x > 0.0 else 1.0)
 		actor.advance(1.0)
@@ -213,7 +218,9 @@ func find_actor_at(point: Vector2) -> String:
 	for actor_name: String in _cast:
 		var actor := _cast[actor_name]
 		var far := absf(at.x - actor.position.x)
-		if actor.visible and far < minf(nearest, GRIP_X * actor.get_scale_factor()) and at.y < 6.0 and at.y > -GRIP_TALL * actor.get_scale_factor():
+		var wide := GRIP_X * actor.get_scale_factor() + actor.puppet.get_extra_length()
+		var tall := maxf(GRIP_TALL * actor.get_scale_factor(), -actor.get_head_y() * HEAD_ROOM)
+		if actor.visible and far < minf(nearest, wide) and at.y < 6.0 and at.y > -tall:
 			found = actor_name
 			nearest = far
 	return found
@@ -450,7 +457,8 @@ func _start_action(cue: ScreenplayCue) -> void:
 	var target := _find_actor(cue.target)
 	_troupe.move_child(actor, -1)
 	actor.perform(cue, target)
-	_audio.play_for_action(cue.id)
+	_audio.play_for_action(cue.id, actor.actor)
+	_plan_voice(cue, actor.actor)
 	if FxMoods.find_for_action(cue.id) != &"":
 		_show_mood_effect(actor, FxMoods.find_for_action(cue.id))
 	var involved: Array[StageActor] = [actor]
@@ -475,6 +483,8 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_later.append([cue.start + 0.6, func() -> void:
 			_fx.play(&"fx.dust", actor.position)
 			_camera.shake(0.5)])
+	elif cue.id == &"act.slam":
+		_later.append([cue.start + SLAM_SEC, _camera.shake.bind(0.9)])
 	elif cue.id == &"act.skill":
 		_start_skill(cue, actor, target)
 	elif cue.id == SideMoves.SWORD_WAVE:
@@ -490,6 +500,16 @@ static func _get_far_x(cue: ScreenplayCue, actor: StageActor) -> float:
 	return cue.to_x + actor.facing * far if far > 0.0 else NAN
 
 
+func _plan_voice(cue: ScreenplayCue, actor: ScreenplayActor) -> void:
+	var sound_id := BeastVoices.find_sound(cue.id, actor)
+	if sound_id == &"":
+		return
+	# Wings are heard on the way, a voice on arrival.
+	var start := cue.start + (0.0 if cue.id == &"act.fly" else cue.move_seconds)
+	for second: float in BeastVoices.get_times(cue.id, actor):
+		_later.append([start + second, Sound.play.bind(sound_id)])
+
+
 func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
 	var blows := cue.impacts.size() if StageActions.ACTIONS[cue.id].has(StageActions.STRIKES) else 0
 	var is_ranged := StageActions.is_ranged(cue.id, actor.actor)
@@ -500,9 +520,10 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 		if StageActions.has_missile(cue.id, actor.actor):
 			_later.append([lands - StageActions.FLIGHT_SEC, func() -> void:
 				var far := actor.get_chest() + Vector2(actor.facing * 120.0, 0)
-				_fx.play(&"fx.bolt" if actor.actor.class_id == &"class.mage" else &"fx.arrow", actor.get_launch(), 1.0, target.get_chest() if target != null else far)])
+				_fx.play(StageActions.get_missile(cue.id, actor.actor), actor.get_launch(), 1.0, target.get_chest() if target != null else far)])
 		_later.append([lands, _land_blow.bind(cue, actor, target, blow == blows - 1)])
-	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5:
+	# An animal's leap ends there by itself.
+	if blows > 0 and absf(cue.rest_x - cue.to_x) > 0.5 and not BeastCasting.fits(actor.actor):
 		_later.append([cue.get_end() - 0.45, func() -> void:
 			if is_instance_valid(actor):
 				actor.glide(cue.rest_x, 0.3)])
@@ -514,12 +535,17 @@ func _launch_wave(actor: StageActor, target: StageActor) -> void:
 	Sound.play(&"swing")
 	var from := actor.position + Vector2(actor.facing * StageActions.WAVE_AHEAD, 0)
 	var shot := _fx.play(&"fx.sword_wave", from, actor.get_scale_factor(), from + Vector2(actor.facing, 0))
+	if actor.actor.is_mounted():
+		# From the saddle it leaves higher over the ground.
+		var up := -actor.get_chest().y + actor.position.y - shot.ground * StageFx.UNIT * shot.size
+		shot.place.y -= up
+		shot.ground += up / (StageFx.UNIT * shot.size)
 	if target != null and is_instance_valid(target):
 		shot.reach = (absf(target.position.x - from.x) + BEYOND) / (StageFx.UNIT * shot.size)
 
 
 func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_last: bool) -> void:
-	var is_cut := StageActions.has_blade(actor.actor) and not StageActions.is_ranged(cue.id, actor.actor)
+	var is_cut := StageActions.is_cut(cue.id, actor.actor)
 	if target == null or not is_instance_valid(target):
 		if is_cut:
 			_fx.play(&"fx.slash", actor.position + Vector2(actor.facing * 12.0, 0), 1.0, actor.position + Vector2(actor.facing * 60.0, 0))
@@ -540,6 +566,7 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 		_fx.play(&"fx.hit", target.position, target.get_scale_factor())
 	Sound.play(&"hit_heavy")
 	target.take_hit()
+	_audio.play_hurt(target.actor)
 	target.set_mood(&"mood.hurt")
 	_camera.shake(1.0 if is_last else 0.7)
 	if is_last and not is_wave:
@@ -574,6 +601,7 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 			_audio.play_for_effect(effect_id)
 		if target != null and is_instance_valid(target):
 			target.take_hit()
+			_audio.play_hurt(target.actor)
 			target.set_mood(&"mood.hurt")])
 
 
@@ -603,7 +631,7 @@ func _play_effect(cue: ScreenplayCue, target: StageActor) -> void:
 	if target == null and effect.needs_actor():
 		return
 	var at := target.position if target != null else Vector2(StageTimeline.SPOTS.get(cue.spot_id, 0.0), 0)
-	var ahead := Vector2(target.facing if target != null else 1.0, 0) * StageTimeline.TALK_GAP
+	var ahead := Vector2(target.facing if target != null else 1.0, 0)
 	var shot := _fx.play(cue.id, at, target.get_scale_factor() if target != null else 1.0, at + ahead, cue.asked_seconds, target)
 	if cue.color.a > 0.0:
 		shot.colors = FxPalette.make(cue.color)

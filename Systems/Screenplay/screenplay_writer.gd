@@ -151,6 +151,10 @@ func _get_seconds(cue: ScreenplayCue) -> String:
 
 func _list_traits(actor: ScreenplayActor) -> Array[String]:
 	var traits: Array[String] = [_say(_words.genders, actor.gender)]
+	if actor.is_beast():
+		traits.append(_say(_words.beasts, actor.beast_id))
+	if actor.is_mounted():
+		traits.append(_say(_words.mounts, actor.mount_id))
 	if actor.race_id != &"race.human":
 		traits.append(_say(_words.races, actor.race_id))
 	if actor.body_id != &"":

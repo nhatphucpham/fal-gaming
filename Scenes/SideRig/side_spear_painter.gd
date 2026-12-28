@@ -17,12 +17,16 @@ static func has_far_hand(s: SideSubject) -> bool:
 ## The spear, and over it the far hand when that holds it too.
 static func paint_with_far_hand(brush: SideBrush, s: SideSubject, paint_hand: Callable) -> void:
 	paint(brush, s)
-	if has_far_hand(s):
+	if has_far_hand(s) and not SideGrip.holds(s, s.far):
 		paint_hand.call()
 
 
-## Whatever shaft it is: canes and brooms are SideCanePainter's.
+## Whatever shaft it is: canes and brooms are SideCanePainter's, what has
+## a light SideRodPainter's.
 static func paint(brush: SideBrush, s: SideSubject) -> void:
+	if s.has_light:
+		SideRodPainter.paint(brush, s)
+		return
 	if int(s.v[SidePose.HOLD]) > SideShaft.SPEAR:
 		SideCanePainter.paint(brush, s)
 		return

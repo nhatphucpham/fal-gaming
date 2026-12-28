@@ -3,7 +3,8 @@ extends SideWeapon
 ## A spear is one stiff thing in the near hand: it holds the shaft `gF` from
 ## the butt, and the spear points along `sa`. With `two` the far hand is on
 ## the shaft too, `span` further on; when that is out of reach it slides
-## closer and never lets go. HOLD 0 is a spear that was thrown.
+## closer and never lets go; below 0 it is on the other side of the near
+## hand. HOLD 0 is a spear that was thrown.
 
 const LENGTH: float = 120.0
 ## Of one that goes with a shield.
@@ -78,8 +79,8 @@ static func hold(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> float:
 	var hand := trunk.shoulders[SideRig.NEAR] + SideRig.dir(v[SidePose.U], body.upper_arm) + SideRig.dir(v[SidePose.L], body.forearm + SideRig.HAND)
 	var shoulder := trunk.shoulders[SideRig.FAR]
 	var span := v[SidePose.SPAN]
-	while span > 5.0 and (hand + SideRig.dir(v[SidePose.SA], span)).distance_to(shoulder) > body.get_reach() - 0.4:
-		span -= 0.5
+	while absf(span) > 5.0 and (hand + SideRig.dir(v[SidePose.SA], span)).distance_to(shoulder) > body.get_reach() - 0.4:
+		span -= 0.5 * signf(span)
 	var bones := SideRig.two_bone(shoulder, hand + SideRig.dir(v[SidePose.SA], span), body.upper_arm, body.forearm + SideRig.HAND, 1.0)
 	var upper := SideKeys.get_natural(bones.x, trunk.lean)
 	v[SidePose.U_B] = lerpf(v[SidePose.U_B], upper, two)
@@ -92,6 +93,7 @@ static func hold(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> float:
 ## Writes butt, middle and tip of the spear into the frame. The butt never
 ## goes into the ground: the shaft slides up through the hand.
 static func place(frame: SideFrame) -> void:
+	const NEARER: float = 8.0
 	var v := frame.pose.v
 	var hand := frame.local[SideRig.HA]
 	var lean := clampf(-24.0 / maxf(12.0, frame.spear_gap), -0.5, 0.5) if v[SidePose.TWO] > 0.5 else 0.0
@@ -104,8 +106,10 @@ static func place(frame: SideFrame) -> void:
 	var held := v[SidePose.GF]
 	var butt: Vector2 = at.call(-held)
 	var hand_y := frame.at[SideRig.HA].y
-	if butt.y > 0.0 and hand_y < 0.0:
-		held *= hand_y / (hand_y - butt.y)
+	# Half turned, beside a shield it stands nearer to us than the feet.
+	var ground := NEARER * absf(2.0 * frame.sine * frame.cosine) if v[SidePose.SHIELD] > 0.0 else 0.0
+	if butt.y > ground and hand_y < 0.0:
+		held *= (hand_y - ground) / (hand_y - butt.y)
 	frame.at[SideRig.BUTT] = at.call(-held) + open
 	frame.at[SideRig.TIP] = at.call((SHORT_LENGTH if v[SidePose.SHIELD] > 0.0 else LENGTH) - held) + open
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)

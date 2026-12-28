@@ -21,6 +21,7 @@ func paint(brush: SideBrush, subject: SideSubject) -> void:
 		_paint_side()
 	else:
 		_paint_full()
+		_paint_clasped_staff()
 
 
 func _paint_side() -> void:
@@ -88,8 +89,7 @@ func _paint_full() -> void:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	else:
 		SideGearPainter.paint_scabbard_end(_brush, s)
-	if s.has_spear:
-		SideSpearPainter.paint(_brush, s)
+	_paint_upright_spear()
 	if s.is_front:
 		SideHeads.paint(_brush, s)
 	for arm: SideStoutArm in arms:

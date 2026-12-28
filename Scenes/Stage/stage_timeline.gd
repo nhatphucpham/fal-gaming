@@ -18,8 +18,8 @@ const SPARE_SPOTS: Array[float] = [40.0, -40.0, 72.0, -72.0, 0.0, 104.0, -104.0]
 ## Out of every frame's sight.
 const WING_X: float = 165.0
 const MIN_GAP: float = 27.0
-const TALK_GAP: float = 44.0
-const BACK_OFF: float = 24.0
+## A person may stand this much nearer to an animal than its nose reaches.
+const ELBOW_SHARE: float = 0.75
 const CHARS_PER_SEC: float = 13.0
 const LINE_PAUSE_SEC: float = 0.35
 const SCENE_SEC: float = 0.7
@@ -121,6 +121,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	var performer := _play.cast[cue.actor]
 	cue.is_sprinting = action.get(StageActions.IS_SPRINT, false)
 	cue.is_skipping = action.get(StageActions.IS_SKIP, false)
+	cue.is_sneaking = action.get(StageActions.IS_SNEAK, false)
 	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER
 	if move == StageActions.Move.ENTER:
 		_plan_entrance(cue)
@@ -136,28 +137,39 @@ func _plan_action(cue: ScreenplayCue) -> void:
 				if not is_nan(cue.asked_x):
 					cue.to_x = cue.asked_x
 				else:
-					cue.to_x = _x_beside(cue, TALK_GAP) if cue.target != "" else _free_x(_get_goal(cue), cue.actor)
+					cue.to_x = _x_beside(cue, _get_talk_gap(cue)) if cue.target != "" else _free_x(_get_goal(cue), cue.actor)
 			StageActions.Move.STRIKE:
 				if cue.target != "" and not StageActions.is_ranged(cue.id, performer):
-					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(performer))
-			StageActions.Move.BACK_OFF when not SideCasting.fits(performer):
-				cue.to_x = cue.from_x + BACK_OFF * (signf(cue.from_x) if cue.from_x != 0.0 else -1.0)
+					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer, _play.cast[cue.target]))
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
-	if move != StageActions.Move.BACK_OFF:
-		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
-		if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
-			cue.move_seconds = cue.asked_seconds
+	cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
+	if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
+		cue.move_seconds = cue.asked_seconds
 	_plan_blows(cue)
 	cue.rest_x = cue.to_x
-	if move == StageActions.Move.STRIKE and cue.to_x != cue.from_x:
+	if BeastCasting.fits(performer):
+		cue.rest_x = _get_leap_end(cue, performer)
+	elif move == StageActions.Move.STRIKE and cue.to_x != cue.from_x:
 		# A step back after the blow, so blades and faces do not overlap.
-		cue.rest_x = _x[cue.target] + signf(cue.to_x - _x[cue.target]) * maxf(TALK_GAP, absf(cue.to_x - _x[cue.target]))
+		cue.rest_x = _x[cue.target] + signf(cue.to_x - _x[cue.target]) * maxf(_get_talk_gap(cue), absf(cue.to_x - _x[cue.target]))
 	_x[cue.actor] = cue.rest_x
 	if move == StageActions.Move.EXIT:
 		_x.erase(cue.actor)
 	if cue.id == &"act.vanish":
 		_x.erase(cue.actor)
-	_guards[cue.actor] = cue.id == &"act.block"
+	_guards[cue.actor] = StageActions.is_guard(cue.id, _play.cast[cue.actor])
+
+
+# An animal stays where its leap took it.
+func _get_leap_end(cue: ScreenplayCue, performer: ScreenplayActor) -> float:
+	if cue.target == "" or cue.target == cue.actor:
+		return cue.to_x
+	var way := _x[cue.target] - cue.to_x
+	return cue.to_x + signf(way) * BeastCasting.get_way(cue.id, performer, _play.cast[cue.target], absf(way))
+
+
+func _get_talk_gap(cue: ScreenplayCue) -> float:
+	return StageActions.get_talk_gap(_play.cast[cue.actor], _play.cast[cue.target])
 
 
 # Where a move without a spot or a target goes: a dash across the stage,
@@ -193,7 +205,7 @@ func _plan_entrance(cue: ScreenplayCue) -> void:
 	cue.to_x = _free_x(wanted, cue.actor)
 	if cue.target != "":
 		_x[cue.actor] = cue.from_x
-		cue.to_x = _x_beside(cue, TALK_GAP)
+		cue.to_x = _x_beside(cue, _get_talk_gap(cue))
 	if not is_nan(cue.asked_x):
 		cue.to_x = cue.asked_x
 
@@ -247,9 +259,16 @@ func _free_x(wanted: float, actor_name: String) -> float:
 
 func _is_taken(x: float, except: String) -> bool:
 	for actor_name: String in _x:
-		if actor_name != except and absf(_x[actor_name] - x) < MIN_GAP:
+		if actor_name != except and absf(_x[actor_name] - x) < _get_elbow_room(actor_name, except):
 			return true
 	return false
+
+
+func _get_elbow_room(actor_name: String, other_name: String) -> float:
+	var one := _play.cast[actor_name]
+	var other := _play.cast[other_name]
+	var room := BeastCasting.get_gap_ahead(one) + BeastCasting.get_gap_ahead(other)
+	return maxf(MIN_GAP, room if BeastCasting.fits(one) and BeastCasting.fits(other) else room * ELBOW_SHARE)
 
 
 func _count_side(side: float) -> int:

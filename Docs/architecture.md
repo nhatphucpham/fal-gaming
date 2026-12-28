@@ -78,11 +78,14 @@
 - `Systems/Screenplay/` reads screenplays (see
   [Screenplay](systems/screenplay.md)); `Scenes/Stage/` performs them and
   `Scenes/Studio/` is the studio to play and edit them, with its own theme,
-  icons and fonts (see [Studio](systems/studio.md)). `Scenes/SideRig/` is the side-view figure of
-  films (see [Side rig](systems/side_rig.md)), drawn with the native
+  icons and fonts (see [Studio](systems/studio.md)). `Scenes/SideRig/` is the
+  side-view figure of films and their animals (see
+  [Side rig](systems/side_rig.md) and [Beasts](systems/beasts.md)), drawn with the native
   `ShapeCanvas` (`Native/src/shapes/`).
-  `Tools/render_screenplay.py` films them. JSON, templates and the MCP server
-  `Tools/mcp_server.py` (with `Tools/agent_bridge.gd`, listed in `.mcp.json`)
+  `Systems/Film/` and `Native/src/film/` make video files of them inside the
+  app (see [Film export](systems/film_export.md)), and
+  `Tools/render_screenplay.py` on a server.
+  JSON, templates and the MCP server `Tools/mcp_server.py` (with `Tools/agent_bridge.gd`, listed in `.mcp.json`)
   are in [Screenplays for agents](systems/screenplay_agents.md).
 - `Systems/` holds GDScript bridge services and data scripts, one folder per
   system. `Systems/Content/` has `Catalog` (lookup and validation),

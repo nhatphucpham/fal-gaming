@@ -14,6 +14,11 @@ extends RefCounted
 ## Every set has a clip of its own for these.
 const REQUIRED: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.block", &"act.dodge"]
 
+## Shield moves, as any other weapon makes them.
+const STAND_INS: Dictionary[StringName, StringName] = {
+	&"act.bash": &"act.attack", &"act.stab": &"act.attack", &"act.parry": &"act.block", &"act.brace": &"clip.kneel",
+}
+
 static var _sets: Dictionary[SideLook.Weapon, SideWeapon] = {}
 
 ## Clip by action, or instead of a common clip.
@@ -30,6 +35,10 @@ var is_firm: bool = true
 var is_ranged: bool = false
 ## Where fights are made to start from, in rig units.
 var gap: float = 100.0
+## Steps of a walk out of a guard, against easy ones.
+var guarded_step: float = 1.0
+## Inside of the crescent a cut leaves.
+var trail_color: Color = Color("a9c8f6")
 
 
 static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
@@ -38,6 +47,7 @@ static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
 			SideLook.Weapon.NONE: SideWeapon, SideLook.Weapon.SWORD: SideSword, SideLook.Weapon.SPEAR: SideSpear,
 			SideLook.Weapon.CANE: SideCane, SideLook.Weapon.BROOM: SideBroom,
 			SideLook.Weapon.BOW: SideBow, SideLook.Weapon.STAFF: SideStaff,
+			SideLook.Weapon.TORCH: SideTorch, SideLook.Weapon.WAND: SideWand,
 		}
 		_sets[kind] = SideShield.new(kind) if SideLook.SHIELDS.has(kind) else scripts[kind].new()
 	return _sets[kind]
@@ -45,13 +55,19 @@ static func get_weapon(kind: SideLook.Weapon) -> SideWeapon:
 
 ## The clip that is really played: this weapon's own, then the body's.
 func get_clip(id: StringName, body: SideBody) -> StringName:
-	var clip_id: StringName = clips.get(id, id)
+	var own_id: StringName = id if clips.has(id) else STAND_INS.get(id, id)
+	var clip_id: StringName = clips.get(own_id, own_id)
 	return body.manners.get(clip_id, clip_id)
 
 
 ## Makes a common clip one that is played with this weapon in the hand.
 func adapt(_clip_id: StringName, keys: Array) -> Array:
 	return keys
+
+
+## How `body` walks and runs with it.
+func get_gait(body: SideBody) -> SideGait:
+	return body.gait
 
 
 ## Writes what every pose with this weapon has in common.

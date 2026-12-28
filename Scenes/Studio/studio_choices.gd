@@ -6,7 +6,7 @@ extends RefCounted
 ## The order of the groups is the order they are shown in.
 const ACTION_GROUPS: Dictionary[String, Array] = {
 	"STUDIO_ACTIONS_COME": [
-		&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.walk", &"act.run", &"act.dash", &"act.skip", &"act.exit", &"act.run_out", &"act.vanish",
+		&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.walk", &"act.run", &"act.dash", &"act.skip", &"act.sneak", &"act.exit", &"act.run_out", &"act.vanish",
 	],
 	"STUDIO_ACTIONS_MEET": [
 		&"act.look", &"act.bow", &"act.nod", &"act.shake_head", &"act.point", &"act.wave", &"act.thank", &"act.call", &"act.scold", &"act.beg", &"act.plead", &"act.tell",
@@ -16,14 +16,17 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.laugh", &"act.cry", &"act.cheer", &"act.clap", &"act.rage", &"act.tremble", &"act.think", &"act.shy", &"act.sulk", &"act.hungry", &"act.shiver", &"act.cough", &"act.back_ache",
 	],
 	"STUDIO_ACTIONS_FIGHT": [
-		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.gather", &"act.raise", &"act.block", &"act.dodge", &"act.roll", &"act.hit", &"act.petrify", &"act.thaw",
+		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.petrify", &"act.thaw",
 	],
 	"STUDIO_ACTIONS_BODY": [
 		&"act.kneel", &"act.sit", &"act.huddle", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
 	],
 	"STUDIO_ACTIONS_LIFE": [
 		&"act.read", &"act.write", &"act.fan", &"act.drink", &"act.recite", &"act.eat", &"act.chew", &"act.thread", &"act.sweep", &"act.pray", &"act.stroke_beard",
-		&"act.spin", &"act.hop", &"act.hide", &"act.draw", &"act.pinwheel",
+		&"act.spin", &"act.hop", &"act.hide", &"act.draw", &"act.pinwheel", &"act.light",
+	],
+	"STUDIO_ACTIONS_BEAST": [
+		&"act.voice", &"act.graze", &"act.lie", &"act.trot", &"act.creep", &"act.pounce", &"act.rear", &"act.fly", &"act.flap",
 	],
 }
 const EFFECT_GROUPS: Dictionary[String, Array] = {
@@ -65,9 +68,10 @@ static func get_actions(words: ScreenplayVocabulary, actor: ScreenplayActor) -> 
 	for title: String in ACTION_GROUPS:
 		var choices: Dictionary[String, Variant] = {}
 		for action_id: StringName in ACTION_GROUPS[title]:
-			if actor == null or actor.body_id != &"body.child" or not ScreenplayParser.VIOLENT_ACTIONS.has(action_id):
+			if _can_do(actor, action_id):
 				choices[words.actions.find_key(action_id)] = action_id
-		groups.append(ChoiceSheet.Group.new(title, choices))
+		if not choices.is_empty():
+			groups.append(ChoiceSheet.Group.new(title, choices))
 	return groups
 
 
@@ -79,6 +83,14 @@ static func get_effects(words: ScreenplayVocabulary) -> Array[ChoiceSheet.Group]
 			choices[words.effects.find_key(effect_id)] = effect_id
 		groups.append(ChoiceSheet.Group.new(title, choices))
 	return groups
+
+
+static func _can_do(actor: ScreenplayActor, action_id: StringName) -> bool:
+	if actor == null:
+		return true
+	if actor.body_id == &"body.child" and ScreenplayParser.VIOLENT_ACTIONS.has(action_id):
+		return false
+	return ScreenplayBeasts.find_problem(actor, action_id, "") == ""
 
 
 static func get_voices(words: ScreenplayVocabulary) -> Array[ChoiceSheet.Group]:

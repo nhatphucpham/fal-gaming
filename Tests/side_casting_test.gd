@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_test_poor_clips()
 	_test_elder_words()
 	_test_soldiers()
+	_test_lights()
 	_test_peoples()
 	_test_all_words()
 	if _failures == 0:
@@ -37,7 +38,7 @@ Hổ: Chào.
 """)
 	_check(play.is_valid(), "the cast reads: %s" % ", ".join(play.problems))
 	for actor_name: String in ["Hổ", "Tăng", "Lam", "Đá"]:
-		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
+		_check(not BeastCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
 	_check(SideCasting.make_look(play.cast["Nữ"]).body == SideBodies.Kind.WOMAN, "a strong woman has a woman's body")
 	var ho := SideCasting.make_look(play.cast["Hổ"])
 	_check(ho.body == SideBodies.Kind.FIGHTER and ho.outfit == SideLook.Outfit.BARE_CHEST and ho.weapon == SideLook.Weapon.SPEAR and ho.has_headband, "bare chest, spear and headband")
@@ -59,7 +60,7 @@ An: Chào.
 """)
 	_check(play.is_valid(), "the cast reads: %s" % ", ".join(play.problems))
 	for actor_name: String in play.cast:
-		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
+		_check(not BeastCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
 	var an := SideCasting.make_look(play.cast["An"])
 	_check(an.body == SideBodies.Kind.SCHOLAR and an.outfit == SideLook.Outfit.GOWN and an.hat == SideLook.Hat.CAP and an.weapon == SideLook.Weapon.NONE, "a gown, a cap, no weapon")
 	var phong := SideCasting.make_look(play.cast["Phong"])
@@ -90,7 +91,7 @@ Xám van xin
 	_check(play.is_valid(), "the poor read: %s" % ", ".join(play.problems))
 	for actor_name: String in ["Còm", "Đói", "Nâu", "Xám"]:
 		var actor: ScreenplayActor = play.cast[actor_name]
-		_check(SideCasting.fits(actor) and SideCasting.make_look(actor).body == SideBodies.Kind.PAUPER, "%s has the thin body" % actor_name)
+		_check(not BeastCasting.fits(actor) and SideCasting.make_look(actor).body == SideBodies.Kind.PAUPER, "%s has the thin body" % actor_name)
 	var poor := SideCasting.make_look(play.cast["Bà"])
 	_check(poor.body == SideBodies.Kind.WOMAN and poor.palette.colors[SidePalette.COAT] == SidePalette.THREADBARE[SidePalette.COAT], "a poor woman has a woman's body in worn cloth")
 	var com := SideCasting.make_look(play.cast["Còm"])
@@ -149,7 +150,7 @@ Bà Mận: Ông ngồi xuống đi.
 """)
 	_check(play.is_valid(), "the cast reads: %s" % ", ".join(play.problems))
 	for actor_name: String in play.cast:
-		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
+		_check(not BeastCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
 	var bach := SideCasting.make_look(play.cast["Ông Bách"])
 	_check(bach.body == SideBodies.Kind.OLD_MAN and bach.weapon == SideLook.Weapon.CANE and bach.hair == SideLook.Hair.TOPKNOT and bach.has_beard, "white topknot, beard and cane")
 	var man := SideCasting.make_look(play.cast["Bà Mận"])
@@ -206,6 +207,33 @@ Pháp đánh Lính
 	usual.free()
 
 
+# A torch, a wand and a staff, and what is done with them.
+func _test_lights() -> void:
+	var play := ScreenplayParser.parse("""Nhân vật Tuần: nam, đuốc
+Nhân vật Đồng: nữ, gậy phép
+Nhân vật Đạo: nam, trượng phép
+Cảnh: rừng trúc
+Tuần rón rén đến giữa
+Tuần soi đường
+Tuần châm lửa
+Đồng vẽ vòng phép
+Đạo quét trượng
+Đạo nện trượng
+Đồng đánh Tuần
+""")
+	_check(play.is_valid(), "the lights read: %s" % ", ".join(play.problems))
+	var weapons: Dictionary[String, SideLook.Weapon] = {"Tuần": SideLook.Weapon.TORCH, "Đồng": SideLook.Weapon.WAND, "Đạo": SideLook.Weapon.STAFF}
+	for actor_name: String in weapons:
+		_check(SideCasting.make_look(play.cast[actor_name]).weapon == weapons[actor_name], "%s holds the right thing" % actor_name)
+	var told: Array[StringName] = []
+	for cue: ScreenplayCue in play.cues:
+		told.append(cue.id)
+	for action_id: StringName in [&"act.sneak", &"act.look", &"act.light", &"act.rune", &"act.sweep_staff", &"act.slam", &"act.attack"]:
+		_check(told.has(action_id), "%s is understood" % action_id)
+	_check(StageActions.has_missile(&"act.attack", play.cast["Đồng"]) and not StageActions.has_missile(&"act.attack", play.cast["Tuần"]), "a wand's light flies, a torch strikes")
+	_check(not ScreenplayParser.parse("Nhân vật Tí: bé trai\nCảnh: rừng trúc\nTí nện trượng").is_valid(), "a child slams nothing")
+
+
 func _test_peoples() -> void:
 	var play := ScreenplayParser.parse("""Nhân vật Khắc: sói, khiên, to lớn
 Nhân vật Cửu: nữ, cáo, cung
@@ -218,13 +246,13 @@ Khắc: Chào.
 """)
 	_check(play.is_valid(), "the peoples read: %s" % ", ".join(play.problems))
 	for actor_name: String in ["Khắc", "Cửu", "Đình", "Đò", "Lang"]:
-		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
+		_check(not BeastCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
 	var khac := SideCasting.make_look(play.cast["Khắc"])
-	_check(khac.race == SideLook.Race.WOLF and khac.palette.colors[SidePalette.SKIN] == StageLook.RACES[&"race.wolf"]["skin"], "a wolf in its fur")
+	_check(khac.race == SideLook.Race.WOLF and khac.palette.colors[SidePalette.SKIN] == SideCasting.RACE_COLORS[&"race.wolf"][0], "a wolf in its fur")
 	var dinh := SideCasting.make_look(play.cast["Đình"])
 	_check(dinh.race == SideLook.Race.DEMON and dinh.palette.colors[SidePalette.HAIR] == play.cast["Đình"].hair_color, "a script's hair colour goes before the people's")
 	_check(SideCasting.make_look(play.cast["Đò"]).has_beard and not SideCasting.make_look(play.cast["Lang"]).has_beard, "fur grows no beard")
-	_check(not SideCasting.fits(play.cast["Kỵ"]), "a rider keeps the board's horse")
+	_check(BeastCasting.fits(play.cast["Kỵ"]) and SideCasting.get_weapon_kind(play.cast["Kỵ"]) == SideLook.Weapon.SPEAR, "a rider has a horse, and a spear when nothing is said")
 
 
 # Any single word of the vocabulary, on either gender: a figure comes out.
@@ -241,7 +269,5 @@ func _test_all_words() -> void:
 			var na: ScreenplayActor = play.cast["Na"]
 			if not play.is_valid():
 				continue
-			_check(SideCasting.fits(na) == (na.class_id != &"class.cavalry"), "\"%s\" plays on the side rig" % word)
-			if SideCasting.fits(na):
-				var look := SideCasting.make_look(na)
-				_check(SideCasting.HATS.has(na.hat_id) == (look.hat != SideLook.Hat.NONE) or na.hat_id == &"", "\"%s\" is worn" % word)
+			var look := SideCasting.make_look(na)
+			_check(SideCasting.HATS.has(na.hat_id) == (look.hat != SideLook.Hat.NONE) or na.hat_id == &"", "\"%s\" is worn" % word)

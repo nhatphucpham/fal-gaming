@@ -9,6 +9,7 @@ extends SceneTree
 
 const TEST_DIR: String = "user://screenplays_test"
 const STEP_SEC: float = 1.0 / 20.0
+const BEASTS: String = "Nhân vật Ngựa: con ngựa\nNhân vật Hổ: con hổ\nNhân vật Vịt: con vịt\n"
 const CAST: String = "Nhân vật Lan: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh\nNhân vật Hùng: sói, khiên, to lớn, giọng Thái Sơn trầm\nCảnh: đèo núi, đêm, mưa\n"
 
 var _failures: int = 0
@@ -74,6 +75,10 @@ func _test_timeline() -> void:
 	_check(absf(cues[4].to_x - cues[2].to_x) >= StageTimeline.MIN_GAP, "a swordsman stops before the target")
 	_check(cues[4].impacts[0] > cues[4].move_seconds, "the blow lands after the run")
 	_check(not cues[4].is_blocked and cues[6].is_blocked, "a guard blocks the next blow only")
+	for weapon: String in ["khiên", "kiếm"]:
+		var kneeling := ScreenplayParser.parse("Nhân vật Lan: nữ, kiếm\nNhân vật Hùng: nam, %s\nCảnh: rừng trúc\nHùng quỳ đỡ\n+ Lan chém Hùng\n" % weapon)
+		StageTimeline.new(kneeling, func(_cue: ScreenplayCue) -> float: return 0.0)
+		_check(kneeling.cues[-1].is_blocked == (weapon == "khiên"), "kneeling blocks behind a shield only: %s" % weapon)
 	_check(plan.total_seconds > cues[-1].get_end(), "the film runs a little past the last cue")
 	_test_side_moves()
 	var staging := StageTimeline.new(ScreenplayParser.parse(CAST + "Chờ: 2\nLan hiện ra\nHùng: Ta ở đây từ đầu.\nHùng ra\nHùng: Ta quay lại.\n"), func(_cue: ScreenplayCue) -> float: return 1.0)
@@ -83,7 +88,6 @@ func _test_timeline() -> void:
 
 # Actors of the side-view rig bring their own times, distances and speeds.
 func _test_side_moves() -> void:
-	# Only riders are the board's figures still.
 	var play := ScreenplayParser.parse(CAST.replace("sói, khiên, to lớn", "nam, cưỡi ngựa") + "Lan chí mạng Hùng\nLan bắn cung Hùng\nHùng chí mạng Lan\nLan bứt tốc\nLan né\nHùng né\nLan e thẹn\n")
 	_check(play.is_valid(), "the new actions read: %s" % ", ".join(play.problems))
 	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
@@ -91,9 +95,9 @@ func _test_side_moves() -> void:
 	var critical := SideMoves.find(&"act.critical", SideWeapon.get_weapon(SideLook.Weapon.SWORD), SideBodies.get_body(SideBodies.Kind.WOMAN))
 	_check(cues[1].impacts.size() == critical.impacts.size() and cues[1].seconds >= critical.impacts[-1], "every blow of the critical chain lands within it")
 	_check(cues[2].impacts.size() == 1 and cues[2].move_seconds == 0.0, "a bow is shot from where one stands")
-	_check(cues[3].impacts.size() == 5, "the board's figures have a critical too")
+	_check(cues[3].impacts.size() == SideCasting.find_move(&"act.critical", play.cast["Hùng"]).impacts.size(), "a rider fights with the weapon's own moves")
 	_check(cues[4].is_sprinting and absf(cues[4].to_x - cues[4].from_x) > 60.0, "a dash without a goal crosses the stage")
-	_check(cues[5].to_x == cues[5].from_x and cues[6].to_x != cues[6].from_x, "the side rig's dodge comes back by itself")
+	_check(cues[5].to_x == cues[5].from_x, "a dodge comes back by itself")
 	_check(cues[7].seconds > 2.0, "being shy takes its time")
 
 
@@ -117,6 +121,9 @@ func _test_effects() -> void:
 	_check(read.is_valid() and read.cues[1].color.a > 0.0 and read.cues[1].target == "Lan" and read.cues[1].asked_seconds == 2.0, "an effect takes a colour: %s" % ", ".join(read.problems))
 	_check(read.cues[2].color.is_equal_approx(Color("20ff80")), "also a written one")
 	_check(not ScreenplayParser.parse(CAST + "Hiệu ứng: mắt quỷ\n").is_valid(), "eyes need someone to have them")
+	var beasts := CAST + "Nhân vật Hổ: con hổ\n"
+	_check(not ScreenplayParser.parse(beasts + "Hiệu ứng: mắt quỷ ở Hổ\n").is_valid(), "an animal keeps its eyes")
+	_check(ScreenplayParser.parse(beasts + "Hiệu ứng: tan biến ở Hổ\n").is_valid(), "but may dissolve")
 	var stage := StageView.new()
 	stage.size = Vector2(360, 640)
 	root.add_child(stage)
@@ -171,9 +178,9 @@ func _test_vocabulary() -> void:
 	for weather_id: StringName in words.weathers.values():
 		_check(weather_id == &"weather.clear" or (StageEffects.has(weather_id) and StageEffects.find(weather_id).over.is_valid()), "weather %s has a painter" % weather_id)
 	for race_id: StringName in words.races.values():
-		_check(StageLook.RACES.has(race_id), "race %s has colours" % race_id)
+		_check(race_id == &"race.human" or SideCasting.RACE_COLORS.has(race_id), "race %s has colours" % race_id)
 	for mood_id: StringName in words.moods.values():
-		_check(StageFace.MOODS.has(mood_id), "mood %s has a face" % mood_id)
+		_check(SideFace.MOODS.has(mood_id), "mood %s has a face" % mood_id)
 	var bank := load(AudioService.BANK_PATH) as SoundBank
 	for sound_id: StringName in words.sounds.values() + words.musics.values() + StageAudio.EFFECT_SOUNDS.values() + StageAudio.ACTION_SOUNDS.values():
 		_check(sound_id == &"" or bank.get_sound(sound_id) != null, "sound %s is in the bank" % sound_id)
@@ -204,7 +211,7 @@ func _test_shelf() -> void:
 func _test_performance() -> void:
 	var pieces := StageCaptions.split_pieces("Có những cánh cổng mở ra không phải vì phản bội, mà vì không còn cách nào khác.")
 	_check(pieces == PackedStringArray(["Có những cánh cổng mở ra", "không phải vì phản bội,", "mà vì không còn cách nào khác."]), "captions break where a reader would: %s" % [pieces])
-	var lines := CAST
+	var lines := BEASTS + CAST
 	var words := ScreenplayVocabulary.load_default()
 	var seen: Dictionary[StringName, bool] = {}
 	for phrase: String in words.actions:
@@ -212,7 +219,12 @@ func _test_performance() -> void:
 		if seen.has(action_id):
 			continue
 		seen[action_id] = true
-		lines += "Lan %s Hùng\n" % phrase if StageActions.get_move(action_id) == StageActions.Move.STRIKE else ("Lan tung mưa lửa vào Hùng\n" if action_id == &"act.skill" else "Lan %s\n" % phrase)
+		var doer := "Lan"
+		if ScreenplayBeasts.ANIMAL_ONLY.has(action_id):
+			doer = {&"act.fly": "Vịt", &"act.flap": "Vịt", &"act.rear": "Ngựa", &"act.graze": "Ngựa"}.get(action_id, "Hổ")
+		if action_id == &"act.skill":
+			phrase = "tung mưa lửa vào"
+		lines += "%s %s%s\n" % [doer, phrase, " Hùng" if StageActions.get_move(action_id) == StageActions.Move.STRIKE or action_id == &"act.skill" else ""]
 	for phrase: String in words.effects:
 		if not seen.has(words.effects[phrase]):
 			seen[words.effects[phrase]] = true
@@ -233,8 +245,6 @@ func _test_performance() -> void:
 	while stage.is_playing and stage.time < stage.timeline.total_seconds + 5.0:
 		stage.advance(STEP_SEC)
 		for actor: StageActor in stage._get_troupe():
-			if actor.puppet is BoardPuppet:
-				(actor.puppet as BoardPuppet).animator._process(STEP_SEC)
 			widest_mouth = maxi(widest_mouth, _get_mouth(actor.puppet))
 		if int(stage.time / STEP_SEC) % 20 == 0:
 			await process_frame
@@ -285,4 +295,4 @@ func _test_studio() -> void:
 
 
 static func _get_mouth(puppet: StagePuppet) -> int:
-	return (puppet as SidePuppet).figure.face.mouth if puppet is SidePuppet else (puppet as BoardPuppet).look.face.mouth
+	return (puppet as SidePuppet).figure.face.mouth if puppet is SidePuppet else 0

@@ -246,6 +246,27 @@ func bolt(pen: FxPen, p: FxShot) -> void:
 	pen.dot(Vector2(x, 0), 6.6, p.colors[4])
 
 
+## Reaches its goal at once, holds and dies away thinner and thinner.
+func beam(pen: FxPen, p: FxShot) -> void:
+	const STEPS: int = 24
+	var t := p.time
+	var along := p.reach * FxPen.out(t / 0.12)
+	var half := 10.8 * minf(1.0, t / 0.06) * (1.0 - FxPen.part(t, 0.6, 0.8)) * (1.0 + 0.08 * sin(t * 96.0))
+	if half < 0.15 or along < 1.0:
+		return
+	for layer: Array in [[1.25, p.colors[1]], [1.0, p.colors[2]], [0.55, Color.WHITE]]:
+		var upper := PackedVector2Array()
+		var lower := PackedVector2Array()
+		for step: int in STEPS + 1:
+			var u := float(step) / STEPS
+			var wide: float = half * layer[0] * minf(1.0, sqrt(u * 8.0)) + 0.3
+			var wave := 0.09 * half * sin(u * 22.0 - t * 54.0)
+			upper.append(Vector2(along * u, -wide - wave))
+			lower.append(Vector2(along * u, wide - wave))
+		pen.strip(upper, lower, layer[1])
+	pen.glow(Vector2(along, 0), 34.0, p.colors[2], 0.7 * (1.0 - t / p.effect.seconds))
+
+
 # --- Petals around someone ---
 
 func petals(pen: FxPen, p: FxShot) -> void:

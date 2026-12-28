@@ -32,11 +32,23 @@ func _get_preview(line: String) -> String:
 	if _taken.has(actor.name) or ScreenplayWriter.clean_name(actor.name) == "":
 		# The parser finds the same fault in the whole script; say it here.
 		return "%s\n%s\nChờ: 1" % [line, line]
-	return "%s\nCảnh: phông trắng\n%s đứng sẵn ở giữa\n%s nhìn\nChờ: 1.5\n%s cúi chào" % [line, actor.name, actor.name, actor.name]
+	return "%s\nCảnh: phông trắng\n%s đứng sẵn ở giữa\n%s nhìn\nChờ: 1.5\n%s %s" % [line, actor.name, actor.name, actor.name, "kêu" if actor.is_beast() else "cúi chào"]
 
 
 func _add_fields() -> void:
 	add_text("STUDIO_NAME", actor.name, func(text: String) -> void: actor.name = ScreenplayWriter.clean_name(text))
+	add_choice("STUDIO_BEAST", StudioChoices.from_optional(words.beasts, NO_ID), actor.beast_id, _set_beast)
+	if not actor.is_beast():
+		_add_person_fields()
+	add_choice("STUDIO_VOICE", StudioChoices.get_voices(words), actor.voice, func(voice: String) -> void: actor.voice = voice)
+	for tone: Array in [["trầm", "cao"], ["chậm", "nhanh"]]:
+		_add_tones(tone)
+	if actor.body_id != &"body.child":
+		add_choice("STUDIO_SIZE", [ChoiceSheet.Group.new("", SIZES)], &"build.big" if actor.is_big else (&"build.small" if actor.is_small else NO_ID), _set_stature)
+
+
+# What an animal has none of.
+func _add_person_fields() -> void:
 	add_choice("STUDIO_GENDER", StudioChoices.from_table(words.genders), actor.gender, func(id: StringName) -> void: actor.gender = id)
 	add_choice("STUDIO_BODY", [ChoiceSheet.Group.new("", _get_bodies())], actor.body_id, _set_body)
 	add_choice("STUDIO_WEAPON", StudioChoices.from_table(words.weapons), actor.class_id, func(id: StringName) -> void:
@@ -47,16 +59,22 @@ func _add_fields() -> void:
 	add_choice("STUDIO_HAIR", _with_usual(words.hairs), actor.hair_id, func(id: StringName) -> void: actor.hair_id = id)
 	add_color("STUDIO_HAIR_COLOR", actor.hair_color, func(color: Color) -> void: actor.hair_color = color)
 	add_choice("STUDIO_HAT", _with_usual(words.hats), actor.hat_id, func(id: StringName) -> void: actor.hat_id = id)
-	add_choice("STUDIO_VOICE", StudioChoices.get_voices(words), actor.voice, func(voice: String) -> void: actor.voice = voice)
-	for tone: Array in [["trầm", "cao"], ["chậm", "nhanh"]]:
-		_add_tones(tone)
 	add_choice("STUDIO_BEARD", [ChoiceSheet.Group.new("", BEARDS)], _get_beard(), _set_beard)
 	add_switch("STUDIO_BEADS", actor.has_beads, func(is_on: bool) -> void: actor.has_beads = is_on)
 	add_color("STUDIO_SKIN", actor.skin_color, func(color: Color) -> void: actor.skin_color = color)
 	add_color("STUDIO_EYES", actor.eye_color, func(color: Color) -> void: actor.eye_color = color)
-	if actor.body_id != &"body.child":
-		add_choice("STUDIO_SIZE", [ChoiceSheet.Group.new("", SIZES)], &"build.big" if actor.is_big else (&"build.small" if actor.is_small else NO_ID), _set_stature)
 	add_choice("STUDIO_RACE", StudioChoices.from_table(words.races), actor.race_id, func(id: StringName) -> void: actor.race_id = id)
+	add_choice("STUDIO_MOUNT", StudioChoices.from_optional(words.mounts, NO_ID), actor.mount_id, _set_mount)
+
+
+# Only name, voice and size are left of who becomes an animal, or stops
+# being one.
+func _set_beast(beast_id: StringName) -> void:
+	var fresh := ScreenplayActor.new()
+	for kept: String in ["name", "voice", "voice_tones", "is_big", "line_number"]:
+		fresh.set(kept, actor.get(kept))
+	actor = fresh
+	actor.beast_id = beast_id
 
 
 # A child is never armed, and stops being small when it grows up.
@@ -66,7 +84,17 @@ func _set_body(body_id: StringName) -> void:
 	actor.is_armed_by_script = false
 	actor.class_id = &"class.plain" if body_id == &"body.child" else &"class.sword"
 	actor.dress_id = &""
-	# Read once, for what this body carries when nobody says.
+	_find_usual_weapon()
+
+
+func _set_mount(mount_id: StringName) -> void:
+	actor.mount_id = mount_id
+	if not actor.is_armed_by_script:
+		_find_usual_weapon()
+
+
+# Read once, for what this figure carries when nobody says.
+func _find_usual_weapon() -> void:
 	var read := ScreenplayParser.parse(_write())
 	if read.cast.has(actor.name):
 		actor.class_id = read.cast[actor.name].class_id

@@ -17,7 +17,6 @@ const SEATED_LOW: float = 13.0
 const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm.
 const CALM_STEPS: int = 2
-const FIGURE_SHADER: Shader = preload("res://Scenes/Stage/figure.gdshader")
 const GET_UP: StringName = &"clip.get_up"
 
 var figure: SideFigure
@@ -32,6 +31,7 @@ var _rest_id: StringName = &"clip.stand"
 ## What it does once it gets where it is going.
 var _pending := SideMoves.Move.new()
 var _reach: float = 1.0
+var _approach: float = 0.0
 var _is_dirty: bool = true
 ## On the knees or a bench until something makes the figure stand.
 var _posture := SideMotion.Posture.STANDING
@@ -67,6 +67,7 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	_posture = _get_posture(move.clip_id)
 	_rest_id = _get_rest(move.clip_id)
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
+	_approach = SideMoves.get_approach(move.clip_id, distance / (UNIT * body_scale), figure.motion.body)
 	if _is_going() and cue.id != &"act.fall" and cue.id != &"act.faint":
 		_pending = move
 	else:
@@ -88,6 +89,8 @@ func start_moving(cue: ScreenplayCue) -> void:
 	figure.motion.reach = 1.0
 	if cue.is_skipping:
 		figure.motion.go(SideMotion.Gait.SKIP)
+	elif cue.is_sneaking:
+		figure.motion.go(SideMotion.Gait.SNEAK)
 	else:
 		figure.motion.go(SideMotion.Gait.RUN if cue.is_running else SideMotion.Gait.WALK)
 	figure.motion.effort_goal = 1.0 if cue.is_sprinting else 0.0
@@ -99,15 +102,8 @@ func stop_moving() -> void:
 		_pending = SideMoves.Move.new()
 
 
-# Up to speed and down again over StageActions.RAMP_SEC each.
 func ease_move(part: float, seconds: float) -> float:
-	var ramp := minf(StageActions.RAMP_SEC / seconds, 0.5)
-	var end := 1.0 - ramp
-	if part < ramp:
-		return part * part / (2.0 * ramp * end)
-	if part > end:
-		return 1.0 - (1.0 - part) * (1.0 - part) / (2.0 * ramp * end)
-	return (part - ramp / 2.0) / end
+	return ease_ramps(part, seconds)
 
 
 func arrive(x: float) -> void:
@@ -134,7 +130,7 @@ func take_hit() -> void:
 
 
 func take_blocked_hit() -> void:
-	if _is_helpless() or _is_going():
+	if _is_helpless() or _is_going() or (is_acting() and SideMoves.GUARDED.has(figure.motion.clip_id)):
 		return
 	_play(&"clip.stagger")
 
@@ -172,24 +168,11 @@ func set_crying(is_crying: bool) -> void:
 
 func set_stone(is_stone: bool) -> void:
 	figure.motion.is_frozen = is_stone
-	if figure.material != null or is_stone:
-		fades.start(_get_material(), ^"shader_parameter/stone", 1.0 if is_stone else 0.0, STONE_SEC)
+	turn_to_stone(figure, is_stone)
 
 
 func set_gone(part: float) -> void:
-	if figure.material != null or part > 0.0:
-		_get_material().set_shader_parameter(&"gone", part)
-
-
-# Made when first needed: a figure without one shares its draw call.
-func _get_material() -> ShaderMaterial:
-	if figure.material == null:
-		var made := ShaderMaterial.new()
-		made.shader = FIGURE_SHADER
-		made.set_shader_parameter(&"stone", 0.0)
-		made.set_shader_parameter(&"gone", 0.0)
-		figure.material = made
-	return figure.material
+	dissolve(figure, part)
 
 
 func set_eyes(eyes_id: StringName) -> void:
@@ -229,7 +212,8 @@ func get_chest_y() -> float:
 
 
 func get_launch() -> Vector2:
-	return figure.transform * figure.motion.frame.at[SideRig.BUTT if figure.look.weapon == SideLook.Weapon.STAFF else SideRig.HA_B]
+	var frame := figure.motion.frame
+	return figure.transform * frame.at[SideShaft.get_head(frame.pose.v) if SideShaft.has_light(frame.pose.v) else SideRig.HA_B]
 
 
 func advance(delta: float, x: float) -> void:
@@ -251,6 +235,7 @@ func _play(clip_id: StringName) -> void:
 	if clip_id == &"clip.stand" and motion.is_facing():
 		clip_id = &"clip.stand_facing"
 	motion.reach = _reach if SideMoves.LUNGES.has(clip_id) else 1.0
+	motion.approach = _approach if SideMoves.APPROACHES.has(clip_id) else 0.0
 	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), _posture)
 	_is_dirty = true
 
@@ -275,6 +260,8 @@ func _get_rest(clip_id: StringName) -> StringName:
 	if _posture != SideMotion.Posture.STANDING:
 		return &"clip.kneel" if _posture == SideMotion.Posture.KNEELING else &"clip.seated"
 	var motion := figure.motion
+	if SideMoves.GUARDED.has(clip_id):
+		return motion.weapon.get_clip(&"act.block", motion.body)
 	return clip_id if SideMoves.LASTING.has(clip_id) or clip_id == motion.weapon.get_clip(&"act.block", motion.body) else &"clip.stand"
 
 

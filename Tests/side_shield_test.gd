@@ -4,8 +4,14 @@ extends SceneTree
 ## chin, and slung on the back until there is a fight.
 ## Run: godot --headless --path . --script res://Tests/side_shield_test.gd
 
-const FIGHTS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.block", &"act.dodge"]
-const STRIKES: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical"]
+const FIGHTS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.block", &"act.dodge", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
+const STRIKES: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.stab"]
+## Joints of the approved preview, from the figure's own place.
+const REFERENCE: String = "res://Tests/side_shield_reference.json"
+const JOINTS: Dictionary[String, int] = {
+	"pelvis": SideRig.PELVIS, "neck": SideRig.NECK, "elF": SideRig.EL, "haF": SideRig.HA, "elB": SideRig.EL_B, "haB": SideRig.HA_B,
+	"knF": SideRig.KN, "anF": SideRig.AN, "knB": SideRig.KN_B, "anB": SideRig.AN_B, "tip": SideRig.TIP,
+}
 
 var _failures: int = 0
 
@@ -23,6 +29,10 @@ func _initialize() -> void:
 		_test_above_ground(body_kind)
 	for weapon_kind: SideLook.Weapon in SideLook.SHIELDS:
 		_test_leaving_a_guard(weapon_kind)
+	_test_like_the_preview()
+	_test_going_up_to_a_target()
+	_test_leaping_back()
+	_test_blows_on_a_guard()
 	if _failures == 0:
 		print("side_shield_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -61,6 +71,74 @@ func _test_fights(look: SideLook) -> void:
 		_check(nearest > NEAREST, "%s: the shield is pulled in to %.1f" % [what, nearest])
 		if STRIKES.has(action_id):
 			_check_opened(look, move, what)
+
+
+# Every pose is the approved one: that preview is drawn on the scholar's body.
+func _test_like_the_preview() -> void:
+	const FURTHEST: float = 5.5
+	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(REFERENCE)):
+		var look := SideLook.new(SideLook.Outfit.TUNIC, SideLook.Weapon[entry["weapon"]])
+		look.body = SideBodies.Kind.SCHOLAR
+		var motion := SideMotion.new(look)
+		motion._pose.v[SidePose.AIM] = entry["aim"]
+		motion.play(motion.weapon.get_clip(StringName(entry["clip"]), motion.body))
+		motion.step(float(entry["frame"]) / SideMotion.CLIP_FPS)
+		for joint: String in entry["joints"]:
+			var expected := Vector2(entry["joints"][joint][0], entry["joints"][joint][1])
+			var off := motion.frame.at[JOINTS[joint]] - Vector2(motion.frame.pose.v[SidePose.X], 0.0) - expected
+			_check(off.length() < FURTHEST, "%s %s, seen from %d, frame %d: %s is %s off" % [entry["weapon"], entry["clip"], entry["aim"], entry["frame"], joint, off])
+
+
+# The clip itself is never stretched: what is left of the way comes first.
+func _test_going_up_to_a_target() -> void:
+	const NEARNESS: float = 0.5
+	for weapon_kind: SideLook.Weapon in SideLook.SHIELDS:
+		for action_id: StringName in [&"act.attack", &"act.bash"]:
+			var near := SideMotion.new(SideLook.new(SideLook.Outfit.TUNIC, weapon_kind))
+			var far := SideMotion.new(SideLook.new(SideLook.Outfit.TUNIC, weapon_kind))
+			var move := SideMoves.find(action_id, near.weapon, near.body)
+			var own := SideMoves.APPROACHES[move.clip_id]
+			far.approach = SideMoves.get_approach(move.clip_id, 160.0, far.body)
+			for motion: SideMotion in [near, far]:
+				motion.play(move.clip_id)
+				motion.step(move.impacts[0] + SideMotion.STEP_SEC)
+			var what := "%s in %s" % [SideLook.Weapon.find_key(weapon_kind), move.clip_id]
+			_check(absf(far.frame.pose.v[SidePose.X] + own.y - 160.0) < NEARNESS, "%s: strikes from %.1f" % [what, far.frame.pose.v[SidePose.X]])
+			_check(absf(near.frame.pose.v[SidePose.X] - own.x) < NEARNESS, "%s: without a target it goes %.1f" % [what, near.frame.pose.v[SidePose.X]])
+			for motion: SideMotion in [near, far]:
+				motion.step(move.seconds)
+				_check(absf(motion.frame.pose.v[SidePose.X]) < NEARNESS, "%s: comes back to %.1f" % [what, motion.frame.pose.v[SidePose.X]])
+
+
+# A blow is taken on the shield within a parry, not in place of it.
+func _test_blows_on_a_guard() -> void:
+	for action_id: StringName in [&"act.parry", &"act.brace", &"act.block"]:
+		var actor := ScreenplayActor.new()
+		actor.class_id = &"class.shield"
+		var puppet := SidePuppet.new(actor, func() -> float: return 0.0, 1.0)
+		var cue := ScreenplayCue.new()
+		cue.id = action_id
+		puppet.perform(cue, -1.0)
+		puppet.advance(0.3, 0.0)
+		puppet.take_blocked_hit()
+		_check((puppet.figure.motion.clip_id == &"clip.stagger") == (action_id == &"act.block"), "%s: a blocked blow leaves %s" % [action_id, puppet.figure.motion.clip_id])
+		puppet.free()
+
+
+# Cut short in the leap home, it goes on from where it is.
+func _test_leaping_back() -> void:
+	var motion := SideMotion.new(SideLook.new(SideLook.Outfit.TUNIC, SideLook.Weapon.SHIELD))
+	motion.approach = 140.0
+	motion.play(motion.weapon.get_clip(&"act.bash", motion.body))
+	motion.step(0.9)
+	while motion._pose.v[SidePose.CLOSE] > 0.5:
+		motion.step(SideMotion.STEP_SEC)
+	var before := Vector2(motion.frame.pose.v[SidePose.X], motion.frame.pose.v[SidePose.Y])
+	motion.approach = 0.0
+	motion.play(motion.weapon.get_clip(&"act.block", motion.body))
+	motion.step(SideMotion.STEP_SEC)
+	var after := Vector2(motion.frame.pose.v[SidePose.X], motion.frame.pose.v[SidePose.Y])
+	_check(before.y > 3.0 and before.distance_to(after) < 2.0, "a leap cut short does not jump: %s, %s" % [before, after])
 
 
 # With no scabbard to go to, the sword never goes into the ground, whatever
