@@ -106,7 +106,9 @@ func _fit_into(fight: StageFight, cue: ScreenplayCue, previous: ScreenplayCue, p
 		move = StageActions.find_move(cue.id, _play.cast[cue.actor])
 	var home := cue.move_seconds + move.home_sec / speed if move != null else cue.seconds
 	var ready := cue.move_seconds + move.guard_sec / speed if move != null else cue.seconds
-	if move != null and fight.is_defence(cue, previous, _play.cast[cue.actor]):
+	# Steps start in the order of the script: after an effect of the blow it
+	# is too late for a defence.
+	if move != null and fight.is_defence(cue, previous, _play.cast[cue.actor]) and StageFight.get_defence_start(cue, previous, speed) >= previous_start:
 		StageFight.defend(cue, previous, speed, home)
 	elif cue != fight.cues[0] and not cue.is_with_previous and not _is_answer(cue, previous):
 		cue.start = fight.find_start(cue, previous_start)

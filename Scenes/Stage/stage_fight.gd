@@ -100,11 +100,16 @@ func is_defence(cue: ScreenplayCue, blow: ScreenplayCue, performer: ScreenplayAc
 	return StageActions.is_guard(cue.id, performer) and (cue.is_with_previous or not _is_struck_next(cue))
 
 
+## When a defence has to start to be in time for `blow`.
+static func get_defence_start(cue: ScreenplayCue, blow: ScreenplayCue, speed: float) -> float:
+	var lead: float = EVASIONS.get(cue.id, GUARD_LEAD_SEC)
+	return blow.start + maxf(blow.impacts[0] - lead / speed, 0.0)
+
+
 ## Starts `cue` in time for `blow`, which misses or meets a guard. `home`:
 ## how long an evasion takes; blows after that are caught on the guard.
 static func defend(cue: ScreenplayCue, blow: ScreenplayCue, speed: float, home: float) -> void:
-	var lead: float = EVASIONS.get(cue.id, GUARD_LEAD_SEC)
-	cue.start = blow.start + maxf(blow.impacts[0] - lead / speed, 0.0)
+	cue.start = get_defence_start(cue, blow, speed)
 	blow.is_blocked = true
 	if EVASIONS.has(cue.id):
 		blow.missed_until = cue.start + home - blow.start
