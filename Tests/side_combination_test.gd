@@ -18,6 +18,8 @@ const DEEPEST: float = 7.0 ## A toe may be this far under the ground line.
 const MOST_TRIANGLES: int = 9500
 const SOLDIERS_TRIANGLES: int = 2900 ## More, for a shield and armour; clips that hide hairlines add 1%.
 const LIGHTS_TRIANGLES: int = 1100 ## More, for a flame or a staff and its glow.
+const DRESSED_TRIANGLES: int = 2500 ## More, for a costume and something worn in every place.
+const WREATH_TRIANGLES: int = 2600 ## More, for ten flowers.
 const PIXEL: float = 0.5
 
 var _failures: int = 0
@@ -307,6 +309,7 @@ func _test_wardrobes() -> void:
 			for weapon: SideLook.Weapon in SideLook.Weapon.values():
 				_check_weapon_is_seen(wardrobe.body, outfit, weapon, face)
 		_check_hats(wardrobe, face)
+		_check_costumes(wardrobe, face)
 
 
 # Every hat over every outfit, and with armour: the most a figure can wear.
@@ -321,6 +324,31 @@ func _check_hats(wardrobe: SideWardrobe, face: SideFace) -> void:
 			look.race = hat % SideLook.Race.size() as SideLook.Race
 			look.has_armor = outfit == wardrobe.under_armor
 			_check_painting(look, face)
+
+
+# Every costume and hairdo, with something worn in every place. Hair and what
+# is worn go round among the costumes.
+func _check_costumes(wardrobe: SideWardrobe, face: SideFace) -> void:
+	var worn := SideAccessory.get_ids()
+	var hairdos := SideHairdo.get_ids()
+	var turn := 0
+	for costume_id: StringName in SideCostume.get_all():
+		var costume := SideCostume.find(costume_id)
+		if not costume.fits(wardrobe.body, &"gender.female" if wardrobe.body in [SideBodies.Kind.WOMAN, SideBodies.Kind.CHILD, SideBodies.Kind.OLD_WOMAN] else &"gender.male"):
+			continue
+		var look := SideLook.new(costume.get_outfit(wardrobe.body), SideLook.Weapon.NONE)
+		look.body = wardrobe.body
+		look.hair = wardrobe.hairs[&""]
+		look.wear_costume(costume)
+		look.wear_hairdo(hairdos[turn % hairdos.size()])
+		var slots: Array[StringName] = []
+		for step: int in worn.size():
+			var accessory_id := worn[(step + turn) % worn.size()]
+			if not slots.has(SideAccessory.get_slot(accessory_id)):
+				slots.append(SideAccessory.get_slot(accessory_id))
+				look.accessories.append(SideAccessory.find(accessory_id))
+		_check_painting(look, face)
+		turn += 1
 
 
 static func _unique(values: Array) -> Array:
@@ -343,9 +371,11 @@ func _check_painting(look: SideLook, face: SideFace) -> void:
 			painter.canvas.clear()
 			painter.paint(motion.frame, motion.strands.points, look, face)
 			var count := painter.canvas.get_triangle_count()
-			var what := "%s, outfit %d, hair %d, %s" % [_name(look), look.outfit, look.hair, clip_id]
+			var what := "%s, outfit %d, hat %d, hair %d, %s, %s" % [_name(look), look.outfit, look.hat, look.hair, look.costume.id if look.costume != null else &"-", clip_id]
 			var most := MOST_TRIANGLES + (SOLDIERS_TRIANGLES if look.has_shield() else 0)
 			most += LIGHTS_TRIANGLES if look.weapon in [SideLook.Weapon.TORCH, SideLook.Weapon.STAFF] else 0
+			most += DRESSED_TRIANGLES if look.costume != null else 0
+			most += WREATH_TRIANGLES if look.hat == SideLook.Hat.WREATH else 0
 			_check(count > 1500 and count < most, "%s is %d triangles" % [what, count])
 			for point: Vector2 in painter.canvas.get_points():
 				if not point.is_finite() or absf(point.x) > 420.0 or absf(point.y) > 320.0:
