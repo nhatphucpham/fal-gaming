@@ -15,6 +15,8 @@ func _init(stream: AudioStream, seconds: float) -> void:
 	var wav := stream as AudioStreamWAV
 	if wav != null and wav.format == AudioStreamWAV.FORMAT_16_BITS:
 		_read(wav)
+	elif wav != null:
+		_listen(wav)
 	else:
 		_make_up(seconds)
 
@@ -29,7 +31,6 @@ func _read(wav: AudioStreamWAV) -> void:
 	var step_samples := int(wav.mix_rate * channels / STEPS_PER_SEC)
 	var data := wav.data
 	var loudness := PackedFloat32Array()
-	var loudest := 0.001
 	var sample_count := data.size() / 2
 	for first: int in range(0, sample_count, step_samples):
 		var sum := 0.0
@@ -37,7 +38,28 @@ func _read(wav: AudioStreamWAV) -> void:
 		for at: int in range(first, mini(first + step_samples, sample_count), 8):
 			sum += absf(data.decode_s16(at * 2))
 		loudness.append(sum)
-		loudest = maxf(loudest, sum)
+	_open_by(loudness)
+
+
+# A compressed one is played through, unheard.
+func _listen(wav: AudioStreamWAV) -> void:
+	var playback := wav.instantiate_playback()
+	playback.start()
+	var step_samples := int(AudioServer.get_mix_rate() / STEPS_PER_SEC)
+	var loudness := PackedFloat32Array()
+	for step: int in ceili(wav.get_length() * STEPS_PER_SEC):
+		var samples := playback.mix_audio(1.0, step_samples)
+		var sum := 0.0
+		for at: int in range(0, samples.size(), 8):
+			sum += absf(samples[at].x)
+		loudness.append(sum)
+	_open_by(loudness)
+
+
+func _open_by(loudness: PackedFloat32Array) -> void:
+	var loudest := 0.001
+	for value: float in loudness:
+		loudest = maxf(loudest, value)
 	for value: float in loudness:
 		var level := 0
 		for opening: float in OPENINGS:

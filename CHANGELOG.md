@@ -9,6 +9,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: when lines are silent, the studio says why. A tap there opens
+  "Giọng nói", where the key of the voice service is entered once per device,
+  in the browser as in the installed version.
 - Xưởng phim: on the page of characters, "Chỉnh đồ" changes clothes, hair,
   colours, body, weapon and voice and keeps them: in the film for its own
   cast, else under "Nhân vật của bạn" on this device. "Tạo mới" makes a new
@@ -324,6 +327,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Xưởng phim: characters are heard when they speak on the page of characters,
+  which was always silent.
 - The title on a film's poster no longer drops over the characters' legs when the
   picture changes size.
 - Shop cards: a long unit name ("Trường Thương Vệ", "Phong Pháp Sư") no
