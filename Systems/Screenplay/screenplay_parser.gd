@@ -17,7 +17,11 @@ const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"b
 ## Bodies that modern clothes are cut for; every grown woman has the same.
 const MODERN_BODIES: Array[StringName] = [&"", &"body.scholar", &"body.swordsman"]
 ## What a child is never told to do.
-const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.skill", &"act.block", &"act.raise"]
+const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
+## Effects that change a character and are nothing without one.
+const PERSONAL_EFFECTS: Array[StringName] = [
+	&"fx.dissolve", &"fx.ashes", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
+]
 ## Drawn for the stout man only.
 const STOUT_DRESSES: Array[StringName] = [&"build.apron", &"build.silk", &"build.monk"]
 const MAX_WAIT_SEC: float = 30.0
@@ -31,6 +35,7 @@ var _line: int = 0
 var _is_with_previous: bool = false
 var _commands: Dictionary[StringName, Callable] = {}
 var _seconds_pattern := RegEx.create_from_string("(?:trong |suốt )?(\\d+(?:[.,]\\d+)?) ?(?:giây|s)\\b")
+var _color_pattern := RegEx.create_from_string("(?:^| )màu ")
 var _place_pattern := RegEx.create_from_string("^chỗ (-?\\d+(?:[.,]\\d+)?)(?= |$)")
 var _number_pattern := RegEx.create_from_string("^\\d+(?:[.,]\\d+)?")
 
@@ -44,7 +49,7 @@ func _init() -> void:
 	_words = ScreenplayVocabulary.load_default()
 	_traits = ScreenplayTraits.new(_words)
 	_commands = {
-		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.subtitles": _read_subtitles,
+		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.subtitles": _read_subtitles, &"command.mood_effects": _read_mood_effects,
 		&"command.scene": _read_scene, &"command.music": _read_music, &"command.camera": _read_camera,
 		&"command.effect": _read_effect, &"command.sound": _read_sound, &"command.wait": _read_wait,
 		&"command.card": _read_card, &"command.narrate": _read_narration,
@@ -112,7 +117,17 @@ func _read_actor(text: String) -> void:
 		return
 	for part: String in parts[1].split(",", false):
 		if not _traits.read(actor, part.strip_edges()):
-			_problem("không hiểu \"%s\" ở nhân vật %s.%s" % [part.strip_edges(), actor.name, _hint([_words.weapons, _words.races, _words.builds, _words.hats], part)])
+			_problem("không hiểu \"%s\" ở nhân vật %s.%s" % [part.strip_edges(), actor.name, _hint([_words.weapons, _words.races, _words.beasts, _words.mounts, _words.builds, _words.hats], part)])
+	if actor.is_beast():
+		var dressing := ScreenplayBeasts.find_dressing(actor)
+		if dressing != "":
+			_problem(dressing)
+		actor.class_id = &"class.plain"
+		_play.cast[actor.name] = actor
+		return
+	if actor.is_mounted() and not actor.is_armed_by_script:
+		# A rider who is given nothing carries a spear.
+		actor.class_id = &"class.spear"
 	if actor.gender == &"gender.male" and actor.body_id == &"" and actor.dress_id in [&"build.bare", &"build.wrap"]:
 		# Only the strong man has these clothes.
 		actor.body_id = &"body.fighter"
@@ -123,14 +138,14 @@ func _read_actor(text: String) -> void:
 			_problem("%s là trẻ con nên không cầm vũ khí." % actor.name)
 		actor.class_id = &"class.plain"
 	if actor.body_id == &"body.elder" and not actor.is_armed_by_script:
-		# An old man leans on his cane, an old woman carries nothing.
-		actor.class_id = &"class.cane" if actor.gender == &"gender.male" else &"class.plain"
+		# An old man leans on his cane unless he rides, an old woman carries nothing.
+		actor.class_id = &"class.cane" if actor.gender == &"gender.male" and not actor.is_mounted() else &"class.plain"
 	if (actor.dress_id == &"build.modern" or actor.body_id in UNARMED_BODIES) and not actor.is_armed_by_script:
 		# Nobody in jeans, no scholar, no poor man and no one with such fists or belly carries
 		# a sword unless told to.
 		actor.class_id = &"class.plain"
 	if actor.dress_id == &"build.modern" and not _can_be_modern(actor):
-		_problem("đồ hiện đại mới chỉ có cho người lớn dáng thon, không cưỡi ngựa; %s chưa mặc được." % actor.name)
+		_problem("đồ hiện đại mới chỉ có cho người lớn dáng thon; %s chưa mặc được." % actor.name)
 	if STOUT_DRESSES.has(actor.dress_id) and not (actor.body_id == &"body.stout" and actor.gender == &"gender.male"):
 		_problem("tạp dề, áo gấm và cà sa mới chỉ có cho nam mập (thêm \"mập\"); %s chưa mặc được." % actor.name)
 	_play.cast[actor.name] = actor
@@ -138,7 +153,7 @@ func _read_actor(text: String) -> void:
 
 # Only the side rig has them (see Docs/systems/stage.md).
 func _can_be_modern(actor: ScreenplayActor) -> bool:
-	if actor.class_id == &"class.cavalry" or actor.body_id in [&"body.child", &"body.elder"]:
+	if actor.body_id in [&"body.child", &"body.elder"]:
 		return false
 	return actor.gender == &"gender.female" or MODERN_BODIES.has(actor.body_id)
 
@@ -188,6 +203,11 @@ func _read_action(actor_name: String, text: String) -> void:
 		return
 	if _play.cast[actor_name].body_id == &"body.child" and VIOLENT_ACTIONS.has(action["id"]):
 		_problem("%s là trẻ con nên không \"%s\". Thử: giận dỗi, chạy ra, chơi trốn tìm, khóc." % [actor_name, action["phrase"]])
+		return
+	action["id"] = ScreenplayBeasts.get_own_action(_play.cast[actor_name], action["id"])
+	var beast_problem := ScreenplayBeasts.find_problem(_play.cast[actor_name], action["id"], action["phrase"])
+	if beast_problem != "":
+		_problem(beast_problem)
 		return
 	var cue := _new_cue(ScreenplayCue.ACT)
 	cue.actor = actor_name
@@ -249,7 +269,15 @@ func _read_ratio(text: String, _options: String) -> void:
 
 
 func _read_subtitles(text: String, _options: String) -> void:
-	_play.has_subtitles = not ["tắt", "không", "tat", "khong"].has(text.to_lower())
+	_play.has_subtitles = not _is_off(text)
+
+
+func _read_mood_effects(text: String, _options: String) -> void:
+	_play.has_mood_effects = not _is_off(text)
+
+
+static func _is_off(text: String) -> bool:
+	return ["tắt", "không", "tat", "khong"].has(text.to_lower())
 
 
 func _read_scene(text: String, options: String) -> void:
@@ -292,7 +320,38 @@ func _read_camera(text: String, _options: String) -> void:
 
 
 func _read_effect(text: String, _options: String) -> void:
-	_add_found(ScreenplayCue.EFFECT, _words.effects, text, "hiệu ứng")
+	var color := _color_pattern.search(text.to_lower())
+	var found := _match_color(text.substr(color.get_end())) if color != null else {}
+	if color != null and found.is_empty():
+		_problem("không có màu \"%s\".%s" % [_short(text.substr(color.get_end())), _hint([_words.colors], text.substr(color.get_end()))])
+		return
+	if color != null:
+		text = text.left(color.get_start()) + " " + found["rest"]
+	var cue := _add_found(ScreenplayCue.EFFECT, _words.effects, text, "hiệu ứng")
+	if cue == null:
+		return
+	if color != null:
+		cue.color = found["id"]
+	if cue.target == "" and PERSONAL_EFFECTS.has(cue.id):
+		_play.cues.erase(cue)
+		_problem("hiệu ứng này cần tên nhân vật, ví dụ \"Hiệu ứng: %s ở Liễu Mi\"." % _words.effects.find_key(cue.id))
+	elif cue.id.begins_with("fx.eyes_") and _play.cast[cue.target].is_beast():
+		_play.cues.erase(cue)
+		_problem("%s là con vật nên không đổi mắt được." % cue.target)
+	elif cue.id == &"fx.sword_wave" and cue.target != "" and _play.cast[cue.target].body_id != &"body.child" and not _play.cast[cue.target].is_beast():
+		# It comes out of a sword being drawn.
+		cue.kind = ScreenplayCue.ACT
+		cue.id = &"act.sword_wave"
+		cue.actor = cue.target
+		cue.target = ""
+
+
+# A colour's name or "#ff8800" at the start of `text`.
+func _match_color(text: String) -> Dictionary:
+	var word := text.strip_edges().get_slice(" ", 0)
+	if word.begins_with("#") and Color.html_is_valid(word):
+		return {"id": Color.html(word), "rest": text.strip_edges().substr(word.length())}
+	return _words.match_start(_words.colors, text)
 
 
 func _read_wait(text: String, _options: String) -> void:

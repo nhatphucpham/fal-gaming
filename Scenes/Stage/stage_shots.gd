@@ -5,10 +5,14 @@ extends RefCounted
 ## holds a shot until "tự động" gives it back. Recomputed every frame, so
 ## shots follow characters that move.
 
-enum Kind { WIDE, GROUP, CLOSE }
+enum Kind { WIDE, GROUP, CLOSE, FACE }
 
 const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise"]
 const FIGURE_TALL: float = 60.0
+## How much closer than CLOSE a face fills the frame, and how far before the
+## feet it is.
+const FACE_SPAN: float = 0.5
+const FACE_AHEAD: float = 3.0
 
 var camera: StageCamera
 
@@ -17,6 +21,8 @@ var _cast: Array[StageActor] = []
 ## A place besides the cast to keep in the frame; NAN for none.
 var _far_x: float = NAN
 var _is_held: bool = false
+## The kind, the cast and the far x of the shot `look_into` left.
+var _before_face: Array = []
 
 
 func _init(stage_camera: StageCamera) -> void:
@@ -66,6 +72,22 @@ func follow_action(involved: Array[StageActor], far_x: float = NAN) -> void:
 		_far_x = far_x
 
 
+## So close that only the face is left, whatever the script holds: for eyes
+## that change.
+func look_into(actor: StageActor) -> void:
+	if _kind != Kind.FACE:
+		_before_face = [_kind, _cast, _far_x]
+	_frame(Kind.FACE, [actor])
+
+
+## Back from `look_into`, unless the camera has gone elsewhere since.
+func leave_face() -> void:
+	if _kind == Kind.FACE:
+		_kind = _before_face[0]
+		_cast = _before_face[1]
+		_far_x = _before_face[2]
+
+
 func show_everyone(everyone: Array[StageActor]) -> void:
 	if not _is_held:
 		_frame(Kind.GROUP if everyone.size() > 0 else Kind.WIDE, everyone)
@@ -77,7 +99,8 @@ func aim() -> void:
 	var tall := FIGURE_TALL
 	for actor: StageActor in _cast:
 		if is_instance_valid(actor) and actor.visible and not actor.is_queued_for_deletion():
-			spots.append(actor.get_mark_x())
+			var extra := actor.puppet.get_extra_length()
+			spots.append_array([actor.get_mark_x() - extra, actor.get_mark_x() + extra] as Array[float])
 			tall = maxf(tall, FIGURE_TALL * actor.get_scale_factor())
 	if not spots.is_empty() and not is_nan(_far_x):
 		spots.append(_far_x)
@@ -85,7 +108,10 @@ func aim() -> void:
 		var middle := 0.0 if spots.is_empty() else (float(spots.min()) + float(spots.max())) / 2.0
 		camera.show_wide(middle)
 	elif _kind == Kind.CLOSE:
-		camera.show_close(spots[0], _cast[0].get_head_y(), _cast[0].get_scale_factor())
+		camera.show_close(_cast[0].get_mark_x() + _cast[0].facing * _cast[0].puppet.get_head_x(), _cast[0].get_head_y(), _cast[0].get_frame_scale())
+	elif _kind == Kind.FACE:
+		var face := _cast[0]
+		camera.show_close(face.get_mark_x() + face.facing * FACE_AHEAD * face.get_scale_factor(), face.get_head_y(), face.get_scale_factor() * FACE_SPAN)
 	else:
 		camera.show_group(spots, tall)
 

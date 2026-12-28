@@ -42,6 +42,14 @@ Vector2 left_of(const Vector2 &p_along) {
 	return Vector2(-p_along.y, p_along.x);
 }
 
+Rect2 bounds_of(const std::vector<Vector2> &p_points) {
+	Rect2 bounds(p_points[0], Vector2());
+	for (const Vector2 &point : p_points) {
+		bounds.expand_to(point);
+	}
+	return bounds;
+}
+
 float signed_area(const std::vector<Vector2> &p_points) {
 	float area = 0.0f;
 	const int count = int(p_points.size());
@@ -185,14 +193,16 @@ bool ShapeCanvas::fill_simple(const Line &p_outline, const Color &p_color) {
 
 void ShapeCanvas::fill_strip(const PackedVector2Array &p_left, const PackedVector2Array &p_right, const Color &p_color) {
 	ERR_FAIL_COND_MSG(p_left.size() != p_right.size(), vformat("ShapeCanvas: a strip needs two equal edges, got %d and %d points", p_left.size(), p_right.size()));
-	const Line left = placed(p_left);
-	const Line right = placed(p_right);
+	Line left = placed(p_left);
+	Line right = placed(p_right);
+	thin_strip(left, right);
 	Line outline = left;
 	for (size_t i = 0; i + 1 < left.size(); i++) {
 		add_quad({ left[i], p_color }, { left[i + 1], p_color }, { right[i + 1], p_color }, { right[i], p_color });
 	}
 	outline.insert(outline.end(), right.rbegin(), right.rend());
-	add_ring(thinned(outline, true), p_color);
+	// Not thinned any further, or its soft edge would leave the fill's.
+	add_ring(outline, p_color);
 }
 
 void ShapeCanvas::fill_gradient(const PackedVector2Array &p_points, const Vector2 &p_from, const Vector2 &p_to, const PackedFloat32Array &p_offsets, const PackedColorArray &p_colors) {
@@ -401,7 +411,12 @@ PackedVector2Array ShapeCanvas::offset(const PackedVector2Array &p_points, const
 ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, bool p_is_cut) const {
 	Clip clip;
 	clip.is_cut = p_is_cut;
-	const Line outline = thinned(placed(p_points), true);
+	Line outline = thinned(placed(p_points), true);
+	if (!p_is_cut && outline.size() >= 3) {
+		// Half the soft edge of the shape it follows belongs to it, or that
+		// shape's colour shows as a hairline around everything clipped to it.
+		outline = grown(outline, feather * 0.5f);
+	}
 	Geometry2D *geometry = Geometry2D::get_singleton();
 	const auto add = [&](const Line &p_part) {
 		const std::vector<Corners> parts = split_convex(p_part);
@@ -410,6 +425,7 @@ ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, boo
 			for (const int corner : part) {
 				corners.push_back(p_part[corner]);
 			}
+			clip.part_bounds.push_back(bounds_of(corners));
 			clip.parts.push_back(corners);
 		}
 		for (size_t i = 0; !parts.empty() && i < p_part.size(); i++) {
@@ -427,12 +443,22 @@ ShapeCanvas::Clip ShapeCanvas::make_clip(const PackedVector2Array &p_points, boo
 				}
 			}
 		}
-		clip.bounds = Rect2(outline[0], Vector2());
-		for (size_t i = 1; i < outline.size(); i++) {
-			clip.bounds.expand_to(outline[i]);
-		}
+		clip.bounds = bounds_of(outline);
 	}
 	return clip;
+}
+
+// A closed outline with every point moved `p_by` out.
+ShapeCanvas::Line ShapeCanvas::grown(const Line &p_points, float p_by) {
+	const int count = int(p_points.size());
+	const float outward = signed_area(p_points) > 0.0f ? -p_by : p_by;
+	Line out(count);
+	for (int i = 0; i < count; i++) {
+		const Vector2 before = left_of((p_points[i] - p_points[(i + count - 1) % count]).normalized());
+		const Vector2 after = left_of((p_points[(i + 1) % count] - p_points[i]).normalized());
+		out[i] = p_points[i] + (before + after).normalized() * outward;
+	}
+	return out;
 }
 
 // The soft edge around a filled outline.
@@ -441,14 +467,8 @@ void ShapeCanvas::add_ring(const Line &p_points, const Color &p_color) {
 	if (count < 3 || feather <= 0.0f) {
 		return;
 	}
-	const float outward = signed_area(p_points) > 0.0f ? -feather : feather;
 	const Color clear(p_color, 0.0f);
-	std::vector<Vector2> outer(count);
-	for (int i = 0; i < count; i++) {
-		const Vector2 before = left_of((p_points[i] - p_points[(i + count - 1) % count]).normalized());
-		const Vector2 after = left_of((p_points[(i + 1) % count] - p_points[i]).normalized());
-		outer[i] = p_points[i] + (before + after).normalized() * outward;
-	}
+	const Line outer = grown(p_points, feather);
 	for (int i = 0; i < count; i++) {
 		const int next = (i + 1) % count;
 		add_quad({ p_points[i], p_color }, { p_points[next], p_color }, { outer[next], clear }, { outer[i], clear });
@@ -555,8 +575,16 @@ void ShapeCanvas::emit(const Shape &p_shape, size_t p_clip) {
 		}
 		return;
 	}
+	Rect2 bounds(p_shape[0].at, Vector2());
+	for (const Vertex &vertex : p_shape) {
+		bounds.expand_to(vertex.at);
+	}
 	std::vector<Shape> left = { p_shape };
-	for (const std::vector<Vector2> &part : clip.parts) {
+	for (size_t index = 0; index < clip.parts.size(); index++) {
+		if (!bounds.intersects(clip.part_bounds[index], true)) {
+			continue;
+		}
+		const std::vector<Vector2> &part = clip.parts[index];
 		std::vector<Shape> rest;
 		for (const Shape &shape : left) {
 			Shape inside = shape;
@@ -657,6 +685,35 @@ ShapeCanvas::Line ShapeCanvas::placed(const PackedVector2Array &p_points) const 
 	return out;
 }
 
+void ShapeCanvas::thin_strip(Line &p_left, Line &p_right) const {
+	const int count = int(p_left.size());
+	Line left, right;
+	int kept = 0;
+	for (int i = 0; i < count; i++) {
+		if (i > 0 && i + 1 < count && i - kept < LONGEST_THINNED && lies_between(p_left, kept, i) && lies_between(p_right, kept, i)) {
+			continue;
+		}
+		left.push_back(p_left[i]);
+		right.push_back(p_right[i]);
+		kept = i;
+	}
+	p_left = left;
+	p_right = right;
+}
+
+// Whether all points after `p_kept` up to `p_last` lie close to the line
+// from there to the one after `p_last`.
+bool ShapeCanvas::lies_between(const Line &p_points, int p_kept, int p_last) const {
+	const Vector2 along = p_points[p_last + 1] - p_points[p_kept];
+	const float length = along.length();
+	bool is_close = length > MERGE_DISTANCE;
+	for (int k = p_kept + 1; k <= p_last && is_close; k++) {
+		const Vector2 step = p_points[k] - p_points[p_kept];
+		is_close = Math::abs(along.cross(step)) <= tolerance * length && along.dot(step) >= 0.0f && step.length_squared() <= length * length;
+	}
+	return is_close;
+}
+
 ShapeCanvas::Line ShapeCanvas::thinned(const Line &p_points, bool p_closed) const {
 	Line out;
 	const Vector2 *source = p_points.data();
@@ -667,19 +724,8 @@ ShapeCanvas::Line ShapeCanvas::thinned(const Line &p_points, bool p_closed) cons
 		if (i > 0 && source[i].distance_to(source[kept]) <= MERGE_DISTANCE) {
 			continue;
 		}
-		if (i > 0 && i + 1 < count && i - kept < LONGEST_THINNED) {
-			// Left out when it and all since the last kept point lie close to
-			// the line to the next one.
-			const Vector2 along = source[i + 1] - source[kept];
-			const float length = along.length();
-			bool is_close = length > MERGE_DISTANCE;
-			for (int k = kept + 1; k <= i && is_close; k++) {
-				const Vector2 step = source[k] - source[kept];
-				is_close = Math::abs(along.cross(step)) <= tolerance * length && along.dot(step) >= 0.0f && step.length_squared() <= length * length;
-			}
-			if (is_close) {
-				continue;
-			}
+		if (i > 0 && i + 1 < count && i - kept < LONGEST_THINNED && lies_between(p_points, kept, i)) {
+			continue;
 		}
 		out.push_back(source[i]);
 		kept = i;

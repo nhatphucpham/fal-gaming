@@ -36,14 +36,14 @@
 	"rendered": {
 		"studio_idle": {
 			"draw_calls_max": 229,
-			"primitives_max": 79800,
-			"nodes": 100,
+			"primitives_max": 86000,
+			"nodes": 104,
 			"frames_drawn_share": 0.05
 		},
 		"studio_playing": {
 			"draw_calls_max": 246,
-			"primitives_max": 86000,
-			"nodes": 100
+			"primitives_max": 105000,
+			"nodes": 104
 		},
 		"title": {
 			"draw_calls_max": 38,

@@ -52,9 +52,6 @@ var is_winding: bool = false
 ## False holds the idle breathing still: only blinks redraw (bench, the
 ## dimmed waiting line-up).
 var is_swaying: bool = true
-## A rest pose instead of the class's own (a stage character kneeling);
-## null for the class's. Clips and runs settle to it.
-var rest_pose: UnitPose
 ## RigSolver.VIEW_BACK (player) or VIEW_FRONT (enemy): picks the clips.
 var view: StringName = RigSolver.VIEW_BACK
 ## The weapon trail in figure space.
@@ -99,8 +96,6 @@ func set_view(rig_view: StringName) -> void:
 func get_stance() -> UnitPose:
 	if _kit == null:
 		return null
-	if rest_pose != null:
-		return rest_pose
 	return _kit.stance[view] if is_in_combat else _kit.idle[view]
 
 
@@ -271,24 +266,6 @@ func cheer() -> void:
 	_is_charging = false
 	_walk_left = 0.0
 	_play(&"cheer")
-
-
-## Plays key poses of the caller's own (a stage gesture), then settles to
-## the rest pose. Ends a wind-up without its strike.
-func play_keys(keys: Array[RigClips.ClipKey]) -> void:
-	if is_dead or is_frozen or _kit == null:
-		return
-	cancel_wind_up()
-	_is_charging = false
-	_walk_left = 0.0
-	_start(keys)
-
-
-## Back from die(): the figure moves again, from where it lies.
-func revive() -> void:
-	is_dead = false
-	_is_holding = false
-	set_process(true)
 
 
 ## Freezes the pose as it is (no clip, breathing or blink), or thaws it. A

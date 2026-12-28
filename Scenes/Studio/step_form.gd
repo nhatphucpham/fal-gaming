@@ -78,10 +78,11 @@ func _add_fields() -> void:
 			_add_id_field("STUDIO_STEP_CAMERA", StudioChoices.from_table(words.shots))
 			_add_target_field("STUDIO_AT_WHOM")
 		ScreenplayCue.EFFECT:
-			_add_id_field("STUDIO_STEP_EFFECT", StudioChoices.from_table(words.effects))
+			_add_id_field("STUDIO_STEP_EFFECT", StudioChoices.get_effects(words))
 			_add_target_field("STUDIO_AT_WHOM")
 			if cue.target == "":
 				_add_spot_field()
+			add_color("STUDIO_COLOR", cue.color, func(color: Color) -> void: cue.color = color)
 			add_seconds(cue.asked_seconds, true, _set_seconds)
 		ScreenplayCue.WAIT:
 			add_seconds(cue.asked_seconds, false, _set_seconds)

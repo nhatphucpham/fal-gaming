@@ -49,14 +49,17 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Tên:` | The film's title, also on the poster |
 | `Khung:` | `dọc` (9:16, the default), `ngang` (16:9), `vuông` |
 | `Phụ đề: tắt` | No subtitles |
+| `Hiệu ứng cảm xúc: tắt` | Moods bring no effects (anger mark, sweat, gloom...) by themselves |
 | `Nhân vật <tên>:` | Gender, weapon (`kiếm`, `thương`, `khiên`, `thương khiên`, `khiên sau lưng`, `thương khiên sau lưng`, `cung`, `trượng`, `gậy`, `chổi`, `tay không`), race, build, body (`võ sĩ`, `lực lưỡng`, `thư sinh`, `kiếm khách`, `mập`, `nghèo`, `gầy yếu`, `ăn xin`, `ông lão`, `bà lão`, `người già`, `bé gái`, `bé trai`, `trẻ con`), clothes (`mình trần`, `võ phục`, `áo dài`, `áo ngắn`, `áo rách`, `áo vải thô`, `đồ hiện đại`; with `mập` also `tạp dề`, `áo gấm`, `cà sa`), `khăn nho`, `khăn xếp`, `khăn mỏ quạ`, `quấn khăn`, `mũ phú hộ`, `chuỗi hạt`, `tóc`, `áo`, `da`, `mắt`, `mũ`, `râu`, `râu dài`, `giọng <tên giọng> <trầm/cao/chậm/nhanh/già>`; commas between, any order |
+| `Nhân vật <tên>: con hổ` | An animal: `con ngựa`, `ngựa trắng`, `ngựa ô`, `con trâu`, `con bò`, `con heo`, `con hổ`, `bạch hổ`, `con mèo`, `con chó`, `chó mực`, `con sói`, `con cáo`, `cáo chín đuôi`, `gà trống`, `gà mái`, `con vịt`, `vịt trắng`, `con cò`. It takes a size and a voice, nothing people wear |
+| `Nhân vật <tên>: nữ, kiếm, cưỡi ngựa trắng` | A rider; a spear when no weapon is named |
 | `Cảnh:` | A new place, with a time of day, weather and a way in (`chuyển mờ`, the default, `cắt thẳng`, `chớp sáng`). `Cảnh (Gặp nhau): ...` gives it a name only the writer sees |
 | `<tên> (<cảm xúc>): <lời>` | A spoken line; `hét` and `thì thầm` change the voice |
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
 | `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like: an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
-| `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái` |
+| `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái`, `màu <màu>` and `trong <số> giây`: `Hiệu ứng: lửa màu xanh ở Lan trong 3 giây`. Eyes (`mắt quỷ`, `mắt lửa`...; back with `mắt thường`) and `tan thành tro` need a character |
 | `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
 | `Máy quay:` | `cận <tên>`, `toàn cảnh`, `tự động`... |
 | `Chữ:` | A title card |
@@ -78,6 +81,9 @@ lines and changes nothing but the lines asked for, so comments, blank lines
 and mistakes stay. `ScreenplayWriter` keeps the writer's own word where it
 still means the same. A line the parser does not understand is shown with
 its problem and opens as text.
+
+Scripts also come from templates and from JSON, written by hand or by an AI
+agent: see [Screenplays for agents](screenplay_agents.md).
 
 ## Data
 
@@ -109,8 +115,8 @@ hides the sample of the same name.
   `vocabulary.tres`, and what it looks like in the stage's table
   (see [Stage](stage.md)). `Tests/screenplay_test.gd` fails when an id has
   nothing behind it.
-- A new action also goes into a group of `StudioChoices.ACTION_GROUPS`, so that
-  the form offers it (`Tests/screenplay_draft_test.gd` fails until it does).
+- A new action also goes into a group of `StudioChoices.ACTION_GROUPS`, an
+  effect into one of `EFFECT_GROUPS`, so that the form offers it (`Tests/screenplay_draft_test.gd` fails until it does).
 - A command: an id in `commands` and a handler in `ScreenplayParser._commands`.
 - A voice of the service: its name in `voices`. Any other name may be written by
   hand.
@@ -134,6 +140,8 @@ everywhere, every form, and a film written from nothing through the pages.
 - Vietnamese only.
 - A child (`bé gái`, `trẻ con`...) with a weapon, or told to fight, is a problem
   for the writer (`ScreenplayParser.VIOLENT_ACTIONS`).
+- Animals and riders do only what `ScreenplayBeasts` lists; anything else is a
+  problem for the writer ("Hổ là con vật nên không ...").
 - No branches, variables or loops: a film is one line of time.
 - A step is moved within its scene only; across scenes, as text.
 - The web plays only baked voices; other lines move the mouth in silence.

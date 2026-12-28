@@ -46,7 +46,7 @@ Tèo giận dỗi""")
 	_check(play.is_valid(), "the cast reads: %s" % ", ".join(play.problems))
 	var looks: Dictionary[String, SideLook] = {}
 	for actor_name: String in ["Đậu", "Tí", "Na", "Tèo", "Mận"]:
-		_check(SideCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
+		_check(not BeastCasting.fits(play.cast[actor_name]), "%s plays on the side rig" % actor_name)
 		looks[actor_name] = SideCasting.make_look(play.cast[actor_name])
 		_check(looks[actor_name].body == SideBodies.Kind.CHILD and looks[actor_name].weapon == SideLook.Weapon.NONE, "%s is an unarmed child" % actor_name)
 	_check(looks["Đậu"].hair == SideLook.Hair.BUNS and looks["Đậu"].outfit == SideLook.Outfit.CHILD_COAT, "a girl has buns and a coat")
@@ -144,10 +144,9 @@ func _test_actor_size() -> void:
 	var crown := _make_motion(&"clip.stand").frame.at[SideRig.CROWN].y
 	var tall := (13.8 * SideChild.HEAD_SIZE - crown) * SideChild.FIGURE_SIZE
 	_check(tall > HARMLESS_TALL.x and tall < HARMLESS_TALL.y, "a child is %.0f tall" % tall)
-	if not SideCasting.fits(play.cast["Ma"]):
-		var ghost := StageActor.new(play.cast["Ma"], clock)
-		_check(ghost.get_scale_factor() == StageActor.SMALL_SCALE, "on the board's figures too a child is small")
-		ghost.free()
+	var ghost := StageActor.new(play.cast["Ma"], clock)
+	_check(ghost.get_scale_factor() == child.get_scale_factor(), "a ghost of a child is as small")
+	ghost.free()
 	child.free()
 	man.free()
 

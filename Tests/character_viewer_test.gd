@@ -73,6 +73,7 @@ func _test_scripts() -> void:
 					_check(play.is_valid(), "%s shows %s: %s" % [actor.name, shown.id, play.problems])
 		if actor.body_id == &"body.child":
 			_check(not ids.has(&"act.attack") and not ids.has(&"act.skill"), "a child is not shown fighting")
+		_check(ids.has(&"fx.eyes_demon") != actor.is_beast(), "%s changes its eyes only if no animal" % actor.name)
 
 
 func _test_viewer() -> void:

@@ -25,12 +25,16 @@ const HOLD_SEC: float = 1.4
 ## What must have happened before some actions.
 const BEFORE: Dictionary[StringName, StringName] = {&"act.rise": &"act.fall", &"act.thaw": &"act.petrify"}
 const TURNS: Dictionary[View, StringName] = {View.FRONT: &"act.face_us", View.BACK: &"act.turn_back"}
+## Animals keep their eyes.
+const EYES_PREFIX: String = "fx.eyes_"
+## Not strikes, but nothing to see without an opponent.
+const DUELS: Array[StringName] = [&"act.skill", &"act.block", &"act.sword_wave"]
 const COMING: Array[StringName] = [&"act.appear"]
 
 
 class Group:
 	extends RefCounted
-	## A translation key.
+	## A translation key, or words already translated.
 	var title: String
 	## By what the script calls it.
 	var cues: Dictionary[String, ScreenplayCue] = {}
@@ -80,17 +84,21 @@ func list_groups() -> Array[Group]:
 			var cue := _make_cue(ScreenplayCue.ACT, &"act.skill")
 			cue.skill_id = id
 			return cue))
-	groups.append(_list_table("STUDIO_EFFECTS_ON", _words.effects, func(id: StringName) -> ScreenplayCue:
-		var cue := _make_cue(ScreenplayCue.EFFECT, id)
-		cue.target = actor.name
-		return cue))
+	for choices: ChoiceSheet.Group in StudioChoices.get_effects(_words):
+		var group := Group.new(tr("STUDIO_EFFECTS_ON_FORMAT") % tr(choices.title))
+		for phrase: String in choices.choices:
+			var cue := _make_cue(ScreenplayCue.EFFECT, choices.choices[phrase])
+			cue.target = actor.name
+			if not (actor.is_beast() and cue.id.begins_with(EYES_PREFIX)):
+				group.cues[phrase] = cue
+		groups.append(group)
 	return groups.filter(func(group: Group) -> bool: return not group.cues.is_empty())
 
 
 ## The script that shows `cue`.
 func write(cue: ScreenplayCue) -> String:
 	var move := StageActions.get_move(cue.id) if cue.kind == ScreenplayCue.ACT else StageActions.Move.NONE
-	var is_fight := has_partner and (move == StageActions.Move.STRIKE or cue.id == &"act.skill" or cue.id == &"act.block")
+	var is_fight := has_partner and (move == StageActions.Move.STRIKE or DUELS.has(cue.id))
 	var script: Array[String] = [ScreenplayWriter.write_actor(actor)]
 	if is_fight:
 		script.append(PARTNER_LINE % _partner)

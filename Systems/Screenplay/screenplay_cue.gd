@@ -29,6 +29,8 @@ var id: StringName = &""
 ## The place's time of day and weather (scene cues).
 var time_id: StringName = &"time.day"
 var weather_id: StringName = &"weather.clear"
+## Of an effect; NO_COLOR for its own.
+var color := ScreenplayActor.NO_COLOR
 ## `skill`: the tactics skill whose look the action uses.
 var skill_id: StringName = &""
 var spot_id: StringName = &""
@@ -53,6 +55,8 @@ var start: float = 0.0
 var seconds: float = 0.0
 ## When each blow lands, from the cue's start.
 var impacts := PackedFloat32Array()
+## When a sword wave leaves the sword.
+var launch_sec: float = 0.0
 ## Where the actor goes, in stage units.
 var from_x: float = 0.0
 var to_x: float = 0.0
@@ -63,6 +67,7 @@ var move_seconds: float = 0.0
 var is_running: bool = false
 var is_sprinting: bool = false
 var is_skipping: bool = false
+var is_sneaking: bool = false
 ## The target was on guard: the blow clashes instead of hurting.
 var is_blocked: bool = false
 

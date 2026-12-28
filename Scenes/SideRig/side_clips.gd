@@ -4,7 +4,7 @@ extends RefCounted
 ## guard, turning, the cuts, the critical chain, bow, roll, dodge and the shy
 ## one. Numbers come from the frozen reference (Docs/systems/side_rig.md);
 ## change them only when the look itself is to change. Gestures for scripts
-## are in SideGestures, other weapons' moves in tables of their own (_TABLES).
+## are in SideGestures, other weapons' moves in tables of their own (_tables).
 ## [codeblock]
 ## var keys := SideKeys.new(SideClips.get_keys(&"clip.combo"), body, weapon, pose)
 ## [/codeblock]
@@ -15,7 +15,7 @@ const AT_SIDE := Vector2(2.2, 30.9)
 ## way in.
 const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.stand": 110.0, &"clip.stand_facing": 110.0, &"clip.guard": 138.0, &"clip.guard_bare": 84.0, &"clip.shy": 194.0}
 ## Clips with the sword in hand from their first frame on.
-const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical"]
+const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical", &"clip.draw_cut"]
 ## Where the target of the combo and the critical stands, and how far from it
 ## the combo's blows are struck.
 const TARGET_X: float = 134.0
@@ -26,15 +26,17 @@ const HITS: Dictionary[StringName, Array] = {
 	&"clip.strike": [20], &"clip.strikes": [20, 69, 118],
 }
 ## Clips written for any body and weapon: arms keep within a shoulder's reach.
-const _TABLES: Array[Dictionary] = [
+static var _tables: Array[Dictionary] = [
 	SideFistClips.CLIPS, SideSpearClips.CLIPS, SideScholarClips.CLIPS, SideBladeClips.CLIPS,
 	SideStudyClips.CLIPS, SideChildClips.CLIPS, SideStoutClips.CLIPS, SidePauperClips.CLIPS,
-	SideCaneClips.CLIPS, SideLifeClips.CLIPS, SideRangedClips.CLIPS, SideShieldClips.CLIPS,
+	SideCaneClips.CLIPS, SideLifeClips.CLIPS, SideTorchClips.clips, SideWandClips.clips, SideStaffClips.clips,
+	SideShieldClips.CLIPS,
 ]
 const _TABLE_LOOPS: Array[Dictionary] = [
 	SideFistClips.LOOP_FRAMES, SideSpearClips.LOOP_FRAMES, SideScholarClips.LOOP_FRAMES, SideBladeClips.LOOP_FRAMES,
 	SideStudyClips.LOOP_FRAMES, SideChildClips.LOOP_FRAMES, SideStoutClips.LOOP_FRAMES, SidePauperClips.LOOP_FRAMES,
-	SideCaneClips.LOOP_FRAMES, SideLifeClips.LOOP_FRAMES, SideShieldClips.LOOP_FRAMES,
+	SideCaneClips.LOOP_FRAMES, SideLifeClips.LOOP_FRAMES, SideTorchClips.LOOP_FRAMES, SideWandClips.LOOP_FRAMES, SideStaffClips.LOOP_FRAMES,
+	SideShieldClips.LOOP_FRAMES,
 ]
 ## With the bow; what flies then is an arrow.
 const SHOTS: Array[StringName] = [&"clip.shoot", &"clip.shoots", &"clip.shoot_far"]
@@ -202,7 +204,7 @@ static func get_loop_frames(clip_id: StringName) -> float:
 
 ## Arms keep within a shoulder's reach instead of whirling with a blade.
 static func is_natural(clip_id: StringName) -> bool:
-	return _TABLES.any(func(table: Dictionary) -> bool: return table.has(clip_id))
+	return _tables.any(func(table: Dictionary) -> bool: return table.has(clip_id))
 
 
 ## Moves of the sword arm that go round the shoulder.
@@ -267,7 +269,7 @@ static func _make_keys(clip_id: StringName, opening: Array, is_drawn: bool) -> A
 		return SideBladeClips.get_keys(clip_id, is_drawn) + home
 	if SideStudyClips.CLIPS.has(clip_id):
 		return SideStudyClips.get_keys(clip_id)
-	for table: Dictionary in _TABLES:
+	for table: Dictionary in _tables:
 		if table.has(clip_id):
 			return table[clip_id]
 	return SideGestures.CLIPS.get(clip_id, [])

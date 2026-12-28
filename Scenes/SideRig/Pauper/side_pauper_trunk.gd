@@ -115,6 +115,7 @@ func paint_hem(thighs: Array[PackedVector2Array]) -> void:
 		half = Vector2(half.x + face * (_wide * (5.6 + 1.2 * t) + 0.6 * t), half.y * (1.0 - _wide * 0.8))
 		front.append(middle + half)
 		back.append(middle - half)
+	SideSkirt.tuck_in(front, back, 5.6, clampf((_wide - 0.7) / 0.3, 0.0, 1.0))
 	var edge := _get_edge(front, back)
 	front = SideBrush.curve(front)
 	back = SideBrush.curve(back)

@@ -27,6 +27,10 @@ var has_beard: bool = false
 ## Also has a beard. Only the side rig's stout man shows how long it is.
 var has_long_beard: bool = false
 var has_beads: bool = false
+## An animal instead of a person: an id of ScreenplayBeasts.OWN.
+var beast_id: StringName = &""
+## The horse it rides.
+var mount_id: StringName = &""
 ## Which type of person, where a script says so; `body.fighter`: strong
 ## and broad, `body.scholar`: slender, `body.swordsman`: the same, trained,
 ## `body.stout`: with a big belly, `body.poor`: thin and
@@ -41,6 +45,14 @@ var voice: String = ""
 var voice_tones: Array[StringName] = []
 
 
+func is_beast() -> bool:
+	return beast_id != &""
+
+
+func is_mounted() -> bool:
+	return mount_id != &""
+
+
 ## The TTS voice, picked by gender when the script names none.
 func get_voice() -> String:
 	return voice if voice != "" else DEFAULT_VOICES[gender]
@@ -49,4 +61,4 @@ func get_voice() -> String:
 ## Every look field as text: the same text looks the same.
 func get_look_key() -> String:
 	return "|".join([gender, race_id, class_id, hair_id, hat_id, hair_color.to_html(), skin_color.to_html(),
-		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard)])
+		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard), beast_id, mount_id])

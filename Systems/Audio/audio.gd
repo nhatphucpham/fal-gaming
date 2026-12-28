@@ -37,6 +37,9 @@ var is_unlocked: bool = true
 var is_silent: bool = false
 ## The milliseconds the cooldown is measured in; tests hold it still.
 var clock_msec: Callable = Time.get_ticks_msec
+## While set, everything played goes into this film's sound track and none
+## of it to the speakers (FilmExport sets it around each step of its stage).
+var film: FilmSound
 
 var _bank: SoundBank
 var _players: Array[AudioStreamPlayer] = []
@@ -107,6 +110,10 @@ func unlock() -> void:
 ## `extra_db` is added to the sound's own loudness.
 func play(id: StringName, extra_db: float = 0.0) -> void:
 	var sound := _find(id)
+	if film != null:
+		if sound != null:
+			film.play(sound, extra_db)
+		return
 	if sound == null or not is_unlocked or _is_muted or is_silent or _is_suspended:
 		return
 	var now: int = clock_msec.call()
@@ -125,6 +132,9 @@ func play(id: StringName, extra_db: float = 0.0) -> void:
 ## Starts a music loop (keeps playing when it is already the one); an
 ## empty id stops the music.
 func play_music(id: StringName, extra_db: float = 0.0) -> void:
+	if film != null:
+		film.play_music(_find(id) if id != &"" else null, extra_db)
+		return
 	if id == _music_id and not is_equal_approx(extra_db, _music_extra_db):
 		_music.volume_db += extra_db - _music_extra_db
 	_music_extra_db = extra_db

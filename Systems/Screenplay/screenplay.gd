@@ -11,6 +11,8 @@ const FRAME_SIZES: Dictionary[StringName, Vector2i] = {
 var title: String = ""
 var ratio_id: StringName = &"ratio.tall"
 var has_subtitles: bool = true
+## Moods and feelings bring their effects by themselves.
+var has_mood_effects: bool = true
 var cast: Dictionary[String, ScreenplayActor] = {}
 var cues: Array[ScreenplayCue] = []
 ## Problems as shown to the writer, each naming its line.
