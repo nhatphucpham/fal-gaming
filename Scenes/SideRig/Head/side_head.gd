@@ -186,6 +186,7 @@ func _paint_turned() -> void:
 	_paint_tone()
 	_cast_hair(hair + cut.quarter_locks if is_quarter else hair, Vector2(0.8, 1.0))
 	_paint_cheeks()
+	_paint_flush(face)
 	_brush.canvas.pop_clip(1)
 	if is_quarter:
 		_paint_quarter_face()
@@ -265,6 +266,7 @@ func _paint_front() -> void:
 	_paint_tone()
 	_cast_hair(cut.front + cut.locks, Vector2(-0.5, 1.0))
 	_paint_cheeks()
+	_paint_flush(skull.face_front)
 	_brush.canvas.pop_clip(1)
 	_shift_features(false)
 	features.paint_folds(0.0, 1.0)
@@ -316,6 +318,16 @@ func _paint_cheeks() -> void:
 		_:
 			features.paint_blush(-5.8, 2.0, color)
 			features.paint_blush(5.8, 2.0, color)
+
+
+# Anger goes to the head: deep red at the brow, fading towards the chin so
+# that the neck still goes with it. Fur and stone do not redden.
+func _paint_flush(face: PackedVector2Array) -> void:
+	const BROW := Vector2(0.0, -15.0)
+	const CHIN := Vector2(0.0, 0.0)
+	var depth := features.get_flush_depth()
+	if depth > 0.0:
+		_brush.fill_faded(face, BROW, CHIN, Color(SidePalette.FLUSH, depth), Color(SidePalette.FLUSH, 0.0))
 
 
 # Looking aside or down moves all features on the face.

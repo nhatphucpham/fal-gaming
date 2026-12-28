@@ -18,6 +18,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: each of the thirteen props that can be held has its own way of being
   held, with real hands round it, from every side and from above. Whoever has
   a weapon or a cane holds it in the other hand.
+- Films: an angry character goes red in the face, with one or two small veins,
+  instead of breathing out white smoke or giving off heat.
 - Making a video is faster on a computer with a graphics card: about two and a
   half times on the one tried, with the same picture.
 - Films: people and animals in the background stand and walk all over the
