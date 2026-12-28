@@ -71,6 +71,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Lời dẫn:` | The narrator (Thiện Minh, or `(giọng ...)`) |
 | `Chờ:` | Seconds of nothing |
 | `+` before a line | Happens together with the line before it |
+| `+1.5` before a line | Starts 1.5 seconds after the line before it does (no space after the `+`). The studio writes it when a step is dragged on the timeline |
 
 ## Writing without the grammar
 
@@ -148,5 +149,6 @@ everywhere, every form, and a film written from nothing through the pages.
 - Animals and riders do only what `ScreenplayBeasts` lists; anything else is a
   problem for the writer ("Hổ là con vật nên không ...").
 - No branches, variables or loops: a film is one line of time.
-- A step is moved within its scene only; across scenes, as text.
+- In the forms a step is moved within its scene only; across scenes, on the
+  timeline or as text.
 - The web plays only baked voices; other lines move the mouth in silence.

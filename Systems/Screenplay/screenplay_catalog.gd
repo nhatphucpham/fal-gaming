@@ -51,6 +51,7 @@ static func make_schema() -> Dictionary:
 		"music": _one_of(words.musics), "sound": _one_of(words.sounds), "camera": _one_of(words.shots), "effect": _one_of(words.effects), "level": _one_of(words.levels),
 		"x": {"type": "number", "minimum": -ScreenplayParser.MAX_PLACE_X, "maximum": ScreenplayParser.MAX_PLACE_X, "description": "Where to stand, 0 is the middle"},
 		"seconds": seconds, "wait": seconds, "voice": _make_voice(), "color": {"type": "string", "description": "A word of colors, or #rrggbb"}, "together": {"type": "boolean", "description": "Happens at the same time as the step before"},
+		"delay": {"type": "number", "minimum": 0, "maximum": ScreenplayParser.MAX_DELAY_SEC, "description": "With together: starts this many seconds after the step before does"},
 	}
 	var steps: Array[Dictionary] = []
 	for kind: String in ScreenplayJsonReader.STEP_KEYS:

@@ -5,7 +5,7 @@
 Speaks dialogue lines with the Falevon TTS service (VieNeu-TTS, an
 OpenAI-compatible `POST /v1/audio/speech` at `https://tts.falevon.com`) and
 keeps every line it gets in a cache. Voice is optional: when a line has no
-voice, the game shows the text only. It does not decide what is said or
+voice, the app shows the text only. It does not decide what is said or
 when; dialogue and cutscenes call it.
 
 ## Layer and files
@@ -18,10 +18,11 @@ when; dialogue and cutscenes call it.
   (`VoiceTags`, the inline tags), `voice_wav.gd` (`VoiceWav`, WAV encode
   and decode).
 - Data: `user://voice.cfg` (settings), `user://voice_cache/` (the cache),
-  `res://Assets/Voice/` (lines baked into the build: the sample screenplay's), and
+  `res://Assets/Voice/` (lines baked into the build: the sample screenplay's and
+  those of the page of characters), and
   `VoiceStyle` resources (`.tres`) for shared styles (none yet).
 - Developer page: `Scenes/Dev/voice_demo.tscn` (not exported).
-- Depends on: nothing in the game; the network and `user://`.
+- Depends on: nothing in the app; the network and `user://`.
 
 ## Data
 
@@ -75,7 +76,7 @@ default. Only values that differ from the default go in the request body.
 | `volume` | 0.1 to 4 | 1.0 | 0.05 (ours) | Loudness. |
 | `effort` | 0 to 2 | 0 | 0.05 (ours) | 0 normal, 1 raised voice, 2 shouting. |
 
-The server answers a value out of range with 400; clamping means the game
+The server answers a value out of range with 400; clamping means the app
 never sends one.
 
 **Inline tags.** Tags inside the text change the voice from the tag on.
@@ -131,7 +132,9 @@ the cache and the network, so shipped lines work offline and on the web.
 | `prefetch(texts: Array[String], voice := "", style: VoiceStyle = null)` | method | Fetches lines in the background, behind every spoken line. |
 | `cache_key(text, voice := "", style: VoiceStyle = null) -> String` | method | The cache file name of a line. |
 | `VoiceService.normalize(text) -> String`, `VoiceService.display_text(text) -> String` | static | The text as it is sent; the text as it is shown (tags removed). |
-| `is_online() -> bool`, `pending_count() -> int`, `clear_cache()`, `load_config(path)` | methods | `pending_count` includes prefetches waiting out a 429; `load_config` also lets voice try again after a refused key. |
+| `save_api_key(key, path := CONFIG_PATH) -> bool` | method | Keeps the person's key in `voice.cfg` and uses it (the studio's `SettingsSheet`). |
+| `get_problem() -> String` | method | Why no new line can be voiced now, one of the errors below; empty when one can. |
+| `is_online() -> bool`, `pending_count() -> int`, `clear_cache()`, `load_config(path)` | methods | `pending_count` includes prefetches waiting out a 429; `load_config` also lets voice try again after a refused key or an outage. |
 | `online_changed(online: bool)` | signal | The service went offline or came back; never the same value twice in a row. |
 | `enabled`, `base_url`, `api_key`, `default_voice`, `sample_rate`, `request_timeout` (30 s), `max_parallel` (2), `prefetch_retries` (3), `cache_dir`, `cache_limit_mb`, `offline_backoff_min` (15 s), `offline_backoff_max` (300 s) | properties | Settings. |
 | `SERVER_DEFAULT_VOICE` ("Hải Đăng"), `NO_WAIT_HEADER`, `BUSY_RETRY_DEFAULT` (2 s), `BUSY_RETRY_MAX` (30 s) | constants | See **Busy server**. |
@@ -157,7 +160,7 @@ $Caption.text = VoiceService.display_text("[thở dài] Đứng lại!")  # "Đ�
 | Error | Meaning | Effect |
 | --- | --- | --- |
 | `empty` | Blank text. | This line. |
-| `disabled` | `enabled` is false, no `base_url`, a web build, or the service is leaving the tree (pending lines resolve so no caller hangs, and a line asked for during exit is `disabled` at once). | Every uncached line. |
+| `disabled` | `enabled` is false, no `base_url`, or the service is leaving the tree (pending lines resolve so no caller hangs, and a line asked for during exit is `disabled` at once). | Every uncached line. |
 | `no_key` | `api_key` is empty; nothing is sent. | Every uncached line. |
 | `unauthorized` | 401/403: the key was refused. | Voice is off until `load_config()`. |
 | `offline` | Connection failure or 502/503/504. | The service goes offline: queued lines fail, and new lines fail at once until the retry time (15 s, doubling up to 5 min). A stale failure (see **Going offline**) fails this line only. |
@@ -224,6 +227,9 @@ service refused the API key`, `Voice: cannot write the cache in ...`,
 - Ship a line: save its WAV as `res://Assets/Voice/<Voice.cache_key(text,
   voice, style)>.wav`, leaving out `style` for an unstyled line (for
   example copy it from `user://voice_cache/`).
+- After changing `ActionPreview.WORDS_TO_SAY`, a mood of `ScreenplayVoices` or
+  a default voice: run `Tools/bake_viewer_voices.py`, then import. These lines
+  are stored as QOA (`compress/mode=2`); `StageMouth` reads both formats.
 - A new request or audio format: bump `CACHE_VERSION` so old caches are
   not used.
 - A shared style: save a `VoiceStyle` as a `.tres` file and pass it to
@@ -277,11 +283,10 @@ godot --headless --path . --script res://Tests/voice_test.gd
   the inline tags work; a styled line took about 3 s. An out-of-range
   `speed` and an unknown voice in a tag each return 400. With ten no-wait
   requests at once, six were served and four got 429 with `Retry-After: 2`.
-- **Web.** The service sends no CORS headers (a preflight `OPTIONS` gets
-  405), so a browser build cannot call it: web builds send no requests
-  (`disabled`) and get voice only from bundled lines. The cache lookup
-  still runs first, but nothing fills the cache on the web.
-- **Key exposure.** A key built into a released game can be extracted, so
+- **Web.** A browser lets the page call the service only when the service
+  names the page's origin in its CORS headers. Until the running service does
+  (`VIENEU_CORS_ORIGINS` in VieNeu-TTS), web builds get voice only from
+  bundled and cached lines and a request ends as `offline`.
+- **Key exposure.** A key built into a released app can be extracted, so
   a public release should ship baked lines in `res://Assets/Voice` or call
   the service through a proxy that holds the key.
-- Nothing in the game speaks yet.

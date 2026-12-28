@@ -9,7 +9,7 @@ One or two sentences: what the system is responsible for and what it is not.
 
 ## Layer and files
 
-- Layer: simulation / bridge / presentation (see `Docs/conventions.md`).
+- Layer: studio / stage / systems (see `Docs/conventions.md`).
 - Code: `Native/src/<system>/` or `Systems/<System>/`.
 - Depends on: other systems it calls or listens to.
 

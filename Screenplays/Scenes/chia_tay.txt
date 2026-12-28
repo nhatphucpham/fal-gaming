@@ -1,0 +1,12 @@
+Tên: Chia tay
+Nhân vật Văn An: nam, thư sinh, khăn nho
+Nhân vật Cung thủ: nữ, cung, tóc đuôi ngựa, áo xanh
+
+Cảnh (Chia tay): bờ sông, hoàng hôn
+Nhạc: buồn
+Văn An đứng sẵn chỗ -30
++ Cung thủ đứng sẵn chỗ 35
+Cung thủ (buồn): Đi đi, đừng ngoảnh lại.
+Văn An ra bên trái
+Cung thủ khóc
+Chờ: 0.5

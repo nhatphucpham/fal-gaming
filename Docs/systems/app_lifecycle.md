@@ -5,8 +5,8 @@
 Knows whether the app is hidden and makes a hidden app cost nothing: the
 SceneTree pauses and every sound is held, then both come back when it
 shows again. It also owns the power-saving switch (low processor mode)
-that a battle turns off while it plays. It does not save the run or stop
-the game on a lost desktop focus.
+that a film turns off while it plays. It does not stop the app on a lost
+desktop focus.
 
 ## Layer and files
 
@@ -15,7 +15,7 @@ the game on a lost desktop focus.
   `AppLifecycle`); the web half is in the Web export preset's
   `html/head_include` (`export_presets.cfg`).
 - Depends on: `Audio` (`AudioService.set_suspended()`). Called by
-  `BattlePlayback` (full frame rate while a battle plays).
+  `StudioFilm` and `CharacterViewer` (full frame rate while a film plays).
 
 ## Data
 
@@ -28,7 +28,7 @@ idle screens save power; the service reads it at start into
 - **Hidden:** on the web, the page's `visibilitychange` (the callback is
   kept in a member so it is not collected); on Android and iOS,
   `NOTIFICATION_APPLICATION_PAUSED` and `RESUMED`. A desktop window that
-  loses focus is not hidden: the game keeps running beside other windows.
+  loses focus is not hidden: the app keeps running beside other windows.
 - **While hidden:** the tree is paused and `Audio` is suspended (Master
   bus silent, players paused, nothing new starts; `Audio` always
   processes, so the pause alone would not stop it). On the web the
@@ -38,17 +38,13 @@ idle screens save power; the service reads it at start into
 - **Shown again:** the sound comes back at once with the player's own mute
   (`Audio.is_muted()` is never changed); the tree unpauses
   `RESUME_DELAY_FRAMES` (1) frame later, so the first frame, whose delta
-  holds the whole hidden time, reaches no timer, tween, preparation clock
-  or battle clock. A tree that was paused before it was hidden stays
+  holds the whole hidden time, reaches no timer, tween or film. A tree that was paused before it was hidden stays
   paused.
 - **Power saving:** with low processor mode Godot draws a frame only when
-  something on screen changed, so idle screens (title, preparation) draw
-  about 31 frames a second instead of 60: 30 for the shared idle steps
-  and about one for labels such as the preparation timer (see
+  something on screen changed, so a stopped film draws none (see
   [Performance](performance.md)). On desktop the mode also sleeps part of
-  each frame, which the heaviest scene cannot spare, so `BattlePlayback`
-  holds full frame rate from `begin()` until `battle_finished`, `abort()`
-  or its exit from the tree. `_apply_power_mode()` is the only code that
+  each frame, which a playing film cannot spare, so the studio holds full
+  frame rate while one plays. `_apply_power_mode()` is the only code that
   sets `OS.low_processor_usage_mode`.
 - The autoload is not a tool script, so it does nothing in the editor; in
   tests it does nothing until a test calls `set_hidden()` or sends it
@@ -77,7 +73,7 @@ None.
 Something new that loops on its own (a sound, a timer that runs with
 `process_always`, a JavaScript interval) must stop while the app is
 hidden: listen to `visibility_changed`, or pause with the tree. Something
-that needs every frame drawn while it runs (a new kind of battle) calls
+that needs every frame drawn while it runs (another player of films) calls
 `AppLifecycleService.hold_full_frame_rate(self, true)` and lets go when it
 ends or leaves the tree.
 

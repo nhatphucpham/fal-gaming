@@ -10,43 +10,37 @@ and change the rule in the same pull request. Do not quietly break it.
 
 ## 1. Layers
 
-Code is split into three layers. Dependencies point downward only.
+Dependencies point downward only.
 
-| Layer | Language and place | Owns | Must not |
+| Layer | Place | Owns | Must not |
 | --- | --- | --- | --- |
-| Presentation | Scenes, GDScript (`Scenes/`, `UI/`) | Drawing, animation, input, sound, UI | Change simulation state directly |
-| Bridge | C++ `Node`/`Resource` wrappers, GDScript services (`Systems/`) | Exposing a system to Godot: properties, signals, commands | Hold game rules |
-| Simulation | C++ (`Native/src/`) | Game rules: turns, combat, AI, economy | Read the clock, input, files or the network on its own; call into presentation |
+| Studio | `Scenes/Studio/`, `Scenes/Boot/` | The app: opening, changing and exporting films | Change a film in any way but by writing its script |
+| Stage | `Scenes/Stage/`, `Scenes/SideRig/` | Performing a planned film: figures, effects, camera, captions, sound | Know the studio, or read the wall clock |
+| Systems | GDScript services and data (`Systems/`), C++ (`Native/src/`) | Scripts and their words, planning, voices, sounds, video files | Know a scene |
 
-- Presentation sends **commands** down (`place_unit`, `start_round`) and reads
-  state or listens to **signals** coming up. It never edits simulation data
-  in place.
-- Simulation code that does not need Godot types stays plain C++, so it can
-  be tested and replayed without the engine.
+- A script (text) is the only thing a film is kept in. Whatever the studio
+  offers ends up as lines a writer could have typed.
 - One system per folder: `Native/src/<system>/` for C++,
-  `Systems/<System>/` for GDScript. Shared engine glue (`register_types`,
-  `SimClock`) stays directly in `Native/src/`. `SConstruct` must compile
-  `.cpp` files in those subfolders too; the first pull request that adds one
-  updates it. A system only talks to another through that system's public API
+  `Systems/<System>/` for GDScript. Shared engine glue (`register_types`)
+  stays directly in `Native/src/`. A system only talks to another through that system's public API
   or signals, never through its private members or child nodes.
 - Autoloads are for true global services only (voice, logging, save). Each new
   autoload is listed in `Docs/architecture.md` with its reason.
 
 ## 2. Easy to extend: data first
 
-- Game content (units, classes, skills, items, formations, enemies, dialogue)
-  is **data**, not code. It lives in `Data/<Kinds>/` (PascalCase plural, such
-  as `Data/Units/`) as typed `Resource` files (`.tres`) whose script defines
-  the schema. Adding a unit or a skill should mean adding a data file, not
-  editing a system.
+- Content (words of a script, characters, sounds, looks) is **data**, not
+  code. It lives in `Data/<Kind>/` as typed `Resource` files (`.tres`) whose
+  script defines the schema. Adding a skill's look should mean adding a data
+  file, not editing a system.
 - Behavior that varies by content goes through a **registry**: the system maps
   an id to a handler or a data entry. Do not grow `match`/`switch` statements
   over content types.
 - Every piece of content has a stable string id of the form
-  `<kind>.<snake_case_name>` (`unit.spear_guard`, `skill.shield_wall`). Ids never change once shipped;
-  saves, replays, logs and network messages use ids, never array indexes or
+  `<kind>.<snake_case_name>` (`act.bow`, `place.bamboo`). Ids never change once shipped;
+  saved films and logs use ids, never array indexes or
   node paths.
-- Tuning numbers (damage, cooldowns, costs, timings) live in data or in named
+- Tuning numbers (distances, volumes, timings) live in data or in named
   constants, never as literals inside logic.
 - Validate data once when it loads (missing ids, out-of-range values) and fail
   with a clear message naming the file and field. Code after loading may trust
@@ -68,26 +62,26 @@ Code is split into three layers. Dependencies point downward only.
 
 ## 4. Clear and easy to understand
 
-- Names say what a thing is or does, in full words: `attack_range_cells`, not
-  `ar`. Units go in the name when they are not obvious: `_usec`, `_ticks`,
-  `_cells`, `_px`.
-- Booleans read as questions: `is_alive`, `has_target`, `can_move`.
-- Functions are verbs (`apply_damage`), signals are past-tense events
-  (`unit_died`, `round_started`).
+- Names say what a thing is or does, in full words: `timeline_scale`, not
+  `ts`. Units go in the name when they are not obvious: `_usec`, `_sec`,
+  `_px`.
+- Booleans read as questions: `is_playing`, `has_target`, `can_move`.
+- Functions are verbs (`open_file`), signals are past-tense events
+  (`film_picked`, `finished`).
 - GDScript is statically typed: every variable, parameter and return has a
-  type (`var hp: int`, `func heal(amount: int) -> void`). Use `:=` only where
+  type (`var time: float`, `func seek(to: float) -> void`). Use `:=` only where
   the type is obvious from the right-hand side.
 - Return early instead of nesting. Avoid boolean parameters that change what a
   function does; use two functions or an enum.
 - Code, identifiers, comments and commit messages are in English. Text the
-  player sees is in Vietnamese and goes through translation files, never
+  user sees is in Vietnamese and goes through translation files, never
   string literals in logic.
 
 ### Naming
 
 | Thing | C++ | GDScript |
 | --- | --- | --- |
-| Class / `class_name` | `PascalCase` (`SimClock`) | `PascalCase` (`VoiceService`) |
+| Class / `class_name` | `PascalCase` (`ShapeCanvas`) | `PascalCase` (`VoiceService`) |
 | Function, method | `snake_case` | `snake_case` |
 | Variable, member | `snake_case` | `snake_case` |
 | Private member | `snake_case`, private (the class default after `GDCLASS` or a `private:` section) | `_snake_case` |
@@ -97,31 +91,24 @@ Code is split into three layers. Dependencies point downward only.
 | Signal | `snake_case`, past tense | `snake_case`, past tense |
 | File | `snake_case.h` / `snake_case.cpp` | `snake_case.gd`, `snake_case.tscn` |
 | Folder | `snake_case` under `Native/src/` | `PascalCase` at the top level, then `PascalCase` per feature |
-| Scene node | — | `PascalCase` (`UnitSprite`, `HealthBar`) |
+| Scene node | — | `PascalCase` (`Stage`, `Transport`) |
 
 C++ follows godot-cpp style: classes register in `register_types.cpp`, use
 `GDCLASS`, bind methods with `D_METHOD`, and pair `set_x`/`get_x` (or `is_x`)
 for every exposed property.
 
-## 5. Determinism
+## 5. The same film every time
 
-Battles, replays and online play depend on the simulation giving the same
-result on every device from the same inputs.
+A film filmed on a server, exported on a phone and watched in the studio is
+the same film.
 
-- The simulation advances only on `SimClock` ticks, never on frame `delta`.
-- Use integers or fixed-point for anything that affects the outcome (health,
-  positions on the board, timers). Floats are for presentation only.
-- All randomness comes from one seeded generator owned by the simulation and
-  passed in. Never call `randi()`, `randf()`, `std::rand`, `Time`, `OS` or
-  read the wall clock from simulation code.
-- Iterate in a defined order. Do not iterate `std::unordered_map` or
-  `std::unordered_set` when the order changes the result: their order differs
-  between standard libraries (desktop vs Android). The iteration order of
-  Godot's `HashMap`, `HashSet` and `Dictionary` depends only on the order of
-  inserts and erases (it is not strictly insertion order after an erase), so
-  it is deterministic when those are. When in doubt, sort by id.
-- A battle is fully described by: data version, seed, and the list of player
-  commands with their tick. Keep those three recordable (see section 6).
+- What moves on the stage advances only by `StageView.advance(delta)`: no
+  `Tween`, no `_process` of its own, no wall clock.
+- Chance comes from a generator seeded by the script or the step, never from
+  `randi()` or `randf()`.
+- Iterate in a defined order; when in doubt, sort by id. In C++ do not iterate
+  `std::unordered_map` or `std::unordered_set` when the order shows: it
+  differs between standard libraries.
 
 ## 6. Easy to track and trace
 
@@ -132,10 +119,10 @@ result on every device from the same inputs.
   `push_error` for runtime problems and `assert` for programmer mistakes.
 - Never swallow an error silently. If a failure is expected (the TTS server is
   offline), handle it, report it once with `push_warning` or `WARN_PRINT`, and
-  keep the game running.
+  keep the app running.
 - Error and warning messages (`push_error`, `push_warning`, `assert`,
   `ERR_*_MSG`, `WARN_PRINT`) start with the system name and give the object id
-  and the bad value: `Combat: unit.spear_guard has negative hp -3`. The
+  and the bad value: `Stage: act.bow has negative seconds -3`. The
   structured format below is for event logs, not for these messages.
 
 ### Logs
@@ -144,44 +131,34 @@ Logs are structured so they can be filtered and diffed. Every line has the
 same shape:
 
 ```text
-[<level>][<system>][t=<tick>] <event> key=value key=value
-[info][Combat][t=1284] damage_dealt src=u7 dst=u12 skill=skill.pierce amount=18 cause=e5021
+[<level>][<system>] <event> key=value key=value
+[info][Film] film_written file=film.mp4 seconds=48.2 encoder=windows
 ```
 
 - **Levels:** `error` (a bug or lost data), `warn` (unexpected but handled),
-  `info` (major game events: round start, unit death, save), `debug`
-  (developer detail), `trace` (every simulation event). `trace` and `debug`
+  `info` (major events: a film opened, written), `debug`
+  (developer detail), `trace` (every step). `trace` and `debug`
   are off by default and switched on per system.
 - **System** is the system name in `PascalCase`: the folder name for
-  GDScript, the `PascalCase` form of the folder name for C++ (`combat/` is
-  `Combat`).
+  GDScript, the `PascalCase` form of the folder name for C++ (`film/` is
+  `Film`).
 - **Event** is a `snake_case` past-tense name; fields are `key=value` with ids,
-  not display names. Add `t=<tick>` for anything inside the simulation.
+  not display names.
 - Log through the project's logging helper once it exists; until then, follow
   the same format with `print`/`push_warning`/`push_error` in GDScript and
   `UtilityFunctions::print`/`WARN_PRINT`/`ERR_PRINT` in C++.
-- Do not log in per-frame or per-tick hot paths unless the line is at `trace`
+- Do not log in per-frame hot paths unless the line is at `trace`
   and behind a check that the level is enabled.
 - Never log secrets (API keys, tokens) or personal data.
-
-### Tracing the simulation
-
-- Every simulation event that changes state gets an event id (`e5021`), and
-  events caused by another event carry `cause=<id>`. A death can then be
-  traced back through the damage, the skill and the command that started it.
-- The simulation can produce a **state hash** at any tick. Tests and online
-  play compare hashes to find the first tick where two runs differ.
-- A bug report about a battle attaches its replay (data version, seed,
-  commands). A bug that can be replayed can be fixed.
 
 ### Changes
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
-  with the system as scope: `feat(combat): add pierce damage`,
+  with the system as scope: `feat(stage): add a bow`,
   `fix(voice): retry after auth error`.
 - A pull request links the issue or design note it implements and lists what
   a reviewer should check by hand.
-- Changes a player or tester would notice are recorded in `CHANGELOG.md`
+- Changes a user or tester would notice are recorded in `CHANGELOG.md`
   under `Unreleased`.
 
 ## 7. Comments
@@ -207,14 +184,15 @@ Comments explain **why**, not **what**. Good names explain what.
 - Update or delete a comment in the same change that makes it wrong.
 
 ```gdscript
-## Remaining hit points. Never below 0; reaching 0 emits [signal died].
-var hp: int = 0
+## Seconds performed so far. Never beyond the end, where [signal finished] is
+## emitted.
+var time: float = 0.0
 ```
 
 ```cpp
-// Damage after armor. Armor can reduce damage to 1 but never to 0, so every
-// hit is visible to the player.
-int apply_armor(int p_damage, int p_armor);
+// The picture as NV12, the only format every Windows encoder takes. Both sides
+// of the frame are even.
+PackedByteArray to_nv12(const Ref<Image> &p_image);
 ```
 
 ## 8. Documentation for every change
@@ -233,15 +211,15 @@ What to update:
 | Changed system behavior, API, signals, data schema or log events | That system's `Docs/systems/<system>.md` |
 | New folder, autoload, layer or dependency | `Docs/architecture.md` |
 | Build, toolchain, export or CI change | `Docs/build.md` (and `README.md` if setup steps change) |
-| Anything a player or tester would notice | `CHANGELOG.md` under `Unreleased` |
+| Anything a user or tester would notice | `CHANGELOG.md` under `Unreleased` |
 | New or changed rule | This file and, if agents need it, `AGENTS.md` |
 | Anything that can change smoothness, performance or energy | The pull request's Performance section; `Docs/perf_budget.json` when numbers go down |
 
 A system page says what the system is for, its data, its public API and
-signals, its log events, how to extend it (add a unit, a skill), and how it is
+signals, its log events, how to extend it (add a word, an effect), and how it is
 tested. Keep it short and current; a wrong doc is worse than none.
 
-The `CHANGELOG.md` entry is required only for changes a player or tester
+The `CHANGELOG.md` entry is required only for changes a user or tester
 would notice; the CI check does not look for it, so reviewers do.
 
 A pull request that truly needs no doc change (a pure refactor, a typo)
@@ -258,8 +236,6 @@ it.
 ## 9. Tests
 
 - Each system has a test script in `Tests/` that runs headless in CI.
-- Simulation tests run a short battle twice from the same seed and compare
-  state hashes.
 - A bug fix comes with a test that fails without the fix, when the bug can be
   reproduced in a test.
 
@@ -279,7 +255,7 @@ Every change is reviewed for three things: **smoothness** (no hitch: frame
 time and long frames), **performance** (CPU per frame, draw calls,
 primitives, redraws, memory, download size) and **energy** (frames drawn
 while idle, work while the app is hidden, per-frame work that changes
-nothing). The game runs as a web build on iPhones and weak Windows PCs; see
+nothing). The app runs as a web build on iPhones and weak Windows PCs; see
 [Performance](systems/performance.md) for how to measure.
 
 - No `queue_redraw()` every frame unless the picture changes that frame.
@@ -295,7 +271,7 @@ nothing). The game runs as a web build on iPhones and weak Windows PCs; see
 - Hidden or off-screen nodes are not visible and do not process
   (`visible = false`, `process_mode = PROCESS_MODE_DISABLED`); fading to
   alpha 0 or sliding away is not hiding.
-- Anything that animates while the player is idle needs a reason and a
+- Anything that animates while nothing plays needs a reason and a
   redraw rate, and redraws on the shared idle ticks (`IdleTicks`), so idle
   screens change on few frames and low processor mode can skip the rest.
 - New loops that play by themselves (sounds, timers, JavaScript intervals)

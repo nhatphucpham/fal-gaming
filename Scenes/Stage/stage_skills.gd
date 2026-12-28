@@ -1,9 +1,9 @@
 class_name StageSkills
 extends RefCounted
-## The skill looks a screenplay may use: those of the tactics leaders
-## (Data/Tactics/Looks), by tactics skill id.
+## The skill looks a screenplay may use: Data/SkillLooks, by
+## skill id. The ids keep the prefix they were saved with.
 
-const LOOKS_PATH: String = "res://Data/Tactics/Looks/skill_looks.tres"
+const LOOKS_PATH: String = "res://Data/SkillLooks/skill_looks.tres"
 ## The stage effect added when a skill lands; one, or they hide who is hit.
 const EXTRA_EFFECTS: Dictionary[StringName, Array] = {
 	&"tactics_skill.fire_rain": [&"fx.explosion"], &"tactics_skill.chain_arrows": [&"fx.hit"],
@@ -15,12 +15,12 @@ const ON_CASTER: Array[StringName] = [&"tactics_skill.blood_oath", &"tactics_ski
 const _FROM_SKY: StringName = &"path.fall"
 const _FROM_HAND: StringName = &"path.throw"
 
-static var _looks: TacticsSkillLookSet
-static var _own_looks: Dictionary[String, TacticsSkillLook] = {}
+static var _looks: SkillLookSet
+static var _own_looks: Dictionary[String, SkillLook] = {}
 
 
 ## Only what is chanted comes down from the sky; the rest leaves the hand.
-static func get_look(skill_id: StringName, is_chanted: bool = false) -> TacticsSkillLook:
+static func get_look(skill_id: StringName, is_chanted: bool = false) -> SkillLook:
 	var look := _get_board_look(skill_id)
 	var path := look.path
 	if is_chanted and not is_on_caster(skill_id):
@@ -36,9 +36,9 @@ static func get_look(skill_id: StringName, is_chanted: bool = false) -> TacticsS
 	return _own_looks[key]
 
 
-static func _get_board_look(skill_id: StringName) -> TacticsSkillLook:
+static func _get_board_look(skill_id: StringName) -> SkillLook:
 	if _looks == null:
-		_looks = load(LOOKS_PATH) as TacticsSkillLookSet
+		_looks = load(LOOKS_PATH) as SkillLookSet
 	return _looks.get_look(skill_id)
 
 

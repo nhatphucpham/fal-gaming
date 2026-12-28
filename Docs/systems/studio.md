@@ -11,19 +11,36 @@ plays, writes and hands out films. It performs nothing itself (see
 
 - Layer: presentation. Code: `Scenes/Studio/`, `Scenes/Boot/`,
   `Assets/Fonts/`, `Assets/Boot/`.
-- `StudioScreen` is the desk: header, picture, `StudioTransport` (clock, play,
-  scene steps, sound, large picture), `FilmTimeline`, `CastTray`, commands. On
-  a window wider than tall the commands stand on the left and `SceneList` on
-  the right, until the writer drags them elsewhere.
-- `StudioDesk` puts the panels (commands, scenes, timeline) at their sides;
-  `DeskLayout` keeps where and how large, in `user://studio_layout.json`.
-  `PanelGrip`, `DropZones` and `DeskSplitter` are what the hand meets.
+- `StudioFilm` is the open film: its script and the scripts before it,
+  playing, looking at a moment, undo and redo. `StudioScreen` extends it with
+  what is around the picture and hands every change to it.
+- `StudioScreen` lays out, on a wide window: the header; `ToolRail`, the tabs
+  of `LibraryPanel` beside them; `StudioBoard`, which holds the picture, its
+  zoom and the tools for what is chosen; `Inspector` on the right;
+  `StudioTransport` and `FilmTimeline` below. On a tall one the tabs lie at
+  the bottom, and library or inspector take the timeline's place while open.
+- `StudioDesk` puts the panels at their sides; `DeskLayout` keeps where and
+  how large, in `user://studio_layout.json`. `PanelGrip`, `DropZones` and
+  `DeskSplitter` are what the hand meets.
+- `LibraryShelves` says what each tab offers (`LibraryItem`: a line for the
+  script, with a picture or an icon), `LibraryCard` shows one. `ScriptPanel`
+  is the tab with the script itself. `FilmAdder` writes what was picked into
+  the script.
+- `StillPainter` paints the little pictures (`StillPicture`) with a stage of
+  its own, one after the other.
+- `Inspector` shows the chosen character (`ActionGrid`, the place), step
+  (`StepFields`) or, with nothing chosen, the scene. The same `StudioFields`
+  stand on a page of their own as a `StudioForm`.
 - `StagePicture` shows a stage with smooth edges. `StageHands` lies over it and
   takes taps and drags; `StageBlocking` writes where somebody was put into the
   script.
+- `FilmTimeline` draws the film and takes the hand; `TimelineBlocks` says where
+  each step lies, `TimelineRange` is the bar that moves the view. `FilmCutter`
+  turns a drop into lines of the script. `FilmVoices` keeps the voices by line,
+  so that a changed script is shown at once.
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
-- Pages over the desk are `StudioSheet`s: `FilmLibrary`, `ScreenplayBuilder`
-  and its forms.
+- Pages over the desk are `StudioSheet`s: `HomePage` (new films, the ones on
+  this device, templates), `ScreenplayBuilder` and its forms.
 - `CharacterViewer` shows a character and what it can do, changes it and makes
   new ones. `CharacterShelf` keeps the writer's own in `user://characters.txt`,
   one "Nhân vật" line each. `ActionPreview`
@@ -31,7 +48,7 @@ plays, writes and hands out films. It performs nothing itself (see
   `CharacterCard` offers the characters by their looks, `CharacterSamples`
   (`Data/Screenplay/samples.tres`) says who there is.
 - `StudioTheme` (colours, fonts, control styles), `StudioIcons` (SVG paths) and
-  `StudioKit` (buttons, chips, switches, rows). The games keep `GameTheme`.
+  `StudioKit` (buttons, chips, switches, rows).
 - `BootScreen` is the project's main scene. It loads what is heavy step by
   step, each drawn before it blocks, opens `Scenes/main.tscn` under itself and
   leaves when the first film is ready, after 3 s at most. `FilmLeader` is its
@@ -49,22 +66,36 @@ plays, writes and hands out films. It performs nothing itself (see
   stay on "Xong" in a form, on what a script says and on choices.
 - The header's frame button goes through tall, wide and square. It writes the
   script's `Khung:` line, the only place the frame is kept, and stays in the
-  scene, playing on if it was. A new film starts in the frame of the one open before.
+  scene, playing on if it was.
 - The timeline fits the film to its width, down to 11 px a second; below that
-  it scrolls and follows the playhead. A tap goes to the scene under it.
-- A character dragged on the picture, or from the names below it into the
-  picture, stands there: the script's step that brought them gets `chỗ N`
+  it scrolls and follows the playhead. See "On the timeline".
+- A tap on a character chooses them: a frame, their tools over the picture and
+  the inspector. A tap beside them lets them go; with nothing chosen a tap
+  plays, and while playing it pauses.
+- A character dragged on the picture, moved by the inspector's slider or
+  dropped from the library stands there: the script's step that brought them gets `chỗ N`
   ("Lan vào từ trái tới chỗ 25"), or a new step is written ("+ Lan đứng sẵn
   chỗ 25", "Lan đi tới chỗ 25"). They move along the ground only. The film stays
   at that step (`StageMoment`), stopped, in the voices it has. Whoever had no
   place in writing and would make room gets theirs written too. On the poster it is where they
   first stand in the film.
-- Dots on a panel drag it: commands to any side (top or bottom on a tall
-  window), scenes left or right, timeline top or bottom. The bar at the edge
-  of the scenes and of the timeline changes their size. A double click on the
+- What is tapped in the library goes to the moment shown: a step, a character
+  (one who is there is only chosen), the scene's place, or a whole scene after
+  this one. A step can be dragged onto the timeline or, when it is about
+  somebody, onto that character; one that needs somebody and was dropped
+  nowhere goes to the chosen one, or to one who is there.
+- An action picked in the inspector takes the place of what the character does
+  at that moment, or is a new step.
+- A field of the inspector is written at once, a text once it is left.
+- A line tapped in the script panel is chosen and shown; what the last change
+  wrote is lit. A line that cannot be performed says why and is mended by a tap.
+- Dots on a panel drag it: the tabs to any side (top or bottom on a tall
+  window), the inspector left or right, the timeline top or bottom. The bar at
+  the edge of a panel changes its size. A double click on the
   dots brings the first layout back. Tall and wide windows are laid out apart.
-- The header's undo (Ctrl+Z) is there once a drag, the frame or the script's
-  page changed something, until another film is opened.
+- The header's undo (Ctrl+Z) and redo (Ctrl+Shift+Z, Ctrl+Y) go through every
+  change since the film was opened. Delete removes what is chosen.
+- The film worked on last is open at the start.
 - Drags use `DragGesture`, not Godot's drag and drop, which asks the window
   where the mouse is and loses a finger.
 - The picture is drawn at twice its size and scaled down (`StagePicture`),
@@ -79,10 +110,53 @@ plays, writes and hands out films. It performs nothing itself (see
 - The strip is one mesh and is redrawn only when the scene changes; while
   playing only the playhead moves. Paused, nothing is drawn.
 
+## On the timeline
+
+- The ruler is dragged to look at any moment; a playing film goes on from there.
+  Going on within a scene performs only what lies between, going back performs
+  the scene again up to there, a little each frame (`StageView.start_seek`,
+  `go_on_seeking`); until then the last picture stays (`StagePicture.hold`).
+- The magnifiers, Ctrl and the wheel, or two fingers zoom, from the whole film
+  to 200 px a second. The wheel, an empty place or the bar below move the view.
+- A tap on a step chooses it and goes there; Delete removes it.
+- A dragged step goes to another moment, also of another scene. Steps follow
+  one another in a script, so the moment becomes (`FilmCutter.How`):
+  - a place in the order, for what takes turns (lines, actions, title cards,
+    pauses) let go between two steps, or over one it cannot go along with: two
+    voices, or two actions of one character;
+  - `+1.5` after the step it is let go over, for everything else;
+  - a pause before it, when it is only put later than it was; within a fight
+    "+1.5" instead, because a pause would end the fight.
+- The "+" steps after a step move with it, and stay when it is removed. A
+  drop snaps to where something begins, ends or strikes.
+- While something is dragged, guide lines run from the ruler through every
+  track, with the time to a tenth of a second: solid at the edge that is held,
+  dashed at the other. Where a step takes its turn between two others, the
+  yellow line and its time say where it lands.
+- A step from elsewhere, such as a library, is held over the timeline with
+  `StudioScreen.hold_step(text, at)`, written with `drop_step(text, at)` and
+  forgotten with `cancel_step()`. `text` is a line of a script, `at` a global
+  point.
+- The right edge of an action, an effect or a pause gives it a time ("trong 3
+  giây"), that of music ends it ("Nhạc: tắt"). A line lasts as long as its voice.
+- A scene is dragged between others, with its lines and remarks.
+- Let go well above or below the timeline, a step or scene is taken out.
+- Each of these is one step for undo, saved at once; the film stays at its time
+  and the timeline at its view. A change that leaves no script is refused.
+
+## Settings and silent lines
+
+- "Cài đặt" (`SettingsSheet`, opened by `StudioScreen.open_settings()`) is
+  where the person pastes the voice service's key, kept on the device, and
+  hears a test line. Closing it after that opens the film again with its
+  voices.
+- When lines have no voice, the status under the picture (in
+  `CharacterViewer`, at the bottom) says why. A tap on it opens the settings.
+
 ## Looking at characters
 
-- The person among the commands opens `CharacterViewer`, with the open film's
-  cast first; a tap on a name below the picture opens it at that character.
+- The person among a chosen character's tools opens `CharacterViewer` at that
+  character; "Tạo mới" above the library's characters opens it too.
 - "Chỉnh đồ" opens `ActorForm`. A change of looks or weapon is kept at once,
   where the character lives (`CharacterSamples.Home`): one of the film's cast
   in the film, one of the writer's own on the shelf; a changed sample becomes
@@ -96,6 +170,9 @@ plays, writes and hands out films. It performs nothing itself (see
 - It lists every action the character can do, faces, moods to speak in, skills and
   effects, all from the vocabulary and `StudioChoices.get_actions()`. A tap
   plays one, over and over; after `MAX_REPEATS` it stops by itself.
+- Lines are spoken: both default voices in every mood are bundled, other
+  voices come from the [Voice](voice.md) service. While one is fetched the
+  character already moves, then begins again with the voice.
 - Speeds 1, 1/2 and 1/4. Actions the rig draws from more sides
   (`SideMoves.FACING_CLIPS`) can be seen from the front and from behind; for
   the others the button is dimmed.
@@ -129,23 +206,30 @@ also in `project.godot`, `export_presets.cfg` and the page of
 | `StudioScreen.go_to_scene(line_number)`, `step_scene(by)` | methods | Stopped stays stopped, playing goes on |
 | `StudioScreen.change_ratio()` | method | The next frame, written into the script |
 | `StudioScreen.put_actor(name, x)` | method | Stands somebody at `x` from the moment shown on, in the script |
-| `StudioScreen.undo()` | method | Takes the last change of the script back |
+| `StudioScreen.undo()`, `redo()` | methods | Takes the last change of the script back, makes it again |
+| `StudioScreen.add_item(item, at)`, `add_scene()` | methods | What the library does |
+| `StudioScreen.open_home()`, `edit()` | methods | The first page, the script on a full page |
 | `StudioScreen.is_opening` | property | A script is being read and its voices gathered |
 | `StudioScreen.open_viewer(name)` | method | The page of characters, at one of the film's |
 | `CharacterShelf.list_actors()`, `save(actor, old_name)`, `remove(name)` | static methods | The writer's own characters |
 | `CharacterViewer.show_actor(actor, home)`, `show_cue(cue)`, `step_action(by)` | methods | Another character keeps the action if it can |
 | `ActionPreview.write(cue)` | method | The script that shows one action |
 | `FilmTimeline.show_film(plan, outline)`, `show_time(time)` | methods | |
-| `scene_picked(line_number)` | signal | Of `FilmTimeline` and `SceneList` |
+| `scene_picked(line_number)` | signal | Of `FilmTimeline` |
+| `StudioScreen.look_at_time(time, is_final)` | method | Any moment; not final while the hand is down |
+| `StudioScreen.move_step(cue, drop)`, `resize_step(cue, end)`, `remove_step(cue)`, `move_scene(line, before)`, `remove_scene(line)` | methods | What the timeline's hands do |
+| `FilmCutter.find_drop(plan, cue, time, snap_sec)`, `move`, `resize`, `end_music`, `remove` | static methods | Where a step would go, and writing it |
 
 ## How to extend
 
-- A command: a row in `StudioScreen._add_commands()` with an icon, a
-  `STUDIO_*` text and a function that pauses and adds a `StudioSheet`.
+- Something for the library: a shelf in `LibraryShelves`; a ready scene is a
+  file in `Screenplays/Scenes/`, a tab a row in `LibraryShelves.TABS`.
+- A tool for what is chosen: a row in `StudioScreen._list_actor_tools()` or
+  `_list_step_tools()`.
 - A sample character: a "Nhân vật" line in `Data/Screenplay/samples.tres`.
 - An action that needs something to happen first: `ActionPreview.BEFORE`.
 - A panel: an id and its sides in `DeskLayout`, a grip from
-  `StudioDesk.make_grip()`, a line in `StudioDesk._get_panel()`.
+  `StudioDesk.make_grip()`, a line in `StudioDesk._get_controls()`.
 - An icon: a path in `StudioIcons.PATHS`, on a 24 by 24 grid.
 - A track: a row in `FilmTimeline.TRACKS`.
 - Something heavy to load: a step in `BootScreen.STEPS`. The shares add up to
@@ -159,16 +243,21 @@ the desk on a phone, a taller phone and a wide window. The pages are in
 panels dragged with the pointer's own events, what is written, undo, and the
 layout kept.
 
+`Tests/studio_layout_test.gd`: everything on every shelf can be performed; the
+library, the inspector, the tools, the script panel and the first page, and the
+panels on a phone.
+
+`Tests/studio_cut_test.gd`: "+1.5", every kind of drop and the lines it writes,
+a real film shuffled at random, and the timeline used by pointer and fingers.
+
 `Tests/character_viewer_test.gd`: every sample with everything it is offered,
 the page of characters, and what is kept where.
 
 ## Known limits
 
-- "Xuất phim" only says that it is being made. "Mẫu", "Nhập JSON" and
-  "Cho agent" are in [Screenplays for agents](screenplay_agents.md).
+- The library's pictures need a renderer; headless there are none.
 - A touch screen shows no hint for an icon.
-- The timeline goes to the start of a scene, not to any moment.
+- Sounds, camera moves, title cards and lines have no length to drag.
 - A character put somewhere late in a very long scene appears after a short
   wait: the scene is performed again up to there.
-- The window opens 1280 x 720 on a computer; the games keep their tall column
-  in the middle.
+- The window opens 1280 x 720 on a computer.

@@ -1,0 +1,10 @@
+Tên: Lời thề trước thành
+Nhân vật Thạch Hổ: nam, lực lưỡng, mình trần, tay không
+Nhân vật Lục Phong: nam, kiếm khách, kiếm, giọng Hải Đăng
+
+Cảnh (Lời thề): cổng thành, bình minh
+Thạch Hổ đứng sẵn chỗ -45
++ Lục Phong đứng sẵn chỗ 45
+Lục Phong (quyết tâm): Còn ta ở đây, cổng thành này không mở.
+Thạch Hổ cúi chào Lục Phong
+Chờ: 0.5
