@@ -120,6 +120,12 @@ const THREADBARE: Dictionary[int, Color] = {
 	COAT: Color("b49a7c"), COAT_DARK: Color("7d6555"), COAT_FAR: Color("97806a"), COAT_LIGHT: Color("d3bd9f"), COAT_LIT: Color("d3bd9f"), TAIL_FAR: Color("97806a"),
 	SASH: Color("6b5a55"), SASH_DARK: Color("483a3d"), SASH_SHADE: Color("483a3d"), SASH_FAR: Color("483a3d"), SASH_FOLD: Color("8d7a70"), GOLD: Color("8d7058"), RIBBON: Color("8d5648"), TRIM: Color("6b5a55"),
 }
+## Under a woman's armour: blue coat, dark trousers, red sash.
+const SOLDIER_WOMAN: Dictionary[int, Color] = {
+	COAT: Color("4a7fc0"), COAT_DARK: Color("2f5590"), COAT_LIGHT: Color("8db8e6"), COAT_FAR: Color("3a68a4"), COAT_LIT: Color("8db8e6"), TAIL_FAR: Color("3a68a4"), TRIM: Color("22325a"),
+	PANTS: Color("5b5478"), PANTS_DARK: Color("40395c"), PANTS_FAR: Color("4a4466"), PANTS_FAR_DARK: Color("353050"), PANTS_MID: Color("4a4466"), PANTS_MID_DARK: Color("353050"), KNEE_SHADE: Color("4a4466"), SEAM: Color("353050"),
+	SASH: Color("c9483f"), SASH_DARK: Color("8f2c33"), SASH_SHADE: Color("8f2c33"), SASH_FAR: Color("8f2c33"), SASH_FOLD: Color("e0836c"), RIBBON: Color("c9483f"), GUARD: Color("4b2f3f"),
+}
 const _TANNED: Dictionary[int, Color] = {
 	SKIN: Color("e6a77c"), SKIN_DARK: Color("b96f52"), SKIN_FAR: Color("c88b67"), SKIN_SHADE: Color("c47a5d"), SKIN_LIGHT: Color("f6d3b4"),
 	SKIN_MID: Color("d99770"), STUBBLE: Color("c98f70"),

@@ -149,10 +149,13 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/voice_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_draft_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_drag_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_rig_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_combination_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_casting_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_child_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_shield_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_stout_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/perf_budget_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/idle_frames_test.gd
@@ -175,7 +178,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_touch_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/mesh_canvas_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/muster_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --quit-after 2
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --quit-after 60
       - name: Install a virtual display
         run: |
           sudo apt-get update

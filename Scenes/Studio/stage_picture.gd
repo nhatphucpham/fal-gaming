@@ -1,0 +1,56 @@
+class_name StagePicture
+extends TextureRect
+## A stage shown with smooth edges: drawn SHARPNESS times as large as the
+## screen shows it and scaled down. The figures are filled shapes, whose
+## outlines are jagged when drawn once per pixel, and the renderer for weak
+## devices has no antialiasing of its own for 2D. The stage is as large as
+## this control; points on one are points on the other.
+## [codeblock]
+## var picture := StagePicture.new(stage)
+## picture.size = Vector2(360, 640)
+## [/codeblock]
+
+const SHARPNESS: float = 2.0
+## No more than 4K, whatever the screen.
+const MAX_PIXELS: float = 3840.0 * 2160.0
+
+var stage: StageView
+
+var _viewport := SubViewport.new()
+
+
+func _init(shown: StageView) -> void:
+	stage = shown
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_viewport.disable_3d = true
+	_viewport.gui_disable_input = true
+	_viewport.size_2d_override_stretch = true
+	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_PARENT_VISIBLE
+	_viewport.add_child(stage)
+	add_child(_viewport)
+	texture = _viewport.get_texture()
+	resized.connect(_fit)
+
+
+func _enter_tree() -> void:
+	get_viewport().size_changed.connect(_fit)
+
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(_fit)
+
+
+func _ready() -> void:
+	_fit()
+
+
+func _fit() -> void:
+	if size.x < 1.0 or size.y < 1.0 or not is_inside_tree():
+		return
+	var shown := size * get_viewport().get_final_transform().get_scale().x
+	var sharpness := minf(SHARPNESS, sqrt(MAX_PIXELS / (shown.x * shown.y)))
+	_viewport.size = Vector2i((shown * sharpness).round())
+	_viewport.size_2d_override = Vector2i(size)
+	stage.size = size

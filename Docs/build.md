@@ -55,7 +55,7 @@ and installs or upgrades SCons to 4.11 or later itself, and warns when SCons
 fell back to MinGW instead of MSVC. The smoke test runs first and stops the
 run if it fails; the other tests then all run in name order and the failed
 ones are listed at the end. Last, like CI, it starts the main scene
-headless for two frames (`--quit-after 2`). It finds the Godot
+headless for 60 frames (`--quit-after 60`), enough to load the studio. It finds the Godot
 console executable through the `GODOT` variable or its `DEFAULT_GODOT` line,
 runs from the repository root wherever it is started, and waits for a key at
 the end so a double-clicked window stays open (`nopause` skips that, `editor`
