@@ -14,6 +14,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- The web page no longer goes back to an older version for a while when two
+  changes are merged shortly after one another.
 - The studio takes much less memory, most of all in the browser: the forest,
   the library's pictures, the page for picking a character and films with
   crowds no longer fill it up and hold on to it. The forest also opens
