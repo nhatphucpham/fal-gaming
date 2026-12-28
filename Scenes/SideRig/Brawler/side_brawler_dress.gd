@@ -111,6 +111,12 @@ func _paint_full() -> void:
 		SideClothPainter.paint_headband(_brush, s)
 
 
+func _paint_clasp() -> void:
+	for side: int in [SideRig.FAR, SideRig.NEAR]:
+		if SideGrip.holds(_s, side):
+			SideBrawlerArm.new(_brush, _s, side, false).paint_hand()
+
+
 func _paint_arm_behind(arm: SideBrawlerArm) -> void:
 	if arm.get_lead() > _AHEAD:
 		arm.paint_upper()

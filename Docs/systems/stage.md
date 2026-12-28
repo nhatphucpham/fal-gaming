@@ -14,42 +14,78 @@ does not use the battle simulation.
 - `StageTimeline` gives every cue its start, length, places and moment of
   impact before anything plays, from the length of the voices.
 - `StageView` runs it. A `StageActor` knows where someone stands and what
-  the script asks; its `StagePuppet` is the body. `SideCasting` dresses everyone
-  who walks for the side-view rig
-  (`SidePuppet`, moves in `SideMoves`; see [Side rig](side_rig.md));
-  a rider is a `BoardPuppet`, the board's bone rig.
-- Also: `StageLook` (body, clothes, hair and face on the board's rig),
-  `StageFace`, `StageHair`, `StageMouth` (the mouth follows the loudness of
-  the voice), `StageClips` (gestures as key poses), `StageBackdrop` with
-  `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`,
+  the script asks; its `StagePuppet` is the body. `SideCasting` dresses the people
+  (`SidePuppet`, moves in `SideMoves`; see [Side rig](side_rig.md)),
+  `BeastCasting` knows the animals and riders (`BeastPuppet`; see
+  [Beasts](beasts.md)).
+- Also: `StageMouth` (the mouth follows the loudness of
+  the voice), `StageBackdrop` with
+  `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`, `StageFrameFx`,
   `StageScreenFx`, `StageCaptions`, `StageCamera` with `StageShots` (which
   shot to take when the script does not say), `StageAudio`.
+- Effects live in `Scenes/Stage/Fx/`. `StageEffects.table` holds one
+  `StageEffect` (how long, how it moves the camera and light, which painters)
+  per id; the painters are in `FxFire`, `FxMagic`, `FxFight`, `FxSky`
+  (weather), `FxFrame` (the whole frame), `FxFeelings` and `FxEyes`. `FxShot`
+  is one effect being played, `FxPen` the brushes, `FxPalette` the colours.
 - The [Studio](studio.md) plays it on screen.
   `ScreenplayEditor` is a text box of the web page in a browser, so a
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
 - `stage_movie.tscn` is the scene Movie Maker films.
-- Depends on: [Screenplay](screenplay.md), [Board](board.md) (rig, poses),
-  [Side rig](side_rig.md), [Tactics screen](tactics_screen.md) (`TacticsSkillFx`),
+- Depends on: [Screenplay](screenplay.md), [Board](board.md) (shared redraw steps),
+  [Side rig](side_rig.md), [Beasts](beasts.md), [Tactics screen](tactics_screen.md) (`TacticsSkillFx`),
   [Audio](audio.md), [Voice](voice.md).
 
 ## Behaviour
 
 - Time comes only from `StageView.advance(delta)`, so a film drawn slower
-  than real time is the same as the preview.
+  than real time is the same as the preview. Fades go through
+  `StageFades`, never the tree.
 - A melee action runs up to its target, lands its blows at `impacts` (one
   or several) and steps back; ranged ones stay. How long an action takes,
   when it lands and how close it starts are the actor's own: the timeline
-  asks `StageActions`, which asks `SideMoves` for the side rig. Actions in
+  asks `StageActions`, which asks `SideMoves` or `BeastCasting`. An animal
+  that leaps at its target stays where it lands. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
-  the next one, and so do a wound and grief. `đỡ` guards against the next
-  blow only.
+  the next one, and so do a wound and grief. What flies from a ranged action
+  is `StageActions.get_missile`: an arrow, a bolt of light or, from a mage's
+  critical, a beam (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
+  `đỡ` guards against the next blow only.
 - An action of `StageActions.STRUCK` right after a blow, by who it was aimed
   at, is how that blow is taken: it starts as the last blow lands, instead of
   the usual flinch (`ScreenplayCue.answer_id`). `trúng lưng` turns its actor
   away before the blow comes.
 - `bị đánh văng` throws its actor back from who stands nearest (or from its
   target), at most `StageTimeline.THROWN`, never off the stage; it stays down
-  until `đứng dậy`.
+  until `đứng dậy`. Whoever rides cannot be thrown, kneel or collapse; an
+  animal that is struck or wounded in any way flinches
+  (`ScreenplayBeasts.get_own_action`).
+- A painter is a pure function of its `FxShot`: the same second gives the
+  same picture, forwards or after a seek. It draws in rig units (a person is
+  100 tall) up to four layers, told apart by the method's name: `x_behind`
+  the cast, `x` before it, `x_over` the whole frame, `x_grade` its colours.
+  Each layer is one `ShapeCanvas`, so one draw call, and draws nothing when
+  nothing plays.
+- The preview page of the effects is the design: a painter must look like it
+  at the same second. The page blends light by "screen"; `FxPen.glow` comes
+  close with a paler colour (`FxPen.lit`), and `FxPen.haze` is for mist and
+  shadow.
+- An effect takes a colour ("màu xanh"), a length ("trong 3 giây") and a
+  place. One with `needs_actor()` (eyes, ashes, afterimages) is refused
+  without a character.
+- "Kiếm khí" is an action, `act.sword_wave`: the draw cut throws it at
+  `launch_sec`, and it lands after the distance at 390 units a second.
+  "Hiệu ứng: kiếm khí ở Lan" is the same action.
+- Changed eyes (`SideEyes`) stay until "mắt thường" or the next scene; the
+  camera looks into them. Only the iris changes: nothing shines or burns
+  around an eye. Animals keep their own.
+- An effect on a character brings a face (`StageEffect.mood`): a blow hurts,
+  hearts make happy, a demon's eyes smirk, also in the close-up. It stays
+  until the next line, action or effect with a face of its own. The other way
+  round, a mood or an action that is all feeling brings its effect (`FxMoods`),
+  once until the feeling changes; "Hiệu ứng cảm xúc: tắt" turns that off.
+- "mực loang" and "lia nhanh" keep the frame covered while a scene that
+  follows opens, and draw back over it.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.
@@ -74,6 +110,9 @@ does not use the battle simulation.
 
 ## Filming
 
+The app films by itself: see [Film export](film_export.md). On a server
+without a screen:
+
 ```
 python3 Tools/render_screenplay.py Screenplays/ke_giu_cua_ai.txt film.mp4
 ```
@@ -82,34 +121,33 @@ It fetches the missing voices (the key is `FALEMAG_TTS_KEY`), films with
 Godot's Movie Maker and encodes H.264/AAC at about -16 LUFS. Movie Maker takes
 its frame size from the project settings only, so the tool writes an
 `override.cfg` for the run and removes it; do not run the game from the
-same folder meanwhile. 45 s at 1080x1920 take about 4 minutes on 4 cores
-without a GPU. Needs Python 3, ffmpeg and, without a display, `xvfb-run`.
+same folder meanwhile. It draws twice as large and shrinks, for smooth
+outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s at
+1080x1920 took about 4 minutes that way on 4 cores without a GPU. Needs Python 3, ffmpeg and, without a display, `xvfb-run`.
 
 ## How to extend
 
 | New | Where |
 | --- | --- |
-| Action | `StageActions.ACTIONS`, a gesture in `StageClips` if it has one, a clip in `SideMoves.CLIPS` for the side rig |
-| Effect | a painter in `StageFx`, its sound in `StageAudio.EFFECT_SOUNDS` |
+| Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
+| Effect | a painter in one of the `Fx*` files, its entry in `StageEffects.table`, its sound in `StageAudio.EFFECT_SOUNDS` |
+| Eyes | `SideEyes.KINDS`, an entry with `eyes_id` in `StageEffects.table` |
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |
-| Weather | `StageWeather.PAINTERS` |
-| Mood | `StageFace.MOODS`, its voice in `ScreenplayVoices` |
-| Race | `StageLook.RACES` |
+| Weather | a painter in `FxSky`, its entry in `StageEffects.table` |
+| Mood | `SideFace.MOODS`, its voice in `ScreenplayVoices` |
+| Race | `SideCasting.RACES` and `RACE_COLORS` |
 
 Then add its words to the vocabulary.
 
 ## Tests
 
-`Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)) and
-`Tests/side_rig_test.gd`.
+`Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)),
+`Tests/side_rig_test.gd` and `Tests/beast_test.gd`.
 
 ## Known limits
 
-- Films are made on a computer with the tool; the app itself, and the web
-  page, only preview.
 - Pausing starts the music over; the voice goes on where it was.
-- Riders are still the board's figures, everyone else is the side rig's.
-  Modern clothes are cut for grown women and slender men; the parser says so
+- Modern clothes are cut for grown women and slender men; the parser says so
   when anyone else is given them (`ScreenplayParser._can_be_modern`).
-- Characters stand on one line; there are no props or vehicles but the horse.
+- Characters stand on one line; there are no vehicles but the horse.

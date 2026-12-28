@@ -1,12 +1,12 @@
 class_name StudioChoices
 extends RefCounted
 ## What the studio's forms offer: one word per id of the vocabulary, the
-## many actions sorted into groups.
+## many actions and effects sorted into groups.
 
 ## The order of the groups is the order they are shown in.
 const ACTION_GROUPS: Dictionary[String, Array] = {
 	"STUDIO_ACTIONS_COME": [
-		&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.walk", &"act.run", &"act.dash", &"act.skip", &"act.exit", &"act.run_out", &"act.vanish",
+		&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.walk", &"act.run", &"act.dash", &"act.skip", &"act.sneak", &"act.exit", &"act.run_out", &"act.vanish",
 	],
 	"STUDIO_ACTIONS_MEET": [
 		&"act.look", &"act.bow", &"act.nod", &"act.shake_head", &"act.point", &"act.wave", &"act.thank", &"act.call", &"act.scold", &"act.beg", &"act.plead", &"act.tell",
@@ -17,14 +17,34 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.shock", &"act.gasp", &"act.grieve", &"act.clutch_head", &"act.collapse", &"act.wail",
 	],
 	"STUDIO_ACTIONS_FIGHT": [
-		&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.skill", &"act.gather", &"act.raise", &"act.block", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.petrify", &"act.thaw",
+		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.petrify", &"act.thaw",
 	],
 	"STUDIO_ACTIONS_BODY": [
 		&"act.kneel", &"act.sit", &"act.huddle", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
 	],
 	"STUDIO_ACTIONS_LIFE": [
 		&"act.read", &"act.write", &"act.fan", &"act.drink", &"act.recite", &"act.eat", &"act.chew", &"act.thread", &"act.sweep", &"act.pray", &"act.stroke_beard",
-		&"act.spin", &"act.hop", &"act.hide", &"act.draw", &"act.pinwheel",
+		&"act.spin", &"act.hop", &"act.hide", &"act.draw", &"act.pinwheel", &"act.light",
+	],
+	"STUDIO_ACTIONS_BEAST": [
+		&"act.voice", &"act.graze", &"act.lie", &"act.trot", &"act.creep", &"act.pounce", &"act.rear", &"act.fly", &"act.flap",
+	],
+}
+const EFFECT_GROUPS: Dictionary[String, Array] = {
+	"STUDIO_EFFECTS_FIRE": [&"fx.fire", &"fx.campfire", &"fx.fire_trail", &"fx.explosion", &"fx.smoke"],
+	"STUDIO_EFFECTS_MAGIC": [
+		&"fx.lightning", &"fx.ice", &"fx.sigil", &"fx.aura", &"fx.dark_aura", &"fx.orb", &"fx.barrier", &"fx.heal", &"fx.rays", &"fx.petals", &"fx.dissolve", &"fx.ashes",
+	],
+	"STUDIO_ACTIONS_FIGHT": [
+		&"fx.sword_wave", &"fx.slash", &"fx.hit", &"fx.sparks", &"fx.glint", &"fx.shockwave", &"fx.quake", &"fx.dust", &"fx.kicked_dust", &"fx.splash",
+	],
+	"STUDIO_EFFECTS_EYES": [
+		&"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
+	],
+	"STUDIO_ACTIONS_FEEL": [&"fx.anger", &"fx.startle", &"fx.sweat", &"fx.hearts", &"fx.gloom"],
+	"STUDIO_EFFECTS_FRAME": [
+		&"fx.speed_lines", &"fx.focus_lines", &"fx.impact_frame", &"fx.ink", &"fx.whip_pan", &"fx.memory", &"fx.danger",
+		&"fx.flash", &"fx.shake", &"fx.fade_out", &"fx.fade_in", &"fx.blood_moon",
 	],
 }
 const NONE: String = "không"
@@ -49,10 +69,29 @@ static func get_actions(words: ScreenplayVocabulary, actor: ScreenplayActor) -> 
 	for title: String in ACTION_GROUPS:
 		var choices: Dictionary[String, Variant] = {}
 		for action_id: StringName in ACTION_GROUPS[title]:
-			if actor == null or actor.body_id != &"body.child" or not ScreenplayParser.VIOLENT_ACTIONS.has(action_id):
+			if _can_do(actor, action_id):
 				choices[words.actions.find_key(action_id)] = action_id
+		if not choices.is_empty():
+			groups.append(ChoiceSheet.Group.new(title, choices))
+	return groups
+
+
+static func get_effects(words: ScreenplayVocabulary) -> Array[ChoiceSheet.Group]:
+	var groups: Array[ChoiceSheet.Group] = []
+	for title: String in EFFECT_GROUPS:
+		var choices: Dictionary[String, Variant] = {}
+		for effect_id: StringName in EFFECT_GROUPS[title]:
+			choices[words.effects.find_key(effect_id)] = effect_id
 		groups.append(ChoiceSheet.Group.new(title, choices))
 	return groups
+
+
+static func _can_do(actor: ScreenplayActor, action_id: StringName) -> bool:
+	if actor == null:
+		return true
+	if actor.body_id == &"body.child" and ScreenplayParser.VIOLENT_ACTIONS.has(action_id):
+		return false
+	return ScreenplayBeasts.find_problem(actor, action_id, "") == ""
 
 
 static func get_voices(words: ScreenplayVocabulary) -> Array[ChoiceSheet.Group]:

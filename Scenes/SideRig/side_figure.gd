@@ -60,7 +60,7 @@ func record() -> void:
 	_painter.paint(motion.frame, motion.strands.points, look, face)
 	SideTraces.paint_rush(canvas, motion.frame, motion.get_seconds())
 	if motion.fx.ink == null:
-		SideTraces.paint_trail(canvas, motion.trail)
+		SideTraces.paint_trail(canvas, motion.trail, motion.weapon.trail_color)
 	motion.fx.paint(canvas, motion, true)
 
 

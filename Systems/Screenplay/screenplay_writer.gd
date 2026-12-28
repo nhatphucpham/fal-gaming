@@ -45,6 +45,21 @@ static func clean_name(text: String) -> String:
 	return clean_text(text)
 
 
+## The word for `id`: the one `original` has, else the first of `table`.
+static func find_word(table: Dictionary, id: Variant, original: String) -> String:
+	var writer := ScreenplayWriter.new()
+	writer._original = original
+	return writer._say(table, id)
+
+
+## What a line's brackets say of the voice, without "giọng": "(giận, giọng
+## Mai Anh chậm)" gives "Mai Anh chậm".
+static func get_voice_words(line: String) -> String:
+	var writer := ScreenplayWriter.new()
+	writer._original = line
+	return " ".join(writer._list_voice_parts().map(func(part: String) -> String: return part.substr(6).strip_edges() if part.to_lower().begins_with("giọng ") else part))
+
+
 func _write_cue(cue: ScreenplayCue) -> String:
 	var lead: String = LEADS.get(cue.kind, "")
 	match cue.kind:
@@ -99,6 +114,8 @@ func _write_thing(cue: ScreenplayCue) -> String:
 		ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots, ScreenplayCue.EFFECT: _words.effects,
 	}[cue.kind]
 	var text := _say(table, cue.id)
+	if cue.color.a > 0.0:
+		text += " màu" + _get_color(cue.color)
 	if cue.target != "":
 		text += (" ở " if cue.kind == ScreenplayCue.EFFECT else " ") + cue.target
 	elif cue.spot_id != &"":
@@ -114,11 +131,18 @@ func _get_manner(cue: ScreenplayCue) -> String:
 	var parts: Array[String] = []
 	if cue.mood_id != &"mood.neutral":
 		parts.append(_say(_words.moods, cue.mood_id))
+	parts.append_array(_list_voice_parts())
+	return " (%s)" % ", ".join(parts) if not parts.is_empty() else ""
+
+
+# The parts of the original brackets that are not a mood.
+func _list_voice_parts() -> Array[String]:
+	var parts: Array[String] = []
 	var head := _original.left(_original.find(":", maxi(_original.find(")"), 0)))
 	for part: String in ScreenplayParser.bracket_of(head).split(",", false):
 		if _words.find(_words.moods, part) == null:
 			parts.append(part.strip_edges())
-	return " (%s)" % ", ".join(parts) if not parts.is_empty() else ""
+	return parts
 
 
 func _get_seconds(cue: ScreenplayCue) -> String:
@@ -127,6 +151,10 @@ func _get_seconds(cue: ScreenplayCue) -> String:
 
 func _list_traits(actor: ScreenplayActor) -> Array[String]:
 	var traits: Array[String] = [_say(_words.genders, actor.gender)]
+	if actor.is_beast():
+		traits.append(_say(_words.beasts, actor.beast_id))
+	if actor.is_mounted():
+		traits.append(_say(_words.mounts, actor.mount_id))
 	if actor.race_id != &"race.human":
 		traits.append(_say(_words.races, actor.race_id))
 	if actor.body_id != &"":

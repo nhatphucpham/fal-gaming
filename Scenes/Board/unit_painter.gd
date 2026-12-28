@@ -42,10 +42,6 @@ const RACE_LOOKS: Dictionary[StringName, Dictionary] = {
 	},
 }
 
-## Looks made at runtime (a stage character's own colours), by an id used
-## as UnitData.race_id: RACE_LOOKS's fields, and optionally "swaps", more
-## [from, to] colour pairs. See add_look().
-static var _extra_looks: Dictionary[StringName, Dictionary] = {}
 static var _no_indices := PackedInt32Array()
 ## Recorded base rings by [colour, radius] (see draw_ring): one per side
 ## colour and size (4 today). Keys must stay few: never an animated radius.
@@ -68,8 +64,8 @@ static func draw_figure(canvas: CanvasItem, unit: UnitData, facing: int, flash: 
 	var kit := RigKit.get_kit(unit.class_id)
 	var view := view_of(facing)
 	var look := RigPainter.Look.new()
-	var race_id: StringName = unit.race_id if RACE_LOOKS.has(unit.race_id) or _extra_looks.has(unit.race_id) else &"race.human"
-	var race_look: Dictionary = RACE_LOOKS[race_id] if RACE_LOOKS.has(race_id) else _extra_looks[race_id]
+	var race_id: StringName = unit.race_id if RACE_LOOKS.has(unit.race_id) else &"race.human"
+	var race_look: Dictionary = RACE_LOOKS[race_id]
 	look.race_id = race_id
 	look.palette = RigPalette.get_palette(race_id, race_look)
 	look.has_fur = race_look["has_fur"]
@@ -99,12 +95,6 @@ static func draw_figure(canvas: CanvasItem, unit: UnitData, facing: int, flash: 
 	# The points are already in canvas space.
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _no_indices, points, colors, marks)
-
-
-## Adds a look under `look_id` (not a race's id): the same id must always
-## mean the same colours, since palettes and meshes are cached by it.
-static func add_look(look_id: StringName, look: Dictionary) -> void:
-	_extra_looks[look_id] = look
 
 
 ## True when the class's figure is the bone rig and follows a UnitPose (not

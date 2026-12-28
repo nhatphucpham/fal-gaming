@@ -26,8 +26,13 @@ const DASH: Array[Vector4] = [Vector4(RUN_DOWN, -26, 6, 52), Vector4(0.46, -31, 
 const WALK_SWING: Array[Vector4] = [Vector4(WALK_DOWN, 0, 0, 0), Vector4(0.7, -11.5, 7.2, 54), Vector4(0.8, 3, 4.2, 16), Vector4(0.91, 15.6, 2.2, -11), Vector4(1, 0, 0, 0)]
 
 
+## How long a creeping step is beside a walk's.
+const SNEAK_SHARE: float = 0.72
+
 ## Length of a whole walking step.
 var walk_stride: float = 54.0
+## The swinging foot of a walk; its ends come from the ground.
+var walk_swing: Array[Vector4] = WALK_SWING
 ## The swinging foot of an easy run.
 var glide: Array[Vector4] = GLIDE
 ## Where a running foot lands, how far it then goes back on the ground, and
@@ -60,6 +65,21 @@ func make_walk(phase: float) -> SidePose:
 		v[SidePose.L + side] = v[SidePose.U + side] + 13.0 + 8.0 * sin(at - 0.6)
 		v[SidePose.W + side] = -9.0 * cos(at - 0.7)
 		v[SidePose.OPEN + side] = 0.65
+	return pose
+
+
+## A walk bent low, with short steps.
+func make_sneak(phase: float) -> SidePose:
+	const FIELDS: Dictionary[int, float] = {SidePose.HY: -4.2, SidePose.SP: 16.0, SidePose.BD: 7.0, SidePose.HD: 6.0}
+	var pose := make_walk(phase)
+	for field: int in FIELDS:
+		pose.v[field] += FIELDS[field]
+	for side: int in 2:
+		pose.v[SidePose.FOOT_X + side] *= SNEAK_SHARE
+		# Bent arms that hardly swing.
+		var bend := pose.v[SidePose.L + side] - pose.v[SidePose.U + side]
+		pose.v[SidePose.U + side] = 4.5 + 0.46 * pose.v[SidePose.U + side]
+		pose.v[SidePose.L + side] = pose.v[SidePose.U + side] + 12.0 + 0.75 * bend
 	return pose
 
 
@@ -213,7 +233,7 @@ func _walk_foot(u: float) -> Vector3:
 		return _roll_foot(u)
 	var lift := _roll_foot(WALK_DOWN)
 	var land := _roll_foot(0.0)
-	var path := WALK_SWING.duplicate()
+	var path := walk_swing.duplicate()
 	path[0] = Vector4(WALK_DOWN, lift.x, lift.y, lift.z)
 	path[4] = Vector4(1.0, land.x, land.y, land.z)
 	return _glide(path, u, (lift - _roll_foot(WALK_DOWN - STEP)) / STEP, (_roll_foot(STEP) - land) / STEP)

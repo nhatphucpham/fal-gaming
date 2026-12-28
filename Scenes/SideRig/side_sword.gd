@@ -8,6 +8,7 @@ func _init() -> void:
 	clips = {
 		&"act.attack": &"clip.cut", &"act.combo": &"clip.combo", &"act.critical": &"clip.critical",
 		&"act.block": &"clip.guard", &"act.dodge": &"clip.dodge", &"act.raise": &"clip.raise",
+		&"act.sword_wave": &"clip.draw_cut",
 	}
 	is_worn = true
 	is_firm = false

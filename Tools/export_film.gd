@@ -1,0 +1,83 @@
+extends SceneTree
+## Films a screenplay the way the app's own "Xuất phim" does, without a
+## hand on the page: for Tools/film_job.py, and to check a machine. It needs
+## a screen to draw on. An empty folder means the one the app uses.
+## [codeblock]
+## godot --path . --script res://Tools/export_film.gd -- script.txt folder 720 [job]
+## [/codeblock]
+## Exits with 1 when the film was not made. With `job`, a folder, it writes
+## how far it is to state.json there and stops once a file named "stop" is.
+
+const STATE_FILE: String = "state.json"
+const STOP_FILE: String = "stop"
+const TELL_ATTEMPTS: int = 20
+
+var _job: String = ""
+var _film: FilmExport
+
+
+func _initialize() -> void:
+	await process_frame
+	var arguments := OS.get_cmdline_user_args()
+	if arguments.size() < 3:
+		_fail("give a screenplay, a folder and the pixels of the shorter side")
+		return
+	if arguments.size() > 3:
+		_job = arguments[3]
+		# Out of the person's way; the film goes on without a window to see.
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
+	var screenplay := ScreenplayParser.parse(FileAccess.get_file_as_string(arguments[0]))
+	if not screenplay.is_valid():
+		_fail("\n".join(screenplay.problems))
+		return
+	if not FilmExport.is_available():
+		_fail("no screen or no encoder here")
+		return
+	var folder := arguments[1]
+	if folder != "":
+		FilmFiles.folder = folder if folder.is_absolute_path() else ProjectSettings.globalize_path("res://").path_join(folder)
+	_tell({"state": "voicing", "percent": 0})
+	var voices := await ScreenplayCasting.gather(screenplay, root.get_node(^"Voice"))
+	_film = FilmExport.new()
+	root.add_child(_film)
+	var started := Time.get_ticks_msec()
+	var silent := screenplay.get_spoken_cues().size() - voices.size()
+	_film.progressed.connect(_on_progressed)
+	_film.failed.connect(_fail)
+	_film.finished.connect(func() -> void:
+		var size := FilmExport.get_film_size(screenplay, int(arguments[2]))
+		_tell({"state": "done", "percent": 100, "path": _film.encoder.path, "width": size.x, "height": size.y, "lines_without_voice": silent})
+		print("Film: %s in %.1f s, %d lines voiced" % [_film.encoder.path, (Time.get_ticks_msec() - started) / 1000.0, voices.size()])
+		quit())
+	_film.start(screenplay, voices, int(arguments[2]))
+
+
+func _on_progressed(share: float) -> void:
+	if _job != "" and FileAccess.file_exists(_job.path_join(STOP_FILE)):
+		_film.cancel()
+		_tell({"state": "cancelled"})
+		quit()
+		return
+	_tell({"state": "filming", "percent": int(share * 100.0)})
+
+
+func _tell(state: Dictionary) -> void:
+	if _job == "":
+		return
+	var file: FileAccess
+	for attempt: int in TELL_ATTEMPTS:
+		file = FileAccess.open(_job.path_join(STATE_FILE), FileAccess.WRITE)
+		if file != null:
+			break
+		# Windows refuses while the other side reads it.
+		OS.delay_msec(10)
+	if file == null:
+		printerr("Film: cannot write to %s" % _job)
+		return
+	file.store_string(JSON.stringify(state))
+
+
+func _fail(problem: String) -> void:
+	printerr("Film: %s" % problem)
+	_tell({"state": "failed", "error": problem})
+	quit(1)

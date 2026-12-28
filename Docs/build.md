@@ -87,9 +87,9 @@ After building, run the editor import, `Tests/smoke_test.gd`,
 `Tests/run_flow_test.gd`, `Tests/formation_test.gd`, `Tests/synergy_test.gd`,
 `Tests/formation_battle_test.gd`, `Tests/synergy_ui_test.gd`,
 `Tests/epiphany_test.gd`, `Tests/boss_test.gd`, `Tests/cutscene_test.gd`,
-`Tests/audio_test.gd`, `Tests/unit_pose_test.gd`,
+`Tests/audio_test.gd`, `Tests/character_viewer_test.gd`, `Tests/unit_pose_test.gd`,
 `Tests/pose_animator_test.gd`, `Tests/pose_cast_test.gd`,
-`Tests/pose_stone_test.gd`, `Tests/voice_test.gd`,
+`Tests/pose_stone_test.gd`, `Tests/voice_test.gd`, `Tests/film_test.gd`,
 `Tests/perf_budget_test.gd`, `Tests/idle_frames_test.gd`,
 `Tests/app_lifecycle_test.gd`, the tactics tests
 (`Tests/tactics_test.gd`, `Tests/tactics_squad_test.gd`,
@@ -133,6 +133,8 @@ After the tests it runs the performance probe twice, headless and under a
 virtual display (`xvfb-run`, Mesa's software OpenGL), each time with
 `--budget=Docs/perf_budget.json`, and writes the per-scene table to the job
 summary; a scene over its budget fails the job.
+A Windows job writes a film with Windows' own encoders and films the sample
+screenplay (see [Film export](systems/film_export.md)).
 These checks do not replace testing an exported build on the target device.
 
 ## Performance probe
@@ -224,6 +226,28 @@ Put shared engine glue in `Native/src/` and each system in its own folder,
 Godot headers so they build and replay without the engine. Use
 `GDREGISTER_RUNTIME_CLASS` for nodes that should not run inside the editor.
 `Native/` holds a `.gdignore` so Godot does not import it.
+
+## Windows release
+
+The `Release` workflow (`.github/workflows/release.yml`) builds
+`Falemag-Setup-<version>.exe` with Inno Setup from `Tools/Installer/falemag.iss`.
+To publish: **Actions > Release > Run workflow** on `master`, with a version
+such as `0.1.0`. It refuses a version that exists and a commit whose CI has
+not passed, then creates the tag `v<version>` and the GitHub release with the
+installer and its SHA-256.
+
+- The version is stamped into `project.godot` (`config/version`) during the
+  build only; nothing is committed.
+- It installs for the current user under `%LOCALAPPDATA%\Programs\Falemag`,
+  without administrator rights. A newer version installs over the old one.
+  Scripts and settings live in `%APPDATA%\Godot\app_userdata\Falemag`, exported
+  films in the Videos folder; both survive an upgrade and an uninstall.
+- The installer is not signed, so Windows SmartScreen warns on first start.
+- `Tools/Installer/test_installer.ps1` installs, starts, upgrades and
+  uninstalls it on the Windows runner. Pull requests that touch the packaging
+  run the same build and test without publishing.
+- `Tools/Installer/falemag.ico` is the app icon at 16 to 256 pixels; remake it
+  when the icon changes.
 
 ## Android
 

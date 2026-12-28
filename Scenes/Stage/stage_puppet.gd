@@ -2,14 +2,16 @@ class_name StagePuppet
 extends Node2D
 ## The body of a StageActor: what is drawn and how it moves. The actor
 ## knows where it stands and what the script asks; a puppet knows how to
-## show it. BoardPuppet is the board's figure, SidePuppet the side-view rig.
+## show it. SidePuppet is a person, BeastPuppet an animal or a rider.
 ## Coordinates are stage units, the origin between the feet.
 ## [codeblock]
 ## var puppet := StagePuppet.make(actor, clock)
 ## [/codeblock]
 
-const STONE_TINT := Color(0.62, 0.66, 0.72)
+const FIGURE_SHADER: Shader = preload("res://Scenes/Stage/figure.gdshader")
 const STONE_SEC: float = 0.4
+const BIG_SCALE: float = 1.24
+const SMALL_SCALE: float = 0.8
 
 ## 1 looks right, -1 left.
 var facing: float = 1.0
@@ -20,7 +22,17 @@ var fades := StageFades.new()
 
 ## The puppet that suits the look of a screenplay's actor.
 static func make(actor: ScreenplayActor, clock: Callable, own_scale: float) -> StagePuppet:
-	return SidePuppet.new(actor, clock, own_scale) if SideCasting.fits(actor) else BoardPuppet.new(actor, clock, own_scale)
+	if BeastCasting.fits(actor):
+		# By path: most scripts have no animal, and need not load one.
+		return load("res://Scenes/Stage/beast_puppet.gd").new(actor, clock, own_scale)
+	return SidePuppet.new(actor, clock, own_scale)
+
+
+## How large the script wants it. A child's body is small by itself.
+static func get_own_scale(actor: ScreenplayActor) -> float:
+	if actor.is_big:
+		return BIG_SCALE
+	return SMALL_SCALE if actor.is_small and actor.body_id != &"body.child" else 1.0
 
 
 ## Shows the action of a cue; `distance` to its target in stage units, below
@@ -46,6 +58,12 @@ func stop_moving() -> void:
 ## How much of the way is behind it once `part` (0..1) of `seconds` is over.
 func ease_move(part: float, _seconds: float) -> float:
 	return part
+
+
+## How far an action has carried it to stay since this was last asked, in
+## stage units: the actor stands there from now on.
+func take_way() -> float:
+	return 0.0
 
 
 ## Put at another place without a move.
@@ -104,8 +122,28 @@ func set_crying(_is_crying: bool) -> void:
 	pass
 
 
-func set_stone(is_stone: bool) -> void:
-	fades.start(self, ^"modulate", STONE_TINT if is_stone else Color.WHITE, STONE_SEC)
+func set_stone(_is_stone: bool) -> void:
+	pass
+
+
+## Dissolves from the feet up: `part` 0 all there to 1 gone.
+func set_gone(part: float) -> void:
+	modulate.a = 1.0 - part
+
+
+## Gives it eyes of SideEyes; empty for its own.
+func set_eyes(_eyes_id: StringName) -> void:
+	pass
+
+
+## Of its skin, the skin's shade, its hair and its eyes.
+func get_tones() -> PackedColorArray:
+	return PackedColorArray([Color("f7d3b5"), Color("dda383"), Color("2b1f33"), Color("5a3a2a")])
+
+
+## The top of the head, from its feet.
+func get_crown() -> Vector2:
+	return Vector2(0.0, get_head_y() - 8.0 * body_scale)
 
 
 func get_coat_color() -> Color:
@@ -121,6 +159,16 @@ func get_chest_y() -> float:
 	return 0.0
 
 
+## How much farther than a person's it reaches from its middle to each side.
+func get_extra_length() -> float:
+	return 0.0
+
+
+## How far ahead of its feet the face is.
+func get_head_x() -> float:
+	return 0.0
+
+
 ## Where its arrow or light leaves, from its feet.
 func get_launch() -> Vector2:
 	return Vector2(0.0, get_chest_y())
@@ -129,3 +177,40 @@ func get_launch() -> Vector2:
 ## One step of `delta` seconds, standing at `x` on the stage.
 func advance(_delta: float, _x: float) -> void:
 	pass
+
+
+## Up to speed and down again over StageActions.RAMP_SEC each: see ease_move.
+static func ease_ramps(part: float, seconds: float) -> float:
+	var ramp := minf(StageActions.RAMP_SEC / seconds, 0.5)
+	var end := 1.0 - ramp
+	if part < ramp:
+		return part * part / (2.0 * ramp * end)
+	if part > end:
+		return 1.0 - (1.0 - part) * (1.0 - part) / (2.0 * ramp * end)
+	return (part - ramp / 2.0) / end
+
+
+## Fades `figure` to stone or back.
+func turn_to_stone(figure: CanvasItem, is_stone: bool) -> void:
+	if figure.material != null or is_stone:
+		fades.start(_get_figure_material(figure), ^"shader_parameter/stone", 1.0 if is_stone else 0.0, STONE_SEC)
+
+
+## Shows `figure`, `tall` in its own units, without the `part` that has
+## crumbled from the feet up.
+func dissolve(figure: CanvasItem, part: float, tall: float = 100.0) -> void:
+	if figure.material != null or part > 0.0:
+		var material := _get_figure_material(figure)
+		material.set_shader_parameter(&"tall", tall)
+		material.set_shader_parameter(&"gone", part)
+
+
+# Made when first needed: a figure without one shares its draw call.
+static func _get_figure_material(figure: CanvasItem) -> ShaderMaterial:
+	if figure.material == null:
+		var made := ShaderMaterial.new()
+		made.shader = FIGURE_SHADER
+		made.set_shader_parameter(&"stone", 0.0)
+		made.set_shader_parameter(&"gone", 0.0)
+		figure.material = made
+	return figure.material

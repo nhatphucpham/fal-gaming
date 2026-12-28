@@ -26,6 +26,9 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 @export var moods: Dictionary[String, StringName] = {}
 @export var weapons: Dictionary[String, StringName] = {}
 @export var races: Dictionary[String, StringName] = {}
+## Animals that play a part themselves, and horses to ride.
+@export var beasts: Dictionary[String, StringName] = {}
+@export var mounts: Dictionary[String, StringName] = {}
 @export var genders: Dictionary[String, StringName] = {}
 @export var hairs: Dictionary[String, StringName] = {}
 @export var hats: Dictionary[String, StringName] = {}

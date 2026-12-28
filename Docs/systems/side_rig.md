@@ -20,7 +20,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `ShapeCanvas` (`Native/src/shapes/`), which turns outlines into one
   triangle array.
 - The parts: `SideBody` and `SideBodies` (measures of each type),
-  `SideWeapon` with `SideSword`, `SideSpear`, `SideShield`, `SideCane` and `SideBroom`
+  `SideWeapon` with `SideSword`, `SideSpear`, `SideShield`, `SideCane`, `SideBroom`,
+  `SideStaff` and `SideRod` (`SideTorch`, `SideWand`)
   (which clip an action is, how arms carry it), `SideShaft` (what is held
   along a shaft), `SideDress` with `SideRobeDress`, `SideBrawlerDress`,
   `SideScholarDress`, `SideStoutDress`, `SidePauperDress` and `SideElderDress` (who paints an outfit), `SideHeads` (whose head),
@@ -28,7 +29,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
 - The moves: `SideRig` (joints and the maths), `SidePose` (one pose as a flat
   list of numbers), `SideKeys` (key lists to poses), `SideClips`,
   `SideGestures`, `SideFistClips`, `SideSpearClips`, `SideScholarClips`,
-  `SideBladeClips` (the swordsman's cuts), `SideRangedClips` (staff, more shots),
+  `SideBladeClips` (the swordsman's cuts), `SideRangedClips` (shots with a bow),
+  `SideTorchClips`, `SideWandClips`, `SideStaffClips`,
   `SideShieldClips` (sword or spear beside a shield), `SideStudyClips` with
   `SideWriting` (reading, writing, tea), `SideChildClips` (a child's, open
   to all), `SideStoutClips`, `SidePauperClips`, `SideCaneClips` and
@@ -55,7 +57,9 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   (`SideChild`), gait and clips included; the poor
   man's: `Pauper/`; the old couple's: `Elder/`; every sword and the fists
   round its hilt, except the strong man's: `SideGrip`; a spear:
-  `SideSpearPainter`, a cane, broom or staff: `SideCanePainter`; a shield:
+  `SideSpearPainter`, a cane or broom: `SideCanePainter`; a
+  torch, wand or staff: `SideRodPainter`, with `SideLight` (flame, glow, a
+  mage's dome) stepped by `SideFlame`; a shield:
   `SideShieldShape` (a dish in space) and `SideShieldPainter`, with
   `SideCouchPainter` for the hand on a level spear beside it. All draw through
   `SideBrush`; `SideTraces` adds
@@ -68,7 +72,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideBench`; `Fx/`:
   `SideFxPlayer` starts what the keys ask for, `SideFx` is one effect and
   the table of kinds, painted by `SidePuffFx`, `SideGlintFx`, `SideStoneFx`,
-  `SideStoneFist` (both from `SideStone`); `SideInk` keeps the swordsman's
+  `SideStoneFist` (both from `SideStone`), `SideMagicFx` (flash, gathering
+  light, trace, circle on the ground); `SideInk` keeps the swordsman's
   great blows in the air as brush strokes.
 - Who wears what: `SideLook`, `SidePalette`, `SideFace`.
 
@@ -98,7 +103,7 @@ a headband too (`SideHeadband`).
 | `OLD_WOMAN` | the same, in her own colours (`SideElderColors`) | `BUN` |
 
 All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
-`BROOM`, `BOW`, `STAFF` (a mage's) and the four with a shield
+`BROOM`, `BOW`, `STAFF` (a mage's), `TORCH`, `WAND` and the four with a shield
 (`SideLook.SHIELDS`): `SHIELD` with a sword, `SPEAR_SHIELD` with a short
 spear, and `SLUNG_SHIELD`, `SLUNG_SPEAR_SHIELD`, where it hangs on the back
 until there is a fight. What is strapped on rather than held (a shield, a
@@ -199,6 +204,18 @@ the side it is seen from: from front and back the arms are held away from
 the body, a level point goes up so it is not a stump, and in a guard one
 foot stays ahead of the other.
 
+**A figure moves exactly as its approved preview does.** The owner approves a
+preview page first; every pose, easing and moment of a clip is then taken from
+it, not made up here. For the shield `Tests/side_shield_reference.json` holds
+joints of that preview (`Tests/side_shield_test.gd` compares them), in the
+scholar's body, whose units are the preview's own; other bodies scale it.
+Lengths along the ground in a clip are divided by that body's `leg_scale`,
+hand places by its `arm_scale`. The easing `"s"` is the preview's smooth one
+(`"io"` is steeper). A preview has no opponent, so the way to one is not in
+the clip: `SideMoves.get_approach` gives what is left of it, and the pose
+field `close` (0..1) says how much of it is behind us; the figure leaps it
+low before the blow and hops back after.
+
 Everyday clips (`SidePauperClips`: hunger, cough, cold, begging, eating,
 sitting, pleading, fainting, thanks) are for every body too. Two pose fields
 serve them: `shake`, how hard one shivers, and `prop`, what the near hand
@@ -208,6 +225,24 @@ holds.
    on the ground and the arm is solved onto it on every frame, so neither
    slips. Out of the arm's reach the tip lifts. `loose` leaves it standing
    alone while the hands are busy. `SideBody.cane` makes it to measure.
+
+10. A torch or a wand (`SideRod`) is held in the whole fist, never between
+   two fingers. The forearm rises and the rod leans back from it, so the two
+   make a small angle; to reach ahead or down the whole arm goes there. A
+   staff is held in both hands, the far one towards the light (`span` below
+   0), except to slam it, to let light fly and for gestures. `sa` points from
+   a staff's light to its foot; `SideShaft.get_aim` and `get_head` say where
+   any shaft's working end is.
+11. Turned to or from us a light stays beside the face, not before it:
+   `SideRod.open_out`, `SideStaff.open_out` and `SideCane.place` move arm and shaft
+   once for every clip. From the front a staff and the hands on it are painted
+   last, over the sleeves (`SideSubject.is_clasping`).
+   The far arm finds a staff by `SideStaff.hold_above`, its elbow out to its
+   own side. Timing, poses and the slender man's steps with a light
+   (`SideLightGait`) follow the drawing the owner approved frame by frame.
+12. How much of a hand's fingers is seen follows from the view
+   (`SideGrip.get_shown`): from the side the back of the hand with only the
+   finger ends, from the front all four and the thumb, from behind none.
 
 `Tests/side_combination_test.gd` holds every body with every weapon to this.
 
@@ -223,8 +258,9 @@ the body. They start when the key ends (`swing` and `gravity` when it
 starts), live as long as `SideFx`'s table says and are painted behind or
 before the figure in the same draw call. A clip that gathers strength
 (`gravity`) breaks stone with each of its blows. `ink` starts the ink, `burst`
-ends it; leaving the clip drops it. An unknown kind is passed over: the
-spear critical's tiger (`ho`, `homat`) waits for its painter.
+ends it; leaving the clip drops it. An unknown kind is passed over.
+The spear critical's tiger is two kinds, `tiger_shadow` while strength
+gathers and `tiger` when it springs (`SideTigerFx`).
 
 The pose's `prop` puts a thing in the near hand, along the line a blade
 would have; `use` opens, tips or turns it. `table` and `set` bring the
@@ -277,12 +313,13 @@ faces while someone speaks.
 | Hair | an entry in `SideLook.Hair`, a `SideHairCut.Kind` with its lines and the head's `_CUTS`, its loose strands in `SideCords`, its word in a `SideWardrobe` |
 | A head | a `SideHead` in `Head/`, a `SideBody.Head` entry and its line in `SideHeads` |
 | A hat | an entry in `SideLook.Hat`, its outline in `SideHatLines` and painter in `SideHat`, its word in `SideCasting.HATS` |
-| A people | an entry in `SideLook.Race`, its outlines in `SideRace`, its word in `SideCasting.RACES`, its colours in `StageLook.RACES` |
+| A people | an entry in `SideLook.Race`, its outlines in `SideRace`, its word in `SideCasting.RACES`, its colours in `SideCasting.RACE_COLORS` |
 | A weapon | an entry in `SideLook.Weapon`, a `SideWeapon` with its clips, an entry in `SideWeapon.get_weapon` and in `SideCasting.WEAPONS`, its painter |
 | A move | a key list in one of the clip files and, for scripts, an entry in `SideMoves` |
 | An effect | a row in `SideFx`'s table and a function that paints it, its name in a key's `fx` |
 | A thing to hold | an entry in `SideProps.Held` and its painter, `prop` in a clip |
 | A shaft that is no spear | a constant in `SideShaft`, a `SideCane` of its own |
+| Something that shines | a constant in `SideShaft` after `STAFF`, a `SideRod` or `SideStaff` of its own, its shape in `SideRodPainter`, its light in `SideLight` |
 | Another type | an entry in `SideBodies` with its measures and gait, a head and a dress, a `SideWardrobe` under its body word |
 
 ## Tests
@@ -296,6 +333,7 @@ who is cast, and which hurts last, bring tears or leave one on the ground.
 `Tests/side_combination_test.gd`: the weapon standard for every body with
 every weapon (a clip for each action, blows that reach, hands that stay on
 the shaft, feet on the ground, no jumps), a cane that does not slide,
+lights held in a closed hand and off the face,
 a thrown spear, effects that come
 and end, a brush that stays on the paper, every outfit, hair and hat of every
 wardrobe, with armour and for every people. `-- --body=OLD_MAN`
@@ -319,7 +357,8 @@ leaves his face free.
 ## Performance
 
 A figure is one draw call of 4,000 to 9,000 triangles; armour, helmet and
-shield add some 1,000, or 2,700 seen from the front. Painting costs about
+shield add some 1,000, or 2,700 seen from the front, a torch or a staff
+1,000 too. Painting costs about
 1.6 ms (a child), 2 ms (the woman, the slender man, the stout man) to 3.6 ms (the
 bare-chested man; the old couple 3.1 to 3.5) on a desktop core and a
 1/30 s step of the motion 0.6 to 1.1 ms, so the stage repaints it 30 times a
@@ -334,8 +373,6 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.
 - A figure that fades in shows its overlapping pieces.
-- Riders ("cưỡi ngựa") keep the board's figure: a horse seen from the side
-  needs a skeleton of its own.
 - Strong, stout and poor women share the woman's slender body; a poor one
   only has worn cloth. Modern clothes are cut for grown women and slender
   men.
@@ -348,7 +385,6 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
   actions yet.
 - Of the swordsman's preview, the dash through bamboo, the leap, and the
   paper background and seal of his critical are not ported.
-- The spear critical's tiger is not drawn; it breaks stone like the fists'.
 - Writing at the desk is mirrored while the writer faces left; the sheet
   shown at the end always reads right.
 - The poor man of the reference also carries a sack of rice; that needs

@@ -10,7 +10,7 @@ extends SideWeapon
 const _LENGTH: float = 50.9
 const _KNOB: float = 7.66
 ## The other shafts that are held like one.
-const _LENGTHS: Dictionary[int, float] = {SideShaft.BROOM: 64.6, SideShaft.STAFF: 82.0}
+const _LENGTHS: Dictionary[int, float] = {SideShaft.BROOM: 64.6, SideShaft.STAFF: SideStaff.LENGTH}
 ## This much is always seen above the hand.
 const _LEAST_ABOVE: float = 3.0
 const _STANDING: Dictionary = {"hold": SideShaft.CANE, "two": 0, "plant": 1, "kx": 23, "ky": 0, "sa": 9, "gF": _KNOB}
@@ -113,13 +113,21 @@ static func stand(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> void:
 	var up := _get_length(v) - _get_held(v)
 	var tip := Vector2(v[SidePose.KX], -v[SidePose.KY]) * body.leg_scale
 	var shoulder := trunk.shoulders[SideRig.NEAR]
-	var goal := tip - SideRig.dir(v[SidePose.SA], up * _get_size(body))
-	var bones := SideRig.two_bone(shoulder, goal, body.upper_arm, body.forearm + SideRig.HAND, 1.0)
+	var goal := tip - SideRig.dir(v[SidePose.SA], up * _get_size(v, body))
+	# An arm that goes out to its own side looks shorter from there.
+	var arm := body.upper_arm * cos(deg_to_rad(v[SidePose.O]))
+	var fore := (body.forearm + SideRig.HAND) * cos(deg_to_rad(v[SidePose.Q]))
+	if int(v[SidePose.HOLD]) == SideShaft.STAFF:
+		# The fist is in line with the forearm, not with shoulder and goal.
+		var palm := fore - body.forearm * cos(deg_to_rad(v[SidePose.Q]))
+		goal -= (goal - shoulder).normalized() * palm
+		fore -= palm
+	var bones := SideRig.two_bone(shoulder, goal, arm, fore, 1.0)
 	var upper := SideKeys.get_natural(bones.x, trunk.lean)
 	v[SidePose.U] = lerpf(v[SidePose.U], upper, planted)
 	v[SidePose.L] = lerpf(v[SidePose.L], upper + bones.y - bones.x, planted)
 	v[SidePose.KF] = 1.0
-	var hand := shoulder + SideRig.dir(v[SidePose.U], body.upper_arm) + SideRig.dir(v[SidePose.L], body.forearm + SideRig.HAND)
+	var hand := shoulder + SideRig.dir(v[SidePose.U], arm) + SideRig.dir(v[SidePose.L], (body.forearm + SideRig.HAND) * cos(deg_to_rad(v[SidePose.Q])))
 	# It always goes through the hand, wherever the arm got to.
 	v[SidePose.SA] += SideRig.wrap(SideRig.angle_of(tip - hand) - v[SidePose.SA]) * planted
 
@@ -128,7 +136,8 @@ static func stand(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> void:
 static func place(frame: SideFrame) -> void:
 	var v := frame.pose.v
 	var size := frame.body.leg_scale
-	var way := SideRig.dir(v[SidePose.SA], _get_size(frame.body))
+	var scale := _get_size(v, frame.body)
+	var way := SideRig.dir(v[SidePose.SA], scale)
 	var hand := frame.local[SideRig.HA]
 	var length := _get_length(v)
 	var tip := hand + way * (length - _get_held(v))
@@ -139,24 +148,59 @@ static func place(frame: SideFrame) -> void:
 		tip = tip.lerp(Vector2(v[SidePose.KX], -v[SidePose.KY]) * size, planted)
 		if v[SidePose.LOOSE] <= 0.0:
 			# Out of the arm's reach it hangs by its knob, off the ground.
-			var longest := (length - _LEAST_ABOVE) * _get_size(frame.body)
+			var longest := (length - _LEAST_ABOVE) * scale
 			tip = hand + (tip - hand).limit_length(longest)
-			way = (tip - hand).normalized() * _get_size(frame.body)
+			way = (tip - hand).normalized() * scale
 	var depth := frame.body.depth[SideRig.HA]
 	if frame.is_flat and frame.body.wide[SideRig.HA] != SideBody.NONE:
 		depth = lerpf(depth, frame.body.wide[SideRig.HA], absf(frame.sine))
 	frame.at[SideRig.TIP] = frame.project(tip, depth)
 	frame.at[SideRig.BUTT] = frame.project(tip - way * length, depth)
+	if frame.is_flat and (v[SidePose.TWO] > 0.0 or int(v[SidePose.HOLD]) == SideShaft.STAFF):
+		_bring_to_hand(frame, hand, frame.project(hand, depth).x, way)
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)
+
+
+# Turned to or from us both hands hold it at the near hand's side, so the
+# far arm reaches across the body; half turned towards us they hold it out
+# ahead, clear of the face. A staff goes with one hand as well. `straight`:
+# where the hand would be seen without its arm's spread.
+static func _bring_to_hand(frame: SideFrame, hand: Vector2, straight: float, way: Vector2) -> void:
+	const ELBOW_SHARE: float = 0.4
+	const CLEAR: float = 17.0
+	const MOST: float = 24.0
+	var v := frame.pose.v
+	var aside := Vector2(frame.at[SideRig.HA].x - straight, 0.0)
+	if int(v[SidePose.HOLD]) != SideShaft.STAFF:
+		aside *= v[SidePose.TWO]
+	if frame.sine > 0.0 and frame.cosine > 0.0:
+		var ahead := clampf(frame.at[SideRig.NECK].x + CLEAR - frame.at[SideRig.BUTT].x, 0.0, MOST) * SideShaft.get_turned(v).x * v[SidePose.TWO]
+		aside.x += ahead
+		for joint: int in [SideRig.WR, SideRig.HA, SideRig.FI]:
+			frame.at[joint].x += ahead
+		frame.at[SideRig.EL].x += ahead * ELBOW_SHARE
+	frame.at[SideRig.TIP] += aside
+	frame.at[SideRig.BUTT] += aside
+	var goal := frame.at[SideRig.HA] + frame.project(hand + way * v[SidePose.SPAN]) - frame.project(hand)
+	var step := (goal - frame.at[SideRig.HA_B]) * v[SidePose.TWO]
+	for joint: int in [SideRig.WR_B, SideRig.HA_B, SideRig.FI_B]:
+		frame.at[joint] += step
+	frame.at[SideRig.EL_B] += step * ELBOW_SHARE
 
 
 ## From the near hand back to the knob.
 static func get_above(v: PackedFloat32Array, body: SideBody) -> float:
-	return _get_held(v) * _get_size(body)
+	return _get_held(v) * _get_size(v, body)
 
 
-static func _get_size(body: SideBody) -> float:
-	return body.leg_scale * body.cane
+## From the near hand down to the tip.
+static func get_below(v: PackedFloat32Array, body: SideBody) -> float:
+	return (_get_length(v) - _get_held(v)) * _get_size(v, body)
+
+
+# A staff is not leant on, so it is as long as its owner is tall.
+static func _get_size(v: PackedFloat32Array, body: SideBody) -> float:
+	return body.leg_scale * (1.0 if int(v[SidePose.HOLD]) == SideShaft.STAFF else body.cane)
 
 
 # From the knob to the hand; one just taken up slides there.

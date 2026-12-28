@@ -8,7 +8,6 @@ extends SideWeapon
 
 ## Hand places are Vector3s of SideKeys.reach_out, as in SideShieldClips.
 const _CARRIED: Dictionary = {"hB": Vector3(12.5, 16.3, 0.0), "sk": -14, "st": 3, "openB": 0}
-const _KNEELING: Dictionary = {"hB": Vector3(17.2, 10.5, -3.8), "sk": 38, "st": 8, "openB": 0}
 const _RUNNING := Vector3(13.9, 10.5, -1.9)
 const _WALL := Vector3(18.7, 6.7, -3.8)
 ## By weapon: at rest, on one knee, and lying along the way.
@@ -50,15 +49,19 @@ func _init(kind: SideLook.Weapon) -> void:
 	clips = {
 		&"act.attack": &"clip.shield_cut", &"act.combo": &"clip.shield_cuts", &"act.critical": &"clip.shield_critical",
 		&"act.block": &"clip.shield_guard", &"act.dodge": &"clip.shield_dodge", &"act.raise": &"clip.shield_raise",
+		&"act.bash": &"clip.shield_bash", &"act.stab": &"clip.shield_stabs", &"act.parry": &"clip.shield_parry", &"act.brace": &"clip.shield_brace",
 		&"clip.stand": &"clip.shield_stand", &"clip.stand_facing": &"clip.shield_stand", &"clip.stagger": &"clip.shield_stagger",
 	}
 	if _has_spear:
 		clips = {
 			&"act.attack": &"clip.shield_spear_thrust", &"act.combo": &"clip.shield_spear_thrusts", &"act.critical": &"clip.shield_spear_critical",
 			&"act.block": &"clip.shield_spear_guard", &"act.dodge": &"clip.shield_spear_dodge", &"act.raise": &"clip.shield_spear_raise",
+			&"act.bash": &"clip.shield_spear_bash", &"act.stab": &"clip.shield_spear_stabs", &"act.parry": &"clip.shield_spear_parry", &"act.brace": &"clip.shield_spear_brace",
 			&"clip.stand": &"clip.shield_spear_stand", &"clip.stand_facing": &"clip.shield_spear_stand", &"clip.stagger": &"clip.shield_spear_stagger",
 		}
 	gap = SideClips.TARGET_X
+	guarded_step = 0.73
+	trail_color = Color("7fc9c0")
 
 
 func mark(pose: SidePose) -> void:
@@ -90,6 +93,9 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	var is_rest := clip_id == clips[&"clip.stand"]
 	if SideShieldClips.CLIPS.has(clip_id) and not (is_rest and _is_slung):
 		return keys
+	var is_kneeling := clip_id == &"clip.kneel"
+	if is_kneeling and not _is_slung:
+		return SideShieldClips.CLIPS[&"clip.shield_spear_kneel" if _has_spear else &"clip.shield_kneel"]
 	var is_low := false
 	for key: Array in out:
 		var was_low := is_low
@@ -108,12 +114,10 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	if is_rest or not _is_slung:
 		first["held"] = 0.96
 	if is_rest:
-		first["hB"] = SideKeys.FREE_PLACES[SideKeys.HAND_SCABBARD]
-		first["openB"] = 0.6
+		first.merge({"aB": [-3, 6], "oB": 2, "qB": 5, "openB": 0.6}, true)
 	first["slung"] = 1 if _is_slung else 0
-	var is_kneeling := clip_id == &"clip.kneel"
 	if not _is_slung:
-		first.merge(_KNEELING if is_kneeling else _CARRIED, true)
+		first.merge(_CARRIED, true)
 	first.merge(_get_held(clip_id), true)
 	if not _has_spear:
 		_set_option(out[0], "blade", _KNEELING_BLADE if is_kneeling else _REST_BLADE)
@@ -160,9 +164,12 @@ func carry(pose: SidePose, body: SideBody, phase: float, is_running: bool, _low:
 		var place := _RUNNING + Vector3(1.2 * sin(beat), bob, 0.0) if is_running else (_CARRIED["hB"] as Vector3) + Vector3(0.0, bob, 0.0)
 		_hold_shield(pose, body, place, (5.0 if is_running else 2.5) * sin(beat - 1.0))
 	if is_running:
+		_lean_ahead(pose.v, beat)
 		_run_with_weapon(pose.v, beat)
 	else:
 		_walk_with_weapon(pose.v, beat, bob)
+	if _is_slung:
+		_swing_free_arm(pose.v, beat, is_running)
 	pose.v[SidePose.W] = 0.0
 	pose.v[SidePose.OPEN] = 0.0
 
@@ -176,6 +183,8 @@ func carry_guarded(pose: SidePose, body: SideBody, phase: float) -> void:
 	var beat := TAU * phase
 	var bob := Vector3(0.0, 0.7 * cos((beat - 0.5) * 2.0), 0.0)
 	v[SidePose.SLUNG] = 0.0
+	v[SidePose.FOOT_X] *= guarded_step
+	v[SidePose.FOOT_X_B] *= guarded_step
 	v[SidePose.MOOD] = 1.0
 	v[SidePose.SP] = 9.0
 	v[SidePose.BD] = 4.0
@@ -196,6 +205,30 @@ func _hold_shield(pose: SidePose, body: SideBody, place: Vector3, turned: float)
 	pose.v[SidePose.W_B] = 0.0
 	pose.v[SidePose.OPEN_B] = 0.0
 	pose.v[SidePose.SK] += turned
+
+
+# An easy run bends further ahead than one without a load, the shoulders
+# stiller; a sprint does so by itself.
+func _lean_ahead(v: PackedFloat32Array, beat: float) -> void:
+	var share := 1.0 - v[SidePose.RUSH]
+	v[SidePose.SP] += 6.0 * share
+	v[SidePose.BD] += share
+	v[SidePose.HD] -= 5.0 * share
+	v[SidePose.TW] *= lerpf(1.0, 0.58, share)
+	v[SidePose.HY] += (0.38 * cos((beat - TAU * 0.17) * 2.0) - 0.58) * share
+
+
+# The far hand, with the shield on the back.
+func _swing_free_arm(v: PackedFloat32Array, beat: float, is_running: bool) -> void:
+	var swing := beat - (1.05 if is_running else 1.6) + PI
+	if is_running:
+		v[SidePose.U_B] = -4.0 + 32.0 * sin(swing)
+		v[SidePose.L_B] = v[SidePose.U_B] + 40.0 + 14.0 * sin(swing - 0.6)
+	else:
+		v[SidePose.U_B] = -1.0 + 22.0 * sin(swing)
+		v[SidePose.L_B] = v[SidePose.U_B] + 6.0 + 4.0 * sin(swing - 0.6)
+	v[SidePose.O_B] = 9.0 if is_running else 5.0
+	v[SidePose.Q_B] = v[SidePose.O_B] * 0.6
 
 
 # Level at the waist, the point ahead; the arm swings little under it.

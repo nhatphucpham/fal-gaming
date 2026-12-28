@@ -80,7 +80,6 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	AppLifecycleService.hold_full_frame_rate(self, false)
-	StageLook.forget_all()
 
 
 func _process(_delta: float) -> void:
@@ -292,6 +291,18 @@ func edit() -> ScreenplayBuilder:
 	return builder
 
 
+## Opens the page that shows characters and what they can do, the film's own
+## first. It changes nothing in the film.
+func open_viewer() -> CharacterViewer:
+	_pause()
+	var cast: Array[ScreenplayActor] = []
+	if screenplay != null:
+		cast.assign(screenplay.cast.values())
+	var viewer := CharacterViewer.new(cast)
+	add_child(viewer)
+	return viewer
+
+
 # Shows the poster, or the scene `next_scene` when it is not below 0.
 func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) -> void:
 	source = text
@@ -425,19 +436,32 @@ func _create_new() -> void:
 
 
 func _open_templates() -> void:
-	_say_coming()
+	var sheet := TemplateSheet.new()
+	sheet.chosen.connect(add_script)
+	_lay_over(sheet)
 
 
 func _open_import() -> void:
-	_say_coming()
+	var sheet := ImportSheet.new()
+	sheet.chosen.connect(add_script)
+	_lay_over(sheet)
 
 
 func _open_agent_export() -> void:
-	_say_coming()
+	_lay_over(AgentSheet.new(source, file_name.get_basename()))
+
+
+func _lay_over(sheet: StudioSheet) -> void:
+	_pause()
+	add_child(sheet)
 
 
 func _open_export() -> void:
-	_say_coming()
+	if not _is_ready_to_play:
+		# The page already says what is wrong, or that it is loading.
+		return
+	_pause()
+	add_child(ExportSheet.new(screenplay))
 
 
 func _say_coming() -> void:
@@ -493,7 +517,7 @@ func _add_commands() -> void:
 	_commands.add_theme_constant_override(&"separation", 4)
 	_commands.add_child(_desk.make_grip(DeskLayout.COMMANDS))
 	for command: Array in [
-		[&"script", "STUDIO_EDIT", edit], [&"template", "STUDIO_TEMPLATES", _open_templates], [&"import", "STUDIO_IMPORT", _open_import],
+		[&"script", "STUDIO_EDIT", edit], [&"person", "STUDIO_VIEWER", open_viewer], [&"template", "STUDIO_TEMPLATES", _open_templates], [&"import", "STUDIO_IMPORT", _open_import],
 		[&"agent", "STUDIO_AGENT", _open_agent_export], [&"film", "STUDIO_EXPORT", _open_export],
 	]:
 		_commands.add_child(StudioKit.make_icon_button(command[0], command[1], command[2], 0.0))
