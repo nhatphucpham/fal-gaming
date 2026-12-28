@@ -5,11 +5,12 @@ extends RefCounted
 ## each: stage units, the feet at y 0; Layer.OVER is the whole frame.
 
 ## Back to front: over each layer of the backdrop, over each row of the
-## crowd, before the cast, and over the frame.
-enum Layer { FAR, MID, NEAR, GROUND, ROW_BACK, ROW_MIDDLE, ROW_FRONT, FRONT, OVER }
+## crowd but the nearest (`StageDisaster.row_y`), over that one, before the
+## cast, and over the frame.
+enum Layer { FAR, MID, NEAR, GROUND, ROW, ROW_FRONT, FRONT, OVER }
 
 ## The ground meets the backdrop here.
-const HORIZON: float = -9.0
+const HORIZON: float = StageBrush.GROUND_TOP
 
 
 func get_layers() -> Array[Layer]:

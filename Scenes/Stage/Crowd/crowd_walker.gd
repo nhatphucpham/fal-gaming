@@ -13,9 +13,12 @@ const LEAVE: StringName = &"crowd.leave"
 ## Animals keep to one patch and eat; people wander.
 const GRAZE: StringName = &"crowd.graze"
 const MOVES: Array[StringName] = [WANDER, PASS, WATCH, PANIC, FLEE, LEAVE, GRAZE]
-## How high above its row a flier may be, and how much higher fright takes it.
-const FLYING_HEIGHT := Vector2(58.0, 112.0)
-const FRIGHT_CLIMB: float = 60.0
+## How high above the ground a flier may be, and how much higher fright takes
+## it in a second, beside the cast.
+const FLYING_HEIGHT := Vector2(100.0, 150.0)
+const FRIGHT_CLIMB: float = 110.0
+## How far from the middle of its lane it may be, nearer or farther.
+const OFF_LANE: float = 1.3
 
 
 ## A walk from one place to another, or a stop with something to do.
@@ -25,6 +28,11 @@ class Leg:
 	var seconds: float
 	var from: float
 	var to: float
+	## Nearer or farther meanwhile: where its feet are on the ground.
+	var from_y: float
+	var to_y: float
+	## Stage units of a rig unit as it sets off.
+	var unit: float
 	var is_stop: bool = true
 
 
@@ -37,7 +45,9 @@ var first_place: float = 0.0
 ## Gone for good, or not here yet.
 var is_away: bool = false
 
-## How large it is beside a grown figure of the cast.
+## Where on the ground its lane is.
+var _lane_y: float
+## How large it would be beside the cast.
 var _size: float
 var _pace: float
 var _get_reel: Callable
@@ -48,19 +58,23 @@ var _frame: int = -1
 var _facing: float = 1.0
 ## Runs or passes this way.
 var _way: float = 1.0
-## Above its row, and since when it climbs.
+## Above the ground, and since when it climbs.
 var _height: float = 0.0
 var _climbs_from: float = INF
 var _climb: float = 0.0
 
 
 ## `get_reel`: func(look: CrowdLook, act: CrowdLook.Act) -> CrowdReel.
-func _init(own_look: CrowdLook, size: float, seed: int, get_reel: Callable) -> void:
+func _init(own_look: CrowdLook, lane_y: float, seed: int, get_reel: Callable) -> void:
 	look = own_look
 	# Seeds that follow one another would begin alike.
 	dice.seed = hash(seed)
 	_get_reel = get_reel
-	_size = size * dice.randf_range(0.95, 1.05)
+	_lane_y = lane_y
+	_size = dice.randf_range(0.95, 1.05)
+	# The air of its lane is in front of it.
+	use_parent_material = true
+	position.y = _pick_y()
 	_pace = dice.randf_range(1.0 - look.pace_spread, 1.0 + look.pace_spread)
 	if look.is_flying:
 		_height = dice.randf_range(FLYING_HEIGHT.x, FLYING_HEIGHT.y)
@@ -114,8 +128,8 @@ func show_at(time: float) -> void:
 		frame = _reel.get_clip_frame(passed)
 	else:
 		var part := StagePuppet.ease_ramps(clampf(passed / _leg.seconds, 0.0, 1.0), _leg.seconds)
-		position.x = lerpf(_leg.from, _leg.to, part)
-		frame = _reel.get_step_frame(absf(position.x - _leg.from) / _get_unit())
+		position = Vector2(lerpf(_leg.from, _leg.to, part), lerpf(_leg.from_y, _leg.to_y, part))
+		frame = _reel.get_step_frame(absf(position.x - _leg.from) / _leg.unit)
 	_climb = FRIGHT_CLIMB * maxf(time - _climbs_from, 0.0)
 	if frame != _frame:
 		_frame = frame
@@ -124,11 +138,16 @@ func show_at(time: float) -> void:
 
 func _draw() -> void:
 	if _reel != null and _frame >= 0:
-		draw_mesh(_reel.get_mesh(_frame), null, Transform2D(0.0, Vector2(_facing, 1.0) * _get_unit(), 0.0, Vector2(0.0, -_height - _climb)))
+		draw_mesh(_reel.get_mesh(_frame), null, Transform2D(0.0, Vector2(_facing, 1.0) * _get_unit(), 0.0, Vector2(0.0, (-_height - _climb) * StageBrush.get_size_at(position.y))))
 
 
+# The nearer, the larger.
 func _get_unit() -> float:
-	return SidePuppet.UNIT * _size
+	return SidePuppet.UNIT * _size * StageBrush.get_size_at(position.y)
+
+
+func _pick_y() -> float:
+	return _lane_y + dice.randf_range(-OFF_LANE, OFF_LANE)
 
 
 func _get_wing() -> float:
@@ -219,6 +238,9 @@ func _go(from: float, to: float, time: float) -> void:
 	_leg.start = time
 	_leg.from = from
 	_leg.to = from + way
+	_leg.from_y = position.y
+	_leg.to_y = _pick_y()
+	_leg.unit = unit
 	_leg.is_stop = false
 	_leg.seconds = absf(way) / (_reel.speed * unit * _pace) + StageActions.RAMP_SEC
 	_facing = signf(way)
