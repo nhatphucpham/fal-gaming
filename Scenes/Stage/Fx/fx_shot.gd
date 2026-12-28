@@ -63,9 +63,10 @@ func fit_frame(pixels: Vector2) -> void:
 	frame = home.affine_inverse() * Rect2(Vector2.ZERO, pixels)
 
 
-func fit_stage(view: Rect2) -> void:
+## `seen`: how the camera sees what stands there; see StageLens.place.
+func fit_stage(view: Rect2, seen: Transform2D) -> void:
 	var unit := SidePuppet.UNIT * size
-	home = Transform2D(turn, Vector2(unit * side, unit), 0.0, place)
+	home = seen * Transform2D(turn, Vector2(unit * side, unit), 0.0, Vector2(0.0, place.y))
 	frame = home.affine_inverse() * view
 
 

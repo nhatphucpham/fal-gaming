@@ -125,6 +125,9 @@ func advance(time: float) -> void:
 
 ## Goes with the camera, as `backdrop` does.
 func follow(backdrop: StageBackdrop) -> void:
+	visible = backdrop.is_from_side
+	if not visible:
+		return
 	for index: int in rows.size():
 		rows[index].transform = backdrop.get_transform_at(ROWS[index].x)
 	position = backdrop.position

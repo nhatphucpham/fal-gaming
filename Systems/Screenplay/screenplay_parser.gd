@@ -268,24 +268,28 @@ func _read_face(cue: ScreenplayCue, manner: String) -> bool:
 func _read_place_words(cue: ScreenplayCue, text: String) -> String:
 	var rest := text.strip_edges().trim_suffix(".").strip_edges()
 	while rest != "":
-		var actor := _match_actor(rest)
-		var spot := _words.match_start(_words.spots, rest)
-		var place := _place_pattern.search(rest.to_lower()) if cue.kind == ScreenplayCue.ACT else null
-		if actor != "":
-			cue.target = actor
-			rest = rest.substr(actor.length()).strip_edges()
-		elif place != null:
-			cue.asked_x = clampf(_to_seconds(place.get_string(1)), -MAX_PLACE_X, MAX_PLACE_X)
-			rest = rest.substr(place.get_end()).strip_edges()
-		elif not spot.is_empty():
-			cue.spot_id = spot["id"]
-			rest = spot["rest"]
-		else:
-			var next := _skip_fillers(rest)
-			if next == rest:
-				return rest
-			rest = next
+		var next := _read_place_word(cue, rest)
+		if next == rest:
+			return rest
+		rest = next
 	return ""
+
+
+# The first of them only; `text` as it is when it starts with none.
+func _read_place_word(cue: ScreenplayCue, text: String) -> String:
+	var actor := _match_actor(text)
+	if actor != "":
+		cue.target = actor
+		return text.substr(actor.length()).strip_edges()
+	var place := _place_pattern.search(text.to_lower()) if cue.kind == ScreenplayCue.ACT else null
+	if place != null:
+		cue.asked_x = clampf(_to_seconds(place.get_string(1)), -MAX_PLACE_X, MAX_PLACE_X)
+		return text.substr(place.get_end()).strip_edges()
+	var spot := _words.match_start(_words.spots, text)
+	if not spot.is_empty():
+		cue.spot_id = spot["id"]
+		return spot["rest"]
+	return _skip_fillers(text)
 
 
 # --- Stage commands ----------------------------------------------------------
@@ -358,7 +362,23 @@ func _read_sound(text: String, _options: String) -> void:
 
 
 func _read_camera(text: String, _options: String) -> void:
-	_add_found(ScreenplayCue.CAMERA, _words.shots, text, "góc máy")
+	var cue := _new_cue(ScreenplayCue.CAMERA)
+	var rest := _take_seconds(cue, text).trim_suffix(".")
+	while rest != "":
+		rest = rest.lstrip(", ")
+		var left := ScreenplayCameraWords.read_part(cue, rest, _words)
+		if left == rest:
+			left = _read_place_word(cue, rest)
+		if left == rest and rest != "":
+			_problem("không hiểu \"%s\" của máy quay.%s" % [_short(rest), _hint([_words.shots, _words.angles, _words.camera_moves], rest)])
+			return
+		rest = left
+	var is_animal := cue.target != "" and (_play.cast[cue.target].is_beast() or _play.cast[cue.target].is_mounted())
+	var problem := ScreenplayCameraWords.settle(cue, is_animal)
+	if problem != "":
+		_problem(problem)
+		return
+	_add(cue)
 
 
 func _read_effect(text: String, _options: String) -> void:

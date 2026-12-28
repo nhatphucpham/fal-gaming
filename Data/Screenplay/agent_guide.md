@@ -48,7 +48,7 @@ such as `scenes[0].steps[2]`.
 | `act` | `who` (required), `mood`, `target`, `spot`, `x`, `seconds`, `skill` | A character does something, with the face of `mood`. `"act": "tỏ vẻ"` with a `mood` changes only the face, without a word |
 | `narrate` | `mood`, `voice` | The narrator speaks |
 | `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
-| `camera` | `target`, `spot`, `seconds` | The shot |
+| `camera` | `target`, `angle`, `move`, `seconds`, `cut`, `zoom`, `shift` | How the scene is filmed: see "The camera" |
 | `effect` | `target`, `color`, `spot`, `seconds` | A visual effect |
 | `crowd` | `people`, `count` | Small people in the background: what they do, who and how many (up to 40). `people` may also be a herd (`thú rừng`, `gia súc`, `chim`) or any word of `beasts`; people, a herd and a flock can be there together |
 | `card` | | Large words in the middle of the screen |
@@ -58,6 +58,51 @@ such as `scenes[0].steps[2]`.
 
 `"together": true` makes a step happen at the same time as the one before it.
 With `"delay": 1.5` it starts that many seconds after the one before it does.
+
+## The camera
+
+Without a camera step the engine films by itself: whoever speaks closer, both
+sides of an action, everyone otherwise. A camera step holds its shot until the
+next one; `{"camera": "shot.auto"}` gives the camera back to the engine.
+
+```json
+{"camera": "shot.eyes", "target": "Lan"}
+{"camera": "shot.medium", "target": "Lan", "angle": "angle.behind", "move": "move.push", "seconds": 4}
+{"camera": "shot.wide", "angle": "angle.top", "move": "move.down", "cut": true}
+{"camera": "shot.close", "target": "Lan", "angle": "angle.low", "zoom": 1.2, "shift": [10, -5]}
+```
+
+- `camera` is how much is seen, from `shot.wide` (all) by `shot.medium`,
+  `shot.close`, `shot.face` to `shot.eyes`; `shot.sky` is the sky over the
+  place. `shot.keep` keeps what is framed and changes only the rest.
+- `target` is whom it is about. Always give one for a face or eyes.
+- `angle` is from where: `angle.side` (usual), `angle.quarter`, `angle.front`,
+  `angle.behind`, `angle.high`, `angle.top` (from the sky, straight down),
+  `angle.low` (from the ground up). Animals and riders cannot be filmed from
+  the front or from behind.
+- `move` is how the camera moves on the shot: closer (`move.push`), away
+  (`move.pull`), `move.left`, `move.right`, up to the sky (`move.up`), down
+  from it (`move.down`), along with the target (`move.follow`), over from the
+  last shot to this one (`move.glide`), held in the hand (`move.shake`).
+- `seconds` is how long the move takes, and the next step waits for it. Without
+  it the move takes about 4 seconds while the next steps go on.
+- `cut`: true jumps to the shot; otherwise the camera glides there. A change
+  of angle always cuts.
+- `zoom` is how many times closer than usual, 0.4 to 4. `shift` moves the
+  frame, in hundredths of it: `[right, down]`.
+- To film someone walking, use `act.travel` or `act.travel_run`: they go along
+  the road and the camera goes with them. `spot.left` sends them left. The same
+  walk written again after a camera step goes on without a stop, seen anew:
+
+```json
+{"who": "Lan", "act": "act.travel", "seconds": 4},
+{"camera": "shot.medium", "target": "Lan", "angle": "angle.behind"},
+{"who": "Lan", "act": "act.travel", "seconds": 4},
+{"camera": "shot.close", "target": "Lan", "angle": "angle.front"},
+{"who": "Lan", "act": "act.travel", "seconds": 4}
+```
+
+- Fights are filmed from the side: a blow brings the camera back there.
 
 ## Rules
 

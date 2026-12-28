@@ -20,6 +20,15 @@ var rider: BeastRider:
 		(motion.rig as BeastRig).paint_tack = rider.paint.bind(motion.rig.pen, motion) if rider != null else Callable()
 
 
+## In degrees: how steeply it is looked down on. Above 0 it is
+## AboveCreature's drawing, not the side view's.
+var pitch: float = 0.0:
+	set(value):
+		if value != pitch:
+			pitch = value
+			_above = AboveCreature.make(motion.rig, AboveView.new(value)) if value > 0.0 else null
+
+var _above: AboveCreature
 ## Set while a mesh is made, which is on no screen yet.
 var _asked_pixels: float = 0.0
 
@@ -61,6 +70,9 @@ func record() -> void:
 	canvas.feather = SideFigure.FEATHER_PX * pixel
 	canvas.tolerance = SideFigure.STRAY_PX * pixel
 	rig.pen.leave()
+	if _above != null:
+		_record_above()
+		return
 	var shade := rig.get_shade()
 	if has_shade and shade.y > 0.0:
 		rig.pen.fill(BeastPen.oval(Vector2(shade.x, 1.0), Vector2(shade.y, shade.z)), SideFigure.SHADE)
@@ -72,6 +84,35 @@ func record() -> void:
 	if rider != null:
 		rider.paint_fx(rig.pen, true)
 	motion.fx.paint(rig, motion.travel, true)
+
+
+## Where a point of the side view is on the picture as it is seen now.
+func see(point: Vector2) -> Vector2:
+	return _above.see(point) if _above != null else point
+
+
+func _record_above() -> void:
+	var rig := motion.rig
+	var pen := rig.pen
+	# Effects are drawings of a side view; they only lie down a little.
+	var lying := Transform2D(0.0, Vector2(1.0, cos(deg_to_rad(pitch))), 0.0, Vector2.ZERO)
+	pen.fill(_above.get_shade(), SideFigure.SHADE)
+	pen.place = lying
+	pen.leave()
+	motion.fx.paint(rig, motion.travel, false)
+	if rider != null:
+		rider.face.is_mirrored = scale.x < 0.0
+		rider.paint_fx(pen, false, lying)
+	pen.place = Transform2D()
+	pen.leave()
+	_above.paint(motion.clock, rider)
+	pen.place = lying
+	pen.leave()
+	if rider != null:
+		rider.paint_fx(pen, true, lying)
+	motion.fx.paint(rig, motion.travel, true)
+	pen.place = Transform2D()
+	pen.leave()
 
 
 func _get_pixels_per_unit() -> float:

@@ -296,6 +296,25 @@ Other places for a hand: `{"hip": point}`, `{"knee": point}` and
 teapot as it goes on to 2. Gestures of `SideGestures.SEATED` can be made
 there (`SideMotion.Posture`).
 
+### From above
+
+`SideFigure.pitch` and `CreatureFigure.pitch`, in degrees, swap the drawing
+for one of `Above/`. The motion is the same: every clip and gait works.
+
+- `AboveView` projects points in space (x ahead, y up, z to our side) and
+  gives the outlines of limbs, balls and lofted rings. `AboveSolid` lifts the
+  joints of a `SideFrame` into that space.
+- `AbovePainter` sorts a person's parts by depth: `AboveDress` (clothes, one
+  row of cuts per outfit), `AboveHead` (skull, face and hair wrapped round a
+  ball), `AboveHat`, `AboveGear` (weapons, furniture).
+- `AboveCreature` is an animal's: `AboveBeast` (a barrel between the back and
+  belly of the `BeastFrame`, with `AboveBeastHead`) and `AboveBird`. A rider
+  is an `AbovePainter` on the horse.
+- `SideFigure.see` and `CreatureFigure.see` say where a point of the side
+  view is on the picture. Effects stay side drawings, laid down a little.
+
+A new outfit, hair, hat, head or tail needs its shape there too.
+
 ### Hurt and grief
 
 `SidePainClips` has the ways to be struck (`hit_face`, `hit_belly`,
@@ -322,6 +341,7 @@ faces while someone speaks.
 | `SideMotion.play(id, keeps_facing := true, posture := STANDING)` | method | Eases into a clip; with `false` it turns to the side first; `posture`: made on the knees or on a bench |
 | `SideMotion.go(gait)` | method | `travel` (rig units) drives the feet, so a standing foot never slides |
 | `SideMotion.step(seconds)` | method | The only source of time |
+| `SideMotion.view_aim` | property | From where the figure is seen, in degrees beside its own pose: 90 from before, -90 from behind. Walking and running then use the clips drawn for those views; hair and cloth hang still at once |
 | `SideMotion.reach` | property | Stretches a clip's way ahead so that blows land at any distance |
 | `SideMotion.frame.at[SideRig.<joint>]` | property | Where a joint is seen |
 | `ShapeCanvas.make_mesh()` | method | What was recorded as an `ArrayMesh` to draw again and again, instead of `commit` |
@@ -392,8 +412,12 @@ pixels need.
 A fighter's critical with its rocks averages 3.4 ms and peaks at 13,300
 triangles for a few frames; the swordsman's costs what his other cuts do.
 
+Seen from above, a stage of four with a rider costs as much as from the side
+(2.4 to 2.8 ms a step against 2.3).
+
 ## Known limits
 
+- From above, worn patches on a poor man's cloth are left out.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.
 - A figure that fades in shows its overlapping pieces.

@@ -101,6 +101,28 @@ static func paint_ground(b: StageBrush) -> void:
 		b.poly(_dome(spot + Vector2(0, -1.7), 1.8, 1.6), b.light.lit(Color("b5553a")))
 
 
+## One side of a road through the forest, `half` as wide, at one of its
+## stations (StageAvenue).
+static func paint_roadside(b: StageBrush, side: float, half: float, turn: int) -> void:
+	var leaf := b.light.near.lerp(b.light.lit(_LEAF), 0.5)
+	var bark := b.light.near.lerp(b.light.lit(_BARK), 0.66)
+	if turn == 3:
+		_trunk(b, side * (half + b.dice.randf_range(70, 120)), 0.0, b.dice.randf_range(5, 8), side * 8.0, bark.darkened(0.1))
+	elif turn % 2 == 0:
+		_great_tree(b, side * (half + b.dice.randf_range(24, 46)), b.dice.randf_range(9, 13), bark, leaf)
+	else:
+		_trunk(b, side * (half + b.dice.randf_range(110, 170)), 0.0, b.dice.randf_range(7, 11), side * 8.0, bark.darkened(0.14))
+	for index: int in 3:
+		_crown(b, Vector2(side * (half + 14.0 + index * 34.0), b.dice.randf_range(-228, -168)), b.dice.randf_range(24, 34), leaf.darkened(b.dice.randf_range(0.02, 0.2)))
+	for index: int in 7:
+		_fern(b, Vector2(side * (half + b.dice.randf_range(6, 130)), 0.0), b.dice.randf_range(8, 17), leaf.lightened(b.dice.randf_range(0.0, 0.16)))
+
+
+## The leaves of a tree on their own; `shade`: how much darker than usual.
+static func paint_crown(b: StageBrush, center: Vector2, radius: float, shade: float) -> void:
+	_crown(b, center, radius, b.light.near.lerp(b.light.lit(_LEAF), 0.5).darkened(shade))
+
+
 static func _light_shafts(b: StageBrush) -> void:
 	if b.light.stars > 0.2:
 		return

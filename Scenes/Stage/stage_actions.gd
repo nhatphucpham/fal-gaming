@@ -7,8 +7,8 @@ extends RefCounted
 
 ## How an action moves its actor: nowhere, in from a wing, out to a wing,
 ## to a spot or another actor, up to its target to strike, or thrown
-## backwards by a blow.
-enum Move { NONE, ENTER, EXIT, GO, STRIKE, THROWN }
+## backwards by a blow, or along the road for as long as the script says.
+enum Move { NONE, ENTER, EXIT, GO, STRIKE, THROWN, TRAVEL }
 
 const SECONDS: String = "seconds"
 const MOVE: String = "move"
@@ -35,6 +35,8 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.run": {"seconds": 0.15, "move": Move.GO, "is_run": true},
 	&"act.dash": {"seconds": 0.15, "move": Move.GO, "is_run": true, "is_sprint": true},
 	&"act.sneak": {"seconds": 0.15, "move": Move.GO, "is_sneak": true},
+	&"act.travel": {"seconds": 0.0, "move": Move.TRAVEL},
+	&"act.travel_run": {"seconds": 0.0, "move": Move.TRAVEL, "is_run": true},
 	&"act.attack": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
 	&"act.combo": {"seconds": 1.9, "move": Move.STRIKE, "strikes": 3},
 	&"act.critical": {"seconds": 2.9, "move": Move.STRIKE, "strikes": 5},
@@ -146,6 +148,8 @@ const MAGIC_CLASSES: Array[StringName] = [&"class.mage", &"class.wand"]
 const SPEEDS := Vector3(36.0, 84.0, 186.0)
 ## An actor gets up to speed, and down again, over this long.
 const RAMP_SEC: float = 0.25
+## How long a walk along the road is that the script gives no time.
+const TRAVEL_SEC: float = 6.0
 ## Creeping, as a share of a walk.
 const SNEAK_PACE: float = 0.62
 
@@ -206,6 +210,11 @@ static func is_cut(action_id: StringName, actor: ScreenplayActor) -> bool:
 	return not BLUNT_CLASSES.has(actor.class_id) and not is_push and not is_ranged(action_id, actor)
 
 
+## Can only be seen from the stage's side: a blow and what it throws.
+static func is_from_side(action_id: StringName) -> bool:
+	return ACTIONS[action_id].has(STRIKES) or action_id == &"act.skill"
+
+
 ## Blocks the next blow. Kneeling down only does behind a shield.
 static func is_guard(action_id: StringName, actor: ScreenplayActor) -> bool:
 	return action_id in [&"act.block", &"act.parry"] or (action_id == &"act.brace" and SHIELD_CLASSES.has(actor.class_id))
@@ -233,6 +242,25 @@ static func get_missile(action_id: StringName, actor: ScreenplayActor) -> String
 	if not MAGIC_CLASSES.has(actor.class_id):
 		return &"fx.arrow"
 	return &"fx.beam" if SideMoves.has_move(action_id) and SideMoves.BEAMS.has(SideCasting.find_move(action_id, actor).clip_id) else &"fx.bolt"
+
+
+## How far a long walk of `seconds` goes, whoever walks: two who go together
+## stay together. It gets up to speed only when it `sets_off`, and slows down
+## only when it `stops`.
+static func get_travel_distance(seconds: float, is_running: bool, sets_off: bool, stops: bool) -> float:
+	return (SPEEDS.y if is_running else SPEEDS.x) * (seconds - (int(sets_off) + int(stops)) * minf(RAMP_SEC, seconds / 2.0) / 2.0)
+
+
+## How much of that way is behind it once `part` (0..1) of `seconds` is over.
+static func ease_travel(part: float, seconds: float, sets_off: bool, stops: bool) -> float:
+	var ramp := minf(RAMP_SEC / seconds, 0.5)
+	var whole := 1.0 - (int(sets_off) + int(stops)) * ramp / 2.0
+	var gone := part
+	if sets_off:
+		gone = part * part / (2.0 * ramp) if part < ramp else part - ramp / 2.0
+	if stops and part > 1.0 - ramp:
+		return 1.0 - (1.0 - part) * (1.0 - part) / (2.0 * ramp * whole)
+	return gone / whole
 
 
 ## How long the actor needs for `distance` stage units, going the way of `cue`.

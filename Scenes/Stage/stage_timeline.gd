@@ -36,6 +36,8 @@ class Placement:
 	extends RefCounted
 	var actor: String
 	var x: float
+	## The middle of the stage by then.
+	var origin_x: float
 	var time: float
 	## How many scenes have begun by then: a scene may begin at the very
 	## moment the one before ends, and clears the stage.
@@ -59,6 +61,12 @@ var _x: Dictionary[String, float] = {}
 var _guards: Dictionary[String, bool] = {}
 ## Who has been on stage since the scene began, also when gone again.
 var _seen: Dictionary[String, bool] = {}
+## Where the middle of the stage has been taken to by long walks, and when
+## the last of them began.
+var _origin: float = 0.0
+var _travel_start: float = -1.0
+## The scenes with such a walk.
+var _travelled: Dictionary[int, bool] = {}
 var _scene_start: float = 0.0
 var _scene_count: int = 0
 
@@ -87,6 +95,7 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 			answers[cue] = previous
 			cue.start = previous.start + previous.impacts[-1]
 		_plan(cue)
+		cue.origin_x = _origin
 		var fight: StageFight = fights.get(cue)
 		if fight != null:
 			_fit_into(fight, cue, previous, previous_start)
@@ -97,8 +106,8 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 		if fight == null or cue == fight.cues[-1]:
 			# Whatever was broken off in a fight ends earlier than planned.
 			cursor = maxf(cursor, cue.get_end() if fight == null else fight.get_end())
-			if cue.kind == ScreenplayCue.ACT and cue.seconds > 0.0:
-				rested = maxf(rested, cursor + screenplay.get_rest_sec())
+			if cue.kind == ScreenplayCue.ACT and cue.seconds > 0.0 and not cue.goes_on:
+				rested = maxf(rested, (cue.get_end() if fight == null else cursor) + screenplay.get_rest_sec())
 	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
 	total_seconds = cursor + END_SEC
 
@@ -138,6 +147,22 @@ static func _is_answer(cue: ScreenplayCue, blow: ScreenplayCue) -> bool:
 			and cue.actor == blow.target and StageActions.STRUCK.has(cue.id)
 
 
+## Whether somebody goes along the road in a scene, counted from 1.
+func is_travelled(scene: int) -> bool:
+	return _travelled.has(scene)
+
+
+## Where the middle of the stage is at `time`, by then or on the way there.
+func get_origin(time: float) -> float:
+	var origin := 0.0
+	for cue: ScreenplayCue in cues:
+		if cue.start > time:
+			break
+		var is_on_the_way := cue.kind == ScreenplayCue.ACT and StageActions.get_move(cue.id) == StageActions.Move.TRAVEL and time < cue.start + cue.move_seconds
+		origin = lerpf(origin, cue.origin_x, (time - cue.start) / cue.move_seconds) if is_on_the_way else cue.origin_x
+	return origin
+
+
 func get_actor(actor_name: String) -> ScreenplayActor:
 	return _play.cast.get(actor_name)
 
@@ -156,6 +181,8 @@ func _plan(cue: ScreenplayCue) -> void:
 			_x.clear()
 			_guards.clear()
 			_seen.clear()
+			_origin = 0.0
+			_travel_start = -1.0
 			_scene_start = cue.start
 			_scene_count += 1
 			cue.seconds = SCENE_SEC
@@ -199,11 +226,11 @@ func _plan_action(cue: ScreenplayCue) -> void:
 		cue.to_x = cue.from_x
 		match move:
 			StageActions.Move.EXIT:
-				var to_left := cue.spot_id == &"spot.left" or cue.spot_id == &"spot.far_left" or (cue.spot_id == &"" and cue.from_x < 0.0)
-				cue.to_x = -WING_X if to_left else WING_X
+				var to_left := _is_left(cue.spot_id) or (cue.spot_id == &"" and cue.from_x < _origin)
+				cue.to_x = _origin + (-WING_X if to_left else WING_X)
 			StageActions.Move.GO:
 				if not is_nan(cue.asked_x):
-					cue.to_x = cue.asked_x
+					cue.to_x = _origin + cue.asked_x
 				else:
 					cue.to_x = _x_beside(cue, _get_talk_gap(cue)) if cue.target != "" else _free_x(_get_goal(cue), cue.actor)
 			StageActions.Move.STRIKE:
@@ -211,8 +238,10 @@ func _plan_action(cue: ScreenplayCue) -> void:
 					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer, _play.cast[cue.target]))
 			StageActions.Move.THROWN:
 				cue.to_x = _get_thrown_x(cue)
+			StageActions.Move.TRAVEL:
+				_plan_travel(cue)
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
-	if move != StageActions.Move.THROWN:
+	if move != StageActions.Move.THROWN and move != StageActions.Move.TRAVEL:
 		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
 		if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
 			cue.move_seconds = cue.asked_seconds
@@ -231,6 +260,54 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	_guards[cue.actor] = StageActions.is_guard(cue.id, _play.cast[cue.actor])
 
 
+# Along the road; the stage comes along, so that "left" and "right" stay
+# where the camera is. Two who go at once take it along once.
+func _plan_travel(cue: ScreenplayCue) -> void:
+	cue.move_seconds = cue.asked_seconds if cue.asked_seconds > 0.0 else StageActions.TRAVEL_SEC
+	var before := _find_travel_before(cue)
+	cue.came_on = before != null and before.goes_on and is_equal_approx(before.start + before.move_seconds, cue.start)
+	cue.goes_on = _goes_on(cue)
+	var is_run: bool = StageActions.ACTIONS[cue.id].get(StageActions.IS_RUN, false)
+	var way := (-1.0 if _is_left(cue.spot_id) else 1.0) * StageActions.get_travel_distance(cue.move_seconds, is_run, not cue.came_on, not cue.goes_on)
+	cue.to_x = cue.from_x + way
+	_travelled[_scene_count] = true
+	if cue.start != _travel_start:
+		_travel_start = cue.start
+		_origin += way
+
+
+func _find_travel_before(cue: ScreenplayCue) -> ScreenplayCue:
+	for index: int in range(cues.find(cue) - 1, -1, -1):
+		if cues[index].kind == ScreenplayCue.SCENE:
+			return null
+		if not StageFight.is_aside(cues[index]) and cues[index].actor == cue.actor:
+			return cues[index] if _is_same_travel(cues[index], cue) else null
+	return null
+
+
+# Whether the next thing to happen after this walk is the same walk again,
+# with nothing but a new shot between them.
+func _goes_on(cue: ScreenplayCue) -> bool:
+	var is_next := false
+	for index: int in range(cues.find(cue) + 1, cues.size()):
+		var other := cues[index]
+		if not other.is_with_previous:
+			if is_next or other.kind == ScreenplayCue.SCENE:
+				return false
+			is_next = not (other.kind in [ScreenplayCue.CAMERA, ScreenplayCue.MUSIC, ScreenplayCue.SOUND] and other.asked_seconds <= 0.0)
+		if is_next and _is_same_travel(other, cue):
+			return true
+	return false
+
+
+static func _is_same_travel(one: ScreenplayCue, other: ScreenplayCue) -> bool:
+	return one.kind == ScreenplayCue.ACT and one.actor == other.actor and one.id == other.id and _is_left(one.spot_id) == _is_left(other.spot_id)
+
+
+static func _is_left(spot_id: StringName) -> bool:
+	return spot_id == &"spot.left" or spot_id == &"spot.far_left"
+
+
 # An animal stays where its leap took it.
 func _get_leap_end(cue: ScreenplayCue, performer: ScreenplayActor) -> float:
 	if cue.target == "" or cue.target == cue.actor:
@@ -247,8 +324,8 @@ func _get_talk_gap(cue: ScreenplayCue) -> float:
 # any other to the middle.
 func _get_goal(cue: ScreenplayCue) -> float:
 	if cue.is_sprinting and cue.spot_id == &"":
-		return SPOTS[&"spot.far_left"] if cue.from_x > 0.0 else SPOTS[&"spot.far_right"]
-	return SPOTS.get(cue.spot_id, 0.0)
+		return _origin + (SPOTS[&"spot.far_left"] if cue.from_x > _origin else SPOTS[&"spot.far_right"])
+	return _origin + SPOTS.get(cue.spot_id, 0.0)
 
 
 # Away from who struck it, or from whoever stands nearest.
@@ -258,9 +335,9 @@ func _get_thrown_x(cue: ScreenplayCue) -> float:
 		for other: String in _x:
 			if other != cue.actor and (from == "" or from == cue.actor or absf(_x[other] - cue.from_x) < absf(_x[from] - cue.from_x)):
 				from = other
-	var from_x: float = _x.get(from, 0.0) if from != cue.actor else 0.0
+	var from_x: float = _x.get(from, _origin) if from != cue.actor else _origin
 	var way := signf(cue.from_x - from_x) if cue.from_x != from_x else -1.0
-	return cue.from_x + way * clampf(THROWN_EDGE - cue.from_x * way, 0.0, THROWN)
+	return cue.from_x + way * clampf(THROWN_EDGE - (cue.from_x - _origin) * way, 0.0, THROWN)
 
 
 func _plan_blows(cue: ScreenplayCue) -> void:
@@ -281,16 +358,16 @@ func _plan_blows(cue: ScreenplayCue) -> void:
 
 
 func _plan_entrance(cue: ScreenplayCue) -> void:
-	var usual := cue.asked_x if not is_nan(cue.asked_x) else (40.0 if not _is_taken(40.0, cue.actor) and _x.size() > 0 else -40.0)
+	var usual := cue.asked_x if not is_nan(cue.asked_x) else (40.0 if not _is_taken(_origin + 40.0, cue.actor) and _x.size() > 0 else -40.0)
 	var wanted: float = SPOTS.get(cue.spot_id, usual)
 	var from_left := wanted < 0.0 or (wanted == 0.0 and _count_side(-1.0) <= _count_side(1.0))
-	cue.from_x = -WING_X if from_left else WING_X
-	cue.to_x = _free_x(wanted, cue.actor)
+	cue.from_x = _origin + (-WING_X if from_left else WING_X)
+	cue.to_x = _free_x(_origin + wanted, cue.actor)
 	if cue.target != "":
 		_x[cue.actor] = cue.from_x
 		cue.to_x = _x_beside(cue, _get_talk_gap(cue))
 	if not is_nan(cue.asked_x):
-		cue.to_x = cue.asked_x
+		cue.to_x = _origin + cue.asked_x
 
 
 # An actor who speaks or acts without having walked in has been there
@@ -310,9 +387,10 @@ func _put_on_stage(actor_name: String, cue: ScreenplayCue) -> void:
 	var placement := Placement.new()
 	placement.actor = actor_name
 	var usual := -40.0 if _x.is_empty() else SPARE_SPOTS[0]
-	placement.x = _free_x(SPOTS.get(cue.spot_id, usual) if cue.id == &"act.stand" else usual, actor_name)
+	placement.x = _free_x(_origin + (SPOTS.get(cue.spot_id, usual) if cue.id == &"act.stand" else usual), actor_name)
 	if not is_nan(cue.asked_x) and cue.actor == actor_name and cue.id in [&"act.stand", &"act.appear"]:
-		placement.x = cue.asked_x
+		placement.x = _origin + cue.asked_x
+	placement.origin_x = _origin
 	placement.cue = cue
 	placement.time = cue.start if cue.id == &"act.appear" or _seen.get(actor_name, false) else _scene_start
 	placement.scene = _scene_count
@@ -333,10 +411,10 @@ func _free_x(wanted: float, actor_name: String) -> float:
 	if not _is_taken(wanted, actor_name):
 		return wanted
 	var spots := SPARE_SPOTS.duplicate()
-	spots.sort_custom(func(a: float, b: float) -> bool: return absf(a - wanted) < absf(b - wanted))
+	spots.sort_custom(func(a: float, b: float) -> bool: return absf(_origin + a - wanted) < absf(_origin + b - wanted))
 	for spot: float in spots:
-		if not _is_taken(spot, actor_name):
-			return spot
+		if not _is_taken(_origin + spot, actor_name):
+			return _origin + spot
 	return wanted
 
 
@@ -355,4 +433,4 @@ func _get_elbow_room(actor_name: String, other_name: String) -> float:
 
 
 func _count_side(side: float) -> int:
-	return _x.values().filter(func(x: float) -> bool: return x * side > 0.0).size()
+	return _x.values().filter(func(x: float) -> bool: return (x - _origin) * side > 0.0).size()

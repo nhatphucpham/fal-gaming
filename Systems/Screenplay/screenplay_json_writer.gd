@@ -189,8 +189,18 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step["spot"] = _say(_words.spots, cue.spot_id, line)
 	if not is_nan(cue.asked_x):
 		step["x"] = cue.asked_x
+	if cue.angle_id != &"":
+		step["angle"] = _say(_words.angles, cue.angle_id, line)
+	if cue.move_id != &"":
+		step["move"] = _say(_words.camera_moves, cue.move_id, line)
 	if cue.asked_seconds > 0.0 and cue.kind != ScreenplayCue.WAIT:
 		step["seconds"] = cue.asked_seconds
+	if cue.is_cut:
+		step["cut"] = true
+	if cue.zoom != 1.0:
+		step["zoom"] = cue.zoom
+	if cue.shift != Vector2.ZERO:
+		step["shift"] = [cue.shift.x, cue.shift.y]
 	if cue.level_id != &"level.normal":
 		step["level"] = _say(_words.levels, cue.level_id, line)
 	if cue.is_with_previous:

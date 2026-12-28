@@ -39,7 +39,7 @@ static func _paint_tail(brush: SideBrush, s: SideSubject) -> void:
 	var root := s.frame.trunk.pelvis
 	var points := PackedVector2Array()
 	for bend: Vector2 in [Vector2(-5.0, -2.0), Vector2(-11.0, 3.0), Vector2(-15.0 - lifted * 0.4, 14.0 - lifted * 0.5), Vector2(-17.0 - lifted, 25.0 - lifted + swing)]:
-		points.append(s.frame.project(root + bend, swing * (1.0 if s.is_full else 0.0) + (6.0 if s.is_full else 0.0) * bend.y / 25.0))
+		points.append(s.project.call(root + bend, swing * (1.0 if s.is_full else 0.0) + (6.0 if s.is_full else 0.0) * bend.y / 25.0))
 	var spine := SideBrush.curve(points)
 	var half := func(t: float) -> float: return 1.0 + full * sin(PI * pow(t, 0.75) * 0.94)
 	var shape := SideBrush.band(spine, half, half).get_outline()
@@ -59,8 +59,8 @@ static func _paint_quiver(brush: SideBrush, s: SideSubject) -> void:
 	const FEATHERS: float = 5.4
 	var trunk := s.frame.trunk
 	var back := deg_to_rad(trunk.lean)
-	var top := s.frame.project(trunk.neck + Vector2(-9.0, -2.0).rotated(back), 7.0)
-	var end := s.frame.project(trunk.waist + Vector2(-9.6, 2.0).rotated(back), -4.0)
+	var top: Vector2 = s.project.call(trunk.neck + Vector2(-9.0, -2.0).rotated(back), 7.0)
+	var end: Vector2 = s.project.call(trunk.waist + Vector2(-9.6, 2.0).rotated(back), -4.0)
 	var along := (top - end).normalized()
 	for aside: float in ARROWS:
 		var from := top + along.orthogonal() * aside
@@ -72,9 +72,9 @@ static func _paint_quiver(brush: SideBrush, s: SideSubject) -> void:
 static func _paint_slung_bow(brush: SideBrush, s: SideSubject) -> void:
 	var trunk := s.frame.trunk
 	var back := deg_to_rad(trunk.lean)
-	var top := s.frame.project(trunk.neck + Vector2(-10.0, -9.0).rotated(back), -9.0)
-	var middle := s.frame.project(trunk.waist + Vector2(-17.0, -6.0).rotated(back), 5.0)
-	var end := s.frame.project(trunk.pelvis + Vector2(-9.0, 9.0).rotated(back), 9.0)
+	var top: Vector2 = s.project.call(trunk.neck + Vector2(-10.0, -9.0).rotated(back), -9.0)
+	var middle: Vector2 = s.project.call(trunk.waist + Vector2(-17.0, -6.0).rotated(back), 5.0)
+	var end: Vector2 = s.project.call(trunk.pelvis + Vector2(-9.0, 9.0).rotated(back), 9.0)
 	var path := SideBrush.curve(PackedVector2Array([top, top.lerp(middle, 0.55), middle, end.lerp(middle, 0.55), end]))
 	brush.line(PackedVector2Array([top, end]), _FLETCHING, 0.7)
 	brush.line(path, SideBrush.INK, 5.0)

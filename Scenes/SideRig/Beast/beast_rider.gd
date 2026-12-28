@@ -19,6 +19,7 @@ var look: SideLook
 var face := SideFace.new()
 
 var _painter := SidePainter.new()
+var _above: AbovePainter
 ## Of the figure beside the horse: children are small.
 var _size: float
 
@@ -83,6 +84,13 @@ func get_crown() -> Vector2:
 	return motion.frame.at[SideRig.CROWN] * _size
 
 
+## Between its eyes, in the horse's units.
+func get_eyes() -> Vector2:
+	const EYES_UP: float = 0.96
+	const EYES_AHEAD: float = 4.4
+	return (motion.frame.at[SideRig.NECK].lerp(motion.frame.at[SideRig.CROWN], EYES_UP) + Vector2(EYES_AHEAD, 0.0)) * _size
+
+
 ## Where its arrow or light leaves.
 func get_launch() -> Vector2:
 	var fields := motion.frame.pose.v
@@ -106,8 +114,25 @@ func paint(pen: BeastPen, horse: CreatureMotion) -> void:
 	BeastTack.paint_stirrup(pen, motion.frame.at[SideRig.AN] * _size)
 
 
-func paint_fx(pen: BeastPen, is_front: bool) -> void:
+## The same as it is seen from above, saddle and reins apart.
+func paint_above(pen: BeastPen, view: AboveView) -> void:
+	if _above == null:
+		_above = AbovePainter.new(_painter.brush)
+	_painter.canvas = pen.canvas
+	_above.base = Transform2D(0.0, Vector2(_size, _size), 0.0, Vector2.ZERO)
+	_above.paint(motion.frame, motion.strands.points, look, face, view)
+
+
+## Where its hands are in the space of the view from above, near and far.
+func get_hands_above() -> PackedVector3Array:
+	var solid := AboveSolid.new(motion.frame)
+	return PackedVector3Array([solid.at[SideRig.HA] * _size, solid.at[SideRig.HA_B] * _size])
+
+
+func paint_fx(pen: BeastPen, is_front: bool, base := Transform2D()) -> void:
+	motion.fx.base = base
 	if is_front and motion.fx.ink == null:
 		SideTraces.paint_trail(pen.canvas, motion.trail, motion.weapon.trail_color)
 	motion.fx.paint(pen.canvas, motion, is_front)
+	motion.fx.base = Transform2D()
 	pen.leave()

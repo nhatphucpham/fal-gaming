@@ -62,7 +62,7 @@ static func _mid_hills(b: StageBrush) -> void:
 static func _mid_bamboo(b: StageBrush) -> void:
 	b.mist(-30, 24, 0.4)
 	for index: int in 46:
-		_bamboo(b, -300 + index * 13.2 + b.dice.randf_range(-4, 4), 2.0, 1.6, b.light.mid.lerp(Color("6f9a62"), 0.25))
+		StageProps.bamboo(b, -300 + index * 13.2 + b.dice.randf_range(-4, 4), 2.0, 1.6, b.light.mid.lerp(Color("6f9a62"), 0.25))
 
 
 static func _mid_river(b: StageBrush) -> void:
@@ -88,12 +88,7 @@ static func _near_pines(b: StageBrush) -> void:
 static func _near_tents(b: StageBrush) -> void:
 	b.quad(-StageBrush.REACH, -7, StageBrush.REACH * 2, 80, b.light.near)
 	for x: float in [-128.0, -66.0, 70.0, 134.0]:
-		var canvas := b.light.lit(Palette.PAPER_DARK)
-		b.poly(PackedVector2Array([Vector2(x - 31, -4), Vector2(x - 5, -50), Vector2(x + 5, -50), Vector2(x + 31, -4)]), canvas)
-		b.poly(PackedVector2Array([Vector2(x + 5, -50), Vector2(x + 31, -4), Vector2(x + 13, -4)]), canvas.darkened(0.14))
-		b.poly(PackedVector2Array([Vector2(x - 8, -4), Vector2(x, -36), Vector2(x + 8, -4)]), b.light.near.darkened(0.4))
-		b.line(Vector2(x, -50), Vector2(x, -74), b.light.lit(Palette.WOOD), 1.4)
-		b.poly(PackedVector2Array([Vector2(x, -74), Vector2(x + 17, -69), Vector2(x + 12, -65), Vector2(x + 16, -60), Vector2(x, -62)]), b.light.lit(Palette.VERMILION))
+		StageProps.tent(b, x)
 	b.lantern(-30, -30)
 	b.lantern(32, -30)
 
@@ -111,7 +106,7 @@ static func _near_fields(b: StageBrush) -> void:
 static func _near_bamboo(b: StageBrush) -> void:
 	b.quad(-StageBrush.REACH, -6, StageBrush.REACH * 2, 80, b.light.near)
 	for x: float in [-150.0, -128.0, -104.0, -84.0, -60.0, 58.0, 80.0, 96.0, 122.0, 148.0, -186.0, 184.0, 208.0, -212.0]:
-		_bamboo(b, x, 0.0, 3.4, b.light.lit(Color("5d8a4c")))
+		StageProps.bamboo(b, x, 0.0, 3.4, b.light.lit(Color("5d8a4c")))
 
 
 static func _near_woods(b: StageBrush) -> void:
@@ -163,10 +158,7 @@ static func _near_ruins(b: StageBrush) -> void:
 	b.quad(-StageBrush.REACH, -6, StageBrush.REACH * 2, 80, b.light.near)
 	var stone := b.light.lit(Color("8a867d"))
 	for column: Vector2 in [Vector2(-136, 80), Vector2(-98, 44), Vector2(-66, 66), Vector2(70, 34), Vector2(100, 76), Vector2(140, 52)]:
-		b.quad(column.x - 7, -column.y, 14, column.y, stone)
-		b.quad(column.x + 2, -column.y, 5, column.y, stone.darkened(0.16))
-		b.quad(column.x - 10, -6, 20, 6, stone.darkened(0.1))
-		b.poly(PackedVector2Array([Vector2(column.x - 7, -column.y + 1), Vector2(column.x - 2, -column.y - 6), Vector2(column.x + 2, -column.y - 1), Vector2(column.x + 7, -column.y + 1)]), stone)
+		StageProps.broken_column(b, column.x, column.y)
 	b.quad(-140, -86, 46, 8, stone.darkened(0.06))
 	for spark: int in 5:
 		b.oval(Vector2(-40 + spark * 22, -3), Vector2(8, 4), stone.darkened(0.2))
@@ -178,6 +170,9 @@ static func _far_hall(b: StageBrush) -> void:
 	b.quad(-StageBrush.REACH, -330, StageBrush.REACH * 2, 640, b.light.lit(Color("5a2a26")))
 	for index: int in 23:
 		b.quad(-264 + index * 24.0, -330, 2.0, 330, b.light.lit(Color("7a3a30")))
+	# Over it the eaves, for a camera that looks up.
+	b.quad(-StageBrush.REACH, -368, StageBrush.REACH * 2, 34, b.light.lit(Color("3f4a58")))
+	b.quad(-StageBrush.REACH, -338, StageBrush.REACH * 2, 9, b.light.lit(Palette.GOLD).darkened(0.2))
 	b.disc(Vector2(0, -72), 30, b.light.lit(Palette.GOLD))
 	b.disc(Vector2(0, -72), 27, b.light.lit(Color("8c2f26")))
 	for index: int in 8:
@@ -196,9 +191,7 @@ static func _mid_hall(b: StageBrush) -> void:
 
 static func _near_columns(b: StageBrush) -> void:
 	for x: float in [-182.0, -112.0, 112.0, 182.0]:
-		b.quad(x - 10, -330, 20, 332, b.light.lit(Color("a8382a")))
-		b.quad(x + 3, -330, 7, 332, b.light.lit(Color("842a20")))
-		b.quad(x - 12, -10, 24, 12, b.light.lit(Color("bfa77c")))
+		StageProps.palace_column(b, x)
 	b.lantern(-62, -84)
 	b.lantern(62, -84)
 
@@ -258,18 +251,3 @@ static func _ground_bank(b: StageBrush) -> void:
 	b.floor_plane(b.light.lit(Color("b3a274")), -5.0)
 	b.stones(44, b.light.lit(Color("8d8672")))
 	b.grass(20, b.light.near.lerp(b.light.ground, 0.4))
-
-
-static func _bamboo(b: StageBrush, x: float, y: float, width: float, color: Color) -> void:
-	var lean := b.dice.randf_range(-10, 10)
-	var from := Vector2(x, y)
-	for joint: int in 13:
-		var to := Vector2(x + lean * pow((joint + 1) / 13.0, 2.0) * 2.0, y - (joint + 1) * 24.0)
-		b.line(from + Vector2(0, -0.6), to, color, width)
-		b.line(to + Vector2(-width * 0.7, 0), to + Vector2(width * 0.7, 0), color.darkened(0.25), 0.8)
-		if joint > 2 and joint % 2 == 0:
-			for leaf: int in 3:
-				var tip := to + Vector2.from_angle(b.dice.randf_range(0.2, 2.9)) * b.dice.randf_range(9, 17)
-				var side := (tip - to).orthogonal().normalized() * 1.5
-				b.poly(PackedVector2Array([to, to.lerp(tip, 0.4) + side, tip, to.lerp(tip, 0.4) - side]), color.lightened(0.06))
-		from = to

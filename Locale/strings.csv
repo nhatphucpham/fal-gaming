@@ -124,6 +124,12 @@ STUDIO_STEP_WAIT,Khoảng nghỉ,Pause
 STUDIO_WHO,Ai,Who
 STUDIO_WITH_WHOM,Với ai,With whom
 STUDIO_AT_WHOM,Vào ai,On whom
+STUDIO_ANGLE,Quay từ,Seen from
+STUDIO_CAMERA_MOVE,Chuyển động máy,Camera move
+STUDIO_ZOOM,Phóng,Zoom
+STUDIO_SHIFT_ACROSS,Lệch sang phải,Shift right
+STUDIO_SHIFT_DOWN,Lệch xuống,Shift down
+STUDIO_CUT,Cắt thẳng tới góc này,Cut straight to it
 STUDIO_WHERE,Chỗ,Where
 STUDIO_MOOD,Cảm xúc,Mood
 STUDIO_WORDS,Lời,Words

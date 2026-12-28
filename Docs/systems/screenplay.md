@@ -69,7 +69,8 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Đám đông:` | Small people in the background: how many (up to 40), who (`dân làng`, `lính`, `trẻ con`, `người thành phố`) and what they do (`đi lại`, `đi ngang qua`, `đứng xem`, `chạy loạn`, `chạy trốn`, `tản đi`), each of which may be left out: `Đám đông: 20 dân làng đi lại`, later `Đám đông: chạy trốn` |
 | `Đàn thú:` | The same for animals: any animal (`Đàn thú: 8 con nai gặm cỏ`, `12 con ngựa chạy trốn`) or a mixed herd (`thú rừng`, `hươu nai`, `gia súc`, `gia cầm`). `Đàn thú: 6 con cò bay qua` is a flock in the sky. People, a herd and a flock can be on stage together; without a name it means the animals that are there |
 | `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
-| `Máy quay:` | `cận <tên>`, `toàn cảnh`, `tự động`... |
+| `Máy quay:` | A shot (`toàn cảnh`, `trung cảnh`, `cận`, `cận mặt`, `cận mắt`, `bầu trời`, `giữ khung`) of a character, and in any order: from where (`từ trước mặt`, `sau lưng`, `góc chếch`, `trên cao`, `trên trời`, `dưới lên`), a move (`đẩy vào`, `kéo ra`, `lia trái`, `lia phải`, `ngước lên`, `hạ xuống`, `đi theo`, `lướt tới`, `cầm tay`), `trong <số> giây` for the move, `cắt thẳng`, `phóng 1.3` (times as close), `lệch 10 -5` (hundredths of the frame, right and down). It stays until the next one; `tự động` lets the engine film |
+| `<tên> đi dọc đường`, `chạy dọc đường` | A long walk the camera goes along with, `sang trái` to the left. Written again after a `Máy quay:` line it goes on, seen from the new angle |
 | `Chữ:` | A title card |
 | `Lời dẫn:` | The narrator (Thiện Minh, or `(giọng ...)`) |
 | `Chờ:` | Seconds of nothing |
@@ -93,6 +94,9 @@ its problem and opens as text.
 
 Scripts also come from templates and from JSON, written by hand or by an AI
 agent: see [Screenplays for agents](screenplay_agents.md).
+
+A camera line is read and written by `ScreenplayCameraWords`, so the parser,
+the writer and the form agree on its parts.
 
 ## Data
 
