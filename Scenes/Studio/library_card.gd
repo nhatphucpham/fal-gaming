@@ -21,11 +21,11 @@ var _picture: StillPicture
 
 
 ## `shape`: the still's width by its height.
-static func make_pictured(title: String, order: StillPainter.Order, shape: float, action: Callable) -> LibraryCard:
+static func make_pictured(title: String, order: StillPainter.Order, shape: float, action: Callable, ground: Color = StudioTheme.GROUND) -> LibraryCard:
 	var card := LibraryCard.new()
 	card._set_up(action)
 	card.tooltip_text = title
-	card._picture = StillPicture.new(order)
+	card._picture = StillPicture.new(order, ground)
 	card.add_child(card._picture)
 	card._picture.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	var label := card._make_name(title)

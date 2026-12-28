@@ -69,7 +69,7 @@ func _add_grid() -> GridContainer:
 func _make_card(script: String, other_title: String, action: Callable) -> LibraryCard:
 	var play := ScreenplayParser.parse(script)
 	var title := play.title if play.title != "" else other_title
-	return LibraryCard.make_pictured(title, StillPainter.Order.new(script, StillPainter.Moment.POSTER), WIDE, action)
+	return LibraryCard.make_pictured(title, StillPainter.Order.new(script, StillPainter.Moment.POSTER), WIDE, action, StudioTheme.PANEL)
 
 
 func _fit_grids() -> void:
