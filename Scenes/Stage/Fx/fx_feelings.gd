@@ -1,32 +1,35 @@
 class_name FxFeelings
 extends RefCounted
 ## Paints feelings around the crown of a head: with the signs of comics when
-## a script asks for them by name, and quieter (`FxShot.is_quiet`), as breath,
-## a drop, a shadow, when they come by themselves. Each has three forms.
+## a script asks for them by name, and quieter (`FxShot.is_quiet`), as a small
+## vein, a drop, a few motes, when they come by themselves. Each has three forms.
 
 const _HEARTS: Array[Color] = [Color("ff5f86"), Color("ff8fab"), Color("e8365f")]
 const _HEART := "M0 7Q-10.5-0.6-7-6.2Q-3-10 0-5Q3-10 7-6.2Q10.5-0.6 0 7Z"
 const _DROP := "M0-8Q5.4-0.6 4.4 3Q3.4 7.6 0 7.6Q-3.4 7.6-4.4 3Q-5.4-0.6 0-8Z"
 
 
-## A swollen vein, two of them, or one with heat off the head. Nothing goes
-## out to both sides of the head: that reads as a pair of wings.
+## One swollen vein or two, on a face gone red (`get_flush`). No smoke: breath
+## and heat did not read as anger. Nothing goes out to both sides of the
+## head: that reads as a pair of wings.
 func anger(pen: FxPen, p: FxShot) -> void:
 	var form := p.get_form(3)
 	if p.is_quiet:
-		match form:
-			0:
-				_breathe(pen, p, Color(0.93, 0.9, 0.93, 0.7), 2)
-			1:
-				_paint_vein(pen, p, Vector2(-7, -3), 0.38)
-			_:
-				_paint_heat(pen, p)
+		if form != 1:
+			_paint_vein(pen, p, Vector2(-8, -7), 0.34)
+		if form != 0:
+			_paint_vein(pen, p, Vector2(4, -9), 0.26 if form == 1 else 0.2)
 		return
 	_paint_vein(pen, p, Vector2(17, -19), 0.75)
-	if form == 1:
-		_paint_vein(pen, p, Vector2(28, -9), 0.4)
-	elif form == 2:
-		_paint_heat(pen, p)
+	if form != 0:
+		_paint_vein(pen, p, Vector2(28, -9) if form == 1 else Vector2(29, -27), 0.4)
+
+
+## How red the face is, 0..1: up at once, calm again as the effect ends. In
+## steps, so that a face that stays as red is not painted again.
+static func get_flush(p: FxShot) -> float:
+	const STEP: float = 0.1
+	return snappedf(FxPen.part(p.time, 0.0, 0.35) * (1.0 - FxPen.part(p.time, p.seconds - 0.5, p.seconds)), STEP)
 
 
 # Breath out of the nose, `times` in all.
@@ -39,25 +42,6 @@ func _breathe(pen: FxPen, p: FxShot, color: Color, times: int) -> void:
 		for index: int in 5:
 			var far := (6.0 + 5.0 * index) * FxPen.out(u)
 			pen.haze(NOSE + Vector2(far, far * 0.25 - 5.0 * u * u + 1.5 * (FxPen.rnd(index) - 0.5)), 4.0 + 6.0 * u + index * 0.7, color, color.a * FxPen.swell(u))
-
-
-# Thin dark red wisps climbing off the top of the head.
-func _paint_heat(pen: FxPen, p: FxShot) -> void:
-	const STEPS: int = 10
-	var t := p.time
-	var shown := FxPen.swell(t / p.seconds)
-	for index: int in 6:
-		var s := fposmod(t * 0.8 + FxPen.rnd(index), 1.0)
-		var root := Vector2(-11.0 + 4.4 * index, -10.0 - 12.0 * s)
-		var left := PackedVector2Array()
-		var right := PackedVector2Array()
-		for step: int in STEPS + 1:
-			var u := float(step) / STEPS
-			var x := root.x + sin(u * 4.0 + t * 5.0 + index * 2.0) * 2.6
-			var half := 1.1 * FxPen.swell(u)
-			left.append(Vector2(x - half, root.y - 13.0 * u))
-			right.append(Vector2(x + half, root.y - 13.0 * u))
-		pen.strip(left, right, Color(p.colors[2], 0.6 * shown * FxPen.swell(s)))
 
 
 func _paint_vein(pen: FxPen, p: FxShot, spot: Vector2, size: float) -> void:

@@ -21,6 +21,8 @@ enum {
 const INK := Color("21162b")
 const EYE_WHITE := Color("fffaf2")
 const BLUSH := Color("ec5c5c")
+## What skin turns towards in anger.
+const FLUSH := Color("d3241c")
 const CAST := Color("210e32")
 const MOUTH := Color("7c2233")
 const TONGUE := Color("d9736f")

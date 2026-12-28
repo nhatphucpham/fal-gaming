@@ -224,6 +224,12 @@ func set_gone(part: float) -> void:
 	dissolve(figure, part)
 
 
+func set_flush(part: float) -> void:
+	if figure.face.flush != part:
+		figure.face.flush = part
+		_is_dirty = true
+
+
 func set_eyes(eyes_id: StringName) -> void:
 	figure.face.eyes_id = eyes_id
 	_is_dirty = true
