@@ -19,18 +19,21 @@ enum Moment {
 }
 
 const BUDGET_MSEC: float = 6.0
-## Kept painted, the latest used last.
-const MAX_KEPT: int = 400
-## Painted larger than shown, for smooth edges.
-const SHARPNESS: float = 2.0
-const MAX_SIDE: int = 1024
+## What the pictures kept may take, the latest used last.
+const MAX_KEPT_BYTES: int = 48 << 20
+## Painted larger than shown, for smooth edges, and kept as large as shown.
+const SHARPNESS: int = 2
+const MAX_SIDE: int = 512
 ## A camera has come to rest by then.
 const SHOT_SEC: float = 1.5
 const LOOK_SEC: float = StageView.SCENE_FADE_SEC + 0.1
+## The stage is put away this long after the last picture.
+const REST_MSEC: int = 2000
 
 static var instance: StillPainter
 
 static var _kept: Dictionary[String, Texture2D] = {}
+static var _kept_bytes: int = 0
 
 
 class Order:
@@ -45,10 +48,18 @@ class Order:
 		key = "%d %s" % [moment, film_text]
 
 
-## Nothing is painted meanwhile.
+## Nothing is painted meanwhile, and nothing kept for it.
 var is_held: bool = false:
 	set(value):
+		if is_held == value:
+			return
 		is_held = value
+		if is_held:
+			if _current != null:
+				_waiting.push_front(_current)
+				_current = null
+				_is_shot = false
+			_put_away()
 		_wake()
 
 var _waiting: Array[StillPicture] = []
@@ -58,6 +69,7 @@ var _is_shot: bool = false
 var _alone: String = ""
 var _stage: StageView
 var _viewport: SubViewport
+var _last_used: int = 0
 
 
 func _init() -> void:
@@ -78,6 +90,14 @@ func _set_up() -> void:
 	add_child(_viewport)
 
 
+# A stage holds the scenery and the figures of what it showed last.
+func _put_away() -> void:
+	if _viewport != null:
+		_viewport.queue_free()
+		_viewport = null
+		_stage = null
+
+
 func _enter_tree() -> void:
 	instance = self
 
@@ -87,7 +107,8 @@ func _exit_tree() -> void:
 		instance = null
 
 
-## The picture of `order` if it is painted already, else null.
+## The picture of `order` if it is painted already, else null. It may be
+## smaller than it is shown now.
 static func find(order: Order) -> Texture2D:
 	var picture: Texture2D = _kept.get(order.key)
 	if picture != null:
@@ -113,7 +134,7 @@ func forget(picture: StillPicture) -> void:
 
 
 func _wake() -> void:
-	set_process(not is_held and (_current != null or not _waiting.is_empty()))
+	set_process(not is_held and (_current != null or not _waiting.is_empty() or _viewport != null))
 
 
 func _process(_delta: float) -> void:
@@ -138,20 +159,24 @@ func _begin_next() -> void:
 		if not picture.is_in_sight():
 			continue
 		_waiting.erase(picture)
-		if find(picture.order) != null:
-			picture.show_picture(find(picture.order))
-			return
+		var painted := find(picture.order)
+		if painted != null:
+			picture.show_picture(painted)
+			if picture.is_sharp():
+				return
 		_current = picture
 		_open(picture)
 		return
+	if Time.get_ticks_msec() - _last_used > REST_MSEC:
+		_put_away()
 
 
 func _open(picture: StillPicture) -> void:
 	if _stage == null:
 		_set_up()
-	var shown := picture.size * picture.get_viewport().get_final_transform().get_scale().x
-	var sharpness := minf(SHARPNESS, MAX_SIDE / maxf(shown.x, shown.y))
-	_viewport.size = Vector2i((shown * sharpness).round()).max(Vector2i.ONE)
+	var shown := picture.get_shown_size()
+	var side := maxf(shown.x, shown.y)
+	_viewport.size = Vector2i((shown * minf(1.0, MAX_SIDE / side)).round()).max(Vector2i.ONE) * SHARPNESS
 	_viewport.size_2d_override = Vector2i(picture.size)
 	_stage.size = picture.size
 	var play := ScreenplayParser.parse(picture.order.film_text)
@@ -183,16 +208,35 @@ func _find_moment(moment: Moment) -> float:
 
 
 func _keep() -> void:
+	_last_used = Time.get_ticks_msec()
+	# Put away before it was drawn, for a film.
+	if not _is_shot:
+		return
 	var image := _viewport.get_texture().get_image()
 	if _current == null or image == null or image.is_empty():
 		_current = null
 		_wake()
 		return
-	image.generate_mipmaps()
-	var picture := ImageTexture.create_from_image(image)
-	_kept[_current.order.key] = picture
-	while _kept.size() > MAX_KEPT:
-		_kept.erase(_kept.keys()[0])
-	_current.show_picture(picture)
+	image.shrink_x2()
+	_remember(_current.order.key, ImageTexture.create_from_image(image))
+	_current.show_picture(_kept[_current.order.key])
 	_current = null
 	_wake()
+
+
+static func _remember(key: String, picture: Texture2D) -> void:
+	_forget(key)
+	_kept[key] = picture
+	_kept_bytes += _count_bytes(picture)
+	while _kept_bytes > MAX_KEPT_BYTES and _kept.size() > 1:
+		_forget(_kept.keys()[0])
+
+
+static func _forget(key: String) -> void:
+	if _kept.has(key):
+		_kept_bytes -= _count_bytes(_kept[key])
+		_kept.erase(key)
+
+
+static func _count_bytes(picture: Texture2D) -> int:
+	return picture.get_width() * picture.get_height() * 4

@@ -268,6 +268,8 @@ nothing). The app runs as a web build on iPhones and weak Windows PCs; see
   `RenderingServer.canvas_item_add_triangle_array`), not one
   `draw_colored_polygon` or `draw_polyline` each: every such call is its
   own draw call.
+- What is heavy to paint and shown more than once is one shared mesh. What
+  is painted for a page is let go with it; caches have a limit in bytes.
 - Hidden or off-screen nodes are not visible and do not process
   (`visible = false`, `process_mode = PROCESS_MODE_DISABLED`); fading to
   alpha 0 or sliding away is not hiding.

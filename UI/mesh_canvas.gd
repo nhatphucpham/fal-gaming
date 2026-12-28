@@ -62,6 +62,27 @@ func commit(item: RID) -> void:
 	_indices.clear()
 
 
+## Adds what was recorded to `mesh` as one more surface and clears the
+## recording. A mesh can be drawn by several canvas items and many times. It
+## takes half the memory commit() does, as its colours are kept as bytes.
+func add_to(mesh: ArrayMesh) -> void:
+	if not _indices.is_empty():
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = _points
+		arrays[Mesh.ARRAY_COLOR] = _colors
+		arrays[Mesh.ARRAY_INDEX] = _indices
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_points = PackedVector2Array()
+	_colors = PackedColorArray()
+	_indices = PackedInt32Array()
+
+
+## Corners recorded so far.
+func get_point_count() -> int:
+	return _points.size()
+
+
 ## Triangles recorded so far (for tests).
 func get_triangle_count() -> int:
 	return _indices.size() / 3
@@ -79,6 +100,73 @@ func draw_colored_polygon(points: PackedVector2Array, color: Color) -> void:
 		_colors.append(color)
 	for index: int in triangles:
 		_indices.append(base + index)
+
+
+## A polygon with a soft edge: looks like draw_colored_polygon() and an
+## antialiased draw_polyline() round it in the same colour, in less than half
+## the triangles, because nothing is painted twice. For see-through colours,
+## where painting twice shows, and thin shapes, use those two.
+func draw_soft_polygon(points: PackedVector2Array, color: Color, width: float) -> void:
+	var path := _without_repeats(points)
+	var count := path.size()
+	if count < 3:
+		return
+	var turn := 0.0
+	for index: int in count:
+		turn += path[index - 1].cross(path[index])
+	# The miters point to the left of the way round.
+	var out := maxf(width, 1.0) / 2.0 * (-1.0 if turn > 0.0 else 1.0)
+	var soft := out + FEATHER_PX * signf(out)
+	var offsets := _miter_offsets(path, true)
+	var rim := PackedVector2Array()
+	var hem := PackedVector2Array()
+	var is_folded := false
+	for index: int in count:
+		rim.append(path[index] + offsets[index] * out)
+		hem.append(path[index] + offsets[index] * soft)
+		is_folded = is_folded or index > 0 and (rim[index] - rim[index - 1]).dot(path[index] - path[index - 1]) <= 0.0
+	is_folded = is_folded or (rim[0] - rim[-1]).dot(path[0] - path[-1]) <= 0.0
+	# Filled up to the rim, unless that crosses itself in a narrow corner:
+	# then up to the path, with a band round it.
+	var triangles := PackedInt32Array() if is_folded else _triangulate_simple(rim)
+	var rings: Array[PackedVector2Array] = [rim]
+	if triangles.is_empty():
+		triangles = Geometry2D.triangulate_polygon(path)
+		rings.push_front(path)
+		if triangles.is_empty():
+			return
+	var base := _points.size()
+	for ring: PackedVector2Array in rings:
+		_points.append_array(ring)
+	_points.append_array(hem)
+	var colors := PackedColorArray()
+	colors.resize(count * rings.size())
+	colors.fill(color)
+	_colors.append_array(colors)
+	colors.resize(count)
+	colors.fill(Color(color, 0.0))
+	_colors.append_array(colors)
+	for index: int in triangles:
+		_indices.append(base + index)
+	for ring: int in rings.size():
+		var before := base + (ring + 1) * count - 1
+		for here: int in range(base + ring * count, base + (ring + 1) * count):
+			_indices.append_array([before, before + count, here + count, before, here + count, here])
+			before = here
+
+
+# The triangles of a polygon, none when it crosses itself: they would then
+# cover more than it does.
+static func _triangulate_simple(points: PackedVector2Array) -> PackedInt32Array:
+	var triangles := Geometry2D.triangulate_polygon(points)
+	var covered := 0.0
+	for index: int in range(0, triangles.size(), 3):
+		var corner := points[triangles[index]]
+		covered += absf((points[triangles[index + 1]] - corner).cross(points[triangles[index + 2]] - corner))
+	var area := 0.0
+	for index: int in points.size():
+		area += points[index - 1].cross(points[index])
+	return triangles if absf(covered - absf(area)) <= 0.001 * covered else PackedInt32Array()
 
 
 func draw_circle(center: Vector2, radius: float, color: Color, filled: bool = true, width: float = -1.0, antialiased: bool = false) -> void:

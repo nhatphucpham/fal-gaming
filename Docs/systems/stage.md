@@ -143,6 +143,12 @@ the studio or filmed to an MP4. It decides nothing about a story.
   goes on with what it does and the camera comes closer.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
+- A layer of the backdrop is painted once for a place and an hour, into one mesh
+  which its repeats on a long walk share, and kept until the place changes
+  (`StageBackdrop._get_scenery`).
+- What is filmed of a crowd is kept while the same film is opened again after
+  a change, and forgotten when a film without those people opens
+  (`StageCrowd.open_film`).
 - A crowd is chance with a seed: everyone's walks, stops and gestures come
   from dice of their own and depend on the time alone, so a film and a jump
   into it show the same people at the same places. Named before anything else

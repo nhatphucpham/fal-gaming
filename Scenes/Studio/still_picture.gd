@@ -5,6 +5,8 @@ extends Control
 
 const RADIUS: float = 10.0
 const CORNER_POINTS: int = 5
+## Shown larger than this many times its size, it is painted again.
+const MAX_STRETCH: float = 1.15
 
 var order: StillPainter.Order:
 	set(value):
@@ -23,7 +25,8 @@ func _init(new_order: StillPainter.Order, ground: Color = StudioTheme.GROUND) ->
 	_ground = ground
 	order = new_order
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	resized.connect(_ask)
 
 
 func _enter_tree() -> void:
@@ -36,8 +39,21 @@ func _exit_tree() -> void:
 
 
 func _ask() -> void:
-	if _texture == null and is_inside_tree() and StillPainter.instance != null:
+	if is_inside_tree() and not is_sharp() and StillPainter.instance != null:
 		StillPainter.instance.ask(self)
+
+
+## In pixels of the screen.
+func get_shown_size() -> Vector2:
+	return size * get_viewport().get_final_transform().get_scale().x
+
+
+## Whether it is painted, and large enough for how it is shown.
+func is_sharp() -> bool:
+	if _texture == null:
+		return false
+	var shown := get_shown_size()
+	return minf(maxf(shown.x, shown.y), StillPainter.MAX_SIDE) <= maxf(_texture.get_width(), _texture.get_height()) * MAX_STRETCH
 
 
 ## Whether the window shows any of it.

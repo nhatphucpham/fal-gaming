@@ -27,7 +27,9 @@ plays, writes and hands out films. It performs nothing itself (see
   is the tab with the script itself. `FilmAdder` writes what was picked into
   the script.
 - `StillPainter` paints the little pictures (`StillPicture`) with a stage of
-  its own, one after the other.
+  its own, one after the other. They are kept as large as they are shown, up
+  to `MAX_KEPT_BYTES`, and painted again where they are shown larger. The
+  stage is put away when nothing is left to paint or a film plays.
 - `Inspector` shows the chosen character (`ActionGrid`, the place), step
   (`StepFields`) or, with nothing chosen, the scene. The same `StudioFields`
   stand on a page of their own as a `StudioForm`.
@@ -47,7 +49,8 @@ plays, writes and hands out films. It performs nothing itself (see
   new ones. `CharacterShelf` keeps the writer's own in `user://characters.txt`,
   one "Nhân vật" line each. `ActionPreview`
   writes the little script for each action, `CharacterPicker` with
-  `CharacterCard` offers the characters by their looks, `CharacterSamples`
+  `CharacterCard` offers the characters by their looks (only the cards in
+  sight have a figure), `CharacterSamples`
   (`Data/Screenplay/samples.tres`) says who there is.
 - `StudioTheme` (colours, fonts, control styles), `StudioIcons` (SVG paths) and
   `StudioKit` (buttons, chips, switches, rows).

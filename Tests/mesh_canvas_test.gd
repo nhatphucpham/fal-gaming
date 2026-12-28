@@ -20,7 +20,7 @@ func _initialize() -> void:
 
 func _run() -> bool:
 	return _check_shapes() and _check_line() and _check_outline() and _check_commit() \
-		and _check_dashes() and _check_multiline() and _check_open()
+		and _check_soft_polygon() and _check_mesh() and _check_dashes() and _check_multiline() and _check_open()
 
 
 func _fail(message: String) -> bool:
@@ -96,6 +96,47 @@ func _check_outline() -> bool:
 	# 10 px: 12 segments, a closed ring of 12 quads.
 	if canvas.get_triangle_count() != 24:
 		return _fail("a 10-px circle outline should be 12 quads, got %d triangles" % canvas.get_triangle_count())
+	return true
+
+
+# Covers what the polygon and its antialiased outline cover, once.
+func _check_soft_polygon() -> bool:
+	var square := PackedVector2Array([Vector2(0, 0), Vector2(20, 0), Vector2(20, 20), Vector2(0, 20)])
+	var backwards := square.duplicate()
+	backwards.reverse()
+	for points: PackedVector2Array in [square, backwards]:
+		var canvas := MeshCanvas.new()
+		canvas.draw_soft_polygon(points, Color.RED, 1.0)
+		# 2 inside, 2 a side for the soft edge.
+		if canvas.get_triangle_count() != 10:
+			return _fail("a soft square should be 10 triangles, got %d" % canvas.get_triangle_count())
+		var bounds := Rect2(canvas._points[0], Vector2.ZERO)
+		for index: int in canvas._points.size():
+			bounds = bounds.expand(canvas._points[index])
+			var is_edge := not Rect2(-0.6, -0.6, 21.2, 21.2).has_point(canvas._points[index])
+			if is_edge != is_zero_approx(canvas._colors[index].a):
+				return _fail("only the outer edge of a soft polygon is clear")
+		if not bounds.is_equal_approx(Rect2(-1.5, -1.5, 23, 23)):
+			return _fail("a soft square should reach 1.5 past its corners, got %s" % bounds)
+	# Its rim crosses itself in the slit, which has to stay as it is.
+	var slit := PackedVector2Array([Vector2(0, 0), Vector2(9.8, 0), Vector2(9.9, 15), Vector2(10.1, 15), Vector2(10.2, 0), Vector2(20, 0), Vector2(20, 20), Vector2(0, 20)])
+	var narrow := MeshCanvas.new()
+	narrow.draw_soft_polygon(slit, Color.RED, 1.0)
+	if narrow.get_triangle_count() != 6 + 8 * 4:
+		return _fail("a polygon with a slit is filled up to its path, with a band round it, got %d" % narrow.get_triangle_count())
+	return true
+
+
+func _check_mesh() -> bool:
+	var canvas := MeshCanvas.new()
+	var mesh := ArrayMesh.new()
+	canvas.add_to(mesh)
+	if mesh.get_surface_count() != 0:
+		return _fail("nothing recorded adds nothing to a mesh")
+	canvas.draw_rect(Rect2(0, 0, 10, 10), Color.WHITE)
+	canvas.add_to(mesh)
+	if mesh.get_surface_count() != 1 or mesh.surface_get_array_index_len(0) != 6 or canvas.get_triangle_count() != 0 or canvas.get_point_count() != 0:
+		return _fail("add_to() hands over what was recorded and clears it")
 	return true
 
 

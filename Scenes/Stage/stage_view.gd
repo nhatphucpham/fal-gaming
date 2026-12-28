@@ -113,6 +113,7 @@ func open(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream]
 	_play = screenplay
 	_voices = voices
 	timeline = StageTimeline.new(screenplay, _get_voice_seconds)
+	_crowd.open_film(screenplay)
 	rewind()
 
 
