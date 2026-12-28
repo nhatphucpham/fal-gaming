@@ -1,6 +1,6 @@
 class_name SoundData
 extends Resource
-## One sound the game can play by id: its stream, loudness and whether it
+## One sound played by id: its stream, loudness and whether it
 ## is a music loop. An entry of the SoundBank in Data/Audio/sounds.tres.
 
 ## Stable id (`ui_tap`, `music_prep`); presentation code plays it by this.

@@ -6,10 +6,10 @@ extends Node
 ## losing focus is not hidden). While hidden the SceneTree is paused and
 ## every sound is held; once visible again the tree unpauses one frame
 ## later, so the first long frame does not reach timers, tweens or the
-## battle clock. It also owns the power-saving switch (low processor mode)
-## that a battle turns off while it plays. See Docs/systems/app_lifecycle.md.
+## film. It also owns the power-saving switch (low processor mode)
+## that a film turns off while it plays. See Docs/systems/app_lifecycle.md.
 ## [codeblock]
-## AppLifecycleService.hold_full_frame_rate(self, true)   # a battle starts
+## AppLifecycleService.hold_full_frame_rate(self, true)   # a film starts
 ## AppLifecycle.set_hidden(true)                          # tests
 ## [/codeblock]
 
@@ -45,7 +45,7 @@ var _document: JavaScriptObject
 var _on_visibility_change: JavaScriptObject
 
 
-## Asks for every frame to be drawn while `holder` needs it (a battle
+## Asks for every frame to be drawn while `holder` needs it (a film
 ## playing), or gives that back; power saving returns when no one holds.
 static func hold_full_frame_rate(holder: Object, is_held: bool) -> void:
 	if instance != null:
@@ -124,7 +124,7 @@ func is_power_saving() -> bool:
 
 
 # The only place that switches low processor mode. On desktop it sleeps
-# part of every frame, which a battle cannot spare; idle screens gain.
+# part of every frame, which a film cannot spare; idle screens gain.
 func _apply_power_mode() -> void:
 	OS.low_processor_usage_mode = is_power_saving_wanted and _full_frame_holders.is_empty()
 

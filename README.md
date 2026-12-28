@@ -1,36 +1,16 @@
 # Falemag
 
-Falemag is a 2D engine built with Godot 4.7.2 that performs screenplays:
-write a script in plain Vietnamese and its characters act, fight and speak
-it, with effects, sound and voices, on screen in the studio ("Xưởng phim",
-the first screen) or made into a video with "Xuất phim" (on
-a server, with `Tools/render_screenplay.py`). See
+Falemag is a 2D film studio built with Godot 4.7.2 that performs screenplays:
+write a script in plain Vietnamese, or put one together from the library, and
+its characters act, fight and speak it, with effects, sound and voices. The
+studio ("Xưởng phim") runs on Windows, as a web page and on phones, and makes
+video files of the films ("Xuất phim"); `Tools/render_screenplay.py` does so
+on a server. See [Studio](Docs/systems/studio.md) for the app,
 [Screenplay](Docs/systems/screenplay.md) for the format and
 [Stage](Docs/systems/stage.md) for the performance.
 
-The games it grew from are no longer reached from the app; their code is
-still here. They target low-end PCs and mobile phones.
-
-The games are at an early stage: a C++ GDExtension with a fixed-step clock
-and a deterministic battle core (classes, units and rules as data under
-`Data/`), and a first playable run made for a phone held upright. From the
-title screen, a run is 12 stages: in each preparation buy units from a shop
-of five, keep them on a bench, place them on your half of the 7 x 8 board
-and merge three copies into a stronger star, then press **Ra trận** and
-watch the battle at x1, x2 or x4. Wins give gold and supply, losses cost
-morale, and wins in a row pay a streak bonus; after each stage pick a
-reward, and after stages 2, 4, 6, 8 and 10 a road encounter offers two
-choices (gold, supply, morale, a free unit, free refreshes or a bet). The run is saved as you play (every
-change in the preparation, each battle result and reward) and can be
-continued. Class and race milestones, formations and Hợp Lực make the
-line-up's shape matter; Kỳ Ngộ, shown in a cutscene, lets a milestone
-family be lowered or mutated during the run, and stage 12 is the boss Cự
-Nham, which turns to stone when skills come too fast. There are sound
-effects, two music loops and a mute button, and "Cách chơi" gives four
-tips. The sandbox, with the full roster and no economy, is still on the
-title screen. Text is in Vietnamese. There are headless tests, a balance
-bot, Windows, Android and Web export presets, and CI. The story is a short
-scene before the boss; the rest is not yet written.
+The app's text is in Vietnamese. There are headless tests, Windows, Android
+and Web export presets, and CI.
 
 ## Requirements
 
@@ -104,13 +84,7 @@ first. `git status` should then show no deleted or modified files.
 
 The script checks Godot, Git LFS, the submodule, Python and SCons, builds the
 C++ extension, imports the project, runs every test in `Tests/` and then
-opens the editor (leave out `editor` to skip that). The tactics tests
-include `tactics_brain_test.gd` (soldiers' and the AI's choices),
-`tactics_vision_test.gd` (fog of war, weather and night),
-`tactics_site_test.gd` (villages, shrines, camps and strongholds),
-`tactics_objective_test.gd` (the five objective kinds and side goals),
-`tactics_world_test.gd` (the world map, Auto, markets and bonds) and
-`tactics_feel_test.gd` (zoom, pan, drag, auto end and tap counts). When a setup step fails it
+opens the editor (leave out `editor` to skip that). When a setup step fails it
 stops and says how to fix it; failed tests are listed at the end. It finds
 Godot in `C:\Godot`, on `PATH`, or in `Program Files\Godot`, Downloads or
 Desktop; to use another
@@ -139,7 +113,7 @@ Get-ChildItem Tests\*_test.gd | ForEach-Object {
 
 The build must succeed and write
 `bin\libfalemag.windows.template_debug.x86_64.dll` before the import;
-without it the tests report that `SimClock` is missing. Use `Set-Content`
+without it the tests report that `ShapeCanvas` is missing. Use `Set-Content`
 rather than `echo ... >`, which writes UTF-16 in Windows PowerShell. The last
 line opens the editor and waits until you close it.
 
@@ -176,18 +150,13 @@ Git.
 - [Architecture](Docs/architecture.md)
 - [Coding conventions](Docs/conventions.md): rules for every change
 - [System doc template](Docs/systems/_template.md)
-- Systems: [Screenplay](Docs/systems/screenplay.md),
+- Systems: [Screenplay](Docs/systems/screenplay.md), [Studio](Docs/systems/studio.md),
   [Screenplays for agents](Docs/systems/screenplay_agents.md),
-  [Stage](Docs/systems/stage.md), [Side rig](Docs/systems/side_rig.md), [Beasts](Docs/systems/beasts.md), [SimClock](Docs/systems/sim_clock.md), [Battle](Docs/systems/battle.md),
-  [Board](Docs/systems/board.md), [Battle playback](Docs/systems/battle_playback.md),
-  [Run](Docs/systems/run.md), [Skill](Docs/systems/skill.md),
-  [Synergy](Docs/systems/synergy.md), [Formation](Docs/systems/formation.md),
-  [Kỳ Ngộ](Docs/systems/epiphany.md), [Cutscene](Docs/systems/cutscene.md),
-  [Boss](Docs/systems/boss.md), [Audio](Docs/systems/audio.md),
-  [Voice](Docs/systems/voice.md), [Tactics](Docs/systems/tactics.md),
-  [Tactics screen](Docs/systems/tactics_screen.md),
-  [Tactics roster](Docs/systems/tactics_roster.md),
-  [Tactics world](Docs/systems/tactics_world.md)
+  [Stage](Docs/systems/stage.md), [Side rig](Docs/systems/side_rig.md), [Beasts](Docs/systems/beasts.md), [Audio](Docs/systems/audio.md),
+  [Voice](Docs/systems/voice.md),
+  [Film export](Docs/systems/film_export.md),
+  [App lifecycle](Docs/systems/app_lifecycle.md),
+  [Performance](Docs/systems/performance.md)
 - [Changelog](CHANGELOG.md)
 - [Agent instructions](AGENTS.md)
 

@@ -140,6 +140,22 @@ func move_scene(index: int, by: int) -> void:
 	_change(head + _spaced(lines.slice(lower.first, lower.end)) + _spaced(lines.slice(upper.first, upper.end)) + lines.slice(lower.end))
 
 
+## Puts a scene before the one now at `to`, or last when `to` is past the end.
+## What comes before the first heading stays first. Returns whether it moved.
+func move_scene_to(index: int, to: int) -> bool:
+	if index < 0 or index >= scenes.size() or scenes[index].heading < 0 or to == index or to == index + 1 or to < 0 or to > scenes.size() \
+			or to < scenes.size() and scenes[to].heading < 0:
+		return false
+	var scene := scenes[index]
+	var block := _spaced(lines.slice(scene.first, scene.end))
+	var at := scenes[to].first if to < scenes.size() else lines.size()
+	if at > scene.first:
+		_change(lines.slice(0, scene.first) + _spaced(lines.slice(scene.end, at)) + block + lines.slice(at))
+	else:
+		_change(_spaced(lines.slice(0, at)) + block + lines.slice(at, scene.first) + lines.slice(scene.end))
+	return true
+
+
 func copy_scene(index: int) -> void:
 	var scene := scenes[index]
 	var copied: PackedStringArray = []
@@ -276,7 +292,7 @@ func _is_about_the_film(line: int) -> bool:
 # What the line sets, or "" for a step: only what is not a cue.
 func _get_command(line: int) -> StringName:
 	# Read as ScreenplayParser reads it.
-	var text := lines[line].replace("\u00a0", " ").replace("：", ":").strip_edges().trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges()
+	var text := ScreenplayParser.strip_mark(lines[line].replace("\u00a0", " ").replace("：", ":"))
 	if not text.contains(":") or _is_remark(line):
 		return &""
 	if _cues.has(line):

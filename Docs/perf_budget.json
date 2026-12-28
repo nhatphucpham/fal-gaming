@@ -3,68 +3,26 @@
 	"headless": {
 		"studio_idle": {
 			"redraws_per_sec": 1,
-			"nodes": 100
+			"nodes": 107,
+			"frames_changed_share": 0.05
 		},
 		"studio_playing": {
 			"cpu_ms_per_frame": 6.0,
 			"redraws_per_sec": 114,
-			"nodes": 100
-		},
-		"title": {
-			"cpu_ms_per_frame": 4.6,
-			"redraws_per_sec": 76,
-			"nodes": 66,
-			"frames_changed_share": 0.55
-		},
-		"prep_full": {
-			"cpu_ms_per_frame": 6.2,
-			"redraws_per_sec": 277,
-			"nodes": 312,
-			"frames_changed_share": 0.55
-		},
-		"battle_x1": {
-			"cpu_ms_per_frame": 15.2,
-			"redraws_per_sec": 1858,
-			"nodes": 314
-		},
-		"battle_x4": {
-			"cpu_ms_per_frame": 18.4,
-			"redraws_per_sec": 2336,
-			"nodes": 314
+			"nodes": 107
 		}
 	},
 	"rendered": {
 		"studio_idle": {
 			"draw_calls_max": 229,
 			"primitives_max": 86000,
-			"nodes": 104,
+			"nodes": 107,
 			"frames_drawn_share": 0.05
 		},
 		"studio_playing": {
 			"draw_calls_max": 246,
 			"primitives_max": 105000,
-			"nodes": 104
-		},
-		"title": {
-			"draw_calls_max": 38,
-			"primitives_max": 24440,
-			"nodes": 66,
-			"frames_drawn_share": 0.7
-		},
-		"prep_full": {
-			"draw_calls_max": 252,
-			"primitives_max": 138800,
-			"nodes": 312
-		},
-		"battle_x1": {
-			"draw_calls_max": 270,
-			"primitives_max": 138900,
-			"nodes": 314
-		},
-		"battle_x4": {
-			"draw_calls_max": 292,
-			"primitives_max": 138900,
-			"nodes": 314
+			"nodes": 107
 		}
 	}
 }

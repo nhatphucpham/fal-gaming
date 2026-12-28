@@ -8,8 +8,8 @@ extends RefCounted
 ## [/codeblock]
 
 const PATTERNS: PackedStringArray = ["*.json,*.txt;Kịch bản"]
-## A page over the game with the browser's own file button: phones open a
-## file only for a tap on the page itself, not for one the game passes on.
+## A page over the app with the browser's own file button: phones open a
+## file only for a tap on the page itself, not for one the app passes on.
 const OPEN_JS: String = """(function(title, pick, back) {
 	var page = document.createElement('div');
 	page.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;justify-content:center;gap:12px;background:#e8eff0;padding:24px;font:600 18px system-ui,sans-serif;color:#16252a;text-align:center';

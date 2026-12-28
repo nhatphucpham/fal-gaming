@@ -17,9 +17,9 @@ const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
-	"say": ["who", "mood", "voice", "together"], "act": ["who", "mood", "skill", "target", "spot", "x", "seconds", "together"], "narrate": ["mood", "voice", "together"],
-	"music": ["level", "together"], "sound": ["level", "together"], "camera": ["target", "spot", "seconds", "together"],
-	"effect": ["target", "color", "spot", "seconds", "together"], "card": ["together"], "wait": ["together"], "note": [], "line": [],
+	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
+	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "spot", "seconds", "together", "delay"],
+	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
 const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
@@ -171,7 +171,10 @@ func _read_step(step: Dictionary, path: String) -> void:
 	if not together is bool:
 		_problem(path, "\"together\" phải là true hoặc false.")
 		together = false
-	_add(path, (ScreenplayParser.WITH_PREVIOUS_MARK + " " if together else "") + line)
+	if step.has("delay") and not together:
+		_problem(path, "\"delay\" chỉ dùng cùng \"together\": true.")
+	var delay := _get_number(step, "delay", path).to_float() if step.has("delay") else 0.0
+	_add(path, (ScreenplayParser.make_mark(delay) if together else "") + line)
 
 
 func _write_step(kind: String, step: Dictionary, path: String) -> String:

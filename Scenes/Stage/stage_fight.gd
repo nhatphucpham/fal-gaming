@@ -112,10 +112,19 @@ static func get_defence_start(cue: ScreenplayCue, blow: ScreenplayCue, speed: fl
 	return blow.start + maxf(blow.impacts[0] - lead / speed, 0.0)
 
 
+## Whether a defence, never begun before `earliest`, still helps. One given
+## its moment by the script ("+0.4") keeps it.
+static func is_in_time(cue: ScreenplayCue, blow: ScreenplayCue, speed: float, earliest: float) -> bool:
+	if cue.delay > 0.0:
+		return cue.start < blow.start + blow.impacts[0]
+	return get_defence_start(cue, blow, speed) >= earliest
+
+
 ## Starts `cue` in time for `blow`, which misses or meets a guard. `home`:
 ## how long an evasion takes; blows after that are caught on the guard.
 static func defend(cue: ScreenplayCue, blow: ScreenplayCue, speed: float, home: float) -> void:
-	cue.start = get_defence_start(cue, blow, speed)
+	if cue.delay <= 0.0:
+		cue.start = get_defence_start(cue, blow, speed)
 	blow.is_blocked = true
 	if EVASIONS.has(cue.id):
 		blow.missed_until = cue.start + home - blow.start
