@@ -175,6 +175,12 @@ func _add_prop_fields() -> void:
 	_add_id_field("STUDIO_STEP_PROP", StudioChoices.from_table(words.props))
 	var ways: Dictionary[String, Variant] = {tr("STUDIO_PROP_PUT"): &""}
 	ways.merge(StudioChoices.name_ids(words.prop_ways))
+	if PropCatalog.get_row(cue.id).open_seconds <= 0.0:
+		for way: String in ways.keys():
+			if ways[way] == PropKeeper.OPEN or ways[way] == PropKeeper.SHUT:
+				ways.erase(way)
+		if cue.way_id == PropKeeper.OPEN or cue.way_id == PropKeeper.SHUT:
+			cue.way_id = &""
 	add_choice("STUDIO_PROP_WAY", [ChoiceSheet.Group.new("", ways)], cue.way_id, func(id: StringName) -> void: cue.way_id = id)
 	if PropCatalog.get_row(cue.id).hold_id == &"":
 		cue.target = ""

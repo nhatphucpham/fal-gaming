@@ -10,6 +10,8 @@ extends RefCounted
 
 const ADD: StringName = &"way.add"
 const AWAY: StringName = &"way.away"
+const OPEN: StringName = &"way.open"
+const SHUT: StringName = &"way.shut"
 ## From hand to hand, or down on the ground.
 const GLIDE_SEC: float = 0.35
 
@@ -37,6 +39,9 @@ func get_pieces() -> Array[PropPiece]:
 func show_cue(cue: ScreenplayCue, target: StageActor, origin_x: float, is_there: bool) -> void:
 	if cue.way_id == AWAY:
 		_take_away(cue, target, origin_x)
+		return
+	if cue.way_id == OPEN or cue.way_id == SHUT:
+		_open(cue, target, origin_x, is_there)
 		return
 	var spot := _find_spot(cue, origin_x)
 	var goal_x := target.position.x if target != null else spot.x
@@ -96,6 +101,23 @@ func get_view(prop_id: StringName, lens: StageLens) -> Rect2:
 
 
 func _take_away(cue: ScreenplayCue, target: StageActor, origin_x: float) -> void:
+	var found := _find_named(cue, target, origin_x)
+	if found != null:
+		_let_go(found)
+		_drop(found)
+
+
+func _open(cue: ScreenplayCue, target: StageActor, origin_x: float, is_there: bool) -> void:
+	var piece := _find_named(cue, target, origin_x)
+	if piece == null:
+		return
+	piece.is_open = cue.way_id == OPEN
+	if is_there:
+		piece.finish_opening()
+
+
+# The one a cue is about: whose it is, where it is, or the last touched.
+func _find_named(cue: ScreenplayCue, target: StageActor, origin_x: float) -> PropPiece:
 	var found: PropPiece
 	if target != null:
 		for piece: PropPiece in _pieces:
@@ -107,9 +129,7 @@ func _take_away(cue: ScreenplayCue, target: StageActor, origin_x: float) -> void
 		for piece: PropPiece in _pieces:
 			if piece.id == cue.id:
 				found = piece
-	if found != null:
-		_let_go(found)
-		_drop(found)
+	return found
 
 
 # Along the stage and how high: on top of another prop when the cue says so.

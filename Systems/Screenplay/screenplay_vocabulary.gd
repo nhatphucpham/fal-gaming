@@ -94,6 +94,18 @@ func get_crowds() -> Dictionary[String, StringName]:
 	return _all_crowds
 
 
+## Words for a prop that is not one of the app's own.
+func add_prop(id: StringName, names: PackedStringArray) -> void:
+	for name: String in names:
+		props[name] = id
+
+
+func remove_prop(id: StringName) -> void:
+	for name: String in props.keys():
+		if props[name] == id:
+			props.erase(name)
+
+
 ## `text` lower-cased with its Vietnamese marks removed.
 static func fold(text: String) -> String:
 	if _fold_map.is_empty():

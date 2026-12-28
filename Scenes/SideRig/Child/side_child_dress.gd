@@ -27,7 +27,7 @@ func _paint_side() -> void:
 	SideChildFace.paint_falling_tears(_brush, s)
 	# A book comes before the head.
 	SideProps.paint_middle(_brush, s)
-	if s.depth[SideRig.WR + s.far] > 0.0:
+	if s.depth[SideRig.WR + s.far] > 0.0 and s.frame.held == null:
 		# Folded arms: the far one reaches round before the body.
 		s.paint_far_arm(_brush, _paint_far_arm.bind(true))
 	SideChildArm.new(_brush, s, s.near, false).paint_side(trunk.torso)
@@ -63,6 +63,7 @@ func _paint_full() -> void:
 		SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
 		return
 	SideHeads.paint(_brush, s)
+	SideProps.paint_before_arms(_brush, s)
 	_paint_arms_ahead(arms)
 
 

@@ -14,7 +14,7 @@ const _CLOTH := Color("6d7a8c")
 
 static func paint_lute(brush: SideBrush, look: PropLook) -> void:
 	_paint_stand(brush, look, 15.0)
-	_paint_round_lute(brush, look.get_color(_WOOD), 15.0, 64.0)
+	_paint_round_lute(brush, look, look.get_color(_WOOD), 15.0, 64.0)
 
 
 ## Deeper in its body, with a rose and more strings.
@@ -24,6 +24,9 @@ static func paint_big_lute(brush: SideBrush, look: PropLook) -> void:
 	var outline := PackedVector2Array([Vector2(0, 0), Vector2(12, -2), Vector2(18.5, -14), Vector2(15, -28), Vector2(7, -41), Vector2(3, -50), Vector2(-3, -50), Vector2(-7, -41), Vector2(-15, -28), Vector2(-18.5, -14), Vector2(-12, -2)])
 	_paint_neck(brush, -44.0, -80.0, 2.8, 5)
 	brush.draw(SideBrush.blob(outline), wood)
+	if look.is_turned_away:
+		_paint_back(brush, SideBrush.blob(outline), wood, 18.0, -50.0)
+		return
 	var face := SideBrush.blob(Transform2D(0.0, Vector2(0.86, 0.9), 0.0, Vector2(0.6, -2.0)) * outline)
 	brush.fill(face, _FACE)
 	brush.shade_edge(face, _FACE.darkened(0.12))
@@ -60,11 +63,14 @@ static func paint_wrapped_lute(brush: SideBrush, look: PropLook) -> void:
 	brush.draw(SideBrush.ellipse(Vector2(0.6, -35.6), Vector2(3.6, 3.2)), cloth.lightened(0.16), 2.2)
 
 
-static func _paint_round_lute(brush: SideBrush, wood: Color, radius: float, tall: float) -> void:
+static func _paint_round_lute(brush: SideBrush, look: PropLook, wood: Color, radius: float, tall: float) -> void:
 	var middle := Vector2(0, -radius)
 	_paint_neck(brush, -radius * 1.7, -tall, 2.3, 7)
 	var rim := SideBrush.dot(middle, radius, 40)
 	brush.draw(rim, wood)
+	if look.is_turned_away:
+		_paint_back(brush, rim, wood, radius, -radius * 2.0)
+		return
 	brush.shade_edge(rim, wood.darkened(0.25))
 	var face := SideBrush.dot(middle, radius - 2.0, 40)
 	brush.fill(face, _FACE)
@@ -73,6 +79,16 @@ static func _paint_round_lute(brush: SideBrush, wood: Color, radius: float, tall
 	brush.trim(_ring(middle, radius - 2.0), wood.darkened(0.3), 0.6)
 	brush.trim(_ring(middle + Vector2(0, -radius * 0.36), 3.3), wood.darkened(0.2), 0.8)
 	_paint_strings(brush, middle + Vector2(0, radius * 0.42), -tall + 5.0, 2, 1.5)
+
+
+# Seen from its back: the boards the body is glued of.
+static func _paint_back(brush: SideBrush, outline: PackedVector2Array, wood: Color, half: float, high: float) -> void:
+	brush.shade_edge(outline, wood.darkened(0.25))
+	brush.canvas.push_clip(outline)
+	for board: int in 5:
+		var x := (board - 2) * half * 0.42
+		brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(x * 0.4, 0), Vector2(x, high * 0.4), Vector2(x * 0.3, high)]), 6), wood.darkened(0.3), 0.6)
+	brush.canvas.pop_clip(1)
 
 
 # Frets of bone up the neck, a bent head and pegs to both sides.

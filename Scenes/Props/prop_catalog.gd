@@ -42,6 +42,12 @@ class Row:
 	var glow := Color(0, 0, 0, 0)
 	var glow_at := Vector2.ZERO
 	var glow_radius: float = 0.0
+	## Has parts that swing or spin, and is painted again and again too.
+	var is_restless: bool = false
+	## How long it takes to open; 0 for what does not.
+	var open_seconds: float = 0.0
+	## The file it came from; null for what is drawn by the app's own code.
+	var pack: PropPack
 
 	func _init(painter: Callable, measures: Vector2) -> void:
 		paint = painter
@@ -95,6 +101,15 @@ static func get_row(id: StringName) -> Row:
 	return _get_rows()[id]
 
 
+## For a prop from a file (PropPack).
+static func put_row(id: StringName, row: Row) -> void:
+	_get_rows()[id] = row
+
+
+static func erase_row(id: StringName) -> void:
+	_get_rows().erase(id)
+
+
 static func list_ids() -> Array[StringName]:
 	return _get_rows().keys()
 
@@ -110,9 +125,9 @@ static func _get_rows() -> Dictionary[StringName, Row]:
 			&"prop.lute": Row.new(PropInstruments.paint_lute, Vector2(32, 66)).carried(HUG, Vector2(0, -24), 24.0),
 			&"prop.big_lute": Row.new(PropInstruments.paint_big_lute, Vector2(38, 82)).carried(HUG, Vector2(0, -30), 24.0),
 			&"prop.wrapped_lute": Row.new(PropInstruments.paint_wrapped_lute, Vector2(34, 68)).carried(HUG, Vector2(0, -26), 24.0),
-			&"prop.mat": Row.new(PropHousewares.paint_mat, Vector2(104, 64)).flat(),
+			&"prop.mat": Row.new(PropHousewares.paint_mat, Vector2(104, 64)).flat().carried(HUG, Vector2.ZERO),
 			&"prop.glass_vase": Row.new(PropHousewares.paint_vase, Vector2(16, 30)).carried(HAND, Vector2(0, -12)),
-			&"prop.glass_shards": Row.new(PropHousewares.paint_shards, Vector2(44, 34)).flat(),
+			&"prop.glass_shards": Row.new(PropHousewares.paint_shards, Vector2(44, 34)).flat().carried(HAND, Vector2.ZERO),
 			&"prop.oil_lamp": Row.new(PropHousewares.paint_lamp, Vector2(16, 26)).carried(HAND, Vector2(0, -25.5)).lit(Color("ffab45"), Vector2(0, -13.5), 78.0),
 			&"prop.leaf_bowl": Row.new(PropHousewares.paint_leaf_bowl, Vector2(17, 9)).carried(HAND, Vector2(0, -1)),
 			&"prop.moxa": Row.new(PropHousewares.paint_moxa, Vector2(18, 8)).carried(HAND, Vector2(0, -3.5), -12.0),

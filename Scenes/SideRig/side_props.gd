@@ -36,7 +36,10 @@ static var _held: Dictionary[int, Callable] = {
 static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
 	SideToys.paint_sketch(brush, s)
 	if s.carried != null and ((s.carried.is_on_back() and not s.is_back) or (not s.carried.is_on_back() and s.is_back)):
+		SidePropHand.paint_all(brush, s, SidePropHand.Part.BEHIND, [SideRig.FAR, SideRig.NEAR])
 		s.carried.paint(brush, s)
+		SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [SideRig.FAR, SideRig.NEAR])
+		s.carried.paint_over(brush, s)
 	if s.is_plain:
 		return
 	if _has_table(s):
@@ -73,7 +76,11 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 	if s.is_plain or s.is_full:
 		return
 	if s.carried != null and not s.carried.is_on_back():
+		SidePropHand.paint_all(brush, s, SidePropHand.Part.BEHIND, [s.far, s.near])
 		s.carried.paint(brush, s)
+		SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [s.far])
+		if s.frame.held == null:
+			s.carried.paint_over(brush, s)
 	if _has_table(s) and s.v[SidePose.TABLE] == Table.BOARD:
 		if not SideBoard.is_behind(s):
 			SideBoard.paint_table(brush, s)
@@ -82,14 +89,35 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 	paint_held(brush, s)
 
 
+## Seen from the front, over the body and under the forearms.
+static func paint_before_arms(brush: SideBrush, s: SideSubject) -> void:
+	if s.frame.held != null and s.is_front and s.is_full and not s.is_plain and not s.frame.held.hold.is_on_arms:
+		_paint_carried(brush, s)
+
+
+static func _paint_carried(brush: SideBrush, s: SideSubject) -> void:
+	SidePropHand.paint_all(brush, s, SidePropHand.Part.BEHIND, [SideRig.FAR, SideRig.NEAR])
+	s.carried.paint(brush, s)
+
+
 ## Over everything.
 static func paint_front(brush: SideBrush, s: SideSubject) -> void:
 	if s.is_plain:
 		return
 	if s.is_full and s.is_front and _has_table(s) and s.v[SidePose.TABLE] == Table.BOARD:
 		SideBoard.paint_table(brush, s)
-	if s.carried != null and s.is_full and s.carried.is_on_back() == s.is_back:
+	if s.frame.held != null:
+		if s.is_front and s.is_full:
+			if s.frame.held.hold.is_on_arms:
+				_paint_carried(brush, s)
+			SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [SideRig.FAR, SideRig.NEAR])
+			s.carried.paint_over(brush, s)
+		elif not s.is_full:
+			SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [s.near])
+			s.carried.paint_over(brush, s)
+	elif s.carried != null and s.is_full and s.carried.is_on_back() == s.is_back:
 		s.carried.paint(brush, s)
+		s.carried.paint_over(brush, s)
 	if s.v[SidePose.PROP] == Held.PINWHEEL and _is_free(s):
 		SideToys.paint_sails(brush, s)
 	if not s.is_front:

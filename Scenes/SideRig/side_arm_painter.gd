@@ -46,8 +46,8 @@ static func paint(brush: SideBrush, s: SideSubject, side: int, is_far: bool, par
 
 
 static func paint_fist(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
-	if _has_wide_sleeves(s):
-		# Its painter draws the hand before the sleeve.
+	# The painter of wide sleeves draws the hand before the sleeve.
+	if SidePropHand.is_mine(s, side) or _has_wide_sleeves(s):
 		return
 	var hand := s.joint(SideRig.HA, side)
 	var open := s.v[SidePose.OPEN + side]

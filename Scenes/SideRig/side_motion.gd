@@ -281,6 +281,7 @@ func _tick(moved: float) -> void:
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	if carried != null:
 		carried.lay(shown, clip_id, gait == Gait.NONE and is_acting(), STEP_SEC)
+		carried.swing(frame, _seen_travel, STEP_SEC)
 	shown.v[SidePose.X] *= reach * body.way_scale
 	shown.v[SidePose.Y] *= body.way_scale
 	_close_in(shown)
@@ -293,7 +294,7 @@ func _tick(moved: float) -> void:
 	_shown_reach = reach
 	_shown_approach = approach
 	var before := frame
-	frame = SideFrame.new(shown, body)
+	frame = SideFrame.new(shown, body, carried)
 	_follow_throw(before)
 	_scabbard.step(frame, STEP_SEC)
 	if body.has_belly:

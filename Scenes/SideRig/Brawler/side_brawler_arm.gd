@@ -170,6 +170,9 @@ func paint_hand() -> void:
 
 
 func _paint_hand(skin: Color, cloth: Color) -> void:
+	if SidePropHand.is_mine(_s, side):
+		_bind_wrist(cloth)
+		return
 	if _s.v[SidePose.OPEN + side] > _OPEN:
 		_paint_easy_hand(skin)
 		_bind_wrist(cloth)
