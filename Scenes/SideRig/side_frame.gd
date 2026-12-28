@@ -446,12 +446,16 @@ func _get_aside(joint: int) -> float:
 # Hands that hold a book or a letter are at its two edges.
 func _bring_to_page(joint: int, z: float) -> float:
 	const FOLLOWS: Dictionary[int, float] = {SideRig.WR: 0.8, SideRig.HA: 1.0, SideRig.FI: 1.0}
+	const THERE: float = 0.7 ## All the way from this turn on.
+	const DRAWN_IN: float = 6.0 ## Half turned: the far leaf stands up to the reader.
 	var pair := (joint - SideRig.SH) % 2
 	var prop := int(pose.v[SidePose.PROP])
 	if joint < SideRig.SH or not FOLLOWS.has(joint - pair) or not SideReading.is_read(prop):
 		return z
 	var edge := SideReading.get_half_width(prop) * body.arm_scale
-	return lerpf(z, edge if pair == SideRig.NEAR else -edge, FOLLOWS[joint - pair] * absf(sine))
+	if pair == SideRig.FAR:
+		edge = -(edge - DRAWN_IN * absf(cosine) * body.arm_scale)
+	return lerpf(z, edge, FOLLOWS[joint - pair] * minf(absf(sine) / THERE, 1.0))
 
 
 # Not for hands that meet, lie on the face or hold a weapon together.

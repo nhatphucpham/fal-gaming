@@ -128,10 +128,14 @@ static func place(frame: SideFrame) -> void:
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)
 
 
+# Beside an elbow when it is seen from the front or from behind, the one that
+# is farther from us, or it would stand across the body.
 static func _stand_alone(frame: SideFrame) -> void:
+	const BESIDE: float = 9.0
 	var v := frame.pose.v
+	var aside := (maxf(frame.body.wide[SideRig.EL], frame.body.depth[SideRig.EL]) + BESIDE) * frame.sine
 	var foot := Vector2(v[SidePose.KX], -v[SidePose.KY]) * frame.body.leg_scale
 	var length := SHORT_LENGTH if v[SidePose.SHIELD] > 0.0 else LENGTH
-	frame.at[SideRig.BUTT] = frame.project(foot)
-	frame.at[SideRig.TIP] = frame.project(foot + SideRig.dir(v[SidePose.SA], length))
+	frame.at[SideRig.BUTT] = frame.project(foot, aside)
+	frame.at[SideRig.TIP] = frame.project(foot + SideRig.dir(v[SidePose.SA], length), aside)
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)
