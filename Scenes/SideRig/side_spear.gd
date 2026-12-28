@@ -19,6 +19,8 @@ const _BESIDE_HAND := Vector2(22, 11)
 const LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump", &"clip.child_trip", &"clip.knocked_back"]
 const _LEVEL: Dictionary = {"hold": 1, "two": 0, "sa": 94, "gF": 52}
 const _LEVEL_HAND := Vector2(-7, 29)
+## Stood up behind its owner, whose hands are busy.
+const STOOD_AWAY: Dictionary = {"hold": 1, "two": 0, "loose": 1, "kx": -19, "ky": 0, "sa": 180}
 ## On the ground beside who lies there, the point past the head.
 const LAID: Dictionary = {"sa": 180}
 
@@ -36,6 +38,10 @@ func _init() -> void:
 func adapt(clip_id: StringName, keys: Array) -> Array:
 	if SideSpearClips.CLIPS.has(clip_id) or keys.is_empty():
 		return keys
+	if SideRestClips.needs_hands(clip_id):
+		var free := keys.duplicate(true)
+		(free[0][2] as Dictionary).merge(STOOD_AWAY, true)
+		return free
 	var is_level := LEVEL_CLIPS.has(clip_id)
 	var held: Array = []
 	var own := keys.duplicate(true)
@@ -99,6 +105,9 @@ static func hold(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> float:
 static func place(frame: SideFrame) -> void:
 	const NEARER: float = 8.0
 	var v := frame.pose.v
+	if v[SidePose.LOOSE] > 0.0:
+		_stand_alone(frame)
+		return
 	var hand := frame.local[SideRig.HA]
 	var lean := clampf(-24.0 / maxf(12.0, frame.spear_gap), -0.5, 0.5) if v[SidePose.TWO] > 0.5 else 0.0
 	var at := func(along: float) -> Vector2:
@@ -116,4 +125,13 @@ static func place(frame: SideFrame) -> void:
 		held *= (hand_y - ground) / (hand_y - butt.y)
 	frame.at[SideRig.BUTT] = at.call(-held) + open
 	frame.at[SideRig.TIP] = at.call((SHORT_LENGTH if v[SidePose.SHIELD] > 0.0 else LENGTH) - held) + open
+	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)
+
+
+static func _stand_alone(frame: SideFrame) -> void:
+	var v := frame.pose.v
+	var foot := Vector2(v[SidePose.KX], -v[SidePose.KY]) * frame.body.leg_scale
+	var length := SHORT_LENGTH if v[SidePose.SHIELD] > 0.0 else LENGTH
+	frame.at[SideRig.BUTT] = frame.project(foot)
+	frame.at[SideRig.TIP] = frame.project(foot + SideRig.dir(v[SidePose.SA], length))
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)

@@ -287,7 +287,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 	],
 	# A short arm: book and fan are held well out before it.
 	&"clip.child_read": [
-		[20, "io", {"sp": 2, "bd": 3, "hd": 9, "fx": -4.5, "gx": 5.4, "prop": 1, "use": 0, "open": 0, "look_y": 0.4, "hF": Vector2(24, 15.5), "hB": Vector2(22, 17)}, {"aim": 142}],
+		[20, "io", {"sp": 2, "bd": 3, "hd": 9, "fx": -4.5, "gx": 5.4, "prop": 1, "use": 0, "watch": 1, "open": 0, "look_y": 0.4, "hF": Vector2(24, 15.5), "hB": Vector2(22, 17)}, {"aim": 142}],
 		[40, "io", {"bd": 4}],
 		[40, "io", {"bd": 3}],
 		[14, "io", {"hB": Vector2(27, 9)}],

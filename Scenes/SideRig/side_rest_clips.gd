@@ -1,0 +1,92 @@
+class_name SideRestClips
+extends RefCounted
+## Resting at home, as SideKeys lists for any body: at a table, on both knees,
+## and what is done there or standing: reading a book or a letter, eating rice.
+## The eyes follow the hands with "watch"; SideReading turns a book to them.
+## Which of these belong to a posture is SideGestures' table.
+
+const LOOP_FRAMES: Dictionary[StringName, float] = {
+	&"clip.read": 292.0, &"clip.read_letter": 246.0, &"clip.at_table": 100.0, &"clip.eat_table": 216.0, &"clip.dine": 216.0, &"clip.eat_bowl": 200.0, &"clip.table_drink": 328.0,
+}
+## Clips of other tables that want both hands too.
+const _BUSY_ELSEWHERE: Array[StringName] = [&"clip.eat", &"clip.drink", &"clip.elder_drink", &"clip.child_read"]
+## Out of the elbows' way, on the edge of the table.
+const _ON_TABLE_NEAR := Vector2(24.0, -40.0)
+const _ON_TABLE_FAR := Vector2(27.0, -40.5)
+const _AT_TABLE: Dictionary = {"hx": -4.0, "hy": 29.8, "fx": 17.0, "fy": 0, "gx": 22.0, "gy": 0, "table": 5}
+
+const _SIT_DOWN: Array = [
+	[16, "io", {"hF": Vector2(3.34, 29.7), "hB": Vector2(3.34, 29.7), "hx": 2, "hy": 50.1, "sp": 3, "bd": 0, "hd": 4, "fx": 5, "gx": 10, "table": 5, "set": 1}],
+	[16, "io", {"hF": {"at": _ON_TABLE_NEAR}, "hB": {"at": _ON_TABLE_FAR}, "sp": 16, "hy": 47.5, "hd": 8}],
+	[32, "io", {"hx": -2, "hy": 34, "sp": 22, "bd": 4, "hd": -4, "fx": 10, "gx": 15}],
+	[10, "j", {"hx": -4, "hy": 29.8, "sp": 14}],
+	[24, "io", {"sp": 4, "bd": 0, "hd": 0, "fx": 17, "gx": 22}],
+]
+# Rice to the mouth, chewed, and something from the dishes. The far hand holds
+# the bowl, the near one the chopsticks.
+const _EAT_FROM_BOWL: Array = [
+	[20, "io", {"hF": {"head": Vector2(17.5, 1.5)}, "hB": {"head": Vector2(12, 5.2)}, "bd": 4, "hd": 9}, {"aim": 246}],
+	[9, "io", {"hF": {"head": Vector2(16.4, -0.6)}, "lips": 1}, {"aim": 250}], [8, "io", {"hF": {"head": Vector2(18.4, 1.6)}}, {"aim": 246}],
+	[9, "io", {"hF": {"head": Vector2(16.4, -0.6)}}, {"aim": 250}], [8, "io", {"hF": {"head": Vector2(18.4, 1.6)}, "lips": 0}, {"aim": 246}],
+	[22, "io", {"hF": Vector2(20, 11), "hB": Vector2(17, 10), "bd": 1, "hd": 3, "jaw": 1.4, "puff": 0.8}, {"aim": 150}],
+	[9, "io", {"jaw": 0, "puff": 0.4, "hd": 4.5}], [9, "io", {"jaw": 1.6, "puff": 0.8, "hd": 3}], [9, "io", {"jaw": 0, "puff": 0.4, "hd": 4.5}], [9, "io", {"jaw": 1.6, "puff": 0.8, "hd": 3}],
+	[9, "io", {"jaw": 0, "puff": 0.4, "hd": 4.5}], [9, "io", {"jaw": 1.6, "puff": 0.8, "hd": 3}], [14, "io", {"jaw": 0, "puff": 0, "lips": 0, "hd": 2}],
+]
+const _TAKE_FROM_DISH: Array = [
+	[24, "io", {"hF": {"at": Vector2(36, -49)}, "sp": 11, "bd": 5, "hd": 6}, {"aim": 38}], [9, "io", {"hF": {"at": Vector2(37, -47)}}, {"aim": 34}], [8, "io", {"hF": {"at": Vector2(35, -51)}}, {"aim": 40}],
+	[22, "io", {"hF": Vector2(20, 9), "sp": 5, "bd": 1, "hd": 5}, {"aim": 215}], [9, "l", {}],
+]
+const _RICE: Dictionary = {"prop": 19, "use": 0, "watch": 1, "held": 0.6, "open": 0, "sp": 5, "bd": 1, "hd": 5, "hF": Vector2(20, 11), "hB": Vector2(17, 10)}
+
+static var clips: Dictionary[StringName, Array] = {
+	&"clip.read": [
+		[24, "io", {"held": 0.6, "x": 0, "sp": 2, "bd": 3, "hd": 9, "hx": 0, "hy": 50, "fx": -3.4, "fy": 0, "gx": 3.8, "gy": 0, "prop": 1, "use": 0, "watch": 1, "eyes": 0, "open": 0, "hF": Vector2(20, 10), "hB": Vector2(21.5, 9.5)}],
+		[36, "io", {"bd": 4, "hd": 11}], [36, "io", {"bd": 3, "hd": 8}], [36, "io", {"bd": 4, "hd": 11}], [36, "io", {"bd": 3, "hd": 8}],
+		[18, "io", {"hB": Vector2(24, 0)}], [24, "io", {"hd": 10, "use": 1, "hB": Vector2(19, 1)}], [1, "l", {"use": 0}], [21, "io", {"hd": 7, "hB": Vector2(21.5, 9.5)}],
+		[30, "io", {"bd": 4, "hd": 10}], [30, "io", {"bd": 3, "hd": 12}], [24, "io", {"hd": 9}],
+	],
+	## Unfolds it, reads down the lines, and holds still over the last of them.
+	&"clip.read_letter": [
+		[22, "io", {"held": 0.6, "x": 0, "sp": 2, "bd": 3, "hd": 9, "hx": 0, "hy": 50, "fx": -3.4, "fy": 0, "gx": 3.8, "gy": 0, "prop": 18, "use": 1, "watch": 1, "eyes": 0, "open": 0, "hF": Vector2(19, 11), "hB": Vector2(20.5, 10.5)}],
+		[24, "io", {"use": 0, "hF": Vector2(20, 10), "hB": Vector2(21.5, 9)}],
+		[38, "io", {"hd": 13}], [16, "io", {"hd": 8}], [38, "io", {"hd": 13}], [16, "io", {"hd": 8, "bd": 4}], [46, "io", {"hd": 14}], [30, "l", {}],
+		[36, "io", {"hF": Vector2(20, 11), "hB": Vector2(21.5, 10), "bd": 5}], [26, "io", {"hF": Vector2(20, 10), "hB": Vector2(21.5, 9), "bd": 3, "hd": 9}],
+	],
+	&"clip.sit_table": _SIT_DOWN,
+	&"clip.at_table": [
+		[18, "io", {"hF": {"at": _ON_TABLE_NEAR}, "hB": {"at": _ON_TABLE_FAR}, "sp": 4, "set": 1}.merged(_AT_TABLE)],
+		[50, "io", {"sp": 5, "bd": 1, "hd": 1}], [50, "io", {"sp": 4, "bd": 0, "hd": 0}],
+	],
+	&"clip.leave_table": [
+		[16, "io", {"hF": {"at": _ON_TABLE_NEAR}, "hB": {"at": _ON_TABLE_FAR}, "sp": 6, "set": 1}.merged(_AT_TABLE)],
+		[16, "io", {"fx": 8, "gx": 13, "sp": 22, "bd": 4, "hd": -6}], [30, "io", {"hx": 2, "hy": 48, "sp": 14, "fx": 5, "gx": 10}],
+		[18, "io", {"hF": Vector2(3.34, 29.7), "hB": Vector2(3.34, 29.7), "hx": 0, "hy": 50.1, "sp": 3, "bd": 0, "hd": 0, "fx": -3, "gx": 4}], [10, "io", {"set": 0}],
+	],
+	&"clip.eat_table": _lay_table(2.0) + _EAT_FROM_BOWL + _TAKE_FROM_DISH,
+	&"clip.dine": _SIT_DOWN + _lay_table(2.0) + _EAT_FROM_BOWL + _TAKE_FROM_DISH,
+	&"clip.eat_bowl": [[22, "io", _RICE, {"aim": 150}], [16, "l", {}]] + _EAT_FROM_BOWL + [[40, "io", {"hd": 0}], [16, "io", {"hd": 3}]],
+	&"clip.table_drink": _drink_at_table(),
+	## Down on one knee, then on the other, hands on the thighs.
+	&"clip.kneel_both": [
+		[16, "io", {"x": 0, "y": 0, "hy": 38, "hx": 0, "sp": 10, "bd": 3, "hd": 6, "fx": -14, "fy": 1, "fa": 30, "gx": 10, "gy": 0, "ga": 0, "hF": Vector2(8, 24), "hB": Vector2(9, 24)}],
+		[14, "q", {"hy": 27.5, "fx": -20, "fy": 0.8, "fa": 100, "gx": 12}],
+		[18, "io", {"hy": 25.9, "sp": 5, "bd": 1, "hd": 5, "fx": -21.3, "fa": 160, "gx": -18.4, "gy": 0.8, "ga": 160, "hF": Vector2(7.5, 24.5), "hB": Vector2(8.5, 24.5)}],
+		[24, "io", {"sp": 2, "bd": 0, "hd": 2}],
+	],
+}
+
+
+## Both hands are busy, whatever weapon it has: that is put aside.
+static func needs_hands(clip_id: StringName) -> bool:
+	return _BUSY_ELSEWHERE.has(clip_id) or (clips.has(clip_id) and clip_id != &"clip.kneel_both")
+
+
+static func _lay_table(set_to: float) -> Array:
+	return [[26, "io", _RICE.merged(_AT_TABLE).merged({"set": set_to}), {"aim": 150}], [14, "l", {}]]
+
+
+# As at the tea table, with the pot on this one.
+static func _drink_at_table() -> Array:
+	var keys: Array = SideStudyClips.CLIPS[&"clip.drink"].duplicate(true)
+	(keys[0][2] as Dictionary).merge(_AT_TABLE, true)
+	return keys

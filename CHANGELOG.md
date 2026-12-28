@@ -27,8 +27,20 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - A character can be dragged in the middle of a blow or a fall, and the film
   stays there. Before, they walked to the place after it.
 
+- Whoever reads holds the book in both hands, turned to their own eyes, and
+  looks down at it. Before, it was pressed against the face.
+
+### Changed
+
+- "quỳ" and "quỳ xuống" go down on both knees, with a calm face. For one knee,
+  as before, write "quỳ một gối" or "khuỵu một gối".
+
 ### Added
 
+- Films: people sit down at a table ("ngồi vào bàn"), have a meal there with
+  rice, dishes and chopsticks ("ăn cơm"), read a letter ("đọc thư", "đọc
+  giấy") and drink tea. Reading and eating also work on a bench and on the
+  knees, for every character; weapons are put aside meanwhile.
 - Voices are made line by line from the first one, and each is in the film as
   soon as it is ready, also while the film plays. The "Thoại" track and the
   script show how many there are and which line is being made.

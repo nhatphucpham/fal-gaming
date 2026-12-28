@@ -84,7 +84,9 @@ the studio or filmed to an MP4. It decides nothing about a story.
   asks `StageActions`, which asks `SideMoves` or `BeastCasting`. An animal
   that leaps at its target stays where it lands. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
-  the next one, and so do a wound and grief. What flies from a ranged action
+  the next one, and so do a wound and grief; those of `LASTING_LOW` (reading,
+  a meal, tea) also on the knees, on a bench or at a table. `quỳ` is both knees,
+  `quỳ một gối` one; `ăn cơm` sits down at a table, `ăn` eats where one is. What flies from a ranged action
   is `StageActions.get_missile`: an arrow, a bolt of light or, from a mage's
   critical, a beam (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
   `đỡ` guards against the next blow only.

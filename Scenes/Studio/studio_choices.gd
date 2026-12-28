@@ -20,10 +20,10 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.palm", &"act.chant", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.petrify", &"act.thaw",
 	],
 	"STUDIO_ACTIONS_BODY": [
-		&"act.kneel", &"act.sit", &"act.huddle", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
+		&"act.kneel_both", &"act.kneel", &"act.sit", &"act.sit_table", &"act.huddle", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
 	],
 	"STUDIO_ACTIONS_LIFE": [
-		&"act.read", &"act.write", &"act.fan", &"act.drink", &"act.recite", &"act.eat", &"act.chew", &"act.thread", &"act.sweep", &"act.pray", &"act.stroke_beard",
+		&"act.read", &"act.read_letter", &"act.write", &"act.fan", &"act.drink", &"act.recite", &"act.eat", &"act.dine", &"act.chew", &"act.thread", &"act.sweep", &"act.pray", &"act.stroke_beard",
 		&"act.spin", &"act.hop", &"act.hide", &"act.draw", &"act.pinwheel", &"act.light",
 	],
 	"STUDIO_ACTIONS_BEAST": [

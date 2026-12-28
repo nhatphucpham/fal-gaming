@@ -438,7 +438,20 @@ func _get_aside(joint: int) -> float:
 			z -= (_wide_of(joint) - body.depth[joint]) * absf(sine) * (1.0 - clampf(own, 0.0, 1.0))
 		var out: float = HELD_OUT.get(joint - pair, 0.0) * _opened + STAGGER.get(joint - pair, 0.0) * v[SidePose.APART]
 		z += out if pair == SideRig.NEAR else -out
+	if is_flat and (v[SidePose.HOLD] <= 0.0 or v[SidePose.LOOSE] > 0.0):
+		z = _bring_to_page(joint, z)
 	return z
+
+
+# Hands that hold a book or a letter are at its two edges.
+func _bring_to_page(joint: int, z: float) -> float:
+	const FOLLOWS: Dictionary[int, float] = {SideRig.WR: 0.8, SideRig.HA: 1.0, SideRig.FI: 1.0}
+	var pair := (joint - SideRig.SH) % 2
+	var prop := int(pose.v[SidePose.PROP])
+	if joint < SideRig.SH or not FOLLOWS.has(joint - pair) or not SideReading.is_read(prop):
+		return z
+	var edge := SideReading.get_half_width(prop) * body.arm_scale
+	return lerpf(z, edge if pair == SideRig.NEAR else -edge, FOLLOWS[joint - pair] * absf(sine))
 
 
 # Not for hands that meet, lie on the face or hold a weapon together.

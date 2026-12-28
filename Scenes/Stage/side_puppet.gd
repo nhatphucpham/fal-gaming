@@ -10,9 +10,11 @@ extends StagePuppet
 const UNIT: float = 0.6
 const HEAD_Y: float = -52.0
 const DOWN_LOW: float = 42.0
-const KNEELING_LOW: float = 14.0
 const SITTING_LOW: float = 23.0
-const SEATED_LOW: float = 13.0
+## By posture.
+const LOW: Dictionary[SideMotion.Posture, float] = {
+	SideMotion.Posture.KNEELING: 14.0, SideMotion.Posture.SEATED: 13.0, SideMotion.Posture.AT_TABLE: 12.0, SideMotion.Posture.ON_KNEES: 14.5,
+}
 ## Where the crown of the reference's head is, in rig units.
 const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm.
@@ -69,9 +71,13 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	if not SideMoves.has_move(cue.id):
 		return
 	var move := SideMoves.find(cue.id, figure.motion.weapon, figure.motion.body)
-	if cue.id == &"act.rise" and (_posture == SideMotion.Posture.SEATED or _rest_id == &"clip.drink"):
+	if cue.id == &"act.rise" and _posture != SideMotion.Posture.STANDING:
+		move.clip_id = SideGestures.get_way_up(_posture)
+	elif cue.id == &"act.rise" and _rest_id == &"clip.drink":
 		move.clip_id = GET_UP
-	_posture = _get_posture(move.clip_id)
+	else:
+		move.clip_id = SideGestures.get_instead(move.clip_id, _posture)
+	_posture = SideGestures.get_posture(move.clip_id, _posture)
 	_rest_id = _get_rest(move.clip_id)
 	_has_guard = _rest_id == _get_guard() and (move.clip_id == _rest_id or SideMoves.GUARDED.has(move.clip_id))
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
@@ -265,10 +271,8 @@ func get_head_y() -> float:
 	var low := 0.0
 	if is_down():
 		low = DOWN_LOW
-	elif _posture == SideMotion.Posture.KNEELING:
-		low = KNEELING_LOW
-	elif _posture == SideMotion.Posture.SEATED:
-		low = SEATED_LOW
+	elif LOW.has(_posture):
+		low = LOW[_posture]
 	elif LOW_CLIPS.has(figure.motion.clip_id):
 		low = SITTING_LOW
 	return (HEAD_Y * _tallness + low * figure.motion.body.stature) * body_scale
@@ -333,20 +337,13 @@ func _stand() -> void:
 	_has_guard = false
 
 
-# Knees and bench last through the gestures that can be made there.
-func _get_posture(clip_id: StringName) -> SideMotion.Posture:
-	if clip_id == &"clip.kneel" or clip_id == &"clip.wounded" or (_posture == SideMotion.Posture.KNEELING and SideGestures.KNEELING.has(clip_id)):
-		return SideMotion.Posture.KNEELING
-	if SideLifeClips.SEATED.has(clip_id) or (_posture == SideMotion.Posture.SEATED and SideGestures.SEATED.has(clip_id)):
-		return SideMotion.Posture.SEATED
-	return SideMotion.Posture.STANDING
-
-
 # What it goes back to after `clip_id`: a guard, a book, a kneel and a
 # seat last.
 func _get_rest(clip_id: StringName) -> StringName:
 	if _posture != SideMotion.Posture.STANDING:
-		return &"clip.kneel" if _posture == SideMotion.Posture.KNEELING else &"clip.seated"
+		# Not the way to the table again, only what is done there.
+		var own_id := SideGestures.get_instead(clip_id, _posture)
+		return own_id if SideMoves.LASTING_LOW.has(own_id) else SideGestures.get_rest(_posture)
 	if SideMoves.GUARDED.has(clip_id):
 		return _get_guard()
 	if SideMoves.LASTING.has(clip_id):
