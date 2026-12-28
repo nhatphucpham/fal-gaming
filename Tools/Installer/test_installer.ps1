@@ -1,7 +1,7 @@
 # Installs a built Falemag-Setup-*.exe silently, starts the installed app,
 # upgrades over it and uninstalls it. Fails when any step fails. CI runs it on
 # a clean Windows machine; on your own machine it would remove an installed
-# Falemag (never the films and settings under %APPDATA%).
+# Falemag (never the scripts, settings and films).
 param(
 	[Parameter(Mandatory)] [string] $Setup,
 	[Parameter(Mandatory)] [string] $Version,

@@ -89,7 +89,7 @@ After building, run the editor import, `Tests/smoke_test.gd`,
 `Tests/epiphany_test.gd`, `Tests/boss_test.gd`, `Tests/cutscene_test.gd`,
 `Tests/audio_test.gd`, `Tests/unit_pose_test.gd`,
 `Tests/pose_animator_test.gd`, `Tests/pose_cast_test.gd`,
-`Tests/pose_stone_test.gd`, `Tests/voice_test.gd`,
+`Tests/pose_stone_test.gd`, `Tests/voice_test.gd`, `Tests/film_test.gd`,
 `Tests/perf_budget_test.gd`, `Tests/idle_frames_test.gd`,
 `Tests/app_lifecycle_test.gd`, the tactics tests
 (`Tests/tactics_test.gd`, `Tests/tactics_squad_test.gd`,
@@ -133,6 +133,8 @@ After the tests it runs the performance probe twice, headless and under a
 virtual display (`xvfb-run`, Mesa's software OpenGL), each time with
 `--budget=Docs/perf_budget.json`, and writes the per-scene table to the job
 summary; a scene over its budget fails the job.
+A Windows job writes a film with Windows' own encoders and films the sample
+screenplay (see [Film export](systems/film_export.md)).
 These checks do not replace testing an exported build on the target device.
 
 ## Performance probe
@@ -238,8 +240,8 @@ installer and its SHA-256.
   build only; nothing is committed.
 - It installs for the current user under `%LOCALAPPDATA%\Programs\Falemag`,
   without administrator rights. A newer version installs over the old one.
-  Films and settings live in `%APPDATA%\Godot\app_userdata\Falemag` and
-  survive both an upgrade and an uninstall.
+  Scripts and settings live in `%APPDATA%\Godot\app_userdata\Falemag`, exported
+  films in the Videos folder; both survive an upgrade and an uninstall.
 - The installer is not signed, so Windows SmartScreen warns on first start.
 - `Tools/Installer/test_installer.ps1` installs, starts, upgrades and
   uninstalls it on the Windows runner. Pull requests that touch the packaging
