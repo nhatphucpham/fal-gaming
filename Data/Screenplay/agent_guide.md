@@ -43,7 +43,7 @@ such as `scenes[0].steps[2]`.
 | Main key | May go with it | Meaning |
 | --- | --- | --- |
 | `say` | `who` (required), `mood`, `voice` | A character speaks |
-| `act` | `who` (required), `target`, `spot`, `x`, `seconds`, `skill` | A character does something |
+| `act` | `who` (required), `mood`, `target`, `spot`, `x`, `seconds`, `skill` | A character does something, with the face of `mood`. `"act": "tỏ vẻ"` with a `mood` changes only the face, without a word |
 | `narrate` | `mood`, `voice` | The narrator speaks |
 | `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
 | `camera` | `target`, `spot`, `seconds` | The shot |

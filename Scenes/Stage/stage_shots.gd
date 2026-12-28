@@ -7,7 +7,7 @@ extends RefCounted
 
 enum Kind { WIDE, GROUP, CLOSE, FACE }
 
-const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise", &"mood.shock", &"mood.grief"]
+const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise", &"mood.shock", &"mood.grief", &"mood.moved", &"mood.panic", &"mood.worry", &"mood.regret"]
 const FIGURE_TALL: float = 60.0
 ## How much closer than CLOSE a face fills the frame, and how far before the
 ## feet it is.
@@ -63,6 +63,12 @@ func direct(shot_id: StringName, target: StageActor, everyone: Array[StageActor]
 func follow_line(speaker: StageActor, mood_id: StringName) -> void:
 	if not _is_held:
 		_frame(Kind.CLOSE if TIGHT_MOODS.has(mood_id) else Kind.GROUP, [speaker])
+
+
+## Only a face changes, so the camera goes to it.
+func follow_face(actor: StageActor) -> void:
+	if not _is_held:
+		_frame(Kind.CLOSE, [actor])
 
 
 ## `far_x`: how far the action carries someone, NAN when nowhere.

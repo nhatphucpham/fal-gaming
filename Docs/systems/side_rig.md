@@ -137,7 +137,7 @@ nose -7.3, mouth -4.9, chin -0.75, ear -13.4 to -7 (head space, before
 `SIDE`, `QUARTER`, `FRONT` and `BACK`; a type of person (`SideWomanHead`,
 `SideManHead`, ...) only fills in its steps. `SideHeadLines` and
 `SideHairLines` hold the traced outlines, `SideSkull` the skull,
-`SideFeatures` eyes, brows, nose, mouth and ears, `SideExpression` the mood,
+`SideFeatures` eyes, brows, nose, mouth and ears, `SideExpression` the face,
 `SideHairCut` the cuts, `SideNeck` the neck. An ear has no line where it
 meets the head and nothing is inked below it; hair covers the nape down to
 the collar, and a bare skull flows into the neck.
@@ -145,6 +145,28 @@ the collar, and a bare skull flows into the neck.
 Turned three quarters away, the far arm is thinner, shorter and closer to the
 trunk (`SideFrame.far_arm`); a dress paints it through
 `SideSubject.paint_far_arm`.
+
+### Faces
+
+One table, `SideMoodFaces.FACES`, holds every mood for every head, old and
+young: how open and slanted the eyes are, where they look, the brows (raise,
+slope, one higher than the other), the lids, the mouth and how far its corners
+go, cheeks and folds. A mood names only what differs from the calm face, which
+is the approved head and must not change. `SideFeatures` draws the numbers.
+
+- What wins, from weak to strong: the mood, a face the clip makes (`eyes`,
+  `lips`, `brow`), the pose's `feel` (`SideFeeling`). Speaking opens the
+  mouth in the shape of the mood: an angry one shows teeth, a bitter one
+  turns down.
+- A face flows to the next in about 0.2 s (`SideFace.flow`, on the owner's
+  clock `SideFace.time`). What cannot be in between, such as the kind of
+  mouth, changes at once.
+- Nothing beside the head: a feeling shows in the face, the rest is the
+  stage's effects.
+
+To add one: a line in `FACES`, a voice in `ScreenplayVoices`, words in the
+vocabulary, then look at it from the side, three quarters and the front,
+silent and speaking, on a woman, an old man and a child.
 
 ### The weapon standard
 

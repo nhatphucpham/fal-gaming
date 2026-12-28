@@ -16,19 +16,26 @@ const THROWN_SEC: float = 0.62
 const CHEST_Y: float = -34.0
 ## Actions that bring their own face; the others keep the last mood.
 const ACTION_MOODS: Dictionary[StringName, StringName] = {
-	&"act.laugh": &"mood.happy", &"act.cheer": &"mood.happy", &"act.cry": &"mood.sad", &"act.rage": &"mood.angry", &"act.attack": &"mood.angry",
-	&"act.combo": &"mood.angry", &"act.critical": &"mood.angry", &"act.skill": &"mood.angry", &"act.sword_wave": &"mood.angry", &"act.tremble": &"mood.fear", &"act.fall": &"mood.hurt",
-	&"act.kneel": &"mood.hurt", &"act.block": &"mood.cold", &"act.bow": &"mood.cold", &"act.shoot": &"mood.cold", &"act.shy": &"mood.happy",
+	&"act.laugh": &"mood.laugh", &"act.cheer": &"mood.happy", &"act.cry": &"mood.sad", &"act.rage": &"mood.angry", &"act.attack": &"mood.angry",
+	&"act.combo": &"mood.angry", &"act.critical": &"mood.hate", &"act.skill": &"mood.angry", &"act.sword_wave": &"mood.angry", &"act.tremble": &"mood.panic", &"act.fall": &"mood.hurt",
+	&"act.kneel": &"mood.hurt", &"act.block": &"mood.resolve", &"act.bow": &"mood.cold", &"act.shoot": &"mood.cold", &"act.shy": &"mood.shy", &"act.think": &"mood.think",
 	&"act.wave": &"mood.happy", &"act.clap": &"mood.happy", &"act.skip": &"mood.happy", &"act.hop": &"mood.happy", &"act.spin": &"mood.happy",
-	&"act.draw": &"mood.happy", &"act.pinwheel": &"mood.happy", &"act.sulk": &"mood.angry", &"act.trip": &"mood.hurt", &"act.hide": &"mood.cold",
-	&"act.hungry": &"mood.hurt", &"act.cough": &"mood.hurt", &"act.shiver": &"mood.hurt", &"act.beg": &"mood.sad", &"act.eat": &"mood.happy",
-	&"act.huddle": &"mood.sad", &"act.plead": &"mood.sad", &"act.faint": &"mood.hurt", &"act.thank": &"mood.happy",
-	&"act.bash": &"mood.angry", &"act.stab": &"mood.angry", &"act.parry": &"mood.cold", &"act.brace": &"mood.cold",
+	&"act.draw": &"mood.happy", &"act.pinwheel": &"mood.happy", &"act.sulk": &"mood.angry", &"act.trip": &"mood.hurt", &"act.hide": &"mood.worry",
+	&"act.hungry": &"mood.tired", &"act.cough": &"mood.tired", &"act.shiver": &"mood.worry", &"act.beg": &"mood.sad", &"act.eat": &"mood.happy",
+	&"act.huddle": &"mood.sad", &"act.plead": &"mood.worry", &"act.faint": &"mood.tired", &"act.thank": &"mood.moved",
+	&"act.bash": &"mood.angry", &"act.stab": &"mood.angry", &"act.parry": &"mood.resolve", &"act.brace": &"mood.resolve",
 	&"act.scold": &"mood.angry", &"act.tell": &"mood.happy", &"act.pounce": &"mood.angry",
-	&"act.slam": &"mood.angry", &"act.sweep_staff": &"mood.angry", &"act.rune": &"mood.cold", &"act.light": &"mood.neutral", &"act.sneak": &"mood.cold",
+	&"act.slam": &"mood.angry", &"act.sweep_staff": &"mood.angry", &"act.rune": &"mood.cold", &"act.light": &"mood.neutral", &"act.sneak": &"mood.doubt",
 	&"act.hit": &"mood.hurt", &"act.hit_face": &"mood.hurt", &"act.hit_belly": &"mood.hurt", &"act.hit_back": &"mood.hurt", &"act.knocked_back": &"mood.hurt", &"act.wounded": &"mood.hurt",
 	&"act.shock": &"mood.shock", &"act.gasp": &"mood.shock", &"act.collapse": &"mood.grief", &"act.grieve": &"mood.grief", &"act.clutch_head": &"mood.grief", &"act.wail": &"mood.grief",
 }
+
+## Faces that only go with the voice, and what is left of them after it.
+const _AFTER_LINE: Dictionary[StringName, StringName] = {
+	&"mood.shout": &"mood.angry", &"mood.whisper": &"mood.neutral", &"mood.laugh": &"mood.happy", &"mood.panic": &"mood.fear",
+}
+## A blow given or taken leaves the face this long after the body is calm.
+const _PASSING_SEC: float = 1.6
 
 var actor: ScreenplayActor
 var puppet: StagePuppet
@@ -44,6 +51,9 @@ var _move_time: float = 0.0
 ## Fast at once, then slower.
 var _is_thrown: bool = false
 var _is_speaking: bool = false
+## The face it goes back to when a passing one has passed.
+var _kept_mood: StringName = &"mood.neutral"
+var _passing_sec: float = 0.0
 
 
 func _init(cast_actor: ScreenplayActor, clock: Callable) -> void:
@@ -104,8 +114,14 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 		&"act.petrify", &"act.thaw":
 			puppet.set_stone(cue.id == &"act.petrify")
 	puppet.set_crying(cue.id == &"act.cry" or cue.id == &"act.plead")
-	if ACTION_MOODS.has(cue.id):
-		set_mood(ACTION_MOODS[cue.id])
+	if cue.mood_id != &"mood.neutral":
+		set_mood(cue.mood_id)
+	elif ACTION_MOODS.has(cue.id):
+		var mood_id := ACTION_MOODS[cue.id]
+		if mood_id == &"mood.hurt" or cue.id == &"act.skill" or StageActions.ACTIONS[cue.id].has(StageActions.STRIKES):
+			_show_passing(mood_id)
+		else:
+			set_mood(mood_id)
 
 
 ## Ends what an action left running (a gathering without its strike).
@@ -131,6 +147,7 @@ func take_blocked_hit() -> void:
 func start_line(mood_id: StringName) -> void:
 	_is_speaking = true
 	set_mood(mood_id)
+	puppet.set_speaking(true)
 	puppet.set_crying(false)
 	if mood_id == &"mood.shout" and puppet.is_calm():
 		puppet.perform(_make_gesture(&"act.point"), -1.0)
@@ -139,14 +156,46 @@ func start_line(mood_id: StringName) -> void:
 func end_line() -> void:
 	_is_speaking = false
 	set_mouth(0)
+	puppet.set_speaking(false)
+	if _AFTER_LINE.has(_kept_mood) and _passing_sec <= 0.0:
+		set_mood(_AFTER_LINE[_kept_mood])
 
 
 func is_speaking() -> bool:
 	return _is_speaking
 
 
+## The face from now on.
 func set_mood(mood_id: StringName) -> void:
+	_kept_mood = mood_id
+	_passing_sec = 0.0
 	puppet.set_mood(mood_id)
+
+
+## A blow has landed; the face it had comes back after it.
+func show_hurt() -> void:
+	_show_passing(&"mood.hurt")
+
+
+## A change of face alone, looking at `target` when it is free to.
+func make_face(mood_id: StringName, target: StageActor) -> void:
+	if target != null and target != self and not is_moving() and not is_acting() and not is_down():
+		face_toward(target.position.x)
+	puppet.set_crying(false)
+	set_mood(mood_id)
+
+
+func _show_passing(mood_id: StringName) -> void:
+	_passing_sec = _PASSING_SEC
+	puppet.set_mood(mood_id)
+
+
+func _let_face_pass(delta: float) -> void:
+	if _passing_sec <= 0.0 or is_moving() or not puppet.is_calm():
+		return
+	_passing_sec -= delta
+	if _passing_sec <= 0.0:
+		set_mood(_kept_mood)
 
 
 ## 0 shut to SideFace.MOUTH_LEVELS wide open.
@@ -213,6 +262,7 @@ func advance(delta: float) -> void:
 		position.x = lerpf(_move_from, _move_to, way)
 		if _move_time >= _move_seconds:
 			puppet.stop_moving()
+	_let_face_pass(delta)
 	puppet.fades.advance(delta)
 	puppet.advance(delta, position.x)
 	position.x += puppet.take_way()

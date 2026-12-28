@@ -118,6 +118,11 @@ func set_mouth(_level: int) -> void:
 	pass
 
 
+## A line is being said: between two words the mouth shuts.
+func set_speaking(_is_speaking: bool) -> void:
+	pass
+
+
 func set_crying(_is_crying: bool) -> void:
 	pass
 

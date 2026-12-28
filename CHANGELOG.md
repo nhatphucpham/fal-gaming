@@ -9,6 +9,17 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: characters have 29 faces instead of 13, clearly different and
+  drawn for every kind of person, young and old: also laughing, gentle, moved,
+  proud, playful, hateful, disgusted, resolved, doubting, thinking, dazed,
+  worried, panicking, shy, sorry and tired. A face now flows into the next.
+- A face can change without a word: "Lan tỏ vẻ nghi ngờ", and go with an
+  action: "Lan ngồi xuống (buồn)". Both are in the studio's forms, the
+  character viewer ("Nét mặt") and JSON.
+- After a blow, given or taken, a character's earlier face comes back.
+- Wolves and foxes no longer smile through every feeling: the lips hang, the
+  mouth opens, fangs show.
+
 - Films: eleven ways to be struck, shocked or heartbroken, each with a face of
   its own, for every character: "trúng mặt", "trúng bụng", "trúng lưng", "bị
   đánh văng", "trọng thương", "sốc", "bịt miệng", "khuỵu xuống", "đau khổ",

@@ -81,7 +81,7 @@ plays, writes and hands out films. It performs nothing itself (see
 
 - The person among the commands opens `CharacterViewer`, with the open film's
   cast first. Nothing done there changes the film.
-- It lists every action the character can do, moods to speak in, skills and
+- It lists every action the character can do, faces, moods to speak in, skills and
   effects, all from the vocabulary and `StudioChoices.get_actions()`. A tap
   plays one, over and over; after `MAX_REPEATS` it stops by itself.
 - Speeds 1, 1/2 and 1/4. Actions the rig draws from more sides

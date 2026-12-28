@@ -84,6 +84,11 @@ does not use the battle simulation.
   until the next line, action or effect with a face of its own. The other way
   round, a mood or an action that is all feeling brings its effect (`FxMoods`),
   once until the feeling changes; "Hiệu ứng cảm xúc: tắt" turns that off.
+- A face stays until something changes it. The one of a blow, given
+  or taken, passes: once the body is calm the face from before comes back
+  (`StageActor.show_hurt`). A shout, a whisper, a laugh and a panic calm down
+  when the line ends. `act.face` changes the face and nothing else; the body
+  goes on with what it does and the camera comes closer.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
 - Leaving the camera alone: whoever speaks is framed closer, an action
@@ -135,7 +140,7 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |
 | Weather | a painter in `FxSky`, its entry in `StageEffects.table` |
-| Mood | `SideFace.MOODS`, its voice in `ScreenplayVoices` |
+| Mood | `SideMoodFaces.FACES`, its voice in `ScreenplayVoices`, a word in the vocabulary |
 | Race | `SideCasting.RACES` and `RACE_COLORS` |
 
 Then add its words to the vocabulary.

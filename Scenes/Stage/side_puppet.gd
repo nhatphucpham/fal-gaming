@@ -165,6 +165,11 @@ func set_mouth(level: int) -> void:
 		_is_dirty = true
 
 
+func set_speaking(is_speaking: bool) -> void:
+	figure.face.is_speaking = is_speaking
+	_is_dirty = true
+
+
 func set_crying(is_crying: bool) -> void:
 	figure.face.is_crying = is_crying
 
@@ -290,13 +295,13 @@ func _refresh_when_due() -> void:
 	_step += 1
 	var motion := figure.motion
 	var is_still := motion.is_frozen or (not motion.is_acting() and not motion.fx.is_busy() and _step % CALM_STEPS != 0)
-	if is_still and not _is_dirty:
+	if is_still and not _is_dirty and not figure.face.is_flowing():
 		return
 	_is_dirty = false
 	figure.face.is_blinking = _redraws.get_blink() == 1
 	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY or _is_weeping():
 		figure.face.tear_phase = fposmod(_clock.call() * 0.8, 1.0)
-	figure.face.eyes_time = _clock.call()
+	figure.face.time = _clock.call()
 	figure.scale = Vector2(facing, 1.0) * UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()

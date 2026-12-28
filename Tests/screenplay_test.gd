@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_test_sword_wave()
 	_test_effects()
 	_test_mood_effects()
+	_test_faces()
 	_test_vocabulary()
 	_test_samples()
 	_test_shelf()
@@ -132,7 +133,7 @@ func _test_sword_wave() -> void:
 func _test_effects() -> void:
 	for effect_id: StringName in StageEffects.table:
 		var mood := StageEffects.find(effect_id).mood
-		_check(mood == &"" or SideFace.MOODS.has(mood), "%s has a face that exists" % effect_id)
+		_check(mood == &"" or SideMoodFaces.has_face(mood), "%s has a face that exists" % effect_id)
 		_check(mood != &"" or StageEffects.find(effect_id).eyes_id == &"", "%s, being eyes, has a face" % effect_id)
 		_check(StageEffects.find(effect_id).needs_actor() == ScreenplayParser.PERSONAL_EFFECTS.has(effect_id), "the parser knows whether %s needs a character" % effect_id)
 	var read := ScreenplayParser.parse(CAST + "Hiệu ứng: lửa màu xanh dương ở Lan trong 2 giây\nHiệu ứng: nổ màu #20ff80\n")
@@ -182,6 +183,35 @@ func _test_mood_effects() -> void:
 		stage.queue_free()
 
 
+# A face changes smoothly without a line, a blow only passes over it.
+func _test_faces() -> void:
+	for wrong: String in ["Lan tỏ vẻ", "Lan tỏ vẻ xanh lè", "Lan ngồi (xanh lè)", "Hổ tỏ vẻ buồn"]:
+		_check(not ScreenplayParser.parse(BEASTS + CAST + wrong).is_valid(), "\"%s\" is a problem" % wrong)
+	var play := ScreenplayParser.parse(CAST + "Hiệu ứng cảm xúc: tắt\nLan đứng sẵn\nHùng đứng sẵn\nLan tỏ vẻ nghi ngờ\nChờ: 1\nLan chém Hùng (căm hận)\nChờ: 1\nLan tỏ vẻ lo lắng\nLan chém Hùng\nChờ: 6\n")
+	_check(play.is_valid(), "faces read: %s" % ", ".join(play.problems))
+	var stage := StageView.new()
+	stage.size = Vector2(360, 640)
+	root.add_child(stage)
+	stage.set_process(false)
+	stage.open(play)
+	stage.play()
+	stage.advance(STEP_SEC)
+	var figure := (stage._find_actor("Lan").puppet as SidePuppet).figure
+	var face := figure.face
+	var seen: Array[StringName] = []
+	var has_flowed := false
+	for _step: int in 700:
+		stage.advance(STEP_SEC)
+		figure.record()
+		has_flowed = has_flowed or face.is_flowing()
+		if seen.is_empty() or seen[-1] != face.mood_id:
+			seen.append(face.mood_id)
+	_check(has_flowed and not face.is_flowing(), "a face takes time to change, and comes to rest")
+	var expected: Array[StringName] = [&"mood.neutral", &"mood.doubt", &"mood.hate", &"mood.worry", &"mood.angry", &"mood.worry"]
+	_check(seen == expected, "a blow gives the face back: %s" % [seen])
+	stage.queue_free()
+
+
 # Every word a writer can use must have something behind it.
 func _test_vocabulary() -> void:
 	var words := ScreenplayVocabulary.load_default()
@@ -198,7 +228,7 @@ func _test_vocabulary() -> void:
 	for race_id: StringName in words.races.values():
 		_check(race_id == &"race.human" or SideCasting.RACE_COLORS.has(race_id), "race %s has colours" % race_id)
 	for mood_id: StringName in words.moods.values():
-		_check(SideFace.MOODS.has(mood_id), "mood %s has a face" % mood_id)
+		_check(SideMoodFaces.has_face(mood_id), "mood %s has a face" % mood_id)
 	var bank := load(AudioService.BANK_PATH) as SoundBank
 	for sound_id: StringName in words.sounds.values() + words.musics.values() + StageAudio.EFFECT_SOUNDS.values() + StageAudio.ACTION_SOUNDS.values():
 		_check(sound_id == &"" or bank.get_sound(sound_id) != null, "sound %s is in the bank" % sound_id)
@@ -242,6 +272,8 @@ func _test_performance() -> void:
 			doer = {&"act.fly": "Vịt", &"act.flap": "Vịt", &"act.rear": "Ngựa", &"act.graze": "Ngựa"}.get(action_id, "Hổ")
 		if action_id == &"act.skill":
 			phrase = "tung mưa lửa vào"
+		if action_id == &"act.face":
+			phrase += " nghi ngờ"
 		lines += "%s %s%s\n" % [doer, phrase, " Hùng" if StageActions.get_move(action_id) == StageActions.Move.STRIKE or action_id == &"act.skill" else ""]
 	for phrase: String in words.effects:
 		if not seen.has(words.effects[phrase]):
