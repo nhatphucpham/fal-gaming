@@ -10,7 +10,8 @@ const _HEART := "M0 7Q-10.5-0.6-7-6.2Q-3-10 0-5Q3-10 7-6.2Q10.5-0.6 0 7Z"
 const _DROP := "M0-8Q5.4-0.6 4.4 3Q3.4 7.6 0 7.6Q-3.4 7.6-4.4 3Q-5.4-0.6 0-8Z"
 
 
-## Swollen veins and steam to both sides, or one of the two.
+## A swollen vein, two of them, or one with heat off the head. Nothing goes
+## out to both sides of the head: that reads as a pair of wings.
 func anger(pen: FxPen, p: FxShot) -> void:
 	var form := p.get_form(3)
 	if p.is_quiet:
@@ -18,14 +19,15 @@ func anger(pen: FxPen, p: FxShot) -> void:
 			0:
 				_breathe(pen, p, Color(0.93, 0.9, 0.93, 0.7), 2)
 			1:
-				_paint_vein(pen, p, 0.38)
+				_paint_vein(pen, p, Vector2(-7, -3), 0.38)
 			_:
 				_paint_heat(pen, p)
 		return
-	if form < 2:
-		_paint_vein(pen, p, 1.0)
-	if form != 1:
-		_paint_steam(pen, p)
+	_paint_vein(pen, p, Vector2(17, -19), 0.75)
+	if form == 1:
+		_paint_vein(pen, p, Vector2(28, -9), 0.4)
+	elif form == 2:
+		_paint_heat(pen, p)
 
 
 # Breath out of the nose, `times` in all.
@@ -40,46 +42,36 @@ func _breathe(pen: FxPen, p: FxShot, color: Color, times: int) -> void:
 			pen.haze(NOSE + Vector2(far, far * 0.25 - 5.0 * u * u + 1.5 * (FxPen.rnd(index) - 0.5)), 4.0 + 6.0 * u + index * 0.7, color, color.a * FxPen.swell(u))
 
 
-# Thin dark red wisps climbing off the shoulders.
+# Thin dark red wisps climbing off the top of the head.
 func _paint_heat(pen: FxPen, p: FxShot) -> void:
 	const STEPS: int = 10
 	var t := p.time
 	var shown := FxPen.swell(t / p.seconds)
 	for index: int in 6:
 		var s := fposmod(t * 0.8 + FxPen.rnd(index), 1.0)
-		var root := Vector2((1.0 if index % 2 else -1.0) * (15.0 + 4.0 * (index / 2)), 34.0 - 34.0 * s)
+		var root := Vector2(-11.0 + 4.4 * index, -10.0 - 12.0 * s)
 		var left := PackedVector2Array()
 		var right := PackedVector2Array()
 		for step: int in STEPS + 1:
 			var u := float(step) / STEPS
 			var x := root.x + sin(u * 4.0 + t * 5.0 + index * 2.0) * 2.6
 			var half := 1.1 * FxPen.swell(u)
-			left.append(Vector2(x - half, root.y - 20.0 * u))
-			right.append(Vector2(x + half, root.y - 20.0 * u))
+			left.append(Vector2(x - half, root.y - 13.0 * u))
+			right.append(Vector2(x + half, root.y - 13.0 * u))
 		pen.strip(left, right, Color(p.colors[2], 0.6 * shown * FxPen.swell(s)))
 
 
-func _paint_vein(pen: FxPen, p: FxShot, size: float) -> void:
+func _paint_vein(pen: FxPen, p: FxShot, spot: Vector2, size: float) -> void:
 	var t := p.time
 	var grown := FxPen.spring(t / 0.22) * (1.0 + 0.1 * sin(t * 16.0)) * (1.0 - FxPen.part(t, 1.55, 1.8)) * size
 	if grown > 0.02:
-		pen.at(Vector2(13, -7).lerp(Vector2(-12, 0), 1.0 - size), 0.15 + 0.5 * FxPen.rnd(1), Vector2(grown, grown))
+		pen.at(spot, 0.15 + 0.5 * FxPen.rnd(1), Vector2(grown, grown))
 		for layer: Array in [[6.0, FxPen.INK], [3.4, p.colors[2]]]:
 			for index: int in 4:
 				var vein := PackedVector2Array([Vector2(2.4, 9)])
 				SideOutline.add_curve(vein, Vector2(2.6, 2.6), Vector2(9, 2.4))
 				pen.line(Transform2D(index * PI / 2.0, Vector2.ZERO) * vein, layer[1], layer[0])
 		pen.home()
-
-
-func _paint_steam(pen: FxPen, p: FxShot) -> void:
-	var t := p.time
-	for side: float in [-1.0, 1.0]:
-		var puffs := PackedVector3Array()
-		for index: int in 6:
-			var s := fposmod(t * 1.6 + index / 6.0, 1.0)
-			puffs.append(Vector3(side * (15.0 + 22.0 * s) - 2.0, 12.0 - 13.0 * s, 5.0 * FxPen.swell(s) * (1.0 - FxPen.part(t, 1.4, 1.8))))
-		pen.heap(puffs, FxPen.INK, Color("d9d0d6"), Color.WHITE, 1.8)
 
 
 ## An exclamation mark, two of them, or only what flies off.

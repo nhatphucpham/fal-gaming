@@ -280,6 +280,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   are smaller and fainter, shake and flash less, and no longer hide the
   characters. Feelings that show by themselves are a breath, a drop of sweat
   or a few motes instead of comic signs, and come less often.
+- Films: anger ("bực tức") no longer has the two puffs of steam beside the
+  head, which looked like wings; the vein sits clear of the face.
 - Films: an effect that is used again takes another shape: explosions,
   lightning, slashes, blows, sparks, auras, dust and the feelings each have
   three or more, in turn.
