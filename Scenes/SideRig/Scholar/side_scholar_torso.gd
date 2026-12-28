@@ -72,7 +72,9 @@ func paint(arms: Array[SideScholarArm]) -> void:
 		return
 	_brush.canvas.push_clip(outline)
 	_brush.fill(_get_shade(), _s.colors[SidePalette.COAT_DARK])
-	if _s.is_back:
+	if _s.look.costume != null:
+		pass # Has a collar of its own.
+	elif _s.is_back:
 		_paint_back_collar()
 	else:
 		_paint_collar()

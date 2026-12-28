@@ -10,7 +10,7 @@ extends RefCounted
 ## var tip := strands.points[SideStrands.HAIR][-1]
 ## [/codeblock]
 
-enum { HAIR, LOCK, RIBBON_A, RIBBON_B, TAIL_F, TAIL_B, CUFF_F, CUFF_B, BEARD, STRAND_COUNT }
+enum { HAIR, LOCK, RIBBON_A, RIBBON_B, TAIL_F, TAIL_B, CUFF_F, CUFF_B, BEARD, CAPE, STRAND_COUNT }
 
 ## Hair: how much wind it takes, the breeze's lift and sway, spring and
 ## damping at root and tip, the widest angle and the bend between links.
@@ -20,6 +20,8 @@ const HAIR_TUNING: Array[Dictionary] = [
 	{"air": 0.0068, "lift": 0.3, "sway": 0.26, "spring": Vector2(110, 52), "damp": Vector2(17, 10), "reach": 1.6, "bend": 0.26},
 	{"air": 0.0058, "lift": 0.16, "sway": 0.22, "spring": Vector2(100, 48), "damp": Vector2(16, 10), "reach": 1.5, "bend": 0.26},
 ]
+## A cloak: heavier, and close to the back.
+const CAPE_TUNING: Dictionary = {"air": 0.0036, "lift": 0.05, "sway": 0.06, "spring": Vector2(120, 60), "damp": Vector2(20, 13), "reach": 1.1, "bend": 0.16}
 ## Coat tails, then a gown's: how much the wind of the way pulls, seconds the
 ## cloth is late (at the sash, and more towards the hem) and spring and
 ## damping when the leg draws back and when it pushes, the bend between
@@ -135,7 +137,7 @@ func step(frame: SideFrame, travel: float, delta: float) -> void:
 		if frame.is_flat:
 			anchor.x = frame.pose.v[SidePose.X] + frame.local[joint].x
 		anchor.x += travel
-		if strand.kind < TAIL_F:
+		if strand.kind < TAIL_F or strand.kind == CAPE:
 			strand.follow(anchor, delta, 1.0 - pow(1.0 - 0.035, delta * 240.0))
 			_step_hair(strand, frame, delta)
 		elif strand.kind == BEARD:
@@ -149,7 +151,7 @@ func step(frame: SideFrame, travel: float, delta: float) -> void:
 
 # Hair angles run from straight down towards the back, in the body's frame.
 func _step_hair(strand: Strand, frame: SideFrame, delta: float) -> void:
-	var tuning := HAIR_TUNING[strand.kind]
+	var tuning := CAPE_TUNING if strand.kind == CAPE else HAIR_TUNING[strand.kind]
 	var links := strand.angles.size()
 	var length := strand.cord.segment
 	var heading := 1.0 if frame.is_flat else frame.face

@@ -45,7 +45,7 @@ func _prepare() -> void:
 func _get_kind() -> SideHairCut.Kind:
 	if not _is_man:
 		return SideHairCut.Kind.PARTED
-	var has_ring := not _s.look.hat in [SideLook.Hat.NONE, SideLook.Hat.CROWN] or _s.look.hair in [SideLook.Hair.SHAVED, SideLook.Hair.CROPPED, SideLook.Hair.SHORT]
+	var has_ring := not SideHat.is_bare_topped(_s.look.hat) or _s.look.hair in [SideLook.Hair.SHAVED, SideLook.Hair.CROPPED, SideLook.Hair.SHORT]
 	return SideHairCut.Kind.RING if has_ring else SideHairCut.Kind.RECEDING
 
 
@@ -91,6 +91,13 @@ func _paint_knots() -> void:
 			_paint_knot(_LOW_KNOTS[view][0], _LOW_KNOTS[view][1])
 	elif _get_kind() == SideHairCut.Kind.RECEDING:
 		_paint_knot(_TOPKNOTS[view], _TOPKNOT_SIZE)
+
+
+func _paint_cloth() -> void:
+	if _s.look.hat == SideLook.Hat.TURBAN:
+		SideElderHat.paint_turban(self)
+	else:
+		super()
 
 
 # A knot of hair, with a pin through it.

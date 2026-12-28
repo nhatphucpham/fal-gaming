@@ -28,8 +28,15 @@ static func hides_hair(hat: SideLook.Hat) -> bool:
 	return _HIDING.has(hat)
 
 
+## It leaves the top of the head to be seen, knots and all.
+static func is_bare_topped(hat: SideLook.Hat) -> bool:
+	var turned := SideTurnedHat.find(hat)
+	return hat == SideLook.Hat.NONE or hat == SideLook.Hat.CROWN or (turned != null and turned.is_bare_topped)
+
+
 ## What stands behind the head: plumes and feathers.
 static func paint_under(head: SideHead) -> void:
+	head.paint_turned_hat(false)
 	if head.view == SideHead.View.BACK:
 		return
 	_paint_plumes(head)
@@ -39,7 +46,9 @@ static func paint(head: SideHead) -> void:
 	var hat := head.get_hat()
 	if hat == SideLook.Hat.NONE:
 		return
-	_painter.call(_PAINTERS[hat], head)
+	head.paint_turned_hat(true)
+	if _PAINTERS.has(hat):
+		_painter.call(_PAINTERS[hat], head)
 	if head.view == SideHead.View.BACK:
 		_paint_plumes(head)
 
@@ -154,8 +163,14 @@ func _paint_crown(head: SideHead) -> void:
 	const JEWELS: Dictionary[SideHead.View, Array] = {
 		SideHead.View.SIDE: [Vector2(7.6, -19.4), Vector2(-2.0, -18.2)], SideHead.View.QUARTER: [Vector2(6.0, -19.8), Vector2(-2.0, -18.6)], SideHead.View.FRONT: [Vector2(0.0, -21.6), Vector2(-7.4, -19.4), Vector2(7.4, -19.4)],
 	}
-	var gold := head.get_color(SidePalette.GOLD)
+	const TIPS: Dictionary[SideHead.View, Array] = {
+		SideHead.View.FRONT: [Vector2(-12.4, -26.4), Vector2(-4.6, -28.6), Vector2(0.0, -32.0), Vector2(4.6, -28.6), Vector2(12.4, -26.4)],
+		SideHead.View.BACK: [Vector2(-12.4, -25.0), Vector2(-4.2, -27.4), Vector2(4.2, -27.4), Vector2(12.4, -25.0)],
+	}
+	const SIDE_TIPS: Array = [Vector2(12.4, -27.0), Vector2(3.8, -30.0), Vector2(-6.6, -29.4), Vector2(-14.6, -25.6)]
 	var path: String = {SideHead.View.FRONT: SideHatLines.CROWN_FRONT, SideHead.View.BACK: SideHatLines.CROWN_BACK}.get(head.view, SideHatLines.CROWN_SIDE)
-	head.put_shaded(path, gold, "M-17-34L-8-34L-9-12L-17-12Z")
+	head.put_shaded(path, SideTrims.GOLD, "M-17-34L-8-34L-9-12L-17-12Z")
+	for at: Vector2 in TIPS.get(head.view, SIDE_TIPS):
+		head.put_piece(SideBrush.dot(at, 1.2), SideTrims.WHITE)
 	for at: Vector2 in JEWELS.get(head.view, []):
 		head.put_piece(SideBrush.dot(at, 1.3), _RUBY)

@@ -38,6 +38,8 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 	if bare_hat != null:
 		actor.hat_id = bare_hat
 		return true
+	if _read_accessory(actor, text):
+		return true
 	var beast: Variant = _words.find(_words.beasts, text)
 	if beast != null:
 		actor.beast_id = beast
@@ -60,6 +62,18 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 		actor.gender = gender
 		return true
 	return _read_build(actor, text)
+
+
+# "kính râm", "khăn quàng cổ xanh".
+func _read_accessory(actor: ScreenplayActor, text: String) -> bool:
+	var worn := _words.match_start(_words.accessories, text)
+	if worn.is_empty():
+		return false
+	var rest: String = worn["rest"]
+	if rest == "":
+		actor.wear(worn["id"])
+		return true
+	return _read_color(rest, func(color: Color) -> void: actor.wear(worn["id"], color))
 
 
 # "áo đỏ", "áo dài trắng", "to lớn", "râu".

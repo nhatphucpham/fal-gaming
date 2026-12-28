@@ -99,11 +99,11 @@ func _seat(head_size: float, on_neck: Vector2, neck_thickness: float) -> void:
 
 
 func _bend_all() -> void:
-	face_side = _bend(SideHeadLines.FACE_SIDE, _bend_side)
-	rim_side = _bend(SideHeadLines.RIM_SIDE, _bend_side)
-	jaw_side = _bend(SideHeadLines.JAW_SIDE, _bend_side)
-	jaw_shade_side = _bend(SideHeadLines.JAW_SHADE_SIDE, _bend_side)
-	base_side = _bend(SideHeadLines.BASE_SIDE, _bend_side)
+	face_side = _bend(SideHeadLines.FACE_SIDE, bend_side)
+	rim_side = _bend(SideHeadLines.RIM_SIDE, bend_side)
+	jaw_side = _bend(SideHeadLines.JAW_SIDE, bend_side)
+	jaw_shade_side = _bend(SideHeadLines.JAW_SHADE_SIDE, bend_side)
+	base_side = _bend(SideHeadLines.BASE_SIDE, bend_side)
 	face_quarter = _bend(SideHeadLines.FACE_QUARTER, _bend_quarter)
 	rim_quarter = _bend(SideHeadLines.RIM_QUARTER, _bend_quarter)
 	jaw_quarter = _bend(SideHeadLines.JAW_QUARTER, _bend_quarter)
@@ -146,7 +146,8 @@ static func front_to_quarter(point: Vector2) -> Vector2:
 	return Vector2(_walk(_FRONT_TO_QUARTER, point.x), point.y)
 
 
-func _bend_side(point: Vector2) -> Vector2:
+## Points drawn on the reference head, on this one.
+func bend_side(point: Vector2) -> Vector2:
 	var x := point.x
 	var y := point.y
 	var low := _ease((y + 7.0) / 3.0)
@@ -170,6 +171,11 @@ func _bend_quarter(point: Vector2) -> Vector2:
 	out.x -= near * (jaw * 0.6 * _bell((x + 2.6) / 2.0) + fat * 0.7 * _bell((x + 2.0) / 3.0))
 	out.x += far * (jaw * 0.35 * _bell((y + 3.4) / 2.2) + fat * 1.3 * _bell((y + 5.2) / 3.0) - gaunt * 0.55 * _bell((y + 5.6) / 1.9))
 	return out
+
+
+## A point of the front on this head, half turned.
+func turn_front(point: Vector2) -> Vector2:
+	return Vector2(_walk(_FRONT_TO_QUARTER, point.x), get_height(point.y))
 
 
 func bend_front(point: Vector2) -> Vector2:

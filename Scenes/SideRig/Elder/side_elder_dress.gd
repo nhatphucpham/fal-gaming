@@ -24,6 +24,7 @@ func _paint_side() -> void:
 		SideGearPainter.paint_bow(_brush, s)
 	if not is_scabbard_near:
 		SideGearPainter.paint_scabbard(_brush, s)
+	SideHeads.paint_hairdo_fall(_brush, s)
 	var legs: Array[SideElderLeg] = [SideElderLeg.new(_brush, s, _body, s.far, 1.0), SideElderLeg.new(_brush, s, _body, s.near, 0.0)]
 	var flaps := SideElderFlaps.new(_brush, s, _body)
 	for leg: SideElderLeg in legs:
@@ -33,6 +34,7 @@ func _paint_side() -> void:
 	var torso := SideElderTorso.new(_brush, s, _body)
 	torso.paint_side()
 	torso.paint_collar(near.sleeve)
+	flaps.paint_costume(torso.outline)
 	torso.paint_sash()
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if is_scabbard_near:
@@ -65,6 +67,8 @@ func _paint_full() -> void:
 	var s := _s
 	var arms: Array[SideElderArm] = [SideElderArm.new(_brush, s, _body, SideRig.FAR, false), SideElderArm.new(_brush, s, _body, SideRig.NEAR, false)]
 	SideGearPainter.paint_scabbard_end(_brush, s) if s.is_front else _paint_upright_spear()
+	if s.is_front:
+		SideHeads.paint_hairdo_fall(_brush, s)
 	for arm: SideElderArm in arms:
 		if arm.is_behind():
 			arm.paint_fore()
@@ -78,6 +82,7 @@ func _paint_full() -> void:
 	SideHeads.paint_nape(_brush, s)
 	torso.paint_full(arms)
 	torso.paint_collar(PackedVector2Array())
+	flaps.paint_costume(torso.outline)
 	torso.paint_sash()
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
@@ -86,6 +91,7 @@ func _paint_full() -> void:
 		SideProps.paint_before_arms(_brush, s)
 	else:
 		SideGearPainter.paint_scabbard_end(_brush, s)
+		SideHeads.paint_hairdo_fall(_brush, s)
 	for arm: SideElderArm in arms:
 		if s.is_front and arm.side == SideRig.NEAR:
 			_paint_upright_spear()
