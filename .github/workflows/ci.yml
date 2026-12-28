@@ -136,6 +136,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_json_test.gd
           python3 Tests/mcp_server_test.py --godot "$GODOT"
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/film_voices_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/character_viewer_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_drag_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_cut_test.gd
@@ -356,15 +357,39 @@ jobs:
     needs: web
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
+      deployments: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    # One deploy at a time. A running one is left alone: it may be the newer.
     concurrency:
       group: pages
-      cancel-in-progress: true
+      cancel-in-progress: false
     steps:
+      # Runs on master do not wait for each other, so the one of an older
+      # commit can get here last. It must not put its build over a newer one.
+      - name: Look for a newer build on the site
+        id: newer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DEPLOYED="$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=20" --jq '.[] | "\(.id) \(.sha)"')"
+          while read -r ID SHA; do
+            if [ -z "$ID" ] || [ "$SHA" = "$GITHUB_SHA" ]; then continue; fi
+            ORDER="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$SHA" --jq .status)"
+            if [ "$ORDER" != "ahead" ]; then continue; fi
+            WENT_LIVE="$(gh api "repos/$GITHUB_REPOSITORY/deployments/$ID/statuses" --jq 'any(.[]; .state == "success")')"
+            if [ "$WENT_LIVE" = "true" ]; then
+              echo "::notice::Not published: the newer build $SHA already was."
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done <<< "$DEPLOYED"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: steps.newer.outputs.found != 'true'
       - id: deployment
+        if: steps.newer.outputs.found != 'true'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

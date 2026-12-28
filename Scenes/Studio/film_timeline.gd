@@ -50,6 +50,10 @@ const ZOOM_STEP: float = 1.5
 const WHEEL_ZOOM: float = 1.15
 const WHEEL_PX: float = 70.0
 const MIN_BLOCK_PX: float = 4.0
+## The frame of a line whose voice is being made, and the bar under how many
+## there are.
+const VOICE_EDGE_PX: float = 2.0
+const VOICES_BAR_HEIGHT: float = 4.0
 const MARK_STEPS: Array[int] = [1, 2, 5, 10, 15, 30, 60, 120, 300]
 const MIN_MARK_PX: float = 74.0
 ## So near to where something begins or ends, that is what is meant.
@@ -70,6 +74,9 @@ const TRACKS: Dictionary[String, Array] = {
 	"STUDIO_TRACK_PICTURE": [ScreenplayCue.CAMERA, ScreenplayCue.EFFECT, ScreenplayCue.CARD],
 	"STUDIO_TRACK_SOUND": [ScreenplayCue.MUSIC, ScreenplayCue.SOUND],
 }
+
+## Says which lines have their voice; null when nobody knows.
+var voices: FilmVoices
 
 var _plan: StageTimeline
 var _outline: FilmOutline
@@ -205,12 +212,29 @@ func show_film(plan: StageTimeline, outline: FilmOutline, source: String = "", k
 	_lines = source.split("\n")
 	_chosen = null
 	_current = -1
+	_gutter.queue_redraw()
 	_playhead.visible = plan != null
 	if not keeps_view:
 		_time = 0.0
 		_asked_px = 0.0
 		_scroll_x = 0.0
 	_fit(not keeps_view)
+
+
+## Shows how far the voices are; `plan` is the film shown, of the same cues,
+## which may last longer or shorter now.
+func show_voices(plan: StageTimeline, outline: FilmOutline) -> void:
+	_gutter.queue_redraw()
+	_strip.queue_redraw()
+	if plan != _plan:
+		_plan = plan
+		_outline = outline
+		_fit(false)
+
+
+## Whether a finger holds something.
+func is_held() -> bool:
+	return _hold != Hold.NOTHING
 
 
 ## Marks the step on a line of the script (from 1) as the one chosen.
@@ -638,7 +662,13 @@ func _draw_gutter() -> void:
 	var font := get_theme_default_font()
 	_draw_name(font, tr("STUDIO_TRACK_SCENES"), RULER_HEIGHT, SCENE_HEIGHT * _height_scale)
 	for index: int in TRACKS.size():
-		_draw_name(font, tr(TRACKS.keys()[index]), _get_track_y(index), TRACK_HEIGHT * _height_scale)
+		var is_making: bool = TRACKS.values()[index].has(ScreenplayCue.SAY) and _plan != null and voices != null and voices.is_making()
+		_draw_name(font, tr(TRACKS.keys()[index]) if not is_making else "%d/%d" % [voices.count_ready(), voices.count_lines()], _get_track_y(index), TRACK_HEIGHT * _height_scale)
+		if is_making:
+			var bar := Rect2(0, _get_track_y(index) + TRACK_HEIGHT * _height_scale - VOICES_BAR_HEIGHT, GUTTER_WIDTH - 8.0, VOICES_BAR_HEIGHT)
+			_gutter.draw_rect(bar, StudioTheme.RAISED)
+			bar.size.x *= float(voices.count_ready()) / voices.count_lines()
+			_gutter.draw_rect(bar, StudioTheme.VOICE)
 
 
 func _draw_name(font: Font, text: String, top: float, height: float) -> void:
@@ -658,6 +688,8 @@ func _draw_strip() -> void:
 		mesh.draw_rect(_get_scene_rect(index), StudioTheme.LAMP if index == _current else StudioTheme.RAISED)
 	for block: TimelineBlocks.Block in _blocks.all:
 		mesh.draw_rect(block.rect, _get_color(block.cue))
+		if _get_voice_state(block.cue) == FilmVoices.State.MAKING:
+			mesh.draw_rect(block.rect.grow(-VOICE_EDGE_PX), StudioTheme.PANEL)
 	var step := _get_mark_step()
 	for second: int in range(0, int(_plan.total_seconds) + 1, step):
 		mesh.draw_rect(Rect2(second * _px_per_sec, RULER_HEIGHT - 8.0, 2, 6), StudioTheme.LINE)
@@ -672,7 +704,16 @@ func _get_color(cue: ScreenplayCue) -> Color:
 			return color.lerp(StudioTheme.PANEL, 0.45)
 		ScreenplayCue.WAIT:
 			return StudioTheme.RAISED
+	match _get_voice_state(cue):
+		FilmVoices.State.WAITING:
+			return color.lerp(StudioTheme.PANEL, 0.65)
+		FilmVoices.State.SILENT:
+			return StudioTheme.RAISED
 	return color
+
+
+func _get_voice_state(cue: ScreenplayCue) -> FilmVoices.State:
+	return voices.get_state(cue) if voices != null else FilmVoices.State.NONE
 
 
 func _write_names(step: int) -> void:
@@ -685,7 +726,8 @@ func _write_names(step: int) -> void:
 		_write_in(_get_scene_rect(index).grow_individual(-10, 0, -6, 0), _outline.scenes[index].name, SCENE_FONT_SIZE, StudioTheme.ON_LAMP if index == _current else StudioTheme.TEXT)
 	for block: TimelineBlocks.Block in _blocks.all:
 		if block.rect.size.x >= MIN_LABEL_PX and block.rect.size.y >= BLOCK_FONT_SIZE:
-			_write_in(block.rect.grow_individual(-6, 0, -4, 0), block.label, BLOCK_FONT_SIZE, StudioTheme.TEXT)
+			var label := block.label if _get_voice_state(block.cue) != FilmVoices.State.MAKING else tr("STUDIO_VOICING_LINE")
+			_write_in(block.rect.grow_individual(-6, 0, -4, 0), label, BLOCK_FONT_SIZE, StudioTheme.TEXT)
 
 
 func _write_in(rect: Rect2, text: String, font_size: int, color: Color) -> void:

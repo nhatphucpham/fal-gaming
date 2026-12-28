@@ -166,7 +166,7 @@ func _test_slow_voices() -> void:
 	studio._voice = service
 	studio.add_script("Nhân vật Lan: nữ\nCảnh: làng quê\nLan: Một câu.\nLan: Hai câu.")
 	_check(studio._is_ready_to_play and not studio.is_opening and studio.stage.timeline.total_seconds > 0.0, "the film is shown before its voices")
-	_check(studio._status.text == studio.tr("STUDIO_LOADING"), "which are said to be on their way: %s" % studio._status.text)
+	_check(studio._status.text == studio.tr("STUDIO_VOICING_FORMAT") % [0, 2], "which are said to be on their way: %s" % studio._status.text)
 	var silent_seconds := studio.stage.timeline.total_seconds
 	for line: VoiceLine in service.lines.values():
 		var stream := AudioStreamWAV.new()

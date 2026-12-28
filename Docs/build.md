@@ -126,9 +126,11 @@ What each number means, the budget and its rules are in
 
 CI runs once per commit: on pull requests, and on pushes to `master`. A
 branch without a pull request is not built. A newer commit on a pull request
-cancels the run for the older one. Builds on `master` are never cancelled;
-if a `pages` deploy is still running or waiting when another one starts, the
-earlier one is cancelled. A pull request with merge conflicts is not built
+cancels the run for the older one. Builds on `master` are never cancelled.
+Their `pages` deploys go one at a time: a running one finishes, and of those
+waiting only the last to arrive is kept. A deploy whose commit is older than
+one already published is skipped, so a slow run cannot put an old build back
+on the site; to go back to an older version, revert the commit. A pull request with merge conflicts is not built
 until they are resolved.
 
 The Linux jobs run on the pinned `ubuntu-24.04` image, not `ubuntu-latest`,

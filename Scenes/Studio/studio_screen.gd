@@ -34,6 +34,8 @@ var _stills := StillPainter.new()
 var _is_expanded: bool = false
 ## The status says why lines are silent; a tap on it leads on.
 var _can_mend_voice: bool = false
+## The status says how far the voices are.
+var _is_telling_progress: bool = false
 ## The character that is chosen, "" for none; a chosen step is the
 ## timeline's.
 var _actor: String = ""
@@ -46,6 +48,8 @@ var _new_source: String = ""
 func _ready() -> void:
 	theme = StudioTheme.create()
 	_voice = get_node_or_null(^"/root/Voice")
+	_timeline.voices = _voices
+	_library.script_panel.voices = _voices
 	var ground := ColorRect.new()
 	ground.color = StudioTheme.GROUND
 	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -631,7 +635,8 @@ func _open_agent_export() -> void:
 func _open_export() -> void:
 	# Else the page already says what is wrong, or that it is loading.
 	if _is_ready_to_play:
-		_lay_over(ExportSheet.new(screenplay))
+		# Read anew: the stage here goes on planning its own as voices come.
+		_lay_over(ExportSheet.new(ScreenplayParser.parse(source)))
 
 
 func _lay_over(sheet: StudioSheet) -> void:
@@ -658,6 +663,16 @@ func _on_film_shown(plan: StageTimeline, is_changed: bool) -> void:
 	_library.script_panel.show_script(source, plan, is_changed)
 	_fill_library()
 	_transport.set_length(plan.total_seconds if plan != null else 0.0)
+
+
+func _on_voices_shown(plan: StageTimeline) -> void:
+	_timeline.show_voices(plan, _outline)
+	_library.script_panel.show_voices()
+	_transport.set_length(plan.total_seconds)
+
+
+func _is_timeline_held() -> bool:
+	return _timeline.is_held()
 
 
 func _on_time_shown(time: float, follows: bool) -> void:
@@ -691,9 +706,16 @@ func _choose_line(line_number: int) -> void:
 
 func _say(text: String, is_problem: bool = false) -> void:
 	_can_mend_voice = false
+	_is_telling_progress = false
 	_status.text = text
 	_status.theme_type_variation = &"ProblemLabel" if is_problem else &"DimLabel"
 	_status.visible = text != "" and not _is_expanded
+
+
+func _say_progress(text: String) -> void:
+	if _status.text == "" or _is_telling_progress:
+		_say(text)
+		_is_telling_progress = true
 
 
 func _say_silent(text: String) -> void:

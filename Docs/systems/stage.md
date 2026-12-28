@@ -230,6 +230,7 @@ the studio or filmed to an MP4. It decides nothing about a story.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `StageView.open(screenplay, voices := {})` | method | Ready at the beginning, stopped |
+| `take_voices(voices) -> bool` | method | More voices for the open film, also while it plays: lines still to come are planned again with them, what has begun stays. False when some came too late; they are taken after a `rewind()` |
 | `play()`, `pause()`, `rewind()` | methods | |
 | `seek_scene(line_number)` | method | To the start of the scene that line of the script is in, stopped |
 | `seek(to: float)` | method | To any moment, stopped: performs its scene that far without a sound |

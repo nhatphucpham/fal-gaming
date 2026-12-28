@@ -119,6 +119,43 @@ func open(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream]
 	rewind()
 
 
+## Gives the open film more voices, also while it plays: a line that is still
+## to come is said with its voice, and all after it moves; the picture stays.
+## Returns false when some came too late for that. Those are taken after a
+## rewind().
+func take_voices(voices: Dictionary[ScreenplayCue, AudioStream]) -> bool:
+	var from := _find_open_cue()
+	var taken := _voices.duplicate()
+	var is_whole := true
+	for index: int in _play.cues.size():
+		var cue := _play.cues[index]
+		if not voices.has(cue) or _voices.get(cue) == voices[cue]:
+			continue
+		if index < from or _fight != null and _fight.cues.has(cue):
+			is_whole = false
+		else:
+			taken[cue] = voices[cue]
+	if taken.size() == _voices.size():
+		return is_whole
+	_voices = taken
+	# What has begun is planned as it was: it depends on nothing after it.
+	timeline = StageTimeline.new(_play, _get_voice_seconds)
+	if _fight != null:
+		_fight = timeline.fights[_fight.cues[0]]
+	return is_whole
+
+
+# The first cue whose moment may still change.
+func _find_open_cue() -> int:
+	if not _is_performing or _disasters.is_empty():
+		return _next_cue
+	# A scene plans its disasters when it opens.
+	for index: int in range(_next_cue, _play.cues.size()):
+		if _play.cues[index].kind == ScreenplayCue.SCENE:
+			return index
+	return _play.cues.size()
+
+
 func play() -> void:
 	go_on_seeking(INF)
 	_set_playing(timeline != null)

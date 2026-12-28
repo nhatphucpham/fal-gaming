@@ -9,11 +9,16 @@ extends RefCounted
 
 
 ## The audio of every line that can be voiced now; the rest are left out.
-static func gather(screenplay: Screenplay, service: VoiceService) -> Dictionary[ScreenplayCue, AudioStream]:
+## `on_progress`: func(done: int, count: int), told as line after line is there.
+static func gather(screenplay: Screenplay, service: VoiceService, on_progress := Callable()) -> Dictionary[ScreenplayCue, AudioStream]:
 	var voices: Dictionary[ScreenplayCue, AudioStream] = {}
 	var lines := ask(screenplay, service)
+	var done := 0
 	for cue: ScreenplayCue in lines:
+		if on_progress.is_valid() and not lines[cue].done:
+			on_progress.call(done, lines.size())
 		var stream := await lines[cue].wait()
+		done += 1
 		if stream != null:
 			voices[cue] = stream
 	return voices

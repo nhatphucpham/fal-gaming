@@ -119,7 +119,7 @@ hides the sample of the same name.
 | `Screenplay.problem_lines` | member | The line of each problem |
 | `ScreenplayWriter.write_cue(cue, original)`, `write_actor(actor, original)` | static methods | A line that reads back the same |
 | `ScreenplayDraft.new(source)` | class | `scenes`, `problems`, `add_line`, `set_line`, `move_step`, `move_scene`, `copy_scene`, `set_actor` (renames everywhere), `undo`, signal `changed` |
-| `ScreenplayCasting.gather(screenplay, service) -> Dictionary` | static coroutine | Cue to `AudioStream`; a line that cannot be voiced is missing |
+| `ScreenplayCasting.gather(screenplay, service, on_progress := Callable()) -> Dictionary` | static coroutine | Cue to `AudioStream`; a line that cannot be voiced is missing. `on_progress(done, count)` is told while it waits |
 | `ScreenplayShelf.list_files/read/save/make_new_name` | static methods | The scripts on this device |
 
 ## How to extend
