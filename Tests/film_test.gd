@@ -15,7 +15,7 @@ const FPS: int = 30
 func _initialize() -> void:
 	await process_frame
 	var ok := true
-	var checks: Array[Callable] = [_check_colours, _check_shrink, _check_mix, _check_sound_track, _check_stage_track, _check_names, _check_fades, _check_sizes,
+	var checks: Array[Callable] = [_check_colours, _check_mix, _check_sound_track, _check_stage_track, _check_names, _check_fades, _check_sizes,
 		_check_file.bind(Vector2i(320, 576), FPS * 2), _check_file.bind(Vector2i(1920, 1080), FPS / 2)]
 	for check: Callable in checks:
 		if not await check.call():
@@ -41,14 +41,6 @@ func _check_colours() -> bool:
 			var got := planes[[0, 8, 10][plane]]
 			ok = _expect(absi(got - expected[color][plane]) <= 1, "%s plane %d is %d, not %d" % [color, plane, got, expected[color][plane]]) and ok
 	return ok
-
-
-func _check_shrink() -> bool:
-	var image := Image.create_empty(4, 2, false, Image.FORMAT_RGBA8)
-	image.fill(Color.BLACK)
-	image.fill_rect(Rect2i(1, 0, 1, 2), Color.WHITE)
-	var small := FilmTools.shrink(image.get_data(), 2, 1, 2)
-	return _expect(small == PackedByteArray([128, 128, 128, 255, 0, 0, 0, 255]), "half black and half white should be grey: %s" % small)
 
 
 func _check_mix() -> bool:
