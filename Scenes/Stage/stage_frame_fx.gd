@@ -48,7 +48,7 @@ func _draw() -> void:
 func _get_focus(shot: FxShot) -> Vector2:
 	if shot.actor == null:
 		return shot.frame.get_center()
-	return shot.home.affine_inverse() * (world * shot.actor.get_chest())
+	return shot.home.affine_inverse() * (world * shot.actor.get_seen_chest())
 
 
 func _show_grade(grade: FxFrame.Grade) -> void:

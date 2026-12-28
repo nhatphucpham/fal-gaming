@@ -90,6 +90,10 @@ func paint(clock: float) -> void:
 	_painter.paint(frame, coat, _tail, clock, paint_tack)
 
 
+func get_tail() -> BeastTail:
+	return _tail
+
+
 func get_mouth() -> Transform2D:
 	return Transform2D(frame.head_turn, frame.head.origin + Vector2(kind.head_length * kind.head_size * 1.12, 2.0).rotated(frame.head_turn))
 

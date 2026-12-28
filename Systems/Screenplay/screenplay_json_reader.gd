@@ -18,7 +18,7 @@ const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transiti
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
 	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
-	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "spot", "seconds", "together", "delay"],
+	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "spot", "angle", "move", "seconds", "cut", "zoom", "shift", "together", "delay"],
 	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
@@ -195,7 +195,7 @@ func _write_step(kind: String, step: Dictionary, path: String) -> String:
 		"sound":
 			return "Âm thanh: %s%s" % [_say(_words.sounds, text), _get_level(step, path)]
 		"camera":
-			return "Máy quay: " + _say(_words.shots, text) + _get_aim(step, " ", path)
+			return "Máy quay: " + _say(_words.shots, text) + _get_aim(step, " ", path) + _get_filming(step, path)
 		"effect":
 			return "Hiệu ứng: " + _say(_words.effects, text) + _get_color(step, path) + _get_aim(step, " ở ", path)
 		"card":
@@ -236,6 +236,32 @@ func _get_aim(step: Dictionary, lead: String, path: String, spot_lead: String = 
 	if step.has("seconds"):
 		aim += " trong %s giây" % _get_number(step, "seconds", path)
 	return aim
+
+
+# ", từ trước mặt, đẩy vào, cắt thẳng, phóng 1.3, lệch 10 -5"
+func _get_filming(step: Dictionary, path: String) -> String:
+	var parts: PackedStringArray = [""]
+	if step.has("angle"):
+		parts.append("từ " + _say(_words.angles, _get_text(step, "angle", path)))
+	if step.has("move"):
+		parts.append(_say(_words.camera_moves, _get_text(step, "move", path)))
+	var is_cut: Variant = step.get("cut", false)
+	if not is_cut is bool:
+		_problem(path, "\"cut\" phải là true hoặc false.")
+	elif is_cut:
+		parts.append(ScreenplayCameraWords.CUT)
+	if step.has("zoom"):
+		if _is_number(step["zoom"]) and step["zoom"] > 0:
+			parts.append(ScreenplayCameraWords.write_zoom(step["zoom"]))
+		else:
+			_problem(path, "\"zoom\" phải là số lần gần hơn, ví dụ 1.3.")
+	if step.has("shift"):
+		var shift: Variant = step["shift"]
+		if shift is Array and shift.size() == 2 and shift.all(_is_number):
+			parts.append(ScreenplayCameraWords.write_shift(Vector2(shift[0], shift[1])))
+		else:
+			_problem(path, "\"shift\" phải là [phải, xuống] tính bằng phần trăm khung hình, ví dụ [10, -5].")
+	return ", ".join(parts)
 
 
 func _get_manner(step: Dictionary, path: String) -> String:

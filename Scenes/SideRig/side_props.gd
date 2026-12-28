@@ -52,7 +52,7 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 		return
 	if _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:
 		SideFurniture.paint_table(brush, s)
-	_paint_held(brush, s)
+	paint_held(brush, s)
 
 
 ## Over everything.
@@ -66,14 +66,15 @@ static func paint_front(brush: SideBrush, s: SideSubject) -> void:
 	if s.v[SidePose.PROP] == Held.SHEET:
 		_paint_sheet(brush, s)
 	elif s.is_full:
-		_paint_held(brush, s)
+		paint_held(brush, s)
 
 
 static func _has_table(s: SideSubject) -> bool:
 	return s.v[SidePose.TABLE] != Table.NONE and s.v[SidePose.SET] > 0.02
 
 
-static func _paint_held(brush: SideBrush, s: SideSubject) -> void:
+## What the near hand holds, but for a weapon.
+static func paint_held(brush: SideBrush, s: SideSubject) -> void:
 	var prop := int(s.v[SidePose.PROP])
 	if prop == Held.NEEDLE:
 		SideHousewares.paint_needle(brush, s)

@@ -63,6 +63,8 @@ var _turning: Array[StageActor] = []
 var _line_start: float = 0.0
 var _step_at: float = 0.0
 var _is_ending: bool = false
+## The time before the step that is being taken.
+var _step_start: float = 0.0
 ## False from rewind(), so on the poster too, until the first step.
 var _is_performing: bool = false
 ## Where start_seek() is still going; NAN for nowhere.
@@ -89,11 +91,13 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_skill_fx.scale = Vector2(SKILL_SCALE, SKILL_SCALE)
 	_skill_fx.visible = false
+	_fx.lens = _shots.lens
+	_fx.get_lane = _shots.get_lane
 	for child: Node in [_fx.behind, _troupe, _skill_fx, _fx]:
 		_world.add_child(child)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.draw.connect(_draw_shade)
-	for layer: Node in [_backdrop, _weather.behind, _world, _weather, _shade, _fx.over, _screen_fx, _captions]:
+	for layer: Node in [_backdrop, _weather.behind, _world, _backdrop.over, _weather, _shade, _fx.over, _screen_fx, _captions]:
 		add_child(layer)
 		if layer is Control:
 			layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -264,6 +268,8 @@ func _get_scene_line() -> int:
 
 ## Whoever stands at `point` of this control, the nearest first; "" for nobody.
 func find_actor_at(point: Vector2) -> String:
+	if is_seen_along():
+		return ""
 	var at := _world.transform.affine_inverse() * point
 	var found := ""
 	var nearest := INF
@@ -286,6 +292,24 @@ func get_actor_x(actor_name: String) -> float:
 	return _cast[actor_name].position.x
 
 
+## Where somebody's eyes are on this control.
+func get_eyes_point(actor_name: String) -> Vector2:
+	var actor := _cast[actor_name]
+	return _world.transform * (actor.transform * (actor.puppet.transform * actor.puppet.get_eyes()))
+
+
+## From before or behind, where the ground runs into the picture.
+func is_seen_along() -> bool:
+	return _shots.lens.is_along()
+
+
+## Seen from its side, where a point of the picture is a place on it.
+func show_side() -> void:
+	if is_seen_along():
+		_shots.show_side()
+		_show_world()
+
+
 ## Around an actor on this control, from the ground to above the head; empty
 ## for one who is not to be seen.
 func get_actor_rect(actor_name: String) -> Rect2:
@@ -294,7 +318,9 @@ func get_actor_rect(actor_name: String) -> Rect2:
 		return Rect2()
 	var half := GRIP_X * actor.get_scale_factor() + actor.puppet.get_extra_length()
 	var tall := maxf(GRIP_TALL * 0.5 * actor.get_scale_factor(), -actor.get_head_y() * CROWN_ROOM)
-	return _world.transform * Rect2(actor.position.x - half, actor.position.y - tall, half * 2.0, tall)
+	if actor.puppet.pitch > 0.0:
+		tall *= _shots.lens.figure_tall
+	return _world.transform * (actor.transform * (actor.puppet.transform * Rect2(-half, -tall, half * 2.0, tall)))
 
 
 ## Brings a character to the middle of the frame, until the film goes on.
@@ -327,6 +353,7 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	_is_performing = true
 	time += delta
+	_step_start = time - delta
 	_run_due()
 	for actor: StageActor in _cast.values():
 		actor.advance(delta)
@@ -338,9 +365,10 @@ func advance(delta: float) -> void:
 	if _skill_fx.visible:
 		_skill_fx.time += delta
 		_skill_fx.visible = _skill_fx.time < _skill_fx.get_end_time()
-	_shots.aim()
+	_shots.aim(_get_troupe())
 	_camera.advance(delta)
 	_show_world()
+	_backdrop.drift(time)
 	_weather.advance(time)
 	_screen_fx.advance(delta)
 	_captions.advance(delta)
@@ -364,7 +392,7 @@ func _set_playing(is_on: bool) -> void:
 func _on_resized() -> void:
 	_camera.set_frame(size)
 	if timeline != null and not is_playing:
-		_shots.aim()
+		_shots.aim(_get_troupe())
 		_camera.cut()
 		_show_world()
 
@@ -372,7 +400,23 @@ func _on_resized() -> void:
 func _show_world() -> void:
 	_world.transform = _camera.get_transform()
 	_fx.show_view(_world.transform, size)
-	_backdrop.follow(_camera.x, _camera.zoom, _camera.get_wide_zoom(), _camera.get_feet_y(), _camera.get_feet_anchor() * size.y)
+	_backdrop.follow(_camera, _shots.lens, size)
+	_show_troupe()
+
+
+# Everyone where the lens sees them; along the stage the nearest are in front.
+func _show_troupe() -> void:
+	var lens := _shots.lens
+	for actor: StageActor in _cast.values():
+		actor.show_in(lens, _shots.get_lane(actor))
+		actor.puppet.visible = not _shots.is_in_the_way(actor)
+	if not lens.is_along():
+		return
+	var row := _get_troupe()
+	row.sort_custom(func(a: StageActor, b: StageActor) -> bool: return a.position.x * lens.way > b.position.x * lens.way)
+	for index: int in row.size():
+		if row[index].get_index() != index:
+			_troupe.move_child(row[index], index)
 
 
 func _run_due() -> void:
@@ -394,7 +438,7 @@ func _place_due(until: float) -> void:
 	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].scene <= _scene_count and timeline.placements[_next_placement].time <= until:
 		var placement := timeline.placements[_next_placement]
 		_next_placement += 1
-		_get_actor(placement.actor).place(placement.x, -1.0 if placement.x > 0.0 else 1.0)
+		_get_actor(placement.actor).place(placement.x, -1.0 if placement.x > placement.origin_x else 1.0)
 
 
 func _start_cue(cue: ScreenplayCue) -> void:
@@ -414,7 +458,7 @@ func _start_cue(cue: ScreenplayCue) -> void:
 		ScreenplayCue.EFFECT:
 			_start_effect(cue)
 		ScreenplayCue.CAMERA:
-			_shots.direct(cue.id, _find_actor(cue.target), _get_troupe())
+			_shots.film(cue, _find_actor(cue.target), _get_troupe())
 
 
 func _open_scene(cue: ScreenplayCue) -> void:
@@ -422,7 +466,7 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	var is_covered := _fx.has_cover()
 	_clear_stage(is_covered)
 	_fx.scene_seed = _play.cues.find(cue)
-	_backdrop.show_place(cue.id, cue.time_id)
+	_backdrop.show_place(cue.id, cue.time_id, timeline.is_travelled(_scene_count))
 	_weather.weather_id = cue.weather_id
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
 	_troupe.modulate = _backdrop.light.tint if _shade.visible else Color.WHITE
@@ -512,7 +556,7 @@ func _show_mood_effect(actor: StageActor, effect_id: StringName) -> void:
 
 func _is_in_frame(actor: StageActor) -> bool:
 	const MARGIN: float = 0.12
-	var x := (_camera.get_transform() * actor.get_chest()).x / size.x
+	var x := (_camera.get_transform() * actor.get_seen_chest()).x / size.x
 	return x > MARGIN and x < 1.0 - MARGIN
 
 
@@ -537,6 +581,8 @@ func _start_action(cue: ScreenplayCue) -> void:
 	if cue.id == &"act.face":
 		_start_face(cue, actor, target)
 		return
+	if StageActions.is_from_side(cue.id):
+		_shots.show_side()
 	_troupe.move_child(actor, -1)
 	var fight: StageFight = timeline.fights.get(cue)
 	if fight != null:
@@ -557,7 +603,10 @@ func _start_action(cue: ScreenplayCue) -> void:
 				involved.append(_cast[name])
 	var move := StageActions.get_move(cue.id)
 	var speed := _play.get_move_speed()
-	if fight == null and (move == StageActions.Move.ENTER or move == StageActions.Move.GO):
+	if move == StageActions.Move.TRAVEL:
+		actor.keep_pace(_step_start - cue.start)
+		_shots.follow_action(_troupe_travelling(cue))
+	elif fight == null and (move == StageActions.Move.ENTER or move == StageActions.Move.GO):
 		_shots.show_everyone(_get_troupe())
 		_later.append([cue.start + cue.move_seconds + 0.02, _turn_to_company.bind(actor)])
 	else:
@@ -587,6 +636,15 @@ func _start_action(cue: ScreenplayCue) -> void:
 	elif cue.id == SideMoves.SWORD_WAVE:
 		_later.append([cue.start + cue.launch_sec, _launch_wave.bind(actor, target)])
 	_plan_blows(cue, actor, target)
+
+
+# Whoever sets off along the road at the same moment.
+func _troupe_travelling(cue: ScreenplayCue) -> Array[StageActor]:
+	var travellers: Array[StageActor] = []
+	for other: ScreenplayCue in _play.cues:
+		if other.kind == ScreenplayCue.ACT and other.start == cue.start and StageActions.get_move(other.id) == StageActions.Move.TRAVEL and _cast.has(other.actor):
+			travellers.append(_cast[other.actor])
+	return travellers
 
 
 # The body goes on with what it is doing; in a fight the camera stays on both.
@@ -762,7 +820,9 @@ func _play_effect(cue: ScreenplayCue, target: StageActor) -> void:
 	var effect := StageEffects.find(cue.id)
 	if target == null and effect.needs_actor():
 		return
-	var at := target.position if target != null else Vector2(StageTimeline.SPOTS.get(cue.spot_id, 0.0), 0)
+	var at := target.position if target != null else Vector2(cue.origin_x + StageTimeline.SPOTS.get(cue.spot_id, 0.0), 0)
+	if effect.travels or effect.is_flying:
+		_shots.show_side()
 	var ahead := Vector2(target.facing if target != null else 1.0, 0)
 	var shot := _fx.play(cue.id, at, target.get_scale_factor() if target != null else 1.0, at + ahead, cue.asked_seconds, target)
 	if cue.color.a > 0.0:

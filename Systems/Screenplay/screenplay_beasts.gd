@@ -9,7 +9,7 @@ extends RefCounted
 
 ## Whatever goes on legs or wings.
 const COMMON: Array[StringName] = [
-	&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.exit", &"act.run_out", &"act.vanish", &"act.walk", &"act.run", &"act.dash",
+	&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.exit", &"act.run_out", &"act.vanish", &"act.walk", &"act.run", &"act.dash", &"act.travel", &"act.travel_run",
 	&"act.attack", &"act.critical", &"act.skill", &"act.hit", &"act.fall", &"act.faint", &"act.rise", &"act.look", &"act.voice", &"act.call", &"act.rage",
 	&"act.petrify", &"act.thaw",
 ]

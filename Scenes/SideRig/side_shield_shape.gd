@@ -4,7 +4,7 @@ extends RefCounted
 ## figure's space, in its far hand, on its back or on the way between them,
 ## so that it is right from every side.
 ## [codeblock]
-## var shape := SideShieldShape.new(frame)
+## var shape := SideShieldShape.new(frame, frame.project)
 ## var rim := shape.get_ring(1.0, 0.0)
 ## [/codeblock]
 
@@ -17,13 +17,15 @@ var is_outside_seen: bool
 var width: float
 
 var _frame: SideFrame
+var _project: Callable
 var _center: Vector3
 ## Down the shield, across it and out of its face; z is the near side.
 var _basis: Basis
 
 
-func _init(frame: SideFrame) -> void:
+func _init(frame: SideFrame, project: Callable) -> void:
 	_frame = frame
+	_project = project
 	var slung := frame.pose.v[SidePose.SLUNG]
 	if slung <= 0.0:
 		_hold()
@@ -33,6 +35,17 @@ func _init(frame: SideFrame) -> void:
 			_go_round(_center, _basis, smoothstep(0.0, 1.0, slung))
 	# x is ahead and z to us in profile; a quarter turn later x is to us.
 	var facing := _basis.z.x * frame.sine + _basis.z.z * frame.cosine
+	_show(facing)
+
+
+## Seen by an eye that way, in the figure's space before it turns; its hand
+## is `aside` further out than from the side.
+func turn_to(eye: Vector3, aside: float) -> void:
+	_center.z += aside * (1.0 - _frame.pose.v[SidePose.SLUNG])
+	_show(_basis.z.dot(eye))
+
+
+func _show(facing: float) -> void:
 	is_outside_seen = facing > 0.0
 	width = absf(facing)
 
@@ -80,7 +93,7 @@ func _go_round(center: Vector3, basis: Basis, share: float) -> void:
 ## `across` and `down` from its middle, `out` of its face, as seen.
 func at(across: float, down: float, out: float) -> Vector2:
 	var point := _center + _basis * Vector3(down, across, out)
-	return _frame.project(Vector2(point.x, point.y), point.z)
+	return _project.call(Vector2(point.x, point.y), point.z)
 
 
 ## A circle on it, `share` of its size.

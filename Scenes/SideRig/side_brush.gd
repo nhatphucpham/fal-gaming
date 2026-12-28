@@ -10,6 +10,8 @@ extends RefCounted
 ## [/codeblock]
 
 const LINE: float = 1.5
+## Usual for `shade_edge`.
+const FROM_LIGHT := Vector2(3.0, -2.4)
 const INK := SidePalette.INK
 const FAR_AWAY: float = 1000.0
 
@@ -126,6 +128,17 @@ func shade_line(points: PackedVector2Array, width: float, color: Color) -> void:
 func shade_under(a: Vector2, b: Vector2, radius: float, color: Color, face: float) -> void:
 	var by := Vector2(-radius * 0.75 * face, radius * 0.55)
 	shade_line(PackedVector2Array([a + by, b + by]), radius * 1.15, color)
+
+
+## Dark along the edge of `area` that the light, above on the right, leaves:
+## the part of it that is not covered once it moves by `by`.
+func shade_edge(area: PackedVector2Array, dark: Color, by := FROM_LIGHT) -> void:
+	if is_plain:
+		return
+	canvas.push_clip(area)
+	canvas.push_cut(shifted(area, by))
+	fill(area, dark)
+	canvas.pop_clip(2)
 
 
 ## Draws the group: ink first, then fills and shades.

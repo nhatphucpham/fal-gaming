@@ -60,6 +60,8 @@ func _gui_input(event: InputEvent) -> void:
 
 ## Shows where one dragged from the library would stand; `at` is global.
 func hover(at: Vector2) -> void:
+	if _is_on_picture(at):
+		_stage.show_side()
 	_show_mark(_get_x(at - global_position) if _is_on_picture(at) else NAN)
 
 
@@ -114,7 +116,8 @@ func _move(at: Vector2) -> void:
 	if _is_dragging:
 		# Not out of the picture, where they could not be taken hold of again.
 		at.x = clampf(at.x, _picture.position.x, _picture.position.x + _picture.size.x)
-		var x := clampf(_get_x(at) + _grip_x, -ScreenplayParser.MAX_PLACE_X, ScreenplayParser.MAX_PLACE_X)
+		var middle := _stage.timeline.get_origin(_stage.time)
+		var x := clampf(_get_x(at) + _grip_x, middle - ScreenplayParser.MAX_PLACE_X, middle + ScreenplayParser.MAX_PLACE_X)
 		_stage.hold_actor(_held, x)
 		_show_mark(x)
 		actor_moved.emit(x)

@@ -123,6 +123,8 @@ func _write_thing(cue: ScreenplayCue) -> String:
 		text += (" ở " if cue.kind == ScreenplayCue.EFFECT else " ") + cue.target
 	elif cue.spot_id != &"":
 		text += " ở " + _say(_words.spots, cue.spot_id)
+	if cue.kind == ScreenplayCue.CAMERA:
+		text += ScreenplayCameraWords.write(cue, _words, _say)
 	text += _get_seconds(cue)
 	if cue.level_id != &"level.normal":
 		text += ", " + _say(_words.levels, cue.level_id)

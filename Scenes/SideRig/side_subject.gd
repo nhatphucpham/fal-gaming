@@ -43,12 +43,16 @@ var far: int
 var arm_width: float
 ## Its coat goes on below the sash.
 var has_skirt: bool
+## Where a point of the figure's flat space is seen: func(point: Vector2,
+## z: float) -> Vector2. The view from above has its own.
+var project: Callable
 
 var _shield: SideShieldShape
 
 
 func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: SideLook, shown_face: SideFace, palette: SidePalette, plain: bool) -> void:
 	frame = shown
+	project = shown.project
 	v = shown.pose.v
 	at = shown.at
 	depth = shown.depth
@@ -82,7 +86,7 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 ## Where its shield is, worked out once for all passes.
 func get_shield() -> SideShieldShape:
 	if _shield == null:
-		_shield = SideShieldShape.new(frame)
+		_shield = SideShieldShape.new(frame, project)
 	return _shield
 
 

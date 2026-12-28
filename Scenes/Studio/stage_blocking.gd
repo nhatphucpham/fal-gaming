@@ -14,6 +14,7 @@ class Mark:
 	extends RefCounted
 	var actor: String
 	var time: float
+	## From the middle of the stage by then.
 	var x: float
 	var cue: ScreenplayCue
 	## Stood there without a step that says so.
@@ -25,7 +26,7 @@ class Mark:
 ## the line (from 0) of the step that now says so. One undo step of the
 ## draft each line: the caller keeps the text from before.
 static func put(draft: ScreenplayDraft, plan: StageTimeline, actor_name: String, x: float, time: float, is_first: bool = false) -> int:
-	x = clampf(roundf(x), -ScreenplayParser.MAX_PLACE_X, ScreenplayParser.MAX_PLACE_X)
+	x = clampf(roundf(x - plan.get_origin(time)), -ScreenplayParser.MAX_PLACE_X, ScreenplayParser.MAX_PLACE_X)
 	var scene := _find_scene(plan, time)
 	var before := _list_marks(plan, scene)
 	var line := _put_one(draft, plan, scene, actor_name, x, -INF if is_first else time)
@@ -153,9 +154,9 @@ static func _list_marks(plan: StageTimeline, scene: int) -> Array[Mark]:
 	for cue: ScreenplayCue in _get_cues(plan, scene):
 		for placement: StageTimeline.Placement in plan.placements:
 			if placement.cue == cue:
-				marks.append(_make_mark(placement.actor, placement.time, placement.x, cue, true))
+				marks.append(_make_mark(placement.actor, placement.time, placement.x - placement.origin_x, cue, true))
 		if cue.kind == ScreenplayCue.ACT and _moves(cue, plan.get_actor(cue.actor)):
-			marks.append(_make_mark(cue.actor, cue.start, cue.rest_x, cue, false))
+			marks.append(_make_mark(cue.actor, cue.start, cue.rest_x - cue.origin_x, cue, false))
 	return marks
 
 

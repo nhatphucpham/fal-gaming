@@ -82,7 +82,7 @@ static func _paint_round(pen: BeastPen, kind: BeastKind, coat: BeastCoat, points
 
 static func _paint_brush(pen: BeastPen, kind: BeastKind, coat: BeastCoat, points: PackedVector2Array, tip_angle: float) -> void:
 	var width := kind.tail_width
-	var tube := _get_tube(points, func(t: float) -> float: return width * _get_brush_width(t, 0.6, 0.35, 0.06, 0.7))
+	var tube := _get_tube(points, func(t: float) -> float: return width * get_brush_width(t, 0.6, 0.35, 0.06, 0.7))
 	var last := tube.size() - 1
 	pen.shape(tube.outline, coat.base, kind.line)
 	pen.clip(tube.outline)
@@ -96,8 +96,8 @@ static func _paint_brush(pen: BeastPen, kind: BeastKind, coat: BeastCoat, points
 	pen.unclip()
 
 
-# Growing up to `full`, then round to the tip.
-static func _get_brush_width(t: float, full: float, start: float, end: float, power: float) -> float:
+## Of a bushy tail, growing up to `full`, then round to the tip.
+static func get_brush_width(t: float, full: float, start: float, end: float, power: float) -> float:
 	if t < full:
 		return lerpf(start, 1.0, smoothstep(0.0, full, t))
 	return maxf(end, pow(maxf(0.0, cos((t - full) / (1.0 - full) * PI * 0.5)), power))
@@ -125,8 +125,8 @@ static func _paint_nine(pen: BeastPen, frame: BeastFrame, coat: BeastCoat, angle
 	var kind := frame.kind
 	var width := kind.tail_width
 	for index: int in ORDER:
-		var points := _get_fan_points(frame, angles, clock, index)
-		var tube := _get_tube(points, func(t: float) -> float: return width * _get_brush_width(t, 0.62, 0.3, 0.05, 0.75), 2)
+		var points := get_fan_points(frame, angles, clock, index)
+		var tube := _get_tube(points, func(t: float) -> float: return width * get_brush_width(t, 0.62, 0.3, 0.05, 0.75), 2)
 		var last := tube.size() - 1
 		pen.shape(tube.outline, coat.base, kind.line)
 		pen.clip(tube.outline)
@@ -139,7 +139,8 @@ static func _paint_nine(pen: BeastPen, frame: BeastFrame, coat: BeastCoat, angle
 		pen.unclip()
 
 
-static func _get_fan_points(frame: BeastFrame, angles: PackedFloat32Array, clock: float, index: int) -> PackedVector2Array:
+## Of one of the nine tails, 0 to 8 from the lowest up.
+static func get_fan_points(frame: BeastFrame, angles: PackedFloat32Array, clock: float, index: int) -> PackedVector2Array:
 	const ROOT_JOINT: int = 3
 	var kind := frame.kind
 	var v := frame.pose.v
