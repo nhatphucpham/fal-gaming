@@ -43,6 +43,9 @@ such as `scenes[0].steps[2]`.
   thân`, `áo nhật bình` and `váy liền` are for women. What is worn is in
   `accessories`, a colour may follow (`khăn quàng cổ xanh`): one thing each on
   the face, in the hair, on the ears, round the neck and on the back.
+  `visages` give one person a face of their own: `mày kiếm` (thick brows, a scar,
+  a white streak) or `mắt phượng` (long rising eyes, a mole). Keep each for one
+  character of a film, so that people know them by it.
 - `scenes`: in the order they are shown. Each has a `place`, should have a
   `time`, may have `weather`, `transition` and `name`, and has `steps`.
 - `steps`: happen one after another. Each has exactly one main key:

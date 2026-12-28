@@ -19,6 +19,7 @@ const MOST_TRIANGLES: int = 9500
 const SOLDIERS_TRIANGLES: int = 2900 ## More, for a shield and armour; clips that hide hairlines add 1%.
 const LIGHTS_TRIANGLES: int = 1100 ## More, for a flame or a staff and its glow.
 const DRESSED_TRIANGLES: int = 2500 ## More, for a costume and something worn in every place.
+const VISAGE_TRIANGLES: int = 400 ## More, for a face of one's own: a scar and a white lock are up to 340.
 const WREATH_TRIANGLES: int = 2600 ## More, for ten flowers.
 const PIXEL: float = 0.5
 
@@ -331,6 +332,7 @@ func _check_hats(wardrobe: SideWardrobe, face: SideFace) -> void:
 func _check_costumes(wardrobe: SideWardrobe, face: SideFace) -> void:
 	var worn := SideAccessory.get_ids()
 	var hairdos := SideHairdo.get_ids()
+	var visages := SideVisage.get_ids()
 	var turn := 0
 	for costume_id: StringName in SideCostume.get_all():
 		var costume := SideCostume.find(costume_id)
@@ -341,6 +343,7 @@ func _check_costumes(wardrobe: SideWardrobe, face: SideFace) -> void:
 		look.hair = wardrobe.hairs[&""]
 		look.wear_costume(costume)
 		look.wear_hairdo(hairdos[turn % hairdos.size()])
+		look.visage = SideVisage.find(visages[turn % visages.size()])
 		var slots: Array[StringName] = []
 		for step: int in worn.size():
 			var accessory_id := worn[(step + turn) % worn.size()]
@@ -375,6 +378,7 @@ func _check_painting(look: SideLook, face: SideFace) -> void:
 			var most := MOST_TRIANGLES + (SOLDIERS_TRIANGLES if look.has_shield() else 0)
 			most += LIGHTS_TRIANGLES if look.weapon in [SideLook.Weapon.TORCH, SideLook.Weapon.STAFF] else 0
 			most += DRESSED_TRIANGLES if look.costume != null else 0
+			most += VISAGE_TRIANGLES if look.visage != null else 0
 			most += WREATH_TRIANGLES if look.hat == SideLook.Hat.WREATH else 0
 			_check(count > 1500 and count < most, "%s is %d triangles" % [what, count])
 			for point: Vector2 in painter.canvas.get_points():

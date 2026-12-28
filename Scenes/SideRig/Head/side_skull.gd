@@ -45,16 +45,18 @@ var jaw_shade_quarter: PackedVector2Array
 var face_front: PackedVector2Array
 var cheek_shade_front: PackedVector2Array
 
-static var _skulls: Dictionary[SideBody.Head, SideSkull] = {}
+static var _skulls: Dictionary[Array, SideSkull] = {}
 
 
-static func get_skull(head: SideBody.Head) -> SideSkull:
-	if not _skulls.has(head):
-		_skulls[head] = _make(head)
-	return _skulls[head]
+## With the bones of `visage`, if it has a face of its own.
+static func get_skull(head: SideBody.Head, visage: SideVisage = null) -> SideSkull:
+	var key := [head, visage]
+	if not _skulls.has(key):
+		_skulls[key] = _make(head, visage)
+	return _skulls[key]
 
 
-static func _make(head: SideBody.Head) -> SideSkull:
+static func _make(head: SideBody.Head, visage: SideVisage) -> SideSkull:
 	var skull := SideSkull.new()
 	match head:
 		SideBody.Head.MAN:
@@ -80,6 +82,8 @@ static func _make(head: SideBody.Head) -> SideSkull:
 		SideBody.Head.OLD_WOMAN:
 			skull._shape(0.0, 0.38, 0.0, 0.3, 0.0)
 			skull._seat(0.95, Vector2(0.0, 0.9), 1.0)
+	if visage != null:
+		skull._shape(skull.jaw + visage.jaw, skull.fat, skull.gaunt + visage.gaunt, skull.nose + visage.nose, skull.ridge + visage.ridge)
 	skull._bend_all()
 	return skull
 

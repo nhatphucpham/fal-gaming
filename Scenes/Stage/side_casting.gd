@@ -77,6 +77,7 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 		var worn := SideAccessory.find(actor.accessories[slot])
 		var tone: Color = actor.accessory_colors.get(slot, ScreenplayActor.NO_COLOR)
 		look.accessories.append(worn.dye(tone) if tone.a > 0.0 else worn)
+	_give_visage(look, actor.visage_id)
 	if actor.coat_color.a > 0.0:
 		look.palette.dye_coat(actor.coat_color, look.is_modern())
 		if look.costume != null:
@@ -88,6 +89,19 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	if actor.eye_color.a > 0.0:
 		look.palette.colors[SidePalette.IRIS] = actor.eye_color
 	return look
+
+
+# A person's own face brings its colours; the script's go over them.
+static func _give_visage(look: SideLook, visage_id: StringName) -> void:
+	look.visage = SideVisage.find(visage_id)
+	if look.visage == null or look.race != SideLook.Race.HUMAN:
+		return
+	if look.visage.skin.a > 0.0:
+		look.palette.tint_skin(look.visage.skin)
+	if look.visage.hair.a > 0.0:
+		look.palette.dye_hair(look.visage.hair)
+	if look.visage.iris.a > 0.0:
+		look.palette.colors[SidePalette.IRIS] = look.visage.iris
 
 
 static func _color_race(palette: SidePalette, colors: Array) -> void:

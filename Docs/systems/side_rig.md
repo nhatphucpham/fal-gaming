@@ -183,7 +183,16 @@ is the approved head and must not change. `SideFeatures` draws the numbers.
 - Nothing beside the head: a feeling shows in the face, the rest is the
   stage's effects.
 
-To add one: a line in `FACES`, a voice in `ScreenplayVoices`, words in the
+A person with a face of his own has a `SideVisage` (`SideLook.visage`): the
+set of eyes and brows, bones added to his type's `SideSkull`, a scar, a mole,
+a white streak, and the colours that go with them unless the script says
+others. Moods move it like any face, because it bends the same lines after
+`SideExpression` is read. Marks are on the near side and turn over with a
+figure that faces left, as clothes and hair do. Without one the head is the
+approved one, pixel for pixel. A new one is an entry in
+`SideVisage._make_all` and a word in the vocabulary's `visages`.
+
+To add a mood: a line in `FACES`, a voice in `ScreenplayVoices`, words in the
 vocabulary, then look at it from the side, three quarters and the front,
 silent and speaking, on a woman, an old man and a child.
 
@@ -453,6 +462,7 @@ Seen from above, a stage of four with a rider costs as much as from the side
 
 ## Known limits
 
+- From above, a face of one's own shows only its colours and hair.
 - From above, worn patches on a poor man's cloth are left out.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.

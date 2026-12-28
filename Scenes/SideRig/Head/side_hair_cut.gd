@@ -14,7 +14,8 @@ extends RefCounted
 ## BLUNT: a straight fringe, locks cut at the jaw. CURTAIN: loose from a
 ## parting, over the ears. SIDE_PART, PIXIE: short and modern. QUEUE: shaved
 ## up to the crown. CURLY, AFRO: a mass of curls, and a great ball of them.
-enum Kind { FRINGE, SWEPT, RECEDING, RING, BALD, BOB, SPIKY, MATTED, PARTED, COVERED, BLUNT, CURTAIN, SIDE_PART, PIXIE, QUEUE, CURLY, AFRO }
+## SWOOP: a long fringe swept aside, a lock before each ear.
+enum Kind { FRINGE, SWEPT, RECEDING, RING, BALD, BOB, SPIKY, MATTED, PARTED, COVERED, BLUNT, CURTAIN, SIDE_PART, PIXIE, QUEUE, CURLY, AFRO, SWOOP }
 
 var is_bald: bool = false
 ## How far what is pinned to it stands off, against smooth hair.
@@ -107,6 +108,9 @@ static func _make(kind: Kind, swung: int) -> SideHairCut:
 			cut.covers_ears = true
 			cut.far_quarter = SideOutline.read(SideHairLines.CURTAIN_FAR_QUARTER)
 			cut.nape = SideOutline.read(SideHairLines.FULL_NAPE)
+		Kind.SWOOP:
+			cut._cut_like_a_man(SideHairLines.SWOOP_SIDE, SideHairLines.SWOOP_FRONT, SideHairLines.MAN_BACK)
+			cut.far_quarter = SideOutline.read(SideHairLines.SWOOP_FAR_QUARTER)
 		Kind.SIDE_PART:
 			cut._cut_like_a_man(SideHairLines.SIDE_PART_SIDE, SideHairLines.SIDE_PART_FRONT, SideHairLines.MAN_BACK)
 		Kind.PIXIE:

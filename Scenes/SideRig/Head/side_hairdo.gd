@@ -230,6 +230,9 @@ static func _make_all() -> void:
 	_add(&"hair.blunt", KIND.BLUNT)._let_fall(10, 5.0, [Fall.new(Fall.Kind.MASS, Vector3(-7.4, -7.4, 0.0), 5.4)])
 	_add(&"hair.curly", KIND.CURLY)
 	_add(&"hair.afro", KIND.AFRO).cut_under_hat = KIND.CURLY
+	var phoenix := _add(&"hair.phoenix", KIND.SWOOP)
+	phoenix.knots = [Knot.new(Vector3(-9.4, -24.6, 0.0), 3.9, SidePalette.RIBBON, Vector3(2.6, 3.4, 0.0))]
+	phoenix._let_fall(10, 5.2, [Fall.new(Fall.Kind.TAIL, Vector3(-11.2, -22.4, 0.0), 4.8)])
 	_add(&"hair.side_part", KIND.SIDE_PART)
 	_add(&"hair.pixie", KIND.PIXIE)
 	var mohawk := _add(&"hair.mohawk", KIND.BALD)

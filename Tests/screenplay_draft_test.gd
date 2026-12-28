@@ -156,6 +156,8 @@ func _test_actors() -> void:
 			traits.append("nữ, " + phrase if words.builds[phrase] in ScreenplayDresses.WOMENS else phrase)
 	for phrase: String in words.accessories:
 		traits.append_array([phrase, "%s đỏ" % phrase])
+	for phrase: String in words.visages:
+		traits.append(phrase)
 	for phrase: String in words.hairs:
 		traits.append("tóc " + phrase)
 	for line: String in traits:

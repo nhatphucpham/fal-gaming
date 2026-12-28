@@ -9,6 +9,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
+  a face of its own: "mày kiếm" (sword-shaped brows, a scar, a white streak in
+  the hair) and "mắt phượng" (long rising eyes lined in red, a mole). Any
+  character can have them, in a script or on the page that changes one. New
+  hairstyle: "tóc đuôi phượng".
 - 20 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",
   "áo tứ thân", "áo nhật bình", "áo tràng"), of the court and of martial arts
   ("hán phục", "long bào", "quan phục", "võ phục đai đen", "đồ dạ hành") and of

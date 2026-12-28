@@ -66,7 +66,7 @@ var shift: Vector2
 
 ## `calm_bend`: how the mouth rests in no mood at all.
 func _init(s: SideSubject, calm_bend: float = 1.0) -> void:
-	bend = calm_bend
+	bend = calm_bend if s.look.visage == null else minf(calm_bend, s.look.visage.calm_bend)
 	SideMoodFaces.lay_over(self, s.face.mood_id)
 	voice = float(s.face.mouth) / SideFace.MOUTH_LEVELS
 	blush = maxf(blush, s.v[SidePose.BLUSH])

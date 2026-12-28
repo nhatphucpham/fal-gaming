@@ -35,6 +35,8 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 ## Worn besides clothes and a hat; the start of an id, `face`, `pin`, `ear`,
 ## `neck` or `back`, is where. One goes in each place.
 @export var accessories: Dictionary[String, StringName] = {}
+## Faces of one's own: eyes, brows and marks that tell a leading part.
+@export var visages: Dictionary[String, StringName] = {}
 @export var builds: Dictionary[String, StringName] = {}
 @export var voice_tones: Dictionary[String, StringName] = {}
 @export var colors: Dictionary[String, Color] = {}

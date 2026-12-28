@@ -305,5 +305,11 @@ func _test_worn_things() -> void:
 		var id := words.hairs[word]
 		var look := SideCasting.make_look(ScreenplayParser.parse("Nhân vật Na: nữ, tóc %s\nCảnh: rừng trúc\nNa: Chào.\n" % word).cast["Na"])
 		_check((look.hairdo != null) == SideHairdo.get_ids().has(id), "hair \"%s\" is drawn" % word)
+	for visage_id: StringName in SideVisage.get_ids():
+		_check(words.visages.find_key(visage_id) != null, "%s has a word" % visage_id)
+	for word: String in words.visages:
+		var look := SideCasting.make_look(ScreenplayParser.parse("Nhân vật Na: nữ, %s, mắt xanh\nCảnh: rừng trúc\nNa: Chào.\n" % word).cast["Na"])
+		_check(look.visage == SideVisage.find(words.visages[word]), "the face \"%s\" is drawn" % word)
+		_check(look.palette.colors[SidePalette.IRIS] == words.colors["xanh"], "the script's eyes go over those of \"%s\"" % word)
 	var both: ScreenplayActor = ScreenplayParser.parse("Nhân vật Na: nữ, kính cận, kính râm, khăn quàng cổ đỏ, hoa tai\nCảnh: rừng trúc\nNa: Chào.\n").cast["Na"]
 	_check(both.accessories.size() == 3 and both.accessories[&"face"] == &"face.sunglasses", "one thing in each place, the last one said")
