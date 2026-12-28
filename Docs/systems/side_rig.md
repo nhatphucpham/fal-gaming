@@ -344,6 +344,8 @@ faces while someone speaks.
 | `SideMotion.view_aim` | property | From where the figure is seen, in degrees beside its own pose: 90 from before, -90 from behind. Walking and running then use the clips drawn for those views; hair and cloth hang still at once |
 | `SideMotion.reach` | property | Stretches a clip's way ahead so that blows land at any distance |
 | `SideMotion.frame.at[SideRig.<joint>]` | property | Where a joint is seen |
+| `ShapeCanvas.make_mesh()` | method | What was recorded as an `ArrayMesh` to draw again and again, instead of `commit` |
+| `SideFigure.make_mesh(pixels)` | method | The figure as it stands now, as such a mesh; `pixels` a rig unit will have |
 | `ShapeCanvas.fill/stroke/push_clip/push_cut/commit` | methods | Shapes with soft edges in one draw call; `tolerance` and `feather` in the caller's units |
 
 ## How to extend

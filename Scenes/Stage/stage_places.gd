@@ -14,6 +14,7 @@ const PAINTERS: Dictionary[StringName, Array] = {
 	&"place.camp": [&"_far_hills", &"_mid_hills", &"_near_tents", &"_ground_dirt"],
 	&"place.road": [&"_far_hills", &"_mid_hills", &"_near_fields", &"_ground_road"],
 	&"place.bamboo": [&"_far_hills", &"_mid_bamboo", &"_near_bamboo", &"_ground_leaves"],
+	&"place.forest": [&"_far_woods", &"_mid_woods", &"_near_woods", &"_ground_woods"],
 	&"place.palace": [&"_far_hall", &"_mid_hall", &"_near_columns", &"_ground_tiles"],
 	&"place.gate": [&"_far_peaks", &"_mid_hills", &"_near_wall", &"_ground_flags"],
 	&"place.river": [&"_far_peaks", &"_mid_river", &"_near_reeds", &"_ground_bank"],
@@ -42,6 +43,10 @@ static func _far_hills(b: StageBrush) -> void:
 	b.ridge(-8, 34, 25, 2.4, false, b.light.far)
 
 
+static func _far_woods(b: StageBrush) -> void:
+	StageWoods.paint_far(b)
+
+
 # --- Middle ---
 
 static func _mid_peaks(b: StageBrush) -> void:
@@ -66,6 +71,10 @@ static func _mid_river(b: StageBrush) -> void:
 	for index: int in 40:
 		var at := Vector2(b.dice.randf_range(-260, 260), b.dice.randf_range(-14, 2))
 		b.line(at, at + Vector2(b.dice.randf_range(6, 18), 0), Color(b.light.sky_low.lightened(0.3), 0.5), 0.5)
+
+
+static func _mid_woods(b: StageBrush) -> void:
+	StageWoods.paint_middle(b)
 
 
 # --- Near ---
@@ -98,6 +107,10 @@ static func _near_bamboo(b: StageBrush) -> void:
 	b.quad(-StageBrush.REACH, -6, StageBrush.REACH * 2, 80, b.light.near)
 	for x: float in [-150.0, -128.0, -104.0, -84.0, -60.0, 58.0, 80.0, 96.0, 122.0, 148.0, -186.0, 184.0, 208.0, -212.0]:
 		StageProps.bamboo(b, x, 0.0, 3.4, b.light.lit(Color("5d8a4c")))
+
+
+static func _near_woods(b: StageBrush) -> void:
+	StageWoods.paint_near(b)
 
 
 static func _near_wall(b: StageBrush) -> void:
@@ -135,10 +148,10 @@ static func _near_reeds(b: StageBrush) -> void:
 
 static func _near_houses(b: StageBrush) -> void:
 	b.quad(-StageBrush.REACH, -6, StageBrush.REACH * 2, 80, b.light.near)
-	for x: float in [-142.0, -76.0, 82.0, 150.0]:
-		StageProps.house(b, x)
-	b.lantern(-46, -34)
-	b.lantern(50, -34)
+	if not b.is_without_houses:
+		StageHouses.paint_whole(b)
+		b.lantern(-46, -34)
+		b.lantern(50, -34)
 
 
 static func _near_ruins(b: StageBrush) -> void:
@@ -210,6 +223,10 @@ static func _ground_leaves(b: StageBrush) -> void:
 	for index: int in 90:
 		var at := Vector2(b.dice.randf_range(-190, 190), b.dice.randf_range(-6, 44))
 		b.oval(at, Vector2(b.dice.randf_range(1.5, 3.2), 0.6), b.light.lit(Color("a8a45a")))
+
+
+static func _ground_woods(b: StageBrush) -> void:
+	StageWoods.paint_ground(b)
 
 
 static func _ground_flags(b: StageBrush) -> void:

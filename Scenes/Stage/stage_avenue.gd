@@ -164,6 +164,8 @@ func _paint_side(b: StageBrush, ground: StageGrounds, side: float, index: int) -
 			for stem: int in 3:
 				var x := side * (ground.half + 10.0 + stem * 24.0 + b.dice.randf_range(-6, 6))
 				StageProps.bamboo(b, x, 0.0, 3.4, _light.lit(Color("5d8a4c")).lerp(_light.near, stem * 0.18))
+		&"place.forest":
+			StageWoods.paint_roadside(b, side, ground.half, turn)
 		&"place.gate":
 			if turn == 0:
 				StageProps.banner(b, edge)

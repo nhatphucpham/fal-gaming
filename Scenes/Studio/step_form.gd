@@ -9,12 +9,12 @@ extends StudioForm
 
 const TITLES: Dictionary[StringName, String] = {
 	ScreenplayCue.SAY: "STUDIO_STEP_SAY", ScreenplayCue.ACT: "STUDIO_STEP_ACT", ScreenplayCue.NARRATE: "STUDIO_STEP_NARRATE",
-	ScreenplayCue.CAMERA: "STUDIO_STEP_CAMERA", ScreenplayCue.EFFECT: "STUDIO_STEP_EFFECT", ScreenplayCue.SOUND: "STUDIO_STEP_SOUND",
+	ScreenplayCue.CAMERA: "STUDIO_STEP_CAMERA", ScreenplayCue.EFFECT: "STUDIO_STEP_EFFECT", ScreenplayCue.CROWD: "STUDIO_STEP_CROWD", ScreenplayCue.SOUND: "STUDIO_STEP_SOUND",
 	ScreenplayCue.MUSIC: "STUDIO_STEP_MUSIC", ScreenplayCue.CARD: "STUDIO_STEP_CARD", ScreenplayCue.WAIT: "STUDIO_STEP_WAIT", ScreenplayCue.SCENE: "STUDIO_PLACE",
 }
 ## What a new step of each kind begins with.
 const FIRST_IDS: Dictionary[StringName, StringName] = {
-	ScreenplayCue.ACT: &"act.enter", ScreenplayCue.CAMERA: &"shot.close", ScreenplayCue.EFFECT: &"fx.lightning", ScreenplayCue.SOUND: &"wind_gust",
+	ScreenplayCue.ACT: &"act.enter", ScreenplayCue.CAMERA: &"shot.close", ScreenplayCue.EFFECT: &"fx.lightning", ScreenplayCue.CROWD: &"crowd.wander", ScreenplayCue.SOUND: &"wind_gust",
 	ScreenplayCue.MUSIC: &"music_prep", ScreenplayCue.SCENE: &"place.village",
 }
 

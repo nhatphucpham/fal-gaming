@@ -15,7 +15,7 @@ signal changed(text: String)
 signal scene_requested(line_number: int)
 
 const STEP_KINDS: Array[StringName] = [
-	ScreenplayCue.SAY, ScreenplayCue.ACT, ScreenplayCue.NARRATE, ScreenplayCue.SOUND, ScreenplayCue.MUSIC, ScreenplayCue.CAMERA, ScreenplayCue.EFFECT,
+	ScreenplayCue.SAY, ScreenplayCue.ACT, ScreenplayCue.NARRATE, ScreenplayCue.SOUND, ScreenplayCue.MUSIC, ScreenplayCue.CAMERA, ScreenplayCue.EFFECT, ScreenplayCue.CROWD,
 	ScreenplayCue.CARD, ScreenplayCue.WAIT,
 ]
 

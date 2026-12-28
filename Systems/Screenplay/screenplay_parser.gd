@@ -26,6 +26,8 @@ const PERSONAL_EFFECTS: Array[StringName] = [
 ]
 ## Drawn for the stout man only.
 const STOUT_DRESSES: Array[StringName] = [&"build.apron", &"build.silk", &"build.monk"]
+## As many as fill the widest frame.
+const MAX_CROWD: int = 40
 const MAX_WAIT_SEC: float = 30.0
 ## How far from the middle "chỗ" may put somebody.
 const MAX_PLACE_X: float = 110.0
@@ -41,6 +43,7 @@ static var _delay_pattern := RegEx.create_from_string("^\\+\\d+(?:[.,]\\d+)?(?= 
 var _seconds_pattern := RegEx.create_from_string("(?:trong |suốt )?(\\d+(?:[.,]\\d+)?) ?(?:giây|s)\\b")
 var _color_pattern := RegEx.create_from_string("(?:^| )màu ")
 var _place_pattern := RegEx.create_from_string("^chỗ (-?\\d+(?:[.,]\\d+)?)(?= |$)")
+var _whole_number_pattern := RegEx.create_from_string("^\\d+(?= |$)")
 var _number_pattern := RegEx.create_from_string("^\\d+(?:[.,]\\d+)?")
 
 
@@ -55,7 +58,7 @@ func _init() -> void:
 	_commands = {
 		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.pace": _read_pace, &"command.subtitles": _read_subtitles, &"command.mood_effects": _read_mood_effects,
 		&"command.scene": _read_scene, &"command.music": _read_music, &"command.camera": _read_camera,
-		&"command.effect": _read_effect, &"command.sound": _read_sound, &"command.wait": _read_wait,
+		&"command.effect": _read_effect, &"command.crowd": _read_crowd, &"command.herd": _read_herd, &"command.sound": _read_sound, &"command.wait": _read_wait,
 		&"command.card": _read_card, &"command.narrate": _read_narration,
 	}
 
@@ -403,6 +406,58 @@ func _read_effect(text: String, _options: String) -> void:
 		cue.id = &"act.sword_wave"
 		cue.actor = cue.target
 		cue.target = ""
+
+
+# "20 dân làng đi lại": how many, who and what they do, each of which may be
+# left out.
+func _read_crowd(text: String, _options: String) -> void:
+	_read_troop(text, &"")
+
+
+# The same, of animals.
+func _read_herd(text: String, _options: String) -> void:
+	_read_troop(text, &"crowd.animals")
+
+
+# `usual_id`: who, when the script does not say.
+func _read_troop(text: String, usual_id: StringName) -> void:
+	const ANYONE: Array[String] = ["người", "con"]
+	const HERDS: Array[String] = ["đàn", "bầy", "lũ", "con"]
+	var words_for_all := _words.get_crowds()
+	var cue := _new_cue(ScreenplayCue.CROWD)
+	var rest := text.trim_suffix(".").strip_edges()
+	var count := _whole_number_pattern.search(rest)
+	if count != null:
+		cue.count = clampi(count.get_string().to_int(), 1, MAX_CROWD)
+		rest = rest.substr(count.get_end()).strip_edges()
+	cue.crowd_id = usual_id
+	var crowd := {}
+	# First, because without its marks "đàn" is also "dân".
+	for herd: String in HERDS:
+		if crowd.is_empty() and ScreenplayVocabulary.starts_with_words(rest.to_lower(), herd):
+			crowd = _words.match_start(words_for_all, rest.substr(herd.length()))
+	# Nor is "bỏ chạy" a cow that runs.
+	var is_only_move := _words.find(_words.crowd_moves, rest) != null
+	if crowd.is_empty() and not is_only_move:
+		crowd = _words.match_start(words_for_all, rest)
+	if not crowd.is_empty():
+		cue.crowd_id = crowd["id"]
+		rest = crowd["rest"]
+	else:
+		for anyone: String in ANYONE:
+			if ScreenplayVocabulary.starts_with_words(rest.to_lower(), anyone):
+				rest = rest.substr(anyone.length()).strip_edges()
+				break
+	var move := _words.match_start(_words.crowd_moves, rest)
+	if not move.is_empty():
+		cue.id = move["id"]
+		rest = move["rest"]
+	if rest != "" or text == "":
+		_problem("không hiểu \"%s\" ở đám đông. Ví dụ \"Đám đông: 20 dân làng đi lại\", \"Đàn thú: 8 con nai gặm cỏ\".%s" % [_short(rest), _hint([_words.crowd_moves, words_for_all], rest)])
+		return
+	if cue.id == &"":
+		cue.id = &"crowd.wander"
+	_add(cue)
 
 
 # A colour's name or "#ff8800" at the start of `text`.

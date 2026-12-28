@@ -15,6 +15,7 @@ const EFFECT: StringName = &"cue.effect"
 const SOUND: StringName = &"cue.sound"
 const WAIT: StringName = &"cue.wait"
 const CARD: StringName = &"cue.card"
+const CROWD: StringName = &"cue.crowd"
 
 var kind: StringName = WAIT
 ## The line of the script it comes from, from 1.
@@ -41,6 +42,10 @@ var zoom: float = 1.0
 var shift := Vector2.ZERO
 ## Of an effect; NO_COLOR for its own.
 var color := ScreenplayActor.NO_COLOR
+## Of a crowd: how many, 0 for as many as there are, and who; empty for the
+## same people. `id` is what they do.
+var count: int = 0
+var crowd_id: StringName = &""
 ## `skill`: the tactics skill whose look the action uses.
 var skill_id: StringName = &""
 var spot_id: StringName = &""

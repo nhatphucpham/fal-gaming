@@ -49,6 +49,8 @@ var _far_x: float = NAN
 ## Kept free beside everyone who is framed.
 var _room: float = 0.0
 var _is_held: bool = false
+## A disaster of the scene can be seen from the side only.
+var _is_side_only: bool = false
 ## The kind, the cast, the far x and the room of the shot `look_into` left.
 var _before_face: Array = []
 ## Goes along with whoever it frames instead of waiting where they go.
@@ -69,6 +71,7 @@ func reset() -> void:
 	_kind = Kind.WIDE
 	_cast.clear()
 	_is_held = false
+	_is_side_only = false
 	_subject = null
 	_followed = null
 	_go_plain()
@@ -95,6 +98,8 @@ func film(cue: ScreenplayCue, target: StageActor, everyone: Array[StageActor]) -
 	if angle_id == &"":
 		angle_id = &"angle.front" if cue.id == EYES_SHOT and target != null and not BeastCasting.fits(target.actor) else (old_angle if cue.id == KEEP else StageLens.SIDE_ANGLE)
 	_subject = target if target != null else (_cast[0] if not _cast.is_empty() else null)
+	if _is_side_only and StageLens.ANGLES.get(angle_id, {}).has("kind"):
+		angle_id = StageLens.SIDE_ANGLE
 	lens.look(angle_id, _subject.facing if _subject != null else 1.0)
 	_share_lanes(target != null or _cast.size() == 1)
 	camera.magnify = cue.zoom / lens.room
@@ -115,8 +120,11 @@ func film(cue: ScreenplayCue, target: StageActor, everyone: Array[StageActor]) -
 ## Back to the stage's side, for what can only be seen from there: a blow, a
 ## flying arrow. The shot was for the view that is gone, so it is let go.
 func show_side() -> void:
-	if not lens.is_along():
-		return
+	if lens.is_along():
+		_return_to_side()
+
+
+func _return_to_side() -> void:
 	_go_plain()
 	_is_held = false
 	_turn_cast()
@@ -258,6 +266,16 @@ func leave_face() -> void:
 func show_everyone(everyone: Array[StageActor]) -> void:
 	if not _is_held:
 		_frame(Kind.GROUP if everyone.size() > 0 else Kind.WIDE, everyone)
+
+
+## Something happens to the whole place, which is painted from the side only:
+## for the rest of the scene the camera stays there.
+func show_place(everyone: Array[StageActor]) -> void:
+	_is_side_only = true
+	if not lens.is_flat():
+		_return_to_side()
+	if not _is_held:
+		_frame(Kind.WIDE, everyone)
 
 
 ## Points the camera at the current shot. `everyone`: who is on stage, for
