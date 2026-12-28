@@ -11,14 +11,21 @@ extends RefCounted
 ## The audio of every line that can be voiced now; the rest are left out.
 static func gather(screenplay: Screenplay, service: VoiceService) -> Dictionary[ScreenplayCue, AudioStream]:
 	var voices: Dictionary[ScreenplayCue, AudioStream] = {}
-	var lines: Dictionary[ScreenplayCue, VoiceLine] = {}
-	for cue: ScreenplayCue in screenplay.get_spoken_cues():
-		lines[cue] = service.get_line(cue.text, cue.voice, cue.voice_style)
+	var lines := ask(screenplay, service)
 	for cue: ScreenplayCue in lines:
 		var stream := await lines[cue].wait()
 		if stream != null:
 			voices[cue] = stream
 	return voices
+
+
+## Asks for the voice of every line without waiting: those kept on the device
+## are done at once, the rest are on their way.
+static func ask(screenplay: Screenplay, service: VoiceService) -> Dictionary[ScreenplayCue, VoiceLine]:
+	var lines: Dictionary[ScreenplayCue, VoiceLine] = {}
+	for cue: ScreenplayCue in screenplay.get_spoken_cues():
+		lines[cue] = service.get_line(cue.text, cue.voice, cue.voice_style)
+	return lines
 
 
 ## What to ask the service for, line by line: [{"key", "body"}], for tools

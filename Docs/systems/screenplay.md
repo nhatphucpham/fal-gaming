@@ -62,7 +62,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> tỏ vẻ <cảm xúc>` | Only the face changes, without a word; also `tỏ ra`, `lộ vẻ`, `vẻ mặt`, `nét mặt`, `biểu cảm`. `Lan tỏ vẻ nghi ngờ Hùng` looks at him too. Not for animals |
 | `<tên> <hành động> (<cảm xúc>)` | The face that goes with an action: `Lan ngồi xuống (buồn)`, `Lan chém Hùng (căm hận)` |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
-| `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like: an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
+| `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like, and after a blow or "bị đánh văng" (where they strike from, where they land): an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
 | `<tên> tung chưởng <hệ> vào <tên>`, `niệm phép <hệ> vào <tên>` | Force out of the palm, or down from the sky, made of `lửa`, `băng`, `sét`, `gió`, `nước`, `đất`, `độc`, `ánh sáng` or `bóng tối`; without one it is bare force. `tung hỏa chưởng` works too |
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái`, `màu <màu>` and `trong <số> giây`: `Hiệu ứng: lửa màu xanh ở Lan trong 3 giây`. Eyes (`mắt quỷ`, `mắt lửa`...; back with `mắt thường`) and `tan thành tro` need a character |

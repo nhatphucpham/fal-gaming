@@ -11,7 +11,6 @@ STUDIO_REWIND,Diễn lại từ đầu,Play from the start
 STUDIO_EDIT,Kịch bản,Script
 STUDIO_LIBRARY,Phim của bạn,Your films
 STUDIO_FILM_FORMAT,"%s, khung %s","%s, %s frame"
-STUDIO_TEMPLATES,Mẫu,Templates
 STUDIO_IMPORT,Nhập JSON,Import JSON
 STUDIO_AGENT,Cho agent,For agents
 STUDIO_EXPORT,Xuất phim,Export film

@@ -60,9 +60,7 @@ func _ready() -> void:
 	_desk.is_inspector_open = size.x > size.y
 	resized.connect(_arrange)
 	_arrange()
-	var files := ScreenplayShelf.list_recent()
-	if not files.is_empty():
-		open_file(files[0])
+	_open_latest()
 
 
 func _input(event: InputEvent) -> void:
@@ -573,11 +571,7 @@ func _on_edited(text: String, scene_line: int) -> void:
 	_fill_library()
 	if text != source:
 		_keep_change(text)
-		var opening := _opening + 1
-		await _open_source(text)
-		# Another film or page may have been opened while voices loaded.
-		if opening != _opening or not is_inside_tree() or _has_open_page():
-			return
+		_open_source(text)
 	if scene_line > 0 and _is_ready_to_play:
 		stage.seek_scene(scene_line)
 		stage.play()
@@ -588,10 +582,24 @@ func open_home() -> HomePage:
 	var home := HomePage.new(file_name)
 	home.film_picked.connect(open_file)
 	home.new_requested.connect(_create_new)
-	home.template_picked.connect(add_script)
+	home.closed.connect(_leave_deleted)
 	home.import_requested.connect(_open_import)
 	_lay_over(home)
 	return home
+
+
+# The open film may have been deleted on the first page.
+func _leave_deleted() -> void:
+	if not ScreenplayShelf.list_files().has(file_name):
+		_open_latest()
+
+
+func _open_latest() -> void:
+	var files := ScreenplayShelf.list_recent()
+	if files.is_empty():
+		add_script(ScreenplayShelf.TEMPLATE)
+	else:
+		open_file(files[0])
 
 
 func _create_new(ratio_id: StringName) -> void:

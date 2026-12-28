@@ -1,7 +1,8 @@
 class_name HomePage
 extends StudioSheet
-## Where a film begins: a new one in any frame, the films on this device
-## with the latest first, and finished little films to start from.
+## Where a film begins: a new one in any frame, or one of the films on this
+## device, the latest first. A film deleted here can be brought back until the
+## page is left.
 ## [codeblock]
 ## var home := HomePage.new(file_name)
 ## home.film_picked.connect(open_file)
@@ -9,15 +10,18 @@ extends StudioSheet
 
 signal film_picked(file_name: String)
 signal new_requested(ratio_id: StringName)
-signal template_picked(text: String)
 signal import_requested()
 
 const HOME_WIDTH: float = 1900.0
 const CARD_WIDTH: float = 320.0
 const NEW_HEIGHT: float = 96.0
 const WIDE: float = 16.0 / 9.0
+const BUTTON_MARGIN: float = 8.0
+const DELETE_BUTTON: NodePath = ^"Delete"
 
 var _grids: Array[GridContainer] = []
+## The scripts deleted since the page was opened, by file name.
+var _deleted: Dictionary[String, String] = {}
 
 
 ## `present` is the open film's file.
@@ -41,14 +45,8 @@ func _init(present: String) -> void:
 		var card := _make_card(ScreenplayShelf.read(file_name), file_name, _leave_with.bind(film_picked, file_name))
 		card.name = file_name.validate_node_name()
 		card.is_chosen = file_name == present
+		_add_delete_button(card, file_name)
 		films.add_child(card)
-	body.add_child(StudioKit.make_label("STUDIO_TEMPLATES"))
-	var templates := _add_grid()
-	for template: ScreenplayTemplates.Template in ScreenplayTemplates.list():
-		var card := _make_card(template.text, template.title, _leave_with.bind(template_picked, template.text))
-		card.name = template.id
-		card.tooltip_text = "%s\n%s" % [template.title, template.about]
-		templates.add_child(card)
 	resized.connect(_fit_grids)
 
 
@@ -70,6 +68,39 @@ func _make_card(script: String, other_title: String, action: Callable) -> Librar
 	var play := ScreenplayParser.parse(script)
 	var title := play.title if play.title != "" else other_title
 	return LibraryCard.make_pictured(title, StillPainter.Order.new(script, StillPainter.Moment.POSTER), WIDE, action, StudioTheme.PANEL)
+
+
+func _add_delete_button(card: LibraryCard, file_name: String) -> void:
+	var button := StudioKit.make_icon_button(&"remove", "STUDIO_REMOVE", _switch_deleted.bind(card, file_name))
+	button.name = str(DELETE_BUTTON)
+	button.theme_type_variation = &"StepButton"
+	# The card shows names as they are.
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
+	card.add_child(button)
+	button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	# Its icon and padding say later how wide it is.
+	button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	button.offset_right = -BUTTON_MARGIN
+	button.offset_left = -BUTTON_MARGIN
+	button.offset_top = BUTTON_MARGIN
+
+
+func _switch_deleted(card: LibraryCard, file_name: String) -> void:
+	if _deleted.has(file_name):
+		if not ScreenplayShelf.save(file_name, _deleted[file_name]):
+			return
+		_deleted.erase(file_name)
+	else:
+		var text := ScreenplayShelf.read(file_name)
+		if not ScreenplayShelf.delete(file_name):
+			return
+		_deleted[file_name] = text
+	var is_gone := _deleted.has(file_name)
+	card.is_dimmed = is_gone
+	card.disabled = is_gone
+	var button: PressButton = card.get_node(DELETE_BUTTON)
+	StudioKit.set_icon(button, &"undo" if is_gone else &"remove")
+	button.tooltip_text = "STUDIO_UNDO" if is_gone else "STUDIO_REMOVE"
 
 
 func _fit_grids() -> void:

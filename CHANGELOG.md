@@ -12,6 +12,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - The games ("Trò chơi": the auto battle, "Chiến Dịch" and the sandbox) are
   gone. The app is the film studio only, and smaller to download.
 
+### Fixed
+
+- A film opens at once instead of staying empty until all its voices have
+  been fetched, which could take minutes. The voices join when they come.
+- A character can be dragged in the middle of a blow or a fall, and the film
+  stays there. Before, they walked to the place after it.
+
 ### Added
 
 - Films: "tung chưởng" sends force out of the open palms to the opponent, in
@@ -22,6 +29,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   chant may name a skill instead ("niệm mưa lửa vào Hùng").
 - Films: the light of a cut follows the blade instead of floating beside the
   figure.
+- A film can be deleted on the first page with the bin on its picture, and
+  brought back there until the page is left.
 - Films can be shot from every side. "Máy quay: cận mắt Lan, từ trước mặt,
   đẩy vào, trong 3 giây" says how much is seen (now also "cận mặt", "cận mắt",
   "bầu trời"), from where ("bên cạnh", "góc chếch", "trước mặt", "sau lưng",
@@ -64,8 +73,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   change their look, take them out of the scene. A step can be split, copied
   and removed. The picture can be zoomed.
 - "Làm lại" (redo), beside undo.
-- A first page with new films in any frame, your films with their pictures,
-  the latest first, and templates. The film worked on last opens at the start.
+- A first page with new films in any frame and your films with their pictures,
+  the latest first. The film worked on last opens at the start.
 - Xưởng phim: the timeline is worked on by hand. Drag its ruler to see any
   moment, zoom with the magnifiers or two fingers. Drag a line, action, effect,
   sound or pause to another moment, its right edge to make it longer or

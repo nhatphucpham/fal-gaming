@@ -31,9 +31,12 @@ static var user_dir: String = "user://screenplays"
 
 ## File names of every script, the samples first.
 static func list_files() -> PackedStringArray:
-	var names := _files_in(SAMPLES_DIR)
+	var names: PackedStringArray = []
+	for file_name: String in _files_in(SAMPLES_DIR):
+		if not _is_deleted_sample(file_name):
+			names.append(file_name)
 	for file_name: String in _files_in(user_dir):
-		if not names.has(file_name):
+		if not names.has(file_name) and not _is_deleted_sample(file_name):
 			names.append(file_name)
 	return names
 
@@ -69,9 +72,27 @@ static func save(file_name: String, text: String) -> bool:
 	return file.store_string(text)
 
 
+## Takes a script away for good. A shipped sample cannot go, so an empty copy
+## on the device hides it; saving the script again brings either back.
+static func delete(file_name: String) -> bool:
+	# A browser stores its files for good after one is written, not after one
+	# is removed: the empty copy comes first for every script.
+	if not save(file_name, ""):
+		return false
+	if FileAccess.file_exists(SAMPLES_DIR.path_join(file_name)):
+		return true
+	return DirAccess.remove_absolute(user_dir.path_join(file_name)) == OK
+
+
+static func _is_deleted_sample(file_name: String) -> bool:
+	var path := user_dir.path_join(file_name)
+	return FileAccess.file_exists(SAMPLES_DIR.path_join(file_name)) and FileAccess.file_exists(path) and FileAccess.get_file_as_bytes(path).is_empty()
+
+
 ## A name no script has yet, for a new one.
 static func make_new_name() -> String:
-	var taken := list_files()
+	# A deleted sample keeps its name.
+	var taken := list_files() + _files_in(SAMPLES_DIR)
 	var number := 1
 	while taken.has("kich_ban_%d.%s" % [number, EXTENSION]):
 		number += 1

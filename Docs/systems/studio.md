@@ -37,10 +37,12 @@ plays, writes and hands out films. It performs nothing itself (see
 - `FilmTimeline` draws the film and takes the hand; `TimelineBlocks` says where
   each step lies, `TimelineRange` is the bar that moves the view. `FilmCutter`
   turns a drop into lines of the script. `FilmVoices` keeps the voices by line,
-  so that a changed script is shown at once.
+  so that a changed script is shown at once. A film just opened is too: it
+  plays silently where a voice is still being fetched, and takes the voices in
+  once they are all there and it is not playing.
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
 - Pages over the desk are `StudioSheet`s: `HomePage` (new films, the ones on
-  this device, templates), `ScreenplayBuilder` and its forms.
+  this device, which can be deleted there), `ScreenplayBuilder` and its forms.
 - `CharacterViewer` shows a character and what it can do, changes it and makes
   new ones. `CharacterShelf` keeps the writer's own in `user://characters.txt`,
   one "Nhân vật" line each. `ActionPreview`
@@ -75,7 +77,9 @@ plays, writes and hands out films. It performs nothing itself (see
 - A character dragged on the picture, moved by the inspector's slider or
   dropped from the library stands there: the script's step that brought them gets `chỗ N`
   ("Lan vào từ trái tới chỗ 25"), or a new step is written ("+ Lan đứng sẵn
-  chỗ 25", "Lan đi tới chỗ 25"). They move along the ground only. The film stays
+  chỗ 25", "Lan đi tới chỗ 25"). In the middle of a blow or a fall the
+  place goes to that step ("Lan chém Hùng chỗ 25"): there they strike or land,
+  in reach or not. They move along the ground only. The film stays
   at that step (`StageMoment`), stopped, in the voices it has. Whoever had no
   place in writing and would make room gets theirs written too. On the poster it is where they
   first stand in the film.
