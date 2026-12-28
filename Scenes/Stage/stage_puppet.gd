@@ -160,6 +160,13 @@ func get_head_y() -> float:
 	return 0.0
 
 
+## The head at this moment, for a shot of nothing else: x is where
+## the neck begins (up is negative), y how tall it is.
+func get_head_span() -> Vector2:
+	const TALL: float = 11.0
+	return Vector2(get_head_y(), TALL * body_scale)
+
+
 func get_chest_y() -> float:
 	return 0.0
 

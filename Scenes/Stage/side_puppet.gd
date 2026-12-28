@@ -201,6 +201,12 @@ func get_coat_color() -> Color:
 	return figure.look.palette.colors[SidePalette.COAT]
 
 
+func get_head_span() -> Vector2:
+	var crown := figure.motion.frame.at[SideRig.CROWN].y
+	var neck := figure.motion.frame.at[SideRig.NECK].y
+	return Vector2(neck, neck - crown) * UNIT * body_scale
+
+
 func get_head_y() -> float:
 	var low := 0.0
 	if is_down():
