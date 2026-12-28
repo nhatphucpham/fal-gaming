@@ -1,7 +1,7 @@
 class_name SideProps
 extends RefCounted
-## Things a figure uses besides a weapon: a book, a fan, a brush, a cup, the
-## sheet it wrote on, a toy (SideToys), and the desk or tea table before it. The pose says
+## Things a figure uses besides a weapon: a book or a letter (SideReading), a fan, a brush, a cup, the
+## sheet it wrote on, rice (SideMeal), a toy (SideToys), and the desk or tea table before it. The pose says
 ## which (PROP, TABLE); the thing lies in the near hand and points where
 ## a sword's blade would. A new one is a row in `_held` and its painter.
 ## [codeblock]
@@ -9,22 +9,24 @@ extends RefCounted
 ## [/codeblock]
 
 ## What a hand holds; a bun has one bite less for every step above BUN, up
-## to three, so it stays the last.
-enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, LEAF_FAN, INCENSE, BETEL, NEEDLE, HANDKERCHIEF, BOWL, BUN }
-enum Table { NONE, DESK, TEA, BENCH, BRAZIER }
+## to three (LAST_BITE).
+enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, LEAF_FAN, INCENSE, BETEL, NEEDLE, HANDKERCHIEF, BOWL, BUN, LETTER = 18, RICE }
+## BOARD is bare, with a stool; as SET goes on to 2, a meal is laid on it.
+enum Table { NONE, DESK, TEA, BENCH, BRAZIER, BOARD }
+
+const LAST_BITE: int = Held.BUN + 3
 
 ## The reference's units on a body whose legs are the clips' size; things
 ## are made to measure for the others.
 const SIZE: float = 0.962
 
 const _PAPER := Color("fff6df")
-const _COVER := Color("3d5a94")
 const _WOOD := Color("7a4a35")
 const _BRISTLES := Color("2b2038")
 const _CHINA := Color("eaf6f0")
 
 static var _held: Dictionary[int, Callable] = {
-	Held.BOOK: _paint_book, Held.FAN: _paint_fan, Held.BRUSH: _paint_brush, Held.CUP: _paint_cup, Held.LEAF_FAN: SideHousewares.paint_leaf_fan,
+	Held.FAN: _paint_fan, Held.BRUSH: _paint_brush, Held.CUP: _paint_cup, Held.LEAF_FAN: SideHousewares.paint_leaf_fan,
 	Held.INCENSE: SideHousewares.paint_incense, Held.BETEL: SideHousewares.paint_betel, Held.HANDKERCHIEF: SideHousewares.paint_handkerchief,
 }
 
@@ -37,11 +39,29 @@ static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
 		SidePropHand.paint_all(brush, s, SidePropHand.Part.BEHIND, [SideRig.FAR, SideRig.NEAR])
 		s.carried.paint(brush, s)
 		SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [SideRig.FAR, SideRig.NEAR])
-	if s.is_plain or not _has_table(s):
+	if s.is_plain:
 		return
+	if _has_table(s):
+		_paint_furniture_behind(brush, s)
+	if int(s.v[SidePose.PROP]) == Held.RICE and _hides_far_hand(s) and _is_free(s):
+		SideMeal.paint_bowl(brush, s)
+
+
+# Seen from behind, the body is before what the far hand holds.
+static func _hides_far_hand(s: SideSubject) -> bool:
+	const FROM: float = -0.3
+	return s.frame.is_flat and s.frame.sine < FROM
+
+
+static func _paint_furniture_behind(brush: SideBrush, s: SideSubject) -> void:
 	if s.v[SidePose.TABLE] == Table.BENCH:
 		if not s.is_full:
 			SideBench.paint(brush, s)
+		return
+	if s.v[SidePose.TABLE] == Table.BOARD:
+		if SideBoard.is_behind(s):
+			SideBoard.paint_table(brush, s)
+		SideBoard.paint_stool(brush, s)
 		return
 	if s.v[SidePose.TABLE] == Table.TEA:
 		SideFurniture.paint_stool(brush, s)
@@ -58,7 +78,10 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 		SidePropHand.paint_all(brush, s, SidePropHand.Part.BEHIND, [s.far, s.near])
 		s.carried.paint(brush, s)
 		SidePropHand.paint_all(brush, s, SidePropHand.Part.AHEAD, [s.far])
-	if _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:
+	if _has_table(s) and s.v[SidePose.TABLE] == Table.BOARD:
+		if not SideBoard.is_behind(s):
+			SideBoard.paint_table(brush, s)
+	elif _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:
 		SideFurniture.paint_table(brush, s)
 	paint_held(brush, s)
 
@@ -78,6 +101,8 @@ static func _paint_carried(brush: SideBrush, s: SideSubject) -> void:
 static func paint_front(brush: SideBrush, s: SideSubject) -> void:
 	if s.is_plain:
 		return
+	if s.is_full and s.is_front and _has_table(s) and s.v[SidePose.TABLE] == Table.BOARD:
+		SideBoard.paint_table(brush, s)
 	if s.frame.held != null:
 		if s.is_front and s.is_full:
 			if s.frame.held.hold.is_on_arms:
@@ -111,36 +136,33 @@ static func paint_held(brush: SideBrush, s: SideSubject) -> void:
 		return
 	if prop == Held.STICK or prop == Held.PINWHEEL:
 		SideToys.paint(brush, s)
-	elif prop >= Held.BOWL:
+	elif SideReading.is_read(prop):
+		SideReading.paint(brush, s)
+	elif prop == Held.RICE:
+		if not _hides_far_hand(s):
+			SideMeal.paint_bowl(brush, s)
+		SideMeal.paint_chopsticks(brush, _get_place(s))
+	elif prop >= Held.BOWL and prop <= LAST_BITE:
 		SideFood.paint(brush, s, prop)
-	if not _held.has(prop):
-		return
+	if _held.has(prop):
+		_held[prop].call(brush, _get_place(s), s.v[SidePose.USE])
+
+
+# In the near palm, pointing where a blade would.
+static func _get_place(s: SideSubject) -> Transform2D:
 	var angle := deg_to_rad(90.0 - s.v[SidePose.L] - s.v[SidePose.GRIP]) + s.frame.rotation
 	var way := Vector2.from_angle(angle) * Vector2(s.frame.face, 1.0)
-	var place := Transform2D(way, Vector2(-way.y, way.x) * s.frame.face, s.joint(SideRig.HA, SideRig.NEAR)).scaled_local(Vector2(SIZE, SIZE))
-	_held[prop].call(brush, place, s.v[SidePose.USE])
+	return Transform2D(way, Vector2(-way.y, way.x) * s.frame.face, s.joint(SideRig.HA, SideRig.NEAR)).scaled_local(Vector2(SIZE, SIZE))
+
+
+## There is something in the near hand besides a weapon.
+static func is_held(s: SideSubject) -> bool:
+	return s.v[SidePose.PROP] > 0.0 and _is_free(s)
 
 
 # A weapon in the near hand leaves no room; a cane that stands alone does.
 static func _is_free(s: SideSubject) -> bool:
 	return (not s.has_spear or s.v[SidePose.LOOSE] > 0.0) and s.v[SidePose.SHEATHED] > 0.0
-
-
-# Sewn, blue cover outside; a page turns over with `use`.
-static func _paint_book(brush: SideBrush, place: Transform2D, use: float) -> void:
-	if use > 0.02 and use < 0.98:
-		var over := -2.6 + 4.6 * use
-		var up := sin(PI * use) * 6.0
-		var page := ShapeCanvas.smooth([Vector2(-3.4, -1), Vector2(-3.2, -4 - up), Vector2(-3.2 + over * 0.3, -5.6 - up), Vector2(9.4 + over * 0.3, -6 - up), Vector2(9.6, -4 - up), Vector2(10, -1)], 4)
-		brush.draw(place * page, _PAPER)
-	brush.add(place * PackedVector2Array([Vector2(-4, -0.6), Vector2(-3.4, -5.4), Vector2(9.4, -6), Vector2(10.2, -0.6)]), _PAPER)
-	brush.add(place * PackedVector2Array([Vector2(-4.4, 0), Vector2(-3.8, 3.6), Vector2(9.8, 4), Vector2(10.6, 0), Vector2(10.6, -1), Vector2(-4.4, -1)]), _COVER)
-	brush.flush()
-	for y: float in [-2.0, -3.2, -4.4]:
-		brush.trim(place * PackedVector2Array([Vector2(-2.4, y), Vector2(8.6, y - 0.3)]), Color("d8c39c"), 0.5)
-	brush.trim(place * PackedVector2Array([Vector2(-3.4, 1.9), Vector2(9.8, 2)]), _PAPER, 0.6)
-	for x: float in [-1.6, 3.0, 7.6]:
-		brush.trim(place * PackedVector2Array([Vector2(x, 0.4), Vector2(x, 1.9)]), _PAPER, 0.6)
 
 
 # Paper on ribs that spread round the pin in the palm.

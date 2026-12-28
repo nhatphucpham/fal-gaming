@@ -152,9 +152,9 @@ func get_place(frame: SideFrame, project: Callable) -> Transform2D:
 
 
 ## Before the figure when it is on the back, between body and near arm
-## otherwise.
+## otherwise. What is in a hand is put away while it has a book or a bowl.
 func paint(brush: SideBrush, s: SideSubject) -> void:
-	if is_coming:
+	if not _is_shown(s):
 		return
 	var before := brush.canvas.transform
 	look.is_mirrored = s.face.is_mirrored
@@ -167,5 +167,9 @@ func paint(brush: SideBrush, s: SideSubject) -> void:
 
 ## The light it gives, over the whole figure.
 func paint_glow(brush: SideBrush, s: SideSubject) -> void:
-	if row.has_glow() and not is_coming:
+	if row.has_glow() and _is_shown(s):
 		PropGlow.paint(brush.canvas, get_place(s.frame, s.project) * row.glow_at, row, look.seconds)
+
+
+func _is_shown(s: SideSubject) -> bool:
+	return not is_coming and not (hold_id == PropCatalog.HAND and SideProps.is_held(s))

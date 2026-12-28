@@ -1,13 +1,14 @@
 class_name PropPapers
 extends RefCounted
 ## Paints cloth and paper that a story turns on: a folded brocade coat with a
-## name sewn into its collar, a scroll and a letter with half a seal.
+## name sewn into its collar, a scroll, a letter with half a seal and a book.
 
 const _BROCADE := Color("2f5f9c")
 const _SILVER := Color("cfd6dc")
 const _PAPER := Color("f2e4c2")
 const _SEAL := Color("c2321f")
 const _WRITING := Color("35283a")
+const _COVER := Color("3d5a94")
 ## The name Lương, 梁: its strokes in a box from 0 to 10.
 static var _name: Array[PackedVector2Array] = [
 	PackedVector2Array([Vector2(0.8, 0.6), Vector2(2.0, 1.5)]), PackedVector2Array([Vector2(0.4, 2.5), Vector2(1.6, 3.3)]), PackedVector2Array([Vector2(0.6, 5.2), Vector2(2.3, 3.4)]),
@@ -183,6 +184,18 @@ static func _write_letter(brush: SideBrush, sheet: PackedVector2Array) -> void:
 	for bar: Array in [[Vector2(-2.6, -2.4), Vector2(0, -2.4)], [Vector2(-2.6, -0.6), Vector2(0, -0.6)], [Vector2(-2.6, -2.4), Vector2(-2.6, 2.6)], [Vector2(-1.2, -0.6), Vector2(-1.2, 2.6)], [Vector2(-2.6, 2.6), Vector2(0, 2.6)]]:
 		brush.trim(PackedVector2Array([seal + bar[0], seal + bar[1]]), _SEAL, 0.65)
 	brush.canvas.pop_clip(1)
+
+
+## Shut and lying: sewn at the back, the cover blue with a paper label.
+static func paint_book(brush: SideBrush, look: PropLook) -> void:
+	var cover := look.get_color(_COVER)
+	brush.draw(PackedVector2Array([Vector2(-10, -0.2), Vector2(10, -0.2), Vector2(9.6, -4.2), Vector2(-9.6, -4.2)]), _PAPER, 1.8)
+	for y: float in [-1.4, -2.3, -3.2]:
+		brush.trim(PackedVector2Array([Vector2(-9.2, y), Vector2(9.2, y)]), _PAPER.darkened(0.25), 0.35)
+	brush.draw(PackedVector2Array([Vector2(-10.4, 0), Vector2(10.4, 0), Vector2(10.4, -0.9), Vector2(-10.4, -0.9)]), cover.darkened(0.2), 1.2)
+	brush.draw(PackedVector2Array([Vector2(-10.4, -3.8), Vector2(10.4, -3.8), Vector2(8.4, -6.8), Vector2(-8.6, -6.8)]), cover, 1.8)
+	brush.fill(PackedVector2Array([Vector2(0.4, -5.6), Vector2(7.4, -5.6), Vector2(6.8, -6.4), Vector2(0.4, -6.4)]), _PAPER)
+	brush.trim(PackedVector2Array([Vector2(-8.2, -3.9), Vector2(-6.8, -6.7)]), _PAPER, 0.5)
 
 
 # Like SideBrush.blob, for what is seen from very near.
