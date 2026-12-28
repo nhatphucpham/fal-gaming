@@ -88,7 +88,8 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 
 `Tests/film_test.gd`: colours, mix, the sample's sound track, names, fades,
 and a two-second film through this machine's encoder. CI runs it on Linux
-and, with the encoder required, on Windows, where it also films the sample
+and, with the encoder required, on Windows (full runs only, see
+[Build](../build.md#ci)), where it also films the sample
 and keeps the file as the artifact `falemag-windows-film`.
 
 ## Known limits
