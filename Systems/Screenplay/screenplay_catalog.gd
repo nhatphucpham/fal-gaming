@@ -17,7 +17,7 @@ const USES: Dictionary[String, String] = {
 	"hairs": "cast[].traits; a word follows \"tóc\": \"tóc dài đen\"", "hats": "cast[].traits; a word follows \"mũ\": \"mũ nón lá\"", "builds": "cast[].traits",
 	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair); steps[].color of an effect", "spots": "steps[].spot",
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "effects": "steps[].effect",
-	"skills": "steps[].skill, with act \"act.skill\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "levels": "steps[].level",
+	"skills": "steps[].skill, with act \"act.skill\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "levels": "steps[].level",
 	"transitions": "scenes[].transition", "beasts": "cast[].traits, alone: the character is an animal", "mounts": "cast[].traits of a rider, by the Vietnamese word only", "voices": "cast[].voice, steps[].voice",
 }
 
@@ -65,7 +65,7 @@ static func make_schema() -> Dictionary:
 	}
 	var actor := {"name": {"type": "string", "minLength": 1}, "traits": {"type": "array", "items": {"type": "string"}}, "voice": _make_voice()}
 	var film := {
-		"$schema": {"type": "string"}, "format": {"const": ScreenplayJsonReader.FORMAT}, "version": {"const": ScreenplayJsonReader.VERSION}, "title": {"type": "string"}, "frame": _one_of(words.ratios),
+		"$schema": {"type": "string"}, "format": {"const": ScreenplayJsonReader.FORMAT}, "version": {"const": ScreenplayJsonReader.VERSION}, "title": {"type": "string"}, "frame": _one_of(words.ratios), "pace": _one_of(words.paces),
 		"subtitles": {"type": "boolean"}, "mood_effects": {"type": "boolean"}, "note": {"type": "string"}, "cast": {"type": "array", "items": _make_object(actor, ["name", "traits"])},
 		"scenes": {"type": "array", "minItems": 1, "items": _make_object(scene, ["steps"])},
 	}

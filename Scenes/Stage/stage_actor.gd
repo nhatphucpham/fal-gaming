@@ -44,6 +44,8 @@ var _move_time: float = 0.0
 ## Fast at once, then slower.
 var _is_thrown: bool = false
 var _is_speaking: bool = false
+## What it is doing, until it is struck.
+var _cue: ScreenplayCue
 
 
 func _init(cast_actor: ScreenplayActor, clock: Callable) -> void:
@@ -80,6 +82,7 @@ func face_toward(x: float) -> void:
 
 ## Starts the action of a cue; `target` may be null.
 func perform(cue: ScreenplayCue, target: StageActor) -> void:
+	_cue = cue
 	var distance := -1.0
 	if target != null and target != self:
 		face_toward(target.position.x)
@@ -88,7 +91,7 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 		_start_move(cue)
 	elif cue.to_x != cue.from_x and StageActions.get_move(cue.id) == StageActions.Move.THROWN:
 		face(cue.from_x - cue.to_x)
-		glide(cue.to_x, THROWN_SEC)
+		glide(cue.to_x, THROWN_SEC / puppet.move_speed)
 		_is_thrown = true
 	elif absf(cue.to_x - cue.from_x) > 0.5:
 		glide(cue.to_x, cue.seconds)
@@ -114,17 +117,31 @@ func settle(cue: ScreenplayCue) -> void:
 		puppet.settle()
 
 
+## Between the blows of a fight an actor stands on guard.
+func set_fighting(is_on: bool) -> void:
+	puppet.set_fighting(is_on)
+
+
+## Breaks off the move of `cue` for the guard, unless something else came in
+## between.
+func take_guard(cue: ScreenplayCue) -> void:
+	if _cue == cue:
+		puppet.settle()
+
+
 ## Lets a gathered skill go.
 func release() -> void:
 	puppet.release()
 
 
 func take_hit() -> void:
+	_cue = null
 	puppet.take_hit()
 
 
 ## A blow caught on the guard.
 func take_blocked_hit() -> void:
+	_cue = null
 	puppet.take_blocked_hit()
 
 

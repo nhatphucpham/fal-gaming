@@ -28,8 +28,10 @@ such as `scenes[0].steps[2]`.
 ## The parts
 
 - `title`, `frame` (`ratio.tall` for TikTok and Reels, `ratio.wide` for
-  YouTube, `ratio.square`), `subtitles` (on unless false), `mood_effects`
-  (on unless false: strong moods and feelings bring effects by themselves).
+  YouTube, `ratio.square`), `pace` (how fast it is acted: `pace.normal` unless said,
+  `pace.slow`, or `pace.fast` without a rest between actions), `subtitles` (on
+  unless false), `mood_effects` (on unless false: strong moods and feelings
+  bring effects by themselves).
 - `cast`: each character has a `name`, `traits` and a `voice`. `traits` are
   short pieces in any order: gender, build, weapon, race, kind of clothes and
   beard, by id or by word. Hair, hats and colours can also be written out in
@@ -91,8 +93,11 @@ With `"delay": 1.5` it starts that many seconds after the one before it does.
   remembering.
 - Put actions between the lines, change the shot on an important line, and let
   the listener react (`act.think`, `act.shake_head`, `act.cry`).
-- The blow comes first, its effect `together` with it. `act.dodge` also needs
-  to be `together` with the other's blow.
+- The blow comes first, its effect `together` with it.
+- Write a fight as steps right after one another (blow, `act.dodge`, blow,
+  `act.block` `together` with it, blow): they overlap by themselves, and a
+  dodge or a block after a blow is in time for that blow. A line, a pause or
+  any calm action between them ends the fight.
 
 ## Words
 

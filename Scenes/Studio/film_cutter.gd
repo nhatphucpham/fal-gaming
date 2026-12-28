@@ -105,6 +105,9 @@ static func find_drop(plan: StageTimeline, cue: ScreenplayCue, time: float, snap
 			# Its own place again, or some time after it.
 			drop.how = How.LATER if drop.time > cue.start + maxf(snap_sec, MIN_SEC) else How.STAY
 			drop.time = drop.time if drop.how == How.LATER else cue.start
+			if drop.how == How.LATER and plan.fights.has(cue) and plan.fights.has(at.cues[-1]) and plan.fights[cue] == plan.fights[at.cues[-1]]:
+				# A pause would end the fight.
+				drop.how = How.TOGETHER
 		else:
 			drop.time = at.end
 		return drop
@@ -264,10 +267,8 @@ static func _snap(plan: StageTimeline, except: Array[ScreenplayCue], time: float
 
 static func _find_end_before(plan: StageTimeline, cue: ScreenplayCue) -> float:
 	var end := 0.0
-	for group: Group in _list_groups(plan):
-		if group.cues[0] == cue:
-			break
-		end = maxf(end, group.end)
+	for before: ScreenplayCue in plan.cues.slice(0, plan.cues.find(cue)):
+		end = maxf(end, before.get_end())
 	return end
 
 

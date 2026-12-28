@@ -29,6 +29,7 @@ func _initialize() -> void:
 	DeskLayout.path = LAYOUT_PATH
 	_test_delay()
 	_test_moves()
+	_test_fights()
 	_test_lengths()
 	_test_scenes()
 	_test_anything_goes()
@@ -79,7 +80,7 @@ func _test_moves() -> void:
 		["Lan cúi chào\n+0.4 Âm thanh: gió\n+0.4 Hùng cười", 1, 0, 1.0, "Lan cúi chào\n+0.8 Hùng cười\n+0.2 Âm thanh: gió", "those that stay keep their moment"],
 		["Lan: Một.\n+ Âm thanh: gió\nHùng: Hai ba bốn năm.\nLan cười", 0, 2, 1.8, "Hùng: Hai ba bốn năm.\nLan: Một.\n+ Âm thanh: gió\nLan cười", "what comes with a step moves with it"],
 		["Cảnh: làng quê\nLan cười\nCảnh: rừng trúc\nHùng cười", 1, 3, 0.0, "", ""],
-		["Lan cười\nHùng: Chào.", 1, 1, 1.0, "Lan cười\nChờ: 1\nHùng: Chào.", "later, but still next: after a pause"],
+		["Lan cười\nHùng: Chào.", 1, 1, 1.0, "Lan cười\nChờ: 1.4\nHùng: Chào.", "later, but still next: after a pause, which takes the place of the rest"],
 		["Lan cười\nChờ: 1\nHùng: Chào.", 2, 2, 0.5, "Lan cười\nChờ: 1.5\nHùng: Chào.", "the pause that is there grows"],
 		["Lan cười\nChờ: 2\nHùng: Chào.", 2, 1, 0.8, "Lan cười\nChờ: 0.8\nHùng: Chào.", "and shrinks"],
 		["Lan chém Hùng\nHùng trúng bụng\nLan cười\nÂm thanh: gió", 3, 0, 0.1, "Lan chém Hùng\n+0.1 Âm thanh: gió\nHùng trúng bụng\nLan cười", "a blow keeps its answer"],
@@ -103,6 +104,27 @@ func _test_moves() -> void:
 	for index: int in range(1, whole.cues.size()):
 		var same := ScreenplayDraft.new(FILM)
 		_check(FilmCutter.move(same, whole, whole.cues[index], FilmCutter.find_drop(whole, whole.cues[index], whole.cues[index].start, 0.3)) < 0, "let go where it was, nothing changes")
+
+
+func _test_fights() -> void:
+	var fight := CAST + "Lan chém Hùng\nHùng chém Lan\nLan né đòn\nLan chém Hùng\nHùng ngã"
+	var draft := ScreenplayDraft.new(fight)
+	var plan := _plan(draft.play)
+	var last := plan.cues[3]
+	_check(plan.fights.has(last) and plan.answers.get(plan.cues[2]) == plan.cues[1], "a dodge belongs to its blow")
+	var wanted := last.start + 0.6
+	var line := FilmCutter.move(draft, plan, last, FilmCutter.find_drop(plan, last, wanted, 0.05))
+	var after := _plan(draft.play)
+	_check(line == last.line_number - 1 and draft.lines[line].begins_with("+") and absf(after.cues[3].start - wanted) < 0.06 and after.fights.has(after.cues[3]), "a blow of a fight comes later without a pause that ends the fight: %s" % draft.get_text())
+	var timed := _plan(ScreenplayParser.parse(CAST + "Hùng chém Lan\n+0.2 Lan né đòn\nLan chém Hùng"))
+	_check(is_equal_approx(timed.cues[1].start, timed.cues[0].start + 0.2) and timed.cues[0].is_blocked, "a dodge given its moment keeps it")
+	var late := _plan(ScreenplayParser.parse(CAST + "Hùng chém Lan\n+9 Lan né đòn\nLan chém Hùng"))
+	_check(is_equal_approx(late.cues[1].start, late.cues[0].start + 9.0) and not late.cues[0].is_blocked, "and does not help when it is too late")
+	var struck := ScreenplayDraft.new(CAST + "Lan chém Hùng\nHùng trúng bụng\nChờ: 1\nLan cười")
+	var struck_plan := _plan(struck.play)
+	var answer := struck_plan.cues[1]
+	FilmCutter.move(struck, struck_plan, answer, FilmCutter.find_drop(struck_plan, answer, answer.start + 0.5, 0.05))
+	_check(absf(_plan(struck.play).cues[1].start - answer.start - 0.5) < 0.06, "an answer to a blow can come later: %s" % struck.get_text())
 
 
 func _test_lengths() -> void:

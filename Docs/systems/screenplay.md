@@ -48,6 +48,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | --- | --- |
 | `Tên:` | The film's title, also on the poster |
 | `Khung:` | `dọc` (9:16, the default), `ngang` (16:9), `vuông` |
+| `Nhịp:` | How fast it is acted: `chậm`, `vừa` (the default), `nhanh` (`Screenplay.PACES`) |
 | `Phụ đề: tắt` | No subtitles |
 | `Hiệu ứng cảm xúc: tắt` | Moods bring no effects (anger mark, sweat, gloom...) by themselves |
 | `Nhân vật <tên>:` | Gender, weapon (`kiếm`, `thương`, `khiên`, `thương khiên`, `khiên sau lưng`, `thương khiên sau lưng`, `cung`, `trượng`, `gậy`, `chổi`, `tay không`), race, build, body (`võ sĩ`, `lực lưỡng`, `thư sinh`, `kiếm khách`, `mập`, `nghèo`, `gầy yếu`, `ăn xin`, `ông lão`, `bà lão`, `người già`, `bé gái`, `bé trai`, `trẻ con`), clothes (`mình trần`, `võ phục`, `áo dài`, `áo ngắn`, `áo rách`, `áo vải thô`, `đồ hiện đại`; with `mập` also `tạp dề`, `áo gấm`, `cà sa`), `khăn nho`, `khăn xếp`, `khăn mỏ quạ`, `quấn khăn`, `mũ phú hộ`, `chuỗi hạt`, `tóc`, `áo`, `da`, `mắt`, `mũ`, `râu`, `râu dài`, `giọng <tên giọng> <trầm/cao/chậm/nhanh/già>`; commas between, any order |

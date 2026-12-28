@@ -98,7 +98,8 @@ plays, writes and hands out films. It performs nothing itself (see
     pauses) let go between two steps, or over one it cannot go along with: two
     voices, or two actions of one character;
   - `+1.5` after the step it is let go over, for everything else;
-  - a pause before it, when it is only put later than it was.
+  - a pause before it, when it is only put later than it was; within a fight
+    "+1.5" instead, because a pause would end the fight.
 - The "+" steps after a step move with it, and stay when it is removed. A
   drop snaps to where something begins, ends or strikes.
 - The right edge of an action, an effect or a pause gives it a time ("trong 3
