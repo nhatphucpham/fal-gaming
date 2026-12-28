@@ -11,6 +11,17 @@ extends RefCounted
 
 const AT_SIDE := Vector2(2.2, 30.9)
 
+## Nearer than this to its place a figure needs no step back.
+const AT_HOME: float = 12.0
+## How far ahead the blow is that _HOP_BACK comes back from.
+const BLOW_X: float = 86.0
+## Where clips can be broken off that get_open_frame() cannot tell: back on
+## its feet.
+const OPEN_FRAMES: Dictionary[StringName, float] = {&"clip.roll": 86.0}
+## Clips drawn for free hands that can be done sword in hand, and where the
+## near hand then holds it.
+const IN_HAND: Dictionary[StringName, Vector2] = {&"clip.hit": Vector2(11, 13), &"clip.dodge": Vector2(17, 13)}
+
 ## Loops: how many frames at a clip's end repeat; what comes before is the
 ## way in.
 const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.stand": 110.0, &"clip.stand_facing": 110.0, &"clip.guard": 138.0, &"clip.guard_bare": 84.0, &"clip.shy": 194.0}
@@ -234,6 +245,75 @@ static func get_frames(clip_id: StringName) -> float:
 	for key: Array in get_keys(clip_id):
 		frames += key[0]
 	return frames
+
+
+## Where a clip can be broken off for a guard: its first frame after the last
+## blow on which the figure is back in its place, or starts to put the
+## weapon away (x), and how many frames the way home takes from there (y).
+static func get_open_frame(clip_id: StringName) -> Vector2:
+	if OPEN_FRAMES.has(clip_id):
+		return Vector2(OPEN_FRAMES[clip_id], 0.0)
+	var hits := get_hits(clip_id)
+	var last: float = hits[-1] if not hits.is_empty() else 0.0
+	var frame := 0.0
+	var x := 0.0
+	for key: Array in get_keys(clip_id):
+		var fields: Dictionary = key[2]
+		var is_away := fields.get("hF") is String or fields.get("hB") is String
+		if frame >= last and is_away and x != 0.0:
+			break
+		var was_ahead := x != 0.0
+		x = fields.get("x", x)
+		frame += key[0]
+		if frame >= last and was_ahead and x == 0.0:
+			break
+	var home := get_way_home(x).reduce(func(sum: float, key: Array) -> float: return sum + key[0], 0.0) as float
+	return Vector2(frame, home)
+
+
+## The keys of a clip of IN_HAND with the sword out and held before the body.
+static func keep_in_hand(clip_id: StringName, keys: Array) -> Array:
+	var held := keys.duplicate(true)
+	var is_first := true
+	for key: Array in held:
+		var fields: Dictionary = key[2]
+		if is_first:
+			fields.merge({"sheathed": 0, "pull": 0, "sb": 0, "duo": 0}, true)
+		if is_first or fields.has("hF"):
+			fields["hF"] = IN_HAND[clip_id]
+			key.resize(4)
+			key[3] = {"aim": 135}
+		if fields.get("hB") is String:
+			fields["hB"] = Vector2(14, 20)
+		is_first = false
+	return held
+
+
+## Keys that bring a figure `x` ahead of its place back into it: a hop, as
+## the cuts end with; from behind a step.
+static func get_way_home(x: float) -> Array:
+	if absf(x) < AT_HOME:
+		return []
+	if x < 0.0:
+		return [[9, "io", {"x": 0, "hx": 0, "hy": 46.5, "sp": 14, "fx": -12, "gx": 11}]]
+	var keys := _HOP_BACK.duplicate(true)
+	keys[0][2]["x"] = x * _HOP_BACK[0][2]["x"] / BLOW_X
+	return keys
+
+
+## The keys of a guard taken `x` ahead of the figure's place: on the way back
+## it holds the weapon as in the guard.
+static func come_home(x: float, guard: Array) -> Array:
+	const OF_THE_CUT: Array[String] = ["hF", "hB", "grip"]
+	var way := get_way_home(x).duplicate(true)
+	if way.is_empty():
+		return guard
+	for field: String in OF_THE_CUT:
+		(way[0][2] as Dictionary).erase(field)
+	(way[0][2] as Dictionary).merge(guard[0][2])
+	if guard[0].size() > 3:
+		(way[0] as Array).append(guard[0][3])
+	return way + guard
 
 
 static func _make_keys(clip_id: StringName, opening: Array, is_drawn: bool) -> Array:

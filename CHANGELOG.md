@@ -9,6 +9,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: blows that follow one another in a script are now one flowing fight
+  instead of turns. A counter starts while the first blow is still being
+  recovered from, both keep their weapons up between blows, and "né đòn" or
+  "đỡ đòn" written after a blow comes in time for it: the blow misses or
+  meets the guard.
+- "Nhịp: chậm", "vừa" or "nhanh" sets how fast a whole film is acted, in a
+  script and in the film's form ("Nhịp diễn"); "nhanh" is as it was before.
 - Xưởng phim: on the page of characters, "Chỉnh đồ" changes clothes, hair,
   colours, body, weapon and voice and keeps them: in the film for its own
   cast, else under "Nhân vật của bạn" on this device. "Tạo mới" makes a new
@@ -280,6 +287,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films are acted more slowly: moves play at three quarters of the speed they
+  were drawn at, and each action is followed by a short rest before the next
+  thing happens. Walking, running and what flies are as fast as before.
 - Films: effects are calmer. Explosions, lightning, auras, blows and slashes
   are smaller and fainter, shake and flash less, and no longer hide the
   characters. Feelings that show by themselves are a breath, a drop of sweat

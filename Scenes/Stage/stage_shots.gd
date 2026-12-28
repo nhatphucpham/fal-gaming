@@ -20,8 +20,10 @@ var _kind: Kind = Kind.WIDE
 var _cast: Array[StageActor] = []
 ## A place besides the cast to keep in the frame; NAN for none.
 var _far_x: float = NAN
+## Kept free beside everyone who is framed.
+var _room: float = 0.0
 var _is_held: bool = false
-## The kind, the cast and the far x of the shot `look_into` left.
+## The kind, the cast, the far x and the room of the shot `look_into` left.
 var _before_face: Array = []
 
 
@@ -65,18 +67,20 @@ func follow_line(speaker: StageActor, mood_id: StringName) -> void:
 		_frame(Kind.CLOSE if TIGHT_MOODS.has(mood_id) else Kind.GROUP, [speaker])
 
 
-## `far_x`: how far the action carries someone, NAN when nowhere.
-func follow_action(involved: Array[StageActor], far_x: float = NAN) -> void:
+## `far_x`: how far the action carries someone, NAN when nowhere. `room`:
+## to leave beside them, for those who leap out of the way.
+func follow_action(involved: Array[StageActor], far_x: float = NAN, room: float = 0.0) -> void:
 	if not _is_held:
 		_frame(Kind.GROUP, involved)
 		_far_x = far_x
+		_room = room
 
 
 ## So close that only the face is left, whatever the script holds: for eyes
 ## that change.
 func look_into(actor: StageActor) -> void:
 	if _kind != Kind.FACE:
-		_before_face = [_kind, _cast, _far_x]
+		_before_face = [_kind, _cast, _far_x, _room]
 	_frame(Kind.FACE, [actor])
 
 
@@ -86,6 +90,7 @@ func leave_face() -> void:
 		_kind = _before_face[0]
 		_cast = _before_face[1]
 		_far_x = _before_face[2]
+		_room = _before_face[3]
 
 
 func show_everyone(everyone: Array[StageActor]) -> void:
@@ -99,7 +104,7 @@ func aim() -> void:
 	var tall := FIGURE_TALL
 	for actor: StageActor in _cast:
 		if is_instance_valid(actor) and actor.visible and not actor.is_queued_for_deletion():
-			var extra := actor.puppet.get_extra_length()
+			var extra := actor.puppet.get_extra_length() + _room
 			spots.append_array([actor.get_mark_x() - extra, actor.get_mark_x() + extra] as Array[float])
 			tall = maxf(tall, FIGURE_TALL * actor.get_scale_factor())
 	if not spots.is_empty() and not is_nan(_far_x):
@@ -119,4 +124,5 @@ func aim() -> void:
 func _frame(kind: Kind, cast: Array[StageActor]) -> void:
 	_kind = kind
 	_far_x = NAN
+	_room = 0.0
 	_cast = cast.duplicate()

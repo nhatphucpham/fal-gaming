@@ -7,9 +7,15 @@ extends RefCounted
 const FRAME_SIZES: Dictionary[StringName, Vector2i] = {
 	&"ratio.tall": Vector2i(720, 1280), &"ratio.wide": Vector2i(1280, 720), &"ratio.square": Vector2i(960, 960),
 }
+## How a film is acted, by pace id: the speed of the moves beside the one they
+## were drawn at (x), and the seconds of rest after each action (y).
+const PACES: Dictionary[StringName, Vector2] = {
+	&"pace.slow": Vector2(0.6, 0.8), &"pace.normal": Vector2(0.75, 0.45), &"pace.fast": Vector2(1.0, 0.0),
+}
 
 var title: String = ""
 var ratio_id: StringName = &"ratio.tall"
+var pace_id: StringName = &"pace.normal"
 var has_subtitles: bool = true
 ## Moods and feelings bring their effects by themselves.
 var has_mood_effects: bool = true
@@ -23,6 +29,14 @@ var problem_lines := PackedInt32Array()
 
 func get_frame_size() -> Vector2i:
 	return FRAME_SIZES[ratio_id]
+
+
+func get_move_speed() -> float:
+	return PACES[pace_id].x
+
+
+func get_rest_sec() -> float:
+	return PACES[pace_id].y
 
 
 func is_valid() -> bool:

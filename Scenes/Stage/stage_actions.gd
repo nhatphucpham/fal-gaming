@@ -153,16 +153,23 @@ static func get_move(action_id: StringName) -> Move:
 	return ACTIONS[action_id].get(MOVE, Move.NONE)
 
 
-## How long an action takes besides walking.
-static func get_seconds(action_id: StringName, actor: ScreenplayActor) -> float:
+## How long an action takes besides walking, its clip played at `speed`.
+static func get_seconds(action_id: StringName, actor: ScreenplayActor, speed: float = 1.0) -> float:
 	var move := find_move(action_id, actor)
-	return move.seconds if move != null else ACTIONS[action_id][SECONDS]
+	return move.seconds / speed if move != null else ACTIONS[action_id][SECONDS]
 
 
 ## When each blow of an action lands, from the action's start after walking.
-static func get_impacts(action_id: StringName, actor: ScreenplayActor) -> PackedFloat32Array:
+static func get_impacts(action_id: StringName, actor: ScreenplayActor, speed: float = 1.0) -> PackedFloat32Array:
 	var move := find_move(action_id, actor)
-	return move.impacts if move != null else PackedFloat32Array()
+	var impacts := PackedFloat32Array()
+	if move == null:
+		return impacts
+	# What flies does so at its own speed, whatever that of the archer.
+	var flight := FLIGHT_SEC if SideMoves.MISSILES.has(move.clip_id) else 0.0
+	for impact: float in move.impacts:
+		impacts.append((impact - flight) / speed + flight)
+	return impacts
 
 
 ## How long a sword wave flies to a target `distance` away.

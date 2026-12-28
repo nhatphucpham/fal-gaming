@@ -107,6 +107,10 @@ class Move:
 	var seconds: float
 	## When blows land, from the clip's start.
 	var impacts := PackedFloat32Array()
+	## When it can be broken off for a guard: after its last blow, before the
+	## weapon is put away; and when the figure is back in its place then.
+	var guard_sec: float
+	var home_sec: float
 
 
 static func has_move(action_id: StringName) -> bool:
@@ -129,6 +133,9 @@ static func find(action_id: StringName, weapon: SideWeapon, body: SideBody) -> M
 	move.seconds = LOOP_SEC[move.clip_id] if LOOP_SEC.has(move.clip_id) else SideClips.get_frames(move.clip_id) / SideMotion.CLIP_FPS + HOLD_SEC.get(move.clip_id, 0.0)
 	for frame: int in SideClips.get_hits(move.clip_id):
 		move.impacts.append(frame / SideMotion.CLIP_FPS + (StageActions.FLIGHT_SEC if MISSILES.has(move.clip_id) else 0.0))
+	var open := SideClips.get_open_frame(move.clip_id)
+	move.guard_sec = minf(open.x / SideMotion.CLIP_FPS, move.seconds)
+	move.home_sec = minf(move.guard_sec + open.y / SideMotion.CLIP_FPS, move.seconds)
 	return move
 
 

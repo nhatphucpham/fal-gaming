@@ -26,6 +26,11 @@ func _refresh() -> void:
 	for phrase: String in StudioChoices.name_ids(words.ratios):
 		ratios.append(_make_option(phrase, draft.play.ratio_id == words.ratios[phrase], &"command.ratio", "Khung: %s" % phrase))
 	body.add_child(StudioKit.make_row(ratios))
+	body.add_child(StudioKit.make_label("STUDIO_PACE"))
+	var paces: Array[Control] = []
+	for phrase: String in StudioChoices.name_ids(words.paces):
+		paces.append(_make_option(phrase, draft.play.pace_id == words.paces[phrase], &"command.pace", "Nhịp: %s" % phrase))
+	body.add_child(StudioKit.make_row(paces))
 	body.add_child(StudioKit.make_switch("STUDIO_SUBTITLES", draft.play.has_subtitles, func(is_on: bool) -> void: _apply(&"command.subtitles", "Phụ đề: %s" % ("bật" if is_on else "tắt"))))
 	body.add_child(StudioKit.make_switch("STUDIO_MOOD_EFFECTS", draft.play.has_mood_effects, func(is_on: bool) -> void: _apply(&"command.mood_effects", "Hiệu ứng cảm xúc: %s" % ("bật" if is_on else "tắt"))))
 
