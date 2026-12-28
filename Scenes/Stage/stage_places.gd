@@ -8,6 +8,8 @@ extends RefCounted
 const PLAIN: Dictionary[StringName, Color] = {
 	&"place.green": Color("00b140"), &"place.white": Color("f4f1ea"), &"place.black": Color("0c0c10"),
 }
+## No cloud drifts between these and a camera above.
+const ROOFED: Array[StringName] = [&"place.palace", &"place.temple", &"place.tent"]
 ## Painters by place: func(brush: StageBrush) per layer, far to ground.
 const PAINTERS: Dictionary[StringName, Array] = {
 	&"place.mountain": [&"_far_peaks", &"_mid_peaks", &"_near_pines", &"_ground_pass"],
@@ -20,6 +22,8 @@ const PAINTERS: Dictionary[StringName, Array] = {
 	&"place.river": [&"_far_peaks", &"_mid_river", &"_near_reeds", &"_ground_bank"],
 	&"place.village": [&"_far_hills", &"_mid_hills", &"_near_houses", &"_ground_dirt"],
 	&"place.ruins": [&"_far_peaks", &"_mid_hills", &"_near_ruins", &"_ground_flags"],
+	&"place.temple": [&"_far_temple", &"_mid_temple", &"_near_temple", &"_ground_temple"],
+	&"place.tent": [&"_far_tent", &"_mid_tent", &"_near_tent", &"_ground_tent"],
 }
 
 
@@ -194,6 +198,40 @@ static func _near_columns(b: StageBrush) -> void:
 		StageProps.palace_column(b, x)
 	b.lantern(-62, -84)
 	b.lantern(62, -84)
+
+
+# --- Rooms ---
+
+static func _far_temple(b: StageBrush) -> void:
+	StageRooms.paint_temple_far(b)
+
+
+static func _mid_temple(b: StageBrush) -> void:
+	StageRooms.paint_temple_middle(b)
+
+
+static func _near_temple(b: StageBrush) -> void:
+	StageRooms.paint_temple_near(b)
+
+
+static func _ground_temple(b: StageBrush) -> void:
+	StageRooms.paint_temple_ground(b)
+
+
+static func _far_tent(b: StageBrush) -> void:
+	StageRooms.paint_tent_far(b)
+
+
+static func _mid_tent(b: StageBrush) -> void:
+	StageRooms.paint_tent_middle(b)
+
+
+static func _near_tent(b: StageBrush) -> void:
+	StageRooms.paint_tent_near(b)
+
+
+static func _ground_tent(b: StageBrush) -> void:
+	StageRooms.paint_tent_ground(b)
 
 
 # --- Ground ---

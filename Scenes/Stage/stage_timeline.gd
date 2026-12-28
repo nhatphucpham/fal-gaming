@@ -196,6 +196,8 @@ func _plan(cue: ScreenplayCue) -> void:
 		ScreenplayCue.CAMERA:
 			_ensure_target(cue)
 			cue.seconds = maxf(asked, 0.0)
+		ScreenplayCue.PROP:
+			_ensure_target(cue)
 		ScreenplayCue.WAIT:
 			cue.seconds = asked
 

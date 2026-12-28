@@ -58,7 +58,7 @@ func _init() -> void:
 	_commands = {
 		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.pace": _read_pace, &"command.subtitles": _read_subtitles, &"command.mood_effects": _read_mood_effects,
 		&"command.scene": _read_scene, &"command.music": _read_music, &"command.camera": _read_camera,
-		&"command.effect": _read_effect, &"command.crowd": _read_crowd, &"command.herd": _read_herd, &"command.sound": _read_sound, &"command.wait": _read_wait,
+		&"command.effect": _read_effect, &"command.crowd": _read_crowd, &"command.herd": _read_herd, &"command.prop": _read_prop, &"command.sound": _read_sound, &"command.wait": _read_wait,
 		&"command.card": _read_card, &"command.narrate": _read_narration,
 	}
 
@@ -281,7 +281,7 @@ func _read_place_word(cue: ScreenplayCue, text: String) -> String:
 	if actor != "":
 		cue.target = actor
 		return text.substr(actor.length()).strip_edges()
-	var place := _place_pattern.search(text.to_lower()) if cue.kind == ScreenplayCue.ACT else null
+	var place := _place_pattern.search(text.to_lower()) if cue.kind in [ScreenplayCue.ACT, ScreenplayCue.PROP] else null
 	if place != null:
 		cue.asked_x = clampf(_to_seconds(place.get_string(1)), -MAX_PLACE_X, MAX_PLACE_X)
 		return text.substr(place.get_end()).strip_edges()
@@ -458,6 +458,68 @@ func _read_troop(text: String, usual_id: StringName) -> void:
 	if cue.id == &"":
 		cue.id = &"crowd.wander"
 	_add(cue)
+
+
+# "thêm bình lưu ly màu lục trên ban thờ chỗ 12", "áo gấm ở Cụ Ích", "cất cây
+# đàn".
+func _read_prop(text: String, _options: String) -> void:
+	var cue := _new_cue(ScreenplayCue.PROP)
+	var rest := text.trim_suffix(".").strip_edges()
+	var prop := _words.match_start(_words.props, rest)
+	# Tried second, because without its marks "bó ngải" also begins with "bỏ".
+	var way := _words.match_start(_words.prop_ways, rest) if prop.is_empty() else {}
+	if not way.is_empty():
+		cue.way_id = way["id"]
+		rest = way["rest"]
+		prop = _words.match_start(_words.props, rest)
+	if prop.is_empty():
+		_problem("không có đạo cụ \"%s\".%s" % [_short(rest), _hint([_words.props], rest)])
+		return
+	cue.id = prop["id"]
+	rest = prop["rest"]
+	while rest != "":
+		var left := _read_prop_part(cue, rest)
+		if left == rest:
+			_problem("không hiểu \"%s\" sau đạo cụ \"%s\".%s" % [_short(rest), prop["phrase"], _hint([_words.colors, _words.props, _words.prop_holds], rest)])
+			return
+		rest = left
+	var problem := _find_prop_problem(cue, prop["phrase"])
+	if problem != "":
+		_problem(problem)
+		return
+	_add(cue)
+
+
+# Takes one part off the start of `text`; the same text when it is none.
+func _read_prop_part(cue: ScreenplayCue, text: String) -> String:
+	const ON: String = "trên "
+	const COLOR: String = "màu "
+	if text.to_lower().begins_with(COLOR):
+		var color := _match_color(text.substr(COLOR.length()))
+		if not color.is_empty():
+			cue.color = color["id"]
+			return color["rest"]
+	var hold := _words.match_start(_words.prop_holds, text)
+	if not hold.is_empty():
+		cue.hold_id = hold["id"]
+		return hold["rest"]
+	if text.to_lower().begins_with(ON):
+		var base := _words.match_start(_words.props, text.substr(ON.length()))
+		if not base.is_empty():
+			cue.prop_id = base["id"]
+			return base["rest"]
+	return _read_place_word(cue, text)
+
+
+func _find_prop_problem(cue: ScreenplayCue, phrase: String) -> String:
+	if cue.target == "":
+		return "ai cầm \"%s\"? Ví dụ \"Đạo cụ: %s ở Lan\"." % [phrase, phrase] if cue.hold_id != &"" else ""
+	var actor := _play.cast[cue.target]
+	if actor.is_beast() or actor.is_mounted():
+		return "%s là con vật hoặc đang cưỡi ngựa nên không cầm đạo cụ được." % cue.target
+	if PropCatalog.get_row(cue.id).hold_id == &"":
+		return "\"%s\" không cầm được, chỉ đặt trên sân: \"Đạo cụ: %s chỗ 20\"." % [phrase, phrase]
+	return ""
 
 
 # A colour's name or "#ff8800" at the start of `text`.

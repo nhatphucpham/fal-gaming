@@ -22,7 +22,7 @@ const STAR_COUNT: int = 90
 ## painted middle behind.
 const REPEAT_HALVES: Array[float] = [330.0, 300.0, 236.0, 192.0]
 ## Seen along the road, how large the layer behind the road's end is.
-const END_SCALES: Dictionary[StringName, float] = {&"place.gate": 0.5, &"place.palace": 0.42}
+const END_SCALES: Dictionary[StringName, float] = {&"place.gate": 0.5, &"place.palace": 0.42, &"place.temple": 0.5, &"place.tent": 0.6}
 ## The clouds under a camera high above, nearer to it than the ground.
 const CLOUD_DEPTH: float = 1.7
 
@@ -113,7 +113,7 @@ func follow(camera: StageCamera, lens: StageLens, pixels: Vector2) -> void:
 		_avenue.visible = is_along and not _is_plain
 	if _aerial != null:
 		_aerial.visible = is_above and not _is_plain
-	over.visible = is_above and not _is_plain and lens.angle_id == &"angle.top" and _place_id != &"place.palace"
+	over.visible = is_above and not _is_plain and lens.angle_id == &"angle.top" and not StagePlaces.ROOFED.has(_place_id)
 	is_from_side = not is_along and not is_above
 	for index: int in _layers.size():
 		sets[index].visible = is_from_side

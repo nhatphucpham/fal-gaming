@@ -38,6 +38,8 @@ const CROWDS: Array[String] = [
 	"Đám đông: 14 dân làng đi lại", "Đám đông: 14 lính đi lại", "Đám đông: 10 trẻ con đi lại", "Đám đông: 14 người hiện đại đi lại",
 	"Đàn thú: 12 con thú rừng đi lại", "Đàn thú: 8 con nai gặm cỏ", "Đàn thú: 8 con ngựa gặm cỏ", "Đàn thú: 6 con cò bay qua",
 ]
+## Around a prop on its still.
+const PROP_LOOK: String = "Khung: ngang\nCảnh: phông trắng\nĐạo cụ: %s\nMáy quay: cận đạo cụ %s, cắt thẳng\nChờ: 2"
 ## Those of CROWDS shown in the forest.
 const FOREST_CROWDS: Array[int] = [4, 5]
 ## Shots of one person.
@@ -123,6 +125,9 @@ static func _list_effects() -> Array[Shelf]:
 	var words := ScreenplayVocabulary.load_default()
 	var shots := Shelf.new("STUDIO_STEP_CAMERA", WIDE)
 	for phrase: String in ScreenplayVocabulary.first_phrases(words.shots):
+		# Every prop has its own picture further down.
+		if words.shots[phrase] == StageShots.PROP_SHOT:
+			continue
 		shots.items.append(_picture_step(phrase, "Máy quay: %s%s" % [phrase, " %s" if CLOSE_SHOTS.has(words.shots[phrase]) else ""]))
 	var shelves: Array[Shelf] = [shots]
 	for group: ChoiceSheet.Group in StudioChoices.get_effects(words):
@@ -133,8 +138,16 @@ static func _list_effects() -> Array[Shelf]:
 			else:
 				shelf.items.append(_picture_step(phrase, "Hiệu ứng: %s%s" % [phrase, " ở %s" if group.title != "STUDIO_EFFECTS_FRAME" else ""]))
 		shelves.append(shelf)
+	shelves.append(_list_props())
 	shelves.append(_list_crowds())
 	return shelves
+
+
+static func _list_props() -> Shelf:
+	var shelf := Shelf.new("STUDIO_STEP_PROP", WIDE)
+	for phrase: String in ScreenplayVocabulary.first_phrases(ScreenplayVocabulary.load_default().props):
+		shelf.items.append(LibraryItem.make_pictured(LibraryItem.Kind.STEP, capitalize(phrase), "Đạo cụ: %s" % phrase, StillPainter.Order.new(PROP_LOOK % [phrase, phrase], StillPainter.Moment.STEP)))
+	return shelf
 
 
 static func _list_crowds() -> Shelf:

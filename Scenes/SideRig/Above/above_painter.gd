@@ -20,6 +20,8 @@ class Part:
 		paint = painter
 
 
+## A prop it carries, or null.
+var carried: SideCarried
 ## Where the whole figure stands on its canvas.
 var base := Transform2D()
 
@@ -39,6 +41,8 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	_brush.is_plain = is_plain
 	var subject := SideSubject.new(frame, strands, look, face, look.get_faded(ghost_age) if is_plain else look.palette, is_plain)
 	subject.project = func(point: Vector2, z: float = 0.0) -> Vector2: return view.project(frame.stand(point, z))
+	if not is_plain:
+		subject.carried = carried
 	var above := AboveSubject.new(view, _brush, subject)
 	if subject.has_shield:
 		_turn_shield(above)
@@ -48,6 +52,8 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	if not is_plain:
 		SideProps.paint_front(_brush, subject)
 		SideLight.paint_front(_brush.canvas, subject)
+		if carried != null:
+			carried.paint_glow(_brush, subject)
 
 
 func _turn_shield(above: AboveSubject) -> void:
@@ -93,6 +99,9 @@ func _paint_parts(above: AboveSubject) -> void:
 	if SideRace.has_fur(s.look.race) or s.look.weapon == SideLook.Weapon.BOW:
 		_add(trunk + (TIE * 1.5 if is_back_up else -TIE * 2.0), func() -> void: _paint_load(s))
 	_add_hands(above, dress, gear, has_weapon, OVER_SLEEVE)
+	if s.carried != null:
+		var is_behind := s.carried.is_on_back() != is_back_up
+		_add(trunk - TIE * 3.0 if is_behind else maxf(trunk + 1.0, above.get_depth(SideRig.HA, s.carried.side) + OVER_SLEEVE - 0.1), s.carried.paint.bind(_brush, s))
 	# Here, since a Callable does not keep the painter it belongs to alive.
 	_parts.sort_custom(func(a: Part, b: Part) -> bool: return a.depth < b.depth)
 	for part: Part in _parts:

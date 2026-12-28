@@ -47,6 +47,11 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 ## Who a crowd is made of, and what it does.
 @export var crowds: Dictionary[String, StringName] = {}
 @export var crowd_moves: Dictionary[String, StringName] = {}
+## The store of props, whether one is added or put away, and how somebody
+## carries it.
+@export var props: Dictionary[String, StringName] = {}
+@export var prop_ways: Dictionary[String, StringName] = {}
+@export var prop_holds: Dictionary[String, StringName] = {}
 @export var skills: Dictionary[String, StringName] = {}
 @export var sounds: Dictionary[String, StringName] = {}
 @export var musics: Dictionary[String, StringName] = {}

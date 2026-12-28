@@ -21,6 +21,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: props. "Đạo cụ: cây đàn ở Khiêm" puts a thing into someone's hands,
+  "Đạo cụ: bình lưu ly trên ban thờ" on another one, "Đạo cụ: chiếu chỗ -30" on
+  the ground; written again it goes to its new place, "thêm" puts one more and
+  "cất" takes it away. The first nineteen: two lutes and one in its cloth, mat,
+  glass vase and its shards, oil lamp, bowl of leaves, moxa, strings of coins,
+  brocade coat, scroll, sealed letter, plumeria tree, stone goat, plinth, altar,
+  locked door, wet footprints. "Máy quay: cận đạo cụ áo gấm" films one from
+  near. The library has a shelf of them, and JSON has `prop`.
+- Two places indoors: "trong đền" (the main hall of a temple) and "trong lều".
 - A film can be deleted on the first page with the bin on its picture, and
   brought back there until the page is left.
 - Films can be shot from every side. "Máy quay: cận mắt Lan, từ trước mặt,

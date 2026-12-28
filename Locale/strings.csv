@@ -115,6 +115,12 @@ STUDIO_STEP_NARRATE,Lời dẫn,Narration
 STUDIO_STEP_CAMERA,Máy quay,Camera
 STUDIO_STEP_EFFECT,Hiệu ứng,Effect
 STUDIO_STEP_CROWD,Đám đông,Crowd
+STUDIO_STEP_PROP,Đạo cụ,Prop
+STUDIO_PROP_WAY,Làm gì,What happens
+STUDIO_PROP_PUT,đặt vào,put there
+STUDIO_PROP_HOLDER,Ai cầm,Who carries it
+STUDIO_PROP_HOLD,Cầm thế nào,How
+STUDIO_PROP_ON,Đặt trên,On top of
 STUDIO_HOW_MANY,Bao nhiêu người,How many
 STUDIO_STEP_SOUND,Âm thanh,Sound
 STUDIO_STEP_MUSIC,Nhạc nền,Music

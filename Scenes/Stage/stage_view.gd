@@ -39,6 +39,8 @@ const _CAMERA_COMES_SEC: float = 0.6
 const PLAIN_PLACES: Dictionary[StringName, Color] = StagePlaces.PLAIN
 
 var timeline: StageTimeline
+## What stands on the stage or is in somebody's hands.
+var props := PropKeeper.new()
 var is_playing: bool = false
 ## Seconds since the beginning.
 var time: float = 0.0
@@ -95,7 +97,8 @@ func _init() -> void:
 	_skill_fx.visible = false
 	_fx.lens = _shots.lens
 	_fx.get_lane = _shots.get_lane
-	for child: Node in [_fx.behind, _troupe, _skill_fx, _disasters.front, _fx]:
+	_shots.get_prop_view = func(prop_id: StringName) -> Rect2: return props.get_view(prop_id, _shots.lens)
+	for child: Node in [_fx.behind, props.behind, _troupe, props.front, _skill_fx, _disasters.front, _fx]:
 		_world.add_child(child)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.draw.connect(_draw_shade)
@@ -364,6 +367,7 @@ func advance(delta: float) -> void:
 		_turn_listeners()
 	_move_mouth()
 	_play_steps()
+	props.advance(delta, time)
 	_fx.advance(delta)
 	_crowd.advance(time)
 	_show_disasters()
@@ -410,6 +414,7 @@ func _show_world() -> void:
 	_backdrop.follow(_camera, _shots.lens, size)
 	_crowd.follow(_backdrop)
 	_show_troupe()
+	props.follow(_shots.lens)
 
 
 func _show_disasters() -> void:
@@ -423,8 +428,13 @@ func _show_disasters() -> void:
 		least = minf(least, TALL * actor.get_scale_factor())
 	_disasters.show_at(time, spots, least, size.x / _camera.get_wide_zoom() / 2.0, size)
 	var tint := _disasters.get_tint()
-	_troupe.modulate = _get_cast_light() * tint
-	_crowd.modulate = _troupe.modulate
+	_light_cast(_get_cast_light() * tint)
+
+
+# Everybody on the stage and their things.
+func _light_cast(light: Color) -> void:
+	for layer: CanvasItem in [_troupe, _crowd, props.behind, props.front]:
+		layer.modulate = light
 
 
 # Of the hour and the place; plain grounds have none.
@@ -490,6 +500,9 @@ func _start_cue(cue: ScreenplayCue) -> void:
 		ScreenplayCue.CROWD:
 			if not _is_opening(cue):
 				_crowd.show_cue(cue, time, cue.start <= 0.01)
+		ScreenplayCue.PROP:
+			if not _is_opening(cue):
+				props.show_cue(cue, _find_actor(cue.target), cue.origin_x, false)
 		ScreenplayCue.CAMERA:
 			_shots.film(cue, _find_actor(cue.target), _get_troupe())
 
@@ -504,12 +517,14 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	_disasters.open_scene(cue.id, _backdrop.light, _get_cues_of_scene(cue))
 	_weather.weather_id = cue.weather_id
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
-	_troupe.modulate = _get_cast_light()
-	_crowd.modulate = _troupe.modulate
+	_light_cast(_get_cast_light())
 	# There before the picture has faded in.
+	var opening: Array[ScreenplayCue] = []
 	for asked: ScreenplayCue in _get_cues_of_scene(cue):
 		if asked.kind == ScreenplayCue.CROWD and _is_opening(asked):
 			_crowd.show_cue(asked, cue.start, true)
+		elif asked.kind == ScreenplayCue.PROP and _is_opening(asked):
+			opening.append(asked)
 	_screen_fx.clear()
 	if cue.transition_id == &"transition.flash":
 		_screen_fx.flash()
@@ -519,6 +534,9 @@ func _open_scene(cue: ScreenplayCue) -> void:
 		_screen_fx.fade_to(0.0, SCENE_FADE_SEC)
 	_shots.reset()
 	_later.append([cue.start + 0.01, func() -> void:
+		# By now those who hold them stand there.
+		for asked: ScreenplayCue in opening:
+			props.show_cue(asked, _find_actor(asked.target), asked.origin_x, true)
 		_shots.show_everyone(_get_troupe())
 		_shots.aim()
 		_camera.cut()])
@@ -557,6 +575,7 @@ func _clear_stage(keeps_cover: bool = false) -> void:
 	_fight = null
 	_mood_effect_at = -INF
 	_mouth = null
+	props.clear()
 	_fx.clear(keeps_cover)
 	_crowd.clear(0, _camera.get_wide_zoom())
 	_disasters.open_scene(&"", _backdrop.light, [])

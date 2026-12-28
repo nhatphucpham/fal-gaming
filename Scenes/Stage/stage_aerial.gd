@@ -74,7 +74,7 @@ func _paint_ground() -> void:
 	b.quad(-WIDE, -half, WIDE * 2.0, half * 2.0, ground.road)
 	for side: float in [-1.0, 1.0]:
 		b.quad(-WIDE, side * half - 0.7, WIDE * 2.0, 1.4, ground.trim)
-	if not ground.is_paved and _place_id != &"place.palace":
+	if not ground.is_paved and not ground.is_indoors:
 		for wheel: float in [-0.36, 0.36]:
 			b.quad(-WIDE, wheel * half - 0.7, WIDE * 2.0, 1.4, Color(ground.road.darkened(0.14), 0.7))
 	b.finish(_ground)
@@ -85,7 +85,7 @@ func _paint_tile(tile: Node2D) -> void:
 	var ground := StageGrounds.new(_place_id, _light)
 	if ground.is_paved:
 		_pave(b, ground)
-	elif _place_id == &"place.palace":
+	elif ground.is_indoors:
 		_lay_tiles(b, ground)
 	else:
 		_strew(b, ground)
@@ -165,6 +165,12 @@ func _paint_row(b: StageBrush, ground: StageGrounds, row: float) -> void:
 			&"place.palace":
 				if place % 2 == 0:
 					_column(b, Vector2(x, _deep(row)), 74.0, _light.lit(Color("a8382a")))
+			&"place.temple":
+				if place % 2 == 1:
+					_column(b, Vector2(x, _deep(row)), 78.0, _light.lit(Color("a23a2a")))
+			&"place.tent":
+				# Inside there is nothing but the cloth, far from the camera.
+				pass
 			&"place.ruins":
 				if turn < 3:
 					_column(b, at, b.dice.randf_range(12, 46), _light.lit(StageProps.STONE))

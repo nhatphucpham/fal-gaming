@@ -59,7 +59,7 @@ func _test_new_words() -> void:
 func _describe(cue: ScreenplayCue) -> Array:
 	var style := cue.voice_style
 	return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.spot_id, cue.text, cue.mood_id, cue.voice,
-		cue.asked_seconds, cue.level_id, cue.transition_id, cue.is_with_previous, cue.count, cue.crowd_id, cue.angle_id, cue.move_id, cue.is_cut, cue.zoom, cue.shift, [style.speed, style.pitch, style.volume, style.effort] if style != null else []]
+		cue.asked_seconds, cue.level_id, cue.transition_id, cue.is_with_previous, cue.count, cue.crowd_id, cue.angle_id, cue.move_id, cue.is_cut, cue.zoom, cue.shift, cue.way_id, cue.hold_id, cue.prop_id, cue.color if cue.kind == ScreenplayCue.PROP else ScreenplayActor.NO_COLOR, str(cue.asked_x), [style.speed, style.pitch, style.volume, style.effort] if style != null else []]
 
 
 # Reads `line`, writes it from scratch and over itself, reads that.
@@ -102,7 +102,20 @@ func _test_writer() -> void:
 		_check_line("Hiệu ứng: %s màu đỏ ở Lan" % phrase)
 		if not ScreenplayParser.PERSONAL_EFFECTS.has(words.effects[phrase]):
 			_check_line("Hiệu ứng: %s ở góc phải trong 3 giây" % phrase)
+	for phrase: String in words.props:
+		_check_line("Đạo cụ: %s" % phrase)
+		_check_line("+ Đạo cụ: thêm %s màu đỏ chỗ -20" % phrase)
+		_check_line("Đạo cụ: cất %s bên trái" % phrase)
+		_check_line("Đạo cụ: %s trên ban thờ" % phrase)
+		_check_line("Máy quay: cận đạo cụ %s" % phrase)
+		if PropCatalog.get_row(words.props[phrase]).hold_id != &"":
+			_check_line("Đạo cụ: %s ở Hùng Anh" % phrase)
+			for hold: String in words.prop_holds:
+				_check_line("Đạo cụ: %s %s ở Lan" % [phrase, hold])
 	for phrase: String in words.shots:
+		if words.shots[phrase] == StageShots.PROP_SHOT:
+			_check_line("Máy quay: %s cây đàn, từ trên cao, trong 3 giây, cắt thẳng, phóng 1.3" % phrase)
+			continue
 		_check_line("Máy quay: %s Hùng Anh" % phrase)
 		if words.shots[phrase] != &"shot.auto":
 			_check_line("Máy quay: %s Hùng Anh, từ trên cao, trong 3 giây, cắt thẳng, phóng 1.3, lệch 10 -5" % phrase)

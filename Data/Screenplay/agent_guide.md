@@ -48,7 +48,8 @@ such as `scenes[0].steps[2]`.
 | `act` | `who` (required), `mood`, `target`, `spot`, `x`, `seconds`, `skill` | A character does something, with the face of `mood`. `"act": "tỏ vẻ"` with a `mood` changes only the face, without a word |
 | `narrate` | `mood`, `voice` | The narrator speaks |
 | `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
-| `camera` | `target`, `angle`, `move`, `seconds`, `cut`, `zoom`, `shift` | How the scene is filmed: see "The camera" |
+| `prop` | `way`, `target`, `hold`, `on`, `spot`, `x`, `color` | A thing is put down, handed over or taken away: see "Props" |
+| `camera` | `target`, `prop`, `angle`, `move`, `seconds`, `cut`, `zoom`, `shift` | How the scene is filmed: see "The camera" |
 | `effect` | `target`, `color`, `spot`, `seconds` | A visual effect |
 | `crowd` | `people`, `count` | Small people in the background: what they do, who and how many (up to 40). `people` may also be a herd (`thú rừng`, `gia súc`, `chim`) or any word of `beasts`; people, a herd and a flock can be there together |
 | `card` | | Large words in the middle of the screen |
@@ -103,6 +104,35 @@ next one; `{"camera": "shot.auto"}` gives the camera back to the engine.
 ```
 
 - Fights are filmed from the side: a blow brings the camera back there.
+
+## Props
+
+A prop step takes no time, so put it `together` with the line or action it
+belongs to, with a `delay` when it happens in the middle of a long line.
+
+```json
+{"prop": "prop.altar", "x": 0},
+{"prop": "prop.glass_vase", "on": "prop.altar", "x": -20},
+{"prop": "prop.glass_vase", "way": "way.add", "on": "prop.altar", "x": 20},
+{"prop": "prop.wrapped_lute", "target": "Lan", "hold": "hold.back"},
+{"camera": "shot.prop", "prop": "prop.glass_vase"},
+{"prop": "prop.glass_vase", "way": "way.away", "x": 20}
+```
+
+- Without `way` the prop is put there. If the scene already has one, the
+  nearest one moves: that is how a thing goes from hand to hand or from a hand
+  to the ground. `way.add` puts one more, `way.away` takes it away.
+- `target` is who holds it; without a `target` it stands on the ground at `x`
+  or `spot`, or `on` another prop, such as a vase on the altar. `hold` is
+  `hold.hand`, `hold.hug` or `hold.back`; leave it out for the usual one.
+- A character holds one prop at a time. Animals and riders hold none. Large
+  things (a mat, a tree, an altar, a door, a statue) cannot be held.
+- A new scene begins without props: put them again.
+- A prop given to someone who comes in goes `together` with their `act.enter`,
+  after it.
+- `{"camera": "shot.prop", "prop": "..."}` fills the frame with a prop. What
+  lies flat on the ground, such as footprints, needs `angle.high` or
+  `angle.top` to be seen well.
 
 ## Rules
 

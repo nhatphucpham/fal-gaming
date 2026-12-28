@@ -59,6 +59,8 @@ func _add_fields() -> void:
 			add_seconds(cue.asked_seconds, true, _set_seconds)
 		ScreenplayCue.CROWD:
 			_add_crowd_fields()
+		ScreenplayCue.PROP:
+			_add_prop_fields()
 		ScreenplayCue.WAIT:
 			add_seconds(cue.asked_seconds, false, _set_seconds)
 	if cue.kind != ScreenplayCue.SCENE:
@@ -67,7 +69,14 @@ func _add_fields() -> void:
 
 func _add_camera_fields() -> void:
 	_add_id_field("STUDIO_STEP_CAMERA", StudioChoices.from_table(words.shots))
-	_add_target_field("STUDIO_AT_WHOM")
+	if cue.id == StageShots.PROP_SHOT:
+		if cue.prop_id == &"":
+			cue.prop_id = words.props.values()[0]
+		cue.target = ""
+		add_choice("STUDIO_STEP_PROP", StudioChoices.from_table(words.props), cue.prop_id, func(id: StringName) -> void: cue.prop_id = id)
+	else:
+		cue.prop_id = &""
+		_add_target_field("STUDIO_AT_WHOM")
 	if cue.id == &"shot.auto":
 		cue.angle_id = &""
 		cue.move_id = &""
@@ -139,6 +148,29 @@ func _add_crowd_fields() -> void:
 	for count: int in COUNTS + ([cue.count] if cue.count > 0 and not COUNTS.has(cue.count) else []):
 		counts[str(count)] = count
 	add_choice("STUDIO_HOW_MANY", [ChoiceSheet.Group.new("", counts)], cue.count, func(count: int) -> void: cue.count = count)
+
+
+func _add_prop_fields() -> void:
+	_add_id_field("STUDIO_STEP_PROP", StudioChoices.from_table(words.props))
+	var ways: Dictionary[String, Variant] = {tr("STUDIO_PROP_PUT"): &""}
+	ways.merge(StudioChoices.name_ids(words.prop_ways))
+	add_choice("STUDIO_PROP_WAY", [ChoiceSheet.Group.new("", ways)], cue.way_id, func(id: StringName) -> void: cue.way_id = id)
+	if PropCatalog.get_row(cue.id).hold_id == &"":
+		cue.target = ""
+	else:
+		_add_target_field("STUDIO_PROP_HOLDER")
+	if cue.target != "":
+		cue.spot_id = &""
+		cue.asked_x = NAN
+		cue.prop_id = &""
+		var holds: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): &""}
+		holds.merge(StudioChoices.name_ids(words.prop_holds))
+		add_choice("STUDIO_PROP_HOLD", [ChoiceSheet.Group.new("", holds)], cue.hold_id, func(id: StringName) -> void: cue.hold_id = id)
+	else:
+		cue.hold_id = &""
+		_add_spot_field()
+		add_choice("STUDIO_PROP_ON", StudioChoices.from_optional(words.props, &""), cue.prop_id, func(id: StringName) -> void: cue.prop_id = id)
+	add_color("STUDIO_COLOR", cue.color, func(color: Color) -> void: cue.color = color)
 
 
 func _add_scene_fields() -> void:

@@ -39,6 +39,9 @@ the studio or filmed to an MP4. It decides nothing about a story.
   like is a `CrowdReel`, one look doing one thing, filmed into meshes that all
   who look like that share. A `CrowdLook` knows how to film it: `CrowdPerson`
   or `CrowdAnimal`. `CrowdCasting` says who they are.
+- `PropKeeper` shows the props a script puts there or into someone's hands
+  (`PROP` cues; see [Props](props.md)); `shot.prop` films one.
+- `StageRooms` paints the insides of a temple and a tent.
 - `StageWoods` paints the old forest, the one place too large for
   `StagePlaces`.
 - `Scenes/Stage/Disaster/`: `StageDisasters` plans what happens to the whole
@@ -231,6 +234,7 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 | Crowd | who: a row in `CrowdCasting.KINDS` (people) or `HERDS` (animals; any one animal is there already); what they do: a move in `CrowdWalker` |
 | Disaster | a `DisasterPainter`, its entry in `StageDisasters.table`, a group in `StudioChoices.EFFECT_GROUPS` |
 | Place | a painter in `StagePlaces.PAINTERS`, a row in `StageGrounds.ROWS`, and what stands beside its road (`StageAvenue`) and on its ground from above (`StageAerial`) |
+| Prop | a painter and a row in `PropCatalog` (see [Props](props.md)) |
 | Shot | `StageShots.TARGET_KINDS` and how `aim` frames it |
 | Angle | a row in `StageLens.ANGLES` |
 | Camera move | a row in `StageCameraMove.MOVES` |
@@ -244,7 +248,7 @@ Then add its words to the vocabulary.
 ## Tests
 
 `Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)),
-`Tests/disaster_test.gd` (crowds and disasters),
+`Tests/disaster_test.gd` (crowds and disasters), `Tests/prop_test.gd`,
 `Tests/side_rig_test.gd` and `Tests/beast_test.gd`. `Tests/camera_test.gd`:
 every angle with every move, every shot in three frames, long walks, and what a
 blow or a new scene does to an angle.
