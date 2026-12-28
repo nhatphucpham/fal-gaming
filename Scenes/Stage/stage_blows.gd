@@ -16,15 +16,22 @@ const _BLOOD: Dictionary[StringName, StringName] = {
 }
 
 
-## The blade light around `at`. A series ends in a heavy one; a spear
-## thrusts, and in a series every other time.
+## The light of the blade, along the way it really goes. A series ends in a
+## heavy one. `at` is only for a blade that cannot be followed.
 static func play_slash(fx: StageFx, cue: ScreenplayCue, actor: StageActor, at: Vector2, is_last: bool) -> void:
+	var swing := actor.get_swing()
+	if swing != null and swing.is_inked:
+		return
 	var shot := fx.play(&"fx.slash", at, 1.0, at + Vector2(actor.facing, 0))
 	shot.colors = FxPalette.get_set(find_light(actor.get_coat_color()))
 	if is_last and _SERIES.has(cue.id):
 		shot.blow = FxShot.Blow.HEAVY
 	elif _SPEARS.has(actor.actor.class_id) and (not _SERIES.has(cue.id) or shot.variant % 2 == 0):
 		shot.blow = FxShot.Blow.THRUST
+	shot.ground = (actor.position.y - shot.place.y) / (StageFx.UNIT * shot.size)
+	shot.striker = actor
+	if swing != null:
+		shot.lay_on(swing)
 
 
 ## `toward`: which way the blow goes. `answer_id` is how the target takes

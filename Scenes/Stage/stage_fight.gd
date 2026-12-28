@@ -77,7 +77,7 @@ static func find_all(script: Array[ScreenplayCue]) -> Dictionary[ScreenplayCue, 
 
 
 static func is_strike(cue: ScreenplayCue) -> bool:
-	return cue.kind == ScreenplayCue.ACT and (StageActions.get_move(cue.id) == StageActions.Move.STRIKE or cue.id in [SideMoves.SWORD_WAVE, &"act.skill"])
+	return cue.kind == ScreenplayCue.ACT and (StageActions.get_move(cue.id) == StageActions.Move.STRIKE or cue.id in [SideMoves.SWORD_WAVE, SideMoves.PALM, SideMoves.CHANT, &"act.skill"])
 
 
 ## Whether `cue` takes up nobody's body: all but actions, and a change of

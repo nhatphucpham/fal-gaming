@@ -17,7 +17,7 @@ const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
-	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
+	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "element", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
 	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "prop", "spot", "angle", "move", "seconds", "cut", "zoom", "shift", "together", "delay"],
 	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "crowd": ["people", "count", "together", "delay"], "prop": ["way", "target", "hold", "on", "color", "spot", "x", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
@@ -214,6 +214,8 @@ func _write_action(step: Dictionary, text: String, path: String) -> String:
 	var parts: Array[String] = [_get_actor(step, "who", path), _say(_words.actions, text)]
 	if step.has("skill"):
 		parts.append(_say(_words.skills, _get_text(step, "skill", path)))
+	if step.has("element"):
+		parts.append(_say(_words.elements, _get_text(step, "element", path)))
 	var action: Variant = _words.find(_words.actions, parts[1])
 	var face := ""
 	if step.has("mood"):

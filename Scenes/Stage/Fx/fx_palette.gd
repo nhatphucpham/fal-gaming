@@ -17,6 +17,7 @@ const SETS: Dictionary[StringName, Array] = {
 	&"violet": [Color("35135c"), Color("7a35c4"), Color("b765f0"), Color("e2b4ff"), Color("fff2ff")],
 	&"gold": [Color("8a4b12"), Color("e39a1f"), Color("ffc83d"), Color("ffe98f"), Color("fffbe6")],
 	&"green": [Color("14553f"), Color("2f9f68"), Color("63d98a"), Color("b9f7b4"), Color("f7ffe8")],
+	&"jade": [Color("1f5a5c"), Color("4fa39b"), Color("9fe0d2"), Color("d6f7ee"), Color("ffffff")],
 	&"red": [Color("4d0c1d"), Color("b3142f"), Color("ef3b48"), Color("ff9a94"), Color("fff0ea")],
 	&"blood": [Color("3d0812"), Color("8f1022"), Color("c9202f"), Color("ec6a62"), Color("ffe3dc")],
 	&"black": [Color("8d3fd1"), Color("1a1026"), Color("2f1a45"), Color("5c2f86"), Color("d59bff")],

@@ -28,6 +28,8 @@ const SCENE_FADE_SEC: float = 0.7
 const DODGE_ROOM: float = 30.0
 ## When a staff hits the ground in `act.slam`.
 const SLAM_SEC: float = 0.78
+## The arms are out this long after a skill is let go.
+const RELEASE_SEC: float = 0.1
 ## The skills' drawings are made for board figures; on the
 ## stage they are this many units per pixel.
 const SKILL_SCALE: float = 1.0 / 2.0
@@ -714,8 +716,15 @@ func _start_action(cue: ScreenplayCue) -> void:
 		StageBlows.play_struck(_fx, actor, cue.id)
 	elif cue.id == &"act.slam":
 		_later.append([cue.start + SLAM_SEC / speed, _camera.shake.bind(0.65)])
-	elif cue.id == &"act.skill":
-		_start_skill(cue, actor, target)
+	elif cue.id == &"act.skill" or cue.skill_id != &"":
+		if cue.launch_sec > 0.0:
+			_later.append([cue.start + cue.launch_sec, _start_skill.bind(cue, actor, target)])
+		else:
+			_start_skill(cue, actor, target)
+	elif cue.id == SideMoves.CHANT:
+		_later.append([cue.start + maxf(cue.impacts[0] - FxHeaven.FALL_SEC, 0.0), _call_down.bind(cue, actor, target)])
+	elif cue.id == SideMoves.PALM:
+		_later.append([cue.start + cue.launch_sec, _launch_palm.bind(cue, actor, target)])
 	elif cue.id == SideMoves.SWORD_WAVE:
 		_later.append([cue.start + cue.launch_sec, _launch_wave.bind(actor, target)])
 	_plan_blows(cue, actor, target)
@@ -757,7 +766,7 @@ func _join_fight(fight: StageFight, cue: ScreenplayCue, actor: StageActor) -> vo
 
 # Where a move that leaves its place and comes back turns round.
 static func _get_far_x(cue: ScreenplayCue, actor: StageActor) -> float:
-	if cue.id == SideMoves.SWORD_WAVE and cue.target == "":
+	if StageActions.FAR_STRIKES.has(cue.id) and cue.id != SideMoves.SHOOT and cue.target == "":
 		return cue.to_x + actor.facing * StageActions.WAVE_AHEAD * 2.0
 	var far := actor.puppet.get_far(cue)
 	return cue.to_x + actor.facing * far if far > 0.0 else NAN
@@ -777,11 +786,12 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 	if cue.answer_id == &"act.hit_back" and target != null:
 		# It sees nothing coming.
 		target.face_toward(2.0 * target.position.x - cue.to_x)
-	var blows := cue.impacts.size() if StageActions.ACTIONS[cue.id].has(StageActions.STRIKES) else 0
+	# Those of a skill are its look's.
+	var blows := cue.impacts.size() if StageActions.ACTIONS[cue.id].has(StageActions.STRIKES) and cue.skill_id == &"" else 0
 	var is_ranged := StageActions.is_ranged(cue.id, actor.actor)
 	for blow: int in blows:
 		var lands := cue.start + cue.impacts[blow]
-		if cue.id != SideMoves.SWORD_WAVE:
+		if not cue.id in [SideMoves.SWORD_WAVE, SideMoves.PALM, SideMoves.CHANT]:
 			_later.append([lands - 0.1, Sound.play.bind(&"arrow" if is_ranged else &"swing")])
 		if StageActions.has_missile(cue.id, actor.actor):
 			_later.append([lands - StageActions.FLIGHT_SEC, func() -> void:
@@ -813,6 +823,33 @@ func _launch_wave(actor: StageActor, target: StageActor) -> void:
 		shot.reach = (absf(target.position.x - from.x) + BEYOND) / (StageFx.UNIT * shot.size)
 
 
+# Out of the palms, to the chest of whoever it is meant for.
+func _launch_palm(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
+	Sound.play(&"spell")
+	var from := actor.get_palm()
+	var to := target.get_chest() if target != null and is_instance_valid(target) else from + Vector2(actor.facing * StageActions.WAVE_AHEAD * 2.0, 0)
+	var shot := _fx.play(&"fx.palm", from, actor.get_scale_factor(), to)
+	_make_of_element(shot, cue, actor)
+
+
+# From the sky onto whoever it is meant for, or onto the ground ahead.
+func _call_down(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
+	Sound.play(&"spell")
+	var at := target.position if target != null and is_instance_valid(target) else actor.position + Vector2(actor.facing * StageActions.WAVE_AHEAD * 1.6, 0)
+	_make_of_element(_fx.play(&"fx.heaven", at, 1.0, at + Vector2(actor.facing, 0)), cue, actor)
+
+
+# Bare force has the light of the coat.
+func _make_of_element(shot: FxShot, cue: ScreenplayCue, actor: StageActor) -> void:
+	shot.element_id = cue.element_id
+	shot.colors = FxPalette.get_set(FxElement.COLORS.get(cue.element_id, StageBlows.find_light(actor.get_coat_color())))
+	if cue.element_id != &"" and cue.id == SideMoves.CHANT:
+		# What is the element's own comes first.
+		shot.variant = _fx.count(cue.element_id)
+	if FxElement.SOUNDS.has(cue.element_id):
+		Sound.play(FxElement.SOUNDS[cue.element_id])
+
+
 func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_last: bool) -> void:
 	var is_cut := StageActions.is_cut(cue.id, actor.actor)
 	if target == null or not is_instance_valid(target):
@@ -831,10 +868,12 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 			target.take_blocked_hit()
 		_camera.shake(0.35)
 		return
+	# These burst by themselves.
+	var is_force := cue.id in [SideMoves.PALM, SideMoves.CHANT]
 	var is_wave := cue.id == SideMoves.SWORD_WAVE
 	if is_wave:
 		_burst_wave(target)
-	else:
+	elif not is_force:
 		StageBlows.play_hit(_fx, target, actor.facing, StageBlows.is_piercing(cue.id, actor.actor), cue.answer_id if is_last else &"")
 	Sound.play(&"hit_heavy")
 	_audio.play_hurt(target.actor)
@@ -842,7 +881,7 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 		target.take_hit()
 		target.show_hurt()
 	_camera.shake(0.7 if is_last else 0.45)
-	if is_last and not is_wave:
+	if is_last and not is_wave and not is_force:
 		_screen_fx.flash(Color.WHITE, 0.1)
 
 
@@ -855,16 +894,22 @@ func _burst_wave(target: StageActor) -> void:
 
 
 func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
-	var look := StageSkills.get_look(cue.skill_id)
+	var is_chanted := cue.id == SideMoves.CHANT
+	var look := StageSkills.get_look(cue.skill_id, is_chanted)
 	var feet := target.position if target != null else actor.position + Vector2(actor.facing * 62.0, 0)
 	var chest := target.get_chest() if target != null else feet + Vector2(0, StageActor.CHEST_Y)
 	_skill_fx.present(look, actor.get_chest() / SKILL_SCALE, actor.position / SKILL_SCALE, [chest / SKILL_SCALE], [feet / SKILL_SCALE])
 	_skill_fx.visible = true
 	Sound.play(&"skill_cast")
-	_later.append([cue.start + look.cast_sec, func() -> void:
-		actor.release()
+	var start := cue.start + cue.launch_sec
+	if not is_chanted:
+		# The arms are out when it leaves them.
+		_later.append([start + look.cast_sec - RELEASE_SEC, actor.release])
+	_later.append([start + look.cast_sec, func() -> void:
+		if not is_chanted:
+			_skill_fx.leave_from(actor.get_launch() / SKILL_SCALE)
 		Sound.play(look.path_sound)])
-	_later.append([cue.start + look.get_impact_start(), func() -> void:
+	_later.append([start + look.get_impact_start(), func() -> void:
 		Sound.play(look.impact_sound)
 		_camera.shake(0.8)
 		_screen_fx.flash(look.color_main.lerp(Color.WHITE, 0.6), 0.15)

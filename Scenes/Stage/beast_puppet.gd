@@ -242,6 +242,14 @@ func get_launch() -> Vector2:
 	return Vector2(BeastCasting.get_length_ahead(_actor) * facing, _head_y)
 
 
+func get_palm() -> Vector2:
+	return _get_place(figure.rider.get_palm()) if figure.rider != null else get_launch()
+
+
+func get_swing() -> BladeSwing:
+	return figure.rider.get_swing(figure.transform) if figure.rider != null else null
+
+
 func advance(delta: float, x: float) -> void:
 	var motion := figure.motion
 	var here := x + _own_way

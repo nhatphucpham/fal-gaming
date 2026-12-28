@@ -30,6 +30,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   locked door, wet footprints. "Máy quay: cận đạo cụ áo gấm" films one from
   near. The library has a shelf of them, and JSON has `prop`.
 - Two places indoors: "trong đền" (the main hall of a temple) and "trong lều".
+- Films: "tung chưởng" sends force out of the open palms to the opponent, in
+  eight shapes by turns, and "niệm phép" calls something down from the sky in
+  nine: a giant hand, a pillar of light, swords, lightning, a meteor and more.
+  Both can be of an element ("tung chưởng lửa", "niệm phép sét", "tung hỏa
+  chưởng"): fire, ice, lightning, wind, water, earth, poison, light or dark. A
+  chant may name a skill instead ("niệm mưa lửa vào Hùng").
+- Films: the light of a cut follows the blade instead of floating beside the
+  figure.
 - A film can be deleted on the first page with the bin on its picture, and
   brought back there until the page is left.
 - Films can be shot from every side. "Máy quay: cận mắt Lan, từ trước mặt,
@@ -379,6 +387,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: skills leave the caster's hand. "Tung mưa lửa" is thrown at the
+  target now; the fire falls from the sky only when it is chanted.
 - Films: "cận mặt" and "đặc tả" now show the face alone; "cận" and "cận cảnh"
   are the head and shoulders they were.
 - Films are acted more slowly: moves play at three quarters of the speed they

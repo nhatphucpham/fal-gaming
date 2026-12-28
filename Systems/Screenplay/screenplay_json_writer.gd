@@ -186,6 +186,8 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step["count"] = cue.count
 	if cue.skill_id != &"":
 		step["skill"] = _say(_words.skills, cue.skill_id, line)
+	if cue.element_id != &"":
+		step["element"] = _say(_words.elements, cue.element_id, line)
 	if cue.target != "":
 		step["target"] = cue.target
 	if cue.color.a > 0.0:

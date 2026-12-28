@@ -11,6 +11,10 @@ extends RefCounted
 
 const SHOOT: StringName = &"act.shoot"
 const SWORD_WAVE: StringName = &"act.sword_wave"
+## Force out of the open palms, without a weapon.
+const PALM: StringName = &"act.palm"
+## Calls something down from the sky.
+const CHANT: StringName = &"act.chant"
 ## What it lets go is the stage's to fly; a thrown spear is the rig's.
 ## The stage flies the arrow or the light of these.
 const MISSILES: Array[StringName] = [
@@ -23,6 +27,7 @@ const BEAMS: Array[StringName] = [&"clip.staff_critical", &"clip.wand_critical"]
 const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.attack": &"", &"act.combo": &"", &"act.critical": &"", &"act.block": &"", &"act.dodge": &"", &"act.raise": &"", &"act.sword_wave": &"",
 	&"act.bash": &"", &"act.stab": &"", &"act.parry": &"", &"act.brace": &"",
+	&"act.palm": &"clip.palm", &"act.chant": &"clip.chant",
 	&"act.shoot": &"clip.shoot", &"act.roll": &"clip.roll",
 	&"act.hit": &"clip.hit", &"act.fall": &"clip.fall", &"act.rise": &"clip.rise", &"act.kneel": &"clip.kneel", &"act.gather": &"clip.gather",
 	&"act.bow": &"clip.bow", &"act.nod": &"clip.nod", &"act.shake_head": &"clip.shake_head", &"act.point": &"clip.point",
@@ -51,7 +56,7 @@ const CALM: Dictionary[StringName, StringName] = {
 	&"act.block": &"clip.tremble", &"act.dodge": &"clip.tremble", &"act.raise": &"clip.cheer",
 	&"act.hit_face": &"clip.shock", &"act.hit_belly": &"clip.shock", &"act.hit_back": &"clip.shock", &"act.knocked_back": &"clip.child_trip", &"act.wounded": &"clip.collapse",
 	&"act.bash": &"clip.rage", &"act.stab": &"clip.rage", &"act.parry": &"clip.tremble", &"act.brace": &"clip.tremble",
-	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage",
+	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage", &"act.palm": &"clip.rage", &"act.chant": &"clip.pray",
 }
 ## How far a clip goes ahead to strike, and how far short of the target:
 ## its way is stretched so that blows land at any distance. In rig units.

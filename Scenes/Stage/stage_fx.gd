@@ -87,6 +87,12 @@ func play(effect_id: StringName, at: Vector2, size: float = 1.0, to: Vector2 = V
 	return shot
 
 
+## How often `key` was asked for in this scene, before this time.
+func count(key: StringName) -> int:
+	_played[key] = _played.get(key, 0) + 1
+	return _played[key] - 1
+
+
 ## What a feeling of `actor` brings by itself: small, as large as they are.
 func play_quiet(effect_id: StringName, actor: StageActor) -> FxShot:
 	var size := actor.get_scale_factor()
@@ -141,6 +147,15 @@ func advance(delta: float) -> void:
 
 
 func _follow(shot: FxShot) -> void:
+	if is_instance_valid(shot.striker):
+		var swing := shot.striker.get_swing()
+		if swing != null and shot.swing != null:
+			# The cut may go on after it has struck.
+			shot.swing.go_on(swing)
+		elif swing != null and shot.time < FxShot.LATEST_BLADE_SEC:
+			shot.lay_on(swing)
+	else:
+		shot.striker = null
 	if not is_instance_valid(shot.actor):
 		shot.actor = null
 		return

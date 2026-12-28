@@ -84,8 +84,12 @@ func _write_cue(cue: ScreenplayCue) -> String:
 
 func _write_action(cue: ScreenplayCue) -> String:
 	var parts: Array[String] = [cue.actor, _say(_words.actions, cue.id)]
-	if cue.id == &"act.skill":
+	if cue.id == &"act.skill" or (cue.id == &"act.chant" and cue.skill_id != &""):
 		parts.append(_say(_words.skills, cue.skill_id))
+		if cue.target != "":
+			parts.append("vào")
+	elif cue.element_id != &"":
+		parts.append(_say(_words.elements, cue.element_id))
 		if cue.target != "":
 			parts.append("vào")
 	elif cue.id == &"act.face":

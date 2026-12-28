@@ -20,7 +20,7 @@ const USES: Dictionary[String, String] = {
 	"crowds": "steps[].people, with a crowd; any word of beasts too", "crowd_moves": "steps[].crowd",
 	"props": "steps[].prop, a thing put on the stage or carried; steps[].on, what it is put on; steps[].prop of a camera step with \"shot.prop\"",
 	"prop_ways": "steps[].way of a prop step; none: the prop is put there, or moves there if it is on the stage", "prop_holds": "steps[].hold of a prop step with a target",
-	"skills": "steps[].skill, with act \"act.skill\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "levels": "steps[].level",
+	"skills": "steps[].skill, with act \"act.skill\" or \"act.chant\"", "elements": "steps[].element, what the force of act \"act.palm\" or \"act.chant\" is made of; not together with a skill", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "levels": "steps[].level",
 	"transitions": "scenes[].transition", "beasts": "cast[].traits, alone: the character is an animal", "mounts": "cast[].traits of a rider, by the Vietnamese word only", "voices": "cast[].voice, steps[].voice",
 }
 
@@ -50,7 +50,7 @@ static func make_schema() -> Dictionary:
 	var who := {"type": "string", "description": "The name of a character in cast"}
 	var seconds := {"type": "number", "exclusiveMinimum": 0, "maximum": ScreenplayParser.MAX_WAIT_SEC}
 	var values := {
-		"who": who, "target": who, "act": _one_of(words.actions), "skill": _one_of(words.skills), "spot": _one_of(words.spots), "mood": _one_of(words.moods),
+		"who": who, "target": who, "act": _one_of(words.actions), "skill": _one_of(words.skills), "element": _one_of(words.elements), "spot": _one_of(words.spots), "mood": _one_of(words.moods),
 		"music": _one_of(words.musics), "sound": _one_of(words.sounds), "camera": _one_of(words.shots), "effect": _one_of(words.effects), "level": _one_of(words.levels),
 		"crowd": _one_of(words.crowd_moves), "people": _one_of(words.get_crowds()), "count": {"type": "integer", "minimum": 1, "maximum": ScreenplayParser.MAX_CROWD},
 		"prop": _one_of(words.props), "on": _one_of(words.props), "way": _one_of(words.prop_ways), "hold": _one_of(words.prop_holds),

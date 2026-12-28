@@ -2,12 +2,19 @@ class_name FxSlash
 extends RefCounted
 ## Paints the light a blade leaves. A plain cut, the last cut of a series
 ## and a thrust (FxShot.blow) have forms of their own, and blows that follow
-## each other take turns among them.
+## each other take turns among them. A cut is laid along the way the blade went
+## (FxShot.swing), so it hangs on the blade; only an effect that nobody strikes
+## is a crescent of its own.
 
 const _RADIUS: float = 58.0
 
 
 func slash(pen: FxPen, p: FxShot) -> void:
+	if p.swing != null:
+		_follow_blade(pen, p)
+		return
+	if p.awaits_blade():
+		return
 	match p.blow:
 		FxShot.Blow.HEAVY:
 			[_cross, _whirl, _split][p.get_form(3)].call(pen, p)
@@ -18,7 +25,84 @@ func slash(pen: FxPen, p: FxShot) -> void:
 	pen.home()
 
 
-# --- Cuts ---
+# --- Along the blade ---
+
+func _follow_blade(pen: FxPen, p: FxShot) -> void:
+	var way := _Way.new(p.to_own(p.swing.tips), p.to_own(p.swing.middles))
+	var is_heavy := p.blow == FxShot.Blow.HEAVY
+	var thick := 0.82 if is_heavy else 0.56
+	match p.get_form(6):
+		0:
+			_sweep(pen, p, way, p.time, thick)
+			_scatter_glints(pen, p, way)
+		1:
+			# Paler ones behind it, as if the blade were seen three times.
+			var opacity := pen.alpha
+			for ghost: int in [2, 1]:
+				pen.alpha = opacity * (0.45 - 0.14 * ghost)
+				_sweep(pen, p, way, p.time - 0.05 * ghost, thick * 0.8, 0.16 * ghost)
+			pen.alpha = opacity
+			_sweep(pen, p, way, p.time, thick * 0.8)
+		2:
+			_sweep_hairs(pen, p, way, 13 if is_heavy else 9)
+		3:
+			# A hair of light, and the air it cut like thin silk.
+			pen.strip(way.get_edge(0.0, 1.0, 0.0), way.get_edge(0.0, 1.0, 0.9), Color(p.colors[FxPalette.MAIN], 0.3 * (1.0 - FxPen.part(p.time, 0.05, 0.36))))
+			_sweep(pen, p, way, p.time, thick * 0.32)
+		4:
+			_sweep(pen, p, way, p.time, thick * 0.5)
+			_sweep(pen, p, way, p.time - 0.06, thick * 0.4, 0.5)
+		5:
+			_sweep(pen, p, way, p.time, thick * 0.6)
+			_throw_drops(pen, p, way)
+	if is_heavy:
+		var end := way.get_point(1.0, 0.2)
+		pen.glow(end, 40.0, p.colors[FxPalette.MAIN], 0.7 * (1.0 - FxPen.part(p.time, 0.0, 0.28)))
+		_throw_drops(pen, p, way)
+
+
+# Widest near the blade, sharp where it began; `depth` is how far from the tip
+# towards the middle of the blade.
+func _sweep(pen: FxPen, p: FxShot, way: _Way, t: float, thick: float, depth: float = 0.0) -> void:
+	var tail := FxPen.ease_in(FxPen.part(t, 0.08, 0.4))
+	if t < 0.0 or tail > 0.97:
+		return
+	var wide := thick * (1.0 - FxPen.part(t, 0.12, 0.45))
+	var outer := way.get_edge(tail, 1.0, depth - 0.05 * wide)
+	pen.strip(outer, way.get_edge(tail, 1.0, depth, wide * 1.16), p.colors[FxPalette.DARK])
+	outer = way.get_edge(tail, 1.0, depth)
+	pen.strip(outer, way.get_edge(tail, 1.0, depth, wide), p.colors[FxPalette.MAIN])
+	pen.strip(outer, way.get_edge(tail, 1.0, depth, wide * 0.6), Color.WHITE)
+
+
+# A dry brush: many hairs, each of its own length.
+func _sweep_hairs(pen: FxPen, p: FxShot, way: _Way, hairs: int) -> void:
+	for hair: int in hairs:
+		var tail := maxf(0.4 * FxPen.rnd(hair + 20), FxPen.ease_in(FxPen.part(p.time, 0.08, 0.3 + 0.16 * FxPen.rnd(hair + 8))))
+		if tail < 0.95:
+			var depth := 0.95 * hair / hairs
+			var color: Color = Color.WHITE if hair % 3 == 1 else p.colors[FxPalette.MAIN + hair % 2]
+			pen.strip(way.get_edge(tail, 1.0, depth), way.get_edge(tail, 1.0, depth, 0.05 + 0.08 * FxPen.rnd(hair + 40)), color)
+
+
+func _scatter_glints(pen: FxPen, p: FxShot, way: _Way) -> void:
+	for index: int in 5:
+		var at := way.get_point((index + 0.6) / 5.0, 0.0)
+		at += (at - way.get_point((index + 0.6) / 5.0, 1.0)).normalized() * 20.0 * FxPen.out(p.time / 0.4) * FxPen.rnd(index + 2)
+		pen.star(at, 3.4 * (1.0 - p.time / 0.5), 4, 0.25, index, p.colors[FxPalette.CORE])
+
+
+# Off the end of the cut, on the way it was going.
+func _throw_drops(pen: FxPen, p: FxShot, way: _Way) -> void:
+	var from := way.get_point(1.0, 0.0)
+	var on := (from - way.get_point(0.8, 0.0)).normalized()
+	var left := 1.0 - FxPen.part(p.time, 0.1, 0.42)
+	for index: int in 7:
+		var far := on.rotated((FxPen.rnd(index) - 0.5) * 1.1) * (24.0 + 34.0 * FxPen.rnd(index + 4))
+		pen.streak(from.lerp(way.get_point(1.0, 1.0), FxPen.rnd(index + 9)) + far * FxPen.out(p.time / 0.3), far * 0.3 * left, 1.6 * left, p.colors[FxPalette.MAIN + index % 3])
+
+
+# --- Cuts that nobody strikes ---
 
 func _falling_moon(pen: FxPen, p: FxShot) -> void:
 	_moon(pen, p, p.time, Transform2D(0.0, Vector2(1.0, 0.82), 0.0, Vector2.ZERO), 1.0)
@@ -199,3 +283,50 @@ func _glitter(pen: FxPen, p: FxShot) -> void:
 		var angle := lerpf(-2.5, 1.05, (index + 0.5) / 6.0)
 		var far := _RADIUS + 3.0 + 26.0 * FxPen.out(p.time / 0.4) * FxPen.rnd(index + 2)
 		pen.star(Vector2.from_angle(angle) * far * Vector2(1.0, 0.8), 3.4 * (1.0 - p.time / 0.5), 4, 0.25, angle, p.colors[4])
+
+
+## The way of a blade as painters want it: smooth, and measured from 0 where
+## the cut began to 1 where the blade is, and from the tip (0) to the middle of
+## the blade (1).
+class _Way:
+	extends RefCounted
+
+	## Longer than this, the light has gone out where the cut began.
+	const LONGEST: float = 280.0
+	const SIDE: float = 5.0
+	const SMOOTH: int = 5
+
+	var _tips: PackedVector2Array
+	var _middles: PackedVector2Array
+	## How far the tip had gone at each of them.
+	var _lengths := PackedFloat32Array()
+	var _start: float
+	var _steps: int
+
+
+	func _init(tips: PackedVector2Array, middles: PackedVector2Array) -> void:
+		_tips = ShapeCanvas.smooth(tips, SMOOTH)
+		_middles = ShapeCanvas.smooth(middles, SMOOTH)
+		var length := 0.0
+		for index: int in _tips.size():
+			length += _tips[index].distance_to(_tips[maxi(index - 1, 0)])
+			_lengths.append(length)
+		_start = maxf(0.0, length - LONGEST)
+		_steps = clampi(ceili((length - _start) / SIDE), 16, 56)
+
+
+	func get_point(along: float, depth: float) -> Vector2:
+		var wanted := lerpf(_start, _lengths[-1], along)
+		var next := clampi(_lengths.bsearch(wanted), 1, _lengths.size() - 1)
+		var share := clampf(inverse_lerp(_lengths[next - 1], maxf(_lengths[next], _lengths[next - 1] + 0.001), wanted), 0.0, 1.0)
+		return _tips[next - 1].lerp(_tips[next], share).lerp(_middles[next - 1].lerp(_middles[next], share), depth)
+
+
+	## A line from `from` to `to`, `depth` in; with `wide` it swells that much
+	## further in and closes at both ends.
+	func get_edge(from: float, to: float, depth: float, wide: float = 0.0) -> PackedVector2Array:
+		var edge := PackedVector2Array()
+		for step: int in _steps + 1:
+			var s := float(step) / _steps
+			edge.append(get_point(lerpf(from, to, s), depth + wide * pow(maxf(sin(PI * pow(s, 1.5)), 0.0), 0.9)))
+		return edge

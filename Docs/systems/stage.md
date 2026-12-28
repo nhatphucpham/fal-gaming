@@ -128,6 +128,24 @@ the studio or filmed to an MP4. It decides nothing about a story.
 - "Kiếm khí" is an action, `act.sword_wave`: the draw cut throws it at
   `launch_sec`, and it lands after the distance at 390 units a second.
   "Hiệu ứng: kiếm khí ở Lan" is the same action.
+- Force comes out of the hand, and only a chant brings something down from
+  the sky. "Tung chưởng" (`act.palm`) needs no weapon: at `launch_sec` it
+  leaves the open palm (`StageActor.get_palm`) and lands after the distance.
+  "Niệm phép" (`act.chant`) calls down `fx.heaven`, or the skill it names
+  ("niệm mưa lửa vào Hùng"). The same skill without a chant ("tung mưa lửa")
+  is thrown from the hand: `StageSkills.get_look` picks the path. `FxPalm`
+  paints what flies (eight bodies), `FxHeaven` what falls (nine), in the light
+  of the coat or, when the script names one, of an element
+  (`ScreenplayCue.element_id`). `FxElement` holds an element's colours, trail
+  and burst; `FxHeaven.OWN` what it sends down first.
+- These are things in space, not signs: what flies to the target faces it, so
+  its rings are narrow and `FxHand` shows its thickness; what lies on the
+  ground or hangs in the sky is a flat oval, its far half painted by
+  `heaven_behind`.
+- The light of a cut hangs on the blade: `SideMotion.swing` keeps the way of
+  the latest cut, `BladeSwing` brings it to the stage and `FxSlash` lays one of
+  six forms along it. Only an effect that nobody strikes draws a crescent of
+  its own. A move that paints in ink gets none.
 - Changed eyes (`SideEyes`) stay until "mắt thường" or the next scene; the
   camera looks into them. Only the iris changes: nothing shines or burns
   around an eye. Animals keep their own.

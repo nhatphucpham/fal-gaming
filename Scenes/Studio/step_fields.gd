@@ -116,6 +116,14 @@ func _add_action_fields() -> void:
 		if cue.skill_id == &"":
 			cue.skill_id = words.skills.values()[0]
 		add_choice("STUDIO_SKILL", StudioChoices.from_table(words.skills), cue.skill_id, func(id: StringName) -> void: cue.skill_id = id)
+	elif cue.id == &"act.chant":
+		add_choice("STUDIO_SKILL", StudioChoices.from_optional(words.skills, &""), cue.skill_id, func(id: StringName) -> void: cue.skill_id = id)
+	else:
+		cue.skill_id = &""
+	if cue.id == &"act.palm" or (cue.id == &"act.chant" and cue.skill_id == &""):
+		add_choice("STUDIO_ELEMENT", StudioChoices.from_optional(words.elements, &""), cue.element_id, func(id: StringName) -> void: cue.element_id = id)
+	else:
+		cue.element_id = &""
 	if cue.id == &"act.stand":
 		cue.mood_id = &"mood.neutral"
 	else:

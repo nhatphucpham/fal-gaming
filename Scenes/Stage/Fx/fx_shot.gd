@@ -9,6 +9,9 @@ extends RefCounted
 ## held, after the blow.
 enum Blow { CUT, HEAVY, THRUST, DRIP }
 
+## A blow may land as its cut begins; its blade is looked for until then.
+const LATEST_BLADE_SEC: float = 0.2
+
 var effect: StageEffect
 ## Where it happens, in stage units.
 var place: Vector2
@@ -32,10 +35,16 @@ var ground: float = 0.0
 ## Skin, its shade, hair and iris of whoever it is about.
 var tones: PackedColorArray
 var blow: Blow = Blow.CUT
+## Whose blade it is the light of, and the way that blade went. Without one
+## a slash is drawn by itself.
+var striker: StageActor
+var swing: BladeSwing
 ## The coat of whoever is struck.
 var cloth: Color = Color("8a6455")
 ## Which of its forms it takes; neighbours of a kind differ.
 var variant: int = 0
+## Of FxElement, what force is made of; empty for bare force.
+var element_id: StringName = &""
 ## Came by itself with a feeling: small, and no comic signs.
 var is_quiet: bool = false
 ## From its place down to the feet it belongs to, in stage units.
@@ -65,9 +74,49 @@ func fit_frame(pixels: Vector2) -> void:
 
 ## `seen`: how the camera sees what stands there; see StageLens.place.
 func fit_stage(view: Rect2, seen: Transform2D) -> void:
-	var unit := SidePuppet.UNIT * size
-	home = seen * Transform2D(turn, Vector2(unit * side, unit), 0.0, Vector2(0.0, place.y))
+	home = seen * _get_own()
 	frame = home.affine_inverse() * view
+
+
+## Along the way a blade went, or over its point when it thrust. Before it has
+## gone far enough to tell, nothing happens.
+func lay_on(blade: BladeSwing) -> void:
+	const LEAST_LENGTH: float = 6.0
+	const LEAST_STEPS: int = 8
+	const BEHIND: float = 26.0
+	if blade.get_length() < LEAST_LENGTH:
+		return
+	if not blade.is_thrust():
+		swing = blade
+		return
+	if blade.tips.size() < LEAST_STEPS:
+		# Every cut begins like a thrust.
+		return
+	var foot := place.y + ground * SidePuppet.UNIT * size
+	var way := blade.get_direction()
+	blow = Blow.THRUST
+	striker = null
+	place = blade.tips[-1] - way * BEHIND * SidePuppet.UNIT
+	ground = (foot - place.y) / (SidePuppet.UNIT * size)
+	side = -1.0 if way.x < 0.0 else 1.0
+	turn = way.angle() if side > 0.0 else (-way).angle()
+
+
+## Whether the light of a blade is still to come.
+func awaits_blade() -> bool:
+	const LONGEST_SEC: float = 0.07
+	return striker != null and swing == null and time < LONGEST_SEC
+
+
+## Points of the stage in the painter's units.
+func to_own(points: PackedVector2Array) -> PackedVector2Array:
+	return _get_own().affine_inverse() * Transform2D(0.0, Vector2(-place.x, 0.0)) * points
+
+
+# From the painter's units to the stage, x from the effect's place.
+func _get_own() -> Transform2D:
+	var unit := SidePuppet.UNIT * size
+	return Transform2D(turn, Vector2(unit * side, unit), 0.0, Vector2(0.0, place.y))
 
 
 ## One of `count` forms, by turns.
