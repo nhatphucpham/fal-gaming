@@ -132,6 +132,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_draft_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/disaster_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/prop_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/prop_pack_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/film_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/camera_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_json_test.gd
@@ -147,6 +148,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_casting_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_child_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_shield_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_rest_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_stout_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/beast_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/perf_budget_test.gd

@@ -91,16 +91,19 @@ func finish_sleeve() -> void:
 ## From elbow to hand once more, over the body: no line where it runs on
 ## from the upper arm.
 func paint_fore() -> void:
-	_brush.canvas.push_cut(_tube.get_outline(0.0, 0.94, _cloth_width if _sleeve_end > 1.0 else _skin_width))
-	var skin := _tube.get_outline(_FORE_FROM, 2.0, _skin_width)
+	# Over a carried thing more of the arm shows, with its line.
+	var from := 0.3 if SidePropHand.is_mine(_s, side) else _FORE_FROM
+	var hidden := from + 0.14
+	_brush.canvas.push_cut(_tube.get_outline(0.0, hidden, _cloth_width if _sleeve_end > 1.0 else _skin_width))
+	var skin := _tube.get_outline(from, 2.0, _skin_width)
 	_brush.ink(skin, LINE)
 	_brush.canvas.pop_clip(1)
 	_brush.fill(skin, _get_skin())
 	_shade(skin, _tube.get_shade(0.2, 2.0, _skin_width, 0.34), SidePalette.SKIN_DARK)
 	if _sleeve_end <= 1.0:
 		return
-	var cloth := _get_sleeve(_FORE_FROM)
-	_brush.canvas.push_cut(_tube.get_outline(0.0, 0.94, _cloth_width))
+	var cloth := _get_sleeve(from)
+	_brush.canvas.push_cut(_tube.get_outline(0.0, hidden, _cloth_width))
 	for piece: PackedVector2Array in cloth:
 		_brush.ink(piece, LINE)
 	_brush.canvas.pop_clip(1)
@@ -121,6 +124,8 @@ func get_upper() -> PackedVector2Array:
 
 
 func paint_hand() -> void:
+	if SidePropHand.is_mine(_s, side):
+		return
 	var skin := _get_skin()
 	var open := _s.v[SidePose.OPEN + side]
 	if open <= _OPEN:

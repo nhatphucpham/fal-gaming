@@ -190,6 +190,8 @@ func is_on_hilt() -> bool:
 ## has a sword. A hand on a hilt is SideGrip's; seen from the side the dress
 ## draws it later, over the sleeve.
 func paint_hand() -> void:
+	if SidePropHand.is_mine(_s, side):
+		return
 	if is_on_hilt():
 		if _s.is_full:
 			SideGrip.paint_fist(_brush, _s, side)

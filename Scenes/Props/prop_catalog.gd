@@ -38,6 +38,12 @@ class Row:
 	var glow := Color(0, 0, 0, 0)
 	var glow_at := Vector2.ZERO
 	var glow_radius: float = 0.0
+	## Has parts that swing or spin, and is painted again and again too.
+	var is_restless: bool = false
+	## How long it takes to open; 0 for what does not.
+	var open_seconds: float = 0.0
+	## The file it came from; null for what is drawn by the app's own code.
+	var pack: PropPack
 
 	func _init(painter: Callable, measures: Vector2) -> void:
 		paint = painter
@@ -86,6 +92,15 @@ static func get_row(id: StringName) -> Row:
 	return _get_rows()[id]
 
 
+## For a prop from a file (PropPack).
+static func put_row(id: StringName, row: Row) -> void:
+	_get_rows()[id] = row
+
+
+static func erase_row(id: StringName) -> void:
+	_get_rows().erase(id)
+
+
 static func list_ids() -> Array[StringName]:
 	return _get_rows().keys()
 
@@ -101,9 +116,9 @@ static func _get_rows() -> Dictionary[StringName, Row]:
 			&"prop.lute": Row.new(PropInstruments.paint_lute, Vector2(32, 66)).carried(HUG, Vector2(0, -24), 24.0),
 			&"prop.big_lute": Row.new(PropInstruments.paint_big_lute, Vector2(38, 82)).carried(HUG, Vector2(0, -30), 24.0),
 			&"prop.wrapped_lute": Row.new(PropInstruments.paint_wrapped_lute, Vector2(34, 68)).carried(HUG, Vector2(0, -26), 24.0),
-			&"prop.mat": Row.new(PropHousewares.paint_mat, Vector2(104, 64)).flat(),
+			&"prop.mat": Row.new(PropHousewares.paint_mat, Vector2(104, 64)).flat().carried(HUG, Vector2.ZERO),
 			&"prop.glass_vase": Row.new(PropHousewares.paint_vase, Vector2(16, 30)).carried(HAND, Vector2(0, -12)),
-			&"prop.glass_shards": Row.new(PropHousewares.paint_shards, Vector2(44, 34)).flat(),
+			&"prop.glass_shards": Row.new(PropHousewares.paint_shards, Vector2(44, 34)).flat().carried(HAND, Vector2.ZERO),
 			&"prop.oil_lamp": Row.new(PropHousewares.paint_lamp, Vector2(16, 26)).carried(HAND, Vector2(0, -25.5)).lit(Color("ffab45"), Vector2(0, -13.5), 78.0),
 			&"prop.leaf_bowl": Row.new(PropHousewares.paint_leaf_bowl, Vector2(17, 9)).carried(HAND, Vector2(0, -1)),
 			&"prop.moxa": Row.new(PropHousewares.paint_moxa, Vector2(18, 8)).carried(HAND, Vector2(0, -3.5), -12.0),
@@ -111,6 +126,11 @@ static func _get_rows() -> Dictionary[StringName, Row]:
 			&"prop.brocade_coat": Row.new(PropPapers.paint_coat, Vector2(26, 21)).carried(HUG, Vector2(0, -9), -4.0),
 			&"prop.scroll": Row.new(PropPapers.paint_scroll, Vector2(20, 7)).carried(HAND, Vector2(0, -3), -14.0),
 			&"prop.sealed_letter": Row.new(PropPapers.paint_letter, Vector2(19, 25)).carried(HAND, Vector2(0, -4), 4.0),
+			&"prop.table": Row.new(PropMeal.paint_table, Vector2(46, SideBoard.HEIGHT)),
+			&"prop.stool": Row.new(PropMeal.paint_stool, Vector2(22, SideBoard.STOOL_HEIGHT)),
+			&"prop.meal": Row.new(PropMeal.paint_meal, Vector2(38, 14)).carried(HUG, Vector2(0, -1)),
+			&"prop.rice_bowl": Row.new(PropMeal.paint_rice_bowl, Vector2(12, 9)).carried(HAND, Vector2(0, -0.5)),
+			&"prop.book": Row.new(PropPapers.paint_book, Vector2(21, 7)).carried(HAND, Vector2(0, -2.6), -14.0),
 			&"prop.plumeria": Row.new(PropYard.paint_plumeria, Vector2(210, 250)).scenery(),
 			&"prop.stone_goat": Row.new(PropYard.paint_goat, Vector2(50, 60)).scenery(50.0),
 			&"prop.plinth": Row.new(PropYard.paint_plinth, Vector2(50, 25)).scenery(25.0),

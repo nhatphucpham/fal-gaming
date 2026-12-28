@@ -197,6 +197,8 @@ func paint_fore(with_elbow: bool) -> void:
 # ---- The hand ----
 
 func paint_hand() -> void:
+	if SidePropHand.is_mine(_s, side):
+		return
 	if SideGrip.holds(_s, side) or side == SideRig.NEAR and SideGrip.rests(_s):
 		SideGrip.paint_fist(_brush, _s, side)
 	elif _s.v[SidePose.OPEN + side] > _OPEN:

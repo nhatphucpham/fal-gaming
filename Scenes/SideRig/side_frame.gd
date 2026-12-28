@@ -38,6 +38,7 @@ var pose: SidePose
 var body: SideBody
 var trunk: SideRig.Trunk
 var local := PackedVector2Array()
+var lips: Vector2 ## In the same space, where food goes in.
 var at := PackedVector2Array()
 ## Towards us is above 0.
 var depth := PackedFloat32Array()
@@ -85,6 +86,8 @@ var _crossed: Dictionary[int, float] = {}
 ## and fingertips as they were before, with z to its own side.
 var across: float = 0.0
 var uncrossed := PackedVector3Array()
+## The prop in its hands, or null.
+var held: SideHeld
 ## The blade is on its way in or out of the scabbard: its tip is at the mouth.
 var is_blade_sliding: bool = false
 var _hip := Vector2.ZERO
@@ -94,7 +97,7 @@ var _root := Vector2.ZERO
 var _opened: float = 0.0
 
 
-func _init(solved_pose: SidePose, of_body: SideBody) -> void:
+func _init(solved_pose: SidePose, of_body: SideBody, carried: SideCarried = null) -> void:
 	pose = solved_pose
 	body = of_body
 	trunk = SideRig.trunk(pose, body)
@@ -112,6 +115,8 @@ func _init(solved_pose: SidePose, of_body: SideBody) -> void:
 	_find_view()
 	_adjust_for_view()
 	_reach_across()
+	if carried != null:
+		_hold(carried)
 	_stay_above_ground()
 	if pose.v[SidePose.SHIELD] > 0.0 and pose.v[SidePose.HOLD] <= 0.0:
 		_keep_blade_up()
@@ -267,6 +272,7 @@ func _place_head() -> void:
 	local[SideRig.TEMPLE] = trunk.neck + body.temple.rotated(tilt)
 	local[SideRig.CROWN] = trunk.neck + body.crown.rotated(tilt)
 	local[SideRig.CHIN] = trunk.neck + body.chin.rotated(tilt)
+	lips = trunk.neck + body.lips.rotated(tilt)
 	local[SideRig.KNOT] = trunk.neck + body.knot.rotated(tilt)
 	head_turn = deg_to_rad(lean + pose.v[SidePose.ROT])
 
@@ -362,6 +368,23 @@ func _is_in_scabbard() -> bool:
 	return blade.normalized().dot(axis) > ALONG and (local[SideRig.TIP] - trunk.mouth).dot(axis) > 0.0
 
 
+# Both arms go to the prop, as far as they are free for it.
+func _hold(carried: SideCarried) -> void:
+	held = carried.solve(self)
+	if held == null:
+		return
+	for side: int in 2:
+		if held.hands[side] == null:
+			continue
+		held.hands[side].weight *= carried.get_weight(side)
+		var arm := held.reach(_with_aside(SideRig.SH + side), side, body)
+		for index: int in SideHeld.ARM.size():
+			var joint := SideHeld.ARM[index] + side
+			var place := _with_aside(joint).lerp(arm[index], held.hands[side].weight)
+			local[joint] = Vector2(place.x, place.y)
+			_crossed[joint] = place.z
+
+
 func _with_aside(joint: int) -> Vector3:
 	return Vector3(local[joint].x, local[joint].y, _get_aside(joint))
 
@@ -412,6 +435,16 @@ func _project_all() -> void:
 		depth[joint] = seen.z
 
 
+## How far the hands that hold a prop are from where they should: more than
+## a hair means arms too short for it.
+func get_hold_miss() -> float:
+	var farthest := 0.0
+	for side: int in 2:
+		if held != null and held.hands[side] != null:
+			farthest = maxf(farthest, _with_aside(SideRig.HA + side).distance_to(held.hands[side].at))
+	return farthest
+
+
 func _get_aside(joint: int) -> float:
 	if _crossed.has(joint):
 		return _crossed[joint]
@@ -438,7 +471,30 @@ func _get_aside(joint: int) -> float:
 			z -= (_wide_of(joint) - body.depth[joint]) * absf(sine) * (1.0 - clampf(own, 0.0, 1.0))
 		var out: float = HELD_OUT.get(joint - pair, 0.0) * _opened + STAGGER.get(joint - pair, 0.0) * v[SidePose.APART]
 		z += out if pair == SideRig.NEAR else -out
+	if is_flat and (v[SidePose.HOLD] <= 0.0 or v[SidePose.LOOSE] > 0.0):
+		z = _bring_to_page(joint, z)
 	return z
+
+
+# Hands that hold a book or a letter are at its two edges, those with a bowl
+# and chopsticks before the mouth.
+func _bring_to_page(joint: int, z: float) -> float:
+	const FOLLOWS: Dictionary[int, float] = {SideRig.WR: 0.8, SideRig.HA: 1.0, SideRig.FI: 1.0}
+	const THERE: float = 0.7 ## All the way from this turn on.
+	const DRAWN_IN: float = 6.0 ## Half turned: the far leaf stands up to the reader.
+	var pair := (joint - SideRig.SH) % 2
+	var prop := int(pose.v[SidePose.PROP])
+	if joint < SideRig.SH or not FOLLOWS.has(joint - pair):
+		return z
+	if prop == SideProps.Held.RICE:
+		var place: float = SideMeal.ASIDE[pair] * body.arm_scale
+		return lerpf(z, place, FOLLOWS[joint - pair] * minf(absf(sine) / THERE, 1.0))
+	if not SideReading.is_read(prop):
+		return z
+	var edge := SideReading.get_half_width(prop) * body.arm_scale
+	if pair == SideRig.FAR:
+		edge = -(edge - DRAWN_IN * absf(cosine) * body.arm_scale)
+	return lerpf(z, edge, FOLLOWS[joint - pair] * minf(absf(sine) / THERE, 1.0))
 
 
 # Not for hands that meet, lie on the face or hold a weapon together.
@@ -450,7 +506,7 @@ func _draw_in_far_arm() -> void:
 	const FADE: float = 6.0
 	const HANDS_APART: float = 6.0
 	const HEAD_APART: float = 12.0
-	if not is_flat or cosine <= 0.0 or pose.v[SidePose.BOW] > 0.0:
+	if not is_flat or cosine <= 0.0 or pose.v[SidePose.BOW] > 0.0 or (held != null and held.hands[SideRig.FAR] != null):
 		return
 	var hand := at[SideRig.HA_B]
 	var weight := clampf(inverse_lerp(FROM, FULL, sine * cosine), 0.0, 1.0)
