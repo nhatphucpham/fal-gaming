@@ -1,33 +1,58 @@
 class_name SideFace
 extends RefCounted
 ## What a side-view face shows: a mood, a mouth moving with the voice, tears.
-## The pose's own face (clenched in a blow, shy) wins over the mood.
+## The pose's own face (clenched in a blow, shy) wins over the mood. It
+## flows from one face to the next as `time` goes on; a face whose owner
+## keeps no time changes at once.
 
 const MOUTH_LEVELS: int = 3
-## By mood: how open the eye is, how far the brow's end at the nose drops
-## (below 0: rises), how far the brow lifts, how the shut mouth bends (above
-## 0: a smile).
-const MOODS: Dictionary[StringName, Vector4] = {
-	&"mood.neutral": Vector4(1.0, 0.0, 0.0, 0.0), &"mood.happy": Vector4(1.0, -0.1, 0.5, 1.0), &"mood.angry": Vector4(0.86, 1.2, -0.2, -0.8),
-	&"mood.sad": Vector4(0.78, -1.0, 0.2, -0.8), &"mood.fear": Vector4(1.12, -1.0, 0.7, -0.6), &"mood.surprise": Vector4(1.18, -0.2, 1.1, 0.0),
-	&"mood.cold": Vector4(0.72, 0.5, -0.2, -0.2), &"mood.smirk": Vector4(0.76, 0.5, 0.2, 0.8), &"mood.hurt": Vector4(0.6, -0.8, 0.0, -0.8),
-	&"mood.shock": Vector4(1.28, -0.5, 1.3, -0.6), &"mood.grief": Vector4(0.62, -1.2, 0.0, -1.0),
-	&"mood.shout": Vector4(1.05, 1.2, 0.0, -0.6), &"mood.whisper": Vector4(0.85, -0.1, 0.0, 0.0),
-}
+## A face is two thirds of the way to the next after this long.
+const FLOW_SEC: float = 0.07
+## Longer than this unseen, it starts afresh.
+const _FORGET_SEC: float = 0.5
+const _STILL: float = 0.01
 
+## One of SideMoodFaces.
 var mood_id: StringName = &"mood.neutral"
 ## 0 shut to MOUTH_LEVELS wide open.
 var mouth: int = 0
+## In the middle of a line; `mouth` 0 is then a pause between words.
+var is_speaking: bool = false
 var is_crying: bool = false
 ## 0..1, moves the tears down.
 var tear_phase: float = 0.0
 var is_blinking: bool = false
-## Eyes of SideEyes instead of its own, and the seconds that move them.
+## Seconds on the owner's clock at the moment it is painted; below 0 the
+## owner keeps none.
+var time: float = -1.0
+## Eyes of SideEyes instead of its own.
 var eyes_id: StringName
-var eyes_time: float = 0.0
 ## The figure is shown looking left: writing on it is turned back.
 var is_mirrored: bool = false
 
+var _shown: Dictionary[StringName, Variant] = {}
+var _shown_at: float = 0.0
+var _is_flowing: bool = false
 
-func get_mood() -> Vector4:
-	return MOODS.get(mood_id, MOODS[&"mood.neutral"])
+
+## Still on its way to the face it was last told to show.
+func is_flowing() -> bool:
+	return _is_flowing
+
+
+## Turns `goal` into what shows at `time`. Painting the same moment twice
+## gives the same face.
+func flow(goal: SideExpression) -> void:
+	var passed := time - _shown_at
+	var share := 1.0 - exp(-passed / FLOW_SEC) if time >= 0.0 and passed >= 0.0 and passed < _FORGET_SEC else 1.0
+	_is_flowing = false
+	for field: StringName in SideExpression.FLOWING:
+		var to: Variant = goal.get(field)
+		if share < 1.0 and _shown.has(field):
+			var now: Variant = lerp(_shown[field], to, share)
+			var rest: float = (to - now as Vector2).length() if to is Vector2 else absf(to - now)
+			_is_flowing = _is_flowing or rest > _STILL
+			goal.set(field, now)
+			to = now
+		_shown[field] = to
+	_shown_at = time
