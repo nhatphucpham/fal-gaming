@@ -20,9 +20,14 @@ does not use the battle simulation.
   [Beasts](beasts.md)).
 - Also: `StageMouth` (the mouth follows the loudness of
   the voice), `StageBackdrop` with
-  `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`,
+  `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`, `StageFrameFx`,
   `StageScreenFx`, `StageCaptions`, `StageCamera` with `StageShots` (which
   shot to take when the script does not say), `StageAudio`.
+- Effects live in `Scenes/Stage/Fx/`. `StageEffects.table` holds one
+  `StageEffect` (how long, how it moves the camera and light, which painters)
+  per id; the painters are in `FxFire`, `FxMagic`, `FxFight`, `FxSky`
+  (weather), `FxFrame` (the whole frame), `FxFeelings` and `FxEyes`. `FxShot`
+  is one effect being played, `FxPen` the brushes, `FxPalette` the colours.
 - The [Studio](studio.md) plays it on screen.
   `ScreenplayEditor` is a text box of the web page in a browser, so a
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
@@ -34,8 +39,8 @@ does not use the battle simulation.
 ## Behaviour
 
 - Time comes only from `StageView.advance(delta)`, so a film drawn slower
-  than real time is the same as the preview. Fades go through `StageFades`
-  and the riders' `PoseAnimator` is stepped by its puppet, never by the tree.
+  than real time is the same as the preview. Fades go through
+  `StageFades`, never the tree.
 - A melee action runs up to its target, lands its blows at `impacts` (one
   or several) and steps back; ranged ones stay. How long an action takes,
   when it lands and how close it starts are the actor's own: the timeline
@@ -46,6 +51,32 @@ does not use the battle simulation.
   an arrow, a bolt of light or, from a mage's critical, a beam
   (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
   `đỡ` guards against the next blow only.
+- A painter is a pure function of its `FxShot`: the same second gives the
+  same picture, forwards or after a seek. It draws in rig units (a person is
+  100 tall) up to four layers, told apart by the method's name: `x_behind`
+  the cast, `x` before it, `x_over` the whole frame, `x_grade` its colours.
+  Each layer is one `ShapeCanvas`, so one draw call, and draws nothing when
+  nothing plays.
+- The preview page of the effects is the design: a painter must look like it
+  at the same second. The page blends light by "screen"; `FxPen.glow` comes
+  close with a paler colour (`FxPen.lit`), and `FxPen.haze` is for mist and
+  shadow.
+- An effect takes a colour ("màu xanh"), a length ("trong 3 giây") and a
+  place. One with `needs_actor()` (eyes, ashes, afterimages) is refused
+  without a character.
+- "Kiếm khí" is an action, `act.sword_wave`: the draw cut throws it at
+  `launch_sec`, and it lands after the distance at 390 units a second.
+  "Hiệu ứng: kiếm khí ở Lan" is the same action.
+- Changed eyes (`SideEyes`) stay until "mắt thường" or the next scene; the
+  camera looks into them. Only the iris changes: nothing shines or burns
+  around an eye. Animals keep their own.
+- An effect on a character brings a face (`StageEffect.mood`): a blow hurts,
+  hearts make happy, a demon's eyes smirk, also in the close-up. It stays
+  until the next line, action or effect with a face of its own. The other way
+  round, a mood or an action that is all feeling brings its effect (`FxMoods`),
+  once until the feeling changes; "Hiệu ứng cảm xúc: tắt" turns that off.
+- "mực loang" and "lia nhanh" keep the frame covered while a scene that
+  follows opens, and draw back over it.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.
@@ -90,10 +121,11 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 | New | Where |
 | --- | --- |
 | Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
-| Effect | a painter in `StageFx`, its sound in `StageAudio.EFFECT_SOUNDS` |
+| Effect | a painter in one of the `Fx*` files, its entry in `StageEffects.table`, its sound in `StageAudio.EFFECT_SOUNDS` |
+| Eyes | `SideEyes.KINDS`, an entry with `eyes_id` in `StageEffects.table` |
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |
-| Weather | `StageWeather.PAINTERS` |
+| Weather | a painter in `FxSky`, its entry in `StageEffects.table` |
 | Mood | `SideFace.MOODS`, its voice in `ScreenplayVoices` |
 | Race | `SideCasting.RACES` and `RACE_COLORS` |
 

@@ -8,7 +8,7 @@ extends Node2D
 ## var puppet := StagePuppet.make(actor, clock)
 ## [/codeblock]
 
-const STONE_SHADER: Shader = preload("res://Scenes/Stage/stone.gdshader")
+const FIGURE_SHADER: Shader = preload("res://Scenes/Stage/figure.gdshader")
 const STONE_SEC: float = 0.4
 const BIG_SCALE: float = 1.24
 const SMALL_SCALE: float = 0.8
@@ -126,6 +126,26 @@ func set_stone(_is_stone: bool) -> void:
 	pass
 
 
+## Dissolves from the feet up: `part` 0 all there to 1 gone.
+func set_gone(part: float) -> void:
+	modulate.a = 1.0 - part
+
+
+## Gives it eyes of SideEyes; empty for its own.
+func set_eyes(_eyes_id: StringName) -> void:
+	pass
+
+
+## Of its skin, the skin's shade, its hair and its eyes.
+func get_tones() -> PackedColorArray:
+	return PackedColorArray([Color("f7d3b5"), Color("dda383"), Color("2b1f33"), Color("5a3a2a")])
+
+
+## The top of the head, from its feet.
+func get_crown() -> Vector2:
+	return Vector2(0.0, get_head_y() - 8.0 * body_scale)
+
+
 func get_coat_color() -> Color:
 	return Color.WHITE
 
@@ -172,11 +192,25 @@ static func ease_ramps(part: float, seconds: float) -> float:
 
 ## Fades `figure` to stone or back.
 func turn_to_stone(figure: CanvasItem, is_stone: bool) -> void:
+	if figure.material != null or is_stone:
+		fades.start(_get_figure_material(figure), ^"shader_parameter/stone", 1.0 if is_stone else 0.0, STONE_SEC)
+
+
+## Shows `figure`, `tall` in its own units, without the `part` that has
+## crumbled from the feet up.
+func dissolve(figure: CanvasItem, part: float, tall: float = 100.0) -> void:
+	if figure.material != null or part > 0.0:
+		var material := _get_figure_material(figure)
+		material.set_shader_parameter(&"tall", tall)
+		material.set_shader_parameter(&"gone", part)
+
+
+# Made when first needed: a figure without one shares its draw call.
+static func _get_figure_material(figure: CanvasItem) -> ShaderMaterial:
 	if figure.material == null:
-		if not is_stone:
-			return
-		var stone := ShaderMaterial.new()
-		stone.shader = STONE_SHADER
-		stone.set_shader_parameter(&"amount", 0.0)
-		figure.material = stone
-	fades.start(figure.material, ^"shader_parameter/amount", 1.0 if is_stone else 0.0, STONE_SEC)
+		var made := ShaderMaterial.new()
+		made.shader = FIGURE_SHADER
+		made.set_shader_parameter(&"stone", 0.0)
+		made.set_shader_parameter(&"gone", 0.0)
+		figure.material = made
+	return figure.material

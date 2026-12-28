@@ -28,7 +28,8 @@ such as `scenes[0].steps[2]`.
 ## The parts
 
 - `title`, `frame` (`ratio.tall` for TikTok and Reels, `ratio.wide` for
-  YouTube, `ratio.square`), `subtitles` (on unless false).
+  YouTube, `ratio.square`), `subtitles` (on unless false), `mood_effects`
+  (on unless false: strong moods and feelings bring effects by themselves).
 - `cast`: each character has a `name`, `traits` and a `voice`. `traits` are
   short pieces in any order: gender, build, weapon, race, kind of clothes and
   beard, by id or by word. Hair, hats and colours can also be written out in
@@ -46,7 +47,7 @@ such as `scenes[0].steps[2]`.
 | `narrate` | `mood`, `voice` | The narrator speaks |
 | `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
 | `camera` | `target`, `spot`, `seconds` | The shot |
-| `effect` | `target`, `spot`, `seconds` | A visual effect |
+| `effect` | `target`, `color`, `spot`, `seconds` | A visual effect |
 | `card` | | Large words in the middle of the screen |
 | `wait` | | Seconds in which nothing happens |
 | `note` | | A remark, not in the film |
@@ -60,6 +61,8 @@ such as `scenes[0].steps[2]`.
 - `who` and `target` must be names in `cast`, spelled the same.
 - To cast a skill: `"act": "act.skill"`, `"skill": "tactics_skill.fire_rain"`,
   `"target": "..."`.
+- An effect may have a `color`: a word of `colors` or `#rrggbb`. Changed eyes
+  (`fx.eyes_...`) last until `fx.eyes_normal` or the end of the scene.
 - Children hold no weapons and do not fight.
 - `build.apron`, `build.silk` and `build.monk` are only for a man who is
   `body.stout`. `build.modern` is only for slim adults.

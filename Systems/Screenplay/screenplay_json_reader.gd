@@ -12,14 +12,14 @@ extends RefCounted
 
 const FORMAT: String = "falemag.screenplay"
 const VERSION: int = 1
-const FILM_KEYS: Array[String] = ["$schema", "format", "version", "title", "frame", "subtitles", "note", "cast", "scenes"]
+const FILM_KEYS: Array[String] = ["$schema", "format", "version", "title", "frame", "subtitles", "mood_effects", "note", "cast", "scenes"]
 const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
 	"say": ["who", "mood", "voice", "together"], "act": ["who", "skill", "target", "spot", "x", "seconds", "together"], "narrate": ["mood", "voice", "together"],
 	"music": ["level", "together"], "sound": ["level", "together"], "camera": ["target", "spot", "seconds", "together"],
-	"effect": ["target", "spot", "seconds", "together"], "card": ["together"], "wait": ["together"], "note": [], "line": [],
+	"effect": ["target", "color", "spot", "seconds", "together"], "card": ["together"], "wait": ["together"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
 const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
@@ -92,10 +92,8 @@ func _read_film(data: Variant) -> Reading:
 	_add("title", "Tên: " + _get_text(film, "title", ""))
 	if film.has("frame"):
 		_add("frame", "Khung: " + _say(_words.ratios, _get_text(film, "frame", "")))
-	if film.get("subtitles", true) is bool and not film.get("subtitles", true):
-		_add("subtitles", "Phụ đề: tắt")
-	elif not film.get("subtitles", true) is bool:
-		_problem("subtitles", "phải là true hoặc false.")
+	_read_switch(film, "subtitles", "Phụ đề")
+	_read_switch(film, "mood_effects", "Hiệu ứng cảm xúc")
 	_each(film, "cast", "", _read_actor)
 	_each(film, "scenes", "", _read_scene)
 	_reading.text = "\n".join(_lines) + "\n"
@@ -108,6 +106,15 @@ func _read_film(data: Variant) -> Reading:
 		if not is_told:
 			_reading.problems.append(_locate(path, _reading.screenplay.problems[index].trim_prefix("Dòng %d: " % line)))
 	return _reading
+
+
+# On unless the film says false.
+func _read_switch(film: Dictionary, key: String, command: String) -> void:
+	var is_on: Variant = film.get(key, true)
+	if not is_on is bool:
+		_problem(key, "phải là true hoặc false.")
+	elif not is_on:
+		_add(key, command + ": tắt")
 
 
 # --- Parts ---
@@ -185,7 +192,7 @@ func _write_step(kind: String, step: Dictionary, path: String) -> String:
 		"camera":
 			return "Máy quay: " + _say(_words.shots, text) + _get_aim(step, " ", path)
 		"effect":
-			return "Hiệu ứng: " + _say(_words.effects, text) + _get_aim(step, " ở ", path)
+			return "Hiệu ứng: " + _say(_words.effects, text) + _get_color(step, path) + _get_aim(step, " ở ", path)
 		"card":
 			return "Chữ: " + text
 	return text
@@ -230,6 +237,10 @@ func _get_manner(step: Dictionary, path: String) -> String:
 
 func _get_voice(part: Dictionary, path: String) -> String:
 	return "giọng " + ScreenplayWriter.clean_name(_get_text(part, "voice", path)).trim_prefix("giọng ")
+
+
+func _get_color(step: Dictionary, path: String) -> String:
+	return " màu " + _get_text(step, "color", path).trim_prefix("màu ") if step.has("color") else ""
 
 
 func _get_level(step: Dictionary, path: String) -> String:

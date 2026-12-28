@@ -15,7 +15,7 @@ const AT_SIDE := Vector2(2.2, 30.9)
 ## way in.
 const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.stand": 110.0, &"clip.stand_facing": 110.0, &"clip.guard": 138.0, &"clip.guard_bare": 84.0, &"clip.shy": 194.0}
 ## Clips with the sword in hand from their first frame on.
-const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical"]
+const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical", &"clip.draw_cut"]
 ## Where the target of the combo and the critical stands, and how far from it
 ## the combo's blows are struck.
 const TARGET_X: float = 134.0

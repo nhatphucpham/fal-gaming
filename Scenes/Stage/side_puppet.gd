@@ -171,6 +171,24 @@ func set_stone(is_stone: bool) -> void:
 	turn_to_stone(figure, is_stone)
 
 
+func set_gone(part: float) -> void:
+	dissolve(figure, part)
+
+
+func set_eyes(eyes_id: StringName) -> void:
+	figure.face.eyes_id = eyes_id
+	_is_dirty = true
+
+
+func get_tones() -> PackedColorArray:
+	var colors := figure.look.palette.colors
+	return PackedColorArray([colors[SidePalette.SKIN], colors[SidePalette.SKIN_DARK], colors[SidePalette.HAIR], colors[SidePalette.IRIS]])
+
+
+func get_crown() -> Vector2:
+	return figure.transform * figure.motion.frame.at[SideRig.CROWN]
+
+
 func get_coat_color() -> Color:
 	return figure.look.palette.colors[SidePalette.COAT]
 
@@ -268,6 +286,7 @@ func _refresh_when_due() -> void:
 	figure.face.is_blinking = _redraws.get_blink() == 1
 	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY:
 		figure.face.tear_phase = fposmod(_clock.call() * 0.8, 1.0)
+	figure.face.eyes_time = _clock.call()
 	figure.scale = Vector2(facing, 1.0) * UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()

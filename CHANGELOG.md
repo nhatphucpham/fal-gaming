@@ -9,6 +9,28 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: a new set of effects, drawn in ink and light, in five families: fire
+  and smoke ("lửa trại", "lửa lan", "nổ"), magic ("vòng phép", "kết giới",
+  "cầu phép", "ma khí", "hoa bay", "tan biến", "tan thành tro"), fighting
+  ("va chạm", "ánh thép", "sóng xung kích", "bụi chân", "tóe nước"), the whole
+  frame ("đường tập trung", "khung va đập", "mực loang", "lia nhanh", "hồi
+  ức", "nguy hiểm") and feelings ("bực tức", "giật mình", "mồ hôi", "trái
+  tim", "u ám"). The older effects and every weather are drawn anew.
+- An effect can be given a colour ("Hiệu ứng: lửa màu xanh ở Lan"), in a
+  script and in the form, which now lists effects by family.
+- Films: a character's eyes change in the middle of a scene, with a close
+  look into them: "mắt thú", "mắt quỷ", "mắt lửa", "mắt bát quái", "mắt hoa
+  đào", "mắt phép", "mắt mất hồn", and "mắt thường" to change back.
+- Whoever an effect happens to shows it in their face: hurt by a blow or
+  fire, angry, frightened, happy, cold, and so do changed eyes. The other way
+  round, an angry, frightened, surprised or sad line or action brings its
+  effect by itself ("Hiệu ứng cảm xúc: tắt" turns that off).
+- "Kiếm khí" is now thrown by drawing the sword ("Lan phóng kiếm khí Hùng",
+  or "Hiệu ứng: kiếm khí ở Lan") and is across the stage in a blink.
+- Every film effect and the draw cut now look like the preview page they were
+  designed on: paler glows, steady rain, a finer dome, the rims of "hồi ức"
+  and "nguy kịch", the blade's own trail. The page's names work in scripts.
+- Two more weathers: "đom đóm" and "nắng xiên".
 - Films: nineteen animals from the side: horses (brown, white, black),
   buffalo, cow, pig, tiger, white tiger, cat, two dogs, wolf, fox, the
   nine-tailed white fox, rooster, hen, two ducks and heron ("Nhân vật Hổ: con

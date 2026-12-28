@@ -55,14 +55,14 @@ func _add_person_fields() -> void:
 		actor.class_id = id
 		actor.is_armed_by_script = true)
 	add_choice("STUDIO_DRESS", _get_builds("build.", [&"build.big", &"build.small", &"build.beard", &"build.long_beard", &"build.beads"]), actor.dress_id, func(id: StringName) -> void: actor.dress_id = id)
-	_add_color("STUDIO_COAT", actor.coat_color, func(color: Color) -> void: actor.coat_color = color)
+	add_color("STUDIO_COAT", actor.coat_color, func(color: Color) -> void: actor.coat_color = color)
 	add_choice("STUDIO_HAIR", _with_usual(words.hairs), actor.hair_id, func(id: StringName) -> void: actor.hair_id = id)
-	_add_color("STUDIO_HAIR_COLOR", actor.hair_color, func(color: Color) -> void: actor.hair_color = color)
+	add_color("STUDIO_HAIR_COLOR", actor.hair_color, func(color: Color) -> void: actor.hair_color = color)
 	add_choice("STUDIO_HAT", _with_usual(words.hats), actor.hat_id, func(id: StringName) -> void: actor.hat_id = id)
 	add_choice("STUDIO_BEARD", [ChoiceSheet.Group.new("", BEARDS)], _get_beard(), _set_beard)
 	add_switch("STUDIO_BEADS", actor.has_beads, func(is_on: bool) -> void: actor.has_beads = is_on)
-	_add_color("STUDIO_SKIN", actor.skin_color, func(color: Color) -> void: actor.skin_color = color)
-	_add_color("STUDIO_EYES", actor.eye_color, func(color: Color) -> void: actor.eye_color = color)
+	add_color("STUDIO_SKIN", actor.skin_color, func(color: Color) -> void: actor.skin_color = color)
+	add_color("STUDIO_EYES", actor.eye_color, func(color: Color) -> void: actor.eye_color = color)
 	add_choice("STUDIO_RACE", StudioChoices.from_table(words.races), actor.race_id, func(id: StringName) -> void: actor.race_id = id)
 	add_choice("STUDIO_MOUNT", StudioChoices.from_optional(words.mounts, NO_ID), actor.mount_id, _set_mount)
 
@@ -112,14 +112,6 @@ func _get_beard() -> StringName:
 func _set_beard(beard_id: StringName) -> void:
 	actor.has_beard = beard_id != &""
 	actor.has_long_beard = beard_id == &"build.long_beard"
-
-
-func _add_color(label: String, value: Color, apply: Callable) -> void:
-	var choices: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): ScreenplayActor.NO_COLOR}
-	choices.merge(StudioChoices.name_ids(words.colors))
-	if value.a > 0.0 and not choices.values().has(value):
-		choices["#" + value.to_html(false)] = value
-	add_choice(label, [ChoiceSheet.Group.new("", choices)], value, apply)
 
 
 # Two tones that rule each other out, or neither.

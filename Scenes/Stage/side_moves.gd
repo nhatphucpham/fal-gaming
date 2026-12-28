@@ -10,6 +10,7 @@ extends RefCounted
 ## [/codeblock]
 
 const SHOOT: StringName = &"act.shoot"
+const SWORD_WAVE: StringName = &"act.sword_wave"
 ## What it lets go is the stage's to fly; a thrown spear is the rig's.
 ## The stage flies the arrow or the light of these.
 const MISSILES: Array[StringName] = [
@@ -20,7 +21,7 @@ const MISSILES: Array[StringName] = [
 const BEAMS: Array[StringName] = [&"clip.staff_critical", &"clip.wand_critical"]
 ## Clip by action. Fights name none here: every weapon has its own.
 const CLIPS: Dictionary[StringName, StringName] = {
-	&"act.attack": &"", &"act.combo": &"", &"act.critical": &"", &"act.block": &"", &"act.dodge": &"", &"act.raise": &"",
+	&"act.attack": &"", &"act.combo": &"", &"act.critical": &"", &"act.block": &"", &"act.dodge": &"", &"act.raise": &"", &"act.sword_wave": &"",
 	&"act.bash": &"", &"act.stab": &"", &"act.parry": &"", &"act.brace": &"",
 	&"act.shoot": &"clip.shoot", &"act.roll": &"clip.roll",
 	&"act.hit": &"clip.hit", &"act.fall": &"clip.fall", &"act.rise": &"clip.rise", &"act.kneel": &"clip.kneel", &"act.gather": &"clip.gather",
@@ -43,7 +44,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 ## weapon, no blow. Scripts that ask for one are turned down earlier, by
 ## ScreenplayParser.
 const CALM: Dictionary[StringName, StringName] = {
-	&"act.attack": &"clip.rage", &"act.combo": &"clip.rage", &"act.critical": &"clip.rage", &"act.shoot": &"clip.point",
+	&"act.attack": &"clip.rage", &"act.combo": &"clip.rage", &"act.critical": &"clip.rage", &"act.sword_wave": &"clip.rage", &"act.shoot": &"clip.point",
 	&"act.block": &"clip.tremble", &"act.dodge": &"clip.tremble", &"act.raise": &"clip.cheer",
 	&"act.bash": &"clip.rage", &"act.stab": &"clip.rage", &"act.parry": &"clip.tremble", &"act.brace": &"clip.tremble",
 	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage",
@@ -116,6 +117,9 @@ static func find(action_id: StringName, weapon: SideWeapon, body: SideBody) -> M
 		id = CALM[action_id]
 	elif id == &"" or weapon.clips.has(action_id):
 		id = action_id
+	if id == SWORD_WAVE and not weapon.clips.has(id):
+		# Whatever else it holds sends it with an ordinary blow.
+		id = &"act.attack"
 	move.clip_id = weapon.get_clip(id, body)
 	move.seconds = LOOP_SEC[move.clip_id] if LOOP_SEC.has(move.clip_id) else SideClips.get_frames(move.clip_id) / SideMotion.CLIP_FPS + HOLD_SEC.get(move.clip_id, 0.0)
 	for frame: int in SideClips.get_hits(move.clip_id):

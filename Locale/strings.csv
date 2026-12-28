@@ -1030,6 +1030,7 @@ STUDIO_NO_TITLE,Chưa có tên,No title
 STUDIO_RATIO,Khung hình,Frame
 STUDIO_CHANGE_RATIO,"Đổi khung hình: dọc 9:16, ngang 16:9, vuông","Change the frame: tall 9:16, wide 16:9, square"
 STUDIO_SUBTITLES,Phụ đề,Subtitles
+STUDIO_MOOD_EFFECTS,Hiệu ứng theo cảm xúc,Effects with feelings
 STUDIO_CAST,Nhân vật,Characters
 STUDIO_CHARACTER,Nhân vật,Character
 STUDIO_ADD_CHARACTER,Thêm,Add
@@ -1100,6 +1101,11 @@ STUDIO_ACTIONS_MEET,Với người khác,With others
 STUDIO_ACTIONS_FEEL,Cảm xúc,Feelings
 STUDIO_ACTIONS_FIGHT,Giao đấu,Fighting
 STUDIO_ACTIONS_BODY,Tư thế,Postures
+STUDIO_EFFECTS_FIRE,Lửa khói,Fire and smoke
+STUDIO_EFFECTS_MAGIC,Phép thuật,Magic
+STUDIO_EFFECTS_EYES,Đổi mắt,Changing eyes
+STUDIO_EFFECTS_FRAME,Màn ảnh,The picture
+STUDIO_COLOR,Màu,Colour
 STUDIO_ACTIONS_LIFE,Đời thường,Everyday
 STUDIO_ACTIONS_BEAST,Con vật,Animals
 STUDIO_TEMPLATES_ABOUT,"Chọn một phim mẫu gần với ý của bạn, rồi đổi nhân vật và lời thoại.","Pick the film closest to your idea, then change its characters and lines."

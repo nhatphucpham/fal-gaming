@@ -15,7 +15,7 @@ const CHEST_Y: float = -34.0
 ## Actions that bring their own face; the others keep the last mood.
 const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.laugh": &"mood.happy", &"act.cheer": &"mood.happy", &"act.cry": &"mood.sad", &"act.rage": &"mood.angry", &"act.attack": &"mood.angry",
-	&"act.combo": &"mood.angry", &"act.critical": &"mood.angry", &"act.skill": &"mood.angry", &"act.tremble": &"mood.fear", &"act.fall": &"mood.hurt",
+	&"act.combo": &"mood.angry", &"act.critical": &"mood.angry", &"act.skill": &"mood.angry", &"act.sword_wave": &"mood.angry", &"act.tremble": &"mood.fear", &"act.fall": &"mood.hurt",
 	&"act.kneel": &"mood.hurt", &"act.block": &"mood.cold", &"act.bow": &"mood.cold", &"act.shoot": &"mood.cold", &"act.shy": &"mood.happy",
 	&"act.wave": &"mood.happy", &"act.clap": &"mood.happy", &"act.skip": &"mood.happy", &"act.hop": &"mood.happy", &"act.spin": &"mood.happy",
 	&"act.draw": &"mood.happy", &"act.pinwheel": &"mood.happy", &"act.sulk": &"mood.angry", &"act.trip": &"mood.hurt", &"act.hide": &"mood.cold",
@@ -83,6 +83,8 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 	elif absf(cue.to_x - cue.from_x) > 0.5:
 		glide(cue.to_x, cue.seconds)
 	puppet.perform(cue, distance)
+	if cue.id == &"act.appear" or StageActions.get_move(cue.id) == StageActions.Move.ENTER:
+		puppet.set_gone(0.0)
 	match cue.id:
 		&"act.appear":
 			modulate.a = 0.0

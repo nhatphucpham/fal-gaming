@@ -15,7 +15,7 @@ const HIDDEN_TABLES: Array[String] = ["commands"]
 const USES: Dictionary[String, String] = {
 	"actions": "steps[].act", "moods": "steps[].mood", "weapons": "cast[].traits", "races": "cast[].traits", "genders": "cast[].traits",
 	"hairs": "cast[].traits; a word follows \"tóc\": \"tóc dài đen\"", "hats": "cast[].traits; a word follows \"mũ\": \"mũ nón lá\"", "builds": "cast[].traits",
-	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair)", "spots": "steps[].spot",
+	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair); steps[].color of an effect", "spots": "steps[].spot",
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "effects": "steps[].effect",
 	"skills": "steps[].skill, with act \"act.skill\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "levels": "steps[].level",
 	"transitions": "scenes[].transition", "beasts": "cast[].traits, alone: the character is an animal", "mounts": "cast[].traits of a rider, by the Vietnamese word only", "voices": "cast[].voice, steps[].voice",
@@ -50,7 +50,7 @@ static func make_schema() -> Dictionary:
 		"who": who, "target": who, "act": _one_of(words.actions), "skill": _one_of(words.skills), "spot": _one_of(words.spots), "mood": _one_of(words.moods),
 		"music": _one_of(words.musics), "sound": _one_of(words.sounds), "camera": _one_of(words.shots), "effect": _one_of(words.effects), "level": _one_of(words.levels),
 		"x": {"type": "number", "minimum": -ScreenplayParser.MAX_PLACE_X, "maximum": ScreenplayParser.MAX_PLACE_X, "description": "Where to stand, 0 is the middle"},
-		"seconds": seconds, "wait": seconds, "voice": _make_voice(), "together": {"type": "boolean", "description": "Happens at the same time as the step before"},
+		"seconds": seconds, "wait": seconds, "voice": _make_voice(), "color": {"type": "string", "description": "A word of colors, or #rrggbb"}, "together": {"type": "boolean", "description": "Happens at the same time as the step before"},
 	}
 	var steps: Array[Dictionary] = []
 	for kind: String in ScreenplayJsonReader.STEP_KEYS:
@@ -65,7 +65,7 @@ static func make_schema() -> Dictionary:
 	var actor := {"name": {"type": "string", "minLength": 1}, "traits": {"type": "array", "items": {"type": "string"}}, "voice": _make_voice()}
 	var film := {
 		"$schema": {"type": "string"}, "format": {"const": ScreenplayJsonReader.FORMAT}, "version": {"const": ScreenplayJsonReader.VERSION}, "title": {"type": "string"}, "frame": _one_of(words.ratios),
-		"subtitles": {"type": "boolean"}, "note": {"type": "string"}, "cast": {"type": "array", "items": _make_object(actor, ["name", "traits"])},
+		"subtitles": {"type": "boolean"}, "mood_effects": {"type": "boolean"}, "note": {"type": "string"}, "cast": {"type": "array", "items": _make_object(actor, ["name", "traits"])},
 		"scenes": {"type": "array", "minItems": 1, "items": _make_object(scene, ["steps"])},
 	}
 	var schema := _make_object(film, ["format", "version", "title", "cast", "scenes"])
@@ -84,6 +84,8 @@ static func _describe_words(table: String) -> Array[Dictionary]:
 		by_id[id] = {"word": phrase, "also": [], "id": "#" + (id as Color).to_html(false) if id is Color else String(id)}
 		if table == "actions" and ScreenplayParser.VIOLENT_ACTIONS.has(id):
 			by_id[id]["not_for_children"] = true
+		if table == "effects" and ScreenplayParser.PERSONAL_EFFECTS.has(id):
+			by_id[id]["needs_target"] = true
 		if table == "actions" and ScreenplayBeasts.ANIMAL_ONLY.has(id):
 			by_id[id]["animals_only"] = true
 		if table == "beasts":

@@ -78,6 +78,11 @@ func get_head_y() -> float:
 	return motion.frame.at[SideRig.NECK].y * _size
 
 
+## The top of the head, in the horse's units.
+func get_crown() -> Vector2:
+	return motion.frame.at[SideRig.CROWN] * _size
+
+
 ## Where its arrow or light leaves.
 func get_launch() -> Vector2:
 	var fields := motion.frame.pose.v

@@ -13,6 +13,7 @@ var figure: CreatureFigure
 
 var _actor: ScreenplayActor
 var _redraws: StageRedraws
+var _clock: Callable
 var _x: float = 0.0
 var _painted_x: float = 0.0
 ## What the animal goes back to when a clip ends.
@@ -32,11 +33,14 @@ var _head_y: float
 func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 	_actor = actor
 	body_scale = own_scale
+	_clock = clock
 	_redraws = StageRedraws.new(clock)
 	figure = CreatureFigure.new(CreatureRig.make(BeastCasting.get_animal_id(actor)))
 	if actor.is_mounted():
 		figure.rider = BeastRider.new(SideCasting.make_look(actor))
 		figure.rider.follow(figure.motion)
+		# Into the saddle, before anyone asks how high the head is.
+		figure.rider.step(SideMotion.STEP_SEC)
 	add_child(figure)
 	_head_y = _get_low_head_y()
 
@@ -172,6 +176,30 @@ func set_stone(is_stone: bool) -> void:
 	turn_to_stone(figure, is_stone)
 
 
+func set_gone(part: float) -> void:
+	dissolve(figure, part, -_get_crown_y() / (BeastCasting.UNIT * body_scale))
+
+
+## A rider's: animals keep their own.
+func set_eyes(eyes_id: StringName) -> void:
+	if figure.rider != null:
+		figure.rider.face.eyes_id = eyes_id
+		_is_dirty = true
+
+
+func get_tones() -> PackedColorArray:
+	if figure.rider == null:
+		return super()
+	var colors := figure.rider.look.palette.colors
+	return PackedColorArray([colors[SidePalette.SKIN], colors[SidePalette.SKIN_DARK], colors[SidePalette.HAIR], colors[SidePalette.IRIS]])
+
+
+func get_crown() -> Vector2:
+	if figure.rider != null:
+		return figure.transform * figure.rider.get_crown()
+	return Vector2(get_head_x() * facing, _get_crown_y())
+
+
 func get_coat_color() -> Color:
 	return figure.rider.look.palette.colors[SidePalette.COAT] if figure.rider != null else figure.motion.rig.get_color()
 
@@ -255,6 +283,11 @@ func _get_low_head_y() -> float:
 	return high * BeastCasting.UNIT * body_scale
 
 
+func _get_crown_y() -> float:
+	const ABOVE_FACE: float = 12.0
+	return get_head_y() - ABOVE_FACE * BeastCasting.UNIT * body_scale
+
+
 func _is_going() -> bool:
 	return figure.motion.gait_id != &""
 
@@ -272,6 +305,7 @@ func _refresh_when_due() -> void:
 	_is_dirty = false
 	if figure.rider != null:
 		figure.rider.face.is_blinking = _redraws.get_blink() == 1
+		figure.rider.face.eyes_time = _clock.call()
 	figure.scale = Vector2(facing, 1.0) * BeastCasting.UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()

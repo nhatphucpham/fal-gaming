@@ -30,6 +30,8 @@ const SKILL_SCALE: float = 1.0 / 2.0
 const POSTER_CAST: int = 4
 const POSTER_GAP: float = 70.0
 const NARRATOR_COLOR := Color("d9cfba")
+## How soon a camera going over to someone has them in the picture.
+const _CAMERA_COMES_SEC: float = 0.6
 const PLAIN_PLACES: Dictionary[StringName, Color] = StagePlaces.PLAIN
 
 var timeline: StageTimeline
@@ -47,6 +49,8 @@ var _scene_count: int = 0
 var _cast: Dictionary[String, StageActor] = {}
 ## [time, Callable] to run when the clock gets there.
 var _later: Array[Array] = []
+## The effect each character's last feeling brought.
+var _mood_effects: Dictionary[StageActor, StringName] = {}
 var _mouth: StageMouth
 var _speaker: StageActor
 ## Still to turn to the speaker.
@@ -74,11 +78,11 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_skill_fx.scale = Vector2(SKILL_SCALE, SKILL_SCALE)
 	_skill_fx.visible = false
-	for child: Node in [_troupe, _skill_fx, _fx]:
+	for child: Node in [_fx.behind, _troupe, _skill_fx, _fx]:
 		_world.add_child(child)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.draw.connect(_draw_shade)
-	for layer: Node in [_backdrop, _world, _weather, _shade, _screen_fx, _captions]:
+	for layer: Node in [_backdrop, _weather.behind, _world, _weather, _shade, _fx.over, _screen_fx, _captions]:
 		add_child(layer)
 		if layer is Control:
 			layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -297,6 +301,7 @@ func _on_resized() -> void:
 
 func _show_world() -> void:
 	_world.transform = _camera.get_transform()
+	_fx.show_view(_world.transform, size)
 	_backdrop.follow(_camera.x, _camera.zoom, _camera.get_wide_zoom(), _camera.get_feet_y(), _camera.get_feet_anchor() * size.y)
 
 
@@ -343,7 +348,9 @@ func _start_cue(cue: ScreenplayCue) -> void:
 
 
 func _open_scene(cue: ScreenplayCue) -> void:
-	_clear_stage()
+	# Ink or a whipping camera that hides the frame now is the transition.
+	var is_covered := _fx.has_cover()
+	_clear_stage(is_covered)
 	_backdrop.show_place(cue.id, cue.time_id)
 	_weather.weather_id = cue.weather_id
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
@@ -351,7 +358,7 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	_screen_fx.clear()
 	if cue.transition_id == &"transition.flash":
 		_screen_fx.flash()
-	elif _shade.visible and cue.transition_id == &"transition.fade":
+	elif _shade.visible and cue.transition_id == &"transition.fade" and not is_covered:
 		_screen_fx.fade_to(1.0, 0.0)
 		_screen_fx.advance(1.0)
 		_screen_fx.fade_to(0.0, SCENE_FADE_SEC)
@@ -362,15 +369,16 @@ func _open_scene(cue: ScreenplayCue) -> void:
 		_camera.cut()])
 
 
-func _clear_stage() -> void:
+func _clear_stage(keeps_cover: bool = false) -> void:
 	for actor: Node in _troupe.get_children():
 		actor.queue_free()
 	_cast.clear()
 	_later.clear()
 	_speaker = null
 	_turning.clear()
+	_mood_effects.clear()
 	_mouth = null
-	_fx.clear()
+	_fx.clear(keeps_cover)
 	_skill_fx.visible = false
 	_shots.reset()
 
@@ -393,6 +401,7 @@ func _start_line(cue: ScreenplayCue, speaker: StageActor) -> void:
 		return
 	_mouth = StageMouth.new(stream, spoken)
 	speaker.start_line(cue.mood_id)
+	_show_mood_effect(speaker, FxMoods.find_for_mood(cue.mood_id))
 	_shots.follow_line(speaker, cue.mood_id)
 	_turning = _get_troupe().filter(func(listener: StageActor) -> bool: return listener != speaker and not (listener.is_moving() or listener.is_down()))
 	_turn_listeners()
@@ -406,6 +415,26 @@ func _turn_listeners() -> void:
 			_turning.erase(listener)
 			if not listener.is_moving():
 				listener.face_toward(_speaker.position.x)
+
+
+# Once when the feeling comes, not again with every line that keeps it.
+func _show_mood_effect(actor: StageActor, effect_id: StringName) -> void:
+	if not _play.has_mood_effects or _mood_effects.get(actor, &"") == effect_id:
+		return
+	_mood_effects[actor] = effect_id
+	if effect_id == &"":
+		return
+	# Short as they are, they wait for a camera still on its way.
+	var wait := 0.0 if _is_in_frame(actor) else _CAMERA_COMES_SEC
+	_later.append([time + wait, func() -> void:
+		if is_instance_valid(actor) and _mood_effects.get(actor, &"") == effect_id:
+			_fx.play(effect_id, actor.position, actor.get_scale_factor(), Vector2.ZERO, 0.0, actor)])
+
+
+func _is_in_frame(actor: StageActor) -> bool:
+	const MARGIN: float = 0.12
+	var x := (_camera.get_transform() * actor.get_chest()).x / size.x
+	return x > MARGIN and x < 1.0 - MARGIN
 
 
 func _end_line() -> void:
@@ -430,6 +459,8 @@ func _start_action(cue: ScreenplayCue) -> void:
 	actor.perform(cue, target)
 	_audio.play_for_action(cue.id, actor.actor)
 	_plan_voice(cue, actor.actor)
+	if FxMoods.find_for_action(cue.id) != &"":
+		_show_mood_effect(actor, FxMoods.find_for_action(cue.id))
 	var involved: Array[StageActor] = [actor]
 	if target != null and target != actor:
 		involved.append(target)
@@ -442,7 +473,7 @@ func _start_action(cue: ScreenplayCue) -> void:
 	if move == StageActions.Move.EXIT or cue.id == &"act.vanish":
 		_later.append([cue.get_end(), _dismiss.bind(cue.actor)])
 	if cue.id == &"act.gather":
-		_fx.play(&"fx.aura", actor.position, actor.get_scale_factor(), Vector2.ZERO, cue.seconds)
+		_fx.play(&"fx.aura", actor.position, actor.get_scale_factor(), Vector2.ZERO, cue.seconds, actor)
 		_later.append([cue.get_end(), actor.settle.bind(cue)])
 	elif cue.id == &"act.rage":
 		_later.append([cue.start + 0.4, func() -> void:
@@ -456,11 +487,15 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_later.append([cue.start + SLAM_SEC, _camera.shake.bind(0.9)])
 	elif cue.id == &"act.skill":
 		_start_skill(cue, actor, target)
+	elif cue.id == SideMoves.SWORD_WAVE:
+		_later.append([cue.start + cue.launch_sec, _launch_wave.bind(actor, target)])
 	_plan_blows(cue, actor, target)
 
 
 # Where a move that leaves its place and comes back turns round.
 static func _get_far_x(cue: ScreenplayCue, actor: StageActor) -> float:
+	if cue.id == SideMoves.SWORD_WAVE and cue.target == "":
+		return cue.to_x + actor.facing * StageActions.WAVE_AHEAD * 2.0
 	var far := actor.puppet.get_far(cue)
 	return cue.to_x + actor.facing * far if far > 0.0 else NAN
 
@@ -480,7 +515,8 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 	var is_ranged := StageActions.is_ranged(cue.id, actor.actor)
 	for blow: int in blows:
 		var lands := cue.start + cue.impacts[blow]
-		_later.append([lands - 0.1, Sound.play.bind(&"arrow" if is_ranged else &"swing")])
+		if cue.id != SideMoves.SWORD_WAVE:
+			_later.append([lands - 0.1, Sound.play.bind(&"arrow" if is_ranged else &"swing")])
 		if StageActions.has_missile(cue.id, actor.actor):
 			_later.append([lands - StageActions.FLIGHT_SEC, func() -> void:
 				var far := actor.get_chest() + Vector2(actor.facing * 120.0, 0)
@@ -491,6 +527,21 @@ func _plan_blows(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> v
 		_later.append([cue.get_end() - 0.45, func() -> void:
 			if is_instance_valid(actor):
 				actor.glide(cue.rest_x, 0.3)])
+
+
+# Out of the cut, through whoever stands there, and gone behind them.
+func _launch_wave(actor: StageActor, target: StageActor) -> void:
+	const BEYOND: float = 34.0
+	Sound.play(&"swing")
+	var from := actor.position + Vector2(actor.facing * StageActions.WAVE_AHEAD, 0)
+	var shot := _fx.play(&"fx.sword_wave", from, actor.get_scale_factor(), from + Vector2(actor.facing, 0))
+	if actor.actor.is_mounted():
+		# From the saddle it leaves higher over the ground.
+		var up := -actor.get_chest().y + actor.position.y - shot.ground * StageFx.UNIT * shot.size
+		shot.place.y -= up
+		shot.ground += up / (StageFx.UNIT * shot.size)
+	if target != null and is_instance_valid(target):
+		shot.reach = (absf(target.position.x - from.x) + BEYOND) / (StageFx.UNIT * shot.size)
 
 
 func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_last: bool) -> void:
@@ -508,14 +559,26 @@ func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_la
 		target.take_blocked_hit()
 		_camera.shake(0.45)
 		return
-	_fx.play(&"fx.hit", target.position, target.get_scale_factor())
+	var is_wave := cue.id == SideMoves.SWORD_WAVE
+	if is_wave:
+		_burst_wave(target)
+	else:
+		_fx.play(&"fx.hit", target.position, target.get_scale_factor())
 	Sound.play(&"hit_heavy")
 	target.take_hit()
 	_audio.play_hurt(target.actor)
 	target.set_mood(&"mood.hurt")
 	_camera.shake(1.0 if is_last else 0.7)
-	if is_last:
+	if is_last and not is_wave:
 		_screen_fx.flash(Color.WHITE, 0.28)
+
+
+# A smaller burst than a blade's, as cold as the wave itself.
+func _burst_wave(target: StageActor) -> void:
+	const PART: float = 0.7
+	var size := target.get_scale_factor()
+	var up := StageEffects.find(&"fx.hit").lift * StageFx.UNIT * size * (1.0 - PART)
+	_fx.play(&"fx.hit", target.position - Vector2(0, up), size * PART).colors = FxPalette.get_set(&"ice")
 
 
 func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
@@ -554,19 +617,49 @@ func _start_effect(cue: ScreenplayCue) -> void:
 			_screen_fx.fade_to(1.0 if cue.id == &"fx.fade_out" else 0.0, cue.seconds)
 		&"fx.blood_moon":
 			_screen_fx.set_red(true)
-		&"fx.speed_lines":
-			_screen_fx.show_speed_lines(maxf(cue.seconds, 1.0))
-		_:
-			var at := target.position if target != null else Vector2(StageTimeline.SPOTS.get(cue.spot_id, 0.0), 0)
-			_fx.play(cue.id, at, target.get_scale_factor() if target != null else 1.0, at + Vector2(target.facing if target != null else 1.0, 0) * 40.0, cue.asked_seconds)
+		&"fx.eyes_normal":
 			if target != null:
-				_shots.follow_action([target])
-	if cue.id == &"fx.lightning":
-		_screen_fx.flash(Color(0.85, 0.92, 1.0), 0.75)
-		_camera.shake(1.0)
-	elif cue.id == &"fx.explosion" or cue.id == &"fx.shockwave":
-		_screen_fx.flash(Color(1.0, 0.9, 0.7), 0.45)
-		_camera.shake(1.5)
+				target.puppet.set_eyes(&"")
+				target.set_mood(&"mood.neutral")
+		_:
+			_play_effect(cue, target)
+
+
+# One that has a painter, with the shakes, the flash and the shot it asks for.
+func _play_effect(cue: ScreenplayCue, target: StageActor) -> void:
+	var effect := StageEffects.find(cue.id)
+	if target == null and effect.needs_actor():
+		return
+	var at := target.position if target != null else Vector2(StageTimeline.SPOTS.get(cue.spot_id, 0.0), 0)
+	var ahead := Vector2(target.facing if target != null else 1.0, 0)
+	var shot := _fx.play(cue.id, at, target.get_scale_factor() if target != null else 1.0, at + ahead, cue.asked_seconds, target)
+	if cue.color.a > 0.0:
+		shot.colors = FxPalette.make(cue.color)
+	if effect.flash > 0.0:
+		_screen_fx.flash(shot.colors[FxPalette.CORE], effect.flash)
+	for shake: Vector2 in effect.shakes:
+		_later.append([cue.start + shake.x / shot.pace, _camera.shake.bind(shake.y)])
+	if effect.is_on_stage():
+		# With where it comes from or goes to.
+		var far := shot.place.x + (shot.side * shot.reach * StageFx.UNIT * shot.size if effect.travels else 0.0)
+		var involved: Array[StageActor] = [target]
+		_shots.follow_action(involved if target != null else _get_troupe(), far)
+	if effect.eyes_id != &"":
+		_change_eyes(cue, target, shot)
+	elif target != null and effect.mood != &"":
+		target.set_mood(effect.mood)
+
+
+# The camera goes into the face, the eyes change and the face with them, and
+# it comes back.
+func _change_eyes(cue: ScreenplayCue, target: StageActor, shot: FxShot) -> void:
+	const BACK_SEC: float = 0.9
+	_later.append([cue.start + FxEyes.get_change_sec(shot.seconds), func() -> void:
+		target.puppet.set_eyes(shot.effect.eyes_id)
+		target.set_mood(shot.effect.mood)])
+	if not shot.is_brief:
+		_shots.look_into(target)
+		_later.append([cue.start + shot.seconds - BACK_SEC, _shots.leave_face])
 
 
 func _play_steps() -> void:

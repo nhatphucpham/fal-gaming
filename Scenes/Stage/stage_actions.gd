@@ -33,6 +33,7 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.combo": {"seconds": 1.9, "move": Move.STRIKE, "strikes": 3},
 	&"act.critical": {"seconds": 2.9, "move": Move.STRIKE, "strikes": 5},
 	&"act.shoot": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
+	&"act.sword_wave": {"seconds": 0.95, "strikes": 1},
 	&"act.skill": {"seconds": 0.0},
 	&"act.gather": {"seconds": 1.4},
 	&"act.hit": {"seconds": 0.6},
@@ -114,6 +115,10 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.thaw": {"seconds": 0.5},
 }
 const FLIGHT_SEC: float = 0.22
+## A sword wave leaves this far before its sender, and its stage units a
+## second.
+const WAVE_AHEAD: float = 50.0
+const WAVE_SPEED: float = FxFight.WAVE_SPEED * SidePuppet.UNIT
 const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom", &"class.torch"]
 const SHIELD_CLASSES: Array[StringName] = [&"class.shield", &"class.shield_spear", &"class.shield_back", &"class.shield_spear_back"]
 const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage", &"class.wand"]
@@ -141,6 +146,11 @@ static func get_seconds(action_id: StringName, actor: ScreenplayActor) -> float:
 static func get_impacts(action_id: StringName, actor: ScreenplayActor) -> PackedFloat32Array:
 	var move := find_move(action_id, actor)
 	return move.impacts if move != null else PackedFloat32Array()
+
+
+## How long a sword wave flies to a target `distance` away.
+static func get_wave_sec(distance: float) -> float:
+	return maxf(distance - WAVE_AHEAD, 0.0) / WAVE_SPEED
 
 
 ## The clip and its times; null for actions without one.
@@ -183,12 +193,12 @@ static func is_animals(action_id: StringName, actor: ScreenplayActor) -> bool:
 
 ## Strikes from where it stands, with something that flies.
 static func is_ranged(action_id: StringName, actor: ScreenplayActor) -> bool:
-	return not is_animals(action_id, actor) and (RANGED_CLASSES.has(actor.class_id) or action_id == SideMoves.SHOOT)
+	return not is_animals(action_id, actor) and (RANGED_CLASSES.has(actor.class_id) or action_id in [SideMoves.SHOOT, SideMoves.SWORD_WAVE])
 
 
 ## The stage lets something fly for it: not when it throws its own weapon.
 static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
-	if is_animals(action_id, actor):
+	if is_animals(action_id, actor) or action_id == SideMoves.SWORD_WAVE:
 		return false
 	return SideMoves.has_move(action_id) and SideMoves.MISSILES.has(SideCasting.find_move(action_id, actor).clip_id)
 

@@ -64,7 +64,7 @@ func _write(source: String) -> Dictionary:
 	var play := ScreenplayParser.parse(source)
 	_film = {
 		"format": ScreenplayJsonReader.FORMAT, "version": ScreenplayJsonReader.VERSION, "title": play.title,
-		"frame": String(play.ratio_id) if _uses_ids else _words.ratios.find_key(play.ratio_id), "subtitles": play.has_subtitles, "cast": [], "scenes": _scenes,
+		"frame": String(play.ratio_id) if _uses_ids else _words.ratios.find_key(play.ratio_id), "subtitles": play.has_subtitles, "mood_effects": play.has_mood_effects, "cast": [], "scenes": _scenes,
 	}
 	var cues: Dictionary[int, ScreenplayCue] = {}
 	for cue: ScreenplayCue in play.cues:
@@ -116,7 +116,7 @@ func _write_line(line: String, cue: ScreenplayCue, has_problem: bool) -> void:
 	if command == &"command.actor":
 		_flush_notes()
 		_film["cast"].append(_write_actor(line))
-	elif command in [&"command.title", &"command.ratio", &"command.subtitles"] and not has_problem:
+	elif command in [&"command.title", &"command.ratio", &"command.subtitles", &"command.mood_effects"] and not has_problem:
 		_flush_notes()
 	else:
 		_flush_notes()
@@ -175,6 +175,9 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step["skill"] = _say(_words.skills, cue.skill_id, line)
 	if cue.target != "":
 		step["target"] = cue.target
+	if cue.color.a > 0.0:
+		var word: Variant = _words.colors.find_key(cue.color)
+		step["color"] = word if word != null else "#" + cue.color.to_html(false)
 	if cue.spot_id != &"":
 		step["spot"] = _say(_words.spots, cue.spot_id, line)
 	if not is_nan(cue.asked_x):

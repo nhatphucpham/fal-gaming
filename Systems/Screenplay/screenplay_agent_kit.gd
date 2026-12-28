@@ -72,6 +72,8 @@ static func _name_word(word: Dictionary) -> String:
 	if word.has("gender"):
 		return "- %s (%s)" % [word["word"], "female" if word["gender"] == "gender.female" else "male"]
 	var words := ", ".join([word["word"]] + word["also"])
+	if word.has("needs_target"):
+		words += "; needs a `target`"
 	if word.has("can_do"):
 		var own: Array = word["can_do"].filter(func(id: StringName) -> bool: return not ScreenplayBeasts.COMMON.has(id))
 		words += "; also does %s" % ", ".join(own.map(func(id: StringName) -> String: return "`%s`" % id))

@@ -86,6 +86,12 @@ func _test_round_trip() -> void:
 	_check(_count_remarks(reading.text) == _count_remarks(SCRIPT_TEXT), "with its remarks: %s" % reading.text)
 	_check(reading.problems.size() == 1 and reading.problems[0].begins_with("scenes[1].steps["), "the mistake is on its step: %s" % [reading.problems])
 	_check(ScreenplayJsonWriter.write(reading.text) == json_text, "and the same JSON again")
+	var colorful := "Hiệu ứng cảm xúc: tắt\nNhân vật Lan: nữ, kiếm\nCảnh: làng quê\nHiệu ứng: lửa màu xanh ở Lan trong 3 giây\nHiệu ứng: hào quang màu #ff8800 ở Lan\nHiệu ứng: mắt quỷ ở Lan"
+	for uses_ids: bool in [false, true]:
+		var written := ScreenplayJsonWriter.write(colorful, uses_ids)
+		var again := ScreenplayJsonReader.read(written)
+		_check(again.problems.is_empty() and not again.screenplay.has_mood_effects and written.count("\"color\"") == 2 and not written.contains("\"line\""), "effects with colours: %s %s" % [written, again.problems])
+		_check(again.screenplay.cues[1].color == ScreenplayParser.parse(colorful).cues[1].color, "in the same colour")
 	for sample: String in DirAccess.get_files_at(ScreenplayShelf.SAMPLES_DIR):
 		var source := ScreenplayShelf.read(sample)
 		if source != "":
