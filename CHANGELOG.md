@@ -32,6 +32,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 - "mũ vương miện" is of gold with pearls, whatever the clothes are.
 - Women's skirts seen from behind cover the seat when the woman sits.
+- Films: an angry character goes red in the face, with one or two small veins,
+  instead of breathing out white smoke or giving off heat.
 - Making a video is faster on a computer with a graphics card: about two and a
   half times on the one tried, with the same picture.
 - Films: people and animals in the background stand and walk all over the

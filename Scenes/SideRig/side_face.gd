@@ -25,6 +25,8 @@ var is_blinking: bool = false
 ## Seconds on the owner's clock at the moment it is painted; below 0 the
 ## owner keeps none.
 var time: float = -1.0
+## Red with anger, 0..1.
+var flush: float = 0.0
 ## Eyes of SideEyes instead of its own.
 var eyes_id: StringName
 ## The figure is shown looking left: writing on it is turned back.
