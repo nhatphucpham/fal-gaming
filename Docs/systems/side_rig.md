@@ -119,7 +119,9 @@ painter, so a new one needs no drawing for each body or view:
   man wears with a costume when the script names none.
   Two of them show skin: `has_bare_chest` (grown men) and `has_bare_legs` (grown
   women, below a short skirt that stays one closed cloth; lying down it is
-  `SideSkirt.lay` round both thighs). `SideLook.show_skin` then gives the coat
+  `SideSkirt.lay` round both thighs). `flared` makes the hem of one stand out and
+  dyes the shorts under it: a skirt with a blouse has a waistband, a dress in one
+  piece has none and flares more. `SideLook.show_skin` then gives the coat
   or the trousers the wearer's own skin colour. A body's own clothes of the
   same name, the strong man's `BARE_CHEST`, win over the costume.
 - A hairdo (`SideHairdo`: braids, buns, tails, curls): one of the cuts, with

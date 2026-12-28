@@ -134,6 +134,15 @@ func _add_width(at: Vector2, out: Vector2) -> void:
 	last.append(at + out * sides.y if sides.y < FAR else last[-1])
 
 
+## After `cut`: the hem stands `more` further out on both sides.
+func spread(more: float) -> void:
+	for index: int in range(1, first.size()):
+		var out := (first[index] - last[index]).normalized() * more * pow(float(index) / _STEPS, 0.8)
+		first[index] += out
+		last[index] -= out
+	_finish()
+
+
 func _finish() -> void:
 	const BELOW_WAIST: int = 4
 	var is_first_dark := first[BELOW_WAIST].x < last[BELOW_WAIST].x

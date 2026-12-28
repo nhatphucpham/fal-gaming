@@ -49,6 +49,8 @@ var is_womans: bool = false
 ## a short skirt. The wearer's own colour, see SideLook.show_skin.
 var has_bare_chest: bool = false
 var has_bare_legs: bool = false
+## How much further out a hem stands than cloth that just falls.
+var flare: float = 0.0
 ## What a man wears on his head with it when the script names nothing.
 var usual_hat := SideLook.Hat.NONE
 ## func(on: SideCostumePainter, cloth: SideClothChart), for each part.
@@ -152,4 +154,11 @@ func draw(on_trunk: Callable, on_skirt: Callable = Callable()) -> SideCostume:
 
 func go_with(hat: SideLook.Hat) -> SideCostume:
 	usual_hat = hat
+	return self
+
+
+## `shorts`: the colour of those worn under a short skirt.
+func flared(more: float, shorts: Color) -> SideCostume:
+	flare = more
+	SidePalette.add_tones(accents, SidePalette.SASH_TONES, shorts)
 	return self

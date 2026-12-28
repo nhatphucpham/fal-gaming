@@ -14,8 +14,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   ("hán phục", "long bào", "quan phục", "võ phục đai đen", "đồ dạ hành") and of
   today ("áo sơ mi", "áo vest", "áo thun", "áo hoodie", "áo măng tô", "váy
   liền", "đồng phục học sinh", "áo blouse trắng", "quân phục", "đồ thể thao"). Children, the
-  old, the stout and the poor wear them too. Two short ones, "váy ngắn" and
-  "đầm ngắn", are for grown women; "ở trần" is now for a grown man of any body.
+  old, the stout and the poor wear them too. Two short ones are for grown women:
+  "váy ngắn" is a pleated skirt with a blouse, "đầm ngắn" a dress in one piece.
+  "Ở trần" is now for a grown man of any body.
 - 15 hairstyles: braids, twin tails, curls, an afro, a side parting, a mohawk,
   coils, low and double buns, a palace style, a queue and more.
 - An emperor's dress: "long bào" with dragons in rounds, a jade belt and the sea at

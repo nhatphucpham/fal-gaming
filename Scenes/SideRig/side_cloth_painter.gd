@@ -75,6 +75,9 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 	const LEG_WIDTHS := Vector3(5.2, 3.5, 3.0)
 	const RIPPLE: float = 0.15
 	const SEAT := Vector2(9.4, 12.5)
+	const WAIST := Vector2(9.2, -2.5)
+	const HIGH_WAIST := Vector2(6.6, -6.5)
+	const UNDER_THIGH: float = 9.0
 	var open := absf(s.frame.sine)
 	var face := s.frame.face
 	var share := s.look.costume.get_length() if s.look.costume != null else 1.0
@@ -84,8 +87,10 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 	var front := ahead[0] + Vector2((_get_spread(0.0, open) + 1.2) * face, 0.0)
 	var back := behind[0] - Vector2((_get_spread(0.0, open) + 1.2) * face, 0.0)
 	if s.is_full:
-		front = pelvis + Vector2(9.2 * open * face, -2.5)
-		back = pelvis + Vector2(-9.2 * open * face, -2.5)
+		# Without a sash over its corners a skirt begins within the waist.
+		var corner := WAIST if s.has_sash or not s.has_bare_legs else HIGH_WAIST
+		front = pelvis + Vector2(corner.x * open * face, corner.y)
+		back = pelvis + Vector2(-corner.x * open * face, corner.y)
 	var skirt := SideSkirt.new(front, back, face)
 	skirt.wave = (ahead[-1].x - ahead[0].x) * RIPPLE
 	skirt.add_sway(_spread_edge(ahead, open, face))
@@ -103,12 +108,25 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 		skirt.lay(0.88)
 		return skirt
 	length *= minf(1.0, share)
+	var raised := _get_raised(s) if s.has_bare_legs else 0.0
 	if s.is_full and s.is_back:
 		# Sitting down, the thighs point away from us: it still covers the seat.
 		skirt.add_sway(PackedVector2Array([pelvis + Vector2(SEAT.x, SEAT.y), pelvis + Vector2(-SEAT.x, SEAT.y)]))
-		length = maxf(length, SEAT.y + 2.5)
+		length = maxf(length, SEAT.y + 2.5 + UNDER_THIGH * raised)
 	skirt.cut(length)
+	if s.look.costume != null and s.look.costume.flare > 0.0:
+		skirt.spread(s.look.costume.flare * (1.0 - raised))
 	return skirt
+
+
+# How far a thigh points across the picture: 0 standing or walking, 1 seated.
+static func _get_raised(s: SideSubject) -> float:
+	const STRIDE: float = 8.0
+	const SEATED: float = 15.0
+	var across := 0.0
+	for side: int in 2:
+		across = maxf(across, absf(s.joint(SideRig.KN, side).x - s.joint(SideRig.HIP, side).x))
+	return smoothstep(STRIDE, SEATED, across)
 
 
 static func _is_lying(s: SideSubject) -> bool:
