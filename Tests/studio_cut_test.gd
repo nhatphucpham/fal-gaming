@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_test_delay()
 	_test_moves()
 	_test_fights()
+	_test_new_steps()
 	_test_lengths()
 	_test_scenes()
 	_test_anything_goes()
@@ -125,6 +126,30 @@ func _test_fights() -> void:
 	var answer := struck_plan.cues[1]
 	FilmCutter.move(struck, struck_plan, answer, FilmCutter.find_drop(struck_plan, answer, answer.start + 0.5, 0.05))
 	_check(absf(_plan(struck.play).cues[1].start - answer.start - 0.5) < 0.06, "an answer to a blow can come later: %s" % struck.get_text())
+
+
+func _test_new_steps() -> void:
+	const PLAY: String = "Lan: Một hai ba bốn.\nHùng cúi chào\n"
+	var cases: Array[Array] = [
+		["Âm thanh: gió", 0, 0.5, "Lan: Một hai ba bốn.\n+0.5 Âm thanh: gió\nHùng cúi chào\n", "a sound comes with a line"],
+		["Lan cười", 1, -0.02, "Lan: Một hai ba bốn.\nLan cười\nHùng cúi chào\n", "an action takes its turn between two"],
+		["Lan: Năm.", 0, 0.1, "Lan: Năm.\nLan: Một hai ba bốn.\nHùng cúi chào\n", "a line goes before the first"],
+		["+ Lan cười", 1, 99.0, "Lan: Một hai ba bốn.\nHùng cúi chào\nLan cười\n", "past the end is at the end"],
+	]
+	for case: Array in cases:
+		var draft := ScreenplayDraft.new(CAST + PLAY)
+		var plan := _plan(draft.play)
+		var cue := FilmCutter.plan_new(CAST + PLAY, case[0])
+		var line := FilmCutter.insert(draft, case[0], cue, FilmCutter.find_drop(plan, cue, plan.cues[case[1]].start + case[2], 0.05))
+		var got := draft.get_text().trim_prefix(CAST)
+		_check(got == case[3], "%s\ngot\n%s" % [case[4], got])
+		_check(draft.get_cue(line) != null and draft.lines[line].ends_with(ScreenplayParser.strip_mark(case[0])), "and is found: %s" % case[4])
+	for wrong: String in ["Minh cười", "# ghi chú", "", "Cảnh: làng quê"]:
+		_check(FilmCutter.plan_new(CAST + PLAY, wrong) == null, "no step: \"%s\"" % wrong)
+	var empty := ScreenplayDraft.new(CAST)
+	var first := FilmCutter.plan_new(CAST, "Lan cười")
+	FilmCutter.insert(empty, "Lan cười", first, FilmCutter.find_drop(_plan(empty.play), first, 0.0, 0.05))
+	_check(empty.play.cues.size() == 1, "the first step of a film: %s" % empty.get_text())
 
 
 func _test_lengths() -> void:
@@ -327,6 +352,32 @@ func _test_view(studio: StudioScreen) -> void:
 	studio.remove_step(studio.stage.timeline.cues[5])
 	_check(timeline._px_per_sec == zoomed and timeline._scroll_x == 200.0, "a change keeps the view: %s" % timeline._scroll_x)
 	studio.undo()
+	# The picture stays until the next one is ready, and no longer.
+	studio.look_at_time(3.0)
+	_check(studio._picture._is_held, "the last picture stays meanwhile")
+	studio._settle()
+	_check(not studio._picture._is_held, "and gives way")
+	studio.look_at_time(1.0)
+	studio._open_source(studio.source)
+	_check(not studio._picture._is_held, "also when another film is opened")
+	for frame: int in 5:
+		await process_frame
+	# A step from elsewhere.
+	timeline._scroll_to(0.0)
+	var place := _to_window(studio, _get_block(studio, 2).rect.position + Vector2(20, 4))
+	_check(studio.hold_step("Âm thanh: sấm", place) and timeline._is_dragging, "a new step is shown over the timeline")
+	_check(not studio.hold_step("Âm thanh: sấm", timeline.global_position - Vector2(0, 20)) and timeline._hint.text == "", "not beside it")
+	_check(not studio.drop_step("Âm thanh: sấm", Vector2.ZERO) and studio.source == FILM and not timeline._is_dragging, "nor is it written there")
+	_check(studio.drop_step("Âm thanh: sấm", place) and studio.source.contains("Âm thanh: sấm") and timeline.get_chosen() != null and timeline.get_chosen().kind == ScreenplayCue.SOUND, "let go, it is written and chosen")
+	studio.undo()
+	_check(studio.drop_step("Lan: Câu mới.", place) and studio.source.contains("Câu mới"), "a new line is written too")
+	for frame: int in 5:
+		await process_frame
+	studio.undo()
+	for frame: int in 5:
+		await process_frame
+	_check(studio.source == FILM and studio._is_ready_to_play, "and taken back")
+	timeline.zoom_by(zoomed / timeline._px_per_sec)
 	# Two fingers.
 	timeline._scroll_to(0.0)
 	var one := timeline._view.global_position + Vector2(200, y)

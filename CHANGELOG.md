@@ -13,7 +13,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   moment, zoom with the magnifiers or two fingers. Drag a line, action, effect,
   sound or pause to another moment, its right edge to make it longer or
   shorter, a scene between others, and anything off the timeline to remove it.
-  All of it is written into the script and can be undone.
+  Lines up to the ruler show the time it is held at. All of it is written into
+  the script and can be undone.
 - Scripts: "+1.5 Âm thanh: sấm" starts 1.5 seconds after the line before it
   does ("delay" in JSON).
 - Films: blows that follow one another in a script are now one flowing fight

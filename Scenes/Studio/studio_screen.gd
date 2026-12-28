@@ -60,6 +60,10 @@ var _plays_after_look: bool = false
 ## for nowhere new.
 var _look_at: float = NAN
 var _is_hand_on_ruler: bool = false
+## The step held over the timeline from elsewhere, and what it was made from.
+var _new_step: ScreenplayCue
+var _new_text: String = ""
+var _new_source: String = ""
 
 
 func _ready() -> void:
@@ -295,6 +299,8 @@ func look_at_time(time: float, is_final: bool = true) -> void:
 		_update_playing()
 		_plays_after_look = true
 	_look_at = time
+	# At once: a change of its size would empty the picture.
+	_picture.hold(true)
 	_is_hand_on_ruler = not is_final
 	_transport.show_time(time)
 	_timeline.show_time(time)
@@ -339,6 +345,33 @@ func _show_step(cue: ScreenplayCue) -> void:
 ## Puts a step where it was let go on the timeline.
 func move_step(cue: ScreenplayCue, drop: FilmCutter.Drop) -> void:
 	_cut(func(draft: ScreenplayDraft) -> int: return FilmCutter.move(draft, stage.timeline, cue, drop))
+
+
+## Shows on the timeline where a new step, a line of a script, would go while
+## it is held at `at`, a global point. Returns whether it can go there.
+func hold_step(text: String, at: Vector2) -> bool:
+	if not _is_ready_to_play:
+		return false
+	if text != _new_text or source != _new_source:
+		_new_text = text
+		_new_source = source
+		_new_step = FilmCutter.plan_new(source, text)
+	return _new_step != null and _timeline.hold_new(_new_step, at)
+
+
+## Writes the step held by hold_step() where it is let go. Returns whether
+## the film has it now.
+func drop_step(text: String, at: Vector2) -> bool:
+	if not hold_step(text, at):
+		cancel_step()
+		return false
+	var drop := _timeline.drop_new(_new_step, at)
+	return drop != null and _cut(func(draft: ScreenplayDraft) -> int: return FilmCutter.insert(draft, text, _new_step, drop))
+
+
+## Forgets the step held by hold_step().
+func cancel_step() -> void:
+	_timeline.cancel_drag()
 
 
 ## Makes a step last until `end`.
@@ -393,6 +426,9 @@ func _cut(change: Callable) -> bool:
 	var time := stage.time
 	_pause()
 	_keep_change(text)
+	if not _voices.know(text, draft.play):
+		_open_source(text, _outline.find_at(time) if time > 0.0 else -1)
+		return true
 	_restage(text)
 	if time > 0.0:
 		stage.seek(time)
@@ -526,7 +562,7 @@ func _on_edited(text: String, scene_line: int) -> void:
 
 func _update_playing() -> void:
 	_transport.show_state(_is_ready_to_play, stage.is_playing)
-	if not stage.is_seeking():
+	if not stage.is_seeking() and is_nan(_look_at):
 		_picture.hold(false)
 	_wake()
 	# Film motion needs every frame; a paused stage needs none.

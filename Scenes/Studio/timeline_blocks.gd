@@ -78,6 +78,20 @@ func find_at(point: Vector2, preferred: ScreenplayCue = null) -> Block:
 	return found
 
 
+## A block for a step that is not in the film yet, at its beginning; null for
+## a kind no track shows.
+static func make_new(cue: ScreenplayCue, tracks: Array, px_per_sec: float, tops: Array[float], height: float) -> Block:
+	for track: int in tracks.size():
+		if tracks[track].has(cue.kind):
+			var block := Block.new()
+			block.cue = cue
+			block.track = track
+			block.end = cue.get_end()
+			block.rect = Rect2(0, tops[track] + INSET, maxf(MIN_PX, cue.seconds * px_per_sec - 2.0), height - INSET * 2.0)
+			return block
+	return null
+
+
 static func find_music_end(plan: StageTimeline, music: ScreenplayCue) -> float:
 	for cue: ScreenplayCue in plan.cues:
 		if cue.kind == ScreenplayCue.MUSIC and cue.line_number > music.line_number:

@@ -122,7 +122,7 @@ static func find_drop(plan: StageTimeline, cue: ScreenplayCue, time: float, snap
 	else:
 		drop.how = How.TOGETHER
 		drop.time = maxf(at.start, _snap(plan, party, drop.time, at.start, snap_sec))
-	if is_own_turn and drop.how == How.AFTER or not cue.is_with_previous and at == after_own and drop.how == How.BEFORE:
+	if is_own_turn and drop.how == How.AFTER or cue.line_number > 0 and not cue.is_with_previous and at == after_own and drop.how == How.BEFORE:
 		drop.how = How.STAY
 		drop.time = cue.start
 	return drop
@@ -154,6 +154,33 @@ static func move(draft: ScreenplayDraft, plan: StageTimeline, cue: ScreenplayCue
 	# Before a line; after the last one, before the line below it.
 	var at := drop.group.cues[0].line_number - 1 if drop.how == How.BEFORE else drop.group.cues[-1].line_number
 	return _write(draft, taken, {at: texts}, marks, followed)
+
+
+## A step that is not in the script yet, with the time it would take, to be
+## held over the timeline; null when `text` is no step of this film.
+static func plan_new(source: String, text: String) -> ScreenplayCue:
+	var play := ScreenplayParser.parse("%s\n%s" % [source, ScreenplayParser.strip_mark(text)])
+	if not play.is_valid():
+		return null
+	var cue: ScreenplayCue = StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0).cues[-1]
+	if cue.line_number <= source.split("\n").size() or cue.kind == ScreenplayCue.SCENE:
+		return null
+	# Nowhere yet.
+	cue.line_number = 0
+	cue.start = -INF
+	return cue
+
+
+## Writes a new step, `cue` of plan_new(), where it was dropped. Returns its
+## line.
+static func insert(draft: ScreenplayDraft, text: String, cue: ScreenplayCue, drop: Drop) -> int:
+	text = ScreenplayParser.strip_mark(text)
+	if drop.how == How.TOGETHER:
+		return _write_together(draft, drop, [cue], [], {}, -1, text)
+	var at := draft.lines.size()
+	if drop.group != null:
+		at = drop.group.cues[0].line_number - 1 if drop.how == How.BEFORE else drop.group.cues[-1].line_number
+	return _write(draft, [], {at: [[text, -1]]}, {}, -1)
 
 
 ## Whether the script can say how long a step takes.
@@ -211,7 +238,7 @@ static func end_music(draft: ScreenplayDraft, plan: StageTimeline, music: Screen
 	off.kind = ScreenplayCue.MUSIC
 	# Nowhere yet.
 	off.start = -INF
-	return _write_together(draft, find_drop(plan, off, time, 0.0), [off], [], {}, music.line_number - 1)
+	return _write_together(draft, find_drop(plan, off, time, 0.0), [off], [], {}, music.line_number - 1, "Nhạc: tắt")
 
 
 ## Takes a step out; what came with it stays. Returns where the line
@@ -301,8 +328,9 @@ static func _close_gap(draft: ScreenplayDraft, plan: StageTimeline, gone: Array[
 
 
 # The party goes in among the group, each by its moment, and all get their
-# "+" anew. Answers to a blow are told their moment by it.
-static func _write_together(draft: ScreenplayDraft, drop: Drop, party: Array[ScreenplayCue], taken: Array[int], marks: Dictionary[int, String], followed: int) -> int:
+# "+" anew. Answers to a blow are told their moment by it. `new_text`: the
+# line of a step that had none.
+static func _write_together(draft: ScreenplayDraft, drop: Drop, party: Array[ScreenplayCue], taken: Array[int], marks: Dictionary[int, String], followed: int, new_text: String = "") -> int:
 	var moments: Dictionary[ScreenplayCue, float] = {}
 	for cue: ScreenplayCue in drop.group.cues:
 		moments[cue] = cue.start
@@ -319,7 +347,7 @@ static func _write_together(draft: ScreenplayDraft, drop: Drop, party: Array[Scr
 	for index: int in range(1, order.size()):
 		var cue := order[index]
 		var line := cue.line_number - 1
-		var text := draft.lines[line] if line >= 0 else "Nhạc: tắt"
+		var text := draft.lines[line] if line >= 0 else new_text
 		if cue.is_with_previous or party[0] == cue or not _is_right_after_blow(order, index):
 			var delay := snappedf(moments[cue] - moments[order[index - 1]], 0.01)
 			if not cue.is_with_previous or absf(delay - cue.delay) >= 0.01:

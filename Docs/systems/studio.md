@@ -102,6 +102,14 @@ plays, writes and hands out films. It performs nothing itself (see
     "+1.5" instead, because a pause would end the fight.
 - The "+" steps after a step move with it, and stay when it is removed. A
   drop snaps to where something begins, ends or strikes.
+- While something is dragged, guide lines run from the ruler through every
+  track, with the time to a tenth of a second: solid at the edge that is held,
+  dashed at the other. Where a step takes its turn between two others, the
+  yellow line and its time say where it lands.
+- A step from elsewhere, such as a library, is held over the timeline with
+  `StudioScreen.hold_step(text, at)`, written with `drop_step(text, at)` and
+  forgotten with `cancel_step()`. `text` is a line of a script, `at` a global
+  point.
 - The right edge of an action, an effect or a pause gives it a time ("trong 3
   giây"), that of music ends it ("Nhạc: tắt"). A line lasts as long as its voice.
 - A scene is dragged between others, with its lines and remarks.

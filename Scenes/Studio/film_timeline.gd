@@ -132,10 +132,10 @@ func _init() -> void:
 	_view.add_child(_strip)
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
-	_strip.add_child(_marks)
 	_playhead.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_playhead.draw.connect(_draw_playhead)
 	_strip.add_child(_playhead)
+	_strip.add_child(_marks)
 	_view.add_child(_range)
 	_range.moved.connect(func(share: float) -> void: _scroll_to(share * _strip.size.x))
 	for zoom: Array in [[&"zoom_out", "STUDIO_ZOOM_OUT", 1.0 / ZOOM_STEP], [&"zoom_in", "STUDIO_ZOOM_IN", ZOOM_STEP]]:
@@ -162,6 +162,8 @@ func _notification(what: int) -> void:
 
 # Held near a side, the film moves on under the finger.
 func _process(delta: float) -> void:
+	if _is_out and _is_new():
+		return
 	var x := _finger.x - _view.global_position.x
 	var by := minf(x - SCROLL_EDGE_PX, 0.0) + maxf(x - _view.size.x + SCROLL_EDGE_PX, 0.0)
 	var before := _scroll_x
@@ -248,6 +250,32 @@ func zoom_by(factor: float, at_x: float = NAN) -> void:
 	_scroll_to(time * _px_per_sec - at_x)
 
 
+## Shows where a step from elsewhere (FilmCutter.plan_new()) would go while it
+## is held at `at`, a global point. Returns whether that is on the timeline.
+func hold_new(cue: ScreenplayCue, at: Vector2) -> bool:
+	if _plan == null:
+		return false
+	if _held_block == null or _held_block.cue != cue:
+		cancel_drag()
+		_held_block = TimelineBlocks.make_new(cue, TRACKS.values(), _px_per_sec, _get_track_tops(), TRACK_HEIGHT * _height_scale)
+		if _held_block == null:
+			return false
+		_hold = Hold.CUE
+		_grip = 0.0
+		_is_dragging = true
+		set_process(true)
+	_drag_to(at)
+	return not _is_out
+
+
+## Lets go of the step held by hold_new(). Returns where it goes, null when
+## `at` is off the timeline.
+func drop_new(cue: ScreenplayCue, at: Vector2) -> FilmCutter.Drop:
+	var found := _drop if hold_new(cue, at) else null
+	cancel_drag()
+	return found
+
+
 ## Lets go of whatever is held; nothing changes.
 func cancel_drag() -> void:
 	_gesture.forget()
@@ -275,10 +303,7 @@ func _fit(follows: bool = true) -> void:
 		_px_per_sec = clampf(_asked_px, least, maxf(least, MAX_PX_PER_SEC)) if _asked_px > 0.0 else maxf(least, MIN_PX_PER_SEC)
 		_strip.size.x = maxf(_view.size.x, floorf(_plan.total_seconds * _px_per_sec))
 		_scroll_x *= _px_per_sec / before
-		var tops: Array[float] = []
-		for index: int in TRACKS.size():
-			tops.append(_get_track_y(index))
-		_blocks.lay_out(_plan, _lines, TRACKS.values(), _px_per_sec, tops, TRACK_HEIGHT * _height_scale)
+		_blocks.lay_out(_plan, _lines, TRACKS.values(), _px_per_sec, _get_track_tops(), TRACK_HEIGHT * _height_scale)
 	_marks.size.x = _strip.size.x
 	_scroll_to(_scroll_x)
 	_strip.queue_redraw()
@@ -304,6 +329,13 @@ func _place_playhead() -> void:
 
 func _get_track_y(index: int) -> float:
 	return RULER_HEIGHT + SCENE_HEIGHT * _height_scale + GAP + (TRACK_HEIGHT * _height_scale + GAP) * index
+
+
+func _get_track_tops() -> Array[float]:
+	var tops: Array[float] = []
+	for index: int in TRACKS.size():
+		tops.append(_get_track_y(index))
+	return tops
 
 
 func _get_scene_rect(index: int) -> Rect2:
@@ -453,6 +485,8 @@ func _drag_to(to: Vector2) -> void:
 		Hold.SCENE:
 			_drop_scene = _find_scene_drop(time)
 	_is_out = _hold != Hold.CUE_END and (to.y < _view.global_position.y - OUT_PX or to.y > _view.global_position.y + _view.size.y + OUT_PX)
+	if _is_new():
+		_is_out = not _view.get_global_rect().has_point(to)
 	_show_hint(to)
 	_marks.queue_redraw()
 
@@ -496,6 +530,11 @@ func _let_go() -> void:
 	_hint.visible = false
 	set_process(false)
 	_marks.queue_redraw()
+
+
+# Brought from elsewhere: off the timeline there is nothing to take out.
+func _is_new() -> bool:
+	return _held_block != null and _held_block.cue.line_number <= 0
 
 
 # What comes before the first "Cảnh:" has no heading to move.
@@ -563,7 +602,7 @@ func _show_hint(at: Vector2) -> void:
 
 func _describe_drag() -> String:
 	if _is_out:
-		return tr("STUDIO_DROP_REMOVE")
+		return tr("STUDIO_DROP_REMOVE") if not _is_new() else ""
 	match _hold:
 		Hold.CUE_END:
 			return tr("STUDIO_DROP_SECONDS") % String.num(_drop_end - _held_block.cue.start, 1)
@@ -670,12 +709,16 @@ func _draw_marks() -> void:
 	if not _is_dragging:
 		return
 	match _hold:
-		Hold.CUE when _drop != null:
+		Hold.CUE when _drop != null and not (_is_out and _is_new()):
 			_draw_held_cues()
 		Hold.CUE_END:
 			var rect := _held_block.rect
 			rect.size.x = maxf(TimelineBlocks.MIN_PX, _drop_end * _px_per_sec - rect.position.x)
 			_draw_ghost(rect)
+			_draw_guide(_held_block.cue.start, false)
+			_draw_guide(_drop_end, true)
+			_draw_clock(_held_block.cue.start, true)
+			_draw_clock(_drop_end, false)
 		Hold.SCENE:
 			var rect := _get_scene_rect(_held_scene)
 			rect.position.x = clampf(_finger.x - _strip.global_position.x - minf(rect.size.x, 160.0) / 2.0, 0.0, _strip.size.x)
@@ -683,7 +726,7 @@ func _draw_marks() -> void:
 			_draw_ghost(rect)
 			var is_last := _drop_scene >= _outline.scenes.size()
 			if not _is_out:
-				_draw_gap((_plan.total_seconds if is_last else _outline.scenes[_drop_scene].start) * _px_per_sec, RULER_HEIGHT)
+				_draw_gap(_plan.total_seconds if is_last else _outline.scenes[_drop_scene].start)
 
 
 # The step and what comes along, where they would be.
@@ -691,11 +734,25 @@ func _draw_held_cues() -> void:
 	var is_in_order := _drop.how == FilmCutter.How.BEFORE or _drop.how == FilmCutter.How.AFTER
 	var start := _finger.x - _strip.global_position.x - _grip * _px_per_sec if is_in_order or _is_out else _drop.time * _px_per_sec
 	for cue: ScreenplayCue in FilmCutter.get_party(_plan, _held_block.cue):
-		var block := _blocks.find(cue)
+		var block := _blocks.find(cue) if not _is_new() else _held_block
 		if block != null:
 			_draw_ghost(Rect2(Vector2(start + block.rect.position.x - _held_block.rect.position.x, block.rect.position.y), block.rect.size))
-	if is_in_order and not _is_out:
-		_draw_gap(_drop.time * _px_per_sec, _get_track_y(0))
+	if _is_out:
+		return
+	var from := start / _px_per_sec
+	var until := from + _held_block.cue.seconds
+	if _held_block.cue.kind == ScreenplayCue.MUSIC:
+		# Over when the next piece begins, wherever it begins itself.
+		until = from
+	_draw_guide(from, true)
+	if until > from:
+		_draw_guide(until, false)
+	if is_in_order:
+		_draw_gap(_drop.time)
+	else:
+		_draw_clock(from, true)
+		if until > from:
+			_draw_clock(until, false)
 
 
 func _draw_ghost(rect: Rect2) -> void:
@@ -704,9 +761,36 @@ func _draw_ghost(rect: Rect2) -> void:
 	_marks.draw_rect(rect, color, false, 2.0)
 
 
+# A line from the ruler through every track, to compare with the time and
+# with what else goes on: solid at the edge that is held, else dashed.
+func _draw_guide(time: float, is_held: bool) -> void:
+	var x := clampf(time * _px_per_sec, 1.0, _strip.size.x - 1.0)
+	var from := Vector2(x, RULER_HEIGHT - 6.0)
+	var to := Vector2(x, _strip.size.y - 6.0)
+	if is_held:
+		_marks.draw_line(from, to, StudioTheme.GUIDE, 2.0)
+	else:
+		_marks.draw_dashed_line(from, to, StudioTheme.GUIDE, 2.0, 5.0)
+
+
+# That time to a tenth of a second on the ruler, left or right of its line
+# while there is room.
+func _draw_clock(time: float, is_left: bool, back: Color = StudioTheme.GUIDE, front: Color = StudioTheme.PANEL) -> void:
+	var tenths := roundi(clampf(time, 0.0, _plan.total_seconds) * 10.0)
+	var text := "%s.%d" % [FilmOutline.as_clock(floori(tenths / 10.0)), tenths % 10]
+	var font := get_theme_default_font()
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, RULER_FONT_SIZE).x + 10.0
+	var x := time * _px_per_sec - (width if is_left else 0.0)
+	x = clampf(x, _scroll_x, maxf(_scroll_x, _scroll_x + _view.size.x - width))
+	_marks.draw_rect(Rect2(x, 2.0, width, RULER_HEIGHT - 8.0), back)
+	_marks.draw_string(font, Vector2(x + 5.0, RULER_HEIGHT - 11.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, RULER_FONT_SIZE, front)
+
+
 # Between two things: here it goes.
-func _draw_gap(x: float, top: float) -> void:
-	x = clampf(x, 2.0, _strip.size.x - 2.0)
+func _draw_gap(time: float) -> void:
+	var top := RULER_HEIGHT
+	var x := clampf(time * _px_per_sec, 2.0, _strip.size.x - 2.0)
+	_draw_clock(time, true, StudioTheme.LAMP, StudioTheme.ON_LAMP)
 	_marks.draw_rect(Rect2(x - 4.0, top - 3.0, 8.0, _strip.size.y - top), StudioTheme.TEXT)
 	_marks.draw_rect(Rect2(x - 2.0, top - 1.0, 4.0, _strip.size.y - top - 4.0), StudioTheme.LAMP)
 

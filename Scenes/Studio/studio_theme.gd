@@ -20,6 +20,8 @@ const ON_LAMP := Color("2b2107")
 const TALLY := Color("dc3d2a")
 ## Words about what is wrong: the lamp is too pale to read.
 const ALERT := Color("ad3418")
+## Lines to compare a moment with the ruler, unlike any block they cross.
+const GUIDE := Color("6a3fc0")
 
 const VOICE := Color("f2ac1e")
 const ACTING := Color("2bab88")
