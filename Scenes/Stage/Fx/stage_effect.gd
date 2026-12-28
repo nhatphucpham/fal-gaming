@@ -13,6 +13,10 @@ var over: Callable
 var grade: Callable
 var seconds: float
 var colors: PackedColorArray
+## Beside the size its painter draws, and how opaque: nothing hides who it
+## is about for long.
+var scale: float = 1.0
+var strength: float = 1.0
 ## Goes on evenly instead of happening once; fades in and out.
 var is_loop: bool
 ## A loop that lasts until the scene ends unless the script gives a time.

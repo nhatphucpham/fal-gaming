@@ -15,6 +15,8 @@ const INK := FxPalette.INK
 ## Small: films are looked at closely, and quality goes before cost there.
 const STRAY: float = 0.2
 
+## Moves all of `rnd`, so that the same effect falls out another way.
+static var _seed: float = 0.0
 static var _circles: Dictionary[int, PackedVector2Array] = {}
 
 var canvas := ShapeCanvas.new()
@@ -37,8 +39,9 @@ func set_pixels(pixels: float) -> void:
 	canvas.tolerance = STRAY / _pixels
 
 
-## What follows is painted in the space of `home`.
-func begin(home: Transform2D, opacity: float) -> void:
+## What follows is painted in the space of `home`, with the chance of `seed`.
+func begin(home: Transform2D, opacity: float, seed: float = 0.0) -> void:
+	_seed = seed
 	_home = home
 	alpha = opacity
 	canvas.transform = home
@@ -287,9 +290,9 @@ static func jagged(from: Vector2, to: Vector2, seed: float, stray: float, halvin
 
 # --- Numbers ---
 
-## A number from 0 to 1 that always belongs to `n`.
+## A number from 0 to 1 that always belongs to `n`, and to the seed of `begin`.
 static func rnd(n: float) -> float:
-	return fposmod(sin(n * 127.1 + 11.7) * 43758.5453, 1.0)
+	return fposmod(sin((n + _seed) * 127.1 + 11.7) * 43758.5453, 1.0)
 
 
 ## How far `time` is on the way between two moments, 0..1.

@@ -4,10 +4,10 @@ extends RefCounted
 ## (Data/Tactics/Looks), by tactics skill id.
 
 const LOOKS_PATH: String = "res://Data/Tactics/Looks/skill_looks.tres"
-## Stage effects added when a skill lands, so it fills a film's frame.
+## The stage effect added when a skill lands; one, or they hide who is hit.
 const EXTRA_EFFECTS: Dictionary[StringName, Array] = {
-	&"tactics_skill.fire_rain": [&"fx.fire", &"fx.explosion"], &"tactics_skill.chain_arrows": [&"fx.hit", &"fx.sparks"],
-	&"tactics_skill.piercing_thrust": [&"fx.slash", &"fx.hit"], &"tactics_skill.blood_oath": [&"fx.dark_aura"], &"tactics_skill.rally_banner": [&"fx.aura", &"fx.shockwave"],
+	&"tactics_skill.fire_rain": [&"fx.explosion"], &"tactics_skill.chain_arrows": [&"fx.hit"],
+	&"tactics_skill.piercing_thrust": [&"fx.slash"], &"tactics_skill.blood_oath": [&"fx.dark_aura"], &"tactics_skill.rally_banner": [&"fx.aura"],
 }
 ## Skills that strengthen the one who casts them.
 const ON_CASTER: Array[StringName] = [&"tactics_skill.blood_oath", &"tactics_skill.rally_banner"]

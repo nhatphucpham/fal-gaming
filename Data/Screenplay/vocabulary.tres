@@ -902,6 +902,8 @@ effects = Dictionary[String, StringName]({
 "dịch chuyển": &"fx.dissolve",
 "tan thành tro": &"fx.ashes",
 "hóa tro": &"fx.ashes",
+"vết thương": &"fx.wound",
+"trúng kiếm": &"fx.wound",
 "va chạm": &"fx.hit",
 "trúng đòn": &"fx.hit",
 "nứt đất": &"fx.quake",
