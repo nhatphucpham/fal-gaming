@@ -291,15 +291,18 @@ func edit() -> ScreenplayBuilder:
 	return builder
 
 
-## Opens the page that shows characters and what they can do, the film's own
-## first. It changes nothing in the film.
-func open_viewer() -> CharacterViewer:
+## Opens the page where characters are looked at, changed and made, at one of
+## the film's own. What is changed in the film is one step to undo.
+func open_viewer(actor_name: String = "") -> CharacterViewer:
 	_pause()
-	var cast: Array[ScreenplayActor] = []
-	if screenplay != null:
-		cast.assign(screenplay.cast.values())
-	var viewer := CharacterViewer.new(cast)
+	var draft := ScreenplayDraft.new(source) if screenplay != null else null
+	var viewer := CharacterViewer.new(draft)
 	add_child(viewer)
+	if draft != null:
+		draft.changed.connect(func() -> void: ScreenplayShelf.save(file_name, draft.get_text()))
+		viewer.closed.connect(func() -> void: _on_edited(draft.get_text(), 0))
+		if draft.play.cast.has(actor_name):
+			viewer.show_actor(draft.play.cast[actor_name], CharacterSamples.Home.FILM)
 	return viewer
 
 
@@ -534,7 +537,7 @@ func _connect_controls() -> void:
 	_tray.actor_moved.connect(func(_actor_name: String, at: Vector2) -> void: _hands.hover(at))
 	_tray.actor_dropped.connect(_hands.drop)
 	_tray.drag_cancelled.connect(_hands.cancel)
-	_tray.name_pressed.connect(func() -> void: _say(tr("STUDIO_DRAG_HINT")))
+	_tray.name_pressed.connect(open_viewer)
 	stage.finished.connect(_update_playing)
 	_transport.play_pressed.connect(toggle_play)
 	_transport.replay_pressed.connect(_replay)

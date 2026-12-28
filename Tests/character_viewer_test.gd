@@ -2,10 +2,12 @@ extends SceneTree
 
 # Headless test of the page that shows characters: every sample can do
 # everything it is offered, from every side, alone and against someone; the
-# page repeats, goes on by itself, and changes looks without the film.
+# page repeats, goes on by itself, keeps changed looks in the film or among
+# the writer's own, makes new characters and puts them into the film.
 
 const FILM: String = "Nhân vật Lan: nữ, kiếm\nCảnh: làng quê\nLan cười"
 const TEST_DIR: String = "user://screenplays_viewer_test"
+const TEST_SHELF: String = "user://characters_viewer_test.txt"
 const STEP_SEC: float = 0.1
 const MAX_STEPS: int = 2000
 
@@ -16,10 +18,15 @@ func _initialize() -> void:
 	await process_frame
 	(root.get_node(^"Voice") as VoiceService).enabled = false
 	ScreenplayShelf.user_dir = TEST_DIR
+	CharacterShelf.path = TEST_SHELF
+	DirAccess.remove_absolute(TEST_SHELF)
 	_test_samples()
 	_test_scripts()
+	_test_shelf()
 	await _test_viewer()
+	await _test_changes()
 	await _test_picker()
+	DirAccess.remove_absolute(TEST_SHELF)
 	for file_name: String in DirAccess.get_files_at(TEST_DIR):
 		DirAccess.remove_absolute(TEST_DIR.path_join(file_name))
 	DirAccess.remove_absolute(TEST_DIR)
@@ -113,11 +120,12 @@ func _test_viewer() -> void:
 	var start := viewer.stage.time
 	viewer._process(STEP_SEC)
 	_check(is_equal_approx(viewer.stage.time - start, STEP_SEC / 2.0), "half as fast")
-	viewer.show_actor(studio.screenplay.cast["Lan"])
+	viewer.show_actor(viewer.film.play.cast["Lan"])
 	viewer._open_weapons()
 	_check(not viewer.stage.is_playing, "nothing plays under another page")
 	(viewer.get_child(-1) as ChoiceSheet)._choose(&"class.spear")
 	_check(viewer.stage.is_playing and viewer.preview.actor.class_id == &"class.spear", "another weapon in its hands")
+	await process_frame
 	viewer._open_look()
 	(viewer.get_child(-1) as ActorForm).actor.name = "Mai"
 	(viewer.get_child(-1) as ActorForm)._finish()
@@ -127,7 +135,9 @@ func _test_viewer() -> void:
 	(viewer.get_child(-1) as ActorForm).actor.name = ""
 	(viewer.get_child(-1) as ActorForm)._finish()
 	_check(viewer.preview.actor.name == "Mai", "nobody without a name is shown")
-	_check(studio.screenplay.cast["Lan"].class_id == &"class.sword" and ScreenplayShelf.read(studio.file_name) == FILM, "the film stays as it is")
+	_check(viewer.film.get_text() == FILM and ScreenplayShelf.read(studio.file_name) == FILM, "the film stays as it is when a sample changes")
+	_check(CharacterShelf.list_names() == ["Mai"], "all of it is one character of the writer's own: %s" % [CharacterShelf.list_names()])
+	CharacterShelf.remove("Mai")
 	for window: Vector2 in [Vector2(720, 1280), Vector2(2275, 1280)]:
 		viewer.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		viewer.size = window
@@ -139,17 +149,92 @@ func _test_viewer() -> void:
 	await process_frame
 
 
+func _test_shelf() -> void:
+	_check(CharacterShelf.list_actors().is_empty(), "nobody is kept at first")
+	CharacterShelf.save(CharacterSamples.read("Nhân vật Lan: nữ, kiếm"))
+	CharacterShelf.save(CharacterSamples.read("Nhân vật Bi: bé trai"))
+	CharacterShelf.save(CharacterSamples.read("Nhân vật Lan Anh: nữ, áo xanh"), "Lan")
+	_check(CharacterShelf.list_names() == ["Bi", "Lan Anh"], "one changed keeps its place: %s" % [CharacterShelf.list_names()])
+	_check(CharacterShelf.list_actors()[1].coat_color.a > 0.0, "with its new coat")
+	_check(CharacterShelf.make_free_name("Bi", ["Bi", "Bi 2"]) == "Bi 3", "a free name")
+	CharacterShelf.remove("Bi")
+	CharacterShelf.remove("Lan Anh")
+	_check(CharacterShelf.list_actors().is_empty(), "nobody is left")
+
+
+# Every change is kept at once, where the character lives.
+func _test_changes() -> void:
+	var studio := StudioScreen.new()
+	root.add_child(studio)
+	studio.add_script(FILM + "\nLan đánh")
+	await create_timer(0.1).timeout
+	var viewer := studio.open_viewer("Lan")
+	viewer.set_process(false)
+	_check(viewer.home == CharacterSamples.Home.FILM and not viewer._to_film.visible, "who is in the film need not be put there")
+	viewer._open_look()
+	var form := viewer.get_child(-1) as ActorForm
+	form.actor.hat_id = &"hat.helm"
+	form.actor.name = "Lan Anh"
+	form._finish()
+	_check(viewer.preview.actor.name == "Lan Anh" and ScreenplayShelf.read(studio.file_name).contains("Lan Anh đánh"), "a new name is new everywhere in the film")
+	var changed := viewer.film.get_text()
+	await process_frame
+	viewer._open_look()
+	form = viewer.get_child(-1) as ActorForm
+	form._set_body(&"body.child")
+	form._finish()
+	_check(viewer.film.get_text() == changed and viewer._status.theme_type_variation == &"ProblemLabel", "who fights in the film cannot become a child")
+	await process_frame
+	viewer._create()
+	form = viewer.get_child(-1) as ActorForm
+	_check(not form._done_button.disabled, "a new character is ready to be kept")
+	form.actor.dress_id = &"build.robe"
+	form._finish()
+	_check(viewer.home == CharacterSamples.Home.SHELF and CharacterShelf.list_names() == [viewer.preview.actor.name], "a new character is kept")
+	_check(viewer.preview.actor.dress_id == &"build.robe" and viewer.film.get_text() == changed, "in its clothes, and not in the film yet")
+	var new_name := viewer.preview.actor.name
+	viewer._put_into_film()
+	_check(viewer.film.play.is_valid() and viewer.film.play.cast.size() == 2 and viewer.home == CharacterSamples.Home.FILM, "until it is put there")
+	viewer.show_actor(CharacterShelf.list_actors()[0], CharacterSamples.Home.SHELF)
+	viewer._put_into_film()
+	_check(viewer.film.play.is_valid() and viewer.film.play.cast.has(new_name + " 2"), "twice under two names")
+	viewer.show_actor(CharacterShelf.list_actors()[0], CharacterSamples.Home.SHELF)
+	await process_frame
+	viewer._open_look()
+	form = viewer.get_child(-1) as ActorForm
+	_check(not form._done_button.disabled, "its own name is not taken")
+	var remove := form.foot.get_child(-1) as PressButton
+	remove.pressed.emit()
+	_check(CharacterShelf.list_names() == [new_name], "one tap does not remove it")
+	remove.pressed.emit()
+	_check(CharacterShelf.list_names().is_empty() and viewer.preview.actor.name == "Lan Anh", "a second one does")
+	await process_frame
+	viewer.close()
+	await create_timer(0.1).timeout
+	_check(studio.screenplay.cast.size() == 3 and studio._tray.has_names(), "the studio shows the film as changed")
+	studio.put_actor(new_name, 25.0)
+	_check(studio.screenplay.is_valid() and studio.source.contains("%s đứng sẵn chỗ 25" % new_name), "and the new character can be put into the picture")
+	studio.undo()
+	studio.undo()
+	_check(studio.source == FILM + "\nLan đánh", "all of it is one step to undo")
+	studio.queue_free()
+	await process_frame
+
+
 func _test_picker() -> void:
+	CharacterShelf.save(CharacterSamples.read("Nhân vật Mai: nữ"))
 	var cast: Array[ScreenplayActor] = [CharacterSamples.read("Nhân vật Lan: nữ, kiếm")]
 	var picker := CharacterPicker.new(cast, cast[0])
 	root.add_child(picker)
 	while not picker._waiting.is_empty():
 		await process_frame
 	var cards := picker.find_children("*", "CharacterCard", true, false)
-	_check(cards.size() == _list_samples().size() + 1, "a card for everyone: %d" % cards.size())
+	_check(cards.size() == _list_samples().size() + 2, "a card for everyone: %d" % cards.size())
 	_check((cards[0] as CharacterCard).theme_type_variation == &"PrimaryButton", "the present one is marked")
 	var picked: Array[ScreenplayActor] = []
-	picker.picked.connect(func(actor: ScreenplayActor) -> void: picked.append(actor))
+	picker.picked.connect(func(actor: ScreenplayActor, home: CharacterSamples.Home) -> void:
+		picked.append(actor)
+		_check(home == CharacterSamples.Home.SHELF, "the writer's own come after the film's"))
 	(cards[1] as CharacterCard).pressed.emit()
 	_check(picked.size() == 1 and picker.is_queued_for_deletion(), "a tap picks it")
 	await process_frame

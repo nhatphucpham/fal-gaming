@@ -3,7 +3,7 @@ extends ScrollContainer
 ## The film's characters below the picture, each to be dragged into it. A
 ## large cast scrolls below its first two rows.
 
-signal name_pressed()
+signal name_pressed(actor_name: String)
 ## Positions are global.
 signal actor_moved(actor_name: String, at: Vector2)
 signal actor_dropped(actor_name: String, at: Vector2)
@@ -44,7 +44,7 @@ func show_cast(names: Array[String]) -> void:
 	_ghost = null
 	for actor_name: String in names:
 		var chip := _make_chip(actor_name)
-		chip.pressed.connect(name_pressed.emit)
+		chip.pressed.connect(name_pressed.emit.bind(actor_name))
 		chip.mouse_default_cursor_shape = Control.CURSOR_DRAG
 		chip.gui_input.connect(func(event: InputEvent) -> void:
 			_held = actor_name

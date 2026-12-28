@@ -22,17 +22,24 @@ const WIDE_TABLES: Array[StringName] = [&"beasts", &"mounts"]
 const PLAIN_IDS: Array[StringName] = [&"race.human"]
 
 
+## Where a character lives, and so where a change of it is kept: nowhere,
+## in the open film, or among the writer's own (CharacterShelf).
+enum Home { SAMPLE, FILM, SHELF }
+
+
 class Group:
 	extends RefCounted
 	## A translation key.
 	var title: String
 	var actors: Array[ScreenplayActor]
 	var is_wide: bool
+	var home: Home = Home.SAMPLE
 
-	func _init(new_title: String, new_actors: Array[ScreenplayActor], is_new_wide: bool = false) -> void:
+	func _init(new_title: String, new_actors: Array[ScreenplayActor], is_new_wide: bool = false, new_home: Home = Home.SAMPLE) -> void:
 		title = new_title
 		actors = new_actors
 		is_wide = is_new_wide
+		home = new_home
 
 
 @export var lines: PackedStringArray = []
