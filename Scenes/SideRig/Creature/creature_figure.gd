@@ -17,7 +17,12 @@ var has_shade: bool = true
 var rider: BeastRider:
 	set(value):
 		rider = value
-		(motion.rig as BeastRig).paint_tack = rider.paint.bind(motion.rig.pen, motion) if rider != null else Callable()
+		_lay_tack()
+## Saddled and bridled, though nobody rides it.
+var is_saddled: bool = false:
+	set(value):
+		is_saddled = value
+		_lay_tack()
 
 
 ## In degrees: how steeply it is looked down on. Above 0 it is
@@ -35,6 +40,15 @@ var _asked_pixels: float = 0.0
 
 func _init(rig: CreatureRig) -> void:
 	motion = CreatureMotion.new(rig)
+
+
+func _lay_tack() -> void:
+	var tack := Callable()
+	if rider != null:
+		tack = rider.paint.bind(motion.rig.pen, motion)
+	elif is_saddled:
+		tack = func() -> void: BeastTack.paint_waiting(motion.rig.pen, (motion.rig as BeastRig).frame)
+	(motion.rig as BeastRig).paint_tack = tack
 
 
 ## Paints the motion's present moment on the next frame.
@@ -83,6 +97,7 @@ func record() -> void:
 		rider.paint_fx(rig.pen, false)
 	rig.paint(motion.clock)
 	if rider != null:
+		rider.paint_beside(rig.pen)
 		rider.paint_fx(rig.pen, true)
 	motion.fx.paint(rig, motion.travel, true)
 
@@ -106,7 +121,7 @@ func _record_above() -> void:
 		rider.paint_fx(pen, false, lying)
 	pen.place = Transform2D()
 	pen.leave()
-	_above.paint(motion.clock, rider)
+	_above.paint(motion.clock, rider, is_saddled)
 	pen.place = lying
 	pen.leave()
 	if rider != null:

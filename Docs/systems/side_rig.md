@@ -33,7 +33,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideTorchClips`, `SideWandClips`, `SideStaffClips`,
   `SideShieldClips` (sword or spear beside a shield), `SideStudyClips` with
   `SideWriting` (writing, tea), `SideRestClips` (reading, a table to sit at,
-  a meal, both knees), `SideChildClips` (a child's, open
+  a meal, both knees), `SideClimbClips` (up, over, into a cellar, onto a
+  horse), `SideChildClips` (a child's, open
   to all), `SideStoutClips`, `SidePauperClips`, `SideCaneClips` and
   `SideLifeClips` (sitting, daily life, old people's gestures) (the clips), `SideGait`, `SideFighterGait`,
   `SideScholarGait`, `SideChildGait`, `SideStoutGait`, `SidePauperGait` and `SideElderGait` (walk, run, sprint;
@@ -347,6 +348,17 @@ bun eaten on the ground). `SidePuppet` keeps the posture until a clip that
 does not belong there, and `act.rise` takes the posture's own way up. A new
 posture is a row there.
 
+### Climbing
+
+`SideClimb` takes a figure up, over or into something of any size. The clip
+(`SideClimbClips.clips`) says how the body bends, the way beside it (`WAYS`,
+as many keys of the same length) where the body is by then and what each hand
+and foot holds: half widths of the top from its middle, units of the arm's
+reach on from there, and how far under the top. So the hands lie on the very
+edge whoever climbs. Weapons are put away; a spear or cane stays in the near
+hand, and the other one climbs. A new climb is a clip with its way and a row in
+`StageClimbs`.
+
 ### Reading
 
 A book or a letter lies in both hands and `SideReading.get_page` turns it:
@@ -474,7 +486,9 @@ lights held in a closed hand and off the face,
 a thrown spear, effects that come
 and end, a brush that stays on the paper, every outfit, hair and hat of every
 wardrobe, with armour and for every people. `-- --body=OLD_MAN`
-tests one body, `-- --body=NONE` the rest, so they can run side by side.
+tests one body, `-- --body=NONE` the rest, so they can run side by side. CI
+tries every body on `master` but only one on most pull requests (see
+[Build](../build.md#ci)).
 
 `Tests/side_casting_test.gd`: which body, clothes, weapon and hat the words of
 a script give, that any single word of the vocabulary gives a figure, and
@@ -492,6 +506,10 @@ faces the eyes and eyes that look at it, chopsticks that come to the lips
 and never stand in the rice, folded arms,
 hands that are free for both, loops without a jump of the furniture,
 postures that last and the words for all of it.
+
+`Tests/climb_test.gd`: for every body, hands that keep to the edge of things
+of several sizes, a way without a jump, the words and what they refuse, props
+that stand apart, and one who gets on a horse and down again.
 
 `Tests/side_stout_test.gd`: the words that dress a stout man, his clothes and
 hats in every view, a belly that swings and comes to rest, a raised arm that
@@ -536,6 +554,8 @@ Seen from above, a stage of four with a rider costs as much as from the side
   shown at the end always reads right.
 - The poor man of the reference also carries a sack of rice; that needs
   things that lie on the stage, which there are none of yet.
+- A climb is seen from the side or from above; from in front and behind the
+  statue somebody sits on is left out.
 - The bench and its table are seen from the side only. An old man's beard is
   long or not there; the old have no modern clothes or bare chest.
 - Of the old couple's preview, leaves under the broom and words in the air

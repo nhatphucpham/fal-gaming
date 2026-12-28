@@ -35,7 +35,10 @@ const NOT_ON_HORSE: Array[StringName] = [
 	&"act.roll", &"act.kneel", &"act.sit", &"act.jump", &"act.hop", &"act.spin", &"act.skip", &"act.trip", &"act.hide", &"act.draw", &"act.huddle", &"act.plead",
 	&"act.sweep", &"act.sneak", &"act.slam", &"act.sweep_staff", &"act.brace", &"act.write", &"act.drink", &"act.turn_back", &"act.turn_front", &"act.face_us", &"act.shy", &"act.back_ache", &"act.pinwheel",
 	&"act.knocked_back", &"act.collapse", &"act.wail", &"act.kneel_both", &"act.sit_table", &"act.dine",
+	&"act.climb_on", &"act.climb_over", &"act.climb_down", &"act.climb_out", &"act.mount",
 ]
+## Whom one can get on.
+const RIDDEN: Array[StringName] = [&"horse", &"white_horse", &"black_horse"]
 ## However an animal is hurt, it flinches.
 const _HURTS: Array[StringName] = [&"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.wounded"]
 
@@ -62,6 +65,8 @@ static func find_problem(actor: ScreenplayActor, action_id: StringName, phrase: 
 			return "%s đang cưỡi ngựa nên không \"%s\"." % [actor.name, phrase]
 		if ON_HORSE.has(action_id):
 			return ""
+	elif action_id == &"act.dismount":
+		return "%s có cưỡi con ngựa nào đâu mà \"%s\"." % [actor.name, phrase]
 	return "\"%s\" chỉ dành cho con vật, %s thì không." % [phrase, actor.name] if ANIMAL_ONLY.has(action_id) else ""
 
 

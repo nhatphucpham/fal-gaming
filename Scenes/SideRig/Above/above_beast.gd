@@ -30,7 +30,7 @@ func _init(of_rig: BeastRig) -> void:
 	rig = of_rig
 
 
-func paint(clock: float, rider: BeastRider = null) -> void:
+func paint(clock: float, rider: BeastRider = null, is_saddled: bool = false) -> void:
 	_frame = rig.frame
 	_coat = rig.coat
 	_line = _frame.kind.line * 2.0
@@ -44,7 +44,7 @@ func paint(clock: float, rider: BeastRider = null) -> void:
 	if is_tail_up:
 		_paint_tail(clock)
 	_paint_haunches(body)
-	if rider != null:
+	if rider != null or is_saddled:
 		_paint_saddle(body)
 	if _frame.kind.head_id == &"horse":
 		_paint_mane(clock)

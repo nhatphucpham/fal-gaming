@@ -23,6 +23,8 @@ const THROWN: float = 46.0
 const THROWN_EDGE: float = 118.0
 ## A person may stand this much nearer to an animal than its nose reaches.
 const ELBOW_SHARE: float = 0.75
+## Between two things to climb.
+const CLIMBED_ROOM: float = 62.0
 const CHARS_PER_SEC: float = 13.0
 const LINE_PAUSE_SEC: float = 0.35
 const SCENE_SEC: float = 0.7
@@ -59,6 +61,13 @@ var _play: Screenplay
 var _voice_seconds: Callable
 var _x: Dictionary[String, float] = {}
 var _guards: Dictionary[String, bool] = {}
+## The things to climb that stand on the stage: [prop id, x].
+var _climbed: Array[Array] = []
+## Who sits on top of one, by the cue that took them there.
+var _perched: Dictionary[String, ScreenplayCue] = {}
+var _mounts: ScreenplayMounts
+var _nameless: Dictionary[String, ScreenplayActor] = {}
+var _saddled: Dictionary[String, bool] = {}
 ## Who has been on stage since the scene began, also when gone again.
 var _seen: Dictionary[String, bool] = {}
 ## Where the middle of the stage has been taken to by long walks, and when
@@ -75,6 +84,7 @@ var _scene_count: int = 0
 ## cue's voice, 0 when it has none.
 func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 	_play = screenplay
+	_mounts = ScreenplayMounts.new(screenplay.cast)
 	_voice_seconds = voice_seconds
 	cues = screenplay.cues
 	for cue: ScreenplayCue in cues:
@@ -119,12 +129,12 @@ func _fit_into(fight: StageFight, cue: ScreenplayCue, previous: ScreenplayCue, p
 	var speed := _play.get_move_speed()
 	var move: SideMoves.Move = null
 	if cue.kind == ScreenplayCue.ACT:
-		move = StageActions.find_move(cue.id, _play.cast[cue.actor])
+		move = StageActions.find_move(cue.id, _mounts.get_actor(cue.actor))
 	var home := cue.move_seconds + move.home_sec / speed if move != null else cue.seconds
 	var ready := cue.move_seconds + move.guard_sec / speed if move != null else cue.seconds
 	# Steps start in the order of the script: after an effect of the blow it
 	# is too late for a defence.
-	if move != null and fight.is_defence(cue, previous, _play.cast[cue.actor]) and StageFight.is_in_time(cue, previous, speed, previous_start):
+	if move != null and fight.is_defence(cue, previous, _mounts.get_actor(cue.actor)) and StageFight.is_in_time(cue, previous, speed, previous_start):
 		StageFight.defend(cue, previous, speed, home)
 		if cue.delay <= 0.0:
 			answers[cue] = previous
@@ -133,7 +143,7 @@ func _fit_into(fight: StageFight, cue: ScreenplayCue, previous: ScreenplayCue, p
 	if cue.asked_seconds > 0.0:
 		home = cue.seconds
 		ready = cue.seconds
-	elif move != null and fight.goes_on_after(cue) and not BeastCasting.fits(_play.cast[cue.actor]):
+	elif move != null and fight.goes_on_after(cue) and not BeastCasting.fits(_mounts.get_actor(cue.actor)):
 		# No step back, no putting the weapon away: on guard at once.
 		cue.guard_sec = ready
 		cue.seconds = home
@@ -165,8 +175,14 @@ func get_origin(time: float) -> float:
 	return origin
 
 
+## As its line has it; also the horses that no line speaks of.
 func get_actor(actor_name: String) -> ScreenplayActor:
-	return _play.cast.get(actor_name)
+	return _play.cast.get(actor_name, _nameless.get(actor_name))
+
+
+## Whether somebody gets on that horse or down from it: it wears a saddle.
+func is_saddled(actor_name: String) -> bool:
+	return _saddled.has(actor_name)
 
 
 func _plan(cue: ScreenplayCue) -> void:
@@ -182,6 +198,9 @@ func _plan(cue: ScreenplayCue) -> void:
 		ScreenplayCue.SCENE:
 			_x.clear()
 			_guards.clear()
+			_climbed.clear()
+			_perched.clear()
+			_mounts.open_scene()
 			_seen.clear()
 			_origin = 0.0
 			_travel_start = -1.0
@@ -200,6 +219,7 @@ func _plan(cue: ScreenplayCue) -> void:
 			cue.seconds = maxf(asked, 0.0)
 		ScreenplayCue.PROP:
 			_ensure_target(cue)
+			_note_prop(cue)
 		ScreenplayCue.WAIT:
 			cue.seconds = asked
 
@@ -217,13 +237,15 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	if cue.id == &"act.stand":
 		_put_on_stage(cue.actor, cue)
 		return
-	var performer := _play.cast[cue.actor]
+	var performer := _mounts.get_actor(cue.actor)
 	cue.is_sprinting = action.get(StageActions.IS_SPRINT, false)
 	cue.is_skipping = action.get(StageActions.IS_SKIP, false)
 	cue.is_sneaking = action.get(StageActions.IS_SNEAK, false)
-	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER
+	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER or cue.id == &"act.climb_out"
 	if move == StageActions.Move.ENTER:
 		_plan_entrance(cue)
+	elif cue.id == &"act.climb_out":
+		_plan_climb(cue)
 	else:
 		_ensure_on_stage(cue)
 		cue.from_x = _x[cue.actor]
@@ -241,11 +263,15 @@ func _plan_action(cue: ScreenplayCue) -> void:
 				if not is_nan(cue.asked_x):
 					cue.to_x = _origin + cue.asked_x
 				elif cue.target != "" and not StageActions.is_ranged(cue.id, performer):
-					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer, _play.cast[cue.target]))
+					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer, _mounts.get_actor(cue.target)))
 			StageActions.Move.THROWN:
 				cue.to_x = _origin + cue.asked_x if not is_nan(cue.asked_x) else _get_thrown_x(cue)
 			StageActions.Move.TRAVEL:
 				_plan_travel(cue)
+			StageActions.Move.CLIMB when StageClimbs.find(cue.id) == null:
+				_plan_ride(cue)
+			StageActions.Move.CLIMB:
+				_plan_climb(cue)
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
 	if move != StageActions.Move.THROWN and move != StageActions.Move.TRAVEL:
 		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
@@ -253,17 +279,123 @@ func _plan_action(cue: ScreenplayCue) -> void:
 			cue.move_seconds = cue.asked_seconds
 	_plan_blows(cue)
 	cue.rest_x = cue.to_x
+	var climb := StageClimbs.find(cue.id)
+	if climb != null:
+		cue.rest_x = climb.get_end(cue.climbed_id, cue.climbed_x, _get_climb_way(cue), performer)
 	if BeastCasting.fits(performer):
 		cue.rest_x = _get_leap_end(cue, performer)
 	elif move == StageActions.Move.STRIKE and cue.to_x != cue.from_x and is_nan(cue.asked_x):
 		# A step back after the blow, so blades and faces do not overlap.
 		cue.rest_x = _x[cue.target] + signf(cue.to_x - _x[cue.target]) * maxf(_get_talk_gap(cue), absf(cue.to_x - _x[cue.target]))
 	_x[cue.actor] = cue.rest_x
-	if move == StageActions.Move.EXIT:
+	_plan_way_down(cue)
+	if cue.id == &"act.dismount":
+		_x[cue.horse_name] = cue.rest_x
+	if move == StageActions.Move.EXIT or cue.id == &"act.climb_down":
 		_x.erase(cue.actor)
 	if cue.id == &"act.vanish":
 		_x.erase(cue.actor)
-	_guards[cue.actor] = StageActions.is_guard(cue.id, _play.cast[cue.actor])
+	_guards[cue.actor] = StageActions.is_guard(cue.id, _mounts.get_actor(cue.actor))
+
+
+# To the horse and onto it, or down beside it: from then on the two are one,
+# or two again.
+func _plan_ride(cue: ScreenplayCue) -> void:
+	if cue.id == &"act.dismount":
+		cue.horse_name = _mounts.dismount(cue.actor)
+		_seen[cue.horse_name] = true
+	else:
+		cue.horse_name = _mounts.mount(cue.actor, cue.target)
+		_put_on_stage(cue.horse_name, cue)
+		cue.to_x = _x[cue.horse_name]
+		_x.erase(cue.horse_name)
+	cue.becomes = _mounts.get_actor(cue.actor)
+	_saddled[cue.horse_name] = true
+	if not _play.cast.has(cue.horse_name):
+		_nameless[cue.horse_name] = _mounts.get_actor(cue.horse_name)
+
+
+# Up to the nearest such thing; when there is none, one has been standing
+# there since the scene began.
+func _plan_climb(cue: ScreenplayCue) -> void:
+	const AHEAD: float = 44.0
+	const EDGE: float = 100.0
+	var climb := StageClimbs.find(cue.id)
+	var performer := _mounts.get_actor(cue.actor)
+	var from: float = _x.get(cue.actor, _origin)
+	var found: Array = []
+	for thing: Array in _climbed:
+		var fits: bool = thing[0] == cue.prop_id if cue.prop_id != &"" else PropCatalog.get_row(thing[0]).climb_id == climb.climb_id
+		var goal := _origin + cue.asked_x if not is_nan(cue.asked_x) else (_origin + SPOTS[cue.spot_id] if cue.spot_id != &"" else from)
+		if fits and (found.is_empty() or absf(thing[1] - goal) < absf(found[1] - goal)):
+			found = thing
+	if found.is_empty():
+		var x: float = _origin + SPOTS.get(cue.spot_id, 0.0)
+		if not is_nan(cue.asked_x):
+			x = _origin + cue.asked_x
+		elif cue.spot_id == &"" and absf(from - _origin) < AHEAD and _x.has(cue.actor):
+			x = clampf(from + (AHEAD if from <= _origin or climb.way > 0.0 else -AHEAD), _origin - EDGE, _origin + EDGE)
+		found = [cue.prop_id if cue.prop_id != &"" else climb.usual_prop_id, _find_ground(x)]
+		_climbed.append(found)
+		cue.brings_prop = true
+	cue.climbed_id = found[0]
+	cue.climbed_x = found[1]
+	cue.from_x = from
+	cue.to_x = climb.get_start(cue.climbed_id, cue.climbed_x, _get_climb_way(cue), performer)
+	if cue.id == &"act.climb_out":
+		cue.from_x = cue.to_x
+
+
+# The nearest place to `x` where neither another thing to climb nor a horse
+# stands.
+func _find_ground(x: float) -> float:
+	const STEP: float = 10.0
+	const STEPS: int = 14
+	for step: int in STEPS:
+		for way: float in [1.0, -1.0]:
+			var spot := x + way * step * STEP
+			if _is_clear(spot) and _x.keys().all(func(other: String) -> bool: return not ScreenplayMounts.is_horse(_mounts.get_actor(other)) or absf(_x[other] - spot) >= CLIMBED_ROOM):
+				return spot
+	return x
+
+
+func _is_clear(x: float) -> bool:
+	return _climbed.all(func(thing: Array) -> bool: return absf(thing[1] - x) >= CLIMBED_ROOM)
+
+
+# Which way they look while they climb.
+static func _get_climb_way(cue: ScreenplayCue) -> float:
+	var way := StageClimbs.find(cue.id).way
+	return way if way != 0.0 else (1.0 if cue.from_x <= StageClimbs.Climb.get_middle(cue.climbed_id, cue.climbed_x) else -1.0)
+
+
+# Who gets down from a statue stands behind it.
+func _plan_way_down(cue: ScreenplayCue) -> void:
+	if cue.id == &"act.climb_on":
+		_perched[cue.actor] = cue
+		return
+	var up: ScreenplayCue = _perched.get(cue.actor)
+	if up != null and cue.id == &"act.rise":
+		cue.rest_x = StageClimbs.Climb.get_end_of(&"clip.climb_off", up.climbed_id, up.climbed_x, 1.0, _mounts.get_actor(cue.actor))
+		cue.seconds = maxf(cue.seconds, SideClips.get_frames(&"clip.climb_off") / SideMotion.CLIP_FPS / _play.get_move_speed())
+		_x[cue.actor] = cue.rest_x
+	if cue.id == &"act.rise" or cue.rest_x != cue.from_x:
+		_perched.erase(cue.actor)
+
+
+# A thing to climb is put somewhere, or taken away.
+func _note_prop(cue: ScreenplayCue) -> void:
+	if PropCatalog.get_row(cue.id).climb_id == &"":
+		return
+	var x: float = _origin + (cue.asked_x if not is_nan(cue.asked_x) else SPOTS.get(cue.spot_id, 0.0))
+	var nearest: Array = []
+	for thing: Array in _climbed:
+		if thing[0] == cue.id and (nearest.is_empty() or absf(thing[1] - x) < absf(nearest[1] - x)):
+			nearest = thing
+	if cue.way_id != PropKeeper.ADD:
+		_climbed.erase(nearest)
+	if cue.way_id != PropKeeper.AWAY:
+		_climbed.append([cue.id, x])
 
 
 # Along the road; the stage comes along, so that "left" and "right" stay
@@ -319,11 +451,11 @@ func _get_leap_end(cue: ScreenplayCue, performer: ScreenplayActor) -> float:
 	if cue.target == "" or cue.target == cue.actor:
 		return cue.to_x
 	var way := _x[cue.target] - cue.to_x
-	return cue.to_x + signf(way) * BeastCasting.get_way(cue.id, performer, _play.cast[cue.target], absf(way))
+	return cue.to_x + signf(way) * BeastCasting.get_way(cue.id, performer, _mounts.get_actor(cue.target), absf(way))
 
 
 func _get_talk_gap(cue: ScreenplayCue) -> float:
-	return StageActions.get_talk_gap(_play.cast[cue.actor], _play.cast[cue.target])
+	return StageActions.get_talk_gap(_mounts.get_actor(cue.actor), _mounts.get_actor(cue.target))
 
 
 # Where a move without a spot or a target goes: a dash across the stage,
@@ -347,7 +479,7 @@ func _get_thrown_x(cue: ScreenplayCue) -> float:
 
 
 func _plan_blows(cue: ScreenplayCue) -> void:
-	var performer := _play.cast[cue.actor]
+	var performer := _mounts.get_actor(cue.actor)
 	cue.seconds = cue.move_seconds + StageActions.get_seconds(cue.id, performer, _play.get_move_speed())
 	if cue.asked_seconds > 0.0 and cue.move_seconds <= 0.0:
 		cue.seconds = maxf(cue.asked_seconds, cue.seconds)
@@ -434,12 +566,13 @@ func _is_taken(x: float, except: String) -> bool:
 	for actor_name: String in _x:
 		if actor_name != except and absf(_x[actor_name] - x) < _get_elbow_room(actor_name, except):
 			return true
-	return false
+	# Nobody could be seen on a statue behind a horse.
+	return ScreenplayMounts.is_horse(_mounts.get_actor(except)) and not _is_clear(x)
 
 
 func _get_elbow_room(actor_name: String, other_name: String) -> float:
-	var one := _play.cast[actor_name]
-	var other := _play.cast[other_name]
+	var one := _mounts.get_actor(actor_name)
+	var other := _mounts.get_actor(other_name)
 	var room := BeastCasting.get_gap_ahead(one) + BeastCasting.get_gap_ahead(other)
 	return maxf(MIN_GAP, room if BeastCasting.fits(one) and BeastCasting.fits(other) else room * ELBOW_SHARE)
 
