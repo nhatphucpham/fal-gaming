@@ -4,7 +4,7 @@ extends SceneTree
 # holds the sound (bus silent, players paused), showing gives the sound
 # back at once and unpauses one frame later, the player's own mute and an
 # earlier pause survive, a phone's pause notification hides while a lost
-# desktop focus does not, and battles hold full frame rate against power
+# desktop focus does not, and films hold full frame rate against power
 # saving. Leaves the tree, the mute and low processor mode as it found them.
 
 
@@ -109,11 +109,11 @@ func _check_power_switch() -> bool:
 	var second := RefCounted.new()
 	AppLifecycleService.hold_full_frame_rate(first, true)
 	AppLifecycleService.hold_full_frame_rate(second, true)
-	ok = _expect(not OS.low_processor_usage_mode, "a battle should turn power saving off") and ok
+	ok = _expect(not OS.low_processor_usage_mode, "a playing film should turn power saving off") and ok
 	AppLifecycleService.hold_full_frame_rate(first, false)
 	ok = _expect(not OS.low_processor_usage_mode, "power saving should wait for every holder") and ok
 	AppLifecycleService.hold_full_frame_rate(second, false)
-	ok = _expect(OS.low_processor_usage_mode, "power saving should come back after the battle") and ok
+	ok = _expect(OS.low_processor_usage_mode, "power saving should come back after the film") and ok
 	_app.is_power_saving_wanted = false
 	return _expect(not OS.low_processor_usage_mode, "power saving should stay off when not wanted") and ok
 

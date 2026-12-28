@@ -33,12 +33,6 @@ static func set_film(film: FilmSound) -> void:
 		AudioService.instance.film = film
 
 
-## Battle speed 1, 2 or 4: effects pitch up a little with it.
-static func set_battle_speed(speed: int) -> void:
-	if AudioService.instance != null:
-		AudioService.instance.battle_speed = speed
-
-
 static func is_muted() -> bool:
 	return AudioService.instance != null and AudioService.instance.is_muted()
 

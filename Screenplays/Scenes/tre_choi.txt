@@ -1,0 +1,10 @@
+Tên: Trẻ con chơi đùa
+Nhân vật Bé Đậu: bé gái
+Nhân vật Cu Tí: bé trai, tóc trái đào
+
+Cảnh (Trẻ con chơi đùa): làng quê, ngày, hoa rơi
+Bé Đậu đứng sẵn chỗ -35
++ Cu Tí đứng sẵn chỗ 35
+Bé Đậu nhảy
+Cu Tí (vui): Chị ơi, đợi em với!
+Chờ: 0.5

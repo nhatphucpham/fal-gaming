@@ -1,9 +1,9 @@
 # Build and test
 
-Gameplay code is C++ in a GDExtension, so the native library must be built
+Part of the code is C++ in a GDExtension, so the native library must be built
 before Godot opens or imports the project. Without it Godot logs that
-`res://falemag.gdextension` cannot be loaded and that the `SimClock` class is
-missing, and the node loads as an unknown node.
+`res://falemag.gdextension` cannot be loaded and that the `ShapeCanvas` class is
+missing, and no figure is drawn.
 
 ## Requirements
 
@@ -81,43 +81,11 @@ MSYS2's MinGW), and Linux, where it builds the `.so` and looks for
 install it (a system Python that blocks pip) it suggests the package manager
 or a virtual environment.
 
-After building, run the editor import, `Tests/smoke_test.gd`,
-`Tests/battle_test.gd`, `Tests/battle_api_test.gd`, `Tests/skill_test.gd`,
-`Tests/passive_test.gd`, `Tests/sandbox_test.gd`, `Tests/run_test.gd`,
-`Tests/run_flow_test.gd`, `Tests/formation_test.gd`, `Tests/synergy_test.gd`,
-`Tests/formation_battle_test.gd`, `Tests/synergy_ui_test.gd`,
-`Tests/epiphany_test.gd`, `Tests/boss_test.gd`, `Tests/cutscene_test.gd`,
-`Tests/audio_test.gd`, `Tests/character_viewer_test.gd`, `Tests/unit_pose_test.gd`,
-`Tests/pose_animator_test.gd`, `Tests/pose_cast_test.gd`,
-`Tests/pose_stone_test.gd`, `Tests/voice_test.gd`, `Tests/film_test.gd`,
-`Tests/perf_budget_test.gd`, `Tests/idle_frames_test.gd`,
-`Tests/app_lifecycle_test.gd`, the tactics tests
-(`Tests/tactics_test.gd`, `Tests/tactics_squad_test.gd`,
-`Tests/tactics_fuzz_test.gd`, `Tests/tactics_query_test.gd`,
-`Tests/tactics_incident_test.gd`, `Tests/tactics_vision_test.gd`,
-`Tests/tactics_roster_test.gd`, `Tests/tactics_world_test.gd`,
-`Tests/tactics_site_test.gd`,
-`Tests/tactics_objective_test.gd`,
-`Tests/tactics_screen_test.gd`, `Tests/tactics_screen_sync_test.gd`,
-`Tests/tactics_screen_input_test.gd`, `Tests/tactics_brain_test.gd`,
-`Tests/tactics_feel_test.gd`, `Tests/mesh_canvas_test.gd`) and `Tests/muster_test.gd` as shown in the
-README. Tests that touch the
-settings file point `RunSettings.path` at `user://settings_test.json`, so
-the player's mute and preparation time are left alone.
-The run test checks the rules of a run (`RunState`, the shop, merges, the
-save) without any screen; the run flow test plays stage 1 through the real
-screens, from Main's new run to stage 2's preparation (see
-[Run](systems/run.md)). The run flow test points `RunSave.path` at
-`user://run_save_test.json` and deletes that file at the end, so a run
-saved on the same machine is left alone.
-The sandbox test drives the sandbox screen headless through the functions its
-gestures call and plays one battle to the end (see
-[Board](systems/board.md)). The smoke test checks that the
-extension is loaded, that the main scene contains a `SimClock`, and that it
-ticks as expected. The battle tests load `Data/catalog.tres` and run short
-battles headless (see [Battle](systems/battle.md)); the first prints the
-length of a sample 8v8 battle, the second prints the errors it provokes on
-purpose.
+After building, run the editor import and every `Tests/*_test.gd` as shown in
+the README; `Tests/mcp_server_test.py` runs with Python. What each test covers
+is in the page of its system. Tests that touch the settings file point
+`AppSettings.path` at `user://settings_test.json`, and those that write scripts
+have a folder of their own, so the user's are left alone.
 
 The first import of a fresh checkout loads the extension mid-scan, and Godot
 4.7.2 then crashes on exit (exit code 134). Running the import again
@@ -126,8 +94,8 @@ succeeds. CI avoids it by writing
 
 CI builds debug and release libraries for Linux x86_64, Windows x86_64,
 Android arm64 and arm32, and the web (wasm32 without threads), and uploads
-them as workflow artifacts. It then runs the import, the smoke, battle,
-sandbox, run and run flow tests with the Linux library, and checks that the Android and Web
+them as workflow artifacts. It then runs the import and the
+tests with the Linux library, and checks that the Android and Web
 exports contain theirs.
 After the tests it runs the performance probe twice, headless and under a
 virtual display (`xvfb-run`, Mesa's software OpenGL), each time with
@@ -139,8 +107,7 @@ These checks do not replace testing an exported build on the target device.
 
 ## Performance probe
 
-`Tools/perf_probe.gd` plays the studio, the title, a full stage-11 preparation and that
-battle at x1 and x4, and prints per scene the CPU time per frame, redraws,
+`Tools/perf_probe.gd` opens the studio and plays its sample, and prints per scene the CPU time per frame, redraws,
 draw calls, frames drawn, nodes and memory. It is a separate command, not
 part of `Tools/build_and_test.sh` or `.bat`; run it before and after a change
 and put both numbers in the pull request:
@@ -153,32 +120,9 @@ xvfb-run -a -s "-screen 0 400x700x24" godot --rendering-driver opengl3 --audio-d
 What each number means, the budget and its rules are in
 [Performance](systems/performance.md).
 
-## Soldier probe
+## CI
 
-`Tools/tactics_brain_probe.gd` plays seeded river crossings (side A
-scripted with random squads and orders, incidents on, side B the AI) and
-prints, per side, the soldiers lost per battle and the share of soldier
-attacks that killed or dealt more than they took
-(see [Tactics](systems/tactics.md), Soldiers). Run it before and after a
-change to the soldiers' rules or `Data/Tactics/Rules/tactics_rules.tres`:
-
-```
-godot --headless --path . --script res://Tools/tactics_brain_probe.gd -- --battles=200 [--scenario=night_raid] [--policy=idle] [--no-fog]
-```
-
-## Balance bot
-
-`Tools/run_bot.gd` plays whole runs with a simple greedy player and prints
-the win rate of each stage and of the run, to check the stage table after a
-change to `Data/Stages/` or `Data/Rules/run_rules.tres`:
-
-```
-godot --headless --path . --script res://Tools/run_bot.gd -- 300 1
-```
-
-The arguments are the number of runs, the first seed and, optionally,
-`verbose`. `Tools/`, `Tests/` and `Scenes/Dev/` (developer pages such as
-the voice demo) are left out of every export preset.
+`Tools/`, `Tests/` and `Scenes/Dev/` are left out of every export preset.
 
 CI runs once per commit: on pull requests, and on pushes to `master`. A
 branch without a pull request is not built. A newer commit on a pull request
@@ -222,8 +166,7 @@ are in [Stage](systems/stage.md).
 Put shared engine glue in `Native/src/` and each system in its own folder,
 `Native/src/<system>/` (SConstruct compiles `Native/src/*.cpp` and
 `Native/src/*/*.cpp`). Register each class in
-`Native/src/register_types.cpp`, and rebuild. Keep simulation files free of
-Godot headers so they build and replay without the engine. Use
+`Native/src/register_types.cpp`, and rebuild. Use
 `GDREGISTER_RUNTIME_CLASS` for nodes that should not run inside the editor.
 `Native/` holds a `.gdignore` so Godot does not import it.
 
@@ -264,7 +207,7 @@ without a custom Gradle build. Choices made to keep it light:
 - The screen is held in portrait (`display/window/handheld/orientation`),
   uses immersive mode, and stretches with `aspect="expand"` so tall phone
   screens get more spacing instead of black bars.
-- The `INTERNET` permission is on for online play and the TTS service.
+- The `INTERNET` permission is on for the TTS service.
 
 Before the GDExtension was added, a debug export was about 28 MB and a
 release export about 26 MB; almost all of it is the engine library, and the
@@ -290,7 +233,7 @@ release build needs your own keystore through the matching
 
 CI exports a debug APK on every run and uploads it as the
 `falemag-android-debug` artifact, kept for seven days. It proves the preset
-exports; it does not run the game. Install the APK on a real low-end phone
+exports; it does not run the app. Install the APK on a real low-end phone
 (`adb install -r Falemag.apk`) to check performance.
 
 ### Native libraries
@@ -303,7 +246,7 @@ without a Gradle build. In CI the `android` job downloads the
 
 ## Web
 
-The `Web` preset is the quickest way to try the game on a phone, including
+The `Web` preset is the quickest way to try the app on a phone, including
 iPhone, where APKs do not install. Choices:
 
 - **No threads** (`variant/thread_support=false`). The page runs without the

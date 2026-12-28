@@ -58,7 +58,7 @@ func _on_speak() -> void:
 	_status.text = "Cached." if line.done else "Generating..."
 	var stream := await line.wait()
 	if stream == null:
-		_status.text = "No voice (%s). The game shows the text only." % line.error
+		_status.text = "No voice (%s). The app shows the text only." % line.error
 		return
 	_status.text = "%.1f s of audio, ready after %d ms." % [
 			stream.get_length(), Time.get_ticks_msec() - started]

@@ -29,16 +29,15 @@ func _init(title: String, groups: Array[Group], selected: Variant) -> void:
 			continue
 		if group.title != "":
 			body.add_child(StudioKit.make_label(group.title))
-		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override(&"h_separation", StudioKit.GAP)
-		flow.add_theme_constant_override(&"v_separation", StudioKit.GAP)
+		var flow := StudioKit.make_flow()
 		body.add_child(flow)
 		for phrase: String in group.choices:
-			flow.add_child(_make_choice(phrase, group.choices[phrase], selected))
+			flow.add_child(make_choice(phrase, group.choices[phrase], selected, _choose))
 
 
-func _make_choice(phrase: String, value: Variant, selected: Variant) -> PressButton:
-	var button := StudioKit.make_chip(phrase, typeof(value) == typeof(selected) and value == selected, _choose.bind(value))
+## The button of one choice; `choose` gets its value.
+static func make_choice(phrase: String, value: Variant, selected: Variant, choose: Callable) -> PressButton:
+	var button := StudioKit.make_chip(phrase, typeof(value) == typeof(selected) and value == selected, choose.bind(value))
 	if value is Color and (value as Color).a > 0.0:
 		var box := StudioTheme.make_box(value, 38, 24)
 		if button.theme_type_variation == &"ChosenChip":

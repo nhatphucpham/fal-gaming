@@ -184,7 +184,7 @@ func _voice(play: Screenplay) -> void:
 	if _saying != play or not is_inside_tree():
 		return
 	if voices.is_empty():
-		_say(VoiceSheet.invite(service), true)
+		_say(SettingsSheet.invite(service), true)
 		_can_mend_voice = true
 		return
 	_say("")
@@ -256,9 +256,7 @@ func _fill_actions() -> void:
 	_chips.clear()
 	for group: ActionPreview.Group in preview.list_groups():
 		body.add_child(StudioKit.make_label(group.title))
-		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override(&"h_separation", StudioKit.GAP)
-		flow.add_theme_constant_override(&"v_separation", StudioKit.GAP)
+		var flow := StudioKit.make_flow()
 		body.add_child(flow)
 		for phrase: String in group.cues:
 			var shown := group.cues[phrase]
@@ -400,7 +398,7 @@ func _get_cast() -> Array[ScreenplayActor]:
 
 func _on_status_input(event: InputEvent) -> void:
 	if _can_mend_voice and StudioKit.is_tap(event):
-		var sheet := VoiceSheet.new()
+		var sheet := SettingsSheet.new()
 		sheet.closed.connect(func() -> void: show_cue(cue))
 		_open_page(sheet)
 

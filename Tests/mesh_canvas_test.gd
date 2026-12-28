@@ -6,11 +6,8 @@ extends SceneTree
 # antialiased, the soft edges fading to clear), a closed outline mitres its
 # corners onto the shape's corners pushed out by half the width, a thin
 # shape is never thinner than 1 px, and commit() empties the recording.
-# A token from TacticsPainter records into one canvas. Dashed lines and
-# multilines draw like CanvasItem's, open()/finish() serve both a canvas
-# item and a MeshCanvas, and the shared painters (IconPainter, UnitPainter's
-# pips and ring) record into one. Checks return true
-# only when every step succeeded.
+# Dashed lines and multilines draw like CanvasItem's, and open()/finish()
+# serve both a canvas item and a MeshCanvas.
 
 
 func _initialize() -> void:
@@ -22,8 +19,8 @@ func _initialize() -> void:
 
 
 func _run() -> bool:
-	return _check_shapes() and _check_line() and _check_outline() and _check_commit() and _check_token() \
-		and _check_dashes() and _check_multiline() and _check_open() and _check_painters()
+	return _check_shapes() and _check_line() and _check_outline() and _check_commit() \
+		and _check_dashes() and _check_multiline() and _check_open()
 
 
 func _fail(message: String) -> bool:
@@ -113,13 +110,6 @@ func _check_commit() -> bool:
 	return true
 
 
-func _check_token() -> bool:
-	var canvas := MeshCanvas.new()
-	TacticsPainter.draw_token(canvas, Vector2.ZERO, 0, true, &"class.sword", false)
-	if canvas.get_triangle_count() == 0:
-		return _fail("a leader token should record its shapes into the canvas")
-	return true
-
 
 # A dashed line is whole dashes (a quad each, two triangles) with gaps as
 # long, both ends dashes when aligned; it stays on the line.
@@ -180,21 +170,6 @@ func _check_open() -> bool:
 		return _fail("finish() on a CanvasItem should commit and clear")
 	return true
 
-
-# The shared painters record into a MeshCanvas instead of drawing.
-func _check_painters() -> bool:
-	for kind: StringName in [&"coin", &"supply", &"morale", &"level", &"troops", &"tent", &"bow", &"lantern"]:
-		var canvas := MeshCanvas.new()
-		IconPainter.draw(canvas, kind, Vector2.ZERO, 32.0)
-		if canvas.get_triangle_count() == 0:
-			return _fail("the %s icon should record into a MeshCanvas" % kind)
-	var pips := MeshCanvas.new()
-	UnitPainter.draw_star_pips(pips, Vector2.ZERO, 3)
-	var ring := MeshCanvas.new()
-	UnitPainter.draw_ring(ring, Vector2.ZERO, Vector2(28, 9), Color.BLUE, 0.5)
-	if pips.get_triangle_count() == 0 or ring.get_triangle_count() == 0:
-		return _fail("star pips and the ring should record into a MeshCanvas")
-	return true
 
 
 func _bounds(canvas: MeshCanvas) -> Rect2:

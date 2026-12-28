@@ -1,14 +1,14 @@
 extends SceneTree
 
 # Headless test of the Audio service (the autoload, reached through Sound):
-# every id of the bank has a stream (71 effects, 4 looping music tracks),
+# every id of the bank has a stream (55 effects, 4 looping music tracks),
 # an unknown id warns once and plays nothing, the 40 ms cooldown and the
 # four-voice limit hold, nothing plays before the web unlock, and mute is
 # saved to the settings file and read back. Settings go to
 # TEST_SETTINGS_PATH, never the player's file.
 
 const TEST_SETTINGS_PATH: String = "user://settings_test.json"
-const EFFECT_COUNT: int = 71
+const EFFECT_COUNT: int = 55
 const MUSIC_COUNT: int = 4
 
 
@@ -26,7 +26,7 @@ var _was_muted: bool = false
 
 
 func _initialize() -> void:
-	RunSettings.path = TEST_SETTINGS_PATH
+	AppSettings.path = TEST_SETTINGS_PATH
 	await process_frame
 	var ok := await _run()
 	if _audio != null:
@@ -62,10 +62,9 @@ func _run() -> bool:
 	return true
 
 
-# 27 effects and 2 music loops, each with a stream; the music loops.
+# The effects and music loops, each with a stream; the music loops.
 func _check_bank() -> bool:
-	var catalog := load("res://Data/catalog.tres") as Catalog
-	var bank := catalog.sounds
+	var bank := load(AudioService.BANK_PATH) as SoundBank
 	if bank == null or not bank.validate().is_empty():
 		push_error("The sound bank is missing or invalid")
 		return false
@@ -155,19 +154,21 @@ func _check_unlock() -> bool:
 # toggle_muted flips mute, mutes the Master bus and writes the settings
 # file; the saved value reads back, and the other setting is kept.
 func _check_mute_saved() -> bool:
-	RunSettings.save_prep_seconds(90)
+	var other := FileAccess.open(AppSettings.path, FileAccess.WRITE)
+	other.store_string(JSON.stringify({"other": 90}))
+	other.close()
 	var muted := Sound.toggle_muted()
-	if not muted or not RunSettings.load_muted() or not AudioServer.is_bus_mute(0) or RunSettings.load_prep_seconds() != 90:
-		push_error("Mute should be on, saved and on the Master bus, with the prep time kept")
+	if not muted or not AppSettings.load_muted() or not AudioServer.is_bus_mute(0) or (JSON.parse_string(FileAccess.get_file_as_string(AppSettings.path)) as Dictionary).get("other") != 90.0:
+		push_error("Mute should be on, saved and on the Master bus, with the other setting kept")
 		return false
 	Sound.play(&"coin")
 	if _audio.count_voices(&"coin") != 0:
 		push_error("Nothing plays while muted")
 		return false
-	if Sound.toggle_muted() or RunSettings.load_muted() or AudioServer.is_bus_mute(0):
+	if Sound.toggle_muted() or AppSettings.load_muted() or AudioServer.is_bus_mute(0):
 		push_error("A second toggle should unmute and save it")
 		return false
-	if FileAccess.file_exists(RunSettings.PATH) and RunSettings.path == RunSettings.PATH:
+	if FileAccess.file_exists(AppSettings.PATH) and AppSettings.path == AppSettings.PATH:
 		push_error("The test must write the test settings file")
 		return false
 	return true

@@ -1,0 +1,10 @@
+Tên: Vào chầu
+Nhân vật Phú hộ Kim: nam, mập, áo gấm, mũ phú hộ
+Nhân vật Khiên binh: nam, khiên, giáp, mũ sắt
+
+Cảnh (Vào chầu): hoàng cung, ngày
+Khiên binh đứng sẵn chỗ 60
+Phú hộ Kim vào từ trái tới chỗ -20
+Phú hộ Kim cúi chào
+Phú hộ Kim: Thảo dân xin ra mắt.
+Chờ: 0.5

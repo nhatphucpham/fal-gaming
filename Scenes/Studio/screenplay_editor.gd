@@ -1,7 +1,7 @@
 class_name ScreenplayEditor
 extends Control
 ## A full-screen page to write a screenplay in. In a browser it is a text
-## box of the page itself, laid over the game, because a phone's own
+## box of the page itself, laid over the app, because a phone's own
 ## keyboard (Vietnamese typing, paste, autocorrect) does not reach a Godot
 ## text box well; its button is on top, where the keyboard does not cover
 ## it. Elsewhere it is a TextEdit.

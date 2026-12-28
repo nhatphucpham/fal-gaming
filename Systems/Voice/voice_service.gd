@@ -4,7 +4,7 @@ extends Node
 ## autoload. Requests are polled and never block a frame; lines baked into
 ## res://Assets/Voice come first, then the cache in user://voice_cache. When
 ## no voice can be had (offline, no key) lines resolve to null at
-## once and the game shows the text only. See Docs/systems/voice.md.
+## once and the app shows the text only. See Docs/systems/voice.md.
 ## [codeblock]
 ## var stream := await Voice.get_line("Ngươi đã phản bội ta.", "Mai Anh").wait()
 ## if stream: $Player.stream = stream; $Player.play()

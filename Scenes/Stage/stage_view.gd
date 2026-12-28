@@ -21,6 +21,8 @@ const GRIP_X: float = 15.0
 const GRIP_TALL: float = 68.0
 ## The top of the head, for its middle: riders sit high.
 const HEAD_ROOM: float = 1.15
+## The same up to the top of hair and helmets.
+const CROWN_ROOM: float = 1.32
 const SCENE_FADE_SEC: float = 0.7
 ## How far a dodge carries someone, in stage units.
 const DODGE_ROOM: float = 30.0
@@ -61,6 +63,10 @@ var _turning: Array[StageActor] = []
 var _line_start: float = 0.0
 var _step_at: float = 0.0
 var _is_ending: bool = false
+## False from rewind(), so on the poster too, until the first step.
+var _is_performing: bool = false
+## Where start_seek() is still going; NAN for nowhere.
+var _seek_to: float = NAN
 ## The fight that is on, or was the last.
 var _fight: StageFight
 
@@ -70,7 +76,7 @@ var _disasters := StageDisasters.new(_backdrop, _crowd)
 var _world := Node2D.new()
 var _troupe := Node2D.new()
 var _fx := StageFx.new()
-var _skill_fx := TacticsSkillFx.new()
+var _skill_fx := SkillFx.new()
 var _weather := StageWeather.new()
 var _shade := Control.new()
 var _screen_fx := StageScreenFx.new()
@@ -107,6 +113,7 @@ func open(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream]
 
 
 func play() -> void:
+	go_on_seeking(INF)
 	_set_playing(timeline != null)
 	_audio.set_paused(false)
 
@@ -152,6 +159,8 @@ func rewind() -> void:
 	_next_placement = 0
 	_scene_count = 0
 	_is_ending = false
+	_is_performing = false
+	_seek_to = NAN
 	_step_at = 0.0
 	_audio.stop()
 	_captions.clear()
@@ -190,30 +199,68 @@ func seek_scene(line_number: int) -> void:
 
 
 ## Goes to any moment, stopped: performs its scene that far without a sound.
-## Costs as many steps as the scene is long by then.
-func seek(to: float) -> void:
-	var line := 0
-	for cue: ScreenplayCue in _play.cues:
-		if cue.kind == ScreenplayCue.SCENE and cue.start <= to:
-			line = cue.line_number
+## Costs as many steps as the scene is long by then; `goes_on` performs only
+## what lies between, when that moment is later in the scene shown. Only for a
+## stage nobody was moved on by hand.
+func seek(to: float, goes_on: bool = false) -> void:
+	start_seek(to, goes_on)
+	go_on_seeking(INF)
+
+
+## The same bit by bit, so that nothing has to wait for a long scene: call
+## go_on_seeking() until it returns true.
+func start_seek(to: float, goes_on: bool = false) -> void:
+	var line := _find_scene_line(to)
+	if not (goes_on and _is_performing and time <= to and _get_scene_line() == line):
+		seek_scene(line)
+		_audio.speak(null)
+	pause()
+	# Short of the end, which is dark.
+	_seek_to = minf(to, timeline.total_seconds - END_FADE_SEC - SEEK_STEP_SEC)
+
+
+func is_seeking() -> bool:
+	return not is_nan(_seek_to)
+
+
+## Performs on for about `budget_msec`; returns whether it is there.
+func go_on_seeking(budget_msec: float) -> bool:
+	if not is_seeking():
+		return true
+	var to := _seek_to
+	var until := Time.get_ticks_msec() + budget_msec
 	var audio := AudioService.instance
 	var was_silent := audio != null and audio.is_silent
 	if audio != null:
 		audio.is_silent = true
-	seek_scene(line)
 	_audio.is_jumping = true
-	_audio.speak(null)
-	# Short of the end, which is dark.
-	to = minf(to, timeline.total_seconds - END_FADE_SEC - SEEK_STEP_SEC)
-	while time < to:
+	while time < to and to - time >= 0.001 and Time.get_ticks_msec() < until:
 		advance(minf(SEEK_STEP_SEC, to - time))
-		if to - time < 0.001:
-			break
 	_audio.is_jumping = false
 	_audio.hold_voice_at(time - _line_start)
 	if audio != null:
 		audio.is_silent = was_silent
 	pause()
+	if to - time < 0.001:
+		_seek_to = NAN
+	return not is_seeking()
+
+
+func _find_scene_line(at: float) -> int:
+	var line := 0
+	for cue: ScreenplayCue in _play.cues:
+		if cue.kind == ScreenplayCue.SCENE and cue.start <= at:
+			line = cue.line_number
+	return line
+
+
+# The heading of the last scene that has begun; 0 for none.
+func _get_scene_line() -> int:
+	var line := 0
+	for cue: ScreenplayCue in _play.cues.slice(0, _next_cue):
+		if cue.kind == ScreenplayCue.SCENE:
+			line = cue.line_number
+	return line
 
 
 # --- By hand ---
@@ -242,6 +289,23 @@ func get_actor_x(actor_name: String) -> float:
 	return _cast[actor_name].position.x
 
 
+## Around an actor on this control, from the ground to above the head; empty
+## for one who is not to be seen.
+func get_actor_rect(actor_name: String) -> Rect2:
+	var actor: StageActor = _cast.get(actor_name)
+	if actor == null or not actor.visible:
+		return Rect2()
+	var half := GRIP_X * actor.get_scale_factor() + actor.puppet.get_extra_length()
+	var tall := maxf(GRIP_TALL * 0.5 * actor.get_scale_factor(), -actor.get_head_y() * CROWN_ROOM)
+	return _world.transform * Rect2(actor.position.x - half, actor.position.y - tall, half * 2.0, tall)
+
+
+## Brings a character to the middle of the frame, until the film goes on.
+func centre_on(actor_name: String) -> void:
+	_camera.x = _cast[actor_name].position.x
+	_show_world()
+
+
 ## Where on the ground a point of this control is, in stage units.
 func get_ground_x(point: Vector2) -> float:
 	return (_world.transform.affine_inverse() * point).x
@@ -264,6 +328,7 @@ func _process(delta: float) -> void:
 
 ## Steps the performance by `delta` seconds.
 func advance(delta: float) -> void:
+	_is_performing = true
 	time += delta
 	_run_due()
 	for actor: StageActor in _cast.values():
@@ -576,7 +641,7 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_later.append([cue.start + 0.6 / speed, func() -> void:
 			_fx.play(&"fx.dust", actor.position)
 			_camera.shake(0.4)])
-	elif StageActions.STRUCK.has(cue.id) and not _is_answer(cue):
+	elif StageActions.STRUCK.has(cue.id) and not timeline.answers.has(cue):
 		# Nobody is seen to strike.
 		StageBlows.play_struck(_fx, actor, cue.id)
 	elif cue.id == &"act.slam":
@@ -611,15 +676,6 @@ func _join_fight(fight: StageFight, cue: ScreenplayCue, actor: StageActor) -> vo
 				if has_actor(name):
 					_cast[name].set_fighting(false)])
 	actor.set_fighting(fight.fighters.has(cue.actor) and cue != fight.last_strike)
-
-
-# Done because of the blow before it, which brings the effects.
-func _is_answer(cue: ScreenplayCue) -> bool:
-	var index := _play.cues.find(cue) - 1
-	# An effect, a sound or a change of face may stand between them.
-	while index > 0 and StageFight.is_aside(_play.cues[index]):
-		index -= 1
-	return index >= 0 and _play.cues[index].answer_id == cue.id and _play.cues[index].target == cue.actor
 
 
 # Where a move that leaves its place and comes back turns round.

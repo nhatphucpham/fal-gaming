@@ -5,7 +5,7 @@
 Speaks dialogue lines with the Falevon TTS service (VieNeu-TTS, an
 OpenAI-compatible `POST /v1/audio/speech` at `https://tts.falevon.com`) and
 keeps every line it gets in a cache. Voice is optional: when a line has no
-voice, the game shows the text only. It does not decide what is said or
+voice, the app shows the text only. It does not decide what is said or
 when; dialogue and cutscenes call it.
 
 ## Layer and files
@@ -22,7 +22,7 @@ when; dialogue and cutscenes call it.
   those of the page of characters), and
   `VoiceStyle` resources (`.tres`) for shared styles (none yet).
 - Developer page: `Scenes/Dev/voice_demo.tscn` (not exported).
-- Depends on: nothing in the game; the network and `user://`.
+- Depends on: nothing in the app; the network and `user://`.
 
 ## Data
 
@@ -76,7 +76,7 @@ default. Only values that differ from the default go in the request body.
 | `volume` | 0.1 to 4 | 1.0 | 0.05 (ours) | Loudness. |
 | `effort` | 0 to 2 | 0 | 0.05 (ours) | 0 normal, 1 raised voice, 2 shouting. |
 
-The server answers a value out of range with 400; clamping means the game
+The server answers a value out of range with 400; clamping means the app
 never sends one.
 
 **Inline tags.** Tags inside the text change the voice from the tag on.
@@ -132,7 +132,7 @@ the cache and the network, so shipped lines work offline and on the web.
 | `prefetch(texts: Array[String], voice := "", style: VoiceStyle = null)` | method | Fetches lines in the background, behind every spoken line. |
 | `cache_key(text, voice := "", style: VoiceStyle = null) -> String` | method | The cache file name of a line. |
 | `VoiceService.normalize(text) -> String`, `VoiceService.display_text(text) -> String` | static | The text as it is sent; the text as it is shown (tags removed). |
-| `save_api_key(key, path := CONFIG_PATH) -> bool` | method | Keeps the person's key in `voice.cfg` and uses it (the studio's `VoiceSheet`). |
+| `save_api_key(key, path := CONFIG_PATH) -> bool` | method | Keeps the person's key in `voice.cfg` and uses it (the studio's `SettingsSheet`). |
 | `get_problem() -> String` | method | Why no new line can be voiced now, one of the errors below; empty when one can. |
 | `is_online() -> bool`, `pending_count() -> int`, `clear_cache()`, `load_config(path)` | methods | `pending_count` includes prefetches waiting out a 429; `load_config` also lets voice try again after a refused key or an outage. |
 | `online_changed(online: bool)` | signal | The service went offline or came back; never the same value twice in a row. |
@@ -287,6 +287,6 @@ godot --headless --path . --script res://Tests/voice_test.gd
   names the page's origin in its CORS headers. Until the running service does
   (`VIENEU_CORS_ORIGINS` in VieNeu-TTS), web builds get voice only from
   bundled and cached lines and a request ends as `offline`.
-- **Key exposure.** A key built into a released game can be extracted, so
+- **Key exposure.** A key built into a released app can be extracted, so
   a public release should ship baked lines in `res://Assets/Voice` or call
   the service through a proxy that holds the key.

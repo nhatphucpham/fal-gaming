@@ -152,6 +152,14 @@ static func make_rows() -> VBoxContainer:
 	return rows
 
 
+## Children beside each other, and below where the row is full.
+static func make_flow(gap: int = GAP) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override(&"h_separation", gap)
+	flow.add_theme_constant_override(&"v_separation", gap)
+	return flow
+
+
 static func is_tap(event: InputEvent) -> bool:
 	var button := event as InputEventMouseButton
 	return button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT
