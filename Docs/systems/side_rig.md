@@ -465,7 +465,9 @@ lights held in a closed hand and off the face,
 a thrown spear, effects that come
 and end, a brush that stays on the paper, every outfit, hair and hat of every
 wardrobe, with armour and for every people. `-- --body=OLD_MAN`
-tests one body, `-- --body=NONE` the rest, so they can run side by side.
+tests one body, `-- --body=NONE` the rest, so they can run side by side. CI
+tries every body on `master` but only one on most pull requests (see
+[Build](../build.md#ci)).
 
 `Tests/side_casting_test.gd`: which body, clothes, weapon and hat the words of
 a script give, that any single word of the vocabulary gives a figure, and

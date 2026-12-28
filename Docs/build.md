@@ -92,7 +92,7 @@ The first import of a fresh checkout loads the extension mid-scan, and Godot
 succeeds. CI avoids it by writing
 `res://falemag.gdextension` to `.godot/extension_list.cfg` before importing.
 
-CI builds debug and release libraries for Linux x86_64, Windows x86_64,
+A full CI run (see [CI](#ci)) builds debug and release libraries for Linux x86_64, Windows x86_64,
 Android arm64 and arm32, and the web (wasm32 without threads), and uploads
 them as workflow artifacts. It then runs the import and the
 tests with the Linux library, and checks that the Android and Web
@@ -123,6 +123,17 @@ What each number means, the budget and its rules are in
 ## CI
 
 `Tools/`, `Tests/` and `Scenes/Dev/` are left out of every export preset.
+
+A pull request gets a short run: the Linux library, the import, the tests and
+the performance probe. `side_combination_test.gd`, by far the slowest test,
+tries only one body there (`BODIES` in the `godot` job). The full run adds the other
+bodies, the Windows, Android and web libraries, the film on Windows and the
+exports. It runs on `master`, on a pull request that touches C++, the export
+presets or the film export (`FULL_PATHS` in the `scope` job), and by hand on
+any branch: **Actions > CI > Run workflow**. So a mistake in another body can
+show up only after the merge: look at the run on `master`, or run
+`Tests/side_combination_test.gd` with `-- --body=` for the bodies a change
+touches.
 
 CI runs once per commit: on pull requests, and on pushes to `master`. A
 branch without a pull request is not built. A newer commit on a pull request
@@ -233,7 +244,7 @@ one named by `GODOT_ANDROID_KEYSTORE_DEBUG_PATH`, `_USER` and `_PASSWORD`. A
 release build needs your own keystore through the matching
 `GODOT_ANDROID_KEYSTORE_RELEASE_*` variables; never commit a keystore.
 
-CI exports a debug APK on every run and uploads it as the
+A full CI run exports a debug APK and uploads it as the
 `falemag-android-debug` artifact, kept for seven days. It proves the preset
 exports; it does not run the app. Install the APK on a real low-end phone
 (`adb install -r Falemag.apk`) to check performance.
@@ -264,7 +275,7 @@ iPhone, where APKs do not install. Choices:
 - It is a progressive web app: on iPhone, **Share > Add to Home Screen**
   opens it full screen in portrait (`progressive_web_app/orientation`).
 
-CI exports a release build on every run and uploads it as the `falemag-web`
+A full CI run exports a release build and uploads it as the `falemag-web`
 artifact. On pushes to `master` the `pages` job publishes it to
 <https://nhatphucpham.github.io/fal-gaming/>. This needs **Settings > Pages >
 Source: GitHub Actions** turned on once in the repository.
