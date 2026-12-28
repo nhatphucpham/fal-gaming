@@ -24,13 +24,33 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: anyone can ride a brown, white or black horse ("cưỡi ngựa trắng") with
   their own body, clothes and weapon.
 - Films: the strong man's spear "chí mạng" now calls up its tiger of flame.
+- Xưởng phim: drag a character on the picture, or from the names below it, to
+  where they should stand; the script is written for you ("chỗ 25"). Drag the
+  dots of the commands, the scenes or the timeline to put them at another side,
+  and their edge to change their size; the studio remembers it. Undo takes a
+  change back.
+- The studio's picture has smooth outlines instead of jagged ones.
+- A button beside the film's name changes its frame: tall 9:16, wide 16:9 or
+  square. A new film starts in the frame of the one before.
+- Xưởng phim is now laid out like a film studio: a timeline shows the whole
+  film, its scenes and when people speak, act, and sounds play; tap a scene to
+  go there. New controls: scene back and on, replay, sound, a large picture,
+  and on a computer the keyboard (space, arrows). A wide window has the
+  commands on the left and the list of scenes on the right. The studio is
+  bright, with small type, and its tools are icons; rest the mouse on one to
+  read what it does.
+- "Phim của bạn" lists every film with its scenes and characters.
+- Room for templates, JSON import, files for agents and film export; these
+  buttons say so until they are ready.
+- A loading screen of our own, a film's countdown, in place of Godot's logo,
+  also on the web page, and an app icon.
 - Xưởng phim (studio), now the first screen: characters perform a script
   written in plain Vietnamese, with 75 actions, 11 moods, 20 effects, 5
   skills, 12 places, weather, camera, music, subtitles and voices whose
   words move the mouth. Pick a script, play it, edit it on the spot, and
   read what the studio did not understand, line by line. "Trò chơi" opens
   the games.
-- Xưởng phim: "Sửa kịch bản" writes a film by choosing instead of typing a
+- Xưởng phim: "Kịch bản" writes a film by choosing instead of typing a
   grammar: characters, scenes in order, and in each scene its lines, actions
   between characters, narration, sounds, music, camera, effects, title cards
   and pauses. A small stage shows every step at once; steps and scenes move
@@ -198,6 +218,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 - Films: riders are the same side-view figures as everyone else, on a horse of
   their own; the camera leaves room for a horse, and figures are drawn faster.
+- The studio has new colours, icons, switches and the Be Vietnam Pro font, made
+  for Vietnamese. On a computer the window opens wide, 1280 x 720.
 - Films: every side-view figure has a newly drawn head and neck, the same
   proportions from the side, three quarters, front and back; robes, girls' coats and
   old women's coats close round the legs; the far arm is slimmer when a
@@ -213,6 +235,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- The title on a film's poster no longer drops over the characters' legs when the
+  picture changes size.
 - Shop cards: a long unit name ("Trường Thương Vệ", "Phong Pháp Sư") no
   longer runs under the cost coin or off the card; it breaks into two
   lines.

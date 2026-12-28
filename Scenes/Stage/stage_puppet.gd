@@ -16,6 +16,8 @@ const SMALL_SCALE: float = 0.8
 ## 1 looks right, -1 left.
 var facing: float = 1.0
 var body_scale: float = 1.0
+## Slow changes of colour, stepped by the actor.
+var fades := StageFades.new()
 
 
 ## The puppet that suits the look of a screenplay's actor.
@@ -177,4 +179,4 @@ func turn_to_stone(figure: CanvasItem, is_stone: bool) -> void:
 		stone.shader = STONE_SHADER
 		stone.set_shader_parameter(&"amount", 0.0)
 		figure.material = stone
-	create_tween().tween_property(figure.material, "shader_parameter/amount", 1.0 if is_stone else 0.0, STONE_SEC)
+	fades.start(figure.material, ^"shader_parameter/amount", 1.0 if is_stone else 0.0, STONE_SEC)
