@@ -35,7 +35,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 - Films: each of the thirteen props that can be held has its own way of being
   held, with real hands round it, from every side and from above. Whoever has
-  a weapon or a cane holds it in the other hand.
+  a weapon or a cane holds it in the other hand. Whoever points or wipes their
+  tears does so with a free hand, and who falls drops what they had.
 - "mũ vương miện" is of gold with pearls, whatever the clothes are.
 - Women's skirts seen from behind cover the seat when the woman sits.
 - Films: an angry character goes red in the face, with one or two small veins,
@@ -56,6 +57,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Women no longer have a stray wisp of hair floating above their heads.
 - The web page no longer goes back to an older version for a while when two
   changes are merged shortly after one another.
 - The studio takes much less memory, most of all in the browser: the forest,

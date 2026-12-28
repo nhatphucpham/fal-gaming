@@ -169,6 +169,11 @@ static func is_held(s: SideSubject) -> bool:
 	return s.v[SidePose.PROP] > 0.0 and _is_free(s)
 
 
+## Whether that one keeps the far hand busy too.
+static func takes_both(prop: int) -> bool:
+	return prop == Held.RICE or prop == Held.SHEET or SideReading.is_read(prop)
+
+
 # A weapon in the near hand leaves no room; a cane that stands alone does.
 static func _is_free(s: SideSubject) -> bool:
 	return (not s.has_spear or s.v[SidePose.LOOSE] > 0.0) and s.v[SidePose.SHEATHED] > 0.0

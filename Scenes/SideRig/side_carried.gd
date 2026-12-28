@@ -11,11 +11,22 @@ extends RefCounted
 const FREE_PER_SEC: float = 4.0
 const USE_PER_SEC: float = 1.7
 const CHANGE_PER_SEC: float = 3.0
+const FALL_PER_SEC: float = 2.4
 ## Upper arm and forearm, near and far: 0 hangs down, 90 points ahead.
 const HAND_ARM := Vector2(12.0, 74.0)
 const HUG_ARMS: Array[Vector2] = [Vector2(-6.0, 88.0), Vector2(24.0, 104.0)]
-## Clips in which nobody can hold on to a thing with their arms.
-const LET_GO: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back", &"clip.collapse"]
+## Clips in which somebody goes down: what is in their hands falls to the
+## ground once they do, and is picked up after it.
+const LET_GO: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back", &"clip.collapse", &"clip.child_trip"]
+## Clips that need no hand: whoever has a thing in their hands holds on to it.
+const HOLD_ON: Array[StringName] = [
+	&"clip.nod", &"clip.look", &"clip.shake_head", &"clip.turn_us", &"clip.turn_side", &"clip.turn_back",
+	&"clip.hit", &"clip.hit_back", &"clip.hit_belly", &"clip.hit_face", &"clip.stagger",
+	&"clip.shock", &"clip.gasp", &"clip.cower", &"clip.huddle", &"clip.shiver", &"clip.tremble", &"clip.wounded",
+	&"clip.grieve", &"clip.hungry", &"clip.child_sulk", &"clip.child_hide",
+	&"clip.kneel", &"clip.kneel_both", &"clip.sit", &"clip.seated", &"clip.sit_table", &"clip.at_table", &"clip.leave_table",
+	&"clip.rise", &"clip.get_up", &"clip.jump", &"clip.dodge", &"clip.child_hop", &"clip.child_jump", &"clip.child_spin",
+]
 
 var id: StringName
 var row: PropCatalog.Row
@@ -23,7 +34,11 @@ var hold_id: StringName
 var look: PropLook
 ## The hand that has it, SideRig.NEAR or FAR.
 var side: int = SideRig.NEAR
-var _has_weapon: bool = false
+var _is_spare: bool = false
+## How far it has fallen from where it was let go, 0..1, and how it was held
+## then, in the ground's space.
+var _fallen: float = 0.0
+var _let_go: SideHeld
 ## 1 once it is held as the free hands allow, less while it changes hands.
 var _changed: float = 1.0
 ## On its way to the hands that already reach for it: shown by whoever moves
@@ -67,20 +82,27 @@ func is_behind(s: SideSubject) -> bool:
 func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float) -> void:
 	var v := shown.v
 	var has_weapon := v[SidePose.SHEATHED] <= 0.0 or (v[SidePose.HOLD] > 0.0 and v[SidePose.LOOSE] <= 0.0)
-	side = SideRig.FAR if has_weapon else SideRig.NEAR
-	if has_weapon != _has_weapon and _weights[0] + _weights[1] > 0.0:
+	var is_telling := is_gesturing and not HOLD_ON.has(clip_id) and (not LET_GO.has(clip_id) or clip_id == &"clip.faint")
+	var is_loose := _is_solved() and LET_GO.has(clip_id) and _is_down(v, clip_id)
+	_fallen = move_toward(_fallen, float(is_loose), delta * (FALL_PER_SEC if is_loose else FREE_PER_SEC))
+	# A book or a bowl of rice takes the other hand as well.
+	var is_full := not has_weapon and SideProps.takes_both(int(v[SidePose.PROP]))
+	# In the arms it stays with the far one while the near one tells something;
+	# out of the hands it goes over to the far one.
+	var is_spare := has_weapon or (is_telling and _is_solved() and not _stays_with_far_hand())
+	side = SideRig.FAR if is_spare else SideRig.NEAR
+	if is_spare != _is_spare and _weights[0] + _weights[1] > 0.0:
 		_changed = 0.0
 	_changed = move_toward(_changed, 1.0, delta * CHANGE_PER_SEC)
-	_has_weapon = has_weapon
+	_is_spare = is_spare
 	_use = move_toward(_use, use_goal, delta * USE_PER_SEC)
 	_beat = _beat + delta if _use >= 1.0 else 0.0
 	for arm: int in 2:
-		var is_needed := not is_on_back() and (arm == side or ((hold_id == PropCatalog.HUG or _is_solved()) and not has_weapon))
-		if LET_GO.has(clip_id):
+		var is_needed := not is_on_back() and (arm == side or ((hold_id == PropCatalog.HUG or _is_solved()) and not is_spare))
+		if is_loose or (is_full and hold_id != PropCatalog.HUG) or (LET_GO.has(clip_id) and not _is_solved()):
 			is_needed = false
-		elif is_gesturing:
-			# In the arms it stays with the far one while the near one gestures.
-			is_needed = is_needed and hold_id == PropCatalog.HUG and arm == SideRig.FAR and v[SidePose.TWO] < 0.5
+		elif is_telling:
+			is_needed = is_needed and arm == SideRig.FAR and (is_spare or _stays_with_far_hand()) and (not has_weapon or v[SidePose.TWO] < 0.5)
 		_weights[arm] = move_toward(_weights[arm], float(is_needed), delta * FREE_PER_SEC)
 		if _is_solved():
 			if _weights[arm] > 0.5:
@@ -102,6 +124,22 @@ func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float)
 			v[SidePose.KF] = lerpf(v[SidePose.KF], 1.0, weight)
 		elif has_weapon:
 			v[SidePose.TWO] = lerpf(v[SidePose.TWO], 0.0, weight)
+
+
+# In the arms: the far one is enough for a while.
+func _stays_with_far_hand() -> bool:
+	return hold_id == PropCatalog.HUG and (not _is_solved() or SideHold.get_hold(id, SideHold.CARRIED).hands[SideRig.FAR] != null)
+
+
+static func _is_down(v: PackedFloat32Array, clip_id: StringName) -> bool:
+	const LOW: float = 36.0
+	const TURNED: float = 15.0
+	return clip_id == &"clip.knocked_back" or v[SidePose.HY] < LOW or absf(v[SidePose.ROT]) > TURNED
+
+
+## Whether it lies on the ground or is on its way there or back.
+func is_loose() -> bool:
+	return _fallen > 0.0 and not is_on_back()
 
 
 # Drawn with real hands in space; on the back there are none.
@@ -126,10 +164,18 @@ func solve(frame: SideFrame) -> SideHeld:
 	var is_hanging := SideHold.get_hold(id, SideHold.CARRIED).is_hanging
 	var swing_deg := _swing if is_hanging else 0.0
 	var use := smoothstep(0.0, 1.0, _use)
-	var held := SideHeld.new(id, use, frame, swing_deg, _beat, _has_weapon)
+	var held := SideHeld.new(id, use, frame, swing_deg, _beat, _is_spare)
 	if _changed < 1.0:
-		held.come_from(SideHeld.new(id, use, frame, swing_deg, _beat, not _has_weapon), smoothstep(0.0, 1.0, _changed))
+		held.come_from(SideHeld.new(id, use, frame, swing_deg, _beat, not _is_spare), smoothstep(0.0, 1.0, _changed))
+	if _fallen > 0.0:
+		held.fall_from(_let_go, _fallen, frame)
 	return held
+
+
+## Remembers how it is held, for the moment it is let go.
+func remember(frame: SideFrame) -> void:
+	if _fallen <= 0.0:
+		_let_go = frame.held.copy_on_ground(frame)
 
 
 ## What hangs from a hand lags behind it and swings out.
@@ -219,4 +265,4 @@ static func _is_from_above(s: SideSubject) -> bool:
 
 
 func _is_shown(s: SideSubject) -> bool:
-	return not is_coming and not (hold_id == PropCatalog.HAND and SideProps.is_held(s))
+	return not is_coming and not (hold_id == PropCatalog.HAND and SideProps.is_held(s) and not (_is_spare and _is_solved() and not SideProps.takes_both(int(s.v[SidePose.PROP]))))

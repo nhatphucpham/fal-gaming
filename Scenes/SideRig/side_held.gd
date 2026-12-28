@@ -37,13 +37,15 @@ var hands: Array[Hand] = [null, null]
 
 
 ## `share` 0: as it is carried, 1: as it is used. `swing` in degrees.
-## `is_spare`: only the far hand is free for it.
+## `is_spare`: only the far hand is free for it. Without a frame it is empty.
 func _init(id: StringName, share: float, frame: SideFrame, swing: float, beat: float, is_spare: bool = false) -> void:
 	const UP_THE_CHEST: float = 0.36
 	const USUAL_REACH: float = 29.5
 	const BELLY: float = 5.5
 	const TALL: float = 25.0
 	const STEEP: float = 0.45
+	if frame == null:
+		return
 	var build := SideHold.get_build(frame.body)
 	var first := SideHold.get_hold(id, SideHold.CARRIED, build, is_spare)
 	var last := SideHold.get_hold(id, SideHold.USED, build, is_spare)
@@ -169,24 +171,39 @@ func _play(beat: float) -> void:
 
 
 ## Brings the whole thing so near that both hands get to their places on it.
+## A hand on its way to it or off it has as much of a say as it has of it.
 func come_within_reach(shoulders: PackedVector3Array, body: SideBody) -> void:
+	var weights := Vector2(hands[0].weight if hands[0] != null else 0.0, hands[1].weight if hands[1] != null else 0.0)
+	var lesser := SideRig.NEAR if weights[SideRig.NEAR] < weights[SideRig.FAR] else SideRig.FAR
+	var share := weights[lesser] / maxf(weights[1 - lesser], 0.0001)
+	var sides: Array[int] = [1 - lesser]
+	var alone := _find_reach(shoulders, body, sides) if share < 1.0 and weights[1 - lesser] > 0.0 else Vector3.ZERO
+	if share <= 0.0:
+		shift(alone)
+		return
+	sides.append(lesser)
+	shift(alone.lerp(_find_reach(shoulders, body, sides), share))
+
+
+# How far it has to come for the hands of these sides.
+func _find_reach(shoulders: PackedVector3Array, body: SideBody, sides: Array[int]) -> Vector3:
 	const ROUNDS: int = 12
 	const CLOSE_ENOUGH: float = 0.15
-	const FARTHEST: float = 12.0
+	const FARTHEST: float = 24.0
 	var gone := Vector3.ZERO
 	for _round: int in ROUNDS:
 		var step := Vector3.ZERO
-		for side: int in 2:
+		for side: int in sides:
 			var hand := hands[side]
-			if hand == null:
-				continue
-			if hold.shape == SideHold.Shape.PLATE and side == SideRig.FAR and hands[SideRig.NEAR] != null:
+			if hold.shape == SideHold.Shape.PLATE and side == SideRig.FAR and sides.size() > 1:
 				_slide_near(hand, shoulders[side] + _get_way(hand, shoulders[side]) * SideRig.HAND * body.hand_scale, body.upper_arm + body.forearm)
-			step += _get_miss(shoulders[side], side, body) * hand.weight
+			step += _get_miss(shoulders[side], side, body)
 		if step.length() < CLOSE_ENOUGH or (gone + step).length() > FARTHEST:
-			return
+			break
 		gone += step
 		shift(step)
+	shift(-gone)
+	return gone
 
 
 # From where a hand should be to where the arm gets it.
@@ -313,11 +330,78 @@ func shift(by: Vector3) -> void:
 
 ## On its way from how it was held, `share` 0..1 there.
 func come_from(before: SideHeld, share: float) -> void:
+	const HAS_IT: float = 0.15
+	const LETS_GO: float = 0.75
 	shift((before.origin - origin) * (1.0 - share))
+	for side: int in 2:
+		var had_it := before.hands[side] != null and before.hands[side].weight > 0.0
+		var has_it := hands[side] != null and hands[side].weight > 0.0
+		if has_it and not had_it:
+			hands[side].weight *= smoothstep(0.0, HAS_IT, share)
+		elif had_it and not has_it:
+			# The hand that gives it over is on it until the other one has it.
+			hands[side] = before.hands[side]
+			hands[side].at += origin - before.origin
+			hands[side].weight *= 1.0 - smoothstep(LETS_GO, 1.0, share)
 	right = before.right.lerp(right, share).normalized()
 	up = before.up.lerp(up, share)
 	up = (up - right * up.dot(right)).normalized()
 	out = before.out.lerp(out, share).normalized()
+
+
+## As it is now, but in the ground's space: it stays there while the figure
+## goes down. Its hands are left out.
+func copy_on_ground(frame: SideFrame) -> SideHeld:
+	var other := SideHeld.new(&"", 0.0, null, 0.0, 0.0)
+	other.hold = hold
+	other.origin = frame.to_ground(origin)
+	other._set_ways(right, up, out, -frame.rotation)
+	return other
+
+
+## On the ground before the figure, or on its way there from `before`, where
+## it was let go; `share` 0..1 of the time that takes.
+func fall_from(before: SideHeld, share: float, frame: SideFrame) -> void:
+	const AHEAD: float = 7.0
+	const LOWER: float = 3.5
+	const NEARER: float = 15.0
+	const FLAT: float = 0.8
+	const THICKNESS: float = 4.0
+	if before == null:
+		return
+	var turned := smoothstep(0.0, 1.0, share)
+	hold = before.hold
+	match hold.shape:
+		SideHold.Shape.ROUND, SideHold.Shape.ROD:
+			_set_ways(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1), 0.0)
+		SideHold.Shape.PLATE:
+			var face := Vector3(0, FLAT, sqrt(1.0 - FLAT * FLAT))
+			_set_ways(Vector3(1, 0, 0).cross(face), Vector3(1, 0, 0), face, 0.0)
+		SideHold.Shape.BOX:
+			_set_ways(Vector3(-1, 0, 0).cross(Vector3(0, 1, 0)), Vector3(-1, 0, 0), Vector3(0, 1, 0), 0.0)
+	var pivot := Vector3(hold.pivot.x, hold.pivot.y, 0.0)
+	var there := Vector3((before.origin + before._step(pivot)).x + AHEAD, LOWER, NEARER)
+	if hold.shape != SideHold.Shape.ROUND:
+		there.y -= THICKNESS
+	if hold.shape == SideHold.Shape.PLATE:
+		there -= _step(pivot)
+	var start := before.origin
+	origin = Vector3(lerpf(start.x, there.x, turned), lerpf(start.y, there.y, share * share), lerpf(start.z, there.z, turned))
+	origin = frame.from_ground(origin)
+	var x := before.right.lerp(right, turned).normalized()
+	var y := before.up.lerp(up, turned)
+	y = (y - x * y.dot(x)).normalized()
+	var z := before.out.lerp(out, turned)
+	_set_ways(x, y, (z - x * z.dot(x) - y * z.dot(y)).normalized(), frame.rotation)
+
+
+# What stands on its foot is drawn upright however the figure lies.
+func _set_ways(x: Vector3, y: Vector3, z: Vector3, turn: float) -> void:
+	var is_turned := hold.shape == SideHold.Shape.ROD or hold.shape == SideHold.Shape.PLATE
+	var way := Basis(Vector3(0, 0, 1), turn if is_turned else 0.0)
+	right = way * x
+	up = way * y
+	out = way * z
 
 
 ## Whether the body is between it and us.

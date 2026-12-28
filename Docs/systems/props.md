@@ -37,13 +37,19 @@ A character's weapon is not a prop: it belongs to the
   anything else in a scene, it is there from the first frame.
 - Held: `hold.hand` in one hand, `hold.hug` in the arms, `hold.back` over the
   shoulder. The hand that has a weapon keeps it, the prop goes to the other
-  one; during a gesture the far arm keeps what is hugged. One prop per
+  one, and so it does while the near hand tells something (points, wipes
+  tears); what is hugged stays with the far arm then. Who only nods, sits
+  down or is hit holds on with both hands (`SideCarried.HOLD_ON`). One prop per
   character: a new one takes the old one's place. While that hand has a book
   or a bowl of the rig's own ("đọc sách", "ăn cơm"), the prop is out of sight.
 - Each prop has its own hold (`SideHold`): where it is before the body, how it
   lies and what every hand does, once as it is carried and once as it is used.
   It is solved in space, so it keeps one true angle from every side and from
-  above; arms too short for it stop on their way.
+  above. It comes so near that both hands reach their places on it
+  (`SideHeld.come_within_reach`); children and stout people have holds of
+  their own for what does not suit them.
+- Who falls, faints, collapses or trips (`SideCarried.LET_GO`) loses it: it
+  falls to the ground, lies there while they do and is picked up after.
 - With a weapon or a cane in the near hand the far one takes the prop, in a
   hold of its own where the usual one needs both (`SideHold._make_spare`); it
   goes over in a third of a second.
@@ -70,7 +76,7 @@ A character's weapon is not a prop: it belongs to the
 | `PropKeeper.get_view(id, lens) -> Rect2` | method | Where the prop last touched is seen, for a close-up |
 | `StagePuppet.carry(carried)` | method | Null for nothing |
 | `SideCarried.use_goal` | property | 1 to use it, 0 to carry it |
-| `SideHold.get_hold(id, which, is_spare)` | static method | One hold of the table |
+| `SideHold.get_hold(id, which, build, is_spare)` | static method | One hold of the table |
 
 ## How to extend
 

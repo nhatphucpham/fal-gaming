@@ -384,8 +384,10 @@ static func _make_spare() -> Dictionary[StringName, Array]:
 			SideHold.new(Shape.BOX, Vector3(14, -10, 6), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 3.5, -0.8), LOW, UP, 1.5).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)),
 			SideHold.new(Shape.BOX, Vector3(21, -3, 4), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 3.5, -0.8), LOW, UP, 1.5).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
 		],
+		# In whichever hand, its writing is on the near side.
 		&"prop.sealed_letter": [
-			_get_holds()[&"prop.sealed_letter"][CARRIED],
+			SideHold.new(Shape.PLATE, Vector3(9, -21, 13), Vector2(0, -23.4),
+				_hand(Kind.FIST, Vector3(0, -23.4, 0), Vector3(0.25, -0.95, 0.0), Vector3(0, 0, -1), 1.6), null).along(Vector3(0.06, 0.99, 0.0)).faced(-82, -82),
 			SideHold.new(Shape.PLATE, Vector3(23, 8, 6), Vector2(0, -23.4), _hand(Kind.FIST, Vector3(0, -23.4, 0), Vector3(0.95, 0.1, 0.0), Vector3(0, -1, 0), 1.6), null).along(Vector3(0.05, 0.99, 0.0)).faced(20, 20).on_arms(),
 		],
 	}
