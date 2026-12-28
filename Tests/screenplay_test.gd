@@ -136,6 +136,12 @@ func _test_fights() -> void:
 		_check(cues[index].start >= cues[index - 1].start, "steps start in the order of the script")
 	var lone := StageTimeline.new(ScreenplayParser.parse(FIGHTERS + "Lan chém Hùng\nLan: Xong.\nHùng chém Lan\n"), func(_cue: ScreenplayCue) -> float: return 0.0)
 	_check(lone.fights.is_empty(), "a line between two blows keeps them apart")
+	const FACE: String = "Hùng tỏ vẻ sợ hãi\n"
+	var faced := ScreenplayParser.parse(FIGHTERS + fight.insert(fight.find("Hùng chém"), FACE) + FACE + "Hùng cúi chào\n")
+	var faced_plan := StageTimeline.new(faced, func(_cue: ScreenplayCue) -> float: return 0.0)
+	var faces := faced.cues.filter(func(cue: ScreenplayCue) -> bool: return cue.id == &"act.face")
+	_check(faced.is_valid() and faces.size() == 2 and faced_plan.fights.has(faces[0]) and not faced_plan.fights.has(faces[1]), "a face changes within a fight, and after it on its own")
+	_check(is_equal_approx(faced.cues[5].start, cues[1].start) and is_equal_approx(faced.cues[8].start, cues[4].start), "a change of face holds nobody up")
 	_test_fighting_stage(play, cues, landed[1])
 
 

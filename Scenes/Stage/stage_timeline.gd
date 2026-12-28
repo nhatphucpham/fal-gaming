@@ -86,7 +86,7 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 		var fight: StageFight = fights.get(cue)
 		if fight != null:
 			_fit_into(fight, cue, previous, previous_start)
-		if fight == null or cue.kind == ScreenplayCue.ACT:
+		if fight == null or not StageFight.is_aside(cue):
 			previous = cue
 		previous_start = cue.start
 		if fight == null or cue == fight.cues[-1]:

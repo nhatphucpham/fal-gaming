@@ -50,8 +50,9 @@ does not use the battle simulation.
   from its end, so it can be shorter than the rest. What starts with `+`, and
   how a blow is taken, wait for nothing.
 - Steps of a fight that follow one another (blows, guards, dodges, ways to be
-  struck, and runs, rage or effects between them) are one `StageFight`: they
-  overlap instead of waiting for one another and for the rest. A blow is
+  struck, and runs, rage, effects or changes of face between them) are one
+  `StageFight`: they overlap instead of waiting for one another and for the
+  rest. A blow is
   broken off once its clip is back in place, before the weapon is put away
   (`SideMoves.Move.guard_sec`); only the last is shown to its end. Whoever
   strikes, blocks or dodges in it stands on guard meanwhile, and the camera

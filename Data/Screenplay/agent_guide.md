@@ -96,7 +96,7 @@ such as `scenes[0].steps[2]`.
 - Write a fight as steps right after one another (blow, `act.dodge`, blow,
   `act.block` `together` with it, blow): they overlap by themselves, and a
   dodge or a block after a blow is in time for that blow. A line, a pause or
-  any calm action between them ends the fight.
+  any calm action between them ends the fight; `"tỏ vẻ"` does not.
 
 ## Words
 

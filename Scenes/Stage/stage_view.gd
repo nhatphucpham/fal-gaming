@@ -524,11 +524,11 @@ func _start_action(cue: ScreenplayCue) -> void:
 	_plan_blows(cue, actor, target)
 
 
-# The body goes on with what it is doing.
+# The body goes on with what it is doing; in a fight the camera stays on both.
 func _start_face(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
 	actor.make_face(cue.mood_id, target)
 	_show_line_mood(actor, FxMoods.find_for_mood(cue.mood_id))
-	if not cue.is_with_previous:
+	if not cue.is_with_previous and not timeline.fights.has(cue):
 		_shots.follow_face(actor)
 
 
@@ -552,8 +552,8 @@ func _join_fight(fight: StageFight, cue: ScreenplayCue, actor: StageActor) -> vo
 # Done because of the blow before it, which brings the effects.
 func _is_answer(cue: ScreenplayCue) -> bool:
 	var index := _play.cues.find(cue) - 1
-	# An effect or a sound may stand between them.
-	while index > 0 and _play.cues[index].kind != ScreenplayCue.ACT:
+	# An effect, a sound or a change of face may stand between them.
+	while index > 0 and StageFight.is_aside(_play.cues[index]):
 		index -= 1
 	return index >= 0 and _play.cues[index].answer_id == cue.id and _play.cues[index].target == cue.actor
 
