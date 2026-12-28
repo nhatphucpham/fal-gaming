@@ -24,7 +24,7 @@ var _original: String = ""
 static func write_cue(cue: ScreenplayCue, original: String = "") -> String:
 	var writer := ScreenplayWriter.new()
 	writer._original = original
-	return (ScreenplayParser.WITH_PREVIOUS_MARK + " " if cue.is_with_previous else "") + writer._write_cue(cue)
+	return (ScreenplayParser.make_mark(cue.delay) if cue.is_with_previous else "") + writer._write_cue(cue)
 
 
 static func write_actor(actor: ScreenplayActor, original: String = "") -> String:
@@ -84,6 +84,8 @@ func _write_action(cue: ScreenplayCue) -> String:
 		parts.append(_say(_words.skills, cue.skill_id))
 		if cue.target != "":
 			parts.append("vào")
+	elif cue.id == &"act.face":
+		parts.append(_say(_words.moods, cue.mood_id))
 	if cue.target != "":
 		parts.append(cue.target)
 	if cue.spot_id != &"":
@@ -96,7 +98,8 @@ func _write_action(cue: ScreenplayCue) -> String:
 		if cue.id in ENTRANCES and cue.spot_id != &"":
 			parts.append("tới")
 		parts.append("chỗ %d" % roundi(cue.asked_x))
-	return " ".join(parts) + _get_seconds(cue)
+	var face := " (%s)" % _say(_words.moods, cue.mood_id) if cue.id != &"act.face" and cue.mood_id != &"mood.neutral" else ""
+	return " ".join(parts) + _get_seconds(cue) + face
 
 
 func _write_scene(cue: ScreenplayCue) -> String:

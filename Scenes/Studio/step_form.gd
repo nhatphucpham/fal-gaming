@@ -98,6 +98,10 @@ func _add_action_fields() -> void:
 			cue.skill_id = words.skills.values()[0]
 		add_choice("STUDIO_SKILL", StudioChoices.from_table(words.skills), cue.skill_id, func(id: StringName) -> void: cue.skill_id = id)
 	if cue.id == &"act.stand":
+		cue.mood_id = &"mood.neutral"
+	else:
+		_add_mood_field()
+	if cue.id == &"act.stand":
 		cue.target = ""
 	else:
 		_add_target_field("STUDIO_WITH_WHOM")
@@ -197,7 +201,7 @@ func _get_preview(line: String) -> String:
 			script.append("%s đứng sẵn" % actor_name)
 	if cue.kind != ScreenplayCue.SCENE:
 		# After the scene has faded in, and long enough to be seen.
-		script.append(line.trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges())
+		script.append(ScreenplayParser.strip_mark(line))
 	script.append("Chờ: 1")
 	return "\n".join(script)
 

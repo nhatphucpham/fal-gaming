@@ -59,6 +59,8 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> <hành động>` | An action, with a target ("chém Hùng"), a place ("ra bên trái") or a time ("trong 2 giây") when it takes one |
 | `<tên> trúng mặt`, `trúng bụng`, `trúng lưng`, `bị đánh văng`, `trọng thương` | Right after `Lan chém Hùng`: how `Hùng` takes that blow. Alone: struck by something unseen |
 | `<tên> sốc`, `bịt miệng`, `khuỵu xuống`, `đau khổ`, `ôm đầu`, `gào khóc` | Shock and grief; the last four go on until the next action. `(sốc)` and `(tuyệt vọng)` are moods of a line |
+| `<tên> tỏ vẻ <cảm xúc>` | Only the face changes, without a word; also `tỏ ra`, `lộ vẻ`, `vẻ mặt`, `nét mặt`, `biểu cảm`. `Lan tỏ vẻ nghi ngờ Hùng` looks at him too. Not for animals |
+| `<tên> <hành động> (<cảm xúc>)` | The face that goes with an action: `Lan ngồi xuống (buồn)`, `Lan chém Hùng (căm hận)` |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
 | `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like: an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
@@ -69,6 +71,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Lời dẫn:` | The narrator (Thiện Minh, or `(giọng ...)`) |
 | `Chờ:` | Seconds of nothing |
 | `+` before a line | Happens together with the line before it |
+| `+1.5` before a line | Starts 1.5 seconds after the line before it does (no space after the `+`). The studio writes it when a step is dragged on the timeline |
 
 ## Writing without the grammar
 
@@ -146,5 +149,6 @@ everywhere, every form, and a film written from nothing through the pages.
 - Animals and riders do only what `ScreenplayBeasts` lists; anything else is a
   problem for the writer ("Hổ là con vật nên không ...").
 - No branches, variables or loops: a film is one line of time.
-- A step is moved within its scene only; across scenes, as text.
+- In the forms a step is moved within its scene only; across scenes, on the
+  timeline or as text.
 - The web plays only baked voices; other lines move the mouth in silence.

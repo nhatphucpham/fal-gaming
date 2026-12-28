@@ -172,6 +172,8 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step[WORDS_BY_KIND[cue.kind]] = cue.text
 	if cue.kind in [ScreenplayCue.SAY, ScreenplayCue.NARRATE]:
 		_add_manner(step, cue, line)
+	elif cue.id == &"act.face" or (cue.kind == ScreenplayCue.ACT and cue.mood_id != &"mood.neutral"):
+		step["mood"] = _say(_words.moods, cue.mood_id, line)
 	if cue.skill_id != &"":
 		step["skill"] = _say(_words.skills, cue.skill_id, line)
 	if cue.target != "":
@@ -189,6 +191,8 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step["level"] = _say(_words.levels, cue.level_id, line)
 	if cue.is_with_previous:
 		step["together"] = true
+		if cue.delay > 0.0:
+			step["delay"] = cue.delay
 	return step
 
 

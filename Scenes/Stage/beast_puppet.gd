@@ -164,6 +164,12 @@ func set_mouth(level: int) -> void:
 		_is_dirty = true
 
 
+func set_speaking(is_speaking: bool) -> void:
+	if figure.rider != null:
+		figure.rider.face.is_speaking = is_speaking
+		_is_dirty = true
+
+
 func set_crying(is_crying: bool) -> void:
 	if figure.rider != null:
 		figure.rider.face.is_crying = is_crying
@@ -306,7 +312,7 @@ func _refresh_when_due() -> void:
 	_is_dirty = false
 	if figure.rider != null:
 		figure.rider.face.is_blinking = _redraws.get_blink() == 1
-		figure.rider.face.eyes_time = _clock.call()
+		figure.rider.face.time = _clock.call()
 	figure.scale = Vector2(facing, 1.0) * BeastCasting.UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()

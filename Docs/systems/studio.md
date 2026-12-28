@@ -21,6 +21,10 @@ plays, writes and hands out films. It performs nothing itself (see
 - `StagePicture` shows a stage with smooth edges. `StageHands` lies over it and
   takes taps and drags; `StageBlocking` writes where somebody was put into the
   script.
+- `FilmTimeline` draws the film and takes the hand; `TimelineBlocks` says where
+  each step lies, `TimelineRange` is the bar that moves the view. `FilmCutter`
+  turns a drop into lines of the script. `FilmVoices` keeps the voices by line,
+  so that a changed script is shown at once.
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
 - Pages over the desk are `StudioSheet`s: `FilmLibrary`, `ScreenplayBuilder`
   and its forms.
@@ -51,7 +55,7 @@ plays, writes and hands out films. It performs nothing itself (see
   script's `Khung:` line, the only place the frame is kept, and stays in the
   scene, playing on if it was. A new film starts in the frame of the one open before.
 - The timeline fits the film to its width, down to 11 px a second; below that
-  it scrolls and follows the playhead. A tap goes to the scene under it.
+  it scrolls and follows the playhead. See "On the timeline".
 - A character dragged on the picture, or from the names below it into the
   picture, stands there: the script's step that brought them gets `chỗ N`
   ("Lan vào từ trái tới chỗ 25"), or a new step is written ("+ Lan đứng sẵn
@@ -79,6 +83,40 @@ plays, writes and hands out films. It performs nothing itself (see
 - The strip is one mesh and is redrawn only when the scene changes; while
   playing only the playhead moves. Paused, nothing is drawn.
 
+## On the timeline
+
+- The ruler is dragged to look at any moment; a playing film goes on from there.
+  Going on within a scene performs only what lies between, going back performs
+  the scene again up to there, a little each frame (`StageView.start_seek`,
+  `go_on_seeking`); until then the last picture stays (`StagePicture.hold`).
+- The magnifiers, Ctrl and the wheel, or two fingers zoom, from the whole film
+  to 200 px a second. The wheel, an empty place or the bar below move the view.
+- A tap on a step chooses it and goes there; Delete removes it.
+- A dragged step goes to another moment, also of another scene. Steps follow
+  one another in a script, so the moment becomes (`FilmCutter.How`):
+  - a place in the order, for what takes turns (lines, actions, title cards,
+    pauses) let go between two steps, or over one it cannot go along with: two
+    voices, or two actions of one character;
+  - `+1.5` after the step it is let go over, for everything else;
+  - a pause before it, when it is only put later than it was; within a fight
+    "+1.5" instead, because a pause would end the fight.
+- The "+" steps after a step move with it, and stay when it is removed. A
+  drop snaps to where something begins, ends or strikes.
+- While something is dragged, guide lines run from the ruler through every
+  track, with the time to a tenth of a second: solid at the edge that is held,
+  dashed at the other. Where a step takes its turn between two others, the
+  yellow line and its time say where it lands.
+- A step from elsewhere, such as a library, is held over the timeline with
+  `StudioScreen.hold_step(text, at)`, written with `drop_step(text, at)` and
+  forgotten with `cancel_step()`. `text` is a line of a script, `at` a global
+  point.
+- The right edge of an action, an effect or a pause gives it a time ("trong 3
+  giây"), that of music ends it ("Nhạc: tắt"). A line lasts as long as its voice.
+- A scene is dragged between others, with its lines and remarks.
+- Let go well above or below the timeline, a step or scene is taken out.
+- Each of these is one step for undo, saved at once; the film stays at its time
+  and the timeline at its view. A change that leaves no script is refused.
+
 ## Looking at characters
 
 - The person among the commands opens `CharacterViewer`, with the open film's
@@ -93,7 +131,7 @@ plays, writes and hands out films. It performs nothing itself (see
 - A change the script cannot live with (a child who fights) is not made in the
   film. All that was changed in the film is one step for the desk's undo.
 - These buttons have words, unlike the desk's tools: what they do is kept.
-- It lists every action the character can do, moods to speak in, skills and
+- It lists every action the character can do, faces, moods to speak in, skills and
   effects, all from the vocabulary and `StudioChoices.get_actions()`. A tap
   plays one, over and over; after `MAX_REPEATS` it stops by itself.
 - Speeds 1, 1/2 and 1/4. Actions the rig draws from more sides
@@ -137,6 +175,9 @@ also in `project.godot`, `export_presets.cfg` and the page of
 | `ActionPreview.write(cue)` | method | The script that shows one action |
 | `FilmTimeline.show_film(plan, outline)`, `show_time(time)` | methods | |
 | `scene_picked(line_number)` | signal | Of `FilmTimeline` and `SceneList` |
+| `StudioScreen.look_at_time(time, is_final)` | method | Any moment; not final while the hand is down |
+| `StudioScreen.move_step(cue, drop)`, `resize_step(cue, end)`, `remove_step(cue)`, `move_scene(line, before)`, `remove_scene(line)` | methods | What the timeline's hands do |
+| `FilmCutter.find_drop(plan, cue, time, snap_sec)`, `move`, `resize`, `end_music`, `remove` | static methods | Where a step would go, and writing it |
 
 ## How to extend
 
@@ -159,6 +200,9 @@ the desk on a phone, a taller phone and a wide window. The pages are in
 panels dragged with the pointer's own events, what is written, undo, and the
 layout kept.
 
+`Tests/studio_cut_test.gd`: "+1.5", every kind of drop and the lines it writes,
+a real film shuffled at random, and the timeline used by pointer and fingers.
+
 `Tests/character_viewer_test.gd`: every sample with everything it is offered,
 the page of characters, and what is kept where.
 
@@ -167,7 +211,7 @@ the page of characters, and what is kept where.
 - "Xuất phim" only says that it is being made. "Mẫu", "Nhập JSON" and
   "Cho agent" are in [Screenplays for agents](screenplay_agents.md).
 - A touch screen shows no hint for an icon.
-- The timeline goes to the start of a scene, not to any moment.
+- Sounds, camera moves, title cards and lines have no length to drag.
 - A character put somewhere late in a very long scene appears after a short
   wait: the scene is performed again up to there.
 - The window opens 1280 x 720 on a computer; the games keep their tall column

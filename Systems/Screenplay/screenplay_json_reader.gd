@@ -17,9 +17,9 @@ const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
-	"say": ["who", "mood", "voice", "together"], "act": ["who", "skill", "target", "spot", "x", "seconds", "together"], "narrate": ["mood", "voice", "together"],
-	"music": ["level", "together"], "sound": ["level", "together"], "camera": ["target", "spot", "seconds", "together"],
-	"effect": ["target", "color", "spot", "seconds", "together"], "card": ["together"], "wait": ["together"], "note": [], "line": [],
+	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
+	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "spot", "seconds", "together", "delay"],
+	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
 const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
@@ -171,7 +171,10 @@ func _read_step(step: Dictionary, path: String) -> void:
 	if not together is bool:
 		_problem(path, "\"together\" phải là true hoặc false.")
 		together = false
-	_add(path, (ScreenplayParser.WITH_PREVIOUS_MARK + " " if together else "") + line)
+	if step.has("delay") and not together:
+		_problem(path, "\"delay\" chỉ dùng cùng \"together\": true.")
+	var delay := _get_number(step, "delay", path).to_float() if step.has("delay") else 0.0
+	_add(path, (ScreenplayParser.make_mark(delay) if together else "") + line)
 
 
 func _write_step(kind: String, step: Dictionary, path: String) -> String:
@@ -205,11 +208,18 @@ func _write_action(step: Dictionary, text: String, path: String) -> String:
 	if step.has("skill"):
 		parts.append(_say(_words.skills, _get_text(step, "skill", path)))
 	var action: Variant = _words.find(_words.actions, parts[1])
+	var face := ""
+	if step.has("mood"):
+		var mood := _say(_words.moods, _get_text(step, "mood", path).replace("(", " ").replace(")", " "))
+		if action == &"act.face":
+			parts.append(mood)
+		else:
+			face = " (%s)" % mood
 	var is_entrance := action != null and ScreenplayWriter.ENTRANCES.has(action)
 	var place := ""
 	if step.has("x"):
 		place = (" tới" if is_entrance and step.has("spot") else "") + " chỗ " + _get_x(step, path)
-	return " ".join(parts) + _get_aim(step, " ", path, " từ " if is_entrance else " ", place)
+	return " ".join(parts) + _get_aim(step, " ", path, " từ " if is_entrance else " ", place) + face
 
 
 # --- Details ---

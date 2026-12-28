@@ -15,6 +15,8 @@ const RATIO_ICONS: Dictionary[StringName, StringName] = {&"ratio.tall": &"tall",
 ## of its first step, whose sound would be heard while stopped.
 const SCENE_LOOK_SEC: float = StageView.SCENE_FADE_SEC - 0.02
 const SCENE_END_MARGIN_SEC: float = 0.01
+## Of each frame, for performing a scene up to the moment looked at.
+const LOOK_BUDGET_MSEC: float = 10.0
 
 var stage := StageView.new()
 var file_name: String = ""
@@ -40,8 +42,7 @@ var _desk := StudioDesk.new()
 var _commands := BoxContainer.new()
 var _outline: FilmOutline
 var _voice: VoiceService
-## The voices of the script shown, in the order of its lines.
-var _voices: Array[AudioStream] = []
+var _voices := FilmVoices.new()
 ## The script before each change made here, the latest last.
 var _undo: Array[String] = []
 var _is_ready_to_play: bool = false
@@ -51,6 +52,16 @@ var _opening: int = 0
 ## Where the script being opened goes once it is ready.
 var _next_scene: int = -1
 var _plays_next: bool = false
+## Whether the film goes on when the hand lets go of the ruler.
+var _plays_after_look: bool = false
+## Where the hand on the ruler is, looked at as soon as there is time; NAN
+## for nowhere new.
+var _look_at: float = NAN
+var _is_hand_on_ruler: bool = false
+## The step held over the timeline from elsewhere, and what it was made from.
+var _new_step: ScreenplayCue
+var _new_text: String = ""
+var _new_source: String = ""
 
 
 func _ready() -> void:
@@ -81,7 +92,16 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
-	_show_time()
+	if stage.is_seeking() or not is_nan(_look_at):
+		_go_on_looking(LOOK_BUDGET_MSEC)
+	elif stage.is_playing:
+		_show_time()
+	_wake()
+
+
+# Only while something moves.
+func _wake() -> void:
+	set_process(stage.is_playing or stage.is_seeking() or not is_nan(_look_at))
 
 
 func _input(event: InputEvent) -> void:
@@ -104,6 +124,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			step_scene(-1)
 		KEY_RIGHT:
 			step_scene(1)
+		KEY_DELETE, KEY_BACKSPACE when _timeline.get_chosen() != null:
+			remove_step(_timeline.get_chosen())
 		KEY_ESCAPE when _is_expanded:
 			_toggle_expanded()
 		_:
@@ -129,6 +151,7 @@ func add_script(text: String) -> void:
 func toggle_play() -> void:
 	if not _is_ready_to_play:
 		return
+	_settle()
 	_hands.cancel()
 	if stage.is_playing:
 		stage.pause()
@@ -144,6 +167,7 @@ func toggle_play() -> void:
 func go_to_scene(line_number: int) -> void:
 	if not _is_ready_to_play:
 		return
+	_settle()
 	_hands.cancel()
 	var was_playing := stage.is_playing
 	stage.seek_scene(line_number)
@@ -162,6 +186,7 @@ func go_to_scene(line_number: int) -> void:
 func step_scene(by: int) -> void:
 	if not _is_ready_to_play:
 		return
+	_settle()
 	var index := maxi(0, _outline.find_at(stage.time) + by)
 	if index < _outline.scenes.size():
 		go_to_scene(_outline.scenes[index].line)
@@ -172,6 +197,7 @@ func step_scene(by: int) -> void:
 func change_ratio() -> void:
 	if screenplay == null:
 		return
+	_settle()
 	var ids := RATIO_ICONS.keys()
 	var draft := ScreenplayDraft.new(source)
 	_set_ratio(draft, ids[(ids.find(screenplay.ratio_id) + 1) % ids.size()])
@@ -193,6 +219,7 @@ func _set_ratio(draft: ScreenplayDraft, ratio_id: StringName) -> void:
 func put_actor(actor_name: String, x: float) -> void:
 	if not _is_ready_to_play or not screenplay.cast.has(actor_name):
 		return
+	_settle()
 	var draft := ScreenplayDraft.new(source)
 	# From the poster it is where they first stand in the film.
 	var time := stage.time if stage.time > 0.0 else StageBlocking.find_first_time(stage.timeline, actor_name)
@@ -203,18 +230,19 @@ func put_actor(actor_name: String, x: float) -> void:
 	stage.seek(moment.find_in(source, stage.timeline, StageBlocking.find_arrival(stage.timeline, line)))
 	_update_playing()
 	_show_time()
-	_say(tr("STUDIO_PUT_FORMAT") % [actor_name, draft.lines[line].trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges()])
+	_say(tr("STUDIO_PUT_FORMAT") % [actor_name, ScreenplayParser.strip_mark(draft.lines[line])])
 
 
 ## Takes back the last change of the script, at the same moment of the film.
 func undo() -> void:
 	if _undo.is_empty():
 		return
+	_settle()
 	var text: String = _undo.pop_back()
 	ScreenplayShelf.save(file_name, text)
 	_undo_button.visible = not _undo.is_empty()
 	var time := stage.time
-	if not _is_ready_to_play or not _has_same_lines(text):
+	if not _is_ready_to_play or not _voices.know(text, ScreenplayParser.parse(text)):
 		_open_source(text, _outline.find_at(time) if _outline != null and time > 0.0 else -1)
 		return
 	var moment := StageMoment.new(source, stage.timeline, time)
@@ -224,7 +252,7 @@ func undo() -> void:
 	else:
 		stage.show_poster()
 	_update_playing()
-	_show_time()
+	_show_time(false)
 	_say("")
 
 
@@ -244,38 +272,174 @@ func _forget_changes() -> void:
 	_undo_button.visible = false
 
 
-# Whether the voices of the script shown fit another one.
-func _has_same_lines(text: String) -> bool:
-	var other := ScreenplayParser.parse(text)
-	return other.is_valid() and _describe_lines(text, other) == _describe_lines(source, screenplay)
-
-
-# All that a voice depends on: each spoken line as written, and the cast.
-static func _describe_lines(text: String, play: Screenplay) -> Array[String]:
-	var lines := text.split("\n")
-	var described: Array[String] = []
-	for cue: ScreenplayCue in play.get_spoken_cues():
-		described.append(lines[cue.line_number - 1].trim_prefix(ScreenplayParser.WITH_PREVIOUS_MARK).strip_edges())
-	for actor: ScreenplayActor in play.cast.values():
-		described.append(ScreenplayWriter.write_actor(actor))
-	return described
-
-
-# Shows a script with the same spoken lines at once, in the voices it has.
+# Shows a script at once, in the voices it has.
 func _restage(text: String) -> void:
 	source = text
 	screenplay = ScreenplayParser.parse(text)
 	_show_title()
 	StudioKit.set_icon(_ratio_button, RATIO_ICONS[screenplay.ratio_id])
 	_fit_stage()
-	var voices: Dictionary[ScreenplayCue, AudioStream] = {}
-	var spoken := screenplay.get_spoken_cues()
-	for index: int in spoken.size():
-		if _voices[index] != null:
-			voices[spoken[index]] = _voices[index]
-	stage.open(screenplay, voices)
-	_show_film(stage.timeline)
+	stage.open(screenplay, _voices.pick(text, screenplay))
+	_show_film(stage.timeline, true)
 
+
+# --- By the timeline ---
+
+## Shows the film at `time`: the clock and the playhead at once, the picture
+## as soon as the scene is performed that far. `is_final` is false while the
+## hand is down; then the film goes on if it was playing.
+func look_at_time(time: float, is_final: bool = true) -> void:
+	if not _is_ready_to_play:
+		return
+	_hands.cancel()
+	if stage.is_playing:
+		stage.pause()
+		_update_playing()
+		_plays_after_look = true
+	_look_at = time
+	# At once: a change of its size would empty the picture.
+	_picture.hold(true)
+	_is_hand_on_ruler = not is_final
+	_transport.show_time(time)
+	_timeline.show_time(time)
+	_wake()
+
+
+# A picture on its way is finished before one of an earlier moment is begun,
+# so that a hand that goes on moving sees something.
+func _go_on_looking(budget_msec: float) -> void:
+	if not is_nan(_look_at) and (not stage.is_seeking() or _look_at >= stage.time):
+		stage.start_seek(_look_at, true)
+		_look_at = NAN
+	_picture.hold(not stage.go_on_seeking(budget_msec))
+	if stage.is_seeking() or not is_nan(_look_at) or _is_hand_on_ruler:
+		return
+	_show_time(false)
+	if _plays_after_look:
+		_plays_after_look = false
+		toggle_play()
+
+
+# Before anything that begins with the moment shown.
+func _settle() -> void:
+	_is_hand_on_ruler = false
+	_plays_after_look = false
+	while stage.is_seeking() or not is_nan(_look_at):
+		_go_on_looking(INF)
+
+
+func _show_step(cue: ScreenplayCue) -> void:
+	if cue == null:
+		_say("")
+		return
+	var scene := _outline.scenes[_outline.find_at(cue.start)]
+	# Out of the dark a scene begins with.
+	look_at_time(maxf(cue.start, minf(scene.start + SCENE_LOOK_SEC, scene.end - SCENE_END_MARGIN_SEC)))
+	var said := ScreenplayParser.strip_mark(source.split("\n")[cue.line_number - 1])
+	# Whoever has changed something knows how.
+	_say(said if not _undo.is_empty() else "%s\n%s" % [said, tr("STUDIO_STEP_HANDS")])
+
+
+## Puts a step where it was let go on the timeline.
+func move_step(cue: ScreenplayCue, drop: FilmCutter.Drop) -> void:
+	_cut(func(draft: ScreenplayDraft) -> int: return FilmCutter.move(draft, stage.timeline, cue, drop))
+
+
+## Shows on the timeline where a new step, a line of a script, would go while
+## it is held at `at`, a global point. Returns whether it can go there.
+func hold_step(text: String, at: Vector2) -> bool:
+	if not _is_ready_to_play:
+		return false
+	if text != _new_text or source != _new_source:
+		_new_text = text
+		_new_source = source
+		_new_step = FilmCutter.plan_new(source, text)
+	return _new_step != null and _timeline.hold_new(_new_step, at)
+
+
+## Writes the step held by hold_step() where it is let go. Returns whether
+## the film has it now.
+func drop_step(text: String, at: Vector2) -> bool:
+	if not hold_step(text, at):
+		cancel_step()
+		return false
+	var drop := _timeline.drop_new(_new_step, at)
+	return drop != null and _cut(func(draft: ScreenplayDraft) -> int: return FilmCutter.insert(draft, text, _new_step, drop))
+
+
+## Forgets the step held by hold_step().
+func cancel_step() -> void:
+	_timeline.cancel_drag()
+
+
+## Makes a step last until `end`.
+func resize_step(cue: ScreenplayCue, end: float) -> void:
+	_cut(func(draft: ScreenplayDraft) -> int:
+		if cue.kind == ScreenplayCue.MUSIC:
+			return FilmCutter.end_music(draft, stage.timeline, cue, end)
+		return FilmCutter.resize(draft, cue, end - cue.start))
+
+
+func remove_step(cue: ScreenplayCue) -> void:
+	var line := source.split("\n")[cue.line_number - 1]
+	if _cut(func(draft: ScreenplayDraft) -> int: return FilmCutter.remove(draft, stage.timeline, cue)):
+		_say(tr("STUDIO_REMOVED_FORMAT") % ScreenplayParser.strip_mark(line))
+
+
+## Puts the scene with the heading `line_number` before another one's, or
+## last when `before` is 0.
+func move_scene(line_number: int, before: int) -> void:
+	_cut(func(draft: ScreenplayDraft) -> int:
+		draft.move_scene_to(_find_scene(draft, line_number), _find_scene(draft, before) if before > 0 else draft.scenes.size())
+		return -1)
+
+
+func remove_scene(line_number: int) -> void:
+	var scene := _outline.scenes[_outline.scenes.find_custom(func(each: FilmOutline.Scene) -> bool: return each.line == line_number)].name
+	if _cut(func(draft: ScreenplayDraft) -> int:
+		draft.remove_scene(_find_scene(draft, line_number))
+		return -1):
+		_say(tr("STUDIO_REMOVED_FORMAT") % scene)
+
+
+static func _find_scene(draft: ScreenplayDraft, line_number: int) -> int:
+	return draft.scenes.find_custom(func(scene: ScreenplayDraft.Scene) -> bool: return scene.heading == line_number - 1)
+
+
+# Changes the script by `change`, which returns the line (from 0) of the step
+# to be chosen, and shows the film at the time it was at. Returns whether
+# anything changed.
+func _cut(change: Callable) -> bool:
+	if not _is_ready_to_play:
+		return false
+	_settle()
+	var draft := ScreenplayDraft.new(source)
+	var line: int = change.call(draft)
+	var text := draft.get_text()
+	if text == source:
+		return false
+	if not draft.play.is_valid():
+		_say(tr("STUDIO_CANNOT_CUT"), true)
+		return false
+	var time := stage.time
+	_pause()
+	_keep_change(text)
+	if not _voices.know(text, draft.play):
+		_open_source(text, _outline.find_at(time) if time > 0.0 else -1)
+		return true
+	_restage(text)
+	if time > 0.0:
+		stage.seek(time)
+	else:
+		stage.show_poster()
+	_timeline.choose_line(line + 1)
+	_update_playing()
+	_show_time(false)
+	_say("")
+	return true
+
+
+# --- Pages ---
 
 ## Opens the script to be written; every change is saved at once.
 func edit() -> ScreenplayBuilder:
@@ -312,6 +476,7 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 	screenplay = ScreenplayParser.parse(text)
 	_opening += 1
 	_is_ready_to_play = false
+	_look_at = NAN
 	is_opening = true
 	stage.pause()
 	_show_title()
@@ -329,7 +494,7 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 		voices = await ScreenplayCasting.gather(screenplay, _voice)
 	if opening != _opening or not is_inside_tree():
 		return
-	_voices.assign(screenplay.get_spoken_cues().map(func(cue: ScreenplayCue) -> AudioStream: return voices.get(cue)))
+	_voices.keep(text, screenplay, voices)
 	stage.open(screenplay, voices)
 	_is_ready_to_play = true
 	is_opening = false
@@ -343,7 +508,7 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 			toggle_play()
 
 
-func _show_film(plan: StageTimeline) -> void:
+func _show_film(plan: StageTimeline, is_changed: bool = false) -> void:
 	_outline = FilmOutline.new(plan) if plan != null else null
 	# Not the film before, under the problems of this one.
 	_picture.visible = plan != null
@@ -354,7 +519,7 @@ func _show_film(plan: StageTimeline) -> void:
 		names.assign(screenplay.cast.keys())
 	_tray.show_cast(names)
 	_tray.visible = not names.is_empty() and not _is_expanded
-	_timeline.show_film(plan, _outline)
+	_timeline.show_film(plan, _outline, source, is_changed)
 	if _scene_list != null:
 		_scene_list.show_film(_outline)
 	_transport.set_length(plan.total_seconds if plan != null else 0.0)
@@ -395,16 +560,18 @@ func _on_edited(text: String, scene_line: int) -> void:
 
 func _update_playing() -> void:
 	_transport.show_state(_is_ready_to_play, stage.is_playing)
-	set_process(stage.is_playing)
+	if not stage.is_seeking() and is_nan(_look_at):
+		_picture.hold(false)
+	_wake()
 	# Film motion needs every frame; a paused stage needs none.
 	AppLifecycleService.hold_full_frame_rate(self, stage.is_playing)
 
 
-func _show_time() -> void:
+func _show_time(follows: bool = true) -> void:
 	# The stage keeps the time of the film before until the next one opens.
 	var time := stage.time if _outline != null else 0.0
 	_transport.show_time(time)
-	_timeline.show_time(time)
+	_timeline.show_time(time, follows)
 	if _scene_list != null:
 		_scene_list.show_time(time)
 
@@ -473,6 +640,7 @@ func _say_coming() -> void:
 
 func _pause() -> void:
 	_plays_next = false
+	_settle()
 	stage.pause()
 	_update_playing()
 
@@ -536,6 +704,13 @@ func _connect_controls() -> void:
 	_transport.scene_step_pressed.connect(step_scene)
 	_transport.expand_pressed.connect(_toggle_expanded)
 	_timeline.scene_picked.connect(go_to_scene)
+	_timeline.time_picked.connect(look_at_time)
+	_timeline.cue_picked.connect(_show_step)
+	_timeline.cue_moved.connect(move_step)
+	_timeline.cue_resized.connect(resize_step)
+	_timeline.cue_removed.connect(remove_step)
+	_timeline.scene_moved.connect(move_scene)
+	_timeline.scene_removed.connect(remove_scene)
 
 
 # The list of scenes is there only where the window has room for it.

@@ -101,13 +101,9 @@ func _test_desk() -> void:
 	for width: float in [2275.0, 720.0]:
 		studio.size = Vector2(width, 1280)
 		await create_timer(0.1).timeout
-	var view := studio._timeline._scroll
-	var seen := studio._timeline._playhead.position.x - view.scroll_horizontal
-	_check(view.scroll_horizontal > 0 and seen >= 0.0 and seen <= view.size.x, "a narrower window still shows the playhead")
-	for time: int in 2:
-		studio.add_script(studio.source)
-		await create_timer(0.1).timeout
-	_check(not studio._timeline._is_scroll_due, "opening a film as long leaves the next scroll to the user")
+	var timeline := studio._timeline
+	var seen := timeline._playhead.position.x - timeline._scroll_x
+	_check(timeline._scroll_x > 0.0 and seen >= 0.0 and seen <= timeline._view.size.x, "a narrower window still shows the playhead")
 	studio.go_to_scene(studio._outline.scenes[-1].line)
 	studio.add_script("Lan bay lên trời xanh")
 	_check(studio.stage.time > 0.0 and studio._outline == null, "a broken script leaves the stage where it was")

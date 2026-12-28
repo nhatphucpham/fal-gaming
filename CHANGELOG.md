@@ -9,6 +9,26 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: the timeline is worked on by hand. Drag its ruler to see any
+  moment, zoom with the magnifiers or two fingers. Drag a line, action, effect,
+  sound or pause to another moment, its right edge to make it longer or
+  shorter, a scene between others, and anything off the timeline to remove it.
+  Lines up to the ruler show the time it is held at. All of it is written into
+  the script and can be undone.
+- Scripts: "+1.5 Âm thanh: sấm" starts 1.5 seconds after the line before it
+  does ("delay" in JSON).
+- Films: characters have 29 faces instead of 13, clearly different and
+  drawn for every kind of person, young and old: also laughing, gentle, moved,
+  proud, playful, hateful, disgusted, resolved, doubting, thinking, dazed,
+  worried, panicking, shy, sorry and tired. A face now flows into the next.
+- A face can change without a word: "Lan tỏ vẻ nghi ngờ", and go with an
+  action: "Lan ngồi xuống (buồn)". Both are in the studio's forms, the
+  character viewer ("Nét mặt") and JSON.
+- Sadness and disappointment ("thất vọng", now a word too) no longer hang a
+  cloud, rain or a dark halo over the head: only a few motes or a leaf fall.
+- After a blow, given or taken, a character's earlier face comes back.
+- Wolves and foxes no longer smile through every feeling: the lips hang, the
+  mouth opens, fangs show.
 - Films: blows that follow one another in a script are now one flowing fight
   instead of turns. A counter starts while the first blow is still being
   recovered from, both keep their weapons up between blows, and "né đòn" or

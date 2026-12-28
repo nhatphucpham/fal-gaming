@@ -3,7 +3,7 @@ BOOT_CAST,Đang gọi diễn viên,Calling the actors
 BOOT_STAGE,Đang dựng sân khấu,Building the stage
 BOOT_STUDIO,Đang mở bàn dựng phim,Opening the cutting room
 BOOT_FILM,Đang mở phim,Opening the film
-BOOT_FAILED,Không nạp được công cụ. Hãy tải lại trang hoặc cài lại.,The tool could not load. Reload the page or install it again.
+BOOT_FAILED,"Không nạp được công cụ. Hãy tải lại trang hoặc cài lại.","The tool could not load. Reload the page or install it again."
 BUTTON_STUDIO,Xưởng phim,Studio
 STUDIO_PLAY,Diễn,Play
 STUDIO_PAUSE,Tạm dừng,Pause
@@ -31,7 +31,7 @@ STUDIO_EXPORT_FINISHING,Đang đóng gói phim...,Packing the film...
 STUDIO_EXPORT_DONE,Phim đã xong,The film is done
 STUDIO_EXPORT_SAVED_FORMAT,Đã lưu tại %s,Saved at %s
 STUDIO_EXPORT_SAVE_WEB,"Bấm nút dưới đây để lưu phim. Trên iPhone, chọn ""Lưu video"" để phim vào thư viện Ảnh.","Tap below to keep the film. On an iPhone, choose ""Save Video"" to put it in Photos."
-STUDIO_EXPORT_SILENT_FORMAT,"%d trên %d câu chưa có giọng, trong phim chỉ hiện phụ đề.",%d of %d lines have no voice yet and only show subtitles.
+STUDIO_EXPORT_SILENT_FORMAT,"%d trên %d câu chưa có giọng, trong phim chỉ hiện phụ đề.","%d of %d lines have no voice yet and only show subtitles."
 STUDIO_EXPORT_OPEN,Mở phim,Open the film
 STUDIO_EXPORT_FOLDER,Mở thư mục,Open the folder
 STUDIO_EXPORT_SHARE,Lưu hoặc chia sẻ,Save or share
@@ -53,6 +53,19 @@ STUDIO_TRACK_VOICE,Thoại,Lines
 STUDIO_TRACK_ACTING,Diễn,Acting
 STUDIO_TRACK_PICTURE,Hình,Picture
 STUDIO_TRACK_SOUND,Tiếng,Sound
+STUDIO_ZOOM_IN,Phóng to thanh thời gian,Zoom the timeline in
+STUDIO_ZOOM_OUT,Thu nhỏ thanh thời gian,Zoom the timeline out
+STUDIO_STEP_HANDS,"Kéo để dời, kéo mép phải để đổi độ dài, kéo hẳn ra ngoài để bỏ.","Drag to move, drag the right edge to change its length, drag it off the timeline to remove it."
+STUDIO_DROP_REMOVE,Thả ra để bỏ,Let go to remove
+STUDIO_DROP_STAY,Về chỗ cũ,Back where it was
+STUDIO_DROP_BEFORE,Trước: %s,Before: %s
+STUDIO_DROP_AFTER,Sau: %s,After: %s
+STUDIO_DROP_TOGETHER,%s giây sau khi bắt đầu: %s,%s s into: %s
+STUDIO_DROP_WITH,Cùng lúc với: %s,Together with: %s
+STUDIO_DROP_LATER,Nghỉ %s giây rồi mới tới,After a pause of %s s
+STUDIO_DROP_SECONDS,%s giây,%s s
+STUDIO_REMOVED_FORMAT,Đã bỏ: %s,Removed: %s
+STUDIO_CANNOT_CUT,Không làm vậy được vì kịch bản sẽ hết cảnh để diễn hoặc có dòng sai.,"Not possible: the script would have nothing left to play, or a line that is wrong."
 STUDIO_DONE,Xong,Done
 STUDIO_LOADING,Đang chuẩn bị giọng nói...,Preparing voices...
 STUDIO_MORE_FORMAT,Còn %d lỗi nữa.,%d more problems.
@@ -169,6 +182,7 @@ STUDIO_PARTNER,Có hoặc không có người tập cùng,With or without a spar
 STUDIO_VIEW_SIDE,ngang,side
 STUDIO_VIEW_FRONT,trước,front
 STUDIO_VIEW_BACK,sau,back
+STUDIO_FACES,Nét mặt,Faces
 STUDIO_SPEAKING,Nói với cảm xúc,Speaking with a mood
 STUDIO_SKILLS,Chiêu thức,Skills
 STUDIO_EFFECTS_ON_FORMAT,Hiệu ứng: %s,Effects: %s

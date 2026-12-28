@@ -50,8 +50,9 @@ does not use the battle simulation.
   from its end, so it can be shorter than the rest. What starts with `+`, and
   how a blow is taken, wait for nothing.
 - Steps of a fight that follow one another (blows, guards, dodges, ways to be
-  struck, and runs, rage or effects between them) are one `StageFight`: they
-  overlap instead of waiting for one another and for the rest. A blow is
+  struck, and runs, rage, effects or changes of face between them) are one
+  `StageFight`: they overlap instead of waiting for one another and for the
+  rest. A blow is
   broken off once its clip is back in place, before the weapon is put away
   (`SideMoves.Move.guard_sec`); only the last is shown to its end. Whoever
   strikes, blocks or dodges in it stands on guard meanwhile, and the camera
@@ -118,6 +119,11 @@ does not use the battle simulation.
   motes) rather than the comic sign a script asks for by name. Lines bring a
   feeling once per character and scene, and never within four seconds of the
   last one. "Hiệu ứng cảm xúc: tắt" turns all of it off.
+- A face stays until something changes it. The one of a blow, given
+  or taken, passes: once the body is calm the face from before comes back
+  (`StageActor.show_hurt`). A shout, a whisper, a laugh and a panic calm down
+  when the line ends. `act.face` changes the face and nothing else; the body
+  goes on with what it does and the camera comes closer.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
 - Leaving the camera alone: whoever speaks is framed closer, an action
@@ -169,7 +175,7 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |
 | Weather | a painter in `FxSky`, its entry in `StageEffects.table` |
-| Mood | `SideFace.MOODS`, its voice in `ScreenplayVoices` |
+| Mood | `SideMoodFaces.FACES`, its voice in `ScreenplayVoices`, a word in the vocabulary |
 | Race | `SideCasting.RACES` and `RACE_COLORS` |
 
 Then add its words to the vocabulary.
