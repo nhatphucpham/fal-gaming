@@ -18,6 +18,7 @@ func _initialize() -> void:
 	_test_plan()
 	_test_looks()
 	await _test_crowd()
+	await _test_memory()
 	await _test_herds()
 	await _test_same_again()
 	await _test_disasters()
@@ -49,6 +50,33 @@ func _list_places(crowd: StageCrowd) -> PackedFloat32Array:
 			if child is CrowdWalker and not (child as CrowdWalker).is_away:
 				places.append((child as CrowdWalker).position.x)
 	return places
+
+
+# What is heavy is painted once and let go when no film needs it.
+func _test_memory() -> void:
+	var stage := _open("Cảnh: làng quê\nĐám đông: 8 lính đi lại\nChờ: 1\nCảnh: rừng già\nChờ: 1")
+	stage.seek(0.8)
+	await process_frame
+	var reels := stage._crowd._reels.duplicate()
+	_check(not reels.is_empty(), "a crowd is filmed")
+	stage.open(ScreenplayParser.parse("Cảnh: làng quê\nĐám đông: 9 lính đi lại\nChờ: 1"))
+	_check(stage._crowd._reels.size() >= reels.size() and reels.keys().all(func(key: String) -> bool: return stage._crowd._reels[key] == reels[key]), "the same people are not filmed again after a change")
+	stage.open(ScreenplayParser.parse("Cảnh: làng quê\nĐám đông: 5 trẻ con đi lại\nChờ: 1"))
+	_check(not reels.keys().any(func(key: String) -> bool: return stage._crowd._reels.has(key)), "another film's people are forgotten")
+	stage.queue_free()
+	var backdrop := StageBackdrop.new()
+	backdrop.show_place(&"place.village", &"time.day")
+	var ground := backdrop._get_scenery(StageBackdrop.GROUND)
+	backdrop.show_place(&"place.village", &"time.day", true)
+	_check(backdrop._get_scenery(StageBackdrop.GROUND) == ground, "a place is painted once for all its scenes, and for a long walk")
+	backdrop.show_place(&"place.village", &"time.night")
+	_check(backdrop._get_scenery(StageBackdrop.GROUND) != ground and backdrop._scenery.size() == 1, "at night it is painted anew, the day forgotten")
+	backdrop.free()
+	var kept := StillPainter._kept_bytes
+	var picture := ImageTexture.create_from_image(Image.create_empty(512, 512, false, Image.FORMAT_RGBA8))
+	for index: int in 60:
+		StillPainter._remember("test %d" % index, picture)
+	_check(kept == 0 and StillPainter._kept_bytes <= StillPainter.MAX_KEPT_BYTES and StillPainter._kept.size() == 48 and not StillPainter._kept.has("test 11") and StillPainter._kept.has("test 59"), "the pictures used last are kept, as many as may be")
 
 
 func _test_words() -> void:

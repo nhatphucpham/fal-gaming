@@ -1,12 +1,19 @@
 class_name StageBrush
 extends RefCounted
-## Paints scenery shapes in stage units with soft edges, into one mesh (one
-## draw call per layer).
+## Paints scenery shapes in stage units with soft edges, into one mesh: one
+## draw call per layer, a few for a forest.
 
 const EDGE: float = 0.3
+## Blades and slabs have fewer corners. They may be thinner than their soft
+## edge, whose two sides then add up.
+const ROUND_CORNERS: int = 7
 ## Layers are painted this far to each side, past any camera's reach.
 const REACH: float = 330.0
 const DEEP: float = 240.0
+## A surface is closed once it has this many corners. Below 65536 they are
+## counted in two bytes, and what is recorded meanwhile stays small.
+const SURFACE_CORNERS: int = 50000
+const MESH_META: StringName = &"scenery"
 
 var light: StageLight
 ## The houses are left to someone else.
@@ -14,6 +21,7 @@ var is_without_houses: bool = false
 var dice := RandomNumberGenerator.new()
 
 var _mesh := MeshCanvas.new()
+var _scenery := ArrayMesh.new()
 
 
 func _init(scene_light: StageLight) -> void:
@@ -21,11 +29,30 @@ func _init(scene_light: StageLight) -> void:
 	dice.seed = 11
 
 
+## Shows what was painted on `canvas`, within its draw.
 func finish(canvas: CanvasItem) -> void:
-	_mesh.commit(canvas.get_canvas_item())
+	show_mesh(canvas, make_mesh())
+
+
+## Shows scenery from make_mesh() on `canvas`, within its draw.
+static func show_mesh(canvas: CanvasItem, mesh: ArrayMesh) -> void:
+	# A canvas item does not keep alive what it draws.
+	canvas.set_meta(MESH_META, mesh)
+	canvas.draw_mesh(mesh, null)
+
+
+## What was painted as a mesh, for several canvas items to show.
+func make_mesh() -> ArrayMesh:
+	_mesh.add_to(_scenery)
+	return _scenery
 
 
 func poly(points: PackedVector2Array, color: Color) -> void:
+	if _mesh.get_point_count() > SURFACE_CORNERS:
+		_mesh.add_to(_scenery)
+	if color.a >= 1.0 and points.size() >= ROUND_CORNERS:
+		_mesh.draw_soft_polygon(points, color, EDGE)
+		return
 	_mesh.draw_colored_polygon(points, color)
 	var edge := points.duplicate()
 	edge.append(points[0])

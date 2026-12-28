@@ -74,6 +74,19 @@ func clear(scene_seed: int, wide_zoom: float) -> void:
 		_reels.clear()
 
 
+## Another film: what was filmed of people and animals it does not have is
+## forgotten, the rest kept, since it is opened again at every change.
+func open_film(play: Screenplay) -> void:
+	var wanted: Dictionary[String, bool] = {}
+	for cue: ScreenplayCue in play.cues:
+		if cue.kind == ScreenplayCue.CROWD:
+			for look: CrowdLook in CrowdCasting.get_looks(_get_usual_kind(cue.crowd_id)):
+				wanted[look.id] = true
+	for key: String in _reels.keys():
+		if not wanted.has(key.rsplit(":", true, 1)[0]):
+			_reels.erase(key)
+
+
 func is_empty() -> bool:
 	return _troops.all(func(troop: Troop) -> bool: return troop.walkers.is_empty())
 
@@ -85,7 +98,7 @@ func show_cue(cue: ScreenplayCue, time: float, is_there: bool) -> void:
 	if kind_id == &"" or kind_id == CrowdCasting.ANY_ANIMALS:
 		kind_id = troop.kind_id
 	if kind_id == &"":
-		kind_id = &"crowd.folk" if cue.crowd_id == &"" else CrowdCasting.USUAL_ANIMALS
+		kind_id = _get_usual_kind(cue.crowd_id)
 	if kind_id != troop.kind_id:
 		for walker: CrowdWalker in troop.walkers:
 			walker.begin(CrowdWalker.LEAVE, time, false)
@@ -131,6 +144,16 @@ func follow(backdrop: StageBackdrop) -> void:
 	for index: int in rows.size():
 		rows[index].transform = backdrop.get_transform_at(ROWS[index].x)
 	position = backdrop.position
+
+
+# Who comes when a cue does not say.
+static func _get_usual_kind(asked_id: StringName) -> StringName:
+	match asked_id:
+		&"":
+			return &"crowd.folk"
+		CrowdCasting.ANY_ANIMALS:
+			return CrowdCasting.USUAL_ANIMALS
+	return asked_id
 
 
 func _disband() -> void:

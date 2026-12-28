@@ -14,6 +14,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- The studio takes much less memory, most of all in the browser: the forest,
+  the library's pictures, the page for picking a character and films with
+  crowds no longer fill it up and hold on to it. The forest also opens
+  faster and is not painted again when the film is looked at elsewhere.
 - A film opens at once instead of staying empty until all its voices have
   been fetched, which could take minutes. The voices join when they come.
 - A character can be dragged in the middle of a blow or a fall, and the film

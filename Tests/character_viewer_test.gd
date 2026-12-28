@@ -264,9 +264,14 @@ func _test_picker() -> void:
 	var cast: Array[ScreenplayActor] = [CharacterSamples.read("Nhân vật Lan: nữ, kiếm")]
 	var picker := CharacterPicker.new(cast, cast[0])
 	root.add_child(picker)
-	while not picker._waiting.is_empty():
-		await process_frame
+	picker.size = Vector2(1100, 700)
+	await _wait_for_figures(picker)
 	var cards := picker.find_children("*", "CharacterCard", true, false)
+	var last: CharacterCard = cards[-1]
+	_check((cards[0] as CharacterCard).has_figure() and not last.has_figure(), "only those in sight have a figure")
+	picker._scroll.ensure_control_visible(last)
+	await _wait_for_figures(picker)
+	_check(last.has_figure() and not (cards[0] as CharacterCard).has_figure(), "figures come into sight and are let go")
 	_check(cards.size() == _list_samples().size() + 2, "a card for everyone: %d" % cards.size())
 	_check((cards[0] as CharacterCard).theme_type_variation == &"PrimaryButton", "the present one is marked")
 	var picked: Array[ScreenplayActor] = []
@@ -276,6 +281,13 @@ func _test_picker() -> void:
 	(cards[1] as CharacterCard).pressed.emit()
 	_check(picked.size() == 1 and picker.is_queued_for_deletion(), "a tap picks it")
 	await process_frame
+
+
+func _wait_for_figures(picker: CharacterPicker) -> void:
+	for frame: int in 3:
+		await process_frame
+	while picker.is_processing():
+		await process_frame
 
 
 func _find(viewer: CharacterViewer, action_id: StringName) -> ScreenplayCue:
