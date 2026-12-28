@@ -2,12 +2,14 @@ class_name CharacterViewer
 extends StudioSheet
 ## Look at a character before filming it: on the stage it does whatever is
 ## tapped below, over and over, as slowly as wanted, from the side, the
-## front or behind, alone or against someone. Its clothes and weapon can be
-## changed here without touching the film.
+## front or behind, alone or against someone. Its clothes, body and weapon
+## are changed here and kept at once: in the film for one of its cast, else
+## among the writer's own characters (CharacterShelf). New ones are made
+## here too, and put into the film.
 ## [codeblock]
-## var viewer := CharacterViewer.new(screenplay.cast.values())
+## var viewer := CharacterViewer.new(ScreenplayDraft.new(source))
 ## add_child(viewer)
-## viewer.show_actor(actor)
+## viewer.show_actor(actor, CharacterSamples.Home.FILM)
 ## [/codeblock]
 
 const STAGE_SHARE: float = 0.42
@@ -21,7 +23,12 @@ const MAX_REPEATS: int = 12
 const FIRST_LOOK_SEC: float = 0.05
 const TOOL_WIDTH: float = 58.0
 const CHOICE_WIDTH: float = 92.0
+const HOME := CharacterSamples.Home
 
+## The open film's script; null when there is none.
+var film: ScreenplayDraft
+## Where the character shown lives.
+var home: CharacterSamples.Home = HOME.SAMPLE
 var preview: ActionPreview
 var cue: ScreenplayCue
 var stage := StageView.new()
@@ -29,7 +36,6 @@ var speed: float = 1.0
 ## Goes on to the next action instead of repeating.
 var is_touring: bool = false
 
-var _cast: Array[ScreenplayActor]
 var _cues: Array[ScreenplayCue] = []
 var _chips: Dictionary[ScreenplayCue, PressButton] = {}
 var _repeats: int = 0
@@ -37,6 +43,8 @@ var _is_playing: bool = false
 var _picture := StagePicture.new(stage)
 var _stage_box := Control.new()
 var _line := StudioKit.make_label("", &"DimLabel", true)
+var _status := StudioKit.make_label("", &"DimLabel", true)
+var _to_film := StudioKit.make_icon_text_button(&"film", "STUDIO_TO_FILM", _put_into_film)
 var _name_button := StudioKit.make_field_button("", _open_picker)
 var _weapon_button := StudioKit.make_field_button("", _open_weapons)
 var _play := StudioKit.make_tool_button(&"pause", "STUDIO_PAUSE", toggle_play, 76.0)
@@ -47,10 +55,10 @@ var _speed := StudioKit.make_chip("", false, _change_speed, CHOICE_WIDTH)
 var _view := StudioKit.make_chip("", false, _change_view, CHOICE_WIDTH)
 
 
-func _init(cast: Array[ScreenplayActor]) -> void:
-	_cast = cast
+func _init(new_film: ScreenplayDraft = null) -> void:
+	film = new_film
 	super("STUDIO_VIEWER")
-	head.add_child(StudioKit.make_row([_name_button, _weapon_button, StudioKit.make_tool_button(&"edit", "STUDIO_CHANGE_LOOK", _open_look, 66.0)]))
+	head.add_child(StudioKit.make_row([_name_button, _weapon_button]))
 	_stage_box.clip_contents = true
 	_stage_box.gui_input.connect(_on_stage_input)
 	_stage_box.resized.connect(func() -> void: _picture.size = _stage_box.size)
@@ -69,13 +77,20 @@ func _init(cast: Array[ScreenplayActor]) -> void:
 	tools.alignment = BoxContainer.ALIGNMENT_CENTER
 	tools.add_theme_constant_override(&"separation", 6)
 	head.add_child(tools)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	foot.add_child(_status)
+	# In words: what they change is kept.
+	foot.add_child(StudioKit.make_row([
+		StudioKit.make_icon_text_button(&"edit", "STUDIO_CHANGE_LOOK", _open_look), StudioKit.make_icon_text_button(&"add_person", "STUDIO_NEW_CHARACTER", _create), _to_film,
+	]))
 
 
 func _ready() -> void:
 	resized.connect(_fit_stage)
 	_fit_stage()
 	_show_sound()
-	show_actor(_cast[0] if not _cast.is_empty() else CharacterSamples.load_default().get_groups()[0].actors[0])
+	if preview == null:
+		_show_first()
 
 
 func _exit_tree() -> void:
@@ -109,7 +124,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 ## Shows another character, doing the same if it can.
-func show_actor(actor: ScreenplayActor) -> void:
+func show_actor(actor: ScreenplayActor, new_home: CharacterSamples.Home = HOME.SAMPLE) -> void:
+	home = new_home
+	_to_film.visible = film != null and home != HOME.FILM
+	_say("")
 	var old := preview
 	preview = ActionPreview.new(actor)
 	if old != null:
@@ -220,8 +238,9 @@ static func _is_same(one: ScreenplayCue, other: ScreenplayCue) -> bool:
 # --- The character ---
 
 func _open_picker() -> void:
-	var picker := CharacterPicker.new(_cast, preview.actor)
+	var picker := CharacterPicker.new(_get_cast(), preview.actor)
 	picker.picked.connect(show_actor)
+	picker.new_requested.connect(_create)
 	_open_page(picker)
 
 
@@ -232,23 +251,121 @@ func _open_weapons() -> void:
 		var armed := _copy_actor()
 		armed.class_id = class_id
 		armed.is_armed_by_script = true
-		show_actor(armed))
+		_keep(armed))
 	_open_page(sheet)
 
 
 func _open_look() -> void:
-	var form := ActorForm.new(_copy_actor(), "", [])
-	form.done.connect(func(line: String) -> void:
-		var changed := CharacterSamples.read(line)
-		# Without a name it is nobody.
-		if changed != null:
-			show_actor(changed))
+	var taken: Array[String] = film.play.cast.keys() if home == HOME.FILM else CharacterShelf.list_names()
+	if home != HOME.SAMPLE:
+		taken.erase(preview.actor.name)
+	var form := ActorForm.new(_copy_actor(), film.lines[preview.actor.line_number - 1] if home == HOME.FILM else "", taken)
+	form.done.connect(func(line: String) -> void: _keep(CharacterSamples.read(line)))
+	if home == HOME.SHELF:
+		_add_remove_button(form)
 	_open_page(form)
 
 
-# The film's own character stays as it is.
+func _create() -> void:
+	var fresh := CharacterSamples.read("Nhân vật %s: nam" % CharacterShelf.make_free_name(tr("STUDIO_NEW_NAME"), CharacterShelf.list_names()))
+	var form := ActorForm.new(fresh, "", CharacterShelf.list_names())
+	form.done.connect(func(line: String) -> void: _keep_own(CharacterSamples.read(line), ""))
+	_open_page(form)
+
+
+# There is no way back, so it takes a second tap.
+func _add_remove_button(form: ActorForm) -> void:
+	var is_asked := [false]
+	var button := StudioKit.make_icon_text_button(&"remove", "STUDIO_REMOVE_CHARACTER", func() -> void: pass)
+	button.pressed.connect(func() -> void:
+		if not is_asked[0]:
+			is_asked[0] = true
+			button.text = "STUDIO_REMOVE_AGAIN"
+			button.add_theme_color_override(&"font_color", StudioTheme.ALERT)
+			return
+		var is_removed := CharacterShelf.remove(preview.actor.name)
+		form.close()
+		if is_removed:
+			_show_first()
+		else:
+			_say(tr("STUDIO_NOT_SAVED"), true))
+	form.foot.add_child(button)
+
+
+# A copy, for a page that may be given up.
 func _copy_actor() -> ScreenplayActor:
-	return CharacterSamples.read(ScreenplayWriter.write_actor(preview.actor))
+	var copy := CharacterSamples.read(ScreenplayWriter.write_actor(preview.actor))
+	if home == HOME.SAMPLE:
+		# Changed, it becomes one of the writer's own.
+		copy.name = CharacterShelf.make_free_name(copy.name, CharacterShelf.list_names())
+	return copy
+
+
+# Keeps the character shown as it is now, where it lives; null is one
+# without a name, who is nobody.
+func _keep(changed: ScreenplayActor) -> void:
+	if changed == null:
+		return
+	if home != HOME.FILM:
+		_keep_own(changed, preview.actor.name if home == HOME.SHELF else "")
+		return
+	var problem := _change_in_film(changed)
+	if problem == "":
+		show_actor(film.play.cast[changed.name], HOME.FILM)
+		_say(tr("STUDIO_KEPT_IN_FILM_FORMAT") % changed.name)
+	else:
+		# Still there to look at, or to become one of the writer's own.
+		show_actor(changed)
+		_say(tr("STUDIO_NOT_IN_FILM_FORMAT") % problem, true)
+
+
+func _keep_own(changed: ScreenplayActor, old_name: String) -> void:
+	if changed == null:
+		return
+	var is_saved := CharacterShelf.save(changed, old_name)
+	show_actor(changed, HOME.SHELF if is_saved else HOME.SAMPLE)
+	_say(tr("STUDIO_KEPT_FORMAT") % changed.name if is_saved else tr("STUDIO_NOT_SAVED"), not is_saved)
+
+
+# Returns what the script then could no longer do, such as a child who
+# fights; the film stays as it was.
+func _change_in_film(changed: ScreenplayActor) -> String:
+	var was_valid := film.play.is_valid()
+	film.set_actor(changed, preview.actor.name)
+	if not was_valid or film.play.is_valid():
+		return ""
+	var problem := film.play.problems[0]
+	film.undo()
+	return problem
+
+
+func _put_into_film() -> void:
+	var added := _copy_actor()
+	added.name = CharacterShelf.make_free_name(preview.actor.name, film.play.cast.keys())
+	film.add_actor(ScreenplayWriter.write_actor(added))
+	show_actor(film.play.cast[added.name], HOME.FILM)
+	_say(tr("STUDIO_IN_FILM_FORMAT") % added.name)
+
+
+func _show_first() -> void:
+	var cast := _get_cast()
+	if cast.is_empty():
+		show_actor(CharacterSamples.load_default().get_groups()[0].actors[0])
+	else:
+		show_actor(cast[0], HOME.FILM)
+
+
+func _get_cast() -> Array[ScreenplayActor]:
+	var cast: Array[ScreenplayActor] = []
+	if film != null:
+		cast.assign(film.play.cast.values())
+	return cast
+
+
+func _say(text: String, is_problem: bool = false) -> void:
+	_status.text = text
+	_status.theme_type_variation = &"ProblemLabel" if is_problem else &"DimLabel"
+	_status.visible = text != ""
 
 
 # Whether a script may give it a weapon: neither a child nor an animal.
