@@ -64,6 +64,8 @@ var is_held: bool = false:
 
 var _waiting: Array[StillPicture] = []
 var _current: StillPicture
+## Of what is being painted: the picture may ask for something else meanwhile.
+var _key: String = ""
 var _is_shot: bool = false
 ## Who is walking or acting by themselves in the current one.
 var _alone: String = ""
@@ -174,6 +176,7 @@ func _begin_next() -> void:
 func _open(picture: StillPicture) -> void:
 	if _stage == null:
 		_set_up()
+	_key = picture.order.key
 	var shown := picture.get_shown_size()
 	var side := maxf(shown.x, shown.y)
 	_viewport.size = Vector2i((shown * minf(1.0, MAX_SIDE / side)).round()).max(Vector2i.ONE) * SHARPNESS
@@ -218,9 +221,14 @@ func _keep() -> void:
 		_wake()
 		return
 	image.shrink_x2()
-	_remember(_current.order.key, ImageTexture.create_from_image(image))
-	_current.show_picture(_kept[_current.order.key])
+	_remember(_key, ImageTexture.create_from_image(image))
+	var picture := _current
 	_current = null
+	if picture.order.key == _key:
+		picture.show_picture(_kept[_key])
+	# It may have grown or changed since.
+	if not picture.is_sharp():
+		ask(picture)
 	_wake()
 
 
