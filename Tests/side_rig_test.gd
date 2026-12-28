@@ -264,7 +264,21 @@ func _test_sheathing() -> void:
 				var fore := _stand(frame, SideRig.WR) - _stand(frame, SideRig.EL)
 				var fold := rad_to_deg(fore.angle_to(_stand(frame, SideRig.TIP) - _stand(frame, SideRig.HA)))
 				_check(fold < FOLDED, "%s: the wrist is not folded back: %.0f" % [what, fold])
+				_check_sheathing_above(AboveSolid.new(frame), what)
 			_check(slid > 6, "%s: the sword slides home" % what)
+
+
+# From above the scabbard hangs further out than from the side.
+func _check_sheathing_above(solid: AboveSolid, what: String) -> void:
+	const OFF_LINE: float = 0.6
+	const OFF_MOUTH: float = 5.0
+	var mouth := solid.at[SideRig.MOUTH]
+	var axis := (solid.at[SideRig.SCABBARD_END] - mouth).normalized()
+	var off := axis.cross(solid.at[SideRig.HA] - mouth).length()
+	_check(off < OFF_LINE, "%s, above: the hand is on the line of the scabbard: %.1f" % [what, off])
+	_check(solid.at[SideRig.TIP].distance_to(mouth) < OFF_LINE, "%s, above: the point is in the scabbard" % what)
+	var apart := solid.at[SideRig.HA_B].distance_to(mouth)
+	_check(apart < OFF_MOUTH or solid.frame.turn_deg != 0.0, "%s, above: the other hand is at the mouth: %.1f" % [what, apart])
 
 
 static func _stand(frame: SideFrame, joint: int) -> Vector3:

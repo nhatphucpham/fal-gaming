@@ -311,7 +311,9 @@ for one of `Above/`. The motion is the same: every clip and gait works.
 
 - `AboveView` projects points in space (x ahead, y up, z to our side) and
   gives the outlines of limbs, balls and lofted rings. `AboveSolid` lifts the
-  joints of a `SideFrame` into that space.
+  joints of a `SideFrame` into that space. The scabbard hangs further out
+  there than it is drawn from the side, so an arm at it (`SideFrame.across`)
+  is solved again.
 - `AbovePainter` sorts a person's parts by depth: `AboveDress` (clothes, one
   row of cuts per outfit), `AboveHead` (skull, face and hair wrapped round a
   ball), `AboveHat`, `AboveGear` (weapons, furniture).

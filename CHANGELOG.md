@@ -423,7 +423,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   body to the scabbard instead of folding its wrist back. Half turned or
   facing us the hand now gets to the hilt, the blade runs straight into the
   scabbard, the other hand holds its mouth, and a swordsman's fist stays
-  closed until the sword is home.
+  closed until the sword is home. From above too: the hand used to stop
+  before the belly while the hilt went to the hip on its own.
 - Xưởng phim: characters are heard when they speak on the page of characters,
   which was always silent.
 - The title on a film's poster no longer drops over the characters' legs when the
