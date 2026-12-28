@@ -2,15 +2,41 @@ class_name StagePlaces
 extends RefCounted
 ## The places a screenplay can be set in: for each, a painter per layer
 ## (StageBackdrop's far, mid, near, ground) with a StageBrush. A new place
-## is a new row here and its painters, plus its words in the vocabulary.
+## is a StagePlace of its own, registered in OWN, plus its ground
+## (StageGrounds) and its words in the vocabulary.
 
 ## Places that are one flat colour (green to cut the figures out).
 const PLAIN: Dictionary[StringName, Color] = {
 	&"place.green": Color("00b140"), &"place.white": Color("f4f1ea"), &"place.black": Color("0c0c10"),
 }
 ## No cloud drifts between these and a camera above.
-const ROOFED: Array[StringName] = [&"place.palace", &"place.temple", &"place.tent"]
-## Painters by place: func(brush: StageBrush) per layer, far to ground.
+const ROOFED: Array[StringName] = [
+	&"place.palace", &"place.temple", &"place.tent", &"place.cave", &"place.home", &"place.inn", &"place.study", &"place.chamber", &"place.dungeon", &"place.forge",
+]
+## Places with a script of their own.
+const OWN: Dictionary[StringName, GDScript] = {
+	&"place.market": preload("res://Scenes/Stage/Places/place_market.gd"),
+	&"place.street": preload("res://Scenes/Stage/Places/place_street.gd"),
+	&"place.yard": preload("res://Scenes/Stage/Places/place_yard.gd"),
+	&"place.beach": preload("res://Scenes/Stage/Places/place_beach.gd"),
+	&"place.terraces": preload("res://Scenes/Stage/Places/place_terraces.gd"),
+	&"place.falls": preload("res://Scenes/Stage/Places/place_falls.gd"),
+	&"place.lotus": preload("res://Scenes/Stage/Places/place_lotus.gd"),
+	&"place.snow": preload("res://Scenes/Stage/Places/place_snow.gd"),
+	&"place.desert": preload("res://Scenes/Stage/Places/place_desert.gd"),
+	&"place.graveyard": preload("res://Scenes/Stage/Places/place_graveyard.gd"),
+	&"place.heaven": preload("res://Scenes/Stage/Places/place_heaven.gd"),
+	&"place.cave": preload("res://Scenes/Stage/Places/place_cave.gd"),
+	&"place.lava": preload("res://Scenes/Stage/Places/place_lava.gd"),
+	&"place.swamp": preload("res://Scenes/Stage/Places/place_swamp.gd"),
+	&"place.home": preload("res://Scenes/Stage/Places/place_home.gd"),
+	&"place.inn": preload("res://Scenes/Stage/Places/place_inn.gd"),
+	&"place.study": preload("res://Scenes/Stage/Places/place_study.gd"),
+	&"place.chamber": preload("res://Scenes/Stage/Places/place_chamber.gd"),
+	&"place.dungeon": preload("res://Scenes/Stage/Places/place_dungeon.gd"),
+	&"place.forge": preload("res://Scenes/Stage/Places/place_forge.gd"),
+}
+## Painters of the others: func(brush: StageBrush) per layer, far to ground.
 const PAINTERS: Dictionary[StringName, Array] = {
 	&"place.mountain": [&"_far_peaks", &"_mid_peaks", &"_near_pines", &"_ground_pass"],
 	&"place.camp": [&"_far_hills", &"_mid_hills", &"_near_tents", &"_ground_dirt"],
@@ -27,7 +53,20 @@ const PAINTERS: Dictionary[StringName, Array] = {
 }
 
 
+static func has(place_id: StringName) -> bool:
+	return OWN.has(place_id) or PAINTERS.has(place_id) or PLAIN.has(place_id)
+
+
+## The place's own script at work, or null for one of PAINTERS or PLAIN.
+static func find(place_id: StringName) -> StagePlace:
+	return OWN[place_id].new() if OWN.has(place_id) else null
+
+
 static func paint(place_id: StringName, depth: int, brush: StageBrush) -> void:
+	var place := find(place_id)
+	if place != null:
+		place.paint(depth, brush)
+		return
 	var painters: Array = PAINTERS.get(place_id, PAINTERS[&"place.mountain"])
 	Callable(StagePlaces, painters[depth]).call(brush)
 

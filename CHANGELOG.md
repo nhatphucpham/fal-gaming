@@ -25,6 +25,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: twenty more places. Outdoors: "chợ quê", "phố cổ", "sân đình", "bãi
+  biển", "ruộng bậc thang", "thác nước", "hồ sen", "núi tuyết", "sa mạc",
+  "nghĩa địa", "tiên cảnh", "hang động", "núi lửa", "đầm lầy". Indoors: "trong
+  nhà", "quán trọ", "thư phòng", "khuê phòng", "ngục tối", "lò rèn". Each one
+  has every hour of the day and can be filmed from the side, along its road
+  and from above.
 - Films: props. "Đạo cụ: cây đàn ở Khiêm" puts a thing into someone's hands,
   "Đạo cụ: bình lưu ly trên ban thờ" on another one, "Đạo cụ: chiếu chỗ -30" on
   the ground; written again it goes to its new place, "thêm" puts one more and

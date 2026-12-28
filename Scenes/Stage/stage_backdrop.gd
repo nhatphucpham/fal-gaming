@@ -44,6 +44,8 @@ var is_from_side: bool = true
 var over := Node2D.new()
 
 var _place_id: StringName = &"place.mountain"
+# Seen along the road, how large the layers behind its end are.
+var _end_scale: float = 0.8
 var _time_id: StringName = &"time.day"
 var _layers: Array[Node2D] = []
 ## Each layer again beside itself, for long walks; see REPEAT_HALVES.
@@ -78,6 +80,8 @@ func _init() -> void:
 ## `is_endless`: somebody walks along the road for long in this scene.
 func show_place(place_id: StringName, time_id: StringName, is_endless: bool = false) -> void:
 	_place_id = place_id
+	var place := StagePlaces.find(place_id)
+	_end_scale = place.get_end_scale() if place != null else END_SCALES.get(place_id, 0.8)
 	_time_id = time_id
 	_is_plain = StagePlaces.PLAIN.has(place_id)
 	_is_endless = is_endless and not _is_plain
@@ -195,7 +199,7 @@ func _follow_along(camera: StageCamera, lens: StageLens) -> void:
 	var horizon := camera.get_transform() * Vector2(0.0, StageLens.EYE_Y)
 	var wide_zoom := camera.get_wide_zoom()
 	for index: int in [FAR, MID, NEAR]:
-		var layer_zoom: float = wide_zoom * pow(camera.zoom / wide_zoom, 0.6) * (END_SCALES.get(_place_id, 0.8) if index != FAR else 0.8)
+		var layer_zoom: float = wide_zoom * pow(camera.zoom / wide_zoom, 0.6) * (_end_scale if index != FAR else 0.8)
 		_layers[index].scale = Vector2(layer_zoom, layer_zoom)
 		_layers[index].position = Vector2(horizon.x, horizon.y + 4.0 * layer_zoom)
 

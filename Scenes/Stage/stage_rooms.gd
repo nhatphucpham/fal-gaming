@@ -57,19 +57,10 @@ static func paint_temple_near(b: StageBrush) -> void:
 static func paint_temple_ground(b: StageBrush) -> void:
 	var brick := b.light.lit(_BRICK)
 	b.floor_plane(brick)
-	b.quad(-StageBrush.REACH, -10.5, StageBrush.REACH * 2, 2.4, b.light.lit(_TIMBER).darkened(0.25))
-	var y := -8.0
-	var deep := 4.6
-	for row: int in 9:
-		b.line(Vector2(-StageBrush.REACH, y), Vector2(StageBrush.REACH, y), brick.darkened(0.24), 0.45)
-		for index: int in 34:
-			# The joints spread towards us.
-			var x := (index - 17 + 0.5 * (row % 2)) * 18.0
-			b.line(Vector2(x * (1.0 + y * 0.004), y), Vector2(x * (1.0 + (y + deep) * 0.004), y + deep), brick.darkened(0.2), 0.4)
-			if (index * 7 + row * 5) % 9 == 0:
-				b.quad(x * (1.0 + y * 0.004) + 0.4, y + 0.4, 17.0, deep - 0.8, Color(brick.darkened(0.16), 0.5))
-		y += deep
-		deep *= 1.28
+	StagePlace.lay_slabs(b, brick.darkened(0.22), 0.13, 19.0, true)
+	for index: int in 40:
+		var at := StagePlace.pick_spot(b)
+		b.oval(at, Vector2(9, 2.0) * StageBrush.get_size_at(at.y), Color(brick.darkened(0.16), 0.4))
 
 
 static func paint_pillar(b: StageBrush, x: float) -> void:
@@ -189,10 +180,11 @@ static func paint_tent_near(b: StageBrush) -> void:
 
 static func paint_tent_ground(b: StageBrush) -> void:
 	var soil := b.light.ground.lerp(b.light.lit(Color("9a7650")), 0.6)
-	b.floor_plane(soil, -7.0)
+	b.floor_plane(soil)
 	for index: int in 120:
-		var at := Vector2(b.dice.randf_range(-190, 190), b.dice.randf_range(-5, 46))
-		b.line(at, at + Vector2.from_angle(b.dice.randf_range(-0.5, 0.5)) * b.dice.randf_range(4, 10), b.light.lit(Color("c4a662")).darkened(b.dice.randf() * 0.25), 0.55)
+		var at := Vector2(b.dice.randf_range(-190, 190), b.dice.randf_range(StageBrush.GROUND_TOP + 1.0, 46))
+		var size := StageBrush.get_size_at(at.y)
+		PlaceParts.sliver(b, at, at + Vector2.from_angle(b.dice.randf_range(-0.5, 0.5)) * b.dice.randf_range(4, 10) * size, 0.45 * size, soil.lerp(b.light.lit(Color("d2b46e")), b.dice.randf_range(0.4, 0.75)))
 	b.stones(9, soil.darkened(0.14))
 
 
