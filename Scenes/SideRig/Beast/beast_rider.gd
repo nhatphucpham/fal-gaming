@@ -101,6 +101,10 @@ func get_palm() -> Vector2:
 	return motion.frame.at[SideRig.HA_B] * _size
 
 
+func get_swing(place: Transform2D) -> BladeSwing:
+	return BladeSwing.of(motion, place * Transform2D(0.0, Vector2(_size, _size), 0.0, Vector2.ZERO))
+
+
 func forget_travel(travel: float) -> void:
 	motion.forget_travel(travel / _size)
 	motion.seat.forget()

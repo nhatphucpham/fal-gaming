@@ -66,7 +66,7 @@ func _describe(source: String) -> Array:
 	var play := ScreenplayParser.parse(source)
 	var cues := play.cues.map(func(cue: ScreenplayCue) -> Array:
 		var style := cue.voice_style
-		return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.spot_id, cue.text, cue.mood_id, cue.voice, cue.asked_seconds,
+		return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.element_id, cue.spot_id, cue.text, cue.mood_id, cue.voice, cue.asked_seconds,
 			cue.level_id, cue.transition_id, cue.is_with_previous, cue.angle_id, cue.move_id, cue.is_cut, cue.zoom, cue.shift, [style.speed, style.pitch, style.volume, style.effort] if style != null else []])
 	var cast := play.cast.values().map(func(actor: ScreenplayActor) -> Array: return [actor.name, actor.get_look_key(), actor.is_big, actor.is_small, actor.voice, actor.voice_tones])
 	return [play.title, play.ratio_id, play.pace_id, play.has_subtitles, cast, cues, play.problems.size()]
@@ -170,6 +170,8 @@ func _test_every_word() -> void:
 		_check(_read_step({"who": "Lan", "say": "Này: anh (ấy)!", "mood": word, "voice": "giọng Mai Anh trầm"}).mood_id == _words.moods.get(word, StringName(word)), "mood \"%s\"" % word)
 	for word: String in _words.skills.keys() + _words.skills.values():
 		_check(_read_step({"who": "Lan", "act": "act.skill", "skill": word, "target": "Hùng Anh"}).skill_id == _words.skills.get(word, StringName(word)), "skill \"%s\"" % word)
+	for word: String in _words.elements.keys() + _words.elements.values():
+		_check(_read_step({"who": "Lan", "act": "act.palm", "element": word, "target": "Hùng Anh"}).element_id == _words.elements.get(word, StringName(word)), "element \"%s\"" % word)
 
 
 func _test_problems() -> void:

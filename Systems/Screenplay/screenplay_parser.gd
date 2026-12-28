@@ -209,6 +209,7 @@ func _read_action(actor_name: String, text: String) -> void:
 	var manner := bracket_of(text) if text.ends_with(")") else ""
 	if manner != "":
 		text = text.left(text.find("(")).strip_edges()
+	text = _put_element_last(text)
 	var action := _words.match_start(_words.actions, text)
 	if action.is_empty():
 		_problem("%s không biết làm \"%s\".%s" % [actor_name, _short(text), _hint([_words.actions], text)])
@@ -238,6 +239,10 @@ func _read_action(actor_name: String, text: String) -> void:
 		if not skill.is_empty():
 			cue.skill_id = skill["id"]
 			rest = skill["rest"]
+		else:
+			rest = _read_element(cue, rest)
+	elif cue.id == &"act.palm":
+		rest = _read_element(cue, rest)
 	elif cue.id == &"act.face" and manner == "":
 		var mood := _words.match_start(_words.moods, rest)
 		if mood.is_empty():
@@ -254,6 +259,37 @@ func _read_action(actor_name: String, text: String) -> void:
 	if cue.target == actor_name:
 		cue.target = ""
 	_add(cue)
+
+
+# "tung hỏa chưởng" is "tung chưởng hỏa".
+func _put_element_last(text: String) -> String:
+	const PALM: String = "chưởng"
+	var words := text.split(" ", false)
+	var at := -1
+	for index: int in mini(words.size(), 5):
+		if words[index].to_lower() == PALM:
+			at = index
+			break
+	if at < 1:
+		return text
+	for from: int in at:
+		var element := " ".join(words.slice(from, at))
+		var palm := " ".join(words.slice(0, from) + PackedStringArray([PALM]))
+		if _words.elements.has(element.to_lower()) and _words.find(_words.actions, palm) == &"act.palm":
+			return " ".join(PackedStringArray([palm, element]) + words.slice(at + 1))
+	return text
+
+
+# "lửa", "bằng băng"; somebody called Phong is not the wind.
+func _read_element(cue: ScreenplayCue, text: String) -> String:
+	var rest := _skip_fillers(text)
+	if _match_actor(rest) != "":
+		return text
+	var element := _words.match_start(_words.elements, rest)
+	if element.is_empty():
+		return text
+	cue.element_id = element["id"]
+	return element["rest"]
 
 
 # "Lan ngồi xuống (buồn)": the face that goes with an action.

@@ -64,6 +64,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
 | `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like: an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
+| `<tên> tung chưởng <hệ> vào <tên>`, `niệm phép <hệ> vào <tên>` | Force out of the palm, or down from the sky, made of `lửa`, `băng`, `sét`, `gió`, `nước`, `đất`, `độc`, `ánh sáng` or `bóng tối`; without one it is bare force. `tung hỏa chưởng` works too |
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái`, `màu <màu>` and `trong <số> giây`: `Hiệu ứng: lửa màu xanh ở Lan trong 3 giây`. Eyes (`mắt quỷ`, `mắt lửa`...; back with `mắt thường`) and `tan thành tro` need a character |
 | `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
 | `Máy quay:` | A shot (`toàn cảnh`, `trung cảnh`, `cận`, `cận mặt`, `cận mắt`, `bầu trời`, `giữ khung`) of a character, and in any order: from where (`từ trước mặt`, `sau lưng`, `góc chếch`, `trên cao`, `trên trời`, `dưới lên`), a move (`đẩy vào`, `kéo ra`, `lia trái`, `lia phải`, `ngước lên`, `hạ xuống`, `đi theo`, `lướt tới`, `cầm tay`), `trong <số> giây` for the move, `cắt thẳng`, `phóng 1.3` (times as close), `lệch 10 -5` (hundredths of the frame, right and down). It stays until the next one; `tự động` lets the engine film |

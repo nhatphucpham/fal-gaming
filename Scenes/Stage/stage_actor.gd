@@ -313,6 +313,13 @@ func get_palm() -> Vector2:
 	return position + puppet.get_palm()
 
 
+func get_swing() -> BladeSwing:
+	var swing := puppet.get_swing()
+	if swing != null:
+		swing.move(position)
+	return swing
+
+
 ## Steps movement and the puppet by `delta` seconds.
 func advance(delta: float) -> void:
 	if _move_time < _move_seconds:

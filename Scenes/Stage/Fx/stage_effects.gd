@@ -1,8 +1,8 @@
 class_name StageEffects
 extends RefCounted
 ## Every effect and weather by id. A new one is a painter method (in FxFire,
-## FxMagic, FxFight, FxSlash, FxWound, FxPalm, FxFeelings, FxFrame,
-## FxSky or a new class) and an entry here; then its words go into the vocabulary.
+## FxMagic, FxFight, FxSlash, FxWound, FxPalm, FxHeaven, FxFeelings,
+## FxFrame, FxSky or a new class) and an entry here; then its words go into the vocabulary.
 ## [codeblock]
 ## var effect := StageEffects.find(&"fx.fire")
 ## [/codeblock]
@@ -29,7 +29,7 @@ static var table: Dictionary[StringName, Array] = {
 	&"fx.slash": [FxSlash, &"slash", &"ice", 0.5, {"scale": 0.8, "strength": 0.9, "lift": 56.0, "mood": &"mood.angry"}],
 	&"fx.sword_wave": [FxFight, &"sword_wave", &"ice", 0.95, {"lift": 56.0, "reach": 190.0, "travels": true}],
 	&"fx.palm": [FxPalm, &"palm", &"ice", 1.3, {"scale": 0.85, "reach": 150.0, "is_flying": true}],
-	&"fx.heaven": [FxPalm, &"heaven", &"gold", 1.6, {"scale": 0.9, "shakes": [[FxPalm.FALL_SEC, 0.8]], "mood": &"mood.hurt"}],
+	&"fx.heaven": [FxHeaven, &"heaven", &"gold", 1.7, {"scale": 0.9, "shakes": [[FxHeaven.FALL_SEC, 0.8]], "mood": &"mood.hurt"}],
 	&"fx.hit": [FxFight, &"hit", &"gold", 0.55, {"scale": 0.6, "lift": 54.0, "shakes": [[0.0, 0.65]], "mood": &"mood.hurt"}],
 	&"fx.wound": [FxWound, &"wound", &"blood", 1.25, {"scale": 0.8, "lift": 54.0, "mood": &"mood.hurt"}],
 	&"fx.sparks": [FxFight, &"sparks", &"gold", 0.95, {"scale": 0.75, "lift": 56.0, "shakes": [[0.0, 0.52]], "mood": &"mood.angry"}],

@@ -43,6 +43,8 @@ var shift := Vector2.ZERO
 var color := ScreenplayActor.NO_COLOR
 ## `skill`: the tactics skill whose look the action uses.
 var skill_id: StringName = &""
+## What a palm's force or a chant is made of; empty for bare force.
+var element_id: StringName = &""
 var spot_id: StringName = &""
 ## The exact place the script asks for ("chỗ -30"), in stage units from the
 ## middle; NAN for none. It wins over `spot_id`, which then only says from

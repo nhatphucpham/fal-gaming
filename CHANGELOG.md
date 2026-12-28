@@ -15,9 +15,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Added
 
 - Films: "tung chưởng" sends force out of the open palms to the opponent, in
-  four shapes by turns, and "niệm phép" calls something down from the sky: a
-  giant hand, a pillar of light or falling swords. A chant may name a skill
-  ("niệm mưa lửa vào Hùng").
+  eight shapes by turns, and "niệm phép" calls something down from the sky in
+  nine: a giant hand, a pillar of light, swords, lightning, a meteor and more.
+  Both can be of an element ("tung chưởng lửa", "niệm phép sét", "tung hỏa
+  chưởng"): fire, ice, lightning, wind, water, earth, poison, light or dark. A
+  chant may name a skill instead ("niệm mưa lửa vào Hùng").
+- Films: the light of a cut follows the blade instead of floating beside the
+  figure.
 - Films can be shot from every side. "Máy quay: cận mắt Lan, từ trước mặt,
   đẩy vào, trong 3 giây" says how much is seen (now also "cận mặt", "cận mắt",
   "bầu trời"), from where ("bên cạnh", "góc chếch", "trước mặt", "sau lưng",

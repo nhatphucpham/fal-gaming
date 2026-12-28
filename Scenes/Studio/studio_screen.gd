@@ -450,7 +450,7 @@ func _set_action(action: ScreenplayCue) -> void:
 	_settle()
 	# Its own object is the picture's.
 	var wanted := ScreenplayCue.new()
-	for told: String in ["kind", "id", "mood_id", "skill_id"]:
+	for told: String in ["kind", "id", "mood_id", "skill_id", "element_id"]:
 		wanted.set(told, action.get(told))
 	wanted.actor = _actor
 	var others := _list_present()

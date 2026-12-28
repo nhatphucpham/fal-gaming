@@ -639,9 +639,9 @@ func _start_action(cue: ScreenplayCue) -> void:
 		else:
 			_start_skill(cue, actor, target)
 	elif cue.id == SideMoves.CHANT:
-		_later.append([cue.start + maxf(cue.impacts[0] - FxPalm.FALL_SEC, 0.0), _call_down.bind(actor, target)])
+		_later.append([cue.start + maxf(cue.impacts[0] - FxHeaven.FALL_SEC, 0.0), _call_down.bind(cue, actor, target)])
 	elif cue.id == SideMoves.PALM:
-		_later.append([cue.start + cue.launch_sec, _launch_palm.bind(actor, target)])
+		_later.append([cue.start + cue.launch_sec, _launch_palm.bind(cue, actor, target)])
 	elif cue.id == SideMoves.SWORD_WAVE:
 		_later.append([cue.start + cue.launch_sec, _launch_wave.bind(actor, target)])
 	_plan_blows(cue, actor, target)
@@ -741,23 +741,30 @@ func _launch_wave(actor: StageActor, target: StageActor) -> void:
 
 
 # Out of the palms, to the chest of whoever it is meant for.
-func _launch_palm(actor: StageActor, target: StageActor) -> void:
+func _launch_palm(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
 	Sound.play(&"spell")
 	var from := actor.get_palm()
 	var to := target.get_chest() if target != null and is_instance_valid(target) else from + Vector2(actor.facing * StageActions.WAVE_AHEAD * 2.0, 0)
 	var shot := _fx.play(&"fx.palm", from, actor.get_scale_factor(), to)
-	shot.colors = _get_light(actor)
+	_make_of_element(shot, cue, actor)
 
 
 # From the sky onto whoever it is meant for, or onto the ground ahead.
-func _call_down(actor: StageActor, target: StageActor) -> void:
+func _call_down(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
 	Sound.play(&"spell")
 	var at := target.position if target != null and is_instance_valid(target) else actor.position + Vector2(actor.facing * StageActions.WAVE_AHEAD * 1.6, 0)
-	_fx.play(&"fx.heaven", at).colors = _get_light(actor)
+	_make_of_element(_fx.play(&"fx.heaven", at, 1.0, at + Vector2(actor.facing, 0)), cue, actor)
 
 
-func _get_light(actor: StageActor) -> PackedColorArray:
-	return FxPalette.get_set(StageBlows.find_light(actor.get_coat_color()))
+# Bare force has the light of the coat.
+func _make_of_element(shot: FxShot, cue: ScreenplayCue, actor: StageActor) -> void:
+	shot.element_id = cue.element_id
+	shot.colors = FxPalette.get_set(FxElement.COLORS.get(cue.element_id, StageBlows.find_light(actor.get_coat_color())))
+	if cue.element_id != &"" and cue.id == SideMoves.CHANT:
+		# What is the element's own comes first.
+		shot.variant = _fx.count(cue.element_id)
+	if FxElement.SOUNDS.has(cue.element_id):
+		Sound.play(FxElement.SOUNDS[cue.element_id])
 
 
 func _land_blow(cue: ScreenplayCue, actor: StageActor, target: StageActor, is_last: bool) -> void:
