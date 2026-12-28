@@ -14,7 +14,7 @@ static func is_at_hip(s: SideSubject) -> bool:
 
 
 ## Scabbard at the far hip, seen from the side.
-static func paint_scabbard(brush: SideBrush, s: SideSubject) -> void:
+static func paint_scabbard(brush: SideBrush, s: SideSubject, has_hilt: bool = true) -> void:
 	if not s.has_scabbard:
 		return
 	var mouth := s.at[SideRig.MOUTH]
@@ -24,7 +24,8 @@ static func paint_scabbard(brush: SideBrush, s: SideSubject) -> void:
 	brush.trim(PackedVector2Array([end, end.lerp(mouth, 0.1)]), gold, 2.4)
 	brush.trim(PackedVector2Array([mouth, mouth.lerp(end, 0.08)]), gold, 3.0)
 	if s.v[SidePose.SHEATHED] > 0.0:
-		SideGrip.paint_sheathed(brush, s)
+		if has_hilt:
+			SideGrip.paint_sheathed(brush, s)
 	elif is_at_hip(s):
 		SideGrip.paint_blade(brush, s)
 

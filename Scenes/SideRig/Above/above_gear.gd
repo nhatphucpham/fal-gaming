@@ -44,7 +44,22 @@ func paint_weapon(dress: AboveDress) -> void:
 
 
 func paint_scabbard() -> void:
-	SideGearPainter.paint_scabbard(_brush, _s)
+	SideGearPainter.paint_scabbard(_brush, _s, false)
+
+
+## Of a sword that is put away. It stands out ahead of the hip, so it may be
+## before a skirt that hides the scabbard.
+func paint_sheathed_hilt() -> void:
+	SideGrip.paint_sheathed(_brush, _s)
+
+
+func paint_blade() -> void:
+	SideGrip.paint_blade(_brush, _s)
+
+
+func paint_held_hilt() -> void:
+	SideGrip.paint_hilt(_brush, _s)
+	SideGrip.paint_fist(_brush, _s, SideRig.NEAR)
 
 
 func get_scabbard_depth() -> float:

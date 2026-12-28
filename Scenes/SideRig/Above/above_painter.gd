@@ -88,6 +88,8 @@ func _paint_parts(above: AboveSubject) -> void:
 		_add((above.get_depth(SideRig.TIP) + above.get_depth(SideRig.BUTT)) / 2.0, func() -> void: SideSpearPainter.paint(_brush, s))
 	if s.has_scabbard:
 		_add(gear.get_scabbard_depth(), gear.paint_scabbard)
+		if s.v[SidePose.SHEATHED] > 0.0:
+			_add(maxf(above.get_depth(SideRig.HILT), gear.get_scabbard_depth() + TIE), gear.paint_sheathed_hilt)
 	if s.has_shield:
 		_add(gear.get_shield_depth(), gear.paint_shield)
 	if SideRace.has_fur(s.look.race) or s.look.weapon == SideLook.Weapon.BOW:
@@ -107,6 +109,13 @@ func _add_hands(above: AboveSubject, dress: AboveDress, gear: AboveGear, has_wea
 	if s.v[SidePose.BOW] > 0.0:
 		_add(far - 0.2, SideGearPainter.paint_bow.bind(_brush, s))
 		_add(maxf(near, far) + 0.1, SideGearPainter.paint_string.bind(_brush, s))
+	# At the scabbard the hand is beyond the forearm, which must not hide it.
+	var on_hilt := maxf(near, dress.get_arm_depth(SideRig.NEAR) + 0.2)
+	if has_weapon and s.frame.across > 0.0 and s.frame.is_blade_sliding:
+		_add(near, gear.paint_blade)
+		_add(on_hilt, gear.paint_held_hilt)
+		_add(far, dress.paint_hand.bind(SideRig.FAR))
+		return
 	if has_weapon and s.v[SidePose.LOOSE] <= 0.0:
 		_add(near, gear.paint_weapon.bind(dress))
 		if SideGrip.holds(s, SideRig.FAR) or s.v[SidePose.HOLD] > 0.0 and s.v[SidePose.TWO] > 0.5:
@@ -115,6 +124,10 @@ func _add_hands(above: AboveSubject, dress: AboveDress, gear: AboveGear, has_wea
 		return
 	if s.v[SidePose.LOOSE] > 0.0:
 		_add((above.get_depth(SideRig.TIP) + above.get_depth(SideRig.BUTT)) / 2.0, func() -> void: SideSpearPainter.paint(_brush, s))
+	if SideGrip.rests(s):
+		_add(on_hilt, SideGrip.paint_fist.bind(_brush, s, SideRig.NEAR))
+		_add(far, dress.paint_hand.bind(SideRig.FAR))
+		return
 	for side: int in 2:
 		_add(near if side == SideRig.NEAR else far, dress.paint_hand.bind(side))
 	if not s.is_plain and s.v[SidePose.PROP] > 0.0 and not (s.is_full and s.is_front):

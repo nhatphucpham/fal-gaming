@@ -11,6 +11,8 @@ extends RefCounted
 ## Hands this near to the face or to each other lie before the middle.
 const _TOUCHING: float = 15.0
 const _TOGETHER: float = 8.0
+## A far hand this near to the scabbard's mouth holds it.
+const _HOLDING: float = 4.0
 
 ## How far from the middle a rider's near leg goes round the horse.
 const ASTRIDE: Dictionary[int, float] = {SideRig.HIP: 6.0, SideRig.KN: 15.5, SideRig.AN: 16.0, SideRig.TOE: 17.5, SideRig.SOLE: 16.0}
@@ -29,7 +31,9 @@ func _init(of_frame: SideFrame) -> void:
 	frame = of_frame
 	at.resize(SideRig.JOINT_COUNT)
 	for joint: int in SideRig.JOINT_COUNT:
-		at[joint] = frame.stand(frame.local[joint], _get_true_aside(joint))
+		at[joint] = frame.stand(frame.local[joint], _get_true_aside(joint, frame.aside[joint]))
+	if frame.across > 0.0:
+		_reach_across()
 	if frame.pose.v[SidePose.HOLD] > 0.0:
 		_place_shaft()
 	side = Vector3(-frame.sine, 0.0, frame.cosine)
@@ -45,12 +49,11 @@ func lift(seen: Vector2, aside: float) -> Vector3:
 
 # Drawn from the side, arms and legs lie close together; the poses for the
 # front know how far apart they are.
-func _get_true_aside(joint: int) -> float:
+func _get_true_aside(joint: int, aside: float) -> float:
 	var v := frame.pose.v
 	var body := frame.body
-	var aside := frame.aside[joint]
 	if joint == SideRig.TIP or joint == SideRig.MID:
-		return aside + _get_true_aside(SideRig.HA) - frame.aside[SideRig.HA]
+		return aside + _get_true_aside(SideRig.HA, frame.aside[SideRig.HA]) - frame.aside[SideRig.HA]
 	if body.wide[joint] == SideBody.NONE or (v[SidePose.DUO] > 0.5 and SideFrame.CLASP.has(joint)):
 		return aside
 	aside += (body.wide[joint] - body.depth[joint]) * (1.0 - absf(frame.sine))
@@ -67,7 +70,43 @@ func _get_true_aside(joint: int) -> float:
 	var touching := maxf(
 		clampf(1.6 - hand.distance_to(frame.local[SideRig.CHIN]) / _TOUCHING, 0.0, 1.0),
 		clampf(2.0 - hand.distance_to(frame.local[SideRig.HA + 1 - limb]) / _TOGETHER, 0.0, 1.0) * bent)
-	return lerpf(aside, way * 2.4, touching)
+	aside = lerpf(aside, way * 2.4, touching)
+	if limb == SideRig.FAR and not frame.pose.v[SidePose.BARE] > 0.0:
+		# A hand on the scabbard is where that hangs.
+		var on_scabbard := clampf(1.6 - hand.distance_to(frame.local[SideRig.MOUTH]) / _HOLDING, 0.0, 1.0)
+		aside = lerpf(aside, _get_true_aside(SideRig.MOUTH, frame.aside[SideRig.MOUTH]), on_scabbard)
+	return aside
+
+
+# The sword arm at the scabbard, solved again: that hangs further out than it
+# is drawn from the side.
+func _reach_across() -> void:
+	var mouth := _get_true_place(SideRig.MOUTH)
+	var axis := (_get_true_place(SideRig.SCABBARD_END) - mouth).normalized()
+	var goal := Vector3(frame.uncrossed[2].x, frame.uncrossed[2].y, mouth.z)
+	var arm := SideCross.reach(_get_true_place(SideRig.SH), goal, mouth, axis, frame.is_blade_sliding, frame.body)
+	# Round a heavy belly the arm is too short, but nobody sees it there: the
+	# hand on the hilt is what must be right.
+	if frame.is_blade_sliding:
+		goal = mouth + axis * minf((arm[2] - mouth).dot(axis), 0.0)
+	var short := goal - arm[2]
+	for index: int in range(1, arm.size()):
+		arm[index] += short
+	var before := at[SideRig.HA]
+	for index: int in SideFrame.REACHING.size():
+		var joint := SideFrame.REACHING[index]
+		var place := frame.uncrossed[index]
+		place.z = _get_true_aside(joint, place.z)
+		place = place.lerp(arm[index], frame.across)
+		at[joint] = frame.stand(Vector2(place.x, place.y), place.z)
+	for joint: int in SideFrame.BLADE:
+		at[joint] += at[SideRig.HA] - before
+	if frame.is_blade_sliding:
+		at[SideRig.TIP] = at[SideRig.MOUTH]
+
+
+func _get_true_place(joint: int) -> Vector3:
+	return Vector3(frame.local[joint].x, frame.local[joint].y, _get_true_aside(joint, frame.aside[joint]))
 
 
 # It lies in the hands: in both when they hold it, else straight on.

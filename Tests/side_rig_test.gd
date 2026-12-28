@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_test_every_clip()
 	_test_reach()
 	_test_sword()
+	_test_sheathing()
 	_test_walk()
 	_test_painting()
 	_test_look()
@@ -147,9 +148,13 @@ func _get_joint_error(frame: SideFrame, joints: Array, is_gait: bool) -> float:
 	const SWORD: Array[int] = [SideRig.TIP, SideRig.MID]
 	# Placed by the scabbard's swing and by the head's painter.
 	const NOT_IN_GAITS: Array[int] = [SideRig.HILT, SideRig.SCABBARD_END, SideRig.NAPE, SideRig.TEMPLE, SideRig.CROWN]
+	# The reference keeps an arm that goes to the scabbard flat; SideCross does not.
+	const ACROSS: Array[int] = [SideRig.EL, SideRig.WR, SideRig.HA, SideRig.FI, SideRig.TIP, SideRig.MID]
 	var worst := 0.0
 	for joint: int in joints.size() / 2:
 		if (is_gait and NOT_IN_GAITS.has(joint)) or (SWORD.has(joint) and frame.pose.v[SidePose.SHEATHED] > 0.0):
+			continue
+		if ACROSS.has(joint) and frame.pose.v[SidePose.ACROSS] > 0.0:
 			continue
 		worst = maxf(worst, frame.at[joint].distance_to(Vector2(joints[joint * 2], joints[joint * 2 + 1])))
 	return worst
@@ -223,6 +228,61 @@ func _test_sword() -> void:
 	bare.play(&"clip.guard_bare")
 	bare.step(1.0)
 	_check(bare.frame.pose.v[SidePose.SHEATHED] > 0.0, "without a sword none is drawn")
+
+
+# Whoever puts a sword away, seen from anywhere: the hand that holds it goes
+# to the scabbard and the blade runs down it, with a wrist that is not folded
+# back; the other hand holds the scabbard's mouth.
+func _test_sheathing() -> void:
+	const OFF_LINE: float = 0.6
+	const OFF_MOUTH: float = 4.0
+	const FOLDED: float = 145.0
+	for kind: SideBodies.Kind in SideBodies.Kind.values():
+		if SideBodies.get_body(kind).is_harmless:
+			continue
+		for aim: float in [0.0, 45.0, 90.0]:
+			var look := _make_look(SideLook.Weapon.SWORD)
+			look.body = kind
+			var what := "%s from %d" % [SideBodies.Kind.find_key(kind), aim]
+			var motion := SideMotion.new(look)
+			motion.view_aim = aim
+			motion.play(&"clip.guard")
+			motion.step(1.0)
+			motion.play(&"clip.stand")
+			var slid := 0
+			while motion.is_sword_out():
+				motion.step(SideMotion.STEP_SEC)
+				var frame := motion.frame
+				if frame.pose.v[SidePose.PULL] <= 0.0:
+					continue
+				slid += 1
+				var mouth := frame.local[SideRig.MOUTH]
+				var axis := SideRig.dir(frame.trunk.scabbard_angle, 1.0)
+				var hand := frame.local[SideRig.HA]
+				_check(absf(axis.cross(hand - mouth)) < OFF_LINE and axis.dot(hand - mouth) < 0.0, "%s: the blade runs down the scabbard: %s" % [what, hand - mouth])
+				_check(frame.local[SideRig.HA_B].distance_to(mouth) < OFF_MOUTH or aim != 0.0, "%s: the other hand is at the mouth: %.1f" % [what, frame.local[SideRig.HA_B].distance_to(mouth)])
+				var fore := _stand(frame, SideRig.WR) - _stand(frame, SideRig.EL)
+				var fold := rad_to_deg(fore.angle_to(_stand(frame, SideRig.TIP) - _stand(frame, SideRig.HA)))
+				_check(fold < FOLDED, "%s: the wrist is not folded back: %.0f" % [what, fold])
+				_check_sheathing_above(AboveSolid.new(frame), what)
+			_check(slid > 6, "%s: the sword slides home" % what)
+
+
+# From above the scabbard hangs further out than from the side.
+func _check_sheathing_above(solid: AboveSolid, what: String) -> void:
+	const OFF_LINE: float = 0.6
+	const OFF_MOUTH: float = 5.0
+	var mouth := solid.at[SideRig.MOUTH]
+	var axis := (solid.at[SideRig.SCABBARD_END] - mouth).normalized()
+	var off := axis.cross(solid.at[SideRig.HA] - mouth).length()
+	_check(off < OFF_LINE, "%s, above: the hand is on the line of the scabbard: %.1f" % [what, off])
+	_check(solid.at[SideRig.TIP].distance_to(mouth) < OFF_LINE, "%s, above: the point is in the scabbard" % what)
+	var apart := solid.at[SideRig.HA_B].distance_to(mouth)
+	_check(apart < OFF_MOUTH or solid.frame.turn_deg != 0.0, "%s, above: the other hand is at the mouth: %.1f" % [what, apart])
+
+
+static func _stand(frame: SideFrame, joint: int) -> Vector3:
+	return Vector3(frame.local[joint].x, frame.local[joint].y, frame.aside[joint])
 
 
 # A foot on the ground stays where it is while the body goes on.
