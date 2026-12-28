@@ -1064,7 +1064,7 @@ func _add_actor(actor_name: String, performer: ScreenplayActor) -> StageActor:
 	var actor := StageActor.new(performer, _get_time)
 	actor.puppet.move_speed = _play.get_move_speed()
 	if ScreenplayMounts.is_horse(performer) and timeline.is_saddled(actor_name):
-		(actor.puppet as BeastPuppet).set_saddled(true)
+		actor.puppet.set_saddled(true)
 	_troupe.add_child(actor)
 	_cast[actor_name] = actor
 	_performers[actor_name] = performer
@@ -1078,7 +1078,7 @@ func _mount(cue: ScreenplayCue) -> void:
 	_dismiss(cue.horse_name)
 	var rider := _change_actor(cue.actor, cue.becomes)
 	rider.place(horse.position.x, horse.facing)
-	(rider.puppet as BeastPuppet).take_pair(horse.puppet as BeastPuppet, person.puppet as SidePuppet)
+	rider.puppet.take_pair(horse.puppet, person.puppet)
 	rider.puppet.perform(cue, -1.0)
 	_shots.replace(horse, rider)
 	_shots.show_everyone(_get_troupe())
@@ -1087,13 +1087,12 @@ func _mount(cue: ScreenplayCue) -> void:
 # And two again.
 func _dismount(cue: ScreenplayCue) -> void:
 	var rider := _get_actor(cue.actor)
-	var pair := rider.puppet as BeastPuppet
 	var person := _change_actor(cue.actor, cue.becomes)
 	person.place(rider.position.x, rider.facing)
-	(person.puppet as SidePuppet).take_motion(pair.figure.rider.motion)
+	person.puppet.take_motion(rider.puppet.get_rider_motion())
 	var horse := _add_actor(cue.horse_name, timeline.get_actor(cue.horse_name))
 	horse.place(rider.position.x, rider.facing)
-	(horse.puppet as BeastPuppet).take_horse(pair)
+	horse.puppet.take_horse(rider.puppet)
 	_troupe.move_child(horse, 0)
 	_troupe.move_child(person, -1)
 

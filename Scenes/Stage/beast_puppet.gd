@@ -72,10 +72,10 @@ func perform(cue: ScreenplayCue, _distance: float) -> void:
 
 ## Shows the very horse that `horse` showed, with its breath and its tail, and
 ## whoever `person` showed beside it.
-func take_pair(horse: BeastPuppet, person: SidePuppet) -> void:
+func take_pair(horse: StagePuppet, person: StagePuppet) -> void:
 	var rider := figure.rider
-	_take_figure(horse)
-	rider.take_motion(person.figure.motion, person.body_scale / horse.body_scale)
+	_take_figure(horse as BeastPuppet)
+	rider.take_motion((person as SidePuppet).figure.motion, person.body_scale / horse.body_scale)
 	rider.motion.seat.forget()
 	rider.motion.seat.share = 0.0
 	figure.rider = rider
@@ -84,10 +84,14 @@ func take_pair(horse: BeastPuppet, person: SidePuppet) -> void:
 
 
 ## The horse of a pair, now that its rider stands beside it.
-func take_horse(pair: BeastPuppet) -> void:
-	_take_figure(pair)
+func take_horse(pair: StagePuppet) -> void:
+	_take_figure(pair as BeastPuppet)
 	figure.rider = null
 	set_saddled(true)
+
+
+func get_rider_motion() -> SideMotion:
+	return figure.rider.motion
 
 
 func set_saddled(is_on: bool) -> void:

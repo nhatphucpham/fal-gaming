@@ -120,6 +120,31 @@ func get_carried_place() -> Transform2D:
 	return Transform2D(0.0, Vector2(0.0, get_chest_y()))
 
 
+## Riding, told apart here so that films without animals never load them: a
+## rider goes on as the horse and the person who were two until now,
+func take_pair(_horse: StagePuppet, _person: StagePuppet) -> void:
+	pass
+
+
+## a horse as that of a pair,
+func take_horse(_pair: StagePuppet) -> void:
+	pass
+
+
+## a person with the motion of who sat on it.
+func take_motion(_motion: SideMotion) -> void:
+	pass
+
+
+func get_rider_motion() -> SideMotion:
+	return null
+
+
+## A horse that somebody rides later, or did before.
+func set_saddled(_is_on: bool) -> void:
+	pass
+
+
 func take_hit() -> void:
 	pass
 
