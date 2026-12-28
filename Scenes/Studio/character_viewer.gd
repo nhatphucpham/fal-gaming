@@ -40,6 +40,10 @@ var _cues: Array[ScreenplayCue] = []
 var _chips: Dictionary[ScreenplayCue, PressButton] = {}
 var _repeats: int = 0
 var _is_playing: bool = false
+## The script whose voice is being fetched or is there.
+var _saying: Screenplay
+## The line at the bottom says why there is no voice; a tap leads on.
+var _can_mend_voice: bool = false
 var _picture := StagePicture.new(stage)
 var _stage_box := Control.new()
 var _line := StudioKit.make_label("", &"DimLabel", true)
@@ -78,6 +82,8 @@ func _init(new_film: ScreenplayDraft = null) -> void:
 	tools.add_theme_constant_override(&"separation", 6)
 	head.add_child(tools)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.mouse_filter = Control.MOUSE_FILTER_STOP
+	_status.gui_input.connect(_on_status_input)
 	foot.add_child(_status)
 	# In words: what they change is kept.
 	foot.add_child(StudioKit.make_row([
@@ -150,14 +156,44 @@ func show_cue(new_cue: ScreenplayCue) -> void:
 	_chips[cue].theme_type_variation = &"ChosenChip"
 	_repeats = 0
 	var play := ScreenplayParser.parse(preview.write(cue))
+	_saying = null
 	assert(play.is_valid(), "Studio: cannot show %s: %s" % [cue.id, play.problems])
 	_line.text = preview.write_step(cue)
 	_view.disabled = not preview.can_turn(cue)
 	_view.text = tr(VIEW_NAMES[preview.view if not _view.disabled else ActionPreview.View.SIDE])
 	_speed.text = "%s×" % str(speed).trim_suffix(".0").replace(".", ",")
 	_partner.modulate.a = 1.0 if preview.has_partner else 0.4
+	_say("")
 	stage.open(play)
 	_start_round()
+	if not play.get_spoken_cues().is_empty():
+		_voice(play)
+
+
+# Silent until its voice is there, then from the beginning. One that is
+# bundled or cached is there at once.
+func _voice(play: Screenplay) -> void:
+	var service: VoiceService = get_node_or_null(^"/root/Voice")
+	if service == null:
+		return
+	if service.get_problem() == "":
+		_say(tr("STUDIO_LOADING"))
+	_saying = play
+	var voices := await ScreenplayCasting.gather(play, service)
+	# Another action may have been tapped meanwhile.
+	if _saying != play or not is_inside_tree():
+		return
+	if voices.is_empty():
+		_say(VoiceSheet.invite(service), true)
+		_can_mend_voice = true
+		return
+	_say("")
+	stage.open(play, voices)
+	_repeats = 0
+	if _is_playing:
+		_start_round()
+	else:
+		stage.advance(FIRST_LOOK_SEC)
 
 
 ## The action before (-1) or after (1) the one shown, round and round.
@@ -362,7 +398,15 @@ func _get_cast() -> Array[ScreenplayActor]:
 	return cast
 
 
+func _on_status_input(event: InputEvent) -> void:
+	if _can_mend_voice and StudioKit.is_tap(event):
+		var sheet := VoiceSheet.new()
+		sheet.closed.connect(func() -> void: show_cue(cue))
+		_open_page(sheet)
+
+
 func _say(text: String, is_problem: bool = false) -> void:
+	_can_mend_voice = false
 	_status.text = text
 	_status.theme_type_variation = &"ProblemLabel" if is_problem else &"DimLabel"
 	_status.visible = text != ""
@@ -427,8 +471,7 @@ func _show_sound() -> void:
 
 
 func _on_stage_input(event: InputEvent) -> void:
-	var tap := event as InputEventMouseButton
-	if tap != null and tap.pressed and tap.button_index == MOUSE_BUTTON_LEFT:
+	if StudioKit.is_tap(event):
 		toggle_play()
 
 
