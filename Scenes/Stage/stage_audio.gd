@@ -19,7 +19,13 @@ const ACTION_SOUNDS: Dictionary[StringName, StringName] = {
 ## Added to a sound's own loudness by how loud the script wants it.
 const LEVELS_DB: Dictionary[StringName, float] = {&"level.soft": -10.0, &"level.normal": 0.0, &"level.loud": 5.0}
 
+## While the stage jumps, voices are remembered but not heard.
+var is_jumping: bool = false
+
 var _voice := AudioStreamPlayer.new()
+## Where the voice goes on once unpaused, after a jump into a line; below 0
+## it plays from where it is.
+var _voice_from: float = -1.0
 var _music_bus: int = -1
 var _music_db: float = 0.0
 var _duck: float = 0.0
@@ -44,9 +50,16 @@ func _exit_tree() -> void:
 
 
 func speak(stream: AudioStream) -> void:
+	_voice_from = -1.0
 	_voice.stream = stream
-	if stream != null:
+	if stream != null and not is_jumping:
 		_voice.play()
+
+
+## After a jump: the voice said now is `seconds` in, and waits to go on.
+func hold_voice_at(seconds: float) -> void:
+	_voice.stop()
+	_voice_from = seconds if _voice.stream != null and seconds < _voice.stream.get_length() else -1.0
 
 
 func is_speaking() -> bool:
@@ -66,12 +79,16 @@ func play_sound(sound_id: StringName, level_id: StringName) -> void:
 ## Holds the voice and silences the music, which starts over afterwards.
 func set_paused(is_paused: bool) -> void:
 	_voice.stream_paused = is_paused
+	if not is_paused and _voice_from >= 0.0:
+		_voice.play(_voice_from)
+		_voice_from = -1.0
 	if _music_id != &"":
 		Sound.play_music(&"" if is_paused else _music_id, LEVELS_DB[_music_level_id])
 
 
 ## Ends the voice and the stage's own music (never another screen's).
 func stop() -> void:
+	_voice_from = -1.0
 	_voice.stop()
 	_voice.stream_paused = false
 	if _music_id != &"":

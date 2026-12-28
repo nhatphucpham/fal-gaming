@@ -182,7 +182,7 @@ func set_stone(is_stone: bool) -> void:
 		stone.shader = STONE_SHADER
 		stone.set_shader_parameter(&"amount", 0.0)
 		figure.material = stone
-	create_tween().tween_property(figure.material, "shader_parameter/amount", 1.0 if is_stone else 0.0, STONE_SEC)
+	fades.start(figure.material, ^"shader_parameter/amount", 1.0 if is_stone else 0.0, STONE_SEC)
 
 
 func get_coat_color() -> Color:

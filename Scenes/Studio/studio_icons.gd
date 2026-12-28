@@ -1,0 +1,72 @@
+class_name StudioIcons
+extends RefCounted
+## The studio's icons: line drawings on a 24 by 24 grid, kept as SVG paths
+## and made into textures that stay sharp at any screen density. They are
+## white and take the button's icon colour.
+## [codeblock]
+## button.icon = StudioIcons.get_icon(&"play")
+## [/codeblock]
+
+const SIZE: float = 30.0
+## Drawn as a line; a path after "|" is filled.
+const PATHS: Dictionary[StringName, String] = {
+	&"play": "|M7.5 4.2v15.6a1 1 0 0 0 1.5.9l12.2-7.8a1 1 0 0 0 0-1.7L9 3.4a1 1 0 0 0-1.5.8z",
+	&"pause": "|M6.5 4h3.5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM14 4h3.5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H14a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z",
+	&"previous": "M5.5 5v14|M19 5.5v13L9 12z",
+	&"next": "M18.5 5v14|M5 5.5v13L15 12z",
+	&"replay": "M4 4v5h5M4.6 9a8.5 8.5 0 1 1-1 5",
+	&"films": "M4 5h16v14H4zM8.5 5v14M15.5 5v14M4 9.7h4.5M4 14.3h4.5M15.5 9.7H20M15.5 14.3H20",
+	&"script": "M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6",
+	&"template": "M4 10.5h16V20H4zM4 10.5L3.2 7l15.6-3.7.8 3.4zM8 6l2.5 3M13 4.8l2.5 3",
+	&"import": "M12 3.5V15M7.5 10.5L12 15l4.5-4.5M4 16v4h16v-4",
+	&"agent": "M5 8.5h14V19H5zM12 8.5V4.5M2.5 12.5v3M21.5 12.5v3M9 13v1.5M15 13v1.5",
+	&"film": "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z|M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z",
+	&"games": "M7.5 7.5h9a5 5 0 0 1 5 5v2.3a2.7 2.7 0 0 1-5 1.4l-.9-1.2H8.4l-.9 1.2a2.7 2.7 0 0 1-5-1.4v-2.3a5 5 0 0 1 5-5zM8 10v3M6.5 11.5h3M16 11.5h.01",
+	&"sound": "M4 9.5h3.5l5-4.5v14l-5-4.5H4zM16 9.2a4 4 0 0 1 0 5.6M18.6 6.5a7.8 7.8 0 0 1 0 11",
+	&"muted": "M4 9.5h3.5l5-4.5v14l-5-4.5H4zM16.5 9.5l5 5M21.5 9.5l-5 5",
+	&"expand": "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+	&"shrink": "M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5",
+	&"undo": "M8.5 5L4 9.5L8.5 14M4 9.5h10.5a5 5 0 0 1 0 10H9",
+	&"text": "M5 6V4.5h14V6M12 4.5v15M9 19.5h6",
+	&"add": "M12 5v14M5 12h14",
+	&"add_scene": "M20 11V6H3v13h9M7.5 6v13M17.5 14v7M14 17.5h7",
+	&"add_person": "M10 4a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6zM3 20.5a7 6 0 0 1 11-4.7M18.5 14v7M15 17.5h7",
+	&"tall": "M7 3h10v18H7zM10.5 17.8h3",
+	&"wide": "M2.5 6.5h19v11h-19zM18.3 10.5v3",
+	&"square": "M4.5 4.5h15v15h-15z",
+	&"back": "M14.5 5l-7 7 7 7",
+	&"more": "M9.5 5l7 7-7 7",
+	&"up": "M5 15l7-7 7 7",
+	&"down": "M5 9l7 7 7-7",
+	&"check": "M4.5 12.5l5 5 10-11",
+	&"copy": "M9 9h11v11H9zM5 15H4V4h11v1",
+	&"remove": "M4 6.5h16M9 6.5V4h6v2.5M6 6.5L7 20h10l1-13.5M10 10.5v5.5M14 10.5v5.5",
+	&"place": "M3 19l6-10 4 6 2.5-3.5L21 19zM16.5 4.5a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6z",
+	&"person": "M12 4a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6zM4.5 20.5a7.5 6 0 0 1 15 0",
+}
+
+static var _icons: Dictionary[StringName, DPITexture] = {}
+
+
+## The icon `id` of PATHS, `SIZE` units wide.
+static func get_icon(id: StringName) -> DPITexture:
+	if not _icons.has(id):
+		assert(PATHS.has(id), "Studio: no icon %s" % id)
+		var parts := PATHS[id].split("|")
+		var body := ""
+		if parts[0] != "":
+			body += '<path d="%s" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' % parts[0]
+		if parts.size() > 1:
+			body += '<path d="%s" fill="#fff"/>' % parts[1]
+		_icons[id] = _make(24.0, 24.0, SIZE / 24.0, body)
+	return _icons[id]
+
+
+## A sliding switch, for the theme.
+static func make_switch(ground: Color, knob: Color, is_on: bool) -> DPITexture:
+	var body := '<rect width="64" height="36" rx="18" fill="#%s"/><circle cx="%d" cy="18" r="12" fill="#%s"/>' % [ground.to_html(false), 46 if is_on else 18, knob.to_html(false)]
+	return _make(64.0, 36.0, 1.0, body)
+
+
+static func _make(width: float, height: float, scale: float, body: String) -> DPITexture:
+	return DPITexture.create_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s" viewBox="0 0 %s %s">%s</svg>' % [width, height, width, height, body], scale)
