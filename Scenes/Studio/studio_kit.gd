@@ -160,6 +160,11 @@ static func make_flow(gap: int = GAP) -> HFlowContainer:
 	return flow
 
 
+static func is_tap(event: InputEvent) -> bool:
+	var button := event as InputEventMouseButton
+	return button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT
+
+
 ## Takes every child out at once, so that what is put in its place is laid
 ## out in the same frame and the page does not jump.
 static func empty(parent: Node) -> void:

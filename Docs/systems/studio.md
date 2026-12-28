@@ -144,6 +144,14 @@ plays, writes and hands out films. It performs nothing itself (see
 - Each of these is one step for undo, saved at once; the film stays at its time
   and the timeline at its view. A change that leaves no script is refused.
 
+## Silent lines
+
+- When lines have no voice, the status under the picture (in
+  `CharacterViewer`, at the bottom) says why. A tap on it opens `VoiceSheet`,
+  where the person enters the voice service's key, kept on the device, and
+  hears a test line. Closing it after that opens the film again with its
+  voices.
+
 ## Looking at characters
 
 - The person among a chosen character's tools opens `CharacterViewer` at that
@@ -161,6 +169,9 @@ plays, writes and hands out films. It performs nothing itself (see
 - It lists every action the character can do, faces, moods to speak in, skills and
   effects, all from the vocabulary and `StudioChoices.get_actions()`. A tap
   plays one, over and over; after `MAX_REPEATS` it stops by itself.
+- Lines are spoken: both default voices in every mood are bundled, other
+  voices come from the [Voice](voice.md) service. While one is fetched the
+  character already moves, then begins again with the voice.
 - Speeds 1, 1/2 and 1/4. Actions the rig draws from more sides
   (`SideMoves.FACING_CLIPS`) can be seen from the front and from behind; for
   the others the button is dimmed.

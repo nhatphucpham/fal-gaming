@@ -55,10 +55,6 @@ static func make_row(title: String, icon_id: StringName, color: Color, action: C
 	return card
 
 
-func set_order(order: StillPainter.Order) -> void:
-	_picture.order = order
-
-
 func _set_up(action: Callable) -> void:
 	focus_mode = Control.FOCUS_NONE
 	# So that a drag begun on the card scrolls the panel.

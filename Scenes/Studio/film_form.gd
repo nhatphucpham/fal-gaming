@@ -26,7 +26,7 @@ func _refresh() -> void:
 	for phrase: String in StudioChoices.name_ids(words.ratios):
 		ratios.append(_make_option(phrase, draft.play.ratio_id == words.ratios[phrase], &"command.ratio", "Khung: %s" % phrase))
 	body.add_child(StudioKit.make_row(ratios))
-	body.add_child(StudioKit.make_label("STUDIO_PACE"))
+	body.add_child(StudioKit.make_label("STUDIO_FILM_PACE"))
 	var paces: Array[Control] = []
 	for phrase: String in StudioChoices.name_ids(words.paces):
 		paces.append(_make_option(phrase, draft.play.pace_id == words.paces[phrase], &"command.pace", "Nhịp: %s" % phrase))

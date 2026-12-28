@@ -120,7 +120,10 @@ func _gather_voices() -> Dictionary[ScreenplayCue, AudioStream]:
 
 func _say_voices(count: int) -> void:
 	var line_count := screenplay.get_spoken_cues().size()
-	_say("" if count == line_count else tr("STUDIO_VOICED_FORMAT") % [count, line_count])
+	if count == line_count:
+		_say("")
+	else:
+		_say_silent("%s. %s" % [tr("STUDIO_VOICED_FORMAT") % [count, line_count], VoiceSheet.invite(_voice)])
 
 
 # Shows a script at once, in the voices it has; those it lacks come later.
@@ -407,6 +410,10 @@ func _show_film(plan: StageTimeline, is_changed: bool = false) -> void:
 
 
 @abstract func _say(text: String, is_problem: bool = false) -> void
+
+
+## Why lines are silent.
+@abstract func _say_silent(text: String) -> void
 
 
 @abstract func _show_problems() -> void

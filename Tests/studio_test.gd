@@ -29,6 +29,7 @@ func _initialize() -> void:
 	await _test_boot()
 	_test_outline()
 	await _test_desk()
+	await _test_silent_lines()
 	for file_name: String in DirAccess.get_files_at(TEST_DIR):
 		DirAccess.remove_absolute(TEST_DIR.path_join(file_name))
 	DirAccess.remove_absolute(TEST_DIR)
@@ -122,6 +123,26 @@ func _test_desk() -> void:
 	await _test_frames(studio)
 	studio.queue_free()
 	await process_frame
+
+
+# A film without its voices says why, and a tap on that leads on.
+func _test_silent_lines() -> void:
+	var studio := StudioScreen.new()
+	root.add_child(studio)
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	studio.add_script("Nhân vật Lan: nữ\nCảnh: làng quê\nLan: Câu này chưa ai đọc bao giờ.")
+	await create_timer(0.1).timeout
+	_check(studio._status.text.contains("0/1") and studio._status.text.contains(studio.tr("STUDIO_VOICE_DISABLED")), "a silent line is explained: %s" % studio._status.text)
+	studio._on_status_input(tap)
+	_check(studio.get_children().any(func(child: Node) -> bool: return child is VoiceSheet), "a tap opens the page of voices")
+	studio.add_script("Nhân vật Lan: nữ\nCảnh: làng quê\nLan cười")
+	await create_timer(0.1).timeout
+	var count := studio.get_child_count()
+	studio._on_status_input(tap)
+	_check(studio._status.text == "" and studio.get_child_count() == count, "nothing is said where nothing is missing")
+	studio.free()
 
 
 func _test_frames(studio: StudioScreen) -> void:

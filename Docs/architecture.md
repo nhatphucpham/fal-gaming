@@ -36,7 +36,8 @@
   animation (see [Performance](systems/performance.md)).
 - `Assets/Sfx/` holds the sounds and 4 music loops as 16-bit mono WAV files,
   stored with Git LFS. `Assets/Voice/` is for voice lines baked into the build,
-  named by `Voice.cache_key()` (those of the sample screenplay).
+  named by `Voice.cache_key()` (those of the sample screenplay and of
+  the page of characters).
 - `Tests/` holds the headless tests run in CI; each system page names its own.
 - `Tools/` holds developer scripts that are not exported: `make_sfx.gd` (see
   [Audio](systems/audio.md)), `perf_probe.gd` with `perf_budget.gd` (see

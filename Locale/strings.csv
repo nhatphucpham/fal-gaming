@@ -38,6 +38,19 @@ STUDIO_EXPORT_FAILED,Chưa quay được phim này. Thử lại với bản nh�
 STUDIO_EXPORT_AGAIN,Thử lại,Try again
 STUDIO_EXPORT_NONE,"Thiết bị này chưa xuất được phim. Hãy dùng bản Windows, hoặc mở bản web bằng Chrome, Edge hay Safari (iPhone cần iOS 16.4 trở lên).","This device cannot make films yet. Use the Windows version, or open the web version in Chrome, Edge or Safari (iPhones need iOS 16.4 or later)."
 STUDIO_VOICED_FORMAT,Mới có giọng %d/%d câu thoại,Voices for %d of %d lines so far
+STUDIO_VOICE_PAGE,Giọng nói,Voices
+STUDIO_VOICE_ABOUT,"Giọng của câu thoại mới do máy chủ tts.falevon.com đọc, cần có khóa. Khóa chỉ nhập một lần và được giữ trên thiết bị này.","New lines are spoken by the service at tts.falevon.com, which needs a key. The key is entered once and kept on this device."
+STUDIO_VOICE_ENTER_KEY,Nhập khóa,Enter the key
+STUDIO_VOICE_KEY_HERE,Dán khóa giọng nói vào đây,Paste the voice key here
+STUDIO_VOICE_TRY,Nghe thử,Try it
+STUDIO_VOICE_TEST_FORMAT,"Xin chào, bây giờ là %s.","Xin chào, bây giờ là %s."
+STUDIO_VOICE_WORKS,Giọng nói đã chạy.,Voices work.
+STUDIO_VOICE_TAP,Chạm vào đây để bật giọng nói.,Tap here to turn voices on.
+STUDIO_VOICE_NO_KEY,Chưa có khóa giọng nói.,No voice key yet.
+STUDIO_VOICE_BAD_KEY,Máy chủ không nhận khóa giọng nói này.,The service refused this voice key.
+STUDIO_VOICE_OFFLINE,Chưa gọi được máy chủ giọng nói.,The voice service cannot be reached.
+STUDIO_VOICE_DISABLED,Giọng nói đang tắt.,Voices are turned off.
+STUDIO_VOICE_FAILED,Máy chủ giọng nói chưa đọc được câu này.,The voice service could not speak this line.
 STUDIO_PREVIOUS_SCENE,Cảnh trước,Previous scene
 STUDIO_NEXT_SCENE,Cảnh sau,Next scene
 STUDIO_SOUND,Bật hoặc tắt tiếng,Sound on or off
@@ -75,7 +88,7 @@ STUDIO_TITLE,Tên phim,Title
 STUDIO_NO_TITLE,Chưa có tên,No title
 STUDIO_RATIO,Khung hình,Frame
 STUDIO_CHANGE_RATIO,"Đổi khung hình: dọc 9:16, ngang 16:9, vuông","Change the frame: tall 9:16, wide 16:9, square"
-STUDIO_PACE,Nhịp diễn,Pace of acting
+STUDIO_FILM_PACE,Nhịp diễn,Pace of acting
 STUDIO_SUBTITLES,Phụ đề,Subtitles
 STUDIO_MOOD_EFFECTS,Hiệu ứng theo cảm xúc,Effects with feelings
 STUDIO_CAST,Nhân vật,Characters

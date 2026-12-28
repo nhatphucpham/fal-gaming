@@ -37,10 +37,6 @@ func forget() -> void:
 	_press += 1
 
 
-func is_dragging() -> bool:
-	return _is_dragging
-
-
 func feed(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:

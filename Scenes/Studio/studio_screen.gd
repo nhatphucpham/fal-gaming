@@ -32,6 +32,8 @@ var _inspector := Inspector.new()
 var _desk := StudioDesk.new()
 var _stills := StillPainter.new()
 var _is_expanded: bool = false
+## The status says why lines are silent; a tap on it leads on.
+var _can_mend_voice: bool = false
 ## The character that is chosen, "" for none; a chosen step is the
 ## timeline's.
 var _actor: String = ""
@@ -680,9 +682,26 @@ func _choose_line(line_number: int) -> void:
 
 
 func _say(text: String, is_problem: bool = false) -> void:
+	_can_mend_voice = false
 	_status.text = text
 	_status.theme_type_variation = &"ProblemLabel" if is_problem else &"DimLabel"
 	_status.visible = text != "" and not _is_expanded
+
+
+func _say_silent(text: String) -> void:
+	_say(text)
+	_can_mend_voice = _voice != null
+
+
+# With a voice at last, the film is opened again to get the missing ones.
+func _on_status_input(event: InputEvent) -> void:
+	if not _can_mend_voice or not StudioKit.is_tap(event):
+		return
+	var sheet := VoiceSheet.new()
+	sheet.closed.connect(func() -> void:
+		if sheet.has_spoken:
+			_open_source(source))
+	_lay_over(sheet)
 
 
 func _show_problems() -> void:
@@ -696,6 +715,8 @@ func _show_problems() -> void:
 
 func _set_up_panels() -> void:
 	stage.theme = StudioTheme.make_film_theme()
+	_status.mouse_filter = Control.MOUSE_FILTER_STOP
+	_status.gui_input.connect(_on_status_input)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
