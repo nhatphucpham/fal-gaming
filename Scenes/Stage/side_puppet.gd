@@ -185,6 +185,11 @@ func set_mouth(level: int) -> void:
 		_is_dirty = true
 
 
+func set_speaking(is_speaking: bool) -> void:
+	figure.face.is_speaking = is_speaking
+	_is_dirty = true
+
+
 func set_crying(is_crying: bool) -> void:
 	figure.face.is_crying = is_crying
 
@@ -244,6 +249,12 @@ func _stay_where_painted() -> void:
 
 func get_coat_color() -> Color:
 	return figure.look.palette.colors[SidePalette.COAT]
+
+
+func get_head_span() -> Vector2:
+	var crown := figure.motion.frame.at[SideRig.CROWN].y
+	var neck := figure.motion.frame.at[SideRig.NECK].y
+	return Vector2(neck, neck - crown) * UNIT * body_scale
 
 
 func get_head_y() -> float:
@@ -345,7 +356,7 @@ func _refresh_when_due() -> void:
 	_step += 1
 	var motion := figure.motion
 	var is_still := motion.is_frozen or (not motion.is_acting() and not motion.fx.is_busy() and _step % CALM_STEPS != 0)
-	if is_still and not _is_dirty:
+	if is_still and not _is_dirty and not figure.face.is_flowing():
 		return
 	figure.face.is_blinking = _redraws.get_blink() == 1
 	if figure.face.is_crying or motion.frame.pose.v[SidePose.LIPS] == SideChildFace.CRY or _is_weeping():
@@ -355,7 +366,7 @@ func _refresh_when_due() -> void:
 
 func _paint() -> void:
 	_is_dirty = false
-	figure.face.eyes_time = _clock.call()
+	figure.face.time = _clock.call()
 	figure.scale = Vector2(get_shown_facing(), 1.0) * UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()

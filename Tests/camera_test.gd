@@ -97,6 +97,7 @@ func _test_travel() -> void:
 	_check(_plan("Lan đi dọc đường sang trái").cues[0].to_x < _plan("Lan đi dọc đường").cues[0].from_x, "to the left when asked")
 	var pair := _plan("Lan đứng sẵn\nHùng đứng sẵn\nLan đi dọc đường\n+ Hùng đi dọc đường\nLan cười")
 	_check(is_equal_approx(pair.cues[2].to_x - pair.cues[2].from_x, pair.cues[3].to_x - pair.cues[3].from_x) and is_equal_approx(pair.cues[-1].origin_x, pair.cues[2].to_x - pair.cues[2].from_x), "two together take the stage along once")
+	_check(_plan("Lan đi dọc đường\n+ Lan tỏ vẻ buồn\nLan đi dọc đường").cues[2].came_on, "a face may change on the way")
 	_check(_plan("Lan đi dọc đường\nLan cười\nLan đi dọc đường").cues[0].goes_on == false, "whoever stops to laugh stops")
 	var stage := _play(text, 2.5)
 	var was := stage.get_actor_x("Lan")

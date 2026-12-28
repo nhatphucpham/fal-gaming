@@ -140,6 +140,11 @@ func set_mouth(_level: int) -> void:
 	pass
 
 
+## A line is being said: between two words the mouth shuts.
+func set_speaking(_is_speaking: bool) -> void:
+	pass
+
+
 func set_crying(_is_crying: bool) -> void:
 	pass
 
@@ -185,6 +190,13 @@ func get_eyes() -> Vector2:
 ## Beside a grown person's head.
 func get_head_size() -> float:
 	return body_scale
+
+
+## The head at this moment, for a shot of nothing else: x is where
+## the neck begins (up is negative), y how tall it is.
+func get_head_span() -> Vector2:
+	const TALL: float = 11.0
+	return Vector2(get_head_y(), TALL * body_scale)
 
 
 func get_chest_y() -> float:

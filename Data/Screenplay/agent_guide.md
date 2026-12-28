@@ -45,7 +45,7 @@ such as `scenes[0].steps[2]`.
 | Main key | May go with it | Meaning |
 | --- | --- | --- |
 | `say` | `who` (required), `mood`, `voice` | A character speaks |
-| `act` | `who` (required), `target`, `spot`, `x`, `seconds`, `skill` | A character does something |
+| `act` | `who` (required), `mood`, `target`, `spot`, `x`, `seconds`, `skill` | A character does something, with the face of `mood`. `"act": "tỏ vẻ"` with a `mood` changes only the face, without a word |
 | `narrate` | `mood`, `voice` | The narrator speaks |
 | `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
 | `camera` | `target`, `angle`, `move`, `seconds`, `cut`, `zoom`, `shift` | How the scene is filmed: see "The camera" |
@@ -141,7 +141,7 @@ next one; `{"camera": "shot.auto"}` gives the camera back to the engine.
 - Write a fight as steps right after one another (blow, `act.dodge`, blow,
   `act.block` `together` with it, blow): they overlap by themselves, and a
   dodge or a block after a blow is in time for that blow. A line, a pause or
-  any calm action between them ends the fight.
+  any calm action between them ends the fight; `"tỏ vẻ"` does not.
 
 ## Words
 

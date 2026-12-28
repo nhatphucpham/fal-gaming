@@ -156,6 +156,8 @@ func _test_every_word() -> void:
 			if word == "" or table.get(word, StringName(word)) == &"act.skill":
 				continue
 			var step: Dictionary = entry[1].duplicate()
+			if entry[2] == "act":
+				step["mood"] = "nghi ngờ"
 			step[entry[2]] = word
 			var reading := _read_film_of(step)
 			# Not everybody may do everything, but the text must be the same.

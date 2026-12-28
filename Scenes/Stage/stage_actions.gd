@@ -88,6 +88,7 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.face_us": {"seconds": 0.4},
 	&"act.look": {"seconds": 0.4},
 	&"act.shy": {"seconds": 0.8},
+	&"act.face": {"seconds": 1.1},
 	&"act.skip": {"seconds": 0.15, "move": Move.GO, "is_run": true, "is_skip": true},
 	&"act.wave": {"seconds": 1.5},
 	&"act.clap": {"seconds": 1.5},

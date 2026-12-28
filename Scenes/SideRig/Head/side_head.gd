@@ -41,6 +41,8 @@ func _init(brush: SideBrush, s: SideSubject) -> void:
 	cut = SideHairCut.get_cut(SideHairCut.Kind.FRINGE)
 	expression = _read_expression()
 	SideFeeling.lay_over(expression, s)
+	if not s.is_plain:
+		s.face.flow(expression)
 	features = SideFeatures.new(brush, s, skull, expression)
 	_prepare()
 	features.hides_mouth = features.hides_mouth or SideRace.has_fur(get_race())
@@ -189,7 +191,7 @@ func _paint_turned() -> void:
 		_paint_quarter_face()
 	else:
 		_paint_side_face(face)
-	SideRace.paint_face(self, expression.voice)
+	SideRace.paint_face(self, expression)
 	_paint_lower()
 	_fill_all(hair, false)
 	_paint_strands()
@@ -210,6 +212,7 @@ func _ink_turned(is_quarter: bool, hair: Array[PackedVector2Array]) -> void:
 
 func _paint_side_face(face: PackedVector2Array) -> void:
 	features.paint_side_nose()
+	features.paint_side_folds()
 	features.paint_side_eye()
 	_paint_on_face()
 	if not features.hides_mouth:
@@ -220,6 +223,7 @@ func _paint_side_face(face: PackedVector2Array) -> void:
 
 func _paint_quarter_face() -> void:
 	_shift_features(true)
+	features.paint_folds(6.0, 0.8)
 	features.paint_eyes(true)
 	features.paint_quarter_nose()
 	_paint_on_face()
@@ -236,7 +240,7 @@ func _paint_mouth(face: PackedVector2Array) -> void:
 	match view:
 		View.SIDE:
 			_brush.canvas.push_clip(face)
-			features.paint_mouth(SIDE_MIDDLE, 1.0)
+			features.paint_mouth(SIDE_MIDDLE, 1.0, true)
 			_brush.canvas.pop_clip(1)
 		View.QUARTER:
 			features.paint_mouth(6.0, 0.9)
@@ -263,6 +267,7 @@ func _paint_front() -> void:
 	_paint_cheeks()
 	_brush.canvas.pop_clip(1)
 	_shift_features(false)
+	features.paint_folds(0.0, 1.0)
 	features.paint_eyes(false)
 	features.paint_front_nose()
 	_paint_on_face()
@@ -272,7 +277,7 @@ func _paint_front() -> void:
 		features.paint_tear(4.6)
 		features.paint_tear(-4.6)
 	_move(get_place())
-	SideRace.paint_face(self, expression.voice)
+	SideRace.paint_face(self, expression)
 	_paint_lower()
 	_fill_all(cut.front + cut.locks, false)
 	_paint_strands()

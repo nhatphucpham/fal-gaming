@@ -93,7 +93,7 @@ plays, writes and hands out films. It performs nothing itself (see
 - A change the script cannot live with (a child who fights) is not made in the
   film. All that was changed in the film is one step for the desk's undo.
 - These buttons have words, unlike the desk's tools: what they do is kept.
-- It lists every action the character can do, moods to speak in, skills and
+- It lists every action the character can do, faces, moods to speak in, skills and
   effects, all from the vocabulary and `StudioChoices.get_actions()`. A tap
   plays one, over and over; after `MAX_REPEATS` it stops by itself.
 - Speeds 1, 1/2 and 1/4. Actions the rig draws from more sides

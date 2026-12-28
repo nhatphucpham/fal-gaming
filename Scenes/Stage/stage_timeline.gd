@@ -95,14 +95,14 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 		var fight: StageFight = fights.get(cue)
 		if fight != null:
 			_fit_into(fight, cue, previous, previous_start)
-		if fight == null or cue.kind == ScreenplayCue.ACT:
+		if fight == null or not StageFight.is_aside(cue):
 			previous = cue
 		previous_start = cue.start
 		if fight == null or cue == fight.cues[-1]:
 			# Whatever was broken off in a fight ends earlier than planned.
 			cursor = maxf(cursor, cue.get_end() if fight == null else fight.get_end())
 			if cue.kind == ScreenplayCue.ACT and cue.seconds > 0.0 and not cue.goes_on:
-				rested = maxf(rested, cursor + screenplay.get_rest_sec())
+				rested = maxf(rested, (cue.get_end() if fight == null else cursor) + screenplay.get_rest_sec())
 	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
 	total_seconds = cursor + END_SEC
 
@@ -270,7 +270,7 @@ func _find_travel_before(cue: ScreenplayCue) -> ScreenplayCue:
 	for index: int in range(cues.find(cue) - 1, -1, -1):
 		if cues[index].kind == ScreenplayCue.SCENE:
 			return null
-		if cues[index].kind == ScreenplayCue.ACT and cues[index].actor == cue.actor:
+		if not StageFight.is_aside(cues[index]) and cues[index].actor == cue.actor:
 			return cues[index] if _is_same_travel(cues[index], cue) else null
 	return null
 
