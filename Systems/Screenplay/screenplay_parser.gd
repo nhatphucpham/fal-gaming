@@ -19,7 +19,7 @@ const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"b
 ## Bodies that modern clothes are cut for; every grown woman has the same.
 const MODERN_BODIES: Array[StringName] = [&"", &"body.scholar", &"body.swordsman"]
 ## What a child is never told to do.
-const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
+const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.palm", &"act.chant", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
 ## Effects that change a character and are nothing without one.
 const PERSONAL_EFFECTS: Array[StringName] = [
 	&"fx.dissolve", &"fx.ashes", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
@@ -212,6 +212,7 @@ func _read_action(actor_name: String, text: String) -> void:
 	var manner := bracket_of(text) if text.ends_with(")") else ""
 	if manner != "":
 		text = text.left(text.find("(")).strip_edges()
+	text = _put_element_last(text)
 	var action := _words.match_start(_words.actions, text)
 	if action.is_empty():
 		_problem("%s không biết làm \"%s\".%s" % [actor_name, _short(text), _hint([_words.actions], text)])
@@ -235,6 +236,16 @@ func _read_action(actor_name: String, text: String) -> void:
 			return
 		cue.skill_id = skill["id"]
 		rest = skill["rest"]
+	elif cue.id == &"act.chant":
+		# Without a name, the sky sends what it likes.
+		var skill := _words.match_start(_words.skills, _skip_fillers(rest))
+		if not skill.is_empty():
+			cue.skill_id = skill["id"]
+			rest = skill["rest"]
+		else:
+			rest = _read_element(cue, rest)
+	elif cue.id == &"act.palm":
+		rest = _read_element(cue, rest)
 	elif cue.id == &"act.face" and manner == "":
 		var mood := _words.match_start(_words.moods, rest)
 		if mood.is_empty():
@@ -251,6 +262,37 @@ func _read_action(actor_name: String, text: String) -> void:
 	if cue.target == actor_name:
 		cue.target = ""
 	_add(cue)
+
+
+# "tung hỏa chưởng" is "tung chưởng hỏa".
+func _put_element_last(text: String) -> String:
+	const PALM: String = "chưởng"
+	var words := text.split(" ", false)
+	var at := -1
+	for index: int in mini(words.size(), 5):
+		if words[index].to_lower() == PALM:
+			at = index
+			break
+	if at < 1:
+		return text
+	for from: int in at:
+		var element := " ".join(words.slice(from, at))
+		var palm := " ".join(words.slice(0, from) + PackedStringArray([PALM]))
+		if _words.elements.has(element.to_lower()) and _words.find(_words.actions, palm) == &"act.palm":
+			return " ".join(PackedStringArray([palm, element]) + words.slice(at + 1))
+	return text
+
+
+# "lửa", "bằng băng"; somebody called Phong is not the wind.
+func _read_element(cue: ScreenplayCue, text: String) -> String:
+	var rest := _skip_fillers(text)
+	if _match_actor(rest) != "":
+		return text
+	var element := _words.match_start(_words.elements, rest)
+	if element.is_empty():
+		return text
+	cue.element_id = element["id"]
+	return element["rest"]
 
 
 # "Lan ngồi xuống (buồn)": the face that goes with an action.
@@ -400,10 +442,10 @@ func _read_effect(text: String, _options: String) -> void:
 	elif cue.id.begins_with("fx.eyes_") and _play.cast[cue.target].is_beast():
 		_play.cues.erase(cue)
 		_problem("%s là con vật nên không đổi mắt được." % cue.target)
-	elif cue.id == &"fx.sword_wave" and cue.target != "" and _play.cast[cue.target].body_id != &"body.child" and not _play.cast[cue.target].is_beast():
-		# It comes out of a sword being drawn.
+	elif cue.id in [&"fx.sword_wave", &"fx.palm"] and cue.target != "" and _play.cast[cue.target].body_id != &"body.child" and not _play.cast[cue.target].is_beast():
+		# It comes out of a sword being drawn, or out of a palm.
 		cue.kind = ScreenplayCue.ACT
-		cue.id = &"act.sword_wave"
+		cue.id = &"act.sword_wave" if cue.id == &"fx.sword_wave" else &"act.palm"
 		cue.actor = cue.target
 		cue.target = ""
 

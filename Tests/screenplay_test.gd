@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_test_pace()
 	_test_fights()
 	_test_sword_wave()
+	_test_palm_and_chant()
 	_test_effects()
 	_test_mood_effects()
 	_test_faces()
@@ -211,7 +212,90 @@ func _test_sword_wave() -> void:
 	_check(play.cues[4].kind == ScreenplayCue.ACT and play.cues[4].id == &"act.sword_wave", "as an effect of a character it is the same cut")
 
 
+# The force of a palm flies out of the hand; only a chant falls from the sky.
+func _test_palm_and_chant() -> void:
+	var play := ScreenplayParser.parse(CAST + """Lan đứng sẵn bên trái
+Hùng đứng sẵn bên phải
+Lan tung chưởng Hùng
+Lan niệm phép Hùng
+Lan niệm mưa lửa vào Hùng
+Lan tung mưa lửa vào Hùng
+Hiệu ứng: chưởng ở Lan
+""")
+	_check(play.is_valid(), "palms and chants read: %s" % ", ".join(play.problems))
+	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
+	var palm := play.cues[3]
+	_check(palm.id == SideMoves.PALM and palm.to_x == palm.from_x and palm.impacts[0] > palm.launch_sec + 0.05, "a palm strikes from where it stands")
+	_check(play.cues[4].id == SideMoves.CHANT and play.cues[4].skill_id == &"" and play.cues[4].impacts[0] > FxHeaven.FALL_SEC, "a chant needs no skill")
+	_check(play.cues[5].id == SideMoves.CHANT and play.cues[5].skill_id == &"tactics_skill.fire_rain" and play.cues[5].target == "Hùng", "but may name one")
+	_check(play.cues[7].id == SideMoves.PALM and play.cues[7].actor == "Lan", "as an effect of a character it is the same strike")
+	for skill_id: StringName in ScreenplayVocabulary.load_default().skills.values():
+		_check(StageSkills.get_look(skill_id).path != &"path.fall", "%s does not fall from the sky" % skill_id)
+		_check(StageSkills.is_on_caster(skill_id) or StageSkills.get_look(skill_id, true).path == &"path.fall", "but does when it is chanted")
+	_check(ScreenplayWriter.write_cue(play.cues[5]).contains("mưa lửa vào Hùng"), "it is written back with its skill")
+	_test_elements()
+	var stage := StageView.new()
+	stage.size = Vector2(360, 640)
+	root.add_child(stage)
+	stage.set_process(false)
+	stage.open(play)
+	stage.play()
+	var seen: Dictionary[StringName, FxShot] = {}
+	var hand := Vector2.ZERO
+	while stage.is_playing:
+		stage.advance(STEP_SEC)
+		for shot: FxShot in stage._fx._shots:
+			if not seen.has(shot.effect.id):
+				seen[shot.effect.id] = shot
+				if shot.effect.id == &"fx.palm":
+					hand = stage._cast["Lan"].get_palm()
+	_check(seen.has(&"fx.palm") and seen[&"fx.palm"].place.distance_to(hand) < 3.0, "it leaves the palm")
+	_check(seen.has(&"fx.heaven") and absf(seen[&"fx.heaven"].place.x - stage.get_actor_x("Hùng")) < 1.0, "the sky falls on who it is meant for")
+	stage.queue_free()
+
+
+# "tung chưởng lửa", "tung hỏa chưởng", "niệm phép sét".
+func _test_elements() -> void:
+	var words := ScreenplayVocabulary.load_default()
+	for word: String in words.elements:
+		_check(FxElement.COLORS.has(words.elements[word]) and FxHeaven.OWN.has(words.elements[word]), "\"%s\" is an element" % word)
+	for id: StringName in FxElement.COLORS:
+		var word: String = words.elements.find_key(id)
+		_check(FxPalette.SETS.has(FxElement.COLORS[id]), "%s has colours" % id)
+		for line: String in ["Lan tung chưởng %s vào Hùng", "Lan niệm phép %s vào Hùng", "Lan tung %s chưởng vào Hùng"]:
+			var read := ScreenplayParser.parse(CAST + line % word)
+			var is_right := read.is_valid() and read.cues[-1].element_id == id and read.cues[-1].target == "Hùng" and read.cues[-1].id in [SideMoves.PALM, SideMoves.CHANT]
+			_check(is_right, "%s: %s" % [line % word, ", ".join(read.problems)])
+			if is_right:
+				_check(ScreenplayParser.parse(CAST + ScreenplayWriter.write_cue(read.cues[-1])).cues[-1].element_id == id, "%s is written back" % word)
+	var named := ScreenplayParser.parse(CAST + "Nhân vật Phong: nam\nLan tung chưởng Phong\nLan niệm mưa lửa vào Hùng")
+	_check(named.is_valid() and named.cues[-2].element_id == &"" and named.cues[-2].target == "Phong", "somebody called Phong is not the wind")
+	_check(named.is_valid() and named.cues[-1].skill_id == &"tactics_skill.fire_rain" and named.cues[-1].element_id == &"", "a skill is not an element")
+
+
+# The light of a cut hangs on the blade, wherever the move takes it.
+func _test_slash_on_blade() -> void:
+	const NEAR: float = 4.0
+	for weapon: String in ["kiếm", "khiên", "kiếm, cưỡi ngựa"]:
+		var play := ScreenplayParser.parse("Nhân vật Mai: nữ, %s\nNhân vật Hùng: nam\nMai đứng sẵn bên trái\nHùng đứng sẵn bên phải\nMai chém Hùng\n" % weapon)
+		var stage := StageView.new()
+		stage.size = Vector2(360, 640)
+		root.add_child(stage)
+		stage.set_process(false)
+		stage.open(play)
+		stage.play()
+		var slash: FxShot = null
+		while stage.is_playing and slash == null:
+			stage.advance(STEP_SEC)
+			for shot: FxShot in stage._fx._shots:
+				slash = shot if shot.effect.id == &"fx.slash" and not shot.awaits_blade() else slash
+		var swing := stage._cast["Mai"].get_swing()
+		_check(slash != null and slash.swing != null and swing != null and slash.swing.tips[-1].distance_to(swing.tips[-1]) < NEAR, "%s: the slash ends at the point of the blade" % weapon)
+		stage.queue_free()
+
+
 func _test_effects() -> void:
+	_test_slash_on_blade()
 	for effect_id: StringName in StageEffects.table:
 		var mood := StageEffects.find(effect_id).mood
 		_check(mood == &"" or SideMoodFaces.has_face(mood), "%s has a face that exists" % effect_id)

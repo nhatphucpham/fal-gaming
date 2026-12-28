@@ -116,6 +116,7 @@ func show_step(source: String, number: int) -> void:
 			cue.id = action.id
 			cue.mood_id = action.mood_id if action.id == &"act.face" else cue.mood_id
 			cue.skill_id = action.skill_id
+			cue.element_id = action.element_id
 			line_written.emit(number, ScreenplayWriter.write_cue(cue, line)))
 
 

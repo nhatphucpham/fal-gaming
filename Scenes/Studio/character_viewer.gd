@@ -266,7 +266,7 @@ func _fill_actions() -> void:
 
 
 static func _is_same(one: ScreenplayCue, other: ScreenplayCue) -> bool:
-	return one.kind == other.kind and one.id == other.id and one.mood_id == other.mood_id and one.skill_id == other.skill_id
+	return one.kind == other.kind and one.id == other.id and one.mood_id == other.mood_id and one.skill_id == other.skill_id and one.element_id == other.element_id
 
 
 # --- The character ---

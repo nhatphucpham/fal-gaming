@@ -34,7 +34,7 @@ const BLOW_REACH: float = 48.0
 ## Frames of each clip on which a blow lands.
 const HITS: Dictionary[StringName, Array] = {
 	&"clip.cut": [26, 38], &"clip.combo": [26, 38, 63], &"clip.critical": [37, 57, 69, 88, 103, 110, 120, 152, 235], &"clip.shoot": [82],
-	&"clip.strike": [20], &"clip.strikes": [20, 69, 118],
+	&"clip.strike": [20], &"clip.palm": [43], &"clip.chant": [100], &"clip.strikes": [20, 69, 118],
 }
 ## Clips written for any body and weapon: arms keep within a shoulder's reach.
 static var _tables: Array[Dictionary] = [
