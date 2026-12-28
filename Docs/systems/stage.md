@@ -178,6 +178,18 @@ the studio or filmed to an MP4. It decides nothing about a story.
 - What is filmed of a crowd is kept while the same film is opened again after
   a change, and forgotten when a film without those people opens
   (`StageCrowd.open_film`).
+- Seen from the side, the ground runs from the cast's feet (y 0) back to
+  `StageBrush.GROUND_TOP`, seen by an eye as high as `StageBrush.EYE_Y`:
+  something on it at `y` is `get_size_at(y)` as large as beside the cast.
+  `StageBackdrop` lifts the layers behind it by `LIFT`, so they are painted
+  with their feet at y 0. The ground leans as the camera goes sideways
+  (`get_ground_transform`): paint only flat things and small tufts on it, and
+  whatever is tall on the near layer.
+- A crowd stands all over that ground, in the lanes of `StageCrowd.LANES` and
+  a little off them. The farther a lane, the smaller its people and the more
+  of the haze's colour they have (`crowd_haze.gdshader`), except on a plain
+  ground. Each lane has a
+  cover, where a disaster paints the water its people stand in.
 - A crowd is chance with a seed: everyone's walks, stops and gestures come
   from dice of their own and depend on the time alone, so a film and a jump
   into it show the same people at the same places. Named before anything else

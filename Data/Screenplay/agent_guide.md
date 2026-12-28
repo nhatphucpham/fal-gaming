@@ -51,7 +51,7 @@ such as `scenes[0].steps[2]`.
 | `prop` | `way`, `target`, `hold`, `on`, `spot`, `x`, `color` | A thing is put down, handed over or taken away: see "Props" |
 | `camera` | `target`, `prop`, `angle`, `move`, `seconds`, `cut`, `zoom`, `shift` | How the scene is filmed: see "The camera" |
 | `effect` | `target`, `color`, `spot`, `seconds` | A visual effect |
-| `crowd` | `people`, `count` | Small people in the background: what they do, who and how many (up to 40). `people` may also be a herd (`thú rừng`, `gia súc`, `chim`) or any word of `beasts`; people, a herd and a flock can be there together |
+| `crowd` | `people`, `count` | Small people in the background, near and far, the farther the smaller and paler: what they do, who and how many (up to 40). `people` may also be a herd (`thú rừng`, `gia súc`, `chim`) or any word of `beasts`; people, a herd and a flock can be there together |
 | `card` | | Large words in the middle of the screen |
 | `wait` | | Seconds in which nothing happens |
 | `note` | | A remark, not in the film |
