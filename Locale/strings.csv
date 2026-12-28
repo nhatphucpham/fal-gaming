@@ -9,9 +9,7 @@ STUDIO_PLAY,Diễn,Play
 STUDIO_PAUSE,Tạm dừng,Pause
 STUDIO_REWIND,Diễn lại từ đầu,Play from the start
 STUDIO_EDIT,Kịch bản,Script
-STUDIO_NEW,Phim mới,New film
 STUDIO_LIBRARY,Phim của bạn,Your films
-STUDIO_FILM_SIZE_FORMAT,"%d cảnh, %d nhân vật","%d scenes, %d characters"
 STUDIO_FILM_FORMAT,"%s, khung %s","%s, %s frame"
 STUDIO_TEMPLATES,Mẫu,Templates
 STUDIO_IMPORT,Nhập JSON,Import JSON
@@ -39,7 +37,6 @@ STUDIO_EXPORT_DOWNLOAD,Tải về,Download
 STUDIO_EXPORT_FAILED,Chưa quay được phim này. Thử lại với bản nhẹ hơn (720p).,This film could not be made. Try again with the light size (720p).
 STUDIO_EXPORT_AGAIN,Thử lại,Try again
 STUDIO_EXPORT_NONE,"Thiết bị này chưa xuất được phim. Hãy dùng bản Windows, hoặc mở bản web bằng Chrome, Edge hay Safari (iPhone cần iOS 16.4 trở lên).","This device cannot make films yet. Use the Windows version, or open the web version in Chrome, Edge or Safari (iPhones need iOS 16.4 or later)."
-STUDIO_COMING,"Phần này đang được làm, sẽ mở ở bản sau.","Still being built, coming in a later version."
 STUDIO_VOICED_FORMAT,Mới có giọng %d/%d câu thoại,Voices for %d of %d lines so far
 STUDIO_PREVIOUS_SCENE,Cảnh trước,Previous scene
 STUDIO_NEXT_SCENE,Cảnh sau,Next scene
@@ -47,7 +44,6 @@ STUDIO_SOUND,Bật hoặc tắt tiếng,Sound on or off
 STUDIO_EXPAND,Phóng to hoặc thu nhỏ khung phim,Enlarge or shrink the picture
 STUDIO_MOVE_UP,Đưa lên,Move up
 STUDIO_MOVE_DOWN,Đưa xuống,Move down
-STUDIO_SCENE_LIST,Các cảnh,Scenes
 STUDIO_TRACK_SCENES,Cảnh,Scenes
 STUDIO_TRACK_VOICE,Thoại,Lines
 STUDIO_TRACK_ACTING,Diễn,Acting
@@ -187,7 +183,6 @@ STUDIO_SPEAKING,Nói với cảm xúc,Speaking with a mood
 STUDIO_SKILLS,Chiêu thức,Skills
 STUDIO_EFFECTS_ON_FORMAT,Hiệu ứng: %s,Effects: %s
 STUDIO_ACTIONS_BEAST,Con vật,Animals
-STUDIO_TEMPLATES_ABOUT,"Chọn một phim mẫu gần với ý của bạn, rồi đổi nhân vật và lời thoại.","Pick the film closest to your idea, then change its characters and lines."
 STUDIO_IMPORT_ABOUT,"Dán kịch bản dạng JSON hoặc dạng chữ, hoặc chọn tệp .json, .txt.","Paste a script as JSON or text, or choose a .json or .txt file."
 STUDIO_IMPORT_PASTE,Dán,Paste
 STUDIO_IMPORT_PASTE_HERE,Dán kịch bản vào đây,Paste the script here
@@ -209,3 +204,27 @@ STUDIO_NOT_SAVED,Không lưu được tệp trên máy này.,This device could n
 STUDIO_MOVE_PANEL,Kéo để dời bảng. Bấm đúp để về bố cục đầu,Drag to move the panel. Double-click for the first layout
 STUDIO_RESIZE_PANEL,Kéo để chỉnh cỡ,Drag to resize
 STUDIO_PUT_FORMAT,Đã đặt %s. Kịch bản: %s,Placed %s. Script: %s
+STUDIO_HOME,Hôm nay dựng phim gì?,What are we filming today?
+STUDIO_RATIO_TALL,"Phim dọc 9:16","Tall film 9:16"
+STUDIO_RATIO_WIDE,"Phim ngang 16:9","Wide film 16:9"
+STUDIO_RATIO_SQUARE,"Phim vuông 1:1","Square film 1:1"
+STUDIO_REDO,Làm lại,Redo
+STUDIO_PROPERTIES,Chỉnh thứ đang chọn,Change what is chosen
+STUDIO_CLOSE_PANEL,Đóng,Close
+STUDIO_SEARCH,Tìm,Search
+STUDIO_TAB_SCENES,Cảnh mẫu,Ready scenes
+STUDIO_TAB_PLACES,Bối cảnh,Places
+STUDIO_TAB_WORDS,Lời và chữ,Words
+STUDIO_NEW_LINE,Xin chào!,Hello!
+STUDIO_NEW_NARRATION,Chuyện kể rằng.,Once upon a time.
+STUDIO_NEW_CARD,Hôm sau,The next day
+STUDIO_WRITE_SCRIPT,Sửa kịch bản toàn màn hình,Write the script on a full page
+STUDIO_PICTURE_SMALLER,Thu nhỏ khung hình,Smaller picture
+STUDIO_PICTURE_LARGER,Phóng to khung hình,Larger picture
+STUDIO_SPOT_FORMAT,chỗ %d,spot %d
+STUDIO_STANDS_FORMAT,Chỗ đứng: %d,Standing at: %d
+STUDIO_IN_THIS_SCENE,Trong cảnh này,In this scene
+STUDIO_TURN,Quay lưng hoặc quay lại,Turn around
+STUDIO_ADD_LINE,Thêm lời thoại,Add a line to say
+STUDIO_REMOVE_FROM_SCENE,Bỏ khỏi cảnh này,Remove from this scene
+STUDIO_SPLIT,Cắt đôi tại đầu đọc,Split at the playhead

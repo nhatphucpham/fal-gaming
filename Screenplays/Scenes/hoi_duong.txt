@@ -1,0 +1,10 @@
+Tên: Hỏi đường
+Nhân vật Nhà sư: nam, mập, cà sa, đầu trọc, tràng hạt
+Nhân vật Văn An: nam, thư sinh, khăn nho
+
+Cảnh (Hỏi đường): rừng trúc, ngày, lá rơi
+Nhà sư đứng sẵn chỗ 40
+Văn An vào từ trái tới chỗ -40
+Văn An cúi chào Nhà sư
+Văn An: Thưa thầy, đường này có về được kinh thành không?
+Chờ: 0.5

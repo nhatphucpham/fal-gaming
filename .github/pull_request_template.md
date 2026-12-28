@@ -20,7 +20,7 @@ after, or "no change expected because ...". -->
 
 - [ ] One concern; refactors and behavior changes are in separate commits.
 - [ ] Follows `Docs/conventions.md`: layers, data first, naming, static
-      types, determinism in simulation code.
+      types, the same film every time.
 - [ ] New content is data (`Data/`), not new code paths.
 - [ ] Errors fail loudly; new log lines follow the structured format and log
       no secrets.
@@ -28,7 +28,7 @@ after, or "no change expected because ...". -->
       code; every `TODO` has an issue.
 - [ ] Docs updated: `Docs/systems/<system>.md`, `Docs/architecture.md`,
       `Docs/build.md` as needed.
-- [ ] `CHANGELOG.md` entry under `Unreleased`, if a player or tester would
+- [ ] `CHANGELOG.md` entry under `Unreleased`, if a user or tester would
       notice the change.
 - [ ] Tests added or updated; import, smoke test and native build pass.
 - [ ] Performance section filled in from the probe; `Docs/perf_budget.json`

@@ -1,0 +1,10 @@
+Tên: Đối đáp
+Nhân vật Liễu Mi: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh
+Nhân vật Lục Phong: nam, kiếm khách, kiếm, giọng Hải Đăng
+
+Cảnh (Đối đáp): đèo núi, hoàng hôn
+Liễu Mi đứng sẵn chỗ -45
++ Lục Phong đứng sẵn chỗ 45
+Liễu Mi (lạnh lùng): Ngươi đã chờ ta ở đây bao lâu?
+Lục Phong: Từ lúc mặt trời còn đứng bóng.
+Chờ: 0.5

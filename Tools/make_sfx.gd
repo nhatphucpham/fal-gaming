@@ -49,7 +49,7 @@ const EFFECTS: Dictionary = {
 	&"wind_gust": [&"_wind_gust", 2.4, -6.0],
 }
 ## Alias id -> [effect id it plays, volume_db]: the same file at another
-## level (the tactics fog and weather reuse effects).
+## level.
 const ALIASES: Dictionary = {
 }
 ## Recorded id -> volume_db: animals, cut from free recordings. Where each

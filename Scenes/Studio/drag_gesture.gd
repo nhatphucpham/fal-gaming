@@ -16,7 +16,15 @@ signal dropped(at: Vector2)
 signal cancelled()
 
 const SLOP_PX: float = 8.0
+const HOLD_SEC: float = 0.26
 
+## In a list that scrolls: a finger must rest on the thing before it moves,
+## else it scrolls. A mouse drags at once.
+var needs_hold: bool = false
+
+var _is_waiting: bool = false
+## Raised with every press, so that an old timer does nothing.
+var _press: int = 0
 var _pressed_at := Vector2.INF
 var _is_dragging: bool = false
 
@@ -25,6 +33,12 @@ var _is_dragging: bool = false
 func forget() -> void:
 	_pressed_at = Vector2.INF
 	_is_dragging = false
+	_is_waiting = false
+	_press += 1
+
+
+func is_dragging() -> bool:
+	return _is_dragging
 
 
 func feed(event: InputEvent) -> void:
@@ -33,6 +47,10 @@ func feed(event: InputEvent) -> void:
 		var was_dragging := _is_dragging
 		_pressed_at = button.global_position if button.pressed else Vector2.INF
 		_is_dragging = false
+		_press += 1
+		_is_waiting = false
+		if button.pressed and needs_hold and button.device == InputEvent.DEVICE_ID_EMULATION:
+			_wait_for_hold(button.global_position)
 		if was_dragging and button.canceled:
 			cancelled.emit()
 		elif was_dragging:
@@ -47,8 +65,24 @@ func feed(event: InputEvent) -> void:
 			_is_dragging = false
 			cancelled.emit()
 		return
+	if _is_waiting:
+		if _pressed_at.distance_to(motion.global_position) > SLOP_PX:
+			forget()
+		return
 	if not _is_dragging and _pressed_at.distance_to(motion.global_position) > SLOP_PX:
 		_is_dragging = true
 		begun.emit()
 	if _is_dragging:
 		moved.emit(motion.global_position)
+
+
+func _wait_for_hold(at: Vector2) -> void:
+	_is_waiting = true
+	var press := _press
+	await (Engine.get_main_loop() as SceneTree).create_timer(HOLD_SEC).timeout
+	if press != _press or not _is_waiting:
+		return
+	_is_waiting = false
+	_is_dragging = true
+	begun.emit()
+	moved.emit(at)

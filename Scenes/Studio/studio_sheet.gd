@@ -14,6 +14,9 @@ const MARGIN: int = 16
 ## On a wide window the page stays a readable column in the middle.
 const MAX_WIDTH: float = 1100.0
 
+var max_width: float = MAX_WIDTH
+## The way back and the title; empty on a page without one.
+var title_row := StudioKit.make_row([])
 var body := StudioKit.make_rows()
 ## Above the body, does not scroll.
 var head := StudioKit.make_rows()
@@ -35,7 +38,10 @@ func _init(title: String = "") -> void:
 		var name_label := StudioKit.make_label(title, &"TitleLabel")
 		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		name_label.size_flags_vertical = Control.SIZE_FILL
-		_rows.add_child(StudioKit.make_row([StudioKit.make_icon_button(&"back", "STUDIO_BACK", close), name_label]))
+		title_row.add_child(StudioKit.make_icon_button(&"back", "STUDIO_BACK", close))
+		title_row.add_child(name_label)
+	_rows.add_child(title_row)
+	title_row.visible = title != ""
 	_rows.add_child(head)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -48,7 +54,7 @@ func _init(title: String = "") -> void:
 
 
 func _fit_rows() -> void:
-	var side := maxf(MARGIN, floorf((size.x - MAX_WIDTH) / 2.0))
+	var side := maxf(MARGIN, floorf((size.x - max_width) / 2.0))
 	_rows.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rows.offset_left = side
 	_rows.offset_right = -side

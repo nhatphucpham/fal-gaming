@@ -46,29 +46,48 @@ const PATHS: Dictionary[StringName, String] = {
 	&"zoom_in": "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.3 15.3L20.5 20.5M7.8 10.5h5.4M10.5 7.8v5.4",
 	&"zoom_out": "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.3 15.3L20.5 20.5M7.8 10.5h5.4",
 	&"person": "M12 4a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6zM4.5 20.5a7.5 6 0 0 1 15 0",
+	&"home": "M4 11l8-7 8 7M6 9.5V20h12V9.5",
+	&"redo": "M15.5 5L20 9.5L15.5 14M20 9.5H9.5a5 5 0 0 0 0 10H15",
+	&"effect": "M13 3L5.5 13.5H12L11 21l7.5-10.5H12z",
+	&"talk": "M4 5h16v11H11l-4.5 4V16H4z",
+	&"turn": "M12 3v18M9 7.5L3.5 17H9zM15 7.5l5.5 9.5H15z",
+	&"split": "M12 4v16M4 7h5v10H4M20 7h-5v10h5",
+	&"find": "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20.5 20.5",
+	&"tune": "M4 7h9M18 7h2M4 17h2M11 17h9M15.5 4.8a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4zM8.5 14.8a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4z",
+	&"close": "M6 6l12 12M18 6L6 18",
+	&"minus": "M5 12h14",
+	&"camera": "M3.5 7h11v10h-11zM14.5 11l6-3.5v9l-6-3.5",
+	&"music": "M9 18V5.5L19 4v12|M6.5 15.5a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2zM16.5 13.5a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2z",
+	&"clock": "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17zM12 7.5V12l3 2",
 }
 
-static var _icons: Dictionary[StringName, DPITexture] = {}
+static var _icons: Dictionary[String, DPITexture] = {}
 
 
-## The icon `id` of PATHS, `SIZE` units wide.
-static func get_icon(id: StringName) -> DPITexture:
-	if not _icons.has(id):
+## The icon `id` of PATHS, `SIZE` units wide; white, for buttons to tint.
+static func get_icon(id: StringName, color: Color = Color.WHITE) -> DPITexture:
+	var key := id + color.to_html(false)
+	if not _icons.has(key):
 		assert(PATHS.has(id), "Studio: no icon %s" % id)
 		var parts := PATHS[id].split("|")
 		var body := ""
 		if parts[0] != "":
-			body += '<path d="%s" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' % parts[0]
+			body += '<path d="%s" fill="none" stroke="#%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' % [parts[0], color.to_html(false)]
 		if parts.size() > 1:
-			body += '<path d="%s" fill="#fff"/>' % parts[1]
-		_icons[id] = _make(24.0, 24.0, SIZE / 24.0, body)
-	return _icons[id]
+			body += '<path d="%s" fill="#%s"/>' % [parts[1], color.to_html(false)]
+		_icons[key] = _make(24.0, 24.0, SIZE / 24.0, body)
+	return _icons[key]
 
 
 ## A sliding switch, for the theme.
 static func make_switch(ground: Color, knob: Color, is_on: bool) -> DPITexture:
 	var body := '<rect width="64" height="36" rx="18" fill="#%s"/><circle cx="%d" cy="18" r="12" fill="#%s"/>' % [ground.to_html(false), 46 if is_on else 18, knob.to_html(false)]
 	return _make(64.0, 36.0, 1.0, body)
+
+
+## The round knob of a slider, for the theme.
+static func make_knob(fill: Color, edge: Color) -> DPITexture:
+	return _make(32.0, 32.0, 1.0, '<circle cx="16" cy="16" r="13" fill="#%s" stroke="#%s" stroke-width="2.5"/>' % [fill.to_html(false), edge.to_html(false)])
 
 
 static func _make(width: float, height: float, scale: float, body: String) -> DPITexture:

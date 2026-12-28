@@ -1,7 +1,7 @@
 class_name StageSkills
 extends RefCounted
-## The skill looks a screenplay may use: those of the tactics leaders
-## (Data/SkillLooks), by tactics skill id.
+## The skill looks a screenplay may use: Data/SkillLooks, by
+## skill id. The ids keep the prefix they were saved with.
 
 const LOOKS_PATH: String = "res://Data/SkillLooks/skill_looks.tres"
 ## The stage effect added when a skill lands; one, or they hide who is hit.

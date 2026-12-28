@@ -1,0 +1,13 @@
+Tên: Giao đấu
+Nhân vật Liễu Mi: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh
+Nhân vật Lính thương: nam, thương, giáp, mũ sắt
+
+Cảnh (Giao đấu): chiến trường, đêm
+Nhạc: chiến trận
+Liễu Mi đứng sẵn chỗ -40
++ Lính thương đứng sẵn chỗ 40
+Lính thương chém Liễu Mi
+Liễu Mi né
+Liễu Mi chém Lính thương
+Lính thương trúng đòn
+Chờ: 0.5

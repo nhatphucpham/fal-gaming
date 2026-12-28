@@ -4,8 +4,7 @@
 
 Performs a [screenplay](screenplay.md): characters who act, speak and
 fight, effects, places, weather, camera, subtitles and sound, on screen in
-the studio or filmed to an MP4. It decides nothing about a story, and it
-does not use the battle simulation.
+the studio or filmed to an MP4. It decides nothing about a story.
 
 ## Layer and files
 
@@ -33,8 +32,8 @@ does not use the battle simulation.
   `ScreenplayEditor` is a text box of the web page in a browser, so a
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
 - `stage_movie.tscn` is the scene Movie Maker films.
-- Depends on: [Screenplay](screenplay.md), [Board](board.md) (shared redraw steps),
-  [Side rig](side_rig.md), [Beasts](beasts.md), [Tactics screen](tactics_screen.md) (`SkillFx`),
+- Depends on: [Screenplay](screenplay.md), `IdleTicks` (shared redraw steps),
+  [Side rig](side_rig.md), [Beasts](beasts.md), `SkillFx`,
   [Audio](audio.md), [Voice](voice.md).
 
 ## Behaviour
@@ -160,7 +159,7 @@ python3 Tools/render_screenplay.py Screenplays/ke_giu_cua_ai.txt film.mp4
 It fetches the missing voices (the key is `FALEMAG_TTS_KEY`), films with
 Godot's Movie Maker and encodes H.264/AAC at about -16 LUFS. Movie Maker takes
 its frame size from the project settings only, so the tool writes an
-`override.cfg` for the run and removes it; do not run the game from the
+`override.cfg` for the run and removes it; do not run the app from the
 same folder meanwhile. It draws twice as large and shrinks, for smooth
 outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s at
 1080x1920 took about 4 minutes that way on 4 cores without a GPU. Needs Python 3, ffmpeg and, without a display, `xvfb-run`.

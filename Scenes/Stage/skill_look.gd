@@ -1,13 +1,13 @@
 class_name SkillLook
 extends Resource
-## How one leader skill looks in the close-up: its signature (a colour pair
+## How one skill looks: its signature (a colour pair
 ## and a motif shape) and the painter of each of its three layers, the
 ## caster's aura, the path of the skill and the impact, with their
 ## durations. SkillFx draws any look from a small shared set of
 ## pieces, so a new skill needs a new file here, not new code. Files live
 ## in Data/SkillLooks/ and are listed in skill_looks.tres.
 
-## The tactics skill this look belongs to (`skill.fire_rain`).
+## The skill this look belongs to (`tactics_skill.fire_rain`).
 @export var skill_id: StringName
 @export var color_main: Color = Color.WHITE
 @export var color_accent: Color = Color.GOLD

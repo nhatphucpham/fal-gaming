@@ -181,7 +181,7 @@ func _test_changes() -> void:
 	await process_frame
 	viewer._open_look()
 	form = viewer.get_child(-1) as ActorForm
-	form._set_body(&"body.child")
+	(form.fields as ActorFields)._set_body(&"body.child")
 	form._finish()
 	_check(viewer.film.get_text() == changed and viewer._status.theme_type_variation == &"ProblemLabel", "who fights in the film cannot become a child")
 	await process_frame
@@ -211,7 +211,7 @@ func _test_changes() -> void:
 	await process_frame
 	viewer.close()
 	await create_timer(0.1).timeout
-	_check(studio.screenplay.cast.size() == 3 and studio._tray.has_names(), "the studio shows the film as changed")
+	_check(studio.screenplay.cast.size() == 3, "the studio shows the film as changed")
 	studio.put_actor(new_name, 25.0)
 	_check(studio.screenplay.is_valid() and studio.source.contains("%s đứng sẵn chỗ 25" % new_name), "and the new character can be put into the picture")
 	studio.undo()

@@ -1,7 +1,8 @@
 class_name CharacterPicker
 extends StudioSheet
 ## Pick a character by its looks: the film's own cast first, then the
-## writer's own characters and the samples; or begin a new one. The figures come a few at a time, so the page opens at once.
+## writer's own characters and the samples; or begin a new one. The figures
+## come a few at a time, so the page opens at once.
 ## [codeblock]
 ## var picker := CharacterPicker.new(cast, present)
 ## picker.picked.connect(show_actor)

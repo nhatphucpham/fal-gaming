@@ -152,6 +152,14 @@ static func make_rows() -> VBoxContainer:
 	return rows
 
 
+## Children beside each other, and below where the row is full.
+static func make_flow(gap: int = GAP) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override(&"h_separation", gap)
+	flow.add_theme_constant_override(&"v_separation", gap)
+	return flow
+
+
 ## Takes every child out at once, so that what is put in its place is laid
 ## out in the same frame and the page does not jump.
 static func empty(parent: Node) -> void:

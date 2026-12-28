@@ -70,9 +70,7 @@ func _open_film() -> void:
 
 
 func _add_cast() -> void:
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override(&"h_separation", StudioKit.GAP)
-	flow.add_theme_constant_override(&"v_separation", StudioKit.GAP)
+	var flow := StudioKit.make_flow()
 	body.add_child(flow)
 	for actor_name: String in draft.play.cast:
 		var button := StudioKit.make_chip(actor_name, false, _edit_actor.bind(actor_name), 120.0)

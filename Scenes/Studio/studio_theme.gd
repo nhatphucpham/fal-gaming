@@ -64,6 +64,7 @@ static func create() -> Theme:
 	_add_switch()
 	_add_scroll_bars()
 	_add_text_box()
+	_add_slider()
 	_theme.set_stylebox(&"panel", &"TooltipPanel", make_box(TEXT, 8, 12, 6))
 	_theme.set_color(&"font_color", &"TooltipLabel", PANEL)
 	_theme.set_font_size(&"font_size", &"TooltipLabel", SMALL_FONT_SIZE)
@@ -157,3 +158,20 @@ static func _add_text_box() -> void:
 	_theme.set_color(&"font_color", &"TextEdit", TEXT)
 	_theme.set_color(&"caret_color", &"TextEdit", TEXT)
 	_theme.set_color(&"selection_color", &"TextEdit", LINE)
+	_theme.set_color(&"font_placeholder_color", &"TextEdit", TEXT_DIM)
+	for state: StringName in [&"normal", &"read_only"]:
+		_theme.set_stylebox(state, &"LineEdit", make_box(GROUND, RADIUS, 14, 6))
+	_theme.set_stylebox(&"focus", &"LineEdit", StyleBoxEmpty.new())
+	_theme.set_color(&"font_color", &"LineEdit", TEXT)
+	_theme.set_color(&"font_placeholder_color", &"LineEdit", TEXT_DIM)
+	_theme.set_color(&"caret_color", &"LineEdit", TEXT)
+	_theme.set_color(&"selection_color", &"LineEdit", LINE)
+	_theme.set_color(&"clear_button_color", &"LineEdit", TEXT_DIM)
+
+
+static func _add_slider() -> void:
+	_theme.set_stylebox(&"slider", &"HSlider", make_box(RAISED, 4, 0, 4))
+	_theme.set_stylebox(&"grabber_area", &"HSlider", make_box(LAMP, 4, 0, 4))
+	_theme.set_stylebox(&"grabber_area_highlight", &"HSlider", make_box(LAMP, 4, 0, 4))
+	for state: StringName in [&"grabber", &"grabber_highlight", &"grabber_disabled"]:
+		_theme.set_icon(state, &"HSlider", StudioIcons.make_knob(LAMP, ON_LAMP))

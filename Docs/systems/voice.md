@@ -5,7 +5,7 @@
 Speaks dialogue lines with the Falevon TTS service (VieNeu-TTS, an
 OpenAI-compatible `POST /v1/audio/speech` at `https://tts.falevon.com`) and
 keeps every line it gets in a cache. Voice is optional: when a line has no
-voice, the game shows the text only. It does not decide what is said or
+voice, the app shows the text only. It does not decide what is said or
 when; dialogue and cutscenes call it.
 
 ## Layer and files
@@ -21,7 +21,7 @@ when; dialogue and cutscenes call it.
   `res://Assets/Voice/` (lines baked into the build: the sample screenplay's), and
   `VoiceStyle` resources (`.tres`) for shared styles (none yet).
 - Developer page: `Scenes/Dev/voice_demo.tscn` (not exported).
-- Depends on: nothing in the game; the network and `user://`.
+- Depends on: nothing in the app; the network and `user://`.
 
 ## Data
 
@@ -75,7 +75,7 @@ default. Only values that differ from the default go in the request body.
 | `volume` | 0.1 to 4 | 1.0 | 0.05 (ours) | Loudness. |
 | `effort` | 0 to 2 | 0 | 0.05 (ours) | 0 normal, 1 raised voice, 2 shouting. |
 
-The server answers a value out of range with 400; clamping means the game
+The server answers a value out of range with 400; clamping means the app
 never sends one.
 
 **Inline tags.** Tags inside the text change the voice from the tag on.
@@ -281,7 +281,6 @@ godot --headless --path . --script res://Tests/voice_test.gd
   405), so a browser build cannot call it: web builds send no requests
   (`disabled`) and get voice only from bundled lines. The cache lookup
   still runs first, but nothing fills the cache on the web.
-- **Key exposure.** A key built into a released game can be extracted, so
+- **Key exposure.** A key built into a released app can be extracted, so
   a public release should ship baked lines in `res://Assets/Voice` or call
   the service through a proxy that holds the key.
-- Nothing in the game speaks yet.

@@ -21,6 +21,8 @@ const GRIP_X: float = 15.0
 const GRIP_TALL: float = 68.0
 ## The top of the head, for its middle: riders sit high.
 const HEAD_ROOM: float = 1.15
+## The same up to the top of hair and helmets.
+const CROWN_ROOM: float = 1.32
 const SCENE_FADE_SEC: float = 0.7
 ## How far a dodge carries someone, in stage units.
 const DODGE_ROOM: float = 30.0
@@ -282,6 +284,23 @@ func has_actor(actor_name: String) -> bool:
 
 func get_actor_x(actor_name: String) -> float:
 	return _cast[actor_name].position.x
+
+
+## Around an actor on this control, from the ground to above the head; empty
+## for one who is not to be seen.
+func get_actor_rect(actor_name: String) -> Rect2:
+	var actor: StageActor = _cast.get(actor_name)
+	if actor == null or not actor.visible:
+		return Rect2()
+	var half := GRIP_X * actor.get_scale_factor() + actor.puppet.get_extra_length()
+	var tall := maxf(GRIP_TALL * 0.5 * actor.get_scale_factor(), -actor.get_head_y() * CROWN_ROOM)
+	return _world.transform * Rect2(actor.position.x - half, actor.position.y - tall, half * 2.0, tall)
+
+
+## Brings a character to the middle of the frame, until the film goes on.
+func centre_on(actor_name: String) -> void:
+	_camera.x = _cast[actor_name].position.x
+	_show_world()
 
 
 ## Where on the ground a point of this control is, in stage units.

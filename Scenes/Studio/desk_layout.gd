@@ -9,23 +9,25 @@ extends RefCounted
 ## [/codeblock]
 
 const COMMANDS: String = "commands"
-const SCENES: String = "scenes"
+const INSPECTOR: String = "inspector"
 const TIMELINE: String = "timeline"
 
 const SIDE_NAMES: Dictionary[Side, String] = {SIDE_LEFT: "left", SIDE_TOP: "top", SIDE_RIGHT: "right", SIDE_BOTTOM: "bottom"}
 ## Where each panel may stand; its first is where it stands at first.
 const WIDE_SIDES: Dictionary[String, Array] = {
-	SCENES: [SIDE_RIGHT, SIDE_LEFT], TIMELINE: [SIDE_BOTTOM, SIDE_TOP], COMMANDS: [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM],
+	INSPECTOR: [SIDE_RIGHT, SIDE_LEFT], TIMELINE: [SIDE_BOTTOM, SIDE_TOP], COMMANDS: [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM],
 }
 const TALL_SIDES: Dictionary[String, Array] = {TIMELINE: [SIDE_BOTTOM, SIDE_TOP], COMMANDS: [SIDE_BOTTOM, SIDE_TOP]}
-const SCENES_WIDTH: float = 320.0
-const SCENES_WIDTHS := Vector2(200.0, 640.0)
+const INSPECTOR_WIDTH: float = 420.0
+const LIBRARY_WIDTH: float = 430.0
+const WIDTHS := Vector2(320.0, 800.0)
 const TIMELINE_SCALES := Vector2(1.0, 3.0)
 
 ## Where it is kept; tests use a file of their own.
 static var path: String = "user://studio_layout.json"
 
-var scenes_width: float = SCENES_WIDTH
+var inspector_width: float = INSPECTOR_WIDTH
+var library_width: float = LIBRARY_WIDTH
 ## 1 is the smallest timeline.
 var timeline_scale: float = 1.0
 
@@ -50,7 +52,8 @@ static func load_saved() -> DeskLayout:
 	var data: Dictionary = json.data
 	layout._read_sides(true, data.get("wide"))
 	layout._read_sides(false, data.get("tall"))
-	layout.set_scenes_width(_as_number(data.get("scenes_width"), SCENES_WIDTH))
+	layout.set_inspector_width(_as_number(data.get("inspector_width"), INSPECTOR_WIDTH))
+	layout.set_library_width(_as_number(data.get("library_width"), LIBRARY_WIDTH))
 	layout.set_timeline_scale(_as_number(data.get("timeline_scale"), 1.0))
 	return layout
 
@@ -60,11 +63,14 @@ func save() -> void:
 	if file == null:
 		push_warning("Studio: cannot save the layout: %s" % error_string(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify({"wide": _write_sides(_wide), "tall": _write_sides(_tall), "scenes_width": scenes_width, "timeline_scale": timeline_scale}))
+	file.store_string(JSON.stringify({
+		"wide": _write_sides(_wide), "tall": _write_sides(_tall), "inspector_width": inspector_width, "library_width": library_width, "timeline_scale": timeline_scale,
+	}))
 
 
 func reset() -> void:
-	scenes_width = SCENES_WIDTH
+	inspector_width = INSPECTOR_WIDTH
+	library_width = LIBRARY_WIDTH
 	timeline_scale = 1.0
 	for is_wide: bool in [true, false]:
 		var sides := _get_sides(is_wide)
@@ -97,8 +103,18 @@ func move(is_wide: bool, panel: String, side: Side) -> bool:
 	return true
 
 
-func set_scenes_width(width: float) -> void:
-	scenes_width = clampf(width, SCENES_WIDTHS.x, SCENES_WIDTHS.y)
+func set_inspector_width(width: float) -> void:
+	inspector_width = clampf(width, WIDTHS.x, WIDTHS.y)
+
+
+func set_library_width(width: float) -> void:
+	library_width = clampf(width, WIDTHS.x, WIDTHS.y)
+
+
+## The library opens beside its tabs, on the left when they lie across.
+func get_library_side() -> Side:
+	var side := get_side(true, COMMANDS)
+	return side if side == SIDE_RIGHT else SIDE_LEFT
 
 
 func set_timeline_scale(scale: float) -> void:
