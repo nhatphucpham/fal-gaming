@@ -23,6 +23,8 @@ const LONGEST_STEP_SEC: float = 0.5
 const GAIT_FADE_SEC: float = 0.2
 const EFFORT_PER_SEC: float = 2.6
 const PUSH_OFF_SEC: float = 0.4
+## Lower than this a figure can push off for a hop; else it is in one.
+const ON_GROUND: float = 3.0
 const TRAIL_STEPS: int = 14
 const AFTERIMAGE_STEPS: int = 6
 const AFTERIMAGES: int = 3
@@ -135,13 +137,18 @@ func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.
 	var is_drawn := first != null and is_sword_out()
 	if is_drawn and id == &"clip.raise":
 		id = &"clip.raise_drawn"
-	if is_drawn and not SideClips.DRAWN.has(id):
-		_start_putting_away(first)
-	elif not is_drawn or SideClips.DRAWN.has(id):
-		_put_away = null
 	var own_id := weapon.get_clip(id, body)
+	var stays_in_hand := is_drawn and SideClips.IN_HAND.has(own_id)
+	if is_drawn and not SideClips.DRAWN.has(id) and not stays_in_hand:
+		_start_putting_away(first)
+	else:
+		_put_away = null
 	assert(SideClips.has_clip(own_id), "SideRig: there is no clip %s" % own_id)
 	var keys := SidePainClips.start_low(own_id, clip_id, SideClips.get_keys(own_id, is_drawn))
+	if stays_in_hand:
+		keys = SideClips.keep_in_hand(own_id, keys)
+	elif first != null and id == weapon.get_clip(&"act.block", body) and first.v[SidePose.Y] < ON_GROUND:
+		keys = SideClips.come_home(first.v[SidePose.X], keys)
 	keys = weapon.adapt(own_id, keys)
 	if posture == Posture.KNEELING:
 		keys = SideGestures.make_kneeling(keys)

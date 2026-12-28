@@ -16,6 +16,9 @@ const SMALL_SCALE: float = 0.8
 ## 1 looks right, -1 left.
 var facing: float = 1.0
 var body_scale: float = 1.0
+## Of its clips, beside the one they were drawn at. Walking and running go by
+## the way covered instead.
+var move_speed: float = 1.0
 ## Slow changes of colour, stepped by the actor.
 var fades := StageFades.new()
 
@@ -71,7 +74,13 @@ func arrive(_x: float) -> void:
 	pass
 
 
-## Ends a gathering without its strike.
+## Between the blows of a fight it stands on guard.
+func set_fighting(_is_on: bool) -> void:
+	pass
+
+
+## Ends a gathering without its strike, or a blow before the weapon is put
+## away: back to how it stands meanwhile.
 func settle() -> void:
 	pass
 

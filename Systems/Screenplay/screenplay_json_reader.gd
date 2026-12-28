@@ -12,7 +12,7 @@ extends RefCounted
 
 const FORMAT: String = "falemag.screenplay"
 const VERSION: int = 1
-const FILM_KEYS: Array[String] = ["$schema", "format", "version", "title", "frame", "subtitles", "mood_effects", "note", "cast", "scenes"]
+const FILM_KEYS: Array[String] = ["$schema", "format", "version", "title", "frame", "pace", "subtitles", "mood_effects", "note", "cast", "scenes"]
 const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
@@ -92,6 +92,8 @@ func _read_film(data: Variant) -> Reading:
 	_add("title", "Tên: " + _get_text(film, "title", ""))
 	if film.has("frame"):
 		_add("frame", "Khung: " + _say(_words.ratios, _get_text(film, "frame", "")))
+	if film.has("pace"):
+		_add("pace", "Nhịp: " + _say(_words.paces, _get_text(film, "pace", "")))
 	_read_switch(film, "subtitles", "Phụ đề")
 	_read_switch(film, "mood_effects", "Hiệu ứng cảm xúc")
 	_each(film, "cast", "", _read_actor)

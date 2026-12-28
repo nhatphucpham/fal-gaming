@@ -242,12 +242,13 @@ func advance(delta: float, x: float) -> void:
 	motion.travel += (here - _x) * facing / (BeastCasting.UNIT * body_scale)
 	_x = here
 	motion.speech = move_toward(motion.speech, _speech, delta * 8.0)
-	motion.step(delta)
+	var played := delta if _is_going() else delta * move_speed
+	motion.step(played)
 	if motion.has_ended() and not motion.is_low():
 		_play(_rest_id)
 	if figure.rider != null:
 		figure.rider.follow(motion)
-		figure.rider.step(delta)
+		figure.rider.step(played)
 	_refresh_when_due()
 	if motion.is_frozen:
 		_painted_x = here

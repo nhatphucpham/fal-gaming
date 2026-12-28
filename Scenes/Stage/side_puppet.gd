@@ -31,6 +31,10 @@ var _x: float = 0.0
 var _painted_x: float = 0.0
 ## The loop it returns to when a clip ends.
 var _rest_id: StringName = &"clip.stand"
+## In a fight, where that loop is the weapon's guard; and whether the script
+## asked for the guard, which then outlasts the fight.
+var _is_fighting: bool = false
+var _has_guard: bool = false
 ## What it does once it gets where it is going.
 var _pending := SideMoves.Move.new()
 var _reach: float = 1.0
@@ -69,6 +73,7 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 		move.clip_id = GET_UP
 	_posture = _get_posture(move.clip_id)
 	_rest_id = _get_rest(move.clip_id)
+	_has_guard = _rest_id == _get_guard() and (move.clip_id == _rest_id or SideMoves.GUARDED.has(move.clip_id))
 	_reach = SideMoves.get_reach(move.clip_id, distance / (UNIT * body_scale))
 	_approach = SideMoves.get_approach(move.clip_id, distance / (UNIT * body_scale), figure.motion.body)
 	if _is_going() and not DOWN_CLIPS.has(move.clip_id):
@@ -113,6 +118,21 @@ func arrive(x: float) -> void:
 	_x = x
 	figure.motion.forget_travel(figure.motion.travel)
 	_is_dirty = true
+
+
+func set_fighting(is_on: bool) -> void:
+	if is_on == _is_fighting:
+		return
+	_is_fighting = is_on
+	var is_resting := _posture == SideMotion.Posture.STANDING and not _is_helpless() and not _is_going() and not figure.motion.is_acting()
+	if is_on and _rest_id == &"clip.stand":
+		_rest_id = _get_guard()
+	elif not is_on and _rest_id == _get_guard() and not _has_guard:
+		_rest_id = &"clip.stand"
+	else:
+		return
+	if is_resting:
+		_play(_rest_id)
 
 
 func settle() -> void:
@@ -234,7 +254,7 @@ func advance(delta: float, x: float) -> void:
 	var motion := figure.motion
 	motion.travel += (x - _x) * facing / (UNIT * body_scale)
 	_x = x
-	motion.step(delta)
+	motion.step(delta if _is_going() else delta * move_speed)
 	if motion.has_ended() and not SideGestures.RESTS.has(motion.clip_id):
 		_play(_rest_id)
 	_refresh_when_due()
@@ -258,7 +278,8 @@ func _play(clip_id: StringName) -> void:
 
 func _stand() -> void:
 	_posture = SideMotion.Posture.STANDING
-	_rest_id = &"clip.stand"
+	_rest_id = _get_guard() if _is_fighting else &"clip.stand"
+	_has_guard = false
 
 
 # Knees and bench last through the gestures that can be made there.
@@ -275,10 +296,15 @@ func _get_posture(clip_id: StringName) -> SideMotion.Posture:
 func _get_rest(clip_id: StringName) -> StringName:
 	if _posture != SideMotion.Posture.STANDING:
 		return &"clip.kneel" if _posture == SideMotion.Posture.KNEELING else &"clip.seated"
-	var motion := figure.motion
 	if SideMoves.GUARDED.has(clip_id):
-		return motion.weapon.get_clip(&"act.block", motion.body)
-	return clip_id if SideMoves.LASTING.has(clip_id) or clip_id == motion.weapon.get_clip(&"act.block", motion.body) else &"clip.stand"
+		return _get_guard()
+	if SideMoves.LASTING.has(clip_id):
+		return clip_id
+	return _get_guard() if _is_fighting or clip_id == _get_guard() else &"clip.stand"
+
+
+func _get_guard() -> StringName:
+	return figure.motion.weapon.get_clip(&"act.block", figure.motion.body)
 
 
 func _is_going() -> bool:

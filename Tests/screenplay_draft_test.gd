@@ -190,6 +190,8 @@ func _test_cast() -> void:
 	_check(draft.find_lines_with("Liễu Mi").size() == 3 and draft.find_lines_with("Lan").is_empty(), "a new name is used everywhere")
 	draft.set_setting(&"command.title", "Tên: Khác")
 	draft.set_setting(&"command.ratio", "Khung: ngang")
+	draft.set_setting(&"command.pace", "Nhịp: nhanh")
+	_check(draft.play.pace_id == &"pace.fast", "and its pace")
 	_check(draft.play.title == "Khác" and draft.play.ratio_id == &"ratio.wide", "the film's settings")
 
 
