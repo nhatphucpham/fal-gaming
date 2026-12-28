@@ -17,6 +17,8 @@ const TARGET_KINDS: Dictionary[StringName, Kind] = {
 }
 ## Of a grown figure's head: width and height of the frame, stage units.
 const PORTRAIT_FRAME := Vector2(24.0, 24.0)
+## Closer than this and the eyes leave the frame.
+const EYES_PUSH: float = 1.22
 const EYES_FRAME := Vector2(9.5, 7.5)
 ## Nobody this much larger, being nearer, stands before whom a shot is about;
 ## only a wide one has room for a back at its edge.
@@ -100,10 +102,14 @@ func film(cue: ScreenplayCue, target: StageActor, everyone: Array[StageActor]) -
 	camera.own_anchor = lens.anchor
 	camera.is_on_sky = cue.id == SKY or (cue.id == KEEP and is_on_sky)
 	_is_following = cue.move_id == StageCameraMove.FOLLOW or lens.is_along()
+	_turn_cast()
 	aim()
 	if cue.is_cut or lens.angle_id != old_angle or (lens.is_along() and lens.way != old_way):
 		camera.cut()
-	camera.start_move(StageCameraMove.new(cue.move_id, cue.asked_seconds) if cue.move_id != &"" else null)
+	var move := StageCameraMove.new(cue.move_id, cue.asked_seconds) if cue.move_id != &"" else null
+	if move != null and _kind == Kind.EYES:
+		move.stop_at(EYES_PUSH)
+	camera.start_move(move)
 
 
 ## Back to the stage's side, for what can only be seen from there: a blow, a
@@ -113,8 +119,16 @@ func show_side() -> void:
 		return
 	_go_plain()
 	_is_held = false
+	_turn_cast()
 	aim()
 	camera.cut()
+
+
+# Before the camera looks for their eyes: those are elsewhere in a new view.
+func _turn_cast() -> void:
+	for actor: StageActor in _cast:
+		if _is_there(actor):
+			actor.puppet.view_aim = lens.get_aim(actor.facing)
 
 
 ## How far aside of the stage's line someone is seen.

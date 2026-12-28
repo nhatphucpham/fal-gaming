@@ -49,6 +49,11 @@ func _init(move_id: StringName, move_seconds: float) -> void:
 	_sway = row.get("sway", 0.0)
 
 
+## Goes no closer than this many times the shot.
+func stop_at(most: float) -> void:
+	_zoom.y = minf(_zoom.y, most)
+
+
 ## Pulls back until the shot is `zoom_share` of what it was: from a face
 ## that is farther than from a whole figure.
 func pull_to(zoom_share: float) -> void:
