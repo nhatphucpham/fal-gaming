@@ -93,22 +93,32 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 		is_opening = false
 		_show_problems()
 		return
-	_say(tr("STUDIO_LOADING"))
-	var opening := _opening
-	var voices := await _gather_voices()
-	if opening != _opening or not is_inside_tree():
-		return
-	_voices.keep(text, screenplay, voices)
+	# The film is there at once, silent where a voice is still on its way: the
+	# service may take a minute for all of them.
+	var lines: Dictionary[ScreenplayCue, VoiceLine] = {}
+	if _voice != null:
+		lines = ScreenplayCasting.ask(screenplay, _voice)
+	var voices: Dictionary[ScreenplayCue, AudioStream] = {}
+	for cue: ScreenplayCue in lines:
+		if lines[cue].stream != null:
+			voices[cue] = lines[cue].stream
+	var has_all := lines.values().all(func(line: VoiceLine) -> bool: return line.done)
+	_voices.keep(text, screenplay, voices, has_all)
 	stage.open(screenplay, voices)
 	_is_ready_to_play = true
 	is_opening = false
 	stage.show_poster()
-	_say_voices(voices.size())
+	if has_all:
+		_say_voices(voices.size())
+	else:
+		_say(tr("STUDIO_LOADING"))
 	_show_film(stage.timeline)
 	if next_scene >= 0 and next_scene < _outline.scenes.size():
 		go_to_scene(_outline.scenes[next_scene].line)
 		if _plays_next:
 			toggle_play()
+	if not has_all:
+		_fetch_voices()
 
 
 func _gather_voices() -> Dictionary[ScreenplayCue, AudioStream]:

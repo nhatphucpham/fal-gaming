@@ -22,6 +22,15 @@ const BOOT_FRAMES: int = 2000
 var _failures: int = 0
 
 
+class SlowVoice extends VoiceService:
+	var lines: Dictionary[String, VoiceLine] = {}
+
+	func get_line(text: String, _voice := "", _style: VoiceStyle = null) -> VoiceLine:
+		if not lines.has(text):
+			lines[text] = VoiceLine.new()
+		return lines[text]
+
+
 func _initialize() -> void:
 	await process_frame
 	(root.get_node(^"Voice") as VoiceService).enabled = false
@@ -30,6 +39,7 @@ func _initialize() -> void:
 	_test_outline()
 	await _test_desk()
 	await _test_silent_lines()
+	await _test_slow_voices()
 	for file_name: String in DirAccess.get_files_at(TEST_DIR):
 		DirAccess.remove_absolute(TEST_DIR.path_join(file_name))
 	DirAccess.remove_absolute(TEST_DIR)
@@ -145,6 +155,31 @@ func _test_silent_lines() -> void:
 	studio.open_settings()
 	_check(studio.get_child(-1) is SettingsSheet, "and the settings open at any time")
 	studio.free()
+
+
+# A service that has not answered yet does not keep the film from the screen.
+func _test_slow_voices() -> void:
+	var studio := StudioScreen.new()
+	root.add_child(studio)
+	var service := SlowVoice.new()
+	root.add_child(service)
+	studio._voice = service
+	studio.add_script("Nhân vật Lan: nữ\nCảnh: làng quê\nLan: Một câu.\nLan: Hai câu.")
+	_check(studio._is_ready_to_play and not studio.is_opening and studio.stage.timeline.total_seconds > 0.0, "the film is shown before its voices")
+	_check(studio._status.text == studio.tr("STUDIO_LOADING"), "which are said to be on their way: %s" % studio._status.text)
+	var silent_seconds := studio.stage.timeline.total_seconds
+	for line: VoiceLine in service.lines.values():
+		var stream := AudioStreamWAV.new()
+		stream.format = AudioStreamWAV.FORMAT_16_BITS
+		stream.mix_rate = 8000
+		var data := PackedByteArray()
+		data.resize(8000 * 2 * 9)
+		stream.data = data
+		line._resolve(stream, "")
+	await create_timer(0.1).timeout
+	_check(studio._status.text == "" and studio.stage.timeline.total_seconds > silent_seconds + 5.0, "and give the lines their length: %f" % studio.stage.timeline.total_seconds)
+	studio.free()
+	service.free()
 
 
 func _test_frames(studio: StudioScreen) -> void:

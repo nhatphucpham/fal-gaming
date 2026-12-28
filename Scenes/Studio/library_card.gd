@@ -7,6 +7,7 @@ const NAME_HEIGHT: float = 40.0
 const ROW_HEIGHT: float = 60.0
 const ICON_BOX: float = 44.0
 const RING: float = 3.0
+const DIMMED: float = 0.3
 
 static var _bare := StyleBoxEmpty.new()
 static var _chosen_ring := StudioTheme.make_box(StudioTheme.LAMP, 13)
@@ -17,7 +18,16 @@ var is_chosen: bool = false:
 		is_chosen = value
 		queue_redraw()
 
+## For what is no longer there.
+var is_dimmed: bool = false:
+	set(value):
+		is_dimmed = value
+		_picture.modulate.a = DIMMED if value else 1.0
+		_label.modulate.a = DIMMED if value else 1.0
+		queue_redraw()
+
 var _picture: StillPicture
+var _label: Label
 
 
 ## `shape`: the still's width by its height.
@@ -77,6 +87,7 @@ func _make_name(title: String) -> Label:
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
+	_label = label
 	return label
 
 
@@ -88,7 +99,7 @@ func _fit(shape: float) -> void:
 
 # A ring around the picture: lit when chosen, faint under the mouse.
 func _draw() -> void:
-	if not is_chosen and not is_hovered():
+	if is_dimmed or not is_chosen and not is_hovered():
 		return
 	var around := Rect2(Vector2.ZERO, Vector2(size.x, _picture.size.y if _picture != null else size.y)).grow(RING)
 	draw_style_box(_chosen_ring if is_chosen else _hover_ring, around)
