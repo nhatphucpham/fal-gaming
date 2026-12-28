@@ -163,7 +163,7 @@ func _test_effects() -> void:
 
 
 func _test_mood_effects() -> void:
-	const LINES: String = "Lan đứng sẵn\nLan (giận): Một.\nLan (giận): Hai.\nLan (buồn): Ba.\n"
+	const LINES: String = "Lan đứng sẵn\nLan (giận): Một.\nLan (giận): Hai.\nLan (buồn): Ba.\nChờ: 4\nLan (buồn): Bốn.\nLan (giận): Năm.\nLan khóc\n"
 	for setting: String in ["", "Hiệu ứng cảm xúc: tắt\n"]:
 		var stage := StageView.new()
 		stage.size = Vector2(360, 640)
@@ -178,7 +178,10 @@ func _test_mood_effects() -> void:
 				if not shown.has(shot):
 					shown.append(shot)
 		var ids := shown.map(func(shot: FxShot) -> StringName: return shot.effect.id)
-		_check(ids == ([&"fx.anger", &"fx.gloom"] if setting == "" else []), "each new feeling brings its effect once, unless turned off: %s" % [ids])
+		_check(ids == ([&"fx.anger", &"fx.gloom", &"fx.gloom"] if setting == "" else []), "lines show a feeling once and not in a row, crying always, unless turned off: %s" % [ids])
+		_check(shown.all(func(shot: FxShot) -> bool: return shot.is_quiet), "and quietly")
+		if shown.size() == 3:
+			_check(shown[1].get_form(3) != shown[2].get_form(3), "the second time in another form")
 		stage.queue_free()
 
 

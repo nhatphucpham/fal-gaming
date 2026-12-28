@@ -13,10 +13,15 @@ const UNIT: float = SidePuppet.UNIT
 
 var behind := Node2D.new()
 var over := StageFrameFx.new()
+## Where the forms of a scene's effects start: scenes look different, and
+## each looks the same whenever it is played.
+var scene_seed: int = 0
 
 ## What the camera sees, in stage units.
 var _view := Rect2(-100, -150, 200, 200)
 var _shots: Array[FxShot] = []
+## How often each effect has played in this scene.
+var _played: Dictionary[StringName, int] = {}
 var _pen := FxPen.new()
 var _clock: float = 0.0
 var _slot: int = -1
@@ -43,7 +48,10 @@ func play(effect_id: StringName, at: Vector2, size: float = 1.0, to: Vector2 = V
 	var effect := StageEffects.find(effect_id)
 	shot.effect = effect
 	shot.colors = effect.colors
-	shot.size = size
+	shot.size = size * effect.scale
+	shot.variant = scene_seed + _played.get(effect_id, 0)
+	_played[effect_id] = _played.get(effect_id, 0) + 1
+	shot.rise = effect.lift * UNIT * size
 	shot.side = -1.0 if to != Vector2.ZERO and to.x < at.x else 1.0
 	shot.seconds = effect.seconds
 	if effect.stays and seconds <= 0.0:
@@ -54,17 +62,17 @@ func play(effect_id: StringName, at: Vector2, size: float = 1.0, to: Vector2 = V
 		shot.pace = effect.seconds / seconds
 	if effect.eyes_id != &"":
 		shot.is_brief = shot.seconds < FxEyes.CLOSE_UP_AT_SEC + FxEyes.CLOSE_UP_SEC
-	shot.ground = effect.lift
+	shot.ground = effect.lift / effect.scale
 	shot.reach = effect.reach
-	shot.place = at - Vector2(0, effect.lift * UNIT * size)
+	shot.place = at - Vector2(0, shot.rise)
 	if effect.is_flying:
 		shot.place = at
-		shot.reach = at.distance_to(to) / (UNIT * size)
+		shot.reach = at.distance_to(to) / (UNIT * shot.size)
 		shot.turn = (to - at).angle() if shot.side > 0.0 else (at - to).angle()
 	elif effect.approach > 0.0:
 		# At whoever it is on, from before them.
 		shot.side = -shot.side
-		shot.place.x -= shot.side * effect.approach * UNIT * size
+		shot.place.x -= shot.side * effect.approach * UNIT * shot.size
 	if actor != null:
 		shot.actor = actor
 		shot.tones = actor.puppet.get_tones()
@@ -75,9 +83,19 @@ func play(effect_id: StringName, at: Vector2, size: float = 1.0, to: Vector2 = V
 	return shot
 
 
+## What a feeling of `actor` brings by itself: small, as large as they are.
+func play_quiet(effect_id: StringName, actor: StageActor) -> FxShot:
+	var size := actor.get_scale_factor()
+	var shot := play(effect_id, actor.position, size, actor.position + Vector2(actor.facing, 0), 0.0, actor)
+	shot.is_quiet = true
+	shot.size = size
+	return shot
+
+
 ## Ends what plays; `keeps_cover`: except what hides the frame while the
 ## scene changes under it.
 func clear(keeps_cover: bool = false) -> void:
+	_played.clear()
 	_shots.assign(_shots.filter(func(shot: FxShot) -> bool: return keeps_cover and shot.effect.covers))
 	for shot: FxShot in _shots:
 		shot.actor = null
@@ -127,7 +145,7 @@ func _follow(shot: FxShot) -> void:
 	if shot.effect.is_on_head:
 		shot.place = shot.actor.position + shot.actor.puppet.get_crown()
 	elif shot.effect.follows:
-		shot.place = shot.actor.position - Vector2(0, shot.effect.lift * UNIT * shot.size)
+		shot.place = shot.actor.position - Vector2(0, shot.rise)
 
 
 # Only the layers with something on them, and those just emptied.
@@ -159,6 +177,6 @@ func _paint(layer: CanvasItem, part: StringName) -> void:
 		var painter: Callable = shot.effect.get(part)
 		if painter.is_valid():
 			shot.fit_stage(_view)
-			_pen.begin(shot.home, shot.get_opacity())
+			_pen.begin(shot.home, shot.get_opacity(), shot.get_seed())
 			painter.call(_pen, shot)
 	_pen.canvas.commit(layer.get_canvas_item())

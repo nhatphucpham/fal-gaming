@@ -276,6 +276,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: effects are calmer. Explosions, lightning, auras, blows and slashes
+  are smaller and fainter, shake and flash less, and no longer hide the
+  characters. Feelings that show by themselves are a breath, a drop of sweat
+  or a few motes instead of comic signs, and come less often.
+- Films: an effect that is used again takes another shape: explosions,
+  lightning, slashes, blows, sparks, auras, dust and the feelings each have
+  three or more, in turn.
 - Films: riders are the same side-view figures as everyone else, on a horse of
   their own; the camera leaves room for a horse, and figures are drawn faster.
 - Films: a hand on a weapon shows what the view lets us see of it: from the

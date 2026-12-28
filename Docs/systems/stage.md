@@ -69,7 +69,14 @@ does not use the battle simulation.
 - The preview page of the effects is the design: a painter must look like it
   at the same second. The page blends light by "screen"; `FxPen.glow` comes
   close with a paler colour (`FxPen.lit`), and `FxPen.haze` is for mist and
-  shadow.
+  shadow. The first form of an effect is the one on the page, only calmer:
+  `StageEffect.scale` and `strength` size it and fade it so that the people
+  in the shot stay readable. Tune those before touching a painter.
+- An effect that comes back does not come back identical. `StageFx` counts
+  how often each was played in the scene and gives the `FxShot` a `variant`;
+  a painter picks its shape with `get_form(count)`, and `FxPen.rnd` shifts
+  with it. The count starts from the scene's place in the script, so the same
+  film always looks the same.
 - An effect takes a colour ("màu xanh"), a length ("trong 3 giây") and a
   place. One with `needs_actor()` (eyes, ashes, afterimages) is refused
   without a character.
@@ -83,7 +90,10 @@ does not use the battle simulation.
   hearts make happy, a demon's eyes smirk, also in the close-up. It stays
   until the next line, action or effect with a face of its own. The other way
   round, a mood or an action that is all feeling brings its effect (`FxMoods`),
-  once until the feeling changes; "Hiệu ứng cảm xúc: tắt" turns that off.
+  as a quiet form (`StageFx.play_quiet`: a breath, a drop of sweat, a few
+  motes) rather than the comic sign a script asks for by name. Lines bring a
+  feeling once per character and scene, and never within four seconds of the
+  last one. "Hiệu ứng cảm xúc: tắt" turns all of it off.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
 - Leaving the camera alone: whoever speaks is framed closer, an action
