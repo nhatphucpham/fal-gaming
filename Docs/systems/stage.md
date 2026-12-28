@@ -265,8 +265,8 @@ It fetches the missing voices (the key is `FALEMAG_TTS_KEY`), films with
 Godot's Movie Maker and encodes H.264/AAC at about -16 LUFS. Movie Maker takes
 its frame size from the project settings only, so the tool writes an
 `override.cfg` for the run and removes it; do not run the app from the
-same folder meanwhile. It draws twice as large and shrinks, for smooth
-outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s at
+same folder meanwhile. It draws twice as large and shrinks on the
+graphics card (`StagePicture`), for smooth outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s at
 1080x1920 took about 4 minutes that way on 4 cores without a GPU. Needs Python 3, ffmpeg and, without a display, `xvfb-run`.
 
 ## How to extend
