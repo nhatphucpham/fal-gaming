@@ -261,7 +261,7 @@ func _get_crowd(step: Dictionary, path: String) -> String:
 			who += "%d " % int(step["count"])
 		else:
 			_problem(path, "\"count\" phải là số người, từ 1 đến %d." % ScreenplayParser.MAX_CROWD)
-	return who + (_say(_words.crowds, _get_text(step, "people", path)) + " " if step.has("people") else "")
+	return who + (_say(_words.get_crowds(), _get_text(step, "people", path)) + " " if step.has("people") else "")
 
 
 func _get_level(step: Dictionary, path: String) -> String:

@@ -126,7 +126,7 @@ func _add_action_fields() -> void:
 func _add_crowd_fields() -> void:
 	const COUNTS: Array[int] = [6, 10, 14, 20, 30, 40]
 	_add_id_field("STUDIO_STEP_CROWD", StudioChoices.from_table(words.crowd_moves))
-	add_choice("STUDIO_WHO", StudioChoices.from_optional(words.crowds, &""), cue.crowd_id, func(id: StringName) -> void: cue.crowd_id = id)
+	add_choice("STUDIO_WHO", StudioChoices.from_optional(words.get_crowds(), &""), cue.crowd_id, func(id: StringName) -> void: cue.crowd_id = id)
 	var counts: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): 0}
 	for count: int in COUNTS + ([cue.count] if cue.count > 0 and not COUNTS.has(cue.count) else []):
 		counts[str(count)] = count

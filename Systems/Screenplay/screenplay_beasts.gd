@@ -15,6 +15,7 @@ const COMMON: Array[StringName] = [
 ]
 const _GRAZING: Array[StringName] = [&"act.graze", &"act.eat", &"act.lie", &"act.trot"]
 const _HUNTING: Array[StringName] = [&"act.sit", &"act.lie", &"act.trot", &"act.creep", &"act.pounce"]
+const _TIMID: Array[StringName] = [&"act.graze", &"act.eat", &"act.sit", &"act.lie"]
 const _PECKING: Array[StringName] = [&"act.graze", &"act.eat", &"act.flap"]
 const _FLYING: Array[StringName] = [&"act.graze", &"act.eat", &"act.flap", &"act.fly"]
 const _HORSE: Array[StringName] = [&"act.graze", &"act.eat", &"act.lie", &"act.trot", &"act.rear"]
@@ -22,6 +23,7 @@ const _HORSE: Array[StringName] = [&"act.graze", &"act.eat", &"act.lie", &"act.t
 const OWN: Dictionary[StringName, Array] = {
 	&"horse": _HORSE, &"white_horse": _HORSE, &"black_horse": _HORSE, &"buffalo": _GRAZING, &"cow": _GRAZING, &"pig": _GRAZING,
 	&"tiger": _HUNTING, &"white_tiger": _HUNTING, &"cat": _HUNTING, &"wolf": _HUNTING, &"dog": _HUNTING, &"black_dog": _HUNTING, &"fox": _HUNTING, &"nine_tails": _HUNTING,
+	&"deer": _GRAZING, &"doe": _GRAZING, &"boar": _GRAZING, &"bear": _HUNTING, &"rabbit": _TIMID, &"white_rabbit": _TIMID,
 	&"rooster": _PECKING, &"hen": _PECKING, &"duck": _FLYING, &"white_duck": _FLYING, &"heron": _FLYING,
 }
 ## Nobody does these on two legs.

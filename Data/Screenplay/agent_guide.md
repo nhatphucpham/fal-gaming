@@ -50,7 +50,7 @@ such as `scenes[0].steps[2]`.
 | `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
 | `camera` | `target`, `spot`, `seconds` | The shot |
 | `effect` | `target`, `color`, `spot`, `seconds` | A visual effect |
-| `crowd` | `people`, `count` | Small people in the background: what they do, who and how many (up to 40) |
+| `crowd` | `people`, `count` | Small people in the background: what they do, who and how many (up to 40). `people` may also be a herd (`thú rừng`, `gia súc`, `chim`) or any word of `beasts`; people, a herd and a flock can be there together |
 | `card` | | Large words in the middle of the screen |
 | `wait` | | Seconds in which nothing happens |
 | `note` | | A remark, not in the film |
@@ -66,7 +66,7 @@ such as `scenes[0].steps[2]`.
   `"target": "..."`.
 - An effect may have a `color`: a word of `colors` or `#rrggbb`. Changed eyes
   (`fx.eyes_...`) last until `fx.eyes_normal` or the end of the scene.
-- A disaster (`fx.house_fire`, `fx.tide`, `fx.flood`, `fx.tsunami`,
+- A disaster (`fx.house_fire`, `fx.forest_fire`, `fx.tide`, `fx.flood`, `fx.tsunami`,
   `fx.earthquake`, `fx.landslide`) happens to the whole scene: no `target`,
   `spot` is the side it comes from, `seconds` how long until it is at its
   worst. It lasts until `fx.calm_down` or the end of the scene; give it a

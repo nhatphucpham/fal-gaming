@@ -38,6 +38,12 @@ static func make(kind: BeastKind, worn: BeastCoat, frame: BeastFrame) -> BeastHe
 			head = BeastHeadTiger.new()
 		&"cat":
 			head = BeastHeadCat.new()
+		&"deer":
+			head = BeastHeadDeer.new()
+		&"bear":
+			head = BeastHeadBear.new()
+		&"rabbit":
+			head = BeastHeadRabbit.new()
 		_:
 			head = BeastHeadDog.new()
 	var v := frame.pose.v

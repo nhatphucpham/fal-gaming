@@ -18,6 +18,7 @@ func _initialize() -> void:
 	_test_plan()
 	_test_looks()
 	await _test_crowd()
+	await _test_herds()
 	await _test_same_again()
 	await _test_disasters()
 	print("disaster_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
@@ -54,14 +55,19 @@ func _test_words() -> void:
 	for expected: Array in [
 		["20 dân làng đi lại", 20, &"crowd.folk", CrowdWalker.WANDER], ["chạy trốn", 0, &"", CrowdWalker.FLEE], ["12 lính", 12, &"crowd.soldiers", CrowdWalker.WANDER],
 		["8 người đứng xem.", 8, &"", CrowdWalker.WATCH], ["trẻ con chạy loạn", 0, &"crowd.children", CrowdWalker.PANIC], ["500 dân làng đi lại", ScreenplayParser.MAX_CROWD, &"crowd.folk", CrowdWalker.WANDER],
+		["bỏ chạy", 0, &"", CrowdWalker.FLEE], ["8 con nai gặm cỏ", 8, &"doe", CrowdWalker.GRAZE], ["đàn cò bay qua", 0, &"heron", CrowdWalker.PASS], ["9 con gia súc đi lại", 9, &"crowd.livestock", CrowdWalker.WANDER],
+		["muông thú chạy trốn", 0, CrowdCasting.ANY_ANIMALS, CrowdWalker.FLEE], ["12 con ngựa", 12, &"crowd.horses", CrowdWalker.WANDER],
 	]:
 		var play := ScreenplayParser.parse("Đám đông: " + expected[0])
 		_check(play.is_valid() and [play.cues[0].count, play.cues[0].crowd_id, play.cues[0].id] == expected.slice(1), "\"%s\" is a crowd: %s" % [expected[0], play.problems])
+	for expected: Array in [["6 con đi lại", 6, CrowdCasting.ANY_ANIMALS], ["bỏ chạy", 0, CrowdCasting.ANY_ANIMALS], ["3 con gấu", 3, &"bear"]]:
+		var cue := ScreenplayParser.parse("Đàn thú: " + expected[0]).cues[0]
+		_check([cue.count, cue.crowd_id] == expected.slice(1), "\"%s\" is a herd" % expected[0])
 	for wrong: String in ["", "20 con rồng", "đi lại lung tung"]:
 		_check(ScreenplayParser.parse("Đám đông: %s\nChờ: 1" % wrong).problems.size() == 1, "\"%s\" is no crowd" % wrong)
 	var words := ScreenplayVocabulary.load_default()
-	for crowd_id: StringName in words.crowds.values():
-		_check(CrowdCasting.KINDS.has(crowd_id), "%s has people" % crowd_id)
+	for crowd_id: StringName in words.get_crowds().values():
+		_check(CrowdCasting.has_kind(crowd_id), "%s has someone in it" % crowd_id)
 	for move_id: StringName in words.crowd_moves.values():
 		_check(CrowdWalker.MOVES.has(move_id), "%s is something a crowd does" % move_id)
 	_check(ScreenplayParser.parse("Thảm họa: động đất").cues[0].id == &"fx.earthquake", "a disaster may be called one")
@@ -96,6 +102,15 @@ func _test_looks() -> void:
 		var problems := CrowdCasting.read(kind_id).problems.filter(func(problem: String) -> bool: return problem.begins_with("Dòng"))
 		_check(problems.is_empty(), "%s are dressed: %s" % [kind_id, problems])
 		_check(CrowdCasting.get_looks(kind_id).size() == CrowdCasting.KINDS[kind_id].size(), "%s are all there" % kind_id)
+	for kind_id: StringName in CrowdCasting.HERDS:
+		for animal_id: StringName in CrowdCasting.HERDS[kind_id]:
+			_check(ScreenplayBeasts.OWN.has(animal_id), "%s in %s is an animal" % [animal_id, kind_id])
+	# Whatever any animal does in a herd can be filmed.
+	for animal_id: StringName in ScreenplayBeasts.OWN:
+		var look: CrowdLook = CrowdCasting.get_looks(animal_id)[0]
+		for act: CrowdLook.Act in CrowdLook.Act.values():
+			var reel := look.make_reel(act, 1.0)
+			_check(reel.get_mesh(0) != null and (reel.seconds > 0.0) != (reel.speed > 0.0), "%s does %s" % [animal_id, CrowdLook.Act.find_key(act)])
 
 
 func _test_crowd() -> void:
@@ -116,6 +131,31 @@ func _test_crowd() -> void:
 	_check(_list_places(crowd).is_empty(), "then all have fled")
 	stage.seek(30.5)
 	_check(crowd.is_empty(), "the next scene has nobody")
+	stage.queue_free()
+	await process_frame
+
+
+func _count_troop(stage: StageView, troop: CrowdCasting.Troop) -> int:
+	return stage._crowd._troops[troop].walkers.filter(func(walker: CrowdWalker) -> bool: return not walker.is_away).size()
+
+
+# People, a herd and a flock are there together, and fire drives off all.
+func _test_herds() -> void:
+	var stage := _open("Cảnh: rừng\nĐám đông: 3 dân làng đi lại\nĐàn thú: 9 con thú rừng đi lại\nĐàn thú: 5 con cò bay qua\nChờ: 4\nĐàn thú: 6 con gặm cỏ\nChờ: 20\nChờ: 20\nHiệu ứng: cháy rừng\nChờ: 12\n")
+	stage.seek(1.0)
+	var counts: Array[int] = []
+	for troop: CrowdCasting.Troop in CrowdCasting.Troop.values():
+		counts.append(_count_troop(stage, troop))
+	_check(counts == [3, 9, 5], "three troops at once: %s" % [counts])
+	for walker: CrowdWalker in stage._crowd._troops[CrowdCasting.Troop.BIRDS].walkers:
+		_check(not walker._leg.is_stop and walker._height >= CrowdWalker.FLYING_HEIGHT.x, "birds are in the air")
+	await process_frame
+	stage.seek(43.0)
+	counts = [_count_troop(stage, CrowdCasting.Troop.PEOPLE), _count_troop(stage, CrowdCasting.Troop.ANIMALS)]
+	_check(counts == [3, 6], "a herd is told apart from the people: %s" % [counts])
+	stage.seek(stage.timeline.total_seconds - 0.5)
+	_check(_list_places(stage._crowd).is_empty(), "all have run from the fire: %d" % _list_places(stage._crowd).size())
+	_check(stage._disasters._houses.is_empty(), "no houses are brought into the forest to burn")
 	stage.queue_free()
 	await process_frame
 

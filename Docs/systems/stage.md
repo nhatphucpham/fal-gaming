@@ -29,13 +29,16 @@ does not use the battle simulation.
   per id; the painters are in `FxFire`, `FxMagic`, `FxFight`, `FxSky`
   (weather), `FxFrame` (the whole frame), `FxFeelings` and `FxEyes`. `FxShot`
   is one effect being played, `FxPen` the brushes, `FxPalette` the colours.
-- `Scenes/Stage/Crowd/`: `StageCrowd`, the small people between the backdrop
+- `Scenes/Stage/Crowd/`: `StageCrowd`, the small people and animals between the backdrop
   and the cast. Each is a `CrowdWalker`, who plans its own legs; what it looks
   like is a `CrowdReel`, one look doing one thing, filmed into meshes that all
-  who look like that share. `CrowdCasting` says who they are.
+  who look like that share. A `CrowdLook` knows how to film it: `CrowdPerson`
+  or `CrowdAnimal`. `CrowdCasting` says who they are.
+- `StageWoods` paints the old forest, the one place too large for
+  `StagePlaces`.
 - `Scenes/Stage/Disaster/`: `StageDisasters` plans what happens to the whole
   place and has one `DisasterPainter` for each kind (`DisasterFire`,
-  `DisasterQuake`, `DisasterLandslide`, `DisasterWater`) paint it on every
+  `DisasterForestFire`, `DisasterQuake`, `DisasterLandslide`, `DisasterWater`) paint it on every
   layer from the hills to the frame. `StageDisaster` is one that is under way,
   `StageHouses` the houses, whole or not.
 - The [Studio](studio.md) plays it on screen.
@@ -140,12 +143,18 @@ does not use the battle simulation.
   into it show the same people at the same places. Named before anything else
   happened in a scene, they are there already; later, they walk in from the
   sides. They never take part: no lines, no blows, no camera.
+- People, a herd and a flock may be there together, each with cues of its
+  own. A cue that names nobody is for the people, or for the animals where
+  there are no people. Animals mostly graze; herons are always in the air,
+  all one way, so they can only fly by or away.
 - A disaster is planned as its scene opens, so that the mountain which will
   fall stands there from the beginning. It grows for the time asked for (or
   its own) while the script goes on after a moment (`StageDisasters.table`),
   and stays until the scene ends or "lắng xuống", which leaves the damage. It
   shows the whole place once and makes the crowd run; the cast does only what
-  the script says.
+  the script says. Animals run off for good, and birds climb as they go.
+- A forest fire comes from one side through the undergrowth, up the trunks of
+  the forest and into its leaves. Elsewhere bushes and grass burn.
 - Water is one surface seen a little from above. Every layer paints the part
   of it before what stands there, so people and houses are in it, not behind
   it. It never rises above the shoulders of the smallest of the cast, but for
@@ -197,7 +206,7 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 | Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
 | Effect | a painter in one of the `Fx*` files, its entry in `StageEffects.table`, its sound in `StageAudio.EFFECT_SOUNDS` |
 | Eyes | `SideEyes.KINDS`, an entry with `eyes_id` in `StageEffects.table` |
-| Crowd | who: a row in `CrowdCasting.KINDS`; what they do: a move in `CrowdWalker` |
+| Crowd | who: a row in `CrowdCasting.KINDS` (people) or `HERDS` (animals; any one animal is there already); what they do: a move in `CrowdWalker` |
 | Disaster | a `DisasterPainter`, its entry in `StageDisasters.table`, a group in `StudioChoices.EFFECT_GROUPS` |
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |

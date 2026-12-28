@@ -16,6 +16,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: crowds of small people who walk about, stop and look around in the
   background: "Đám đông: 20 dân làng đi lại", also soldiers, children and
   people of today. They run from a disaster by themselves.
+- Films: a real forest ("rừng", "rừng già", "rừng rậm") with trees behind
+  trees, light falling through the leaves, ferns and moss.
+- Films: herds and flocks: "Đàn thú: 12 con thú rừng đi lại", "8 con nai gặm
+  cỏ", "6 con cò bay qua", or any other animal. They wander, graze and run
+  from a disaster, beside a crowd of people if you like.
+- New animals, also as characters: stag ("hươu"), doe ("nai"), boar ("lợn
+  rừng"), bear ("gấu"), brown and white rabbit ("thỏ").
+- Films: "cháy rừng", a forest fire that spreads from one side and up the trees.
+- "rừng" is now the forest; for bamboo write "rừng trúc" or "rừng tre".
 - "động đất" is now the earthquake; for the cracked ground under one person
   write "nứt đất".
 - Films: characters have 29 faces instead of 13, clearly different and

@@ -70,7 +70,7 @@ static func make_pose(kind: BeastKind, gait_id: StringName, phase: float) -> Bea
 	pose.v[BeastPose.STAGGER] = 0.0
 	if gait_id == CreatureMoves.CREEP:
 		_creep(pose, kind, phase)
-	elif gait_id == CreatureMoves.GALLOP and not kind.is_hoofed:
+	elif not kind.is_hoofed and (gait_id == CreatureMoves.GALLOP or kind.is_hopping):
 		_bound(pose, kind, phase)
 	else:
 		_step_feet(pose, kind, gait_id, phase)
@@ -81,7 +81,7 @@ static func make_pose(kind: BeastKind, gait_id: StringName, phase: float) -> Bea
 				_trot(pose, kind, phase)
 			CreatureMoves.GALLOP:
 				_gallop(pose, kind, phase)
-	if kind.is_hoofed and kind.head_id != &"horse":
+	if kind.is_hoofed and not kind.has_long_neck():
 		pose.v[BeastPose.NECK] *= 0.5
 		pose.v[BeastPose.HEAD] = pose.v[BeastPose.HEAD] * 0.5 - (0.1 if gait_id == CreatureMoves.GALLOP else 0.0)
 	return pose
@@ -190,7 +190,7 @@ static func _gallop(pose: BeastPose, kind: BeastKind, phase: float) -> void:
 	v[BeastPose.BEND] = 0.17 * gathered + 0.02
 	v[BeastPose.FAN] = 0.6
 	v[BeastPose.NECK] = -0.34 + 0.09 * nod
-	v[BeastPose.HEAD] = (-0.42 if kind.head_id == &"horse" else -0.22) - 0.05 * nod
+	v[BeastPose.HEAD] = (-0.42 if kind.has_long_neck() else -0.22) - 0.05 * nod
 	v[BeastPose.TAIL_UP] = 0.86
 	v[BeastPose.SWAY] = 0.45
 	v[BeastPose.WIND] = 1.0

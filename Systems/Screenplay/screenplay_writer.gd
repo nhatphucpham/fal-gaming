@@ -109,7 +109,7 @@ func _write_crowd(cue: ScreenplayCue) -> String:
 	if cue.count > 0:
 		parts.append(str(cue.count))
 	if cue.crowd_id != &"":
-		parts.append(_say(_words.crowds, cue.crowd_id))
+		parts.append(_say(_words.get_crowds(), cue.crowd_id))
 	elif cue.count > 0:
 		parts.append("người")
 	parts.append(_say(_words.crowd_moves, cue.id))

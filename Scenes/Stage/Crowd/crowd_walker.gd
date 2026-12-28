@@ -10,12 +10,12 @@ const WATCH: StringName = &"crowd.watch"
 const PANIC: StringName = &"crowd.panic"
 const FLEE: StringName = &"crowd.flee"
 const LEAVE: StringName = &"crowd.leave"
-## What they do before they run.
-const SHOCK: StringName = &"act.shock"
-const MOVES: Array[StringName] = [WANDER, PASS, WATCH, PANIC, FLEE, LEAVE]
-## Of a wanderer's legs this many are a stop, and of stops a gesture.
-const STOP_SHARE: float = 0.4
-const GESTURE_SHARE: float = 0.45
+## Animals keep to one patch and eat; people wander.
+const GRAZE: StringName = &"crowd.graze"
+const MOVES: Array[StringName] = [WANDER, PASS, WATCH, PANIC, FLEE, LEAVE, GRAZE]
+## How high above its row a flier may be, and how much higher fright takes it.
+const FLYING_HEIGHT := Vector2(58.0, 112.0)
+const FRIGHT_CLIMB: float = 60.0
 
 
 ## A walk from one place to another, or a stop with something to do.
@@ -25,13 +25,10 @@ class Leg:
 	var seconds: float
 	var from: float
 	var to: float
-	var gait: SideMotion.Gait = SideMotion.Gait.NONE
-	var clip_id: StringName = &"clip.stand"
+	var is_stop: bool = true
 
 
-var look: SideLook
-## What it does now and then while it stands.
-var gesture_id: StringName = &"act.look"
+var look: CrowdLook
 var dice := RandomNumberGenerator.new()
 ## Half of the width that is in sight.
 var reach: float = 100.0
@@ -51,20 +48,22 @@ var _frame: int = -1
 var _facing: float = 1.0
 ## Runs or passes this way.
 var _way: float = 1.0
+## Above its row, and since when it climbs.
+var _height: float = 0.0
+var _climbs_from: float = INF
+var _climb: float = 0.0
 
 
-## `get_reel`: func(look, clip_id, gait, is_afraid) -> CrowdReel.
-func _init(worn: SideLook, size: float, seed: int, get_reel: Callable) -> void:
-	look = worn
+## `get_reel`: func(look: CrowdLook, act: CrowdLook.Act) -> CrowdReel.
+func _init(own_look: CrowdLook, size: float, seed: int, get_reel: Callable) -> void:
+	look = own_look
 	# Seeds that follow one another would begin alike.
 	dice.seed = hash(seed)
 	_get_reel = get_reel
 	_size = size * dice.randf_range(0.95, 1.05)
-	_pace = dice.randf_range(0.85, 1.15)
-
-
-static func find_clip(worn: SideLook, action_id: StringName) -> StringName:
-	return SideMoves.find(action_id, SideWeapon.get_weapon(worn.weapon), SideBodies.get_body(worn.body)).clip_id
+	_pace = dice.randf_range(1.0 - look.pace_spread, 1.0 + look.pace_spread)
+	if look.is_flying:
+		_height = dice.randf_range(FLYING_HEIGHT.x, FLYING_HEIGHT.y)
 
 
 ## From now on does `move_id`. `is_there`: since before the scene began;
@@ -75,7 +74,8 @@ func begin(move_id: StringName, time: float, is_there: bool, way: float = 0.0) -
 		is_away = true
 		visible = false
 		return
-	_move_id = move_id
+	# Whatever is in the air can only fly by or away.
+	_move_id = PASS if look.is_flying and move_id not in [FLEE, LEAVE] else move_id
 	_way = way if way != 0.0 else (1.0 if dice.randf() < 0.5 else -1.0)
 	is_away = false
 	visible = true
@@ -85,6 +85,11 @@ func begin(move_id: StringName, time: float, is_there: bool, way: float = 0.0) -
 		position.x = _leg.from
 		return
 	var x := position.x
+	if look.is_flying:
+		if move_id == FLEE:
+			_climbs_from = minf(_climbs_from, time)
+		_go(x, _way * _get_wing(), time)
+		return
 	match move_id:
 		PANIC, FLEE:
 			# Nobody understands at once.
@@ -104,13 +109,14 @@ func show_at(time: float) -> void:
 		return
 	var passed := maxf(time - _leg.start, 0.0)
 	var frame: int
-	if _leg.gait == SideMotion.Gait.NONE:
+	if _leg.is_stop:
 		position.x = _leg.to
 		frame = _reel.get_clip_frame(passed)
 	else:
 		var part := StagePuppet.ease_ramps(clampf(passed / _leg.seconds, 0.0, 1.0), _leg.seconds)
 		position.x = lerpf(_leg.from, _leg.to, part)
 		frame = _reel.get_step_frame(absf(position.x - _leg.from) / _get_unit())
+	_climb = FRIGHT_CLIMB * maxf(time - _climbs_from, 0.0)
 	if frame != _frame:
 		_frame = frame
 		queue_redraw()
@@ -118,7 +124,7 @@ func show_at(time: float) -> void:
 
 func _draw() -> void:
 	if _reel != null and _frame >= 0:
-		draw_mesh(_reel.get_mesh(_frame), null, Transform2D(0.0, Vector2(_facing, 1.0) * _get_unit(), 0.0, Vector2.ZERO))
+		draw_mesh(_reel.get_mesh(_frame), null, Transform2D(0.0, Vector2(_facing, 1.0) * _get_unit(), 0.0, Vector2(0.0, -_height - _climb)))
 
 
 func _get_unit() -> float:
@@ -133,7 +139,7 @@ func _begin_new(time: float, is_there: bool) -> void:
 	var x := first_place * reach
 	if not is_there:
 		_enter(time + dice.randf_range(0.0, 3.0))
-	elif _move_id == WANDER and dice.randf() > STOP_SHARE:
+	elif _move_id in [WANDER, GRAZE] and dice.randf() > look.stop_share:
 		_go(x, dice.randf_range(-reach, reach), time)
 	elif _move_id == PASS or _move_id == PANIC:
 		# Under way already.
@@ -167,10 +173,14 @@ func _plan_next(x: float, time: float) -> void:
 		WATCH:
 			_watch(x, time, is_out)
 		_:
-			if not is_out and _leg.gait != SideMotion.Gait.NONE and dice.randf() < STOP_SHARE * 1.6:
-				_stop(x, time, dice.randf_range(1.2, 4.0))
+			# Two stops never follow one another, but a grazer's.
+			var may_stop := not _leg.is_stop or _move_id == GRAZE
+			if not is_out and may_stop and dice.randf() < look.stop_share * 1.6:
+				_stop(x, time, dice.randf_range(look.stop_sec.x, look.stop_sec.y))
 			else:
 				var goal := dice.randf_range(-1.15, 1.15) * reach
+				if _move_id == GRAZE and not is_out:
+					goal = x + dice.randf_range(-0.3, 0.3) * reach
 				if absf(goal - x) < 18.0:
 					goal = x - signf(x) * dice.randf_range(25.0, 60.0)
 				_go(x, goal, time)
@@ -192,7 +202,7 @@ func _face_middle() -> void:
 
 func _enter(time: float) -> void:
 	var goal := _way * _get_wing()
-	if _move_id == WATCH or _move_id == WANDER:
+	if _move_id in [WATCH, WANDER, GRAZE]:
 		goal = dice.randf_range(-0.95, 0.95) * reach
 		_way = signf(goal) * (-1.0 if dice.randf() < 0.7 else 1.0)
 	_go(-_way * _get_wing(), goal, time)
@@ -200,8 +210,7 @@ func _enter(time: float) -> void:
 
 func _go(from: float, to: float, time: float) -> void:
 	var is_running := _move_id == PANIC or _move_id == FLEE
-	var gait := SideMotion.Gait.RUN if is_running else SideMotion.Gait.WALK
-	_reel = _get_reel.call(look, &"", gait, is_running)
+	_reel = _get_reel.call(look, CrowdLook.Act.RUN if is_running else CrowdLook.Act.WALK)
 	var unit := _get_unit()
 	# Whole turns of the feet, so that it stops as it set off.
 	var turns := maxf(roundf(absf(to - from) / unit / _reel.stride), 1.0)
@@ -210,8 +219,8 @@ func _go(from: float, to: float, time: float) -> void:
 	_leg.start = time
 	_leg.from = from
 	_leg.to = from + way
-	_leg.gait = gait
-	_leg.seconds = absf(way) / (CrowdReel.get_speed(gait, SideBodies.get_body(look.body)) * unit * _pace) + StageActions.RAMP_SEC
+	_leg.is_stop = false
+	_leg.seconds = absf(way) / (_reel.speed * unit * _pace) + StageActions.RAMP_SEC
 	_facing = signf(way)
 	_frame = -1
 
@@ -221,12 +230,11 @@ func _stop(x: float, time: float, seconds: float, is_afraid: bool = false) -> vo
 	_leg.start = time
 	_leg.from = x
 	_leg.to = x
-	var clip_id := &"clip.stand"
+	var act := CrowdLook.Act.STAND
 	if is_afraid:
-		clip_id = find_clip(look, SHOCK)
-	elif seconds > 1.0 and dice.randf() < GESTURE_SHARE:
-		clip_id = find_clip(look, gesture_id)
-	_reel = _get_reel.call(look, clip_id, SideMotion.Gait.NONE, is_afraid)
-	_leg.clip_id = clip_id
-	_leg.seconds = seconds if is_afraid or clip_id == &"clip.stand" else _reel.seconds
+		act = CrowdLook.Act.SHOCK
+	elif seconds > 1.0 and dice.randf() < look.gesture_share:
+		act = CrowdLook.Act.GESTURE
+	_reel = _get_reel.call(look, act)
+	_leg.seconds = _reel.seconds if act == CrowdLook.Act.GESTURE else seconds
 	_frame = -1

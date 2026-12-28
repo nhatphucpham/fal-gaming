@@ -1,6 +1,7 @@
 class_name BeastHeadPig
 extends BeastHead
-## The pig: a short head with a flat snout and big ears.
+## Pig and boar: a short head with a flat snout and big ears; the coat gives
+## a boar its tusks.
 
 const _UPPER: PackedVector2Array = [Vector2(11.6, 4), Vector2(14.4, 6), Vector2(18.4, 6.6), Vector2(23, 5.4)]
 const _LOWER: PackedVector2Array = [Vector2(14.4, 6), Vector2(18.4, 6.6), Vector2(21, 6.2)]
@@ -37,6 +38,8 @@ func paint_front(pen: BeastPen) -> void:
 	pen.shape(BeastCurve.trace("M22.6-5.4Q26.6-6 27.4-1Q27.8 4.6 24.6 5.6Q21.8 5.6 21.4 0Q21.2-4.6 22.6-5.4Z"), coat.muzzle, line * 0.75)
 	pen.fill(BeastPen.oval(Vector2(25.0, -1.4), Vector2(0.8, 1.3)), BeastPen.INK)
 	pen.fill(BeastPen.oval(Vector2(25.2, 2.2), Vector2(0.8, 1.2)), BeastPen.INK)
+	if coat.has_tusks:
+		pen.shape(BeastCurve.trace("M17.6 7Q17.2 3.4 19.8 .8Q21 4 19.8 7Z"), BeastMouth.TOOTH, line * 0.6)
 	_paint_eye(pen, Vector2(10.6, -4.0), 0.0, 0.75)
 	pen.fill(BeastPen.oval(Vector2(7.0, 2.6), Vector2(2.6, 1.7)), coat.blush if BeastCoat.has(coat.blush) else coat.shade)
 

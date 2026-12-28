@@ -60,6 +60,9 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 ## Small words skipped between an action and what it acts on.
 @export var fillers: Array[String] = []
 
+## `crowds` with the animals added.
+var _all_crowds: Dictionary[String, StringName] = {}
+
 static var _default: ScreenplayVocabulary
 static var _fold_map: Dictionary[int, String] = {}
 
@@ -68,6 +71,14 @@ static func load_default() -> ScreenplayVocabulary:
 	if _default == null:
 		_default = load(PATH) as ScreenplayVocabulary
 	return _default
+
+
+## Whom a crowd may be: people and herds, or as many as you like of any one
+## animal.
+func get_crowds() -> Dictionary[String, StringName]:
+	if _all_crowds.is_empty():
+		_all_crowds.assign(crowds.merged(beasts))
+	return _all_crowds
 
 
 ## `text` lower-cased with its Vietnamese marks removed.

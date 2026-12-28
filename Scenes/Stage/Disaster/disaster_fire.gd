@@ -16,6 +16,10 @@ func get_layers() -> Array[Layer]:
 	return [Layer.MID, Layer.NEAR, Layer.GROUND, Layer.FRONT, Layer.OVER]
 
 
+func needs_houses() -> bool:
+	return true
+
+
 func change_houses(d: StageDisaster, houses: Array[StageHouses.House]) -> void:
 	for house: StageHouses.House in houses:
 		var age := _get_age(d, house.index)

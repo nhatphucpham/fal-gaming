@@ -19,7 +19,7 @@ const _ALL: Array[StringName] = [CreatureMoves.STAND, CreatureMoves.HIT, Creatur
 const _HOOFED: Array[StringName] = [CreatureMoves.GRAZE, CreatureMoves.CALL, CreatureMoves.LIE]
 const _CLAWED: Array[StringName] = [CreatureMoves.SIT, CreatureMoves.LIE, CreatureMoves.CALL, CreatureMoves.POUNCE]
 ## Only for kinds with these heads.
-const _BY_HEAD: Dictionary[StringName, Array] = {CreatureMoves.REAR: [&"horse"], CreatureMoves.CHARGE: [&"ox", &"pig"], CreatureMoves.SWIPE: [&"tiger", &"cat"]}
+const _BY_HEAD: Dictionary[StringName, Array] = {CreatureMoves.REAR: [&"horse"], CreatureMoves.CHARGE: [&"ox", &"pig", &"deer"], CreatureMoves.SWIPE: [&"tiger", &"cat", &"bear"]}
 
 const _REST: Dictionary[String, float] = {
 	"x": 0.0, "y": 0.0, "pitch": 0.0, "piv": 0.0, "rd": 0.0, "cd": 0.0, "arch": 0.0, "bend": 0.0, "nk": 0.0, "crv": 0.0, "hd": 0.0, "jaw": 0.0, "ear": 0.0, "eye": 1.0, "rage": 0.0,
@@ -196,6 +196,8 @@ static func _get_entries(id: StringName, kind_id: StringName, kind: BeastKind) -
 static func can_play(id: StringName, kind: BeastKind) -> bool:
 	if _BY_HEAD.has(id):
 		return _BY_HEAD[id].has(kind.head_id)
+	if id == CreatureMoves.GRAZE and kind.head_id == &"rabbit":
+		return true
 	return _ALL.has(id) or (_HOOFED if kind.is_hoofed else _CLAWED).has(id)
 
 
@@ -212,13 +214,13 @@ static func _get_kneel_depth(kind: BeastKind) -> float:
 static func _get_lie(kind: BeastKind) -> Array:
 	if not kind.is_hoofed:
 		return _LIE_CLAWED
-	return [[1, "l", {"zx": 1.0 if kind.head_id == &"horse" else 0.0}]] + _LIE_HOOFED.slice(1)
+	return [[1, "l", {"zx": 1.0 if kind.has_long_neck() else 0.0}]] + _LIE_HOOFED.slice(1)
 
 
 # How far neck and head go down differs with how long the neck is.
 static func _get_fall(kind: BeastKind) -> Array:
 	var down := {"nk": -0.3, "hd": -0.15}
-	if kind.head_id == &"horse":
+	if kind.has_long_neck():
 		down = {"nk": -0.6, "hd": -0.25}
 	elif not kind.is_hoofed:
 		down = {"nk": -0.35, "hd": 0.25}
@@ -237,7 +239,7 @@ static func _get_call(kind_id: StringName, kind: BeastKind) -> Array:
 	if kind.head_id == &"dog":
 		var ready: Array = [[1, "l", {}], [14, "io", {"nk": -0.1, "hd": 0.06, "ear": 0.6, "tl": 0.6, "x": -2.0}]]
 		return ready + _BARK + _BARK + [[20, "l", {}]] + _BARK + [[24, "io", _REST], [20, "l", {}]]
-	if kind.head_id == &"tiger":
+	if kind.head_id in [&"tiger", &"bear"]:
 		return _ROAR_IN + _shiver(8, 0.06, -0.22) + [[24, "io", {"jaw": 0.25, "nk": -0.12, "hd": 0.04, "eye": 1.0, "ear": -0.4}], [26, "io", _REST], [16, "l", {}]]
 	return _MEOW
 
@@ -247,8 +249,12 @@ static func _get_call(kind_id: StringName, kind: BeastKind) -> Array:
 static func _get_graze(kind: BeastKind) -> Array:
 	if kind.head_id == &"pig":
 		return [[1, "l", {"nk": -0.75, "hd": 0.5, "cd": -3.0, "Fx": 5.0, "fx": -4.0}]] + _chew(8, -0.75, 0.5, 0.12)
-	var is_horse := kind.head_id == &"horse"
-	var down := Vector2(-1.62, 0.2) if is_horse else Vector2(-1.12, 0.22)
+	if kind.head_id == &"rabbit":
+		return [[1, "l", {"nk": -1.0, "hd": 0.35, "cd": -0.8}]] + _chew(9, -1.0, 0.35, 0.03)
+	var is_horse := kind.has_long_neck()
+	# A deer reaches down farther on its longer neck.
+	var reach := 0.3 if kind.head_id == &"deer" else 0.0
+	var down := Vector2(-1.62 - reach, 0.2) if is_horse else Vector2(-1.12, 0.22)
 	var up := Vector2(-1.3, 0.05) if is_horse else Vector2(-0.7, 0.1)
 	var keys: Array = [[1, "l", {"nk": down.x, "hd": down.y, "cd": -2.0, "Fx": 9.0 if is_horse else 8.0, "fx": -4.0}]]
 	keys += _chew(6, down.x, down.y, 0.05 if is_horse else 0.04) + [[46, "io", {"nk": up.x, "hd": up.y}]]

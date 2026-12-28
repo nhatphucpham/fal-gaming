@@ -17,6 +17,7 @@ const CALM: StringName = &"fx.calm_down"
 ## often, level]].
 static var table: Dictionary[StringName, Array] = {
 	&"fx.house_fire": [DisasterFire, 9.0, 2.5, false, [[&"fire_crackle", 0.0, 3.4, 12, &"level.normal"], [&"fire_whoosh", 0.3, 5.0, 3, &"level.soft"]]],
+	&"fx.forest_fire": [DisasterForestFire, 10.0, 3.0, true, [[&"fire_crackle", 0.0, 3.4, 12, &"level.normal"], [&"fire_whoosh", 0.6, 4.2, 4, &"level.soft"]]],
 	&"fx.earthquake": [DisasterQuake, 7.0, 4.0, false, [[&"earth_rumble", 0.0, 3.2, 2, &"level.normal"], [&"boom", 2.6, 1.4, 2, &"level.soft"]]],
 	&"fx.landslide": [DisasterLandslide, 7.0, 6.0, true, [[&"earth_rumble", 0.0, 2.8, 3, &"level.normal"], [&"boom", 1.9, 1.3, 3, &"level.soft"]]],
 	&"fx.tide": [DisasterWater, 12.0, 3.0, true, [[&"wave_wash", 0.0, 4.2, 8, &"level.normal"]]],
@@ -102,9 +103,9 @@ func open_scene(place_id: StringName, light: StageLight, cues: Array[ScreenplayC
 					disaster.calm_seconds = cue.asked_seconds if cue.asked_seconds > 0.0 else CALM_SEC
 		elif not _disasters.any(func(other: StageDisaster) -> bool: return other.id == cue.id and other.calm_start == INF and cue.start < other.start + other.seconds):
 			_disasters.append(_plan(cue))
-	var burns := _disasters.any(func(disaster: StageDisaster) -> bool: return disaster.painter is DisasterFire)
-	var shakes := _disasters.any(func(disaster: StageDisaster) -> bool: return disaster.painter is DisasterQuake)
-	_houses = StageHouses.make(place_id, burns, burns or shakes) if not _disasters.is_empty() else ([] as Array[StageHouses.House])
+	var needs_any := _disasters.any(func(disaster: StageDisaster) -> bool: return disaster.painter.needs_houses())
+	var burns := _disasters.any(func(disaster: StageDisaster) -> bool: return disaster.id == &"fx.house_fire")
+	_houses = StageHouses.make(place_id, burns, needs_any) if not _disasters.is_empty() else ([] as Array[StageHouses.House])
 	for disaster: StageDisaster in _disasters:
 		disaster.houses = _houses
 	_backdrop.is_without_houses = not _disasters.is_empty()

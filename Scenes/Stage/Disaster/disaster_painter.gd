@@ -20,6 +20,11 @@ func paint(_pen: FxPen, _d: StageDisaster, _layer: Layer) -> void:
 	pass
 
 
+## Whether some are brought to a place without houses, to burn or fall.
+func needs_houses() -> bool:
+	return false
+
+
 ## What it does to the houses of the place.
 func change_houses(_d: StageDisaster, _houses: Array[StageHouses.House]) -> void:
 	pass

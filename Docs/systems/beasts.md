@@ -3,7 +3,7 @@
 ## Purpose
 
 The animals of films, seen from the side: horses, buffalo, cow, pig, tigers,
-cat, dogs, wolf, foxes, chickens, ducks and heron, and the horse under a
+cat, dogs, wolf, foxes, deer, boar, bear, rabbits, chickens, ducks and heron, and the horse under a
 rider. There is one skeleton for each type of body; animals of a type differ
 only in measures, coat and head.
 
@@ -39,6 +39,7 @@ only in measures, coat and head.
   near target.
 - Lying, sitting and being down last until something else is asked for, and
   getting up takes 0.7 s, or 0.4 s from sitting.
+- A rabbit has no walk: it hops (`BeastKind.is_hopping`), slowly or fast.
 - An animal goes at the pace its gait was drawn for, so its legs move as on
   the design page: a horse gallops across the stage in about half a second.
   "trong N giây" slows it down. A walk that would take over 6 s becomes a
@@ -89,6 +90,8 @@ Animals take about 9 MB, loaded only once a script has one: `CreatureRig` and
 ## Known limits
 
 - Side view only.
+- Deer snort like a horse, a boar grunts like a pig, a bear snarls like the
+  tiger, and a rabbit is mute, until they have sounds of their own.
 - Dogs lend their snarl and whimper to the wolf, foxes share theirs; see
   [Audio](audio.md) for the lion behind the tiger.
 - Only horses carry a rider, and a rider cannot get off.

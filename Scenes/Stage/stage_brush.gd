@@ -32,6 +32,12 @@ func poly(points: PackedVector2Array, color: Color) -> void:
 	_mesh.draw_polyline(edge, color, EDGE, true)
 
 
+## Light or shade over what is there, without the soft edge, which would
+## show as a line round anything see-through.
+func wash(points: PackedVector2Array, color: Color) -> void:
+	_mesh.draw_colored_polygon(points, color)
+
+
 func quad(x: float, y: float, width: float, height: float, color: Color) -> void:
 	poly(PackedVector2Array([Vector2(x, y), Vector2(x + width, y), Vector2(x + width, y + height), Vector2(x, y + height)]), color)
 

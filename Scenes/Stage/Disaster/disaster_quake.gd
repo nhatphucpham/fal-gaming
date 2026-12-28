@@ -17,6 +17,10 @@ func get_sway(d: StageDisaster) -> Vector2:
 	return rumble(d.time, STRENGTH * _get_force(d))
 
 
+func needs_houses() -> bool:
+	return true
+
+
 func change_houses(d: StageDisaster, houses: Array[StageHouses.House]) -> void:
 	for house: StageHouses.House in houses:
 		var force := _get_force(d)

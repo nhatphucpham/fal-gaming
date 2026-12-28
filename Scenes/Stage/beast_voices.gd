@@ -20,6 +20,10 @@ const SOUNDS: Dictionary[StringName, Array] = {
 	&"dog": [&"dog_bark", &"dog_snarl", &"dog_whimper"], &"black_dog": [&"dog_bark", &"dog_snarl", &"dog_whimper"],
 	&"wolf": [&"wolf_howl", &"dog_snarl", &"dog_whimper"],
 	&"fox": [&"fox_bark", &"fox_scream", &"fox_bark"], &"nine_tails": [&"fox_scream", &"fox_scream", &"fox_bark"],
+	# A deer snorts at danger; no one hears a rabbit.
+	&"deer": [&"horse_snort", &"horse_snort", &"horse_snort"], &"doe": [&"horse_snort", &"horse_snort", &"horse_snort"],
+	&"boar": [&"pig_grunt", &"pig_squeal", &"pig_squeal"], &"bear": [&"tiger_snarl", &"tiger_snarl", &"tiger_snarl"],
+	&"rabbit": [&"", &"", &""], &"white_rabbit": [&"", &"", &""],
 	&"rooster": [&"rooster_crow", &"wing_flap", &"hen_squawk"], &"hen": [&"hen_cluck", &"wing_flap", &"hen_squawk"],
 	&"duck": [&"duck_quack", &"wing_flap", &"duck_quack"], &"white_duck": [&"duck_quack", &"wing_flap", &"duck_quack"],
 	&"heron": [&"heron_croak", &"wing_flap", &"heron_croak"],
@@ -34,6 +38,11 @@ const _BY_ACTION: Dictionary[StringName, int] = {
 	&"act.hit": _HURT, &"act.fall": _HURT, &"act.faint": _HURT,
 }
 const _WINGS: Array[StringName] = [&"act.flap", &"act.fly"]
+
+
+## Nobody hears it, whatever happens to it.
+static func is_mute(animal_id: StringName) -> bool:
+	return SOUNDS[animal_id][_CALL] == &""
 
 
 ## Empty for an action that is not heard, or not the animal's.

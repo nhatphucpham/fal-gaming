@@ -139,6 +139,8 @@ func _test_actions(animal_id: StringName) -> void:
 func _check_voice(action_id: StringName, actor: ScreenplayActor) -> void:
 	var sound_id := BeastVoices.find_sound(action_id, actor)
 	if sound_id == &"":
+		if BeastVoices.is_mute(actor.beast_id):
+			return
 		_check(action_id not in [&"act.voice", &"act.attack", &"act.hit", &"act.fall"], "%s of %s is heard" % [action_id, actor.beast_id])
 		return
 	_check(_bank.get_sound(sound_id) != null, "%s is in the bank" % sound_id)
