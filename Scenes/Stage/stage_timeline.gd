@@ -121,6 +121,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	var performer := _play.cast[cue.actor]
 	cue.is_sprinting = action.get(StageActions.IS_SPRINT, false)
 	cue.is_skipping = action.get(StageActions.IS_SKIP, false)
+	cue.is_sneaking = action.get(StageActions.IS_SNEAK, false)
 	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER
 	if move == StageActions.Move.ENTER:
 		_plan_entrance(cue)
@@ -156,7 +157,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 		_x.erase(cue.actor)
 	if cue.id == &"act.vanish":
 		_x.erase(cue.actor)
-	_guards[cue.actor] = cue.id == &"act.block"
+	_guards[cue.actor] = StageActions.is_guard(cue.id, _play.cast[cue.actor])
 
 
 # An animal stays where its leap took it.

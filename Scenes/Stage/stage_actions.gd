@@ -14,6 +14,7 @@ const MOVE: String = "move"
 const IS_RUN: String = "is_run"
 const IS_SPRINT: String = "is_sprint"
 const IS_SKIP: String = "is_skip"
+const IS_SNEAK: String = "is_sneak"
 const STRIKES: String = "strikes"
 
 const ACTIONS: Dictionary[StringName, Dictionary] = {
@@ -27,6 +28,7 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.walk": {"seconds": 0.15, "move": Move.GO},
 	&"act.run": {"seconds": 0.15, "move": Move.GO, "is_run": true},
 	&"act.dash": {"seconds": 0.15, "move": Move.GO, "is_run": true, "is_sprint": true},
+	&"act.sneak": {"seconds": 0.15, "move": Move.GO, "is_sneak": true},
 	&"act.attack": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
 	&"act.combo": {"seconds": 1.9, "move": Move.STRIKE, "strikes": 3},
 	&"act.critical": {"seconds": 2.9, "move": Move.STRIKE, "strikes": 5},
@@ -35,6 +37,10 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.gather": {"seconds": 1.4},
 	&"act.hit": {"seconds": 0.6},
 	&"act.block": {"seconds": 0.35},
+	&"act.bash": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
+	&"act.stab": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
+	&"act.parry": {"seconds": 0.35},
+	&"act.brace": {"seconds": 0.8},
 	&"act.dodge": {"seconds": 0.45},
 	&"act.roll": {"seconds": 0.7},
 	&"act.fall": {"seconds": 1.3},
@@ -100,16 +106,25 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.flap": {"seconds": 1.0},
 	&"act.rear": {"seconds": 1.5},
 	&"act.pounce": {"seconds": 1.0, "move": Move.STRIKE, "strikes": 1},
+	&"act.slam": {"seconds": 1.3},
+	&"act.sweep_staff": {"seconds": 1.3},
+	&"act.rune": {"seconds": 0.8},
+	&"act.light": {"seconds": 0.8},
 	&"act.petrify": {"seconds": 0.8},
 	&"act.thaw": {"seconds": 0.5},
 }
 const FLIGHT_SEC: float = 0.22
-const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom"]
-const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage"]
+const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom", &"class.torch"]
+const SHIELD_CLASSES: Array[StringName] = [&"class.shield", &"class.shield_spear", &"class.shield_back", &"class.shield_spear_back"]
+const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage", &"class.wand"]
+## What they let fly is light.
+const MAGIC_CLASSES: Array[StringName] = [&"class.mage", &"class.wand"]
 ## Walking, running, sprinting: stage units a second.
 const SPEEDS := Vector3(36.0, 84.0, 186.0)
 ## An actor gets up to speed, and down again, over this long.
 const RAMP_SEC: float = 0.25
+## Creeping, as a share of a walk.
+const SNEAK_PACE: float = 0.62
 
 
 static func get_move(action_id: StringName) -> Move:
@@ -148,9 +163,17 @@ static func get_talk_gap(actor: ScreenplayActor, other: ScreenplayActor) -> floa
 	return maxf(TALK_GAP, BeastCasting.get_gap_ahead(actor) + BeastCasting.get_gap_ahead(other) + AIR)
 
 
-## Its blows leave a slash.
-static func has_blade(action_id: StringName, actor: ScreenplayActor) -> bool:
-	return not is_animals(action_id, actor) and not BLUNT_CLASSES.has(actor.class_id)
+## Its blows leave a slash; a push with a shield leaves none.
+static func is_cut(action_id: StringName, actor: ScreenplayActor) -> bool:
+	if is_animals(action_id, actor):
+		return false
+	var is_push := action_id == &"act.bash" and SHIELD_CLASSES.has(actor.class_id)
+	return not BLUNT_CLASSES.has(actor.class_id) and not is_push and not is_ranged(action_id, actor)
+
+
+## Blocks the next blow. Kneeling down only does behind a shield.
+static func is_guard(action_id: StringName, actor: ScreenplayActor) -> bool:
+	return action_id in [&"act.block", &"act.parry"] or (action_id == &"act.brace" and SHIELD_CLASSES.has(actor.class_id))
 
 
 ## An animal does it, alone or under its rider.
@@ -170,6 +193,13 @@ static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
 	return SideMoves.has_move(action_id) and SideMoves.MISSILES.has(SideCasting.find_move(action_id, actor).clip_id)
 
 
+## The effect that flies there, if something does: see has_missile().
+static func get_missile(action_id: StringName, actor: ScreenplayActor) -> StringName:
+	if not MAGIC_CLASSES.has(actor.class_id):
+		return &"fx.arrow"
+	return &"fx.beam" if SideMoves.has_move(action_id) and SideMoves.BEAMS.has(SideCasting.find_move(action_id, actor).clip_id) else &"fx.bolt"
+
+
 ## How long the actor needs for `distance` stage units, going the way of `cue`.
 static func get_travel_sec(distance: float, actor: ScreenplayActor, cue: ScreenplayCue) -> float:
 	if distance <= 0.0:
@@ -179,4 +209,6 @@ static func get_travel_sec(distance: float, actor: ScreenplayActor, cue: Screenp
 	var speed := SPEEDS.z if cue.is_sprinting else (SPEEDS.y if cue.is_running else SPEEDS.x)
 	var pace := SideCasting.get_body(actor).pace
 	speed *= pace.z if cue.is_skipping else (pace.y if cue.is_sprinting else pace.x)
+	if cue.is_sneaking:
+		speed *= SNEAK_PACE
 	return distance / speed + RAMP_SEC

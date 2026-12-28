@@ -16,7 +16,7 @@ const EFFECTS: Dictionary[StringName, Array] = {
 	&"fx.ice": [&"_ice", 1.9], &"fx.sparks": [&"_sparks", 0.5], &"fx.aura": [&"_aura", 2.4], &"fx.dark_aura": [&"_dark_aura", 2.4],
 	&"fx.sigil": [&"_sigil", 2.6], &"fx.heal": [&"_heal", 1.9], &"fx.shockwave": [&"_shockwave", 0.7], &"fx.petals": [&"_petals", 3.0],
 	&"fx.slash": [&"_slash", 0.45], &"fx.rays": [&"_rays", 2.6], &"fx.hit": [&"_hit", 0.35], &"fx.dust": [&"_dust", 0.5],
-	&"fx.arrow": [&"_arrow", 0.22], &"fx.bolt": [&"_bolt", 0.22],
+	&"fx.arrow": [&"_arrow", 0.22], &"fx.bolt": [&"_bolt", 0.22], &"fx.beam": [&"_beam", 0.8],
 }
 
 
@@ -285,6 +285,30 @@ func _bolt(p: Playing, u: float) -> void:
 	for index: int in 6:
 		_disc(at - direction * index * 5.0, 6.0 - index * 0.8, Color(0.56, 0.9, 1.0, 0.5 - index * 0.07))
 	_disc(at, 4.0, WHITE_HOT)
+
+
+# Reaches its goal at once, holds and dies away thinner and thinner.
+func _beam(p: Playing, u: float) -> void:
+	const STEPS: int = 24
+	const REACH_SEC: float = 0.12
+	const FADE_FROM: float = 0.75
+	var along := (p.to - p.at) * _out(minf(1.0, p.age / REACH_SEC))
+	var across := along.normalized().orthogonal()
+	var half := 6.5 * minf(1.0, p.age / 0.06) * (1.0 - _ramp(u, FADE_FROM, 1.0)) * (1.0 + 0.08 * sin(p.age * 96.0))
+	if half < 0.1 or along.length() < 1.0:
+		return
+	for layer: Array in [[1.25, Color("2f8fd0")], [1.0, Color("7fe0ff")], [0.55, Color.WHITE]]:
+		var upper := PackedVector2Array()
+		var lower := PackedVector2Array()
+		for step: int in STEPS + 1:
+			var t := float(step) / STEPS
+			var wide: float = half * layer[0] * minf(1.0, sqrt(t * 8.0)) + 0.2
+			var wave := 0.09 * half * sin(t * 22.0 - p.age * 54.0)
+			upper.append(p.at + along * t - across * (wide + wave))
+			lower.append(p.at + along * t + across * (wide - wave))
+		lower.reverse()
+		_mesh.draw_colored_polygon(upper + lower, layer[1])
+	_glow(p.at + along, 20.0, Color(0.5, 0.88, 1.0), 0.7 * (1.0 - u))
 
 
 # --- Shared strokes ---

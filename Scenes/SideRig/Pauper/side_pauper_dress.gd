@@ -86,7 +86,7 @@ func _paint_full() -> void:
 	var arms: Array[SidePauperArm] = [SidePauperArm.new(_brush, s, SideRig.FAR, false), SidePauperArm.new(_brush, s, SideRig.NEAR, false)]
 	for arm: SidePauperArm in arms:
 		if arm.get_lead() <= _AHEAD:
-			arm.paint_hand()
+			_paint_hand(arm)
 	hips.paint()
 	SideHeads.paint_nape(_brush, s)
 	var trunk := SidePauperTrunk.new(_brush, s)
@@ -123,6 +123,6 @@ func _paint_arms_ahead(arms: Array[SidePauperArm], trunk: SidePauperTrunk) -> vo
 		if arm.get_lead() > _AHEAD:
 			_brush.cast([trunk.outline], arm.get_fore_shapes(), Vector2(2.6, 2.2), 0.7)
 			arm.paint_fore()
-			arm.paint_hand()
+			_paint_hand(arm)
 		elif _s.has_spear and _s.is_front and arm.side == SideRig.NEAR:
-			arm.paint_hand()
+			_paint_hand(arm)

@@ -152,7 +152,7 @@ func _coat_dark() -> Color:
 
 # On a hilt the fingers close round it, as SideGrip draws them.
 func _is_on_hilt() -> bool:
-	if _s.is_full:
+	if _s.is_full and not _s.has_light:
 		return false
 	return SideGrip.holds(_s, side) or side == SideRig.NEAR and SideGrip.rests(_s)
 

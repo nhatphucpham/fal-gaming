@@ -80,7 +80,8 @@ func get_head_y() -> float:
 
 ## Where its arrow or light leaves.
 func get_launch() -> Vector2:
-	return motion.frame.at[SideRig.BUTT if look.weapon == SideLook.Weapon.STAFF else SideRig.HA_B] * _size
+	var fields := motion.frame.pose.v
+	return motion.frame.at[SideShaft.get_head(fields) if SideShaft.has_light(fields) else SideRig.HA_B] * _size
 
 
 func forget_travel(travel: float) -> void:
@@ -102,6 +103,6 @@ func paint(pen: BeastPen, horse: CreatureMotion) -> void:
 
 func paint_fx(pen: BeastPen, is_front: bool) -> void:
 	if is_front and motion.fx.ink == null:
-		SideTraces.paint_trail(pen.canvas, motion.trail)
+		SideTraces.paint_trail(pen.canvas, motion.trail, motion.weapon.trail_color)
 	motion.fx.paint(pen.canvas, motion, is_front)
 	pen.leave()

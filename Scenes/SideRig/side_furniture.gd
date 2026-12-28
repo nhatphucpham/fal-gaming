@@ -1,7 +1,7 @@
 class_name SideFurniture
 extends RefCounted
 ## A writing desk with paper, ink and brushes, a low tea table with its pot
-## and a stool. They grow out of the ground with the pose's SET.
+## a stool, and a brazier to light. They grow out of the ground with the pose's SET.
 ## [codeblock]
 ## SideFurniture.paint_table(brush, subject)
 ## [/codeblock]
@@ -13,6 +13,8 @@ const _EDGE := Color("a05c47")
 const _SEAT := Color("a8644a")
 const _CHINA := Color("eaf6f0")
 const _BLUE := Color("4c8fb4")
+const _IRON := Color("7a8092")
+const _IRON_DARK := Color("5b6070")
 const _LINE: float = 2.5
 const _STOOL_X: float = -3.0
 
@@ -21,7 +23,9 @@ static func paint_table(brush: SideBrush, s: SideSubject) -> void:
 	var v := s.v
 	var is_tea := v[SidePose.TABLE] == SideProps.Table.TEA
 	var before := _set_up(brush, s)
-	if is_tea:
+	if v[SidePose.TABLE] == SideProps.Table.BRAZIER:
+		_paint_brazier(brush, s)
+	elif is_tea:
 		_paint_board(brush, Vector2(34.0, 70.0), -31.0, Vector2(5.0, 4.0))
 		_paint_tea(brush, -31.0)
 	else:
@@ -73,6 +77,20 @@ static func _paint_paper(brush: SideBrush, v: PackedFloat32Array) -> void:
 		return
 	brush.draw(SideWriting.DESK * PackedVector2Array([Vector2(-20, -11), Vector2(20, -11), Vector2(20, 11.4), Vector2(-20, 11.4)]), Color("fffaf0"), 1.8)
 	SideWriting.paint(brush, SideWriting.DESK, v[SidePose.WORD])
+
+
+static func _paint_brazier(brush: SideBrush, s: SideSubject) -> void:
+	const AT: float = 66.0
+	for side: float in [-1.0, 1.0]:
+		brush.draw(PackedVector2Array([Vector2(AT + 3.0 * side, -20), Vector2(AT + 9.0 * side, 2), Vector2(AT + 6.4 * side, 2), Vector2(AT + 0.6 * side, -20)]), _IRON_DARK, _LINE)
+	brush.draw(ShapeCanvas.smooth([Vector2(AT - 11, -28), Vector2(AT - 8, -20.5), Vector2(AT, -17), Vector2(AT + 8, -20.5), Vector2(AT + 11, -28)], 4), _IRON, _LINE)
+	brush.draw(_box(AT - 12.4, -30, 24.8, 3.4), _IRON.lightened(0.2), _LINE)
+	brush.fill(SideBrush.ellipse(Vector2(AT, -30), Vector2(9.6, 1.5)), Color("3a2a30"))
+	if s.v[SidePose.USE] > 0.02:
+		var fire := SideLight.State.new()
+		fire.age = s.frame.light.age
+		brush.canvas.fill_glow(Vector2(AT, -38), 60.0 * s.v[SidePose.USE], Color(SideLight.FIRE[1], 0.4))
+		SideLight.paint_fire(brush.canvas, Vector2(AT, -27), fire, 1.5 * s.v[SidePose.USE])
 
 
 static func _paint_ink(brush: SideBrush, is_brush_taken: bool) -> void:

@@ -17,7 +17,7 @@ const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"b
 ## Bodies that modern clothes are cut for; every grown woman has the same.
 const MODERN_BODIES: Array[StringName] = [&"", &"body.scholar", &"body.swordsman"]
 ## What a child is never told to do.
-const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.skill", &"act.block", &"act.raise"]
+const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.shoot", &"act.skill", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
 ## Drawn for the stout man only.
 const STOUT_DRESSES: Array[StringName] = [&"build.apron", &"build.silk", &"build.monk"]
 const MAX_WAIT_SEC: float = 30.0
@@ -199,6 +199,7 @@ func _read_action(actor_name: String, text: String) -> void:
 	if _play.cast[actor_name].body_id == &"body.child" and VIOLENT_ACTIONS.has(action["id"]):
 		_problem("%s là trẻ con nên không \"%s\". Thử: giận dỗi, chạy ra, chơi trốn tìm, khóc." % [actor_name, action["phrase"]])
 		return
+	action["id"] = ScreenplayBeasts.get_own_action(_play.cast[actor_name], action["id"])
 	var beast_problem := ScreenplayBeasts.find_problem(_play.cast[actor_name], action["id"], action["phrase"])
 	if beast_problem != "":
 		_problem(beast_problem)

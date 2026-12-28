@@ -67,11 +67,11 @@ func _test_words() -> void:
 func _test_refusals() -> void:
 	for wrong: Array in [
 		["con hổ, kiếm", "Na đứng sẵn"], ["con hổ, áo đỏ", "Na đứng sẵn"], ["con mèo, tóc dài", "Na đứng sẵn"], ["con hổ, cưỡi ngựa", "Na đứng sẵn"],
-		["con hổ", "Na cúi chào"], ["con ngựa", "Na vồ"], ["con hổ", "Na bay"], ["nữ, kiếm", "Na gầm"], ["nữ, cưỡi ngựa", "Na quỳ"], ["nữ, cưỡi ngựa", "Na nằm"],
+		["con hổ", "Na cúi chào"], ["con ngựa", "Na vồ"], ["con hổ", "Na bay"], ["nữ, kiếm", "Na gầm"], ["nữ, cưỡi ngựa", "Na quỳ"], ["nữ, cưỡi ngựa", "Na rón rén"], ["nữ, cưỡi ngựa", "Na nằm"],
 	]:
 		var problems := _read("Nhân vật Na: " + wrong[0], wrong[1]).problems
 		_check(problems.size() == 1, "\"%s\", \"%s\" is one problem: %s" % [wrong[0], wrong[1], problems])
-	for right: Array in [["con hổ", "Na gầm"], ["con vịt", "Na bay"], ["nữ, cưỡi ngựa", "Na hí"], ["nữ, kiếm, cưỡi ngựa", "Na chém"], ["nữ, hiện đại, cưỡi ngựa", "Na vẫy tay"]]:
+	for right: Array in [["con hổ", "Na gầm"], ["con mèo", "Na rón rén"], ["con vịt", "Na bay"], ["nữ, cưỡi ngựa", "Na hí"], ["nữ, kiếm, cưỡi ngựa", "Na chém"], ["nữ, hiện đại, cưỡi ngựa", "Na vẫy tay"]]:
 		var problems := _read("Nhân vật Na: " + right[0], right[1]).problems
 		_check(problems.is_empty(), "\"%s\", \"%s\" is fine: %s" % [right[0], right[1], problems])
 

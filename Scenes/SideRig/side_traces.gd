@@ -3,10 +3,9 @@ extends RefCounted
 ## What a side-view figure leaves around itself: the shade under its feet,
 ## the crescent its sword sweeps and the lines of wind in a sprint.
 ## [codeblock]
-## SideTraces.paint_trail(canvas, motion.trail)
+## SideTraces.paint_trail(canvas, motion.trail, motion.weapon.trail_color)
 ## [/codeblock]
 
-const _EDGE := Color("a9c8f6")
 const _WIND := Color("dfe6ff")
 const _WIND_LINES: int = 7
 const _WIND_SEC: float = 0.217
@@ -32,8 +31,8 @@ static func paint_shade(canvas: ShapeCanvas, frame: SideFrame, color: Color) -> 
 
 
 ## A crescent along the way the tip just went: pointed at its tail, widest
-## near the blade.
-static func paint_trail(canvas: ShapeCanvas, trail: Array[SideMotion.TrailPoint]) -> void:
+## near the blade, white outside and `color` within.
+static func paint_trail(canvas: ShapeCanvas, trail: Array[SideMotion.TrailPoint], color: Color) -> void:
 	const SLOW: float = 3.6
 	const STEPS: int = 3
 	var tips := PackedVector2Array()
@@ -59,7 +58,7 @@ static func paint_trail(canvas: ShapeCanvas, trail: Array[SideMotion.TrailPoint]
 	middles = ShapeCanvas.smooth(middles, STEPS)
 	var start := floori((1.0 - fade) * (tips.size() - 1) * 0.7)
 	var outer := tips.slice(start)
-	canvas.fill_strip(outer, _inner_edge(tips, middles, fade).slice(start), _EDGE)
+	canvas.fill_strip(outer, _inner_edge(tips, middles, fade).slice(start), color)
 	canvas.fill_strip(outer, _inner_edge(tips, middles, fade * 0.62).slice(start), Color.WHITE)
 
 

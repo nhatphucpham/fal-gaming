@@ -157,6 +157,10 @@ New-Item -ItemType Directory -Force build\windows | Out-Null
 & $GODOT --headless --path "$PWD" --export-release "Windows Desktop" "$PWD\build\windows\Falemag.exe"
 ```
 
+The `Release` workflow turns that export into an installer and publishes it on
+[GitHub Releases](https://github.com/nhatphucpham/fal-gaming/releases); see
+[Build and test](Docs/build.md#windows-release).
+
 The `Web` preset builds the version to try on any phone, including iPhone:
 CI publishes it from `master` to <https://nhatphucpham.github.io/fal-gaming/>,
 stamped with the commit so that a reload fetches the new build

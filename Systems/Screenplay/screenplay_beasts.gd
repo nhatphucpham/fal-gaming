@@ -31,13 +31,18 @@ const ON_HORSE: Array[StringName] = [&"act.voice", &"act.graze", &"act.trot", &"
 ## Needs both feet on the ground.
 const NOT_ON_HORSE: Array[StringName] = [
 	&"act.roll", &"act.kneel", &"act.sit", &"act.jump", &"act.hop", &"act.spin", &"act.skip", &"act.trip", &"act.hide", &"act.draw", &"act.huddle", &"act.plead",
-	&"act.sweep", &"act.write", &"act.drink", &"act.turn_back", &"act.turn_front", &"act.face_us", &"act.shy", &"act.back_ache", &"act.pinwheel",
+	&"act.sweep", &"act.sneak", &"act.slam", &"act.sweep_staff", &"act.brace", &"act.write", &"act.drink", &"act.turn_back", &"act.turn_front", &"act.face_us", &"act.shy", &"act.back_ache", &"act.pinwheel",
 ]
 
 
 ## Whether an animal does `action_id`.
 static func can_do(beast_id: StringName, action_id: StringName) -> bool:
 	return COMMON.has(action_id) or OWN[beast_id].has(action_id)
+
+
+## The same said of an animal: "rón rén" is how a cat stalks.
+static func get_own_action(actor: ScreenplayActor, action_id: StringName) -> StringName:
+	return &"act.creep" if action_id == &"act.sneak" and actor.is_beast() else action_id
 
 
 ## Why `actor` cannot do it, or "".

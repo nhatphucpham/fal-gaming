@@ -21,7 +21,9 @@ const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.draw": &"mood.happy", &"act.pinwheel": &"mood.happy", &"act.sulk": &"mood.angry", &"act.trip": &"mood.hurt", &"act.hide": &"mood.cold",
 	&"act.hungry": &"mood.hurt", &"act.cough": &"mood.hurt", &"act.shiver": &"mood.hurt", &"act.beg": &"mood.sad", &"act.eat": &"mood.happy",
 	&"act.huddle": &"mood.sad", &"act.plead": &"mood.sad", &"act.faint": &"mood.hurt", &"act.thank": &"mood.happy",
+	&"act.bash": &"mood.angry", &"act.stab": &"mood.angry", &"act.parry": &"mood.cold", &"act.brace": &"mood.cold",
 	&"act.scold": &"mood.angry", &"act.tell": &"mood.happy", &"act.pounce": &"mood.angry",
+	&"act.slam": &"mood.angry", &"act.sweep_staff": &"mood.angry", &"act.rune": &"mood.cold", &"act.light": &"mood.neutral", &"act.sneak": &"mood.cold",
 }
 
 var actor: ScreenplayActor

@@ -42,7 +42,10 @@ does not use the battle simulation.
   asks `StageActions`, which asks `SideMoves` or `BeastCasting`. An animal
   that leaps at its target stays where it lands. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
-  the next one. `đỡ` guards against the next blow only.
+  the next one. What flies from a ranged action is `StageActions.get_missile`:
+  an arrow, a bolt of light or, from a mage's critical, a beam
+  (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
+  `đỡ` guards against the next blow only.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.

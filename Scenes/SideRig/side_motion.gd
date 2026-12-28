@@ -11,7 +11,7 @@ extends RefCounted
 ## painter.paint(motion.frame, motion.strands.points)
 ## [/codeblock]
 
-enum Gait { NONE, WALK, RUN, SKIP }
+enum Gait { NONE, WALK, RUN, SKIP, SNEAK }
 ## Gestures can be made on one's knees or on a bench.
 enum Posture { STANDING, KNEELING, SEATED }
 
@@ -66,6 +66,9 @@ var effort_goal: float = 0.0
 var travel: float = 0.0
 ## Stretches a clip's own way ahead, to meet a target at any distance.
 var reach: float = 1.0
+## Or goes up to the target first, in rig units, so that the clip itself is
+## played as it was drawn: for clips with a "close" field.
+var approach: float = 0.0
 var trail: Array[TrailPoint] = []
 var afterimages: Array[Afterimage] = []
 var fx := SideFxPlayer.new()
@@ -77,7 +80,9 @@ var _pose := SidePose.new() ## Before arms and reach: what the next move starts 
 var _arms := SideArms.new()
 var _scabbard := SideScabbard.new()
 var _belly := SideBelly.new()
+var _flame := SideFlame.new()
 var _shown_reach: float = 1.0 ## Of the last step.
+var _shown_approach: float = 0.0
 var _keys: SideKeys
 var _loop_frames: float = 0.0
 var _flight: SideFlight
@@ -91,6 +96,7 @@ var _effort: float = 0.0
 var _put_away: SideKeys
 var _put_away_frame: float = 0.0
 var _left: float = 0.0
+var _manner: SideGait ## How this body walks with this weapon.
 var _seen_travel: float = 0.0
 var _steps: int = 0
 ## Rig units a second.
@@ -101,6 +107,7 @@ var _blow_step: int = -99
 func _init(look: SideLook) -> void:
 	body = SideBodies.get_body(look.body)
 	weapon = SideWeapon.get_weapon(SideLook.Weapon.NONE if body.is_harmless else look.weapon)
+	_manner = weapon.get_gait(body)
 	_arms.is_firm = weapon.is_firm
 	play(&"clip.stand")
 	_pose = _keys.get_pose(0.0, PackedFloat32Array([0, 0]))
@@ -148,7 +155,7 @@ func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.
 	gait = Gait.NONE
 
 
-## Walks, runs or skips from now on; `travel` drives the feet.
+## Walks, runs, skips or creeps from now on; `travel` drives the feet.
 func go(kind: Gait) -> void:
 	if gait == kind:
 		return
@@ -170,6 +177,7 @@ func forget_travel(new_travel: float) -> void:
 	_seen_travel = new_travel
 	strands.forget_travel()
 	_belly.forget_travel()
+	_flame.forget_travel()
 	trail.clear()
 	afterimages.clear()
 	fx.clear()
@@ -234,33 +242,41 @@ func _tick(moved: float) -> void:
 	else:
 		_arms.reset()
 	if shown.v[SidePose.SHAKE] > 0.0:
-		_shiver(shown)
+		SideArms.shiver(shown, _steps * STEP_SEC * CLIP_FPS)
 	_going = move_toward(_going, float(gait != Gait.NONE), STEP_SEC / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	shown.v[SidePose.X] *= reach * body.way_scale
 	shown.v[SidePose.Y] *= body.way_scale
+	_close_in(shown)
 	if seat != null:
 		seat.lay(shown, body, STEP_SEC)
 	_shown_reach = reach
+	_shown_approach = approach
 	var before := frame
 	frame = SideFrame.new(shown, body)
 	_follow_throw(before)
 	_scabbard.step(frame, STEP_SEC)
 	if body.has_belly:
 		_belly.step(frame, _seen_travel, STEP_SEC)
+	if SideShaft.has_light(shown.v):
+		_flame.step(frame, _seen_travel, fx.get_power(), STEP_SEC)
 	strands.step(frame, _seen_travel, STEP_SEC)
 	_steps += 1
 	_leave_traces()
 	_play_fx()
 
 
-# Two waves that never quite meet, so it does not look like a machine.
-func _shiver(shown: SidePose) -> void:
-	const FIELDS: Dictionary[int, float] = {SidePose.HX: 0.22, SidePose.BD: 0.7, SidePose.HD: -0.9, SidePose.L: 1.4, SidePose.L_B: -1.2}
-	var at := _steps * STEP_SEC * CLIP_FPS
-	var wave := (sin(at * 0.95) + 0.5 * sin(at * 1.63 + 1.0)) * shown.v[SidePose.SHAKE]
-	for field: int in FIELDS:
-		shown.v[field] += wave * FIELDS[field]
+# A low leap to the target and, after the blows, back.
+func _close_in(shown: SidePose) -> void:
+	var share := shown.v[SidePose.CLOSE]
+	shown.v[SidePose.X] += approach * share
+	shown.v[SidePose.Y] += _get_leap(share, approach)
+
+
+static func _get_leap(share: float, way: float) -> float:
+	const HEIGHT: float = 6.0
+	const LONG_WAY: float = 30.0
+	return HEIGHT * sin(PI * share) * minf(absf(way) / LONG_WAY, 1.0)
 
 
 # From letting go until the clip takes hold again.
@@ -284,7 +300,7 @@ func _play_fx() -> void:
 		if not cues.is_empty():
 			fx.start(cues, frame, _seen_travel, reach)
 	if fx.is_busy():
-		fx.step(trail, FRAMES)
+		fx.step(trail, FRAMES, _seen_travel)
 
 
 func _next_clip_pose(free: PackedFloat32Array) -> SidePose:
@@ -297,17 +313,17 @@ func _next_clip_pose(free: PackedFloat32Array) -> SidePose:
 func _next_gait_pose(moved: float) -> SidePose:
 	_gait_time += STEP_SEC
 	var pose: SidePose
-	if gait == Gait.WALK:
+	if gait == Gait.WALK or gait == Gait.SNEAK:
 		_phase += absf(moved) / _get_stride()
-		pose = body.gait.make_walk(_phase)
+		pose = _manner.make_walk(_phase) if gait == Gait.WALK else _manner.make_sneak(_phase)
 		weapon.mark(pose)
 		if _is_guarded:
 			weapon.carry_guarded(pose, body, _phase)
 		else:
-			weapon.carry(pose, body, _phase, false, 0.0)
+			weapon.carry(pose, body, _phase, false, 0.0 if gait == Gait.WALK else 1.0)
 	elif gait == Gait.SKIP:
 		_phase += absf(moved) / _get_stride()
-		pose = body.gait.make_skip(_phase)
+		pose = _manner.make_skip(_phase)
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, 0.0)
 	else:
@@ -316,7 +332,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 		var low := 0.0
 		if effort_goal > 0.5 and _gait_time < PUSH_OFF_SEC:
 			low = pow(sin(PI * _gait_time / PUSH_OFF_SEC), 2.0)
-		pose = body.gait.make_run(_phase, _effort, low)
+		pose = _manner.make_run(_phase, _effort, low)
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, low)
 	if _gait_time < GAIT_FADE_SEC:
@@ -327,10 +343,12 @@ func _next_gait_pose(moved: float) -> SidePose:
 func _get_stride() -> float:
 	match gait:
 		Gait.WALK:
-			return body.gait.walk_stride * body.leg_scale
+			return _manner.walk_stride * body.leg_scale * (weapon.guarded_step if _is_guarded else 1.0)
+		Gait.SNEAK:
+			return _manner.walk_stride * SideGait.SNEAK_SHARE * body.leg_scale
 		Gait.SKIP:
-			return body.gait.get_skip_stride() * body.leg_scale
-	return body.gait.get_run_stride(_effort) * body.leg_scale
+			return _manner.get_skip_stride() * body.leg_scale
+	return _manner.get_run_stride(_effort) * body.leg_scale
 
 
 # Blades whirl round the shoulder on purpose; nothing else does on a body
@@ -365,7 +383,9 @@ func _lay_putting_away(shown: SidePose) -> void:
 # Where the next move starts: here, whatever its own reach is.
 func _get_start() -> SidePose:
 	var start := _settled(_pose)
-	start.v[SidePose.X] *= _shown_reach / reach
+	start.v[SidePose.X] = start.v[SidePose.X] * _shown_reach / reach + start.v[SidePose.CLOSE] * _shown_approach / (reach * body.way_scale)
+	start.v[SidePose.Y] += _get_leap(start.v[SidePose.CLOSE], _shown_approach) / body.way_scale
+	start.v[SidePose.CLOSE] = 0.0
 	if start.v[SidePose.PLANT] > 0.0:
 		# From where the shaft had the arms, not from where the clip did.
 		_arms.reset()
@@ -394,7 +414,7 @@ func _leave_traces() -> void:
 	const AFTER_BLOW_STEPS: int = 5
 	var v := frame.pose.v
 	var point := TrailPoint.new()
-	point.tip = frame.at[SideRig.TIP]
+	point.tip = frame.at[SideShaft.get_head(v)]
 	point.middle = frame.at[SideRig.MID]
 	var is_out := (v[SidePose.SHEATHED] <= 0.0 or v[SidePose.HOLD] > 0.0) and v[SidePose.PULL] <= 0.0 and v[SidePose.QUIET] <= 0.0
 	_blow_step = _steps if v[SidePose.GHOST] > 0.0 else _blow_step

@@ -26,12 +26,14 @@ class Kind:
 static var _kinds: Dictionary[StringName, Kind] = {
 	&"dust": Kind.new(20.0, SidePuffFx.paint), &"puff": Kind.new(20.0, SidePuffFx.paint),
 	&"gust": Kind.new(18.0, SidePuffFx.paint), &"stomp": Kind.new(16.0, SidePuffFx.paint_stomp),
-	&"swing": Kind.new(8.0, SideGlintFx.paint_swing), &"click": Kind.new(12.0, SideGlintFx.paint_click), &"clang": Kind.new(12.0, SideGlintFx.paint_click), &"glint": Kind.new(22.0, SideGlintFx.paint_glint),
+	&"swing": Kind.new(8.0, SideGlintFx.paint_swing), &"click": Kind.new(12.0, SideGlintFx.paint_click), &"clang": Kind.new(18.0, SideGlintFx.paint_clang), &"pierce": Kind.new(9.0, SideGlintFx.paint_pierce), &"glint": Kind.new(22.0, SideGlintFx.paint_glint),
 	&"steam": Kind.new(54.0, SideGlintFx.paint_steam),
 	&"blow": Kind.new(60.0, SideStoneFx.paint_blow), &"gravity": Kind.new(60.0, SideStoneFx.paint_gravity),
 	&"spikes": Kind.new(42.0, SideStoneFx.paint_spikes), &"pillar": Kind.new(42.0, SideStoneFx.paint_pillar),
 	&"fissure": Kind.new(60.0, SideStoneFx.paint_fissure), &"sand": Kind.new(17.0, SideStoneFx.paint_sand), &"giant": Kind.new(80.0, SideStoneFist.paint),
 	&"tiger": Kind.new(62.0, SideTigerFx.paint_strike), &"tiger_shadow": Kind.new(40.0, SideTigerFx.paint_shadow),
+	&"flash": Kind.new(14.0, SideMagicFx.paint_flash), &"charge": Kind.new(60.0, SideMagicFx.paint_charge), &"trace": Kind.new(59.0, SideMagicFx.paint_trace),
+	&"rune": Kind.new(80.0, SideMagicFx.paint_rune), &"slam": Kind.new(34.0, SideMagicFx.paint_slam), &"embers": Kind.new(26.0, SideMagicFx.paint_embers),
 }
 
 var kind: StringName
@@ -45,6 +47,8 @@ var size: float = 1.0
 var angle: float = 0.0
 ## A stomp's other foot, from `at`.
 var other_foot: float = 0.0
+## What a trace drew, from `at`.
+var path := PackedVector2Array()
 ## In frames.
 var age: float = 0.0
 ## The same scatter every time the clip plays.
