@@ -92,6 +92,7 @@ func _paint_full() -> void:
 	_paint_upright_spear()
 	if s.is_front:
 		SideHeads.paint(_brush, s)
+		SideProps.paint_before_arms(_brush, s)
 	for arm: SideStoutArm in arms:
 		if arm.is_ahead():
 			if arm.side == SideRig.NEAR:

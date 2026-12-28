@@ -1,0 +1,248 @@
+class_name SideHold
+extends RefCounted
+## How one prop of the store is held: where it is before the chest, how it
+## lies there, and what each hand does to it. All of it is in space, so the
+## same hold is right from the side, from the front and from behind, and on
+## every body. A prop has two: how it is carried, and what is done with it
+## (given, played, lifted for its light). A new one is an entry in `_make`.
+## [codeblock]
+## var hold := SideHold.get_hold(&"prop.lute", SideHold.CARRIED)
+## [/codeblock]
+##
+## Directions are x ahead, y up, z to the near side, unless a hand says that
+## they are the prop's own: x and y as it is drawn (y up), z out of its face.
+
+enum Shape { ROUND, ROD, PLATE } ## The same from all around; long; flat.
+## How far each kind of hand bends its fingers.
+enum Kind { FLAT, CUP, FIST, PINCH, HOOK, PLUCK }
+
+const CARRIED: int = 0
+const USED: int = 1
+
+
+class Hand:
+	extends RefCounted
+	var kind: Kind
+	## Where it holds, in the drawing's own space; z out of its face.
+	var at: Vector3
+	var fingers: Vector3
+	var palm: Vector3
+	## From there to the middle of the hand: half the thing's thickness.
+	var gap: float
+	var is_own: bool = false
+	## Where the elbow points, near side to z.
+	var elbow := Vector3(-0.5, -1.0, 0.45)
+
+	func _init(how: Kind, where: Vector3, way: Vector3, facing: Vector3, thick: float) -> void:
+		kind = how
+		at = where
+		fingers = way.normalized()
+		palm = (facing - fingers * facing.dot(fingers)).normalized()
+		gap = thick
+
+	func own() -> Hand:
+		is_own = true
+		return self
+
+	func bent(way: Vector3) -> Hand:
+		elbow = way
+		return self
+
+
+var shape: Shape
+## Of `pivot`, a point of the drawing, from the middle of the chest.
+var at: Vector3
+var pivot: Vector2
+## A rod's way from left to right as drawn; a plate's way up.
+var axis := Vector3.UP
+## The same turned to us: a long thing seen from its end tells nothing.
+var front_axis := Vector3.UP
+## Where a plate's face looks, in degrees from ahead to the near side: seen
+## from the side, and from the front.
+var facing := Vector2(50.0, 10.0)
+## Near and far, null for a hand that stays free.
+var hands: Array[Hand] = [null, null]
+## Lies on the forearms, so it is before them.
+var is_on_arms: bool = false
+## Hangs from the hand and swings.
+var is_hanging: bool = false
+## Its drawing shows by itself how much of its length is seen.
+var has_ends: bool = false
+
+static var _holds: Dictionary[StringName, Array] = {}
+
+
+func _init(as_shape: Shape, where: Vector3, held_at: Vector2, near: Hand, far: Hand) -> void:
+	shape = as_shape
+	at = where
+	pivot = held_at
+	hands = [near, far]
+
+
+func along(way: Vector3) -> SideHold:
+	axis = way.normalized()
+	front_axis = axis
+	return self
+
+
+func turned(way: Vector3) -> SideHold:
+	front_axis = way.normalized()
+	return self
+
+
+func faced(from_side: float, from_front: float) -> SideHold:
+	facing = Vector2(from_side, from_front)
+	return self
+
+
+func on_arms() -> SideHold:
+	is_on_arms = true
+	return self
+
+
+func hanging() -> SideHold:
+	is_hanging = true
+	return self
+
+
+func with_ends() -> SideHold:
+	has_ends = true
+	return self
+
+
+static func has(id: StringName) -> bool:
+	return _get_holds().has(id)
+
+
+static func get_hold(id: StringName, which: int) -> SideHold:
+	return _get_holds()[id][which]
+
+
+static func _get_holds() -> Dictionary[StringName, Array]:
+	if _holds.is_empty():
+		_holds = _make()
+	return _holds
+
+
+static func _hand(kind: Kind, at: Vector3, fingers: Vector3, palm: Vector3, gap: float) -> Hand:
+	return Hand.new(kind, at, fingers, palm, gap)
+
+
+static func _make() -> Dictionary[StringName, Array]:
+	const UP := Vector3(0, 1, 0)
+	const OUT := Vector3(0, 0, 1)
+	const LOW_NEAR := Vector3(0.93, 0.0, -0.36)
+	const LOW_FAR := Vector3(0.93, 0.0, 0.36)
+	var wide := Vector3(-0.2, -0.75, 1.0)
+	var far_elbow := Vector3(-0.3, -1.0, 0.5)
+	return {
+		# Its round body rests on the near hand, the far one has the neck.
+		&"prop.lute": [
+			SideHold.new(Shape.PLATE, Vector3(13, -15, 2), Vector2(0, -15),
+				_hand(Kind.CUP, Vector3(-5, -1.5, 0), Vector3(0.9, 0.0, -0.4), UP, 1.0),
+				_hand(Kind.FIST, Vector3(0, -45, 0), Vector3(1, 0, 0), OUT, 1.9).own().bent(wide)).along(Vector3(0.42, 0.9, -0.1)).turned(Vector3(0.3, 0.86, -0.42)).faced(58, 12),
+			SideHold.new(Shape.PLATE, Vector3(9, -15, 8), Vector2(0, -15),
+				_hand(Kind.PLUCK, Vector3(-1, -17, 0), Vector3(0.75, 0.35, 0.0), Vector3(0, 0, -1), 2.6).own().bent(Vector3(-1.0, -0.3, 0.9)),
+				_hand(Kind.CUP, Vector3(1.0, -47, 0), Vector3(-1, 0.0, 0.15), Vector3(-0.3, 0, -1), 1.6).own().bent(far_elbow)).along(Vector3(0.8, 0.46, -0.38)).turned(Vector3(0.36, 0.5, -0.78)).faced(55, 10),
+		],
+		# Too tall for one arm: upright before the body, embraced.
+		&"prop.big_lute": [
+			SideHold.new(Shape.PLATE, Vector3(14, -27, 2), Vector2(0, -20),
+				_hand(Kind.FLAT, Vector3(-4, -22, 0), Vector3(0.95, 0.2, 0.0), Vector3(0, 0, -1), 1.5).own().bent(Vector3(-1.0, -0.5, 0.7)),
+				_hand(Kind.FIST, Vector3(0, -56, 0), Vector3(1, 0, 0), OUT, 2.3).own().bent(wide)).along(Vector3(0.24, 0.97, -0.05)).turned(Vector3(0.2, 0.92, -0.34)).faced(58, 12),
+			SideHold.new(Shape.PLATE, Vector3(9, -18, 9), Vector2(0, -18),
+				_hand(Kind.PLUCK, Vector3(-1, -20, 0), Vector3(0.75, 0.35, 0.0), Vector3(0, 0, -1), 2.6).own().bent(Vector3(-1.0, -0.3, 0.9)),
+				_hand(Kind.CUP, Vector3(1.0, -55, 0), Vector3(-1, 0.0, 0.15), Vector3(-0.3, 0, -1), 1.8).own().bent(far_elbow)).along(Vector3(0.7, 0.62, -0.36)).turned(Vector3(0.32, 0.62, -0.72)).faced(55, 10),
+		],
+		# In its cloth, like a child in one's arms.
+		&"prop.wrapped_lute": [
+			SideHold.new(Shape.PLATE, Vector3(13, -12, 1), Vector2(0, -22),
+				_hand(Kind.CUP, Vector3(6, -4, 0), Vector3(0.9, 0.15, -0.4), UP, 2.0),
+				_hand(Kind.CUP, Vector3(0, -45, 0), Vector3(1, 0, 0), OUT, 4.0).own().bent(wide)).along(Vector3(0.62, 0.76, -0.2)).turned(Vector3(0.36, 0.72, -0.6)).faced(58, 14),
+			SideHold.new(Shape.PLATE, Vector3(21, -4, 0), Vector2(0, -26),
+				_hand(Kind.CUP, Vector3(14.5, -13, 0), LOW_NEAR, UP, 1.5),
+				_hand(Kind.CUP, Vector3(5.5, -46, 0), LOW_FAR, UP, 1.5)).along(Vector3(0.72, 0.12, -0.68)).turned(Vector3(0.3, 0.12, -0.94)).faced(50, 10).on_arms(),
+		],
+		# Rolled up under the arm; given lying on both hands.
+		&"prop.mat": [
+			SideHold.new(Shape.ROD, Vector3(3, -12.5, 12), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(13, 0, 0), Vector3(0.7, -0.1, -0.7), Vector3(0, 0.9, -0.45), 6.4).bent(Vector3(-0.8, -0.7, 0.9)),
+				null).along(Vector3(0.97, 0.2, -0.12)).with_ends(),
+			SideHold.new(Shape.ROD, Vector3(21, -5, 0), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(-9, 0, 0), LOW_NEAR, UP, 6.2),
+				_hand(Kind.CUP, Vector3(9, 0, 0), LOW_FAR, UP, 6.2)).along(Vector3(0.6, 0.0, -0.8)).turned(Vector3(0.25, 0.0, -0.97)).with_ends().on_arms(),
+		],
+		# Glass: one hand under its foot, the other round its neck.
+		&"prop.glass_vase": [
+			SideHold.new(Shape.ROUND, Vector3(15, -15, 0), Vector2.ZERO,
+				_hand(Kind.FLAT, Vector3(-0.5, 0, 0), Vector3(0.95, 0.0, -0.3), UP, 1.1),
+				_hand(Kind.CUP, Vector3(-0.5, -20.5, 0), Vector3(0.95, 0.2, -0.1), OUT, 2.8).bent(wide)),
+			SideHold.new(Shape.ROUND, Vector3(24, -9, 0), Vector2.ZERO,
+				_hand(Kind.FLAT, Vector3(-0.5, 0, 0), Vector3(0.95, 0.0, -0.3), UP, 1.1),
+				_hand(Kind.CUP, Vector3(-0.5, -20.5, 0), Vector3(0.95, 0.2, -0.1), OUT, 2.8).bent(wide)),
+		],
+		# In the hollow of both hands, nothing is closed on it.
+		&"prop.glass_shards": [
+			SideHold.new(Shape.ROUND, Vector3(16, -9, 0), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(0, 0.3, 2.7), Vector3(0.9, 0.1, -0.42), Vector3(-0.1, 0.95, -0.35), 1.2),
+				_hand(Kind.CUP, Vector3(0, 0.3, -2.7), Vector3(0.9, 0.1, 0.42), Vector3(-0.1, 0.95, 0.35), 1.2)),
+			SideHold.new(Shape.ROUND, Vector3(24, -2, 0), Vector2.ZERO,
+				_hand(Kind.FLAT, Vector3(0, 0.3, 2.7), Vector3(0.9, 0.0, -0.42), Vector3(-0.1, 0.95, -0.35), 1.2),
+				_hand(Kind.FLAT, Vector3(0, 0.3, -2.7), Vector3(0.9, 0.0, 0.42), Vector3(-0.1, 0.95, 0.35), 1.2)),
+		],
+		# By its ring, away from the body; lifted to light the way.
+		&"prop.oil_lamp": [
+			SideHold.new(Shape.ROUND, Vector3(17, -1, 5), Vector2(0, -25.2),
+				_hand(Kind.HOOK, Vector3(0, -25.2, 0), Vector3(1, 0, 0), Vector3(0, -1, 0), 1.3), null).hanging(),
+			SideHold.new(Shape.ROUND, Vector3(20, 15, 11), Vector2(0, -25.2),
+				_hand(Kind.HOOK, Vector3(0, -25.2, 0), Vector3(0.95, 0.3, 0), Vector3(0.3, -0.95, 0), 1.3), null).hanging(),
+		],
+		# Both hands round it, thumbs on the rim.
+		&"prop.leaf_bowl": [
+			SideHold.new(Shape.ROUND, Vector3(15, -11, 0), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(-1.5, -0.9, 3.4), Vector3(0.92, 0.0, -0.4), Vector3(0, 0.86, -0.5), 1.9),
+				_hand(Kind.CUP, Vector3(-1.0, -1.8, -5.6), Vector3(0.92, 0.0, 0.4), Vector3(0, 0.4, 0.9), 1.9)),
+			SideHold.new(Shape.ROUND, Vector3(24, -5, 0), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(-1.5, -0.9, 3.4), Vector3(0.92, 0.0, -0.4), Vector3(0, 0.86, -0.5), 1.9),
+				_hand(Kind.CUP, Vector3(-1.0, -1.8, -5.6), Vector3(0.92, 0.0, 0.4), Vector3(0, 0.4, 0.9), 1.9)),
+		],
+		# Upright like a bunch of flowers.
+		&"prop.moxa": [
+			SideHold.new(Shape.ROD, Vector3(15, -7, 5), Vector2(0, -3.7),
+				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.95, -0.3, 0.0), Vector3(0, 0, -1), 3.6), null).along(Vector3(0.3, 0.95, -0.08)),
+			SideHold.new(Shape.ROD, Vector3(25, -1, 3), Vector2(0, -3.7),
+				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.9, 0.0, -0.4), Vector3(0, 1, 0), 3.4), null).along(Vector3(0.8, 0.15, -0.58)).turned(Vector3(0.3, 0.15, -0.94)),
+		],
+		# The knot between thumb and finger, the strings hang free.
+		&"prop.coins": [
+			SideHold.new(Shape.ROUND, Vector3(16, -3, 5), Vector2(0, -19),
+				_hand(Kind.PINCH, Vector3(0, -19, 0), Vector3(0.8, -0.6, 0), Vector3(-0.4, -0.5, -0.75), 1.8), null).hanging(),
+			SideHold.new(Shape.ROUND, Vector3(21, 9, 9), Vector2(0, -19),
+				_hand(Kind.PINCH, Vector3(0, -19, 0), Vector3(0.95, 0.1, 0), Vector3(0.1, -0.75, -0.65), 1.8), null).hanging(),
+		],
+		# Pressed to the heart; given lying on both forearms.
+		&"prop.brocade_coat": [
+			SideHold.new(Shape.PLATE, Vector3(11, -4, 0), Vector2(0, -10),
+				_hand(Kind.FLAT, Vector3(-1.5, -5.5, 0), Vector3(0.97, 0.15, 0.0), Vector3(0, 0, -1), 2.6).own().bent(Vector3(-0.9, -0.8, 0.5)),
+				_hand(Kind.FLAT, Vector3(4, 0.4, -1), Vector3(0.9, 0.0, 0.3), UP, 1.0)).along(Vector3(0.14, 0.98, 0.0)).faced(52, 14),
+			SideHold.new(Shape.PLATE, Vector3(22, -7, 0), Vector2(0, -4),
+				_hand(Kind.FLAT, Vector3(-6, 0.2, 0), LOW_NEAR, UP, 1.2),
+				_hand(Kind.FLAT, Vector3(6, 0.2, 0), LOW_FAR, UP, 1.2)).along(Vector3(0.62, 0.78, 0.0)).faced(52, 6).on_arms(),
+		],
+		# In one fist like a staff of office; given with both hands.
+		&"prop.scroll": [
+			SideHold.new(Shape.ROD, Vector3(16, -6, 5), Vector2(-3, -3),
+				_hand(Kind.FIST, Vector3(-3, -3, 0), Vector3(0.85, -0.5, 0.0), Vector3(0, 0, -1), 2.5), null).along(Vector3(0.5, 0.85, -0.12)),
+			SideHold.new(Shape.ROD, Vector3(23, -4, 0), Vector2(0, -3),
+				_hand(Kind.FLAT, Vector3(-5.5, -3, 0), LOW_NEAR, UP, 3.1),
+				_hand(Kind.FLAT, Vector3(5.5, -3, 0), LOW_FAR, UP, 3.1)).along(Vector3(0.78, 0.0, -0.62)).turned(Vector3(0.2, 0.0, -0.98)).on_arms(),
+		],
+		# A sheet: thumb before it, fingers behind.
+		&"prop.sealed_letter": [
+			SideHold.new(Shape.PLATE, Vector3(16, -6, 4), Vector2(-3, -2),
+				_hand(Kind.PINCH, Vector3(-3.5, -2.5, 0), Vector3(0.75, 0.66, 0.0), OUT, 1.2).own(), null).along(Vector3(0.2, 0.97, 0.0)).faced(60, 10).on_arms(),
+			SideHold.new(Shape.PLATE, Vector3(22, -3, 0), Vector2(0, -4),
+				_hand(Kind.PINCH, Vector3(-7, -3, 0), Vector3(0.45, 0.9, 0.0), OUT, 1.2).own(),
+				_hand(Kind.PINCH, Vector3(7, -3, 0), Vector3(-0.45, 0.9, 0.0), OUT, 1.2).own()).along(Vector3(0.45, 0.89, 0.0)).faced(52, 6),
+		],
+	}

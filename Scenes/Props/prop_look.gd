@@ -20,6 +20,9 @@ var lying: float = SIDE_LYING
 ## Painted on a figure that is shown mirrored: writing is turned back.
 var is_mirrored: bool = false
 var is_held: bool = false
+## Held: how far its right end points to us, -1..1; its back is shown.
+var end: float = 0.0
+var is_turned_away: bool = false
 
 
 func _init(asked_color := ScreenplayActor.NO_COLOR) -> void:

@@ -164,6 +164,9 @@ func _paint_hand() -> void:
 	var is_open := _s.v[SidePose.OPEN + side] > 0.5
 	_brush.add(SideBrush.limb(elbow, wrist, thin.x, thin.y), skin)
 	_brush.shade_area(SideSubject.form(elbow, wrist, thin.x, thin.y), _s.colors[SidePalette.SKIN_DARK])
+	if SidePropHand.is_mine(_s, side):
+		_brush.flush()
+		return
 	if _is_on_hilt():
 		_brush.flush()
 		SideGrip.paint_fist(_brush, _s, side)

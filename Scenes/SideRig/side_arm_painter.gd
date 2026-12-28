@@ -39,6 +39,8 @@ static func paint(brush: SideBrush, s: SideSubject, side: int, is_far: bool, par
 
 
 static func paint_fist(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> void:
+	if SidePropHand.is_mine(s, side):
+		return
 	var hand := s.joint(SideRig.HA, side)
 	var open := s.v[SidePose.OPEN + side]
 	var skin := _get_skin(s, side, is_far)

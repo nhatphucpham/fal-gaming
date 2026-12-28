@@ -116,6 +116,7 @@ func _paint_full() -> void:
 		SideHeads.paint_loose_hair(_brush, s)
 		_paint_front_ribbon()
 	if s.is_front:
+		SideProps.paint_before_arms(_brush, s)
 		_paint_upright_spear()
 		_paint_arms_ahead(arms, torso)
 

@@ -123,17 +123,30 @@ func _paint_full() -> void:
 	elif s.has_scabbard:
 		_paint_scabbard_behind()
 	if s.is_front:
+		SideProps.paint_before_arms(_brush, s)
 		_paint_upright_spear()
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
-		if _is_ahead(side) and not _is_raised(side) and (s.is_front or side == SideRig.NEAR or not s.has_scabbard):
+		if s.is_front and SidePropHand.is_mine(s, side):
+			_paint_arm_over_prop(side)
+		elif _is_ahead(side) and not _is_raised(side) and (s.is_front or side == SideRig.NEAR or not s.has_scabbard):
 			_brush.cast([SideBrush.limb(s.joint(SideRig.SH, side), s.joint(SideRig.EL, side), 2.9, 2.45)], SideArmPainter.get_fore_shapes(s, side), Vector2(1.8, 1.8), 1.0)
 			_paint_fore(side)
 	SideHeads.paint(_brush, s)
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
-		if _is_raised(side) and _is_ahead(side):
+		if _is_raised(side) and _is_ahead(side) and not SidePropHand.is_mine(s, side):
 			_paint_fore(side)
 	if s.is_back:
 		SideClothPainter.paint_hair(_brush, s)
+
+
+# Before a carried thing and the chest: the whole arm, from the armpit down.
+func _paint_arm_over_prop(side: int) -> void:
+	const ARMPIT: float = 5.0
+	const FAR_OFF: float = 90.0
+	var top := _s.joint(SideRig.SH, side) + Vector2(0.0, ARMPIT)
+	_brush.canvas.push_clip(PackedVector2Array([top + Vector2(-FAR_OFF, 0.0), top + Vector2(FAR_OFF, 0.0), top + Vector2(FAR_OFF, FAR_OFF), top + Vector2(-FAR_OFF, FAR_OFF)]))
+	SideArmPainter.paint(_brush, _s, side, false)
+	_brush.canvas.pop_clip(1)
 
 
 # How far the hand is nearer to us than the elbow.

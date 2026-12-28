@@ -118,9 +118,10 @@ func _paint_full() -> void:
 
 func _paint_arms_ahead(arms: Array[SidePauperArm], trunk: SidePauperTrunk) -> void:
 	if _s.is_front:
+		SideProps.paint_before_arms(_brush, _s)
 		_paint_upright_spear()
 	for arm: SidePauperArm in arms:
-		if arm.get_lead() > _AHEAD:
+		if arm.get_lead() > _AHEAD or (_s.is_front and SidePropHand.is_mine(_s, arm.side)):
 			_brush.cast([trunk.outline], arm.get_fore_shapes(), Vector2(2.6, 2.2), 0.7)
 			arm.paint_fore()
 			_paint_hand(arm)

@@ -85,6 +85,8 @@ var _crossed: Dictionary[int, float] = {}
 ## and fingertips as they were before, with z to its own side.
 var across: float = 0.0
 var uncrossed := PackedVector3Array()
+## The prop in its hands, or null.
+var held: SideHeld
 ## The blade is on its way in or out of the scabbard: its tip is at the mouth.
 var is_blade_sliding: bool = false
 var _hip := Vector2.ZERO
@@ -94,7 +96,7 @@ var _root := Vector2.ZERO
 var _opened: float = 0.0
 
 
-func _init(solved_pose: SidePose, of_body: SideBody) -> void:
+func _init(solved_pose: SidePose, of_body: SideBody, carried: SideCarried = null) -> void:
 	pose = solved_pose
 	body = of_body
 	trunk = SideRig.trunk(pose, body)
@@ -112,6 +114,8 @@ func _init(solved_pose: SidePose, of_body: SideBody) -> void:
 	_find_view()
 	_adjust_for_view()
 	_reach_across()
+	if carried != null:
+		_hold(carried)
 	_stay_above_ground()
 	if pose.v[SidePose.SHIELD] > 0.0 and pose.v[SidePose.HOLD] <= 0.0:
 		_keep_blade_up()
@@ -362,6 +366,23 @@ func _is_in_scabbard() -> bool:
 	return blade.normalized().dot(axis) > ALONG and (local[SideRig.TIP] - trunk.mouth).dot(axis) > 0.0
 
 
+# Both arms go to the prop, as far as they are free for it.
+func _hold(carried: SideCarried) -> void:
+	held = carried.solve(self)
+	if held == null:
+		return
+	for side: int in 2:
+		if held.hands[side] == null:
+			continue
+		held.hands[side].weight *= carried.get_weight(side)
+		var arm := held.reach(_with_aside(SideRig.SH + side), side, body)
+		for index: int in SideHeld.ARM.size():
+			var joint := SideHeld.ARM[index] + side
+			var place := _with_aside(joint).lerp(arm[index], held.hands[side].weight)
+			local[joint] = Vector2(place.x, place.y)
+			_crossed[joint] = place.z
+
+
 func _with_aside(joint: int) -> Vector3:
 	return Vector3(local[joint].x, local[joint].y, _get_aside(joint))
 
@@ -450,7 +471,7 @@ func _draw_in_far_arm() -> void:
 	const FADE: float = 6.0
 	const HANDS_APART: float = 6.0
 	const HEAD_APART: float = 12.0
-	if not is_flat or cosine <= 0.0 or pose.v[SidePose.BOW] > 0.0:
+	if not is_flat or cosine <= 0.0 or pose.v[SidePose.BOW] > 0.0 or (held != null and held.hands[SideRig.FAR] != null):
 		return
 	var hand := at[SideRig.HA_B]
 	var weight := clampf(inverse_lerp(FROM, FULL, sine * cosine), 0.0, 1.0)

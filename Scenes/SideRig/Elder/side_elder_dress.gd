@@ -83,6 +83,7 @@ func _paint_full() -> void:
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
 		SideHeads.paint(_brush, s)
+		SideProps.paint_before_arms(_brush, s)
 	else:
 		SideGearPainter.paint_scabbard_end(_brush, s)
 	for arm: SideElderArm in arms:

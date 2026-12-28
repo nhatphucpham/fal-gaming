@@ -18,6 +18,9 @@ const _COPPER := Color("b7793a")
 
 ## Woven of dyed straw, seen as it lies.
 static func paint_mat(brush: SideBrush, look: PropLook) -> void:
+	if look.is_held:
+		_paint_rolled_mat(brush, look)
+		return
 	const HALF := Vector2(52, 32)
 	const STRANDS: int = 34
 	var straw := look.get_color(_STRAW)
@@ -32,6 +35,47 @@ static func paint_mat(brush: SideBrush, look: PropLook) -> void:
 	for index: int in 5:
 		var x := (index - 2) * 18.0
 		brush.fill(look.lay(PackedVector2Array([Vector2(x - 5, 0), Vector2(x, -6), Vector2(x + 5, 0), Vector2(x, 6)])), Color(_BORDER, 0.5))
+
+
+# Tied with hemp in two places. The end that points to us shows how it is
+# rolled.
+static func _paint_rolled_mat(brush: SideBrush, look: PropLook) -> void:
+	const HALF: float = 32.0
+	const RADIUS: float = 6.0
+	var straw := look.get_color(_STRAW)
+	var seen := sqrt(maxf(1.0 - look.end * look.end, 0.0))
+	var half := HALF * seen
+	var bulge := RADIUS * absf(look.end)
+	var near := signf(look.end) if look.end != 0.0 else 1.0
+	var body := PackedVector2Array()
+	for step: int in 13:
+		var angle := -PI / 2.0 + PI * step / 12.0
+		body.append(Vector2(half + cos(angle) * bulge, sin(angle) * RADIUS))
+	for step: int in 13:
+		var angle := PI / 2.0 + PI * step / 12.0
+		body.append(Vector2(-half + cos(angle) * bulge, sin(angle) * RADIUS))
+	brush.draw(body, straw, 2.4)
+	brush.canvas.push_clip(body)
+	for index: int in 7:
+		var y := lerpf(-RADIUS, RADIUS, (index + 0.5) / 7.0)
+		brush.trim(PackedVector2Array([Vector2(-half - 6, y), Vector2(half + 6, y)]), straw.darkened(0.12), 0.4)
+	brush.fill(PackedVector2Array([Vector2(-half - 7, RADIUS * 0.35), Vector2(half + 7, RADIUS * 0.35), Vector2(half + 7, 7), Vector2(-half - 7, 7)]), Color(straw.darkened(0.35), 0.45))
+	for band: Array in [[0.93, 3.4, Color(_BORDER, 0.9)], [-0.93, 3.4, Color(_BORDER, 0.9)], [0.45, 1.3, _HEMP.darkened(0.35)], [-0.45, 1.3, _HEMP.darkened(0.35)]]:
+		var line := PackedVector2Array()
+		for step: int in 9:
+			var angle := -PI / 2.0 + PI * step / 8.0
+			line.append(Vector2(half * float(band[0]) + cos(angle) * bulge * near, sin(angle) * RADIUS))
+		brush.trim(line, band[2], float(band[1]) * maxf(seen, 0.3))
+	brush.canvas.pop_clip(1)
+	if bulge < 1.0:
+		return
+	var disc := SideBrush.ellipse(Vector2(half * near, 0), Vector2(bulge, RADIUS), 0.0, 24)
+	brush.draw(disc, _BORDER.lerp(straw, 0.35), 1.6)
+	var curl := PackedVector2Array()
+	for step: int in 40:
+		var way := step / 39.0
+		curl.append(Vector2(half * near, 0) + Vector2.from_angle(way * TAU * 2.6) * Vector2(bulge, RADIUS) * (0.12 + 0.8 * way))
+	brush.trim(curl, straw.darkened(0.45), 0.6)
 
 
 ## Blue glass, so what is behind shows a little; its foot and mouth are gilt.
@@ -53,6 +97,9 @@ static func paint_vase(brush: SideBrush, look: PropLook) -> void:
 
 ## What is left of the vase.
 static func paint_shards(brush: SideBrush, look: PropLook) -> void:
+	if look.is_held:
+		_paint_gathered_shards(brush, look)
+		return
 	const COUNT: int = 17
 	var glass := look.get_color(_GLASS)
 	var dice := RandomNumberGenerator.new()
@@ -71,6 +118,19 @@ static func paint_shards(brush: SideBrush, look: PropLook) -> void:
 	brush.draw(foot, glass, 2.2)
 	brush.fill(PackedVector2Array([Vector2(2.2, -2.2), Vector2(2.8, -6.4), Vector2(4.4, -2.2)]), Color(1, 1, 1, 0.6))
 	brush.draw(SideBrush.limb(Vector2(-5.6, -0.6), Vector2(5.0, -0.6), 0.9, 0.9), _GILT, 1.5)
+
+
+# The few that were picked up, heaped in two hands.
+static func _paint_gathered_shards(brush: SideBrush, look: PropLook) -> void:
+	var glass := look.get_color(_GLASS)
+	for shard: Array in [
+		[Vector2(-5.6, -1.2), Vector2(-1.6, -6.0), Vector2(-0.6, -0.6), 0.1], [Vector2(0.4, -0.8), Vector2(4.8, -5.4), Vector2(5.6, -0.6), 0.25],
+		[Vector2(-2.6, -0.8), Vector2(1.6, -8.4), Vector2(3.0, -1.4), 0.0], [Vector2(-4.4, 0.6), Vector2(-3.2, -3.4), Vector2(0.8, 0.4), 0.35], [Vector2(0.4, 0.6), Vector2(3.2, -3.6), Vector2(4.6, 0.6), 0.12],
+	]:
+		var points := PackedVector2Array([shard[0], shard[1], shard[2]])
+		brush.draw(points, Color(glass.lightened(shard[3]), 0.94), 1.7)
+		brush.trim(PackedVector2Array([points[0].lerp(points[1], 0.15), points[0].lerp(points[1], 0.85)]), Color(1, 1, 1, 0.85), 0.5)
+	brush.trim(PackedVector2Array([Vector2(-2.0, -3.4), Vector2(1.9, -3.8)]), _GILT, 0.8)
 
 
 ## A brass lamp for peanut oil: a dish on a foot, a hood of wire and a ring to

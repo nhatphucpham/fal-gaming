@@ -9,6 +9,7 @@ extends RefCounted
 ## [/codeblock]
 
 const FREE_PER_SEC: float = 4.0
+const USE_PER_SEC: float = 1.7
 ## Upper arm and forearm, near and far: 0 hangs down, 90 points ahead.
 const HAND_ARM := Vector2(12.0, 74.0)
 const HUG_ARMS: Array[Vector2] = [Vector2(-6.0, 88.0), Vector2(24.0, 104.0)]
@@ -21,10 +22,20 @@ var hold_id: StringName
 var look: PropLook
 ## The hand that has it, SideRig.NEAR or FAR.
 var side: int = SideRig.NEAR
+var _has_weapon: bool = false
 ## On its way to the hands that already reach for it: shown by whoever moves
 ## it, not by the figure.
 var is_coming: bool = false
 
+## 1 to do with it what it is for: give it, play it, light the way.
+var use_goal: float = 0.0
+var _use: float = 0.0
+## Degrees a hanging thing is out of plumb, and how fast that changes.
+var _swing: float = 0.0
+var _swing_speed: float = 0.0
+var _hand_x: float = INF
+var _hand_speed: float = 0.0
+var _beat: float = 0.0
 # How far each arm has gone from what the pose does to what the prop needs.
 var _weights := PackedFloat32Array([0.0, 0.0])
 
@@ -47,14 +58,21 @@ func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float)
 	var v := shown.v
 	var has_weapon := v[SidePose.SHEATHED] <= 0.0 or (v[SidePose.HOLD] > 0.0 and v[SidePose.LOOSE] <= 0.0)
 	side = SideRig.FAR if has_weapon else SideRig.NEAR
+	_has_weapon = has_weapon
+	_use = move_toward(_use, use_goal, delta * USE_PER_SEC)
+	_beat = _beat + delta if _use >= 1.0 else 0.0
 	for arm: int in 2:
-		var is_needed := not is_on_back() and (arm == side or (hold_id == PropCatalog.HUG and not has_weapon))
+		var is_needed := not is_on_back() and (arm == side or ((hold_id == PropCatalog.HUG or _is_solved()) and not has_weapon))
 		if LET_GO.has(clip_id):
 			is_needed = false
 		elif is_gesturing:
 			# In the arms it stays with the far one while the near one gestures.
 			is_needed = is_needed and hold_id == PropCatalog.HUG and arm == SideRig.FAR and v[SidePose.TWO] < 0.5
 		_weights[arm] = move_toward(_weights[arm], float(is_needed), delta * FREE_PER_SEC)
+		if _is_solved():
+			if _weights[arm] > 0.5:
+				v[SidePose.KF] = 1.0 if arm == SideRig.NEAR else v[SidePose.KF]
+			continue
 		var weight := smoothstep(0.0, 1.0, _weights[arm])
 		if weight <= 0.0:
 			continue
@@ -71,6 +89,41 @@ func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float)
 			v[SidePose.TWO] = lerpf(v[SidePose.TWO], 0.0, weight)
 
 
+# Drawn with real hands in space; the other hand of one with a weapon, and
+# the back, do without.
+func _is_solved() -> bool:
+	return not is_on_back() and not _has_weapon and SideHold.has(id)
+
+
+func get_weight(arm: int) -> float:
+	return smoothstep(0.0, 1.0, _weights[arm])
+
+
+## How it is held in a figure with these joints, or null.
+func solve(frame: SideFrame) -> SideHeld:
+	if not _is_solved():
+		return null
+	var is_hanging := SideHold.get_hold(id, SideHold.CARRIED).is_hanging
+	return SideHeld.new(id, smoothstep(0.0, 1.0, _use), frame, _swing if is_hanging else 0.0, _beat)
+
+
+## What hangs from a hand lags behind it and swings out.
+func swing(frame: SideFrame, travel: float, delta: float) -> void:
+	const PLUMB: float = 52.0
+	const DRAG: float = 3.0
+	const PUSH: float = 1.1
+	const FARTHEST: float = 24.0
+	if frame == null or not _is_solved():
+		return
+	var x := frame.local[SideRig.HA + side].x + frame.pose.v[SidePose.X] + travel
+	var speed := 0.0 if _hand_x == INF else clampf((x - _hand_x) / delta, -120.0, 120.0)
+	var push := 0.0 if _hand_x == INF else (speed - _hand_speed) / delta
+	_hand_x = x
+	_hand_speed = speed
+	_swing_speed += (-PLUMB * _swing - DRAG * _swing_speed - PUSH * clampf(push, -400.0, 400.0)) * delta
+	_swing = clampf(_swing + _swing_speed * delta, -FARTHEST, FARTHEST)
+
+
 ## Where it is on the figure: from the prop's own space to the one the figure
 ## is drawn in.
 func get_place(frame: SideFrame, project: Callable) -> Transform2D:
@@ -79,6 +132,8 @@ func get_place(frame: SideFrame, project: Callable) -> Transform2D:
 	const BEFORE_BELLY: float = 15.0
 	const BEHIND_BACK: float = 13.0
 	const BACK_TURN: float = 14.0
+	if frame.held != null:
+		return frame.held.get_place(project)
 	var trunk := frame.trunk
 	var ahead := SideRig.dir(90.0 - trunk.lean, 1.0)
 	var middle := trunk.waist.lerp(trunk.nape, UP_THE_CHEST)
@@ -103,6 +158,8 @@ func paint(brush: SideBrush, s: SideSubject) -> void:
 		return
 	var before := brush.canvas.transform
 	look.is_mirrored = s.face.is_mirrored
+	if s.frame.held != null:
+		s.frame.held.show(look, s.frame.sine, s.frame.cosine)
 	brush.canvas.transform = before * get_place(s.frame, s.project)
 	PropCatalog.paint(id, brush, look)
 	brush.canvas.transform = before
