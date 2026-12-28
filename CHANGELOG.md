@@ -30,6 +30,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- A woman's side lock hangs beside her face again instead of floating above her
+  head.
 - "mũ vương miện" is of gold with pearls, whatever the clothes are.
 - Women's skirts seen from behind cover the seat when the woman sits.
 - Films: an angry character goes red in the face, with one or two small veins,
