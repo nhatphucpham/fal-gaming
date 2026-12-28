@@ -3,7 +3,7 @@ extends RefCounted
 ## The look of the studio: a bright room, pale cool grounds with white
 ## things to press and petrol ink, one tungsten-yellow lamp for what to press
 ## next, and a tally red for filming only. Tracks of the timeline have a
-## colour each. Flat shapes, no outlines; the games keep GameTheme.
+## colour each. Flat shapes, no outlines.
 ## Buttons: the default, `PrimaryButton`, `QuietButton` (no ground until
 ## touched), `PlayButton`,
 ## `ChipButton`, `ChosenChip`, `FieldButton` and `StepButton`;

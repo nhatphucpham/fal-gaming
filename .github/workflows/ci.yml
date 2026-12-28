@@ -126,26 +126,7 @@ jobs:
           GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64"
           "$GODOT" --headless --editor --path "$GITHUB_WORKSPACE" --import
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/smoke_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/battle_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/battle_api_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/skill_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/passive_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/sandbox_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/run_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/run_flow_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/encounter_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/formation_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/synergy_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/formation_battle_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/synergy_ui_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/epiphany_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/boss_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/cutscene_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/audio_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/unit_pose_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/pose_animator_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/pose_cast_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/pose_stone_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/voice_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/screenplay_draft_test.gd
@@ -165,24 +146,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/perf_budget_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/idle_frames_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/app_lifecycle_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_squad_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_fuzz_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_query_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_incident_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_vision_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_roster_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_world_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_site_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_objective_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_screen_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_screen_sync_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_screen_input_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_brain_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_feel_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/tactics_touch_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/mesh_canvas_test.gd
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/muster_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --quit-after 60
       - name: Install a virtual display
         run: |

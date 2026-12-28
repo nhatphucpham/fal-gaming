@@ -1,9 +1,9 @@
 class_name StageSkills
 extends RefCounted
 ## The skill looks a screenplay may use: those of the tactics leaders
-## (Data/Tactics/Looks), by tactics skill id.
+## (Data/SkillLooks), by tactics skill id.
 
-const LOOKS_PATH: String = "res://Data/Tactics/Looks/skill_looks.tres"
+const LOOKS_PATH: String = "res://Data/SkillLooks/skill_looks.tres"
 ## The stage effect added when a skill lands; one, or they hide who is hit.
 const EXTRA_EFFECTS: Dictionary[StringName, Array] = {
 	&"tactics_skill.fire_rain": [&"fx.explosion"], &"tactics_skill.chain_arrows": [&"fx.hit"],
@@ -12,12 +12,12 @@ const EXTRA_EFFECTS: Dictionary[StringName, Array] = {
 ## Skills that strengthen the one who casts them.
 const ON_CASTER: Array[StringName] = [&"tactics_skill.blood_oath", &"tactics_skill.rally_banner"]
 
-static var _looks: TacticsSkillLookSet
+static var _looks: SkillLookSet
 
 
-static func get_look(skill_id: StringName) -> TacticsSkillLook:
+static func get_look(skill_id: StringName) -> SkillLook:
 	if _looks == null:
-		_looks = load(LOOKS_PATH) as TacticsSkillLookSet
+		_looks = load(LOOKS_PATH) as SkillLookSet
 	return _looks.get_look(skill_id)
 
 

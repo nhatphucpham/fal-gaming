@@ -102,7 +102,7 @@ After building, run the editor import, `Tests/smoke_test.gd`,
 `Tests/tactics_screen_input_test.gd`, `Tests/tactics_brain_test.gd`,
 `Tests/tactics_feel_test.gd`, `Tests/mesh_canvas_test.gd`) and `Tests/muster_test.gd` as shown in the
 README. Tests that touch the
-settings file point `RunSettings.path` at `user://settings_test.json`, so
+settings file point `AppSettings.path` at `user://settings_test.json`, so
 the player's mute and preparation time are left alone.
 The run test checks the rules of a run (`RunState`, the shop, merges, the
 save) without any screen; the run flow test plays stage 1 through the real

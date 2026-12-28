@@ -56,7 +56,7 @@ func _test_boot() -> void:
 		if not is_instance_valid(boot):
 			break
 	_check(not is_instance_valid(boot), "the loading screen leaves")
-	_check(current_scene != null and current_scene.get(&"current_screen") is StudioScreen, "and the studio is there")
+	_check(current_scene != null and current_scene.get(&"studio") is StudioScreen, "and the studio is there")
 	if current_scene != null:
 		current_scene.queue_free()
 	await process_frame

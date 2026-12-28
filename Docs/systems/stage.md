@@ -34,7 +34,7 @@ does not use the battle simulation.
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
 - `stage_movie.tscn` is the scene Movie Maker films.
 - Depends on: [Screenplay](screenplay.md), [Board](board.md) (shared redraw steps),
-  [Side rig](side_rig.md), [Beasts](beasts.md), [Tactics screen](tactics_screen.md) (`TacticsSkillFx`),
+  [Side rig](side_rig.md), [Beasts](beasts.md), [Tactics screen](tactics_screen.md) (`SkillFx`),
   [Audio](audio.md), [Voice](voice.md).
 
 ## Behaviour

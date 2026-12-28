@@ -1,13 +1,11 @@
 class_name StudioScreen
 extends Control
-## The studio, the first screen: a film on the picture, its scenes and
+## The studio, the app's only screen: a film on the picture, its scenes and
 ## tracks on a timeline below, and the commands of the studio. On a tall
 ## window the commands are a bar at the bottom, on a wide one a rail on the
 ## left with the list of scenes on the right, until the writer drags them
 ## elsewhere (StudioDesk). Characters are dragged on the picture
-## (StageHands). The games built on this engine are behind the gamepad.
-
-signal games_requested()
+## (StageHands).
 
 const MARGIN: int = 16
 const MAX_PROBLEMS: int = 4
@@ -473,12 +471,6 @@ func _say_coming() -> void:
 		_say(tr("STUDIO_COMING"))
 
 
-func _open_games() -> void:
-	# Its music ends here, not after the next screen has begun its own.
-	stage.rewind()
-	games_requested.emit()
-
-
 func _pause() -> void:
 	_plays_next = false
 	stage.pause()
@@ -503,7 +495,7 @@ func _make_header() -> HBoxContainer:
 	_undo_button = StudioKit.make_icon_button(&"undo", "STUDIO_UNDO", undo)
 	_undo_button.visible = false
 	return StudioKit.make_row([
-		_title_button, _undo_button, _ratio_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new), StudioKit.make_icon_button(&"games", "STUDIO_GAMES", _open_games),
+		_title_button, _undo_button, _ratio_button, StudioKit.make_icon_button(&"add", "STUDIO_NEW", _create_new),
 	])
 
 

@@ -19,14 +19,7 @@ const FADE_SEC: float = 0.006
 
 ## Sound id -> [builder method, length in seconds, volume_db].
 const EFFECTS: Dictionary = {
-	&"ui_tap": [&"_ui_tap", 0.06, -6.0],
 	&"coin": [&"_coin", 0.22, -4.0],
-	&"card_flip": [&"_card_flip", 0.09, -8.0],
-	&"buy": [&"_buy", 0.16, -4.0],
-	&"sell": [&"_sell", 0.2, -4.0],
-	&"merge": [&"_merge", 0.42, -2.0],
-	&"level_up": [&"_level_up", 0.55, -2.0],
-	&"timer_tick": [&"_timer_tick", 0.05, -6.0],
 	&"battle_drum": [&"_battle_drum", 0.7, 0.0],
 	&"hit_light": [&"_hit_light", 0.08, -9.0],
 	&"hit_heavy": [&"_hit_heavy", 0.16, -6.0],
@@ -36,18 +29,12 @@ const EFFECTS: Dictionary = {
 	&"block": [&"_block", 0.22, -6.0],
 	&"charge": [&"_charge", 0.42, -5.0],
 	&"death": [&"_death", 0.4, -6.0],
-	&"formation_on": [&"_formation_on", 0.45, -5.0],
-	&"formation_break": [&"_formation_break", 0.3, -5.0],
 	&"petrify": [&"_petrify", 0.6, -2.0],
 	&"win": [&"_win", 1.0, -2.0],
 	&"lose": [&"_lose", 0.95, -2.0],
 	&"epiphany": [&"_epiphany", 1.2, -2.0],
-	&"text_blip": [&"_text_blip", 0.03, -12.0],
 	&"site_heal": [&"_site_heal", 0.6, -6.0],
-	&"site_fire": [&"_site_fire", 0.55, -6.0],
-	&"capture": [&"_capture", 0.6, -4.0],
 	&"war_horn": [&"_war_horn", 1.0, -5.0],
-	&"cart": [&"_cart", 0.45, -8.0],
 	&"swing": [&"_swing", 0.2, -8.0],
 	&"clash": [&"_clash", 0.55, -5.0],
 	&"sword_draw": [&"_sword_draw", 0.5, -9.0],
@@ -64,9 +51,6 @@ const EFFECTS: Dictionary = {
 ## Alias id -> [effect id it plays, volume_db]: the same file at another
 ## level (the tactics fog and weather reuse effects).
 const ALIASES: Dictionary = {
-	&"fog_reveal": [&"spell", -18.0],
-	&"ambush": [&"petrify", -3.0],
-	&"weather_turn": [&"epiphany", -10.0],
 }
 ## Recorded id -> volume_db: animals, cut from free recordings. Where each
 ## is from: Docs/systems/audio.md.
@@ -189,43 +173,9 @@ func _normalise(buffer: PackedFloat32Array) -> PackedFloat32Array:
 
 # --- Effects -------------------------------------------------------------
 
-func _ui_tap(b: PackedFloat32Array) -> void:
-	_tone(b, 0.0, 0.06, 1300.0, 1.0, 70.0, 1100.0)
-
-
 func _coin(b: PackedFloat32Array) -> void:
 	_tone(b, 0.0, 0.08, 1568.0, 0.8, 30.0, -1.0, [[2.0, 0.3]])
 	_tone(b, 0.06, 0.16, 2093.0, 1.0, 22.0, -1.0, [[2.0, 0.25], [3.0, 0.1]])
-
-
-func _card_flip(b: PackedFloat32Array) -> void:
-	_hiss(b, 0.0, 0.09, 1.0, 45.0, 0.3)
-	_tone(b, 0.0, 0.05, 500.0, 0.3, 60.0, 900.0)
-
-
-func _buy(b: PackedFloat32Array) -> void:
-	_tone(b, 0.0, 0.07, 660.0, 0.9, 25.0, -1.0, [[2.0, 0.2]])
-	_tone(b, 0.07, 0.09, 990.0, 1.0, 22.0, -1.0, [[2.0, 0.2]])
-
-
-func _sell(b: PackedFloat32Array) -> void:
-	_tone(b, 0.0, 0.2, 1760.0, 0.8, 18.0, 1175.0, [[2.0, 0.2]])
-	_hiss(b, 0.0, 0.05, 0.25, 60.0, 0.1)
-
-
-func _merge(b: PackedFloat32Array) -> void:
-	for step: int in 3:
-		_tone(b, step * 0.08, 0.3, PENTATONIC[[0, 2, 5][step]] * 2.0, 0.8, 9.0, -1.0, [[2.0, 0.3], [3.0, 0.1]])
-	_hiss(b, 0.2, 0.2, 0.15, 20.0, 0.0)
-
-
-func _level_up(b: PackedFloat32Array) -> void:
-	for step: int in 4:
-		_tone(b, step * 0.09, 0.28, [392.0, 523.25, 659.25, 783.99][step], 0.8, 8.0, -1.0, [[2.0, 0.35]])
-
-
-func _timer_tick(b: PackedFloat32Array) -> void:
-	_tone(b, 0.0, 0.05, 950.0, 1.0, 90.0, 800.0, [[2.7, 0.3]])
 
 
 func _battle_drum(b: PackedFloat32Array) -> void:
@@ -276,48 +226,16 @@ func _death(b: PackedFloat32Array) -> void:
 	_hiss(b, 0.05, 0.3, 0.3, 10.0, 0.7)
 
 
-func _formation_on(b: PackedFloat32Array) -> void:
-	for pair: Array in [[523.25, 0.0], [659.25, 0.04], [783.99, 0.08]]:
-		_tone(b, pair[1], 0.37, pair[0], 0.6, 7.0, -1.0, [[2.0, 0.25], [4.0, 0.08]])
-
-
-func _formation_break(b: PackedFloat32Array) -> void:
-	_hiss(b, 0.0, 0.3, 1.0, 14.0, 0.2)
-	_tone(b, 0.0, 0.3, 700.0, 0.5, 10.0, 260.0, [[1.41, 0.4]])
-
-
 # A village heals, a shrine answers: a soft rising chime.
 func _site_heal(b: PackedFloat32Array) -> void:
 	for pair: Array in [[587.33, 0.0], [739.99, 0.08], [880.0, 0.16]]:
 		_tone(b, pair[1], 0.44, pair[0], 0.5, 6.0, -1.0, [[2.0, 0.3], [3.0, 0.08]], 0.02)
 
 
-# A village burns: a crackling rush of flame.
-func _site_fire(b: PackedFloat32Array) -> void:
-	_hiss(b, 0.0, 0.55, 0.9, 5.0, 0.55)
-	for pop: int in 6:
-		_hiss(b, 0.05 + pop * 0.07, 0.03, 0.7, 90.0, 0.1)
-	_tone(b, 0.0, 0.5, 140.0, 0.4, 5.0, 90.0)
-
-
-# A site taken: a drum hit, then a bright fifth.
-func _capture(b: PackedFloat32Array) -> void:
-	_tone(b, 0.0, 0.3, 95.0, 1.0, 10.0, 55.0, [[1.5, 0.3]])
-	_hiss(b, 0.0, 0.1, 0.4, 30.0, 0.6)
-	_tone(b, 0.14, 0.42, 392.0, 0.5, 6.0, -1.0, [[1.5, 0.45], [2.0, 0.2]])
-
-
 # The enemy's horn: a low brassy call, rising at the end.
 func _war_horn(b: PackedFloat32Array) -> void:
 	_tone(b, 0.0, 0.62, 146.83, 0.8, 1.6, 150.0, [[2.0, 0.6], [3.0, 0.4], [4.0, 0.2]], 0.08)
 	_tone(b, 0.55, 0.45, 196.0, 0.8, 3.0, 200.0, [[2.0, 0.6], [3.0, 0.35]], 0.05)
-
-
-# The supply cart: wooden wheels knocking.
-func _cart(b: PackedFloat32Array) -> void:
-	for knock: int in 4:
-		_tone(b, knock * 0.1, 0.07, 240.0 - knock * 15.0, 0.7, 45.0, 180.0)
-		_hiss(b, knock * 0.1, 0.04, 0.3, 70.0, 0.5)
 
 
 func _petrify(b: PackedFloat32Array) -> void:
@@ -345,10 +263,6 @@ func _epiphany(b: PackedFloat32Array) -> void:
 		_tone(b, 0.0, 1.2, pair[0], pair[1], 2.5, pair[0] * 0.99)
 	for step: int in 5:
 		_tone(b, 0.25 + step * 0.12, 0.5, PENTATONIC[step + 2] * 2.0, 0.18, 6.0)
-
-
-func _text_blip(b: PackedFloat32Array) -> void:
-	_tone(b, 0.0, 0.03, 760.0, 1.0, 90.0)
 
 
 # --- Stage effects (Docs/systems/stage.md) ---------------------------------

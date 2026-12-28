@@ -14,7 +14,7 @@ on events; the simulation never does, and nothing ever waits for a sound.
   `Tools/make_sfx.gd` (the generator).
 - Data: `Data/Audio/sounds.tres` (`SoundBank`, in the catalog as
   `sounds`), `Assets/Sfx/*.wav`.
-- Depends on: `RunSettings` (mute in `user://settings.json`).
+- Depends on: `AppSettings` (mute in `user://settings.json`).
 
 ## Data
 
