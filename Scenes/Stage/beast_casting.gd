@@ -80,6 +80,9 @@ static func find_move(action_id: StringName, actor: ScreenplayActor) -> SideMove
 	move.seconds = SHOWN_SEC.get(clip_id, keys.total_frames / CreatureRig.FPS)
 	if _BLOWS.has(action_id) or action_id == &"act.pounce":
 		move.impacts = [keys.get_hit_frame() / CreatureRig.FPS]
+	# A leap is never broken off.
+	move.guard_sec = move.seconds
+	move.home_sec = move.seconds
 	return move
 
 
