@@ -177,8 +177,8 @@ the studio or filmed to an MP4. It decides nothing about a story.
 - A crowd stands all over that ground, in the lanes of `StageCrowd.LANES` and
   a little off them. The farther a lane, the smaller its people and the
   greyer and darker they are (`crowd_haze.gdshader`), except on a plain
-  ground. Each lane has a
-  cover, where a disaster paints the water its people stand in.
+  ground. A disaster gives each lane a cover (`add_covers`), where it paints
+  the water its people stand in.
 - A crowd is chance with a seed: everyone's walks, stops and gestures come
   from dice of their own and depend on the time alone, so a film and a jump
   into it show the same people at the same places. Named before anything else
