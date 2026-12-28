@@ -15,7 +15,7 @@ enum {
 	BOOT, BOOT_DARK, BOOT_LIGHT, BOOT_FAR, BOOT_FAR_DARK, SHOE, SHOE_DARK, SHOE_FAR, SHOE_MID, SHOE_MID_DARK, SOLE, SOLE_FAR,
 	SASH, SASH_DARK, SASH_SHADE, SASH_FAR, SASH_FOLD, HAIR, HAIR_LIGHT, IRIS, STEEL, STEEL_DARK, WOOD, RIBBON,
 	SKIN_LIGHT, SKIN_MID, STUBBLE, WRAP, WRAP_DARK, KNOT, BEADS,
-	TRIM, TRIM_LIGHT, LINING, JADE, GUARD, HAT, HAT_DARK, HAT_LIGHT, COUNT,
+	TRIM, TRIM_LIGHT, LINING, JADE, GUARD, HAT, HAT_DARK, HAT_LIGHT, HAIR_ACCENT, COUNT,
 }
 
 const INK := Color("21162b")
@@ -175,6 +175,7 @@ func _init(outfit: SideLook.Outfit = SideLook.Outfit.ROBE) -> void:
 	if outfit == SideLook.Outfit.BARE_CHEST or outfit == SideLook.Outfit.WRAP:
 		preset = preset.merged(_TANNED)
 	dye(preset)
+	colors[HAIR_ACCENT] = colors[HAIR_LIGHT]
 
 
 ## Takes over every colour `table` names, by its use.
@@ -224,6 +225,7 @@ static func add_tones(table: Dictionary, family: Dictionary[int, float], color: 
 func dye_hair(hair: Color) -> void:
 	colors[HAIR] = hair
 	colors[HAIR_LIGHT] = hair.lerp(Color("b9a4d8"), 0.32)
+	colors[HAIR_ACCENT] = colors[HAIR_LIGHT]
 
 
 ## Warm skin has reddish shades; stone and scales have plain ones.

@@ -84,6 +84,8 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 			look.palette.dye(look.costume.accents)
 	if actor.hair_color.a > 0.0:
 		look.palette.dye_hair(actor.hair_color)
+	if look.visage != null and look.visage.hair_accent.a > 0.0 and look.race == SideLook.Race.HUMAN:
+		look.palette.colors[SidePalette.HAIR_ACCENT] = look.visage.hair_accent
 	if actor.skin_color.a > 0.0:
 		look.palette.tint_skin(actor.skin_color)
 	if actor.eye_color.a > 0.0:
@@ -92,7 +94,8 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	return look
 
 
-# A person's own face brings its colours; the script's go over them.
+# A person's own face brings its colours; the script's go over them, but
+# for the second colour of the hair, which stays.
 static func _give_visage(look: SideLook, visage_id: StringName) -> void:
 	look.visage = SideVisage.find(visage_id)
 	if look.visage == null or look.race != SideLook.Race.HUMAN:
@@ -140,7 +143,9 @@ static func _do_hair(look: SideLook, actor: ScreenplayActor, wardrobe: SideWardr
 		var is_modern := look.costume != null and look.costume.is_modern
 		look.hair = wardrobe.outfit_hairs.get(SideLook.Outfit.MODERN if is_modern else look.outfit, look.hair)
 	var is_cropped := look.costume != null and look.costume.is_modern and actor.gender == &"gender.male" and wardrobe.outfit_hairs.get(SideLook.Outfit.MODERN) == null
-	look.wear_hairdo(&"hair.side_part" if actor.hair_id == &"" and is_cropped else actor.hair_id)
+	var own := SideVisage.find(actor.visage_id)
+	var usual: StringName = own.hairdo if own != null else (&"hair.side_part" if is_cropped else &"")
+	look.wear_hairdo(actor.hair_id if actor.hair_id != &"" else usual)
 
 
 static func _put_hat(look: SideLook, actor: ScreenplayActor, wardrobe: SideWardrobe) -> void:

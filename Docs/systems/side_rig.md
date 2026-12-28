@@ -121,7 +121,11 @@ painter, so a new one needs no drawing for each body or view:
   or the trousers the wearer's own skin colour. A body's own clothes of the
   same name, the strong man's `BARE_CHEST`, win over the costume.
 - A hairdo (`SideHairdo`: braids, buns, tails, curls): one of the cuts, with
-  knots, ropes and falls at places on the head. Falls that swing are strands.
+  knots, ropes and falls at places on the head. Falls that swing are strands;
+  one of `PLUMES` parts into tapering ones. `SideHairDetail`s are locks and
+  fine lines laid over the cut, a path for each view; what of them is seen from
+  above are the hairdo's `leaves` and `streak`. `SidePalette.HAIR_ACCENT` is
+  the second colour, of streaks and tips.
 - What is worn (`SideAccessory`), one in each place: `face`, `pin`, `ear`,
   `neck`, `back`. `SideAccessoryPainter` draws it by `SideSpots`, which turns a
   place on the head into one in the picture for every view; a cape is `SideCape`'s.
@@ -190,8 +194,9 @@ is the approved head and must not change. `SideFeatures` draws the numbers.
 
 A person with a face of his own has a `SideVisage` (`SideLook.visage`): the
 set of eyes and brows, bones added to his type's `SideSkull`, a scar, a mole,
-a white streak, and the colours that go with them unless the script says
-others. Moods move it like any face, because it bends the same lines after
+a mark between the brows, the hairdo he wears and the colours that go with
+them, unless the script says others. So he is known in any clothes, and by the
+locks before his face under a hat. Moods move it like any face, because it bends the same lines after
 `SideExpression` is read. Marks are on the near side and turn over with a
 figure that faces left, as clothes and hair do. Without one the head is the
 approved one, pixel for pixel. A new one is an entry in
@@ -467,7 +472,7 @@ Seen from above, a stage of four with a rider costs as much as from the side
 
 ## Known limits
 
-- From above, a face of one's own shows only its colours and hair.
+- From above, a face of one's own shows only its colours and hair, no marks.
 - From above, worn patches on a poor man's cloth are left out.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.

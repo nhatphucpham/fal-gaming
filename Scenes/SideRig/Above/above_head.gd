@@ -35,7 +35,7 @@ const _SHAVED_UP: Array[Vector2] = [Vector2(-112, -60), Vector2(-108, -14), Vect
 const _CURLY: Array[Vector2] = [Vector2(-76, -82), Vector2(-70, -20), Vector2(-60, 10), Vector2(-30, 26), Vector2(0, 30), Vector2(30, 26), Vector2(60, 10), Vector2(70, -20), Vector2(76, -82)]
 const _AFRO: Array[Vector2] = [Vector2(-72, -86), Vector2(-68, -24), Vector2(-56, 14), Vector2(-28, 36), Vector2(0, 40), Vector2(28, 36), Vector2(56, 14), Vector2(68, -24), Vector2(72, -86)]
 const _HAIRLINES: Dictionary[SideHairCut.Kind, Array] = {
-	SideHairCut.Kind.FRINGE: _FRINGE, SideHairCut.Kind.SWEPT: _SWEPT, SideHairCut.Kind.MATTED: _SPIKY, SideHairCut.Kind.PIXIE: _SPIKY, SideHairCut.Kind.PARTED: _PARTED, SideHairCut.Kind.BLUNT: _BLUNT,
+	SideHairCut.Kind.FRINGE: _FRINGE, SideHairCut.Kind.SWEPT: _SWEPT, SideHairCut.Kind.MATTED: _SPIKY, SideHairCut.Kind.PIXIE: _SPIKY, SideHairCut.Kind.PARTED: _PARTED, SideHairCut.Kind.WOLF: _SWEPT, SideHairCut.Kind.BLUNT: _BLUNT,
 	SideHairCut.Kind.CURTAIN: _CURTAIN, SideHairCut.Kind.SIDE_PART: _SIDE_PART, SideHairCut.Kind.QUEUE: _SHAVED_UP, SideHairCut.Kind.CURLY: _CURLY, SideHairCut.Kind.AFRO: _AFRO,
 }
 ## How far a mass of curls stands off the skull, and how wide a curl is.
@@ -336,6 +336,8 @@ func _paint_hairdo(is_over: bool) -> void:
 		_brush.draw(_get_curls(), _s.colors[SidePalette.HAIR].lerp(SidePalette.INK, 0.35))
 	if _hairdo != null and not _has_covering_hat():
 		_hairdo.paint_top(_brush, _s.colors, get_spots(), is_over)
+		if not _s.is_plain:
+			_hairdo.paint_leaves(_brush, _s.colors, get_spots(), is_over)
 
 
 func _get_hairline() -> Array[Vector2]:
@@ -373,6 +375,7 @@ func _paint_hair() -> void:
 	if _s.is_plain:
 		return
 	_paint_gloss(half)
+	_paint_streak(half)
 	_paint_knots()
 
 
@@ -472,6 +475,19 @@ func _paint_gloss(half: Vector3) -> void:
 	if _s.frame.body.head == SideBody.Head.WOMAN and _s.look.hair != SideLook.Hair.BUN and _hairdo == null:
 		var parting := PackedVector3Array([on_ball(Vector2(-4, 44)), on_ball(Vector2(-4, 70)), on_ball(Vector2(180, 80))])
 		_brush.trim(wrap_round(parting, HAIR_AT, half), _s.colors[SidePalette.HAIR].lerp(SidePalette.INK, 0.5), 1.0)
+
+
+func _paint_streak(half: Vector3) -> void:
+	if _hairdo == null or _hairdo.streak.is_empty():
+		return
+	var spots := PackedVector3Array()
+	for turn: Vector2 in _hairdo.streak:
+		spots.append(on_ball(turn))
+	var line := wrap_round(spots, HAIR_AT, half)
+	if line.is_empty():
+		return
+	var wide := func(t: float) -> float: return 1.7 * (1.0 - 0.8 * t * t)
+	_brush.fill(SideBrush.band(line, wide, wide).get_outline(), _s.colors[SidePalette.HAIR_ACCENT])
 
 
 func _has_covering_hat() -> bool:
@@ -578,7 +594,7 @@ func _paint_hairdo_falls(is_wanted: Callable) -> void:
 	for fall: SideHairdo.Fall in _hairdo.falls:
 		if not is_wanted.call(fall.root):
 			continue
-		var from := _place * fall.root - _a.solid.lift(cord[0], 0.0)
+		var from := _place * fall.get_root(_has_covering_hat()) - _a.solid.lift(cord[0], 0.0)
 		var chain := PackedVector3Array()
 		for index: int in cord.size():
 			var t := float(index) / (cord.size() - 1)

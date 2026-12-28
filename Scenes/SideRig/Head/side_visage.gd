@@ -1,8 +1,8 @@
 class_name SideVisage
 extends RefCounted
 ## What makes one person's face his own, whatever his type of head: the set
-## of his eyes and brows, his bones, a scar, a mole, a white lock. Moods move
-## it like any other face. A new one is an entry in `_make_all` and one word
+## of his eyes and brows, his bones, a scar, a mole, and the hair he
+## is known by. Moods move it like any other face. A new one is an entry in `_make_all` and one word
 ## in the vocabulary.
 ## [codeblock]
 ## look.visage = SideVisage.find(&"visage.strategist")
@@ -44,6 +44,18 @@ var calm_bend: float = 1.0
 var cheek := Color.TRANSPARENT
 ## When the script names none.
 var iris := Color.TRANSPARENT
+## The near eye's, when the two are not alike.
+var near_iris := Color.TRANSPARENT
+## Light caught in the lower half of the iris, and a dark rim round it.
+var has_deep_iris: bool = false
+## Single lashes at the outer end of the upper lid.
+var lashes: int = 0
+## Paint on the lid, up to the crease.
+var lid_shade := Color.TRANSPARENT
+## The bone under the eye shows.
+var has_fine_bones: bool = false
+## A flame of three petals between the brows; clear for none.
+var brow_mark := Color.TRANSPARENT
 var skin := Color.TRANSPARENT
 var hair := Color.TRANSPARENT
 
@@ -51,8 +63,9 @@ var hair := Color.TRANSPARENT
 var has_brow_scar: bool = false
 ## Under the near eye.
 var has_mole: bool = false
-## A streak of another colour in the hair, with a loose strand.
-var lock := Color.TRANSPARENT
+## Worn when the script names no other, and the second colour in it.
+var hairdo: StringName = &""
+var hair_accent := Color.TRANSPARENT
 
 static var _all: Dictionary[StringName, SideVisage] = {}
 
@@ -94,7 +107,7 @@ static func _add(visage_id: StringName) -> SideVisage:
 
 
 # Calm, half-closed eyes under heavy sword-shaped brows; a blade once
-# went through one of them, and the hair beside it turned white.
+# went through one of them: that eye is pale, the hair above it white.
 static func _make_strategist(out: SideVisage) -> void:
 	out.jaw = 0.1
 	out.gaunt = 0.2
@@ -109,14 +122,21 @@ static func _make_strategist(out: SideVisage) -> void:
 	out.brow_drop = 0.55
 	out.calm_bend = 0.4
 	out.cheek = Color(SidePalette.BLUSH, 0.06)
-	out.iris = Color("4d7f94")
+	out.iris = Color("3f7f9c")
+	out.near_iris = Color("b9cdd6")
+	out.has_deep_iris = true
+	out.has_crease = true
+	out.lashes = 1
+	out.has_fine_bones = true
 	out.skin = Color("f6cca6")
 	out.has_brow_scar = true
-	out.lock = Color("e9e6ee")
+	out.hair = Color("2b2733")
+	out.hairdo = &"hair.wolf"
+	out.hair_accent = Color("f0edf4")
 
 
-# Long eyes that rise to the temples, drawn out in red; thin high brows and
-# a mole that looks like a tear.
+# Long eyes that rise to the temples, drawn out in red; thin high brows, a
+# flame between them and a mole that looks like a tear.
 static func _make_phoenix(out: SideVisage) -> void:
 	out.nose = -0.25
 	out.gaunt = 0.15
@@ -131,7 +151,13 @@ static func _make_phoenix(out: SideVisage) -> void:
 	out.brow_color = Color("4a2230")
 	out.lip_color = Color("c23a44")
 	out.calm_bend = 0.7
-	out.iris = Color("c98a1e")
+	out.iris = Color("c9851a")
+	out.has_deep_iris = true
+	out.lashes = 3
+	out.lid_shade = Color("e88a72", 0.55)
+	out.brow_mark = Color("d8343c")
 	out.skin = Color("fbdcc4")
 	out.hair = Color("4a2233")
 	out.has_mole = true
+	out.hairdo = &"hair.phoenix"
+	out.hair_accent = Color("f0702c")

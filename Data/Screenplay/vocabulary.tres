@@ -665,7 +665,9 @@ hairs = Dictionary[String, StringName]({
 "búi hai bên": &"hair.double_bun",
 "đuôi sam": &"hair.queue",
 "đuôi phượng": &"hair.phoenix",
-"buộc cao": &"hair.phoenix"
+"buộc cao": &"hair.phoenix",
+"sói": &"hair.wolf",
+"bờm sói": &"hair.wolf"
 })
 hats = Dictionary[String, StringName]({
 "không": &"hat.none",
