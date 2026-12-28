@@ -339,14 +339,21 @@ func _test_mood_effects() -> void:
 		stage.open(ScreenplayParser.parse(setting + CAST + LINES))
 		stage.play()
 		var shown: Array[FxShot] = []
+		var reddest := 0.0
+		var face: SideFace
 		while stage.is_playing:
 			stage.advance(STEP_SEC)
+			if stage._cast.has("Lan"):
+				face = (stage._cast["Lan"].puppet as SidePuppet).figure.face
+				reddest = maxf(reddest, face.flush)
 			for shot: FxShot in stage._fx._shots:
 				if not shown.has(shot):
 					shown.append(shot)
 		var ids := shown.map(func(shot: FxShot) -> StringName: return shot.effect.id)
 		_check(ids == ([&"fx.anger", &"fx.gloom", &"fx.gloom"] if setting == "" else []), "lines show a feeling once and not in a row, crying always, unless turned off: %s" % [ids])
 		_check(shown.all(func(shot: FxShot) -> bool: return shot.is_quiet), "and quietly")
+		_check(is_equal_approx(reddest, 1.0 if setting == "" else 0.0), "anger reddens the face, unless turned off: %s" % reddest)
+		_check(face != null and face.flush == 0.0, "which calms down again")
 		if shown.size() == 3:
 			_check(shown[1].get_form(3) != shown[2].get_form(3), "the second time in another form")
 		stage.queue_free()
