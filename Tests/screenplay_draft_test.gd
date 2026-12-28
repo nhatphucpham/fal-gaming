@@ -63,8 +63,8 @@ func _describe(cue: ScreenplayCue) -> Array:
 
 
 # Reads `line`, writes it from scratch and over itself, reads that.
-func _check_line(line: String) -> void:
-	var head := "Nhân vật Lan: nữ, kiếm\nNhân vật Hùng Anh: nam, thương\nNhân vật Ngựa: con ngựa\nNhân vật Hổ: con hổ\nNhân vật Vịt: con vịt\n"
+func _check_line(line: String, lan: String = "nữ, kiếm") -> void:
+	var head := "Nhân vật Lan: " + lan + "\nNhân vật Hùng Anh: nam, thương\nNhân vật Ngựa: con ngựa\nNhân vật Hổ: con hổ\nNhân vật Vịt: con vịt\n"
 	var read := ScreenplayParser.parse(head + line)
 	if not read.is_valid():
 		_check(false, "\"%s\" reads: %s" % [line, read.problems])
@@ -83,9 +83,14 @@ func _test_writer() -> void:
 			for animal: Array in [["Ngựa", &"horse"], ["Hổ", &"tiger"], ["Vịt", &"duck"]]:
 				if ScreenplayBeasts.ANIMAL_ONLY.has(words.actions[phrase]) and ScreenplayBeasts.can_do(animal[1], words.actions[phrase]):
 					doer = animal[0]
-			_check_line("+ %s %s" % [doer, phrase])
-			_check_line("%s %s Hùng Anh" % [doer, phrase])
-			_check_line("%s %s bên trái trong 2.5 giây" % [doer, phrase])
+			# Only a horse is got on, and only by who sits on none.
+			var whom := "Ngựa" if words.actions[phrase] == &"act.mount" else "Hùng Anh"
+			var lan := "nữ, kiếm, cưỡi ngựa" if words.actions[phrase] == &"act.dismount" else "nữ, kiếm"
+			_check_line("+ %s %s" % [doer, phrase], lan)
+			_check_line("%s %s %s" % [doer, phrase, whom], lan)
+			_check_line("%s %s bên trái trong 2.5 giây" % [doer, phrase], lan)
+	_check_line("Lan leo lên dê đá chỗ 30")
+	_check_line("Lan leo qua bức tường bên phải (vui)")
 	for phrase: String in words.skills:
 		_check_line("Lan tung %s vào Hùng Anh" % phrase)
 	for phrase: String in words.moods:

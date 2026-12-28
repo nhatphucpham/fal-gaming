@@ -179,7 +179,7 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 	if cue.hold_id != &"":
 		step["hold"] = _say(_words.prop_holds, cue.hold_id, line)
 	if cue.prop_id != &"":
-		step["prop" if cue.kind == ScreenplayCue.CAMERA else "on"] = _say(_words.props, cue.prop_id, line)
+		step["on" if cue.kind == ScreenplayCue.PROP else "prop"] = _say(_words.props, cue.prop_id, line)
 	if cue.crowd_id != &"":
 		step["people"] = _say(_words.get_crowds(), cue.crowd_id, line)
 	if cue.count > 0:

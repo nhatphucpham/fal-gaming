@@ -21,7 +21,7 @@ static func make(rig: CreatureRig, seen_by: AboveView) -> AboveCreature:
 
 
 ## `rider` sits on it and may be null.
-func paint(_clock: float, _rider: BeastRider = null) -> void:
+func paint(_clock: float, _rider: BeastRider = null, _is_saddled: bool = false) -> void:
 	pass
 
 

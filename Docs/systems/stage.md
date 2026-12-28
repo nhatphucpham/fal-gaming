@@ -101,6 +101,16 @@ the studio or filmed to an MP4. It decides nothing about a story.
   is `StageActions.get_missile`: an arrow, a bolt of light or, from a mage's
   critical, a beam (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
   `đỡ` guards against the next blow only.
+- Climbing (`Move.CLIMB`): `StageClimbs` says which prop an action climbs,
+  where its actor begins and where they are afterwards. The timeline picks the
+  nearest prop of that kind, or has one stand there from the scene's
+  beginning, apart from others (`ScreenplayCue.brings_prop`). In a cellar the
+  figure's shader leaves out what is under the rim (`StagePuppet.show_pit`),
+  and the actor is gone until `act.climb_out`.
+- Getting on a horse makes one actor of two and getting down two of one
+  (`ScreenplayMounts`): the timeline puts the new performer into
+  `ScreenplayCue.becomes`, and the view changes the bodies as the clip ends or
+  begins. The horse left behind keeps its saddle.
 - An action of `StageActions.STRUCK` right after a blow, by who it was aimed
   at, is how that blow is taken: it starts as the last blow lands, instead of
   the usual flinch (`ScreenplayCue.answer_id`). `trúng lưng` turns its actor
@@ -230,7 +240,7 @@ the studio or filmed to an MP4. It decides nothing about a story.
   towards the feet. The bodies turn with
   `SideMotion.view_aim`; animals and riders have no front, so the parser
   refuses those angles for them.
-- A change of angle always cuts. A blow, a skill or something that flies is
+- A change of angle always cuts. A blow, a skill, a climb or something that flies is
   only right from the side: the camera cuts back there and films by itself.
 - A long walk (`act.travel`, `act.travel_run`) takes the stage along:
   `cue.origin_x` is where its middle is by then, and spots, wings and `chỗ`

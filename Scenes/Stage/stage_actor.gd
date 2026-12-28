@@ -109,12 +109,16 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 	if target != null and target != self:
 		face_toward(target.position.x)
 		distance = absf(target.position.x - cue.to_x)
+	if cue.id == &"act.climb_out":
+		place(cue.from_x, -1.0)
 	if cue.move_seconds > 0.0:
 		_start_move(cue)
 	elif cue.to_x != cue.from_x and StageActions.get_move(cue.id) == StageActions.Move.THROWN:
 		face(cue.from_x - cue.to_x)
 		glide(cue.to_x, THROWN_SEC / puppet.move_speed)
 		_is_thrown = true
+	elif cue.climbed_id != &"":
+		face_toward(cue.climbed_x)
 	elif absf(cue.to_x - cue.from_x) > 0.5:
 		glide(cue.to_x, cue.seconds)
 	puppet.perform(cue, distance)
@@ -212,6 +216,14 @@ func set_mood(mood_id: StringName) -> void:
 ## A blow has landed; the face it had comes back after it.
 func show_hurt() -> void:
 	_show_passing(&"mood.hurt")
+
+
+## Looks as `other` did, who was this one until now.
+func take_face(other: StageActor) -> void:
+	set_mood(other._kept_mood)
+	if other.is_speaking():
+		_is_speaking = true
+		puppet.set_speaking(true)
 
 
 ## A change of face alone, looking at `target` when it is free to.

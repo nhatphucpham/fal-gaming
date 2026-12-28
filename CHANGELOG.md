@@ -30,6 +30,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- A woman's side lock hangs beside her face again instead of floating above her
+  head.
 - "mũ vương miện" is of gold with pearls, whatever the clothes are.
 - Women's skirts seen from behind cover the seat when the woman sits.
 - Films: an angry character goes red in the face, with one or two small veins,
@@ -50,6 +52,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- A woman's side lock hangs beside her face again instead of floating above her
+  head.
 - The web page no longer goes back to an older version for a while when two
   changes are merged shortly after one another.
 - The studio takes much less memory, most of all in the browser: the forest,
@@ -67,6 +71,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: people climb. "leo lên tượng" sits a child or a grown-up astride a
+  stone elephant ("leo xuống" gets them down), "leo qua tường" goes over a
+  wall, "chui xuống hầm" and "chui lên" down into a cellar and out of it. What
+  is climbed is the nearest such prop; without one it stands there from the
+  beginning of the scene.
+- Films: "lên ngựa" and "xuống ngựa". Whoever gets on a horse rides it from
+  then on; whoever gets down walks, and the horse waits.
+- Films: three more props: "voi đá", "bức tường" and "cửa hầm".
 - Props can be added without installing the app again: drop a `.falasset` file
   onto the window, or choose it with the button in the library's effects. One
   page shows the thing from every side, opened and in its colours, and in the

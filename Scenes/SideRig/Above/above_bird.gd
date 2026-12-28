@@ -45,7 +45,7 @@ func _init(of_rig: BirdRig) -> void:
 	rig = of_rig
 
 
-func paint(clock: float, _rider: BeastRider = null) -> void:
+func paint(clock: float, _rider: BeastRider = null, _is_saddled: bool = false) -> void:
 	_frame = rig.frame
 	_coat = rig.coat
 	_line = _frame.kind.line * 2.0
