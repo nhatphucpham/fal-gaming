@@ -2,18 +2,16 @@ class_name BootScreen
 extends Control
 ## The first scene: shows how far the tool has loaded, opens Main under
 ## itself and leaves once the first film is ready. It must load fast, so it
-## names nothing of the stage, the studio or the games as a type.
+## names nothing of the stage or the studio as a type.
 
 const MAIN_SCENE: String = "res://Scenes/main.tscn"
 ## What takes time to load, in order, with what to say meanwhile and the
 ## share of the whole each took when measured.
 const STEPS: Array[Array] = [
-	["res://Scenes/Stage/side_puppet.gd", "BOOT_CAST", 0.35],
-	["res://Scenes/Stage/stage_view.gd", "BOOT_STAGE", 0.15],
-	["res://Scenes/Studio/studio_screen.gd", "BOOT_STUDIO", 0.1],
-	["res://Data/catalog.tres", "BOOT_GAMES", 0.05],
-	["res://Scenes/Tactics/tactics_screen.gd", "BOOT_GAMES", 0.15],
-	[MAIN_SCENE, "BOOT_GAMES", 0.15],
+	["res://Scenes/Stage/side_puppet.gd", "BOOT_CAST", 0.45],
+	["res://Scenes/Stage/stage_view.gd", "BOOT_STAGE", 0.25],
+	["res://Scenes/Studio/studio_screen.gd", "BOOT_STUDIO", 0.2],
+	[MAIN_SCENE, "BOOT_STUDIO", 0.05],
 ]
 ## The first film may wait for voices from the network; the studio says so
 ## itself, so the loading screen does not wait longer than this.
@@ -76,7 +74,7 @@ func _show_frame() -> void:
 		await get_tree().process_frame
 
 
-# Main's screens are on a CanvasLayer; this one goes above it.
+# The studio is on a CanvasLayer; this one goes above it.
 func _move_on_top() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 100
@@ -85,7 +83,7 @@ func _move_on_top() -> void:
 
 
 func _wait_for_film(main: Node) -> void:
-	var studio: Object = main.get(&"current_screen")
+	var studio: Object = main.get(&"studio")
 	var deadline := Time.get_ticks_msec() + int(MAX_FILM_WAIT_SEC * 1000.0)
 	while is_instance_valid(studio) and studio.get(&"is_opening") == true and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame

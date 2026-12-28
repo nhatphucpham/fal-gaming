@@ -1,7 +1,7 @@
 class_name StudioForm
 extends StudioSheet
 ## A sheet with fields and, above them, a small stage that shows at once
-## what they say. Subclasses fill `_add_fields`, `_write` and
+## what they say. Subclasses give it the fields and fill `_write` and
 ## `_get_preview`; the form hands the written line to `done`, and only when
 ## the parser has nothing against it.
 
@@ -9,23 +9,22 @@ signal done(line: String)
 
 const PREVIEW_HEIGHT: float = 400.0
 const END_MARGIN_SEC: float = 0.15
-const LABEL_WIDTH: float = 210.0
-const SECONDS: Array[float] = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 8.0]
 
-var words := ScreenplayVocabulary.load_default()
+var fields: StudioFields
 var stage := StageView.new()
 
 var _picture := StagePicture.new(stage)
 var _stage_box := Control.new()
 var _notice := StudioKit.make_label("", &"DimLabel", true)
 var _done_button: PressButton
-var _seconds: Dictionary[String, Variant] = {}
 
 
-func _init(title: String) -> void:
+func _init(title: String, form_fields: StudioFields) -> void:
 	super(title)
-	for seconds: float in SECONDS:
-		_seconds["%s giây" % String.num(seconds, 1)] = seconds
+	fields = form_fields
+	fields.changed.connect(refresh)
+	fields.page_requested.connect(add_child)
+	body.add_child(fields)
 	_stage_box.custom_minimum_size.y = PREVIEW_HEIGHT
 	_stage_box.clip_contents = true
 	stage.theme = StudioTheme.make_film_theme()
@@ -49,8 +48,7 @@ func _exit_tree() -> void:
 
 ## Shows the fields again and plays what they say.
 func refresh() -> void:
-	StudioKit.empty(body)
-	_add_fields()
+	fields.fill()
 	var line := _write()
 	var preview := ScreenplayParser.parse(_get_preview(line))
 	_done_button.disabled = not preview.is_valid()
@@ -64,10 +62,6 @@ func refresh() -> void:
 		stage.play()
 		AppLifecycleService.hold_full_frame_rate(self, true)
 	_picture.visible = stage.timeline != null
-
-
-func _add_fields() -> void:
-	pass
 
 
 ## The line the fields make.
@@ -98,69 +92,3 @@ func _on_stage_input(event: InputEvent) -> void:
 		stage.rewind()
 		stage.play()
 		AppLifecycleService.hold_full_frame_rate(self, true)
-
-
-# --- Fields ---
-
-## A field that opens a sheet of choices; `apply` gets the value.
-func add_choice(label: String, groups: Array[ChoiceSheet.Group], value: Variant, apply: Callable) -> PressButton:
-	var shown := StudioChoices.find_phrase(groups, value)
-	var button := StudioKit.make_field_button(shown if shown != "" else str(value), func() -> void:
-		var sheet := ChoiceSheet.new(label, groups, value)
-		sheet.chosen.connect(func(picked: Variant) -> void:
-			apply.call(picked)
-			refresh())
-		add_child(sheet))
-	_add_field(label, button)
-	return button
-
-
-## A field written with the keyboard.
-func add_text(label: String, value: String, apply: Callable) -> void:
-	var button := StudioKit.make_field_button(value if value != "" else tr("STUDIO_TAP_TO_WRITE"), func() -> void:
-		var editor := ScreenplayEditor.new()
-		editor.text = value
-		editor.heading = tr(label)
-		editor.closed.connect(func(text: String) -> void:
-			apply.call(ScreenplayWriter.clean_text(text))
-			refresh())
-		add_child(editor))
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_add_field(label, button)
-
-
-## A colour of the vocabulary, or the usual one.
-func add_color(label: String, value: Color, apply: Callable) -> void:
-	var choices: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): ScreenplayActor.NO_COLOR}
-	choices.merge(StudioChoices.name_ids(words.colors))
-	if value.a > 0.0 and not choices.values().has(value):
-		choices["#" + value.to_html(false)] = value
-	add_choice(label, [ChoiceSheet.Group.new("", choices)], value, apply)
-
-
-## Seconds, or the thing's own length.
-func add_seconds(value: float, is_optional: bool, apply: Callable) -> void:
-	var choices: Dictionary[String, Variant] = {}
-	if is_optional:
-		choices[tr("STUDIO_USUAL")] = -1.0
-	choices.merge(_seconds)
-	if value > 0.0 and not choices.values().has(value):
-		choices["%s giây" % String.num(value, 1)] = value
-	add_choice("STUDIO_SECONDS", [ChoiceSheet.Group.new("", choices)], value, apply)
-
-
-## Yes or no.
-func add_switch(label: String, is_on: bool, apply: Callable) -> void:
-	# The page is built anew once the switch has finished its own press.
-	body.add_child(StudioKit.make_switch(label, is_on, func(is_now_on: bool) -> void:
-		apply.call(is_now_on)
-		refresh.call_deferred()))
-
-
-func _add_field(label: String, field: Control) -> void:
-	var name_label := StudioKit.make_label(label)
-	name_label.size_flags_horizontal = Control.SIZE_FILL
-	name_label.custom_minimum_size.x = LABEL_WIDTH
-	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_label.size_flags_vertical = Control.SIZE_FILL
-	body.add_child(StudioKit.make_row([name_label, field]))

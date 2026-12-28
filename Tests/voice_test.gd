@@ -164,6 +164,10 @@ func _run() -> void:
 	_check(svc.cache_key("  Xin   chào ") == svc.cache_key("Xin chào"), "whitespace is normalized")
 	_check(svc.cache_key("Xin chào", "A") != svc.cache_key("Xin chào", "B"), "voice is in the key")
 	_check(svc.get_line("   ").error == "empty", "blank line resolves at once")
+	_check(svc.get_problem() == "", "nothing keeps lines from being voiced")
+	svc.api_key = ""
+	_check(svc.get_problem() == "no_key", "a missing key is a problem")
+	svc.api_key = "test-key"
 	_test_key_stability(svc)
 
 	# first request goes to the server, duplicates share it
@@ -303,6 +307,12 @@ func _test_config() -> void:
 	svc.load_config(CONFIG)
 	_check(svc.sample_rate == 24000, "wrong config type keeps the default")
 	_check(svc.cache_limit_mb == 50, "config value is read")
+	svc._auth_failed = true
+	_check(svc.save_api_key(" ab\ncd\n", CONFIG) and not svc._auth_failed, "a new key is kept and tried")
+	var kept := ConfigFile.new()
+	kept.load(CONFIG)
+	_check(kept.get_value("voice", "api_key") == "abcd" and kept.get_value("voice", "cache_limit_mb") == 50, "without line breaks, beside the other settings")
+	_check(OS.has_environment("FALEMAG_TTS_KEY") or svc.api_key == "abcd", "and is used")
 	svc.free()
 
 

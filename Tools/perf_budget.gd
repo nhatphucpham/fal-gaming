@@ -15,14 +15,14 @@ const SECTION_RENDERED: String = "rendered"
 ## Draw calls depend on it: below about half the design size (720 x 1280)
 ## font oversampling rasterizes glyphs so small that they share fewer atlas
 ## textures, so text breaks fewer batches. From this size up the counts are
-## those of the design size, and llvmpipe still draws the title at 60 fps.
+## those of the design size, and llvmpipe still draws the studio at 60 fps.
 const RENDERED_WINDOW: Vector2i = Vector2i(360, 640)
 ## The scenes the probe measures, in order.
-const SCENES: Array[String] = ["studio_idle", "studio_playing", "title", "prep_full", "battle_x1", "battle_x4"]
+const SCENES: Array[String] = ["studio_idle", "studio_playing"]
 ## Numbers the probe emits in every mode.
 const COMMON_METRICS: Array[String] = [
 	"frames", "seconds", "cpu_ms_per_frame", "cpu_percent_of_one_core", "frame_ms_p95", "frame_ms_max",
-	"long_frames", "redraws_per_sec", "nodes", "objects", "static_memory_mb", "rig_meshes",
+	"long_frames", "redraws_per_sec", "nodes", "objects", "static_memory_mb",
 ]
 ## Numbers the probe emits only when it renders.
 const RENDERED_METRICS: Array[String] = [
@@ -30,7 +30,7 @@ const RENDERED_METRICS: Array[String] = [
 ]
 ## Numbers the probe emits headless, on the idle scenes only.
 const HEADLESS_IDLE_METRICS: Array[String] = ["frames_changed_share"]
-const IDLE_SCENES: Array[String] = ["title", "prep_full"]
+const IDLE_SCENES: Array[String] = ["studio_idle"]
 ## Measured but never budgeted: frame times depend on the machine, not on
 ## the change (see Docs/systems/performance.md).
 const UNBUDGETED_METRICS: Array[String] = ["frames", "seconds", "frame_ms_p95", "frame_ms_max", "long_frames"]

@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_test_travel()
 	_test_shots()
 	_test_views()
+	_test_above()
 	_test_hands()
 	_test_form()
 	print("camera_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
@@ -156,6 +157,31 @@ func _test_views() -> void:
 	stage = _play("Hổ đứng sẵn\nMáy quay: cận mắt Hổ\nChờ: 1", 0.5)
 	_check(not stage.is_seen_along(), "an animal's eyes are seen from the side")
 	stage.free()
+
+
+# From above everyone is drawn anew, at their own proportions, and comes back
+# to the side view's drawing.
+func _test_above() -> void:
+	var text := "Lan đứng sẵn bên trái\n+ Hùng đứng sẵn bên phải\n+ Hổ đứng sẵn giữa\nMáy quay: toàn cảnh, từ %s\nChờ: 1\nMáy quay: toàn cảnh, từ bên cạnh\nChờ: 1"
+	for angle: StringName in [&"angle.high", &"angle.top"]:
+		var stage := _play(text % _words.angles.find_key(angle), 0.8)
+		var actors := stage.find_children("*", "StageActor", true, false)
+		_check(actors.size() == 3, "three on the stage")
+		for actor: StageActor in actors:
+			_check(is_equal_approx(actor.puppet.pitch, StageLens.ANGLES[angle].pitch), "%s has the drawing from above" % actor.name)
+			_check(is_equal_approx(absf(actor.puppet.scale.x), absf(actor.puppet.scale.y)), "and it is not squashed: %s" % actor.puppet.scale)
+		_check(Rect2(Vector2.ZERO, stage.size).encloses(stage.get_actor_rect("Lan")), "it is where its frame is")
+		while stage.time < 1.8:
+			stage.advance(STEP_SEC)
+		for actor: StageActor in actors:
+			_check(actor.puppet.pitch == 0.0, "from the side it is the usual one")
+		stage.free()
+	# The drawing itself: shorter than from the side, and as wide.
+	for pitch: float in [40.0, 58.0]:
+		var view := AboveView.new(pitch)
+		var tall := view.project(Vector3.ZERO).y - view.project(Vector3(0.0, 50.0, 0.0)).y
+		_check(tall < 50.0 and tall > 50.0 * cos(deg_to_rad(pitch)) * 0.9, "a height is seen shorter: %.1f" % tall)
+		_check(view.project(Vector3(0.0, 0.0, 20.0)).y > view.project(Vector3.ZERO).y + 8.0, "what is nearer is seen lower")
 
 
 # After a long walk a hand puts people where the picture shows them.

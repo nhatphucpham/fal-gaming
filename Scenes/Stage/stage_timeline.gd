@@ -48,6 +48,9 @@ class Placement:
 
 var cues: Array[ScreenplayCue] = []
 var placements: Array[Placement] = []
+## Steps that take their moment from the blow before them, being struck by it
+## or getting out of its way, and that blow.
+var answers: Dictionary[ScreenplayCue, ScreenplayCue] = {}
 ## The fights by each of their cues.
 var fights: Dictionary[ScreenplayCue, StageFight] = {}
 var total_seconds: float = 0.0
@@ -86,16 +89,18 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 			rested = 0.0
 		elif not cue.is_with_previous:
 			cursor = maxf(cursor, rested)
-		cue.start = previous_start if cue.is_with_previous else cursor
+		cue.start = previous_start + cue.delay if cue.is_with_previous else cursor
 		if _is_answer(cue, previous):
 			previous.answer_id = cue.id
+			answers[cue] = previous
 			cue.start = previous.start + previous.impacts[-1]
 		_plan(cue)
 		cue.origin_x = _origin
 		var fight: StageFight = fights.get(cue)
 		if fight != null:
 			_fit_into(fight, cue, previous, previous_start)
-		if fight == null or not StageFight.is_aside(cue):
+		if not StageFight.is_aside(cue) or fight == null and not cue.is_with_previous:
+			# A sound that comes with a blow does not part it from its answer.
 			previous = cue
 		previous_start = cue.start
 		if fight == null or cue == fight.cues[-1]:
@@ -117,8 +122,10 @@ func _fit_into(fight: StageFight, cue: ScreenplayCue, previous: ScreenplayCue, p
 	var ready := cue.move_seconds + move.guard_sec / speed if move != null else cue.seconds
 	# Steps start in the order of the script: after an effect of the blow it
 	# is too late for a defence.
-	if move != null and fight.is_defence(cue, previous, _play.cast[cue.actor]) and StageFight.get_defence_start(cue, previous, speed) >= previous_start:
+	if move != null and fight.is_defence(cue, previous, _play.cast[cue.actor]) and StageFight.is_in_time(cue, previous, speed, previous_start):
 		StageFight.defend(cue, previous, speed, home)
+		if cue.delay <= 0.0:
+			answers[cue] = previous
 	elif cue != fight.cues[0] and not cue.is_with_previous and not _is_answer(cue, previous):
 		cue.start = fight.find_start(cue, previous_start)
 	if cue.asked_seconds > 0.0:
@@ -133,9 +140,10 @@ func _fit_into(fight: StageFight, cue: ScreenplayCue, previous: ScreenplayCue, p
 	fight.note(cue, speed, home, home if StageFight.is_strike(cue) else ready)
 
 
-# Who is hit and then said to be struck is struck by that blow.
+# Who is hit and then said to be struck is struck by that blow, at that
+# moment, unless the script gives the moment.
 static func _is_answer(cue: ScreenplayCue, blow: ScreenplayCue) -> bool:
-	return blow != null and cue.kind == ScreenplayCue.ACT and blow.kind == ScreenplayCue.ACT and not blow.impacts.is_empty() \
+	return blow != null and cue.delay <= 0.0 and cue.kind == ScreenplayCue.ACT and blow.kind == ScreenplayCue.ACT and not blow.impacts.is_empty() \
 			and cue.actor == blow.target and StageActions.STRUCK.has(cue.id)
 
 

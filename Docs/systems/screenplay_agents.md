@@ -14,7 +14,7 @@ scripts.
   `ScreenplayJsonWriter` (text to JSON); `ScreenplayTemplates`;
   `ScreenplayCatalog` (words and JSON Schema); `ScreenplayAgentKit` (the files
   and the `.zip`).
-- Pages: `TemplateSheet` ("Mẫu"), `ImportSheet` ("Nhập JSON"), `AgentSheet`
+- Pages: `HomePage` (with the templates), `ImportSheet` ("Nhập JSON"), `AgentSheet`
   ("Cho agent"); `TextFiles` opens and saves files on every platform.
 - MCP: `Tools/mcp_server.py` answers the agent and runs
   `Tools/agent_bridge.gd` in Godot once for each call. To film, it runs
@@ -138,7 +138,7 @@ without marks, digits, `_` and `-`, so that it stays in the studio's folder.
 | `ScreenplayTemplates.list()`, `find(id)` | static methods | `Template`: `id`, `title`, `about`, `text` |
 | `ScreenplayCatalog.describe(tables)`, `make_schema()` | static methods | The words; the JSON Schema |
 | `ScreenplayAgentKit.make_files()`, `make_guide()`, `make_zip()` | static methods | The kit |
-| `TemplateSheet`, `ImportSheet` | pages | Signal `chosen(text)`: always the text form |
+| `HomePage`, `ImportSheet` | pages | Signals `template_picked(text)`, `chosen(text)`: always the text form |
 
 ## How to extend
 

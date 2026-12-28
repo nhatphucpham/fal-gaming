@@ -7,6 +7,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ## Unreleased
 
+### Removed
+
+- The games ("Trò chơi": the auto battle, "Chiến Dịch" and the sandbox) are
+  gone. The app is the film studio only, and smaller to download.
+
 ### Added
 
 - Films can be shot from every side. "Máy quay: cận mắt Lan, từ trước mặt,
@@ -16,9 +21,37 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   "kéo ra", "lia trái", "lia phải", "ngước lên", "hạ xuống", "đi theo", "lướt
   tới", "cầm tay"). "cắt thẳng", "phóng 1.3" and "lệch 10 -5" set the rest.
   JSON has a key for each, and so has the form of a camera step.
+- From above ("từ trên cao", "từ trên trời") people, animals, birds and
+  riders have drawings of their own: the crown of the head, the shoulders, the
+  back.
 - "đi dọc đường" and "chạy dọc đường": a long walk with the camera beside,
   behind, before or above, which goes on when only the shot changes.
 - A template that shows every way to film: "Camera angles".
+- Xưởng phim has a new layout. On the left a library with pictures: ready
+  scenes, characters, places, effects and shots, words, sounds, and the script
+  beside the film. Tap something to put it into the film, or drag it onto the
+  picture or the timeline. On the right everything about what is chosen: a
+  character's actions as pictures and their place, a line's words and feeling,
+  the scene. On a phone the tabs are at the bottom and open over the timeline.
+- Tap a character in the picture to choose them: turn them, give them a line,
+  change their look, take them out of the scene. A step can be split, copied
+  and removed. The picture can be zoomed.
+- "Làm lại" (redo), beside undo.
+- A first page with new films in any frame, your films with their pictures,
+  the latest first, and templates. The film worked on last opens at the start.
+- Xưởng phim: the timeline is worked on by hand. Drag its ruler to see any
+  moment, zoom with the magnifiers or two fingers. Drag a line, action, effect,
+  sound or pause to another moment, its right edge to make it longer or
+  shorter, a scene between others, and anything off the timeline to remove it.
+  Lines up to the ruler show the time it is held at. All of it is written into
+  the script and can be undone.
+- Scripts: "+1.5 Âm thanh: sấm" starts 1.5 seconds after the line before it
+  does ("delay" in JSON).
+- Xưởng phim: "Cài đặt", at the top, where the key of the voice service is
+  pasted and tried at any time, not only when a line is silent.
+- Xưởng phim: when lines are silent, the studio says why. A tap there opens
+  "Cài đặt", where the key of the voice service is entered once per device,
+  in the browser as in the installed version.
 - Films: characters have 29 faces instead of 13, clearly different and
   drawn for every kind of person, young and old: also laughing, gentle, moved,
   proud, playful, hateful, disgusted, resolved, doubting, thinking, dazed,
@@ -358,6 +391,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Xưởng phim: characters are heard when they speak on the page of characters,
+  which was always silent.
 - The title on a film's poster no longer drops over the characters' legs when the
   picture changes size.
 - Shop cards: a long unit name ("Trường Thương Vệ", "Phong Pháp Sư") no

@@ -248,11 +248,11 @@ func _test_kit() -> void:
 
 func _test_pages() -> void:
 	var chosen := [""]
-	var templates := TemplateSheet.new()
-	templates.chosen.connect(func(text: String) -> void: chosen[0] = text)
-	root.add_child(templates)
-	(templates.body.get_node("short_dialogue") as PressButton).pressed.emit()
-	_check(chosen[0] == ScreenplayTemplates.find("short_dialogue").text and templates.is_queued_for_deletion(), "a template is chosen")
+	var home := HomePage.new("")
+	home.template_picked.connect(func(text: String) -> void: chosen[0] = text)
+	root.add_child(home)
+	(home.find_child("short_dialogue", true, false) as PressButton).pressed.emit()
+	_check(chosen[0] == ScreenplayTemplates.find("short_dialogue").text and home.is_queued_for_deletion(), "a template is chosen")
 	var page := ImportSheet.new()
 	page.chosen.connect(func(text: String) -> void: chosen[0] = text)
 	root.add_child(page)

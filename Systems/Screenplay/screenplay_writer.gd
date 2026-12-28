@@ -24,7 +24,7 @@ var _original: String = ""
 static func write_cue(cue: ScreenplayCue, original: String = "") -> String:
 	var writer := ScreenplayWriter.new()
 	writer._original = original
-	return (ScreenplayParser.WITH_PREVIOUS_MARK + " " if cue.is_with_previous else "") + writer._write_cue(cue)
+	return (ScreenplayParser.make_mark(cue.delay) if cue.is_with_previous else "") + writer._write_cue(cue)
 
 
 static func write_actor(actor: ScreenplayActor, original: String = "") -> String:

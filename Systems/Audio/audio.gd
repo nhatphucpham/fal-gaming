@@ -1,13 +1,13 @@
 class_name AudioService
 extends Node
-## The game's sound, as the autoload `Audio`: sound effects by id from a
+## The app's sound, as the autoload `Audio`: sound effects by id from a
 ## pool of players on the Sfx bus, one music loop on the Music bus, and the
 ## mute switch saved in the settings. Presentation code reaches it through
-## Sound's static calls on signals and events; the simulation never does.
+## Sound's static calls.
 ## On the web nothing plays until the first user gesture ([method unlock]),
 ## and nothing here ever waits for audio. See Docs/systems/audio.md.
 ## [codeblock]
-## Sound.play(&"coin")         # from presentation code
+## Sound.play(&"spell")        # from presentation code
 ## Audio.set_muted(true)        # the autoload itself
 ## [/codeblock]
 
@@ -21,15 +21,11 @@ const COOLDOWN_MSEC: int = 40
 const MAX_VOICES_PER_ID: int = 4
 const MUSIC_DB: float = -10.0
 const SFX_DB: float = -3.0
-## Pitch rises by this per battle speed step above 1 (x2, x4).
-const PITCH_PER_SPEED: float = 0.04
 
 ## The service in the tree (the autoload), for Sound's static calls; null
 ## when none is (a --script run without autoloads).
 static var instance: AudioService
 
-## Battle speed (1, 2, 4); the playback sets it, effects pitch up a little.
-var battle_speed: int = 1
 ## False on the web until the first gesture; true elsewhere.
 var is_unlocked: bool = true
 ## True with no sound device (headless runs and CI): nothing is started, so
@@ -87,7 +83,7 @@ func _ready() -> void:
 	is_unlocked = not OS.has_feature("web")
 	# Movie Maker mode also mixes on the dummy driver, into the film.
 	is_silent = AudioServer.get_driver_name() == "Dummy" and not OS.has_feature("movie")
-	set_muted(RunSettings.load_muted())
+	set_muted(AppSettings.load_muted())
 
 
 ## Uses another bank (tests).
@@ -95,7 +91,7 @@ func set_bank(bank: SoundBank) -> void:
 	_bank = bank
 
 
-## Called on the first user gesture (the title's first tap): from then on
+## Called on the first user gesture (the first tap): from then on
 ## sounds play; on the web the browser allows audio only after one.
 func unlock() -> void:
 	if is_unlocked:
@@ -124,7 +120,6 @@ func play(id: StringName, extra_db: float = 0.0) -> void:
 	var player := _players[index]
 	player.stream = sound.stream
 	player.volume_db = sound.volume_db + extra_db
-	player.pitch_scale = 1.0 + PITCH_PER_SPEED * (maxi(battle_speed, 1) - 1)
 	_player_ids[index] = id
 	player.play()
 
@@ -180,7 +175,7 @@ func is_suspended() -> bool:
 ## Flips mute and saves it in the settings.
 func toggle_muted() -> bool:
 	set_muted(not _is_muted)
-	RunSettings.save_muted(_is_muted)
+	AppSettings.save_muted(_is_muted)
 	return _is_muted
 
 

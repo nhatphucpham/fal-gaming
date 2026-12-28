@@ -1,10 +1,9 @@
 class_name MeshCanvas
 extends RefCounted
-## Records flat shapes the way a CanvasItem draws them (the draw_* calls
-## the painters use: TacticsPainter, UnitPainter, IconPainter, the board's
-## and the HUD's own) into one triangle array, then adds it to a canvas
-## item as a single command: a token that took 7 to 12 draw calls (each
-## polygon, polyline and circle its own) costs one. The GL Compatibility
+## Records flat shapes the way a CanvasItem draws them (its draw_* calls)
+## into one triangle array, then adds it to a canvas item as a single
+## command: what took a draw call for each polygon, polyline and circle
+## costs one. The GL Compatibility
 ## renderer batches rects but not polygons, lines or circles, and draw
 ## calls cost most on phones and in WebGL. Lines and outlines are
 ## thick strips with mitred corners; an antialiased one gets a 1-px soft
@@ -12,7 +11,7 @@ extends RefCounted
 ## [codeblock]
 ## func _draw() -> void:
 ## 	var mesh := MeshCanvas.new()
-## 	TacticsPainter.draw_token(mesh, Vector2.ZERO, 0, true, &"class.sword", false)
+## 	mesh.draw_circle(Vector2.ZERO, 8.0, Color.WHITE)
 ## 	mesh.commit(get_canvas_item())
 ## [/codeblock]
 
@@ -114,7 +113,7 @@ func draw_rect(rect: Rect2, color: Color, filled: bool = true, width: float = -1
 
 
 func draw_line(from: Vector2, to: Vector2, color: Color, width: float = -1.0, antialiased: bool = false) -> void:
-	# A straight run needs no mitres: its quads are written directly (battle
+	# A straight run needs no mitres: its quads are written directly (film
 	# effects record many of these a frame).
 	if from.is_equal_approx(to):
 		return

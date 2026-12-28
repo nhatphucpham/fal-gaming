@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_test_scripts()
 	_test_shelf()
 	await _test_viewer()
+	await _test_voices()
 	await _test_changes()
 	await _test_picker()
 	DirAccess.remove_absolute(TEST_SHELF)
@@ -81,6 +82,43 @@ func _test_scripts() -> void:
 		if actor.body_id == &"body.child":
 			_check(not ids.has(&"act.attack") and not ids.has(&"act.skill"), "a child is not shown fighting")
 		_check(ids.has(&"fx.eyes_demon") != actor.is_beast(), "%s changes its eyes only if no animal" % actor.name)
+
+
+# The page is heard without a key or a network, whatever the mood.
+func _test_voices() -> void:
+	var service: VoiceService = root.get_node(^"Voice")
+	var missing: Array[String] = []
+	for sample: ScreenplayActor in _list_samples():
+		for group: ActionPreview.Group in ActionPreview.new(sample).list_groups():
+			for shown: ScreenplayCue in group.cues.values():
+				if shown.kind != ScreenplayCue.SAY:
+					continue
+				var play := ScreenplayParser.parse(ActionPreview.new(sample).write(shown))
+				for cue: ScreenplayCue in play.get_spoken_cues():
+					var stream := service.get_line(cue.text, cue.voice, cue.voice_style).stream
+					if stream == null:
+						missing.append("%s %s" % [sample.name, shown.mood_id])
+	_check(missing.is_empty(), "bundled voices are missing (run Tools/bake_viewer_voices.py): %s" % [missing])
+	var viewer := CharacterViewer.new()
+	root.add_child(viewer)
+	viewer.set_process(false)
+	viewer.show_actor(CharacterSamples.read("Nhân vật Lan: nữ"))
+	viewer.show_cue(_find_line(viewer, &"mood.angry"))
+	_check(viewer.stage._voices.size() == 1 and viewer.stage.is_playing and viewer._status.text == "", "a line is heard on the page")
+	_play_until(viewer, func() -> bool: return viewer.stage._mouth != null)
+	var levels: Array[int] = []
+	for step: int in 30:
+		levels.append(viewer.stage._mouth.get_level(step / 15.0))
+	_check(levels.has(0) and levels.has(3), "the mouth follows a compressed voice: %s" % [levels])
+	viewer.show_actor(CharacterSamples.read("Nhân vật Lan: nữ, giọng Trúc Ly"))
+	_check(viewer.stage._voices.is_empty() and viewer.stage.is_playing and viewer._status.text != "" and viewer._can_mend_voice, "a silent line says why")
+	viewer.show_cue(_find(viewer, &"act.bow"))
+	_check(viewer._status.text == "" and not viewer._can_mend_voice, "another action says nothing of it")
+	viewer.free()
+
+
+func _find_line(viewer: CharacterViewer, mood_id: StringName) -> ScreenplayCue:
+	return viewer._cues.filter(func(cue: ScreenplayCue) -> bool: return cue.kind == ScreenplayCue.SAY and cue.mood_id == mood_id)[0]
 
 
 func _test_viewer() -> void:
@@ -181,7 +219,7 @@ func _test_changes() -> void:
 	await process_frame
 	viewer._open_look()
 	form = viewer.get_child(-1) as ActorForm
-	form._set_body(&"body.child")
+	(form.fields as ActorFields)._set_body(&"body.child")
 	form._finish()
 	_check(viewer.film.get_text() == changed and viewer._status.theme_type_variation == &"ProblemLabel", "who fights in the film cannot become a child")
 	await process_frame
@@ -211,7 +249,7 @@ func _test_changes() -> void:
 	await process_frame
 	viewer.close()
 	await create_timer(0.1).timeout
-	_check(studio.screenplay.cast.size() == 3 and studio._tray.has_names(), "the studio shows the film as changed")
+	_check(studio.screenplay.cast.size() == 3, "the studio shows the film as changed")
 	studio.put_actor(new_name, 25.0)
 	_check(studio.screenplay.is_valid() and studio.source.contains("%s đứng sẵn chỗ 25" % new_name), "and the new character can be put into the picture")
 	studio.undo()

@@ -54,6 +54,7 @@ static func make_schema() -> Dictionary:
 		"zoom": {"type": "number", "minimum": ScreenplayCameraWords.LEAST_ZOOM, "maximum": ScreenplayCameraWords.MOST_ZOOM, "description": "Times as close as the shot usually is, 1 by default"},
 		"shift": {"type": "array", "items": {"type": "number", "minimum": -ScreenplayCameraWords.MOST_SHIFT, "maximum": ScreenplayCameraWords.MOST_SHIFT}, "minItems": 2, "maxItems": 2, "description": "How far beside the camera looks, in hundredths of the frame: [right, down]"},
 		"seconds": seconds, "wait": seconds, "voice": _make_voice(), "color": {"type": "string", "description": "A word of colors, or #rrggbb"}, "together": {"type": "boolean", "description": "Happens at the same time as the step before"},
+		"delay": {"type": "number", "minimum": 0, "maximum": ScreenplayParser.MAX_DELAY_SEC, "description": "With together: starts this many seconds after the step before does"},
 	}
 	var steps: Array[Dictionary] = []
 	for kind: String in ScreenplayJsonReader.STEP_KEYS:

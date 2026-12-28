@@ -261,16 +261,16 @@ func _test_forms() -> void:
 	var taken: Array[String] = ["Lan"]
 	var actor_form := ActorForm.new(actor, "", taken)
 	root.add_child(actor_form)
-	for body_id: StringName in actor_form._get_bodies().values():
-		actor_form._set_body(body_id)
+	for body_id: StringName in (actor_form.fields as ActorFields)._get_bodies().values():
+		(actor_form.fields as ActorFields)._set_body(body_id)
 		actor_form.refresh()
 		_check(not actor_form._done_button.disabled, "a new character may be %s: %s" % [body_id, actor_form._notice.text])
 	for mount_id: StringName in words.mounts.values():
-		actor_form._set_mount(mount_id)
+		(actor_form.fields as ActorFields)._set_mount(mount_id)
 		actor_form.refresh()
 		_check(not actor_form._done_button.disabled, "a new character may ride %s: %s" % [mount_id, actor_form._notice.text])
 	for beast_id: StringName in ScreenplayBeasts.OWN:
-		actor_form._set_beast(beast_id)
+		(actor_form.fields as ActorFields)._set_beast(beast_id)
 		actor_form.refresh()
 		_check(not actor_form._done_button.disabled and actor_form.actor.beast_id == beast_id, "a new character may be a %s: %s" % [beast_id, actor_form._notice.text])
 	_check(StudioChoices.find_phrase(StudioChoices.get_actions(words, actor_form.actor), &"act.bow") == "", "an animal is not offered a bow")

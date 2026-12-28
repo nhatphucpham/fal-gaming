@@ -3,18 +3,26 @@ extends Control
 ## Lays out the studio around its picture: the header on top, what belongs
 ## to the film below the picture, and the panels at whatever side the writer
 ## dragged them to by their PanelGrip. The place and size of each panel are
-## kept by DeskLayout.
+## kept by DeskLayout. On a tall window the library or the inspector takes
+## the place of the timeline while it is open.
 ## [codeblock]
-## desk.set_up(header, picture, [status, tray], transport)
+## desk.set_up(header, picture, [status], transport)
 ## desk.commands = commands
 ## desk.arrange(is_wide, is_expanded)
 ## [/codeblock]
 
 const GAP: int = 12
+## Of a tall window, for the library or the inspector.
+const SHEET_SHARE: float = 0.42
+## Of a wide one, at most.
+const SIDE_SHARE: float = 0.32
 
 var commands: BoxContainer
-var scenes: Control
+var library: Control
+var inspector: Control
 var timeline: FilmTimeline
+var is_library_open: bool = false
+var is_inspector_open: bool = false
 var layout := DeskLayout.load_saved()
 
 var _is_wide: bool = false
@@ -24,10 +32,11 @@ var _middle := HBoxContainer.new()
 var _centre := VBoxContainer.new()
 var _header: Control
 var _transport: Control
-var _scenes_edge := DeskSplitter.new(true)
+var _library_edge := DeskSplitter.new(true)
+var _inspector_edge := DeskSplitter.new(true)
 var _timeline_edge := DeskSplitter.new(false)
 var _zones: DropZones
-## The list's width and the timeline's scale when an edge was pressed.
+## The panel's width and the timeline's scale when an edge was pressed.
 var _width_before: float = 0.0
 var _scale_before: float = 0.0
 
@@ -42,19 +51,21 @@ func _init() -> void:
 	add_child(_rows)
 	_rows.add_child(_middle)
 	_middle.add_child(_centre)
-	_scenes_edge.dragged.connect(_resize_scenes)
+	_library_edge.dragged.connect(_resize_library)
+	_inspector_edge.dragged.connect(_resize_inspector)
 	_timeline_edge.dragged.connect(_resize_timeline)
-	_scenes_edge.pressed.connect(func() -> void: _width_before = scenes.custom_minimum_size.x)
+	_library_edge.pressed.connect(func() -> void: _width_before = library.custom_minimum_size.x)
+	_inspector_edge.pressed.connect(func() -> void: _width_before = inspector.custom_minimum_size.x)
 	_timeline_edge.pressed.connect(func() -> void: _scale_before = _get_timeline_scale())
-	_scenes_edge.released.connect(layout.save)
-	_timeline_edge.released.connect(layout.save)
+	for edge: DeskSplitter in [_library_edge, _inspector_edge, _timeline_edge]:
+		edge.released.connect(layout.save)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for edge: DeskSplitter in [_scenes_edge, _timeline_edge]:
-			if is_instance_valid(edge) and edge.get_parent() == null:
-				edge.free()
+		for control: Variant in [_library_edge, _inspector_edge, _timeline_edge, library, inspector, timeline]:
+			if is_instance_valid(control) and (control as Control).get_parent() == null:
+				(control as Control).free()
 
 
 ## What never moves: `picture` takes the room that is left, `below` stands
@@ -117,19 +128,19 @@ func move_panel(panel: String, side: Side) -> void:
 # outwards, or the other way when `is_inwards`.
 func _get_controls(side: Side, is_inwards: bool) -> Array[Control]:
 	var found: Array[Control] = []
+	if _is_wide and is_library_open and side == layout.get_library_side():
+		library.custom_minimum_size = Vector2(_fit_width(layout.library_width), 0)
+		found.append_array([_library_edge, library])
 	for panel: String in layout.get_panels(_is_wide, side):
-		var control := _get_panel(panel)
-		if control == null:
-			continue
-		if panel == DeskLayout.SCENES:
-			control.custom_minimum_size.x = minf(layout.scenes_width, size.x * 0.45) if size.x > 0.0 else layout.scenes_width
-			found.append(_scenes_edge)
-		elif panel == DeskLayout.TIMELINE:
-			timeline.set_height_scale(_get_timeline_scale())
-			found.append(_timeline_edge)
-		else:
-			commands.vertical = side == SIDE_LEFT or side == SIDE_RIGHT
-		found.append(control)
+		match panel:
+			DeskLayout.INSPECTOR when is_inspector_open:
+				inspector.custom_minimum_size = Vector2(_fit_width(layout.inspector_width), 0)
+				found.append_array([_inspector_edge, inspector])
+			DeskLayout.TIMELINE:
+				found.append_array(_get_timeline())
+			DeskLayout.COMMANDS:
+				commands.vertical = side == SIDE_LEFT or side == SIDE_RIGHT
+				found.append(commands)
 	if is_inwards:
 		found.reverse()
 	for control: Control in found:
@@ -137,12 +148,22 @@ func _get_controls(side: Side, is_inwards: bool) -> Array[Control]:
 	return found
 
 
-func _get_panel(panel: String) -> Control:
-	return {DeskLayout.COMMANDS: commands, DeskLayout.SCENES: scenes, DeskLayout.TIMELINE: timeline}[panel]
+func _fit_width(width: float) -> float:
+	return minf(width, size.x * SIDE_SHARE) if size.x > 0.0 else width
+
+
+# On a tall window, what is open instead of it.
+func _get_timeline() -> Array[Control]:
+	if not _is_wide and (is_library_open or is_inspector_open):
+		var sheet := library if is_library_open else inspector
+		sheet.custom_minimum_size = Vector2(0, roundf(size.y * SHEET_SHARE))
+		return [sheet]
+	timeline.set_height_scale(_get_timeline_scale())
+	return [_timeline_edge, timeline]
 
 
 # Makes `controls` the children of `parent`, in this order. What is in
-# neither row any more (the list, on a tall window) is taken out.
+# neither row any more (a closed panel) is taken out.
 func _put(parent: Container, controls: Array[Control]) -> void:
 	for child: Node in parent.get_children():
 		if not controls.has(child):
@@ -163,9 +184,14 @@ func _get_timeline_scale() -> float:
 	return clampf(layout.timeline_scale, 1.0, maxf(1.0, most))
 
 
-func _resize_scenes(by: Vector2) -> void:
-	var outwards := 1.0 if layout.get_side(true, DeskLayout.SCENES) == SIDE_LEFT else -1.0
-	layout.set_scenes_width(_width_before + by.x * outwards)
+func _resize_library(by: Vector2) -> void:
+	layout.set_library_width(_width_before + by.x * (1.0 if layout.get_library_side() == SIDE_LEFT else -1.0))
+	arrange(_is_wide, _is_expanded)
+
+
+func _resize_inspector(by: Vector2) -> void:
+	var outwards := 1.0 if layout.get_side(true, DeskLayout.INSPECTOR) == SIDE_LEFT else -1.0
+	layout.set_inspector_width(_width_before + by.x * outwards)
 	arrange(_is_wide, _is_expanded)
 
 

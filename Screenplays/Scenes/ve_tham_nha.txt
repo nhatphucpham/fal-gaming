@@ -1,0 +1,12 @@
+Tên: Về thăm nhà
+Nhân vật Liễu Mi: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh
+Nhân vật Ông Bách: ông lão
+Nhân vật Bà Mận: bà lão
+
+Cảnh (Về thăm nhà): làng quê, ngày
+Ông Bách đứng sẵn chỗ 20
++ Bà Mận đứng sẵn chỗ 65
+Liễu Mi vào từ trái tới chỗ -45
+Liễu Mi (xúc động): Cha, mẹ, con đã về.
+Bà Mận (vui): Về là tốt rồi, vào nhà ăn cơm con.
+Chờ: 0.5

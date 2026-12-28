@@ -17,6 +17,7 @@ const MAX_PIXELS: float = 3840.0 * 2160.0
 var stage: StageView
 
 var _viewport := SubViewport.new()
+var _is_held: bool = false
 
 
 func _init(shown: StageView) -> void:
@@ -34,6 +35,16 @@ func _init(shown: StageView) -> void:
 	resized.connect(_fit)
 
 
+## Keeps showing the last picture while the stage changes under it.
+func hold(is_on: bool) -> void:
+	if is_on == _is_held:
+		return
+	_is_held = is_on
+	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED if is_on else SubViewport.UPDATE_WHEN_PARENT_VISIBLE
+	if not is_on:
+		_fit()
+
+
 func _enter_tree() -> void:
 	get_viewport().size_changed.connect(_fit)
 
@@ -47,7 +58,8 @@ func _ready() -> void:
 
 
 func _fit() -> void:
-	if size.x < 1.0 or size.y < 1.0 or not is_inside_tree():
+	# Another size would empty the picture held; it is stretched meanwhile.
+	if _is_held or size.x < 1.0 or size.y < 1.0 or not is_inside_tree():
 		return
 	var shown := size * get_viewport().get_final_transform().get_scale().x
 	var sharpness := minf(SHARPNESS, sqrt(MAX_PIXELS / (shown.x * shown.y)))
