@@ -14,6 +14,8 @@ var look: PropLook
 var x: float = 0.0
 var height: float = 0.0
 var holder: StageActor
+## Open or shut, for what has a lid or a door.
+var is_open: bool = false
 ## What the holder's figure knows of it.
 var carried: SideCarried
 
@@ -48,8 +50,23 @@ func advance(delta: float, now: float) -> void:
 		carried.is_coming = false
 		holder.puppet.carry(carried)
 	look.seconds = now
-	if row.has_glow() and visible:
+	_open(delta)
+	if (row.has_glow() or row.is_restless) and visible:
 		queue_redraw()
+
+
+## At once: the scene begins so.
+func finish_opening() -> void:
+	look.opening = float(is_open)
+	queue_redraw()
+
+
+func _open(delta: float) -> void:
+	if row.open_seconds > 0.0 and look.opening != float(is_open):
+		look.opening = move_toward(look.opening, float(is_open), delta / row.open_seconds)
+		queue_redraw()
+	if carried != null:
+		carried.look.opening = look.opening
 
 
 ## Its origin on the stage, from the side: feet line 0, up is negative.
@@ -74,10 +91,27 @@ func show_in(lens: StageLens) -> void:
 	if lying != look.lying:
 		look.lying = lying
 		queue_redraw()
-	var place := lens.place_figure(spot.x) if is_lying else lens.place(spot.x)
+	_turn_to(lens)
+	# One drawn as it is seen from above is not pressed flat as well.
+	var place := lens.place_figure(spot.x) if is_lying or (look.seen == PropPack.ABOVE and row.pack.views.has(PropPack.ABOVE)) else lens.place(spot.x)
 	transform = place * Transform2D(0.0, Vector2.ONE * SidePuppet.UNIT, 0.0, Vector2(0.0, spot.y))
 	var shown_scale := _get_pixels_per_unit()
 	if shown_scale > _painted_scale * ZOOM_STEP or shown_scale < _painted_scale / ZOOM_STEP:
+		queue_redraw()
+
+
+func _turn_to(lens: StageLens) -> void:
+	if row.pack == null:
+		return
+	var seen := PropPack.SIDE
+	if lens.kind == StageLens.Kind.ABOVE:
+		seen = PropPack.ABOVE
+	elif lens.is_along():
+		seen = &"front" if lens.way < 0.0 else &"behind"
+	elif lens.get_aim(1.0) > 0.0:
+		seen = &"quarter"
+	if seen != look.seen:
+		look.seen = seen
 		queue_redraw()
 
 
@@ -97,7 +131,7 @@ func _draw() -> void:
 	canvas.feather = pixel
 	canvas.tolerance = STRAY_PX * pixel
 	canvas.transform = Transform2D()
-	PropCatalog.paint(id, _brush, look)
+	row.paint.call(_brush, look)
 	if row.has_glow():
 		PropGlow.paint(canvas, row.glow_at, row, look.seconds)
 	canvas.commit(get_canvas_item())

@@ -42,7 +42,8 @@ plays, writes and hands out films. It performs nothing itself (see
   and has the missing ones made; see "Voices, line by line".
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
 - Pages over the desk are `StudioSheet`s: `HomePage` (new films, the ones on
-  this device, which can be deleted there), `ScreenplayBuilder` and its forms.
+  this device, which can be deleted there), `ScreenplayBuilder` and its forms,
+  `PackSheet` and `PackListSheet` (see [Props from files](prop_packs.md)).
 - `CharacterViewer` shows a character and what it can do, changes it and makes
   new ones. `CharacterShelf` keeps the writer's own in `user://characters.txt`,
   one "Nhân vật" line each. `ActionPreview`

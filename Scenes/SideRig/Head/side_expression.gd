@@ -16,6 +16,8 @@ enum Eye { OPEN, SHUT, DOWN, HAPPY, SQUINT, STRAIN, LINE, SPIRAL }
 ## not. SNARL: a lip drawn up. PRESSED: lips held tight. WAVE: unsteady.
 enum Mouth { REST, SPEAK, LAUGH, ROUND, WAIL, TEETH, TREMBLE, GRIN, GRIT, SNARL, PRESSED, WAVE, SHOUT }
 
+## The furthest an eye turns down, for `gaze`.
+const LOWEST_GAZE: float = 1.7
 ## From this pose mood on the figure cries out in its blow.
 const SHOUTING: float = 2.0
 const _CLENCHED: Dictionary[String, float] = {"openness": 0.94, "slant": 0.9, "squint": 0.3, "iris": 0.9, "frown": 1.9, "lift": -0.2, "skew": 0.0, "crease": 0.8, "tilt": 0.0, "bend": -0.7}
@@ -73,6 +75,8 @@ func _init(s: SideSubject, calm_bend: float = 1.0) -> void:
 	is_crying = s.face.is_crying
 	shift = Vector2(s.v[SidePose.GAZE] * 0.5, s.v[SidePose.NOD])
 	gaze += Vector2(s.v[SidePose.LOOK_X] + s.v[SidePose.GAZE] * 0.7, s.v[SidePose.LOOK_Y] + s.v[SidePose.NOD] * 0.4)
+	if s.v[SidePose.WATCH] > 0.0 and SideProps.is_held(s):
+		_watch(SideReading.get_gaze(s.frame), s.v[SidePose.WATCH], maxf(0.0, s.frame.sine))
 	var effort := s.v[SidePose.MOOD]
 	if effort > 0.0:
 		_clench(effort)
@@ -85,6 +89,15 @@ func _init(s: SideSubject, calm_bend: float = 1.0) -> void:
 	if s.v[SidePose.BLUSH] > 0.5 and effort <= 0.0:
 		frown = -0.7
 		bend = 1.0
+
+
+# The upper lid goes down with the eye; from the front, by `front` 1, all of
+# the look down is the lid's to show.
+func _watch(target: Vector2, share: float, front: float) -> void:
+	const SIDE_LID: float = 0.2
+	const FRONT_LID: float = 0.5
+	gaze = gaze.lerp(target, share)
+	openness = minf(openness, 1.0 - lerpf(SIDE_LID, FRONT_LID, front) * share * clampf(gaze.y, 0.0, 1.0))
 
 
 func _clench(effort: float) -> void:

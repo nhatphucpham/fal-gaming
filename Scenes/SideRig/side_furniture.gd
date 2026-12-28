@@ -1,6 +1,6 @@
 class_name SideFurniture
 extends RefCounted
-## A writing desk with paper, ink and brushes, a low tea table with its pot
+## A writing desk with paper, ink and brushes, a low tea table with its pot,
 ## a stool, and a brazier to light. They grow out of the ground with the pose's SET.
 ## [codeblock]
 ## SideFurniture.paint_table(brush, subject)
@@ -45,11 +45,20 @@ static func paint_stool(brush: SideBrush, s: SideSubject) -> void:
 	brush.canvas.transform = before
 
 
+## The teapot alone; `place`: where its foot stands.
+static func paint_pot(brush: SideBrush, place: Transform2D) -> void:
+	const FOOT := Vector2(52.0, -34.4)
+	var before := brush.canvas.transform
+	brush.canvas.transform = before * place.translated_local(-FOOT)
+	_paint_tea(brush, -31.0)
+	brush.canvas.transform = before
+
+
 # Returns the canvas's transform to put back.
 static func _set_up(brush: SideBrush, s: SideSubject) -> Transform2D:
 	var before := brush.canvas.transform
 	var size := SideProps.SIZE * s.frame.body.leg_scale
-	brush.canvas.transform = before * Transform2D(Vector2(size, 0.0), Vector2(0.0, size * s.v[SidePose.SET]), Vector2.ZERO)
+	brush.canvas.transform = before * Transform2D(Vector2(size, 0.0), Vector2(0.0, size * minf(s.v[SidePose.SET], 1.0)), Vector2.ZERO)
 	return before
 
 

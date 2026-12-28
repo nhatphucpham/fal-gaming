@@ -1,32 +1,15 @@
 class_name SideStudyClips
 extends RefCounted
-## What a well-read man does with his hands: reads, writes, fans himself,
+## What a well-read man does with his hands: writes, fans himself,
 ## drinks tea, recites. The keys take the thing in the near hand ("prop",
 ## "use") and the furniture ("table", "set") from SideProps. Loops go on
 ## until something else happens. Any body can play them. Keys as in SideKeys.
 
 const LOOP_FRAMES: Dictionary[StringName, float] = {
-	&"clip.read": 325.0, &"clip.fan": 368.0, &"clip.drink": 328.0, &"clip.recite": 350.0,
+	&"clip.fan": 368.0, &"clip.drink": 328.0, &"clip.recite": 350.0,
 }
 const WRITE: StringName = &"clip.write"
 const CLIPS: Dictionary[StringName, Array] = {
-	&"clip.read": [
-		[20, "io", {"held": 0.6, "x": 0, "sp": 1, "bd": 3, "hd": 9, "hx": 0, "hy": 50, "fx": -3.4, "fy": 0, "gx": 3.8, "gy": 0, "prop": 1, "use": 0, "eyes": 0, "open": 0, "hF": Vector2(15, 4.2), "hB": Vector2(-7.4, 19.8)}, {"aim": 158}],
-		[40, "io", {"bd": 4}],
-		[40, "io", {"bd": 3}],
-		[20, "io", {"hB": Vector2(13.6, 2.4)}],
-		[22, "io", {"hd": 11, "use": 1, "hB": Vector2(10.7, 0.9)}],
-		[1, "l", {"use": 0}],
-		[22, "io", {"hd": 8, "hB": Vector2(-7.4, 19.8)}],
-		[17, "io", {"hd": 14}],
-		[17, "io", {"hd": 7}],
-		[17, "io", {"hd": 14}],
-		[17, "io", {"hd": 7}],
-		[22, "io", {"sp": -1, "hd": -3, "eyes": 1}, {"aim": 156}],
-		[44, "l", {}],
-		[26, "io", {"sp": 1, "hd": 9, "eyes": 0}, {"aim": 158}],
-		[20, "l", {}],
-	],
 	&"clip.fan": [
 		[20, "io", {"held": 0.6, "x": 0, "sp": 1, "bd": 0, "hd": 0, "hx": 0, "hy": 50, "fx": -3.4, "fy": 0, "gx": 3.8, "gy": 0, "prop": 2, "use": 0, "eyes": 0, "open": 0, "hF": Vector2(12.2, 8.2), "hB": Vector2(-7.4, 19.8)}, {"aim": 120}],
 		[18, "l", {}],

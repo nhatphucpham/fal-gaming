@@ -34,7 +34,7 @@ const ON_HORSE: Array[StringName] = [&"act.voice", &"act.graze", &"act.trot", &"
 const NOT_ON_HORSE: Array[StringName] = [
 	&"act.roll", &"act.kneel", &"act.sit", &"act.jump", &"act.hop", &"act.spin", &"act.skip", &"act.trip", &"act.hide", &"act.draw", &"act.huddle", &"act.plead",
 	&"act.sweep", &"act.sneak", &"act.slam", &"act.sweep_staff", &"act.brace", &"act.write", &"act.drink", &"act.turn_back", &"act.turn_front", &"act.face_us", &"act.shy", &"act.back_ache", &"act.pinwheel",
-	&"act.knocked_back", &"act.collapse", &"act.wail",
+	&"act.knocked_back", &"act.collapse", &"act.wail", &"act.kneel_both", &"act.sit_table", &"act.dine",
 ]
 ## However an animal is hurt, it flinches.
 const _HURTS: Array[StringName] = [&"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.wounded"]

@@ -90,6 +90,11 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		# Both hands are the bow's.
 		first.merge({"slung": 1, "hold": 0, "sheathed": 1}, true)
 		return out
+	if SideRestClips.needs_hands(clip_id):
+		first.merge({"slung": 1, "sheathed": 1}, true)
+		if _has_spear:
+			first.merge(SideSpear.STOOD_AWAY, true)
+		return out
 	var is_rest := clip_id == clips[&"clip.stand"]
 	if SideShieldClips.CLIPS.has(clip_id) and not (is_rest and _is_slung):
 		return keys

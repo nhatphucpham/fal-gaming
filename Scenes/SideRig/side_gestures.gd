@@ -135,7 +135,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 	&"clip.turn_side": [[17, "io", {"aim": 0, "turns": 1, "hz": 0}], [1, "l", {"turns": 0}]],
 }
 ## The figure stays in the last pose of these.
-const RESTS: Array[StringName] = [&"clip.kneel", &"clip.fall", &"clip.faint", &"clip.gather", &"clip.knocked_back"]
+const RESTS: Array[StringName] = [&"clip.kneel", &"clip.kneel_both", &"clip.fall", &"clip.faint", &"clip.gather", &"clip.knocked_back"]
 ## Gestures that can be made on one's knees.
 const KNEELING: Array[StringName] = [
 	&"clip.kneel", &"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.raise", &"clip.cheer",
@@ -148,25 +148,67 @@ const SEATED: Array[StringName] = [
 	&"clip.elder_laugh", &"clip.elder_cry", &"clip.cough", &"clip.elder_cough", &"clip.stroke_beard", &"clip.scold",
 	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think",
 ]
-## Hip and feet of the kneeling pose; `y` and the turns stay out of it.
+## Done in every posture: reading.
+const ANYWHERE: Array[StringName] = [&"clip.read", &"clip.child_read", &"clip.read_letter"]
+## What a figure does low down, by posture: the hip and feet of it ("y" and
+## the turns stay out of it), the clips that are made there and take it there,
+## the gestures that can be made there besides ANYWHERE, the clip it rests in,
+## the one that gets it up, and what it plays there instead of another clip.
 const _KNEES: Dictionary[String, float] = {"y": 0, "hy": 26.4, "hx": -1, "fx": -24, "fy": 2, "fa": 62, "gx": 15, "gy": 0, "ga": 0}
-const _BENCH: Dictionary[String, float] = {"y": 0, "hy": 27.8, "hx": -5.47, "fx": 15.3, "fy": 0, "fa": 0, "gx": 19.1, "gy": 0, "ga": 0, "table": 3, "set": 1}
+const _LOW: Dictionary[SideMotion.Posture, Dictionary] = {
+	SideMotion.Posture.KNEELING: {
+		"pose": _KNEES, "own": [&"clip.wounded"], "gestures": KNEELING, "rest": &"clip.kneel", "up": &"clip.rise", "instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl"},
+	},
+	SideMotion.Posture.ON_KNEES: {
+		"pose": {"y": 0, "hy": 25.9, "hx": 0, "fx": -21.3, "fy": 0.8, "fa": 160, "gx": -18.4, "gy": 0.8, "ga": 160},
+		"own": [&"clip.kneel_both"], "gestures": KNEELING, "rest": &"clip.kneel_both", "up": &"clip.rise", "instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl"},
+	},
+	SideMotion.Posture.SEATED: {
+		"pose": {"y": 0, "hy": 27.8, "hx": -5.47, "fx": 15.3, "fy": 0, "fa": 0, "gx": 19.1, "gy": 0, "ga": 0, "table": 3, "set": 1},
+		"own": SideLifeClips.SEATED, "gestures": SEATED, "rest": &"clip.seated", "up": &"clip.get_up", "instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl"},
+	},
+	SideMotion.Posture.AT_TABLE: {
+		"pose": {"y": 0, "hy": 29.8, "hx": -4.0, "fx": 17.0, "fy": 0, "fa": 0, "gx": 22.0, "gy": 0, "ga": 0, "table": 5, "set": 1},
+		"own": [&"clip.sit_table", &"clip.at_table", &"clip.eat_table", &"clip.dine", &"clip.table_drink"], "gestures": SEATED, "rest": &"clip.at_table", "up": &"clip.leave_table",
+		"instead": {&"clip.eat": &"clip.eat_table", &"clip.dine": &"clip.eat_table", &"clip.drink": &"clip.table_drink", &"clip.elder_drink": &"clip.table_drink"},
+	},
+}
 
 
-## The same keys played on one's knees: only what is above the hip moves.
-static func make_kneeling(keys: Array) -> Array:
-	return _keep_low(keys, _KNEES)
-
-
-## The same keys played on a bench.
-static func make_seated(keys: Array) -> Array:
-	return _keep_low(keys, _BENCH)
-
-
-static func _keep_low(keys: Array, low: Dictionary) -> Array:
+## The keys as they are played in `posture`: only what is above the hip moves,
+## unless the clip belongs there.
+static func make_low(clip_id: StringName, keys: Array, posture: SideMotion.Posture) -> Array:
+	if not _LOW.has(posture) or (_LOW[posture]["own"] as Array).has(clip_id):
+		return keys
 	var changed: Array = []
 	for key: Array in keys:
 		var copy := key.duplicate(true)
-		(copy[2] as Dictionary).merge(low, true)
+		(copy[2] as Dictionary).merge(_LOW[posture]["pose"], true)
 		changed.append(copy)
 	return changed
+
+
+## The posture `clip_id` leaves a figure in that was in `posture`.
+static func get_posture(clip_id: StringName, posture: SideMotion.Posture) -> SideMotion.Posture:
+	if clip_id == &"clip.kneel":
+		return SideMotion.Posture.KNEELING
+	for low: SideMotion.Posture in _LOW:
+		if (_LOW[low]["own"] as Array).has(clip_id):
+			return low
+	if _LOW.has(posture) and (ANYWHERE.has(clip_id) or (_LOW[posture]["gestures"] as Array).has(clip_id) or (_LOW[posture]["instead"] as Dictionary).values().has(clip_id)):
+		return posture
+	return SideMotion.Posture.STANDING
+
+
+## What it plays in `posture` when it is asked for `clip_id`.
+static func get_instead(clip_id: StringName, posture: SideMotion.Posture) -> StringName:
+	return _LOW[posture]["instead"].get(clip_id, clip_id) if _LOW.has(posture) else clip_id
+
+
+## Where it goes back to after a gesture in a low `posture`, and how it gets up.
+static func get_rest(posture: SideMotion.Posture) -> StringName:
+	return _LOW[posture]["rest"]
+
+
+static func get_way_up(posture: SideMotion.Posture) -> StringName:
+	return _LOW[posture]["up"]

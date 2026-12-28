@@ -32,7 +32,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		return _hold_through(keys, _LEANING_BROOM)
 	if _WITHOUT_CLIPS.has(clip_id):
 		return keys
-	if _ALONE_CLIPS.has(clip_id):
+	if _ALONE_CLIPS.has(clip_id) or SideRestClips.needs_hands(clip_id):
 		return _hold_through(keys, _STOOD_AWAY)
 	if _TURNING_CLIPS.has(clip_id):
 		return _hold_through(keys, _HANGING)
