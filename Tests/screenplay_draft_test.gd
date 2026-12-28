@@ -58,7 +58,7 @@ func _test_new_words() -> void:
 
 func _describe(cue: ScreenplayCue) -> Array:
 	var style := cue.voice_style
-	return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.spot_id, cue.text, cue.mood_id, cue.voice,
+	return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.element_id, cue.spot_id, cue.text, cue.mood_id, cue.voice,
 		cue.asked_seconds, cue.level_id, cue.transition_id, cue.is_with_previous, cue.count, cue.crowd_id, cue.angle_id, cue.move_id, cue.is_cut, cue.zoom, cue.shift, [style.speed, style.pitch, style.volume, style.effort] if style != null else []]
 
 

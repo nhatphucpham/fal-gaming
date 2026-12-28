@@ -28,7 +28,7 @@ const TURNS: Dictionary[View, StringName] = {View.FRONT: &"act.face_us", View.BA
 ## Animals keep their eyes.
 const EYES_PREFIX: String = "fx.eyes_"
 ## Not strikes, but nothing to see without an opponent.
-const DUELS: Array[StringName] = [&"act.skill", &"act.block", &"act.sword_wave"]
+const DUELS: Array[StringName] = [&"act.skill", &"act.block", &"act.sword_wave", &"act.palm", &"act.chant"]
 const COMING: Array[StringName] = [&"act.appear"]
 
 

@@ -17,7 +17,7 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.shock", &"act.gasp", &"act.grieve", &"act.clutch_head", &"act.collapse", &"act.wail",
 	],
 	"STUDIO_ACTIONS_FIGHT": [
-		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.petrify", &"act.thaw",
+		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.palm", &"act.chant", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.petrify", &"act.thaw",
 	],
 	"STUDIO_ACTIONS_BODY": [
 		&"act.kneel", &"act.sit", &"act.huddle", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
@@ -36,7 +36,7 @@ const EFFECT_GROUPS: Dictionary[String, Array] = {
 		&"fx.lightning", &"fx.ice", &"fx.sigil", &"fx.aura", &"fx.dark_aura", &"fx.orb", &"fx.barrier", &"fx.heal", &"fx.rays", &"fx.petals", &"fx.dissolve", &"fx.ashes",
 	],
 	"STUDIO_ACTIONS_FIGHT": [
-		&"fx.sword_wave", &"fx.slash", &"fx.hit", &"fx.wound", &"fx.sparks", &"fx.glint", &"fx.shockwave", &"fx.quake", &"fx.dust", &"fx.kicked_dust", &"fx.splash",
+		&"fx.sword_wave", &"fx.palm", &"fx.heaven", &"fx.slash", &"fx.hit", &"fx.wound", &"fx.sparks", &"fx.glint", &"fx.shockwave", &"fx.quake", &"fx.dust", &"fx.kicked_dust", &"fx.splash",
 	],
 	"STUDIO_EFFECTS_DISASTER": [&"fx.house_fire", &"fx.forest_fire", &"fx.tide", &"fx.flood", &"fx.tsunami", &"fx.earthquake", &"fx.landslide", &"fx.calm_down"],
 	"STUDIO_EFFECTS_EYES": [

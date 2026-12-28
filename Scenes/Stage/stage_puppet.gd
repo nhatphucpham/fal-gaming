@@ -225,6 +225,16 @@ func get_launch() -> Vector2:
 	return Vector2(0.0, get_chest_y())
 
 
+## The hand itself, whatever it holds.
+func get_palm() -> Vector2:
+	return get_launch()
+
+
+## The way the blade went on its latest cut; null for who has none.
+func get_swing() -> BladeSwing:
+	return null
+
+
 ## One step of `delta` seconds, standing at `x` on the stage.
 func advance(_delta: float, _x: float) -> void:
 	pass

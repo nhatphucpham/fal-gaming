@@ -294,6 +294,14 @@ func _get_place(joint: int) -> Vector2:
 	return Vector2(seen.x, seen.y / cos(deg_to_rad(pitch)))
 
 
+func get_palm() -> Vector2:
+	return _get_place(SideRig.HA_B)
+
+
+func get_swing() -> BladeSwing:
+	return BladeSwing.of(figure.motion, figure.transform)
+
+
 func advance(delta: float, x: float) -> void:
 	var motion := figure.motion
 	motion.travel += (x - _x) * facing / (UNIT * body_scale)

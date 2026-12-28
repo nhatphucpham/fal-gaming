@@ -28,6 +28,8 @@ const PUSH_OFF_SEC: float = 0.4
 ## Lower than this a figure can push off for a hop; else it is in one.
 const ON_GROUND: float = 3.0
 const TRAIL_STEPS: int = 14
+## Longer than any one cut takes.
+const SWING_STEPS: int = 48
 const AFTERIMAGE_STEPS: int = 6
 const AFTERIMAGES: int = 3
 ## Arm fields the putting away of the sword takes over from any other move.
@@ -74,6 +76,9 @@ var reach: float = 1.0
 ## played as it was drawn: for clips with a "close" field.
 var approach: float = 0.0
 var trail: Array[TrailPoint] = []
+## The whole way of the latest cut, and which cut that is.
+var swing: Array[TrailPoint] = []
+var swing_number: int = 0
 var afterimages: Array[Afterimage] = []
 var fx := SideFxPlayer.new()
 var is_frozen: bool = false
@@ -472,6 +477,12 @@ func _leave_traces() -> void:
 	var is_out := (v[SidePose.SHEATHED] <= 0.0 or v[SidePose.HOLD] > 0.0) and v[SidePose.PULL] < 0.5 and v[SidePose.QUIET] <= 0.0
 	_blow_step = _steps if v[SidePose.GHOST] > 0.0 else _blow_step
 	point.is_cutting = is_out and _steps - _blow_step <= AFTER_BLOW_STEPS
+	if point.is_cutting:
+		if trail.is_empty() or not trail[-1].is_cutting:
+			swing.clear()
+			swing_number += 1
+		if swing.size() < SWING_STEPS:
+			swing.append(point)
 	trail.append(point)
 	if trail.size() > TRAIL_STEPS:
 		trail.pop_front()

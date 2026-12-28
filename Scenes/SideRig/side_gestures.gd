@@ -105,6 +105,20 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[5, "j", {"hy": 45.6, "hx": 3, "sp": 16, "bd": 6, "hd": -12, "tw": 0.5, "fx": -20, "fa": 20, "gx": 17, "hF": Vector2(29, 1), "hB": Vector2(28.6, -3), "mood": 2}],
 		[26, "l", {}], [12, "io", {"hy": 48, "hx": 0, "sp": 6, "bd": 2, "hd": -2, "fx": -9, "fa": 0, "gx": 9, "hF": Vector2(12, 22), "hB": Vector2(14, 20), "mood": 1}],
 	],
+	&"clip.palm": [
+		[20, "io", {"hy": 46.2, "hx": -2, "sp": 2, "bd": 0, "hd": -2, "tw": -0.6, "fx": -14, "gx": 13, "hF": Vector2(7, 15), "hB": Vector2(10, 11), "mood": 1}],
+		[18, "io", {"hy": 45.4, "hx": -3, "sp": 0, "hF": Vector2(5, 14), "hB": Vector2(8, 10)}],
+		[5, "j", {"hy": 45.6, "hx": 4, "sp": 16, "bd": 6, "hd": -12, "tw": 0.5, "fx": -20, "fa": 20, "gx": 17, "hF": Vector2(29, 1), "hB": Vector2(28.6, -3), "mood": 2}],
+		[26, "l", {}], [14, "io", {"hy": 48, "hx": 0, "sp": 6, "bd": 2, "hd": -2, "tw": 0, "fx": -9, "fa": 0, "gx": 9, "hF": Vector2(12, 22), "hB": Vector2(14, 20), "mood": 1}],
+	],
+	&"clip.chant": [
+		[18, "io", {"hy": 48.4, "sp": 1, "bd": 0, "hd": 5, "fx": -7, "gx": 7, "hF": Vector2(12, 7), "hB": Vector2(13, 4), "mood": 1, "eyes": 1}],
+		[22, "io", {"hy": 48.8, "hd": 4, "hF": Vector2(12, 6), "hB": Vector2(13, 3)}], [20, "io", {"hy": 48.4, "hd": 5, "hF": Vector2(12, 7), "hB": Vector2(13, 4)}],
+		[14, "io", {"hy": 49.6, "sp": -4, "bd": -5, "hd": -12, "hF": Vector2(11, 10), "hB": Vector2(12, -26), "eyes": 0}],
+		[20, "l", {}],
+		[6, "j", {"hy": 46.4, "sp": 12, "bd": 5, "hd": -6, "fx": -14, "gx": 13, "hF": Vector2(9, 14), "hB": Vector2(27, 6), "mood": 2}],
+		[28, "l", {}], [14, "io", {"hy": 48, "sp": 6, "bd": 2, "hd": -2, "fx": -9, "gx": 9, "hF": Vector2(12, 22), "hB": Vector2(14, 20), "mood": 1}],
+	],
 	&"clip.strike": [
 		[16, "o", {"hy": 46.6, "sp": 2, "bd": -2, "hd": 0, "tw": -0.8, "fx": -13, "gx": 12, "hF": Vector2(4, 14), "hB": Vector2(20, 6), "mood": 1}],
 		[4, "j", {"x": 60, "hy": 46, "hx": 3, "sp": 16, "bd": 5, "hd": -11, "tw": 0.9, "fx": -21, "fa": 22, "gx": 19, "hF": Vector2(29.2, -2), "hB": Vector2(4, 16), "mood": 2, "ghost": 1}],

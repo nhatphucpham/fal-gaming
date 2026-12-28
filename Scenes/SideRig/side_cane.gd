@@ -22,7 +22,7 @@ const _CARRIED: Dictionary = {"hold": SideShaft.CANE, "two": 0, "sa": 52, "gF": 
 ## On the ground beside who lies there, the tip to the feet.
 const _LAID: Dictionary = {"sa": 4}
 const _CARRYING_CLIPS: Array[StringName] = [
-	&"clip.roll", &"clip.jump", &"clip.fall", &"clip.rise", &"clip.hit", &"clip.cheer", &"clip.rage", &"clip.dodge", &"clip.gather", &"clip.release",
+	&"clip.roll", &"clip.jump", &"clip.fall", &"clip.rise", &"clip.hit", &"clip.cheer", &"clip.rage", &"clip.dodge", &"clip.gather", &"clip.release", &"clip.palm", &"clip.chant",
 	&"clip.hit_belly", &"clip.hit_back", &"clip.knocked_back",
 ]
 ## Hanging straight down by the side.

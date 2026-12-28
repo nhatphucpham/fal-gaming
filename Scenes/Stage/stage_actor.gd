@@ -17,7 +17,7 @@ const CHEST_Y: float = -34.0
 ## Actions that bring their own face; the others keep the last mood.
 const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.laugh": &"mood.laugh", &"act.cheer": &"mood.happy", &"act.cry": &"mood.sad", &"act.rage": &"mood.angry", &"act.attack": &"mood.angry",
-	&"act.combo": &"mood.angry", &"act.critical": &"mood.hate", &"act.skill": &"mood.angry", &"act.sword_wave": &"mood.angry", &"act.tremble": &"mood.panic", &"act.fall": &"mood.hurt",
+	&"act.combo": &"mood.angry", &"act.critical": &"mood.hate", &"act.skill": &"mood.angry", &"act.sword_wave": &"mood.angry", &"act.palm": &"mood.angry", &"act.chant": &"mood.cold", &"act.tremble": &"mood.panic", &"act.fall": &"mood.hurt",
 	&"act.kneel": &"mood.hurt", &"act.block": &"mood.resolve", &"act.bow": &"mood.cold", &"act.shoot": &"mood.cold", &"act.shy": &"mood.shy", &"act.think": &"mood.think",
 	&"act.wave": &"mood.happy", &"act.clap": &"mood.happy", &"act.skip": &"mood.happy", &"act.hop": &"mood.happy", &"act.spin": &"mood.happy",
 	&"act.draw": &"mood.happy", &"act.pinwheel": &"mood.happy", &"act.sulk": &"mood.angry", &"act.trip": &"mood.hurt", &"act.hide": &"mood.worry",
@@ -306,6 +306,18 @@ func get_chest() -> Vector2:
 
 func get_launch() -> Vector2:
 	return position + puppet.get_launch()
+
+
+## Where force leaves an open hand.
+func get_palm() -> Vector2:
+	return position + puppet.get_palm()
+
+
+func get_swing() -> BladeSwing:
+	var swing := puppet.get_swing()
+	if swing != null:
+		swing.move(position)
+	return swing
 
 
 ## Steps movement and the puppet by `delta` seconds.
