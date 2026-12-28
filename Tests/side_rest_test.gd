@@ -90,22 +90,29 @@ func _test_reading(look: SideLook) -> void:
 				_check(SideReading.get_gaze(frame).y > LEAST_DOWN, "%s: the eyes look at it: %.2f" % [what, SideReading.get_gaze(frame).y])
 
 
-# The chopsticks come to the mouth.
+# The chopsticks go from the bowl to the lips, over it.
 func _test_eating(look: SideLook) -> void:
-	const TO_MOUTH: float = 17.0
+	const TO_LIPS: float = 1.0
+	const TO_BOWL: float = 10.0
 	for posture: SideMotion.Posture in _get_postures(look):
 		if posture == SideMotion.Posture.STANDING:
 			continue
 		var motion := _play(look, &"act.eat", posture)
-		var nearest := INF
+		var to_lips := INF
+		var to_bowl := INF
+		var highest := INF
 		var what := "%s eats, %s" % [_name(look), SideMotion.Posture.find_key(posture)]
 		for _moment: int in 40:
 			motion.step(0.05)
 			var frame := motion.frame
-			var lips := frame.local[SideRig.CHIN]
-			nearest = minf(nearest, frame.local[SideRig.HA].distance_to(lips) / motion.body.arm_scale)
+			var tip := SideMeal.get_tip(frame)
+			to_lips = minf(to_lips, tip.distance_to(frame.lips) / motion.body.arm_scale)
+			to_bowl = minf(to_bowl, tip.distance_to(frame.local[SideRig.HA_B]) / motion.body.arm_scale)
+			highest = minf(highest, frame.local[SideRig.HA_B].y - frame.lips.y)
 		_check(motion.frame.pose.v[SidePose.PROP] == SideProps.Held.RICE and _is_free_handed(motion), "%s: rice in free hands" % what)
-		_check(nearest < TO_MOUTH, "%s: the hand is never nearer to the mouth than %.1f" % [what, nearest])
+		_check(to_lips < TO_LIPS, "%s: the chopsticks are never nearer to the lips than %.1f" % [what, to_lips])
+		_check(to_bowl < TO_BOWL, "%s: the chopsticks are never nearer to the bowl than %.1f" % [what, to_bowl])
+		_check(highest > 0.0, "%s: the bowl is under the mouth" % what)
 
 
 # What goes on starts again where it ends: the same thing in the hand and the

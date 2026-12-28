@@ -374,7 +374,8 @@ func _hand_point(hand: Variant, trunk: SideRig.Trunk, side: int, pose: SidePose)
 
 
 # "at": from between the feet, on the ground or furniture. "head": from the top of the neck, turned
-# with the head. "hip": from the pelvis, further out on a thick body. "knee":
+# with the head. "lips": from between them, turned alike, as far as the arm is
+# long. "hip": from the pelvis, further out on a thick body. "knee":
 # from the knee of the same side.
 func _get_anchored(place: Dictionary, trunk: SideRig.Trunk, side: int, pose: SidePose) -> Vector2:
 	var name: String = place.keys()[0]
@@ -384,6 +385,8 @@ func _get_anchored(place: Dictionary, trunk: SideRig.Trunk, side: int, pose: Sid
 			return at * _body.leg_scale
 		"head":
 			return trunk.neck + at.rotated(deg_to_rad(trunk.head_lean))
+		"lips":
+			return trunk.neck + (_body.lips + at * _body.arm_scale).rotated(deg_to_rad(trunk.head_lean))
 		"hip":
 			return trunk.pelvis + Vector2(at.x * _body.girth, at.y).rotated(deg_to_rad(pose.v[SidePose.SP]))
 		"knee":

@@ -117,9 +117,10 @@ static func paint_held(brush: SideBrush, s: SideSubject) -> void:
 	elif SideReading.is_read(prop):
 		SideReading.paint(brush, s)
 	elif prop == Held.RICE:
-		if not _hides_far_hand(s):
-			SideMeal.paint_bowl(brush, s)
-		SideMeal.paint_chopsticks(brush, _get_place(s))
+		if _hides_far_hand(s):
+			SideMeal.paint_chopsticks(brush, s)
+		else:
+			SideMeal.paint(brush, s)
 	elif prop >= Held.BOWL and prop <= LAST_BITE:
 		SideFood.paint(brush, s, prop)
 	if _held.has(prop):

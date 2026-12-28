@@ -81,6 +81,8 @@ var temple := Vector2(1.0, -16.1)
 var knot := Vector2(-7.6, -12.6)
 var crown := Vector2(0.0, -11.6)
 var chin := Vector2(8.7, -2.1)
+## Where food goes in, from the top of the neck.
+var lips := Vector2(12.3, -6.3)
 ## Sideways place of each joint: seen from the side, and from the front;
 ## then by what the arms do there (NONE keeps the one before).
 var depth: PackedFloat32Array
