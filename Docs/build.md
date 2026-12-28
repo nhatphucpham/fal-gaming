@@ -227,6 +227,28 @@ Godot headers so they build and replay without the engine. Use
 `GDREGISTER_RUNTIME_CLASS` for nodes that should not run inside the editor.
 `Native/` holds a `.gdignore` so Godot does not import it.
 
+## Windows release
+
+The `Release` workflow (`.github/workflows/release.yml`) builds
+`Falemag-Setup-<version>.exe` with Inno Setup from `Tools/Installer/falemag.iss`.
+To publish: **Actions > Release > Run workflow** on `master`, with a version
+such as `0.1.0`. It refuses a version that exists and a commit whose CI has
+not passed, then creates the tag `v<version>` and the GitHub release with the
+installer and its SHA-256.
+
+- The version is stamped into `project.godot` (`config/version`) during the
+  build only; nothing is committed.
+- It installs for the current user under `%LOCALAPPDATA%\Programs\Falemag`,
+  without administrator rights. A newer version installs over the old one.
+  Scripts and settings live in `%APPDATA%\Godot\app_userdata\Falemag`, exported
+  films in the Videos folder; both survive an upgrade and an uninstall.
+- The installer is not signed, so Windows SmartScreen warns on first start.
+- `Tools/Installer/test_installer.ps1` installs, starts, upgrades and
+  uninstalls it on the Windows runner. Pull requests that touch the packaging
+  run the same build and test without publishing.
+- `Tools/Installer/falemag.ico` is the app icon at 16 to 256 pixels; remake it
+  when the icon changes.
+
 ## Android
 
 The `Android` preset builds an APK for arm64 phones (Android 7.0 and later)

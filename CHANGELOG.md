@@ -9,6 +9,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- A Windows installer, in Vietnamese and without administrator rights; it
+  installs over an older version and keeps scripts and settings.
 - Xưởng phim: "Xuất phim" makes the video right in the app, 1080p or 720p,
   with voices, music and sounds, and smooth outlines. On Windows it lands in
   the Videos folder; in a browser (Chrome, Edge, Safari on iPhones from iOS
