@@ -38,14 +38,17 @@ func _init(title: String, groups: Array[Group], selected: Variant) -> void:
 
 
 func _make_choice(phrase: String, value: Variant, selected: Variant) -> PressButton:
-	var button := StudioKit.make_button(phrase, _choose.bind(value), 100.0, true)
-	if typeof(value) == typeof(selected) and value == selected:
-		button.theme_type_variation = &"PrimaryButton"
-		button.add_theme_font_size_override(&"font_size", GameTheme.FONT_SIZE)
+	var button := StudioKit.make_chip(phrase, typeof(value) == typeof(selected) and value == selected, _choose.bind(value))
 	if value is Color and (value as Color).a > 0.0:
-		var box := GameTheme.make_panel(value)
+		var box := StudioTheme.make_box(value, 38, 24)
+		if button.theme_type_variation == &"ChosenChip":
+			box.set_border_width_all(4)
+			box.border_color = StudioTheme.TEXT
+		var ink := StudioTheme.ON_LAMP if (value as Color).get_luminance() > 0.45 else StudioTheme.PANEL
 		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 			button.add_theme_stylebox_override(state, box)
+		for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
+			button.add_theme_color_override(state, ink)
 	return button
 
 
