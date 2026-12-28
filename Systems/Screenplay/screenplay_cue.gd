@@ -42,6 +42,7 @@ var spot_id: StringName = &""
 var asked_x: float = NAN
 ## What is said or shown; a scene's own name, which only the writer sees.
 var text: String = ""
+## Of a line; of an action the face the script asks for, neutral for none.
 var mood_id: StringName = &"mood.neutral"
 var voice: String = ""
 var voice_style: VoiceStyle

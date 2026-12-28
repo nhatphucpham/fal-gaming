@@ -17,7 +17,7 @@ const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
-	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "skill", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
+	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
 	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "spot", "seconds", "together", "delay"],
 	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
@@ -208,11 +208,18 @@ func _write_action(step: Dictionary, text: String, path: String) -> String:
 	if step.has("skill"):
 		parts.append(_say(_words.skills, _get_text(step, "skill", path)))
 	var action: Variant = _words.find(_words.actions, parts[1])
+	var face := ""
+	if step.has("mood"):
+		var mood := _say(_words.moods, _get_text(step, "mood", path).replace("(", " ").replace(")", " "))
+		if action == &"act.face":
+			parts.append(mood)
+		else:
+			face = " (%s)" % mood
 	var is_entrance := action != null and ScreenplayWriter.ENTRANCES.has(action)
 	var place := ""
 	if step.has("x"):
 		place = (" tới" if is_entrance and step.has("spot") else "") + " chỗ " + _get_x(step, path)
-	return " ".join(parts) + _get_aim(step, " ", path, " từ " if is_entrance else " ", place)
+	return " ".join(parts) + _get_aim(step, " ", path, " từ " if is_entrance else " ", place) + face
 
 
 # --- Details ---

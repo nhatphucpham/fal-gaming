@@ -1145,6 +1145,7 @@ STUDIO_PARTNER,Có hoặc không có người tập cùng,With or without a spar
 STUDIO_VIEW_SIDE,ngang,side
 STUDIO_VIEW_FRONT,trước,front
 STUDIO_VIEW_BACK,sau,back
+STUDIO_FACES,Nét mặt,Faces
 STUDIO_SPEAKING,Nói với cảm xúc,Speaking with a mood
 STUDIO_SKILLS,Chiêu thức,Skills
 STUDIO_EFFECTS_ON_FORMAT,Hiệu ứng: %s,Effects: %s

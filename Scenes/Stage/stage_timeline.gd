@@ -90,7 +90,7 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 		var fight: StageFight = fights.get(cue)
 		if fight != null:
 			_fit_into(fight, cue, previous, previous_start)
-		if cue.kind == ScreenplayCue.ACT or (fight == null and not cue.is_with_previous):
+		if not StageFight.is_aside(cue) or fight == null and not cue.is_with_previous:
 			# A sound that comes with a blow does not part it from its answer.
 			previous = cue
 		previous_start = cue.start

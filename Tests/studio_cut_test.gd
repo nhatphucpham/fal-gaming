@@ -77,6 +77,7 @@ func _test_moves() -> void:
 		["Lan: Một hai ba bốn.\nHùng cười\nChờ: 1", 1, 0, 0.5, "Lan: Một hai ba bốn.\n+0.5 Hùng cười\nChờ: 1", "an action during a line comes with it"],
 		["Lan: Một hai ba bốn.\n+0.5 Hùng cười\nChờ: 1", 1, 0, 0.9, "Lan: Một hai ba bốn.\n+0.9 Hùng cười\nChờ: 1", "and is moved within it"],
 		["Lan: Một.\n+0.5 Hùng cười\nChờ: 3", 1, 2, 9.0, "Lan: Một.\nChờ: 3\nHùng cười", "at the end it takes its turn again"],
+		["Lan cúi chào\nLan tỏ vẻ nghi ngờ\nHùng: Chào.", 1, 0, 0.5, "Lan cúi chào\n+0.5 Lan tỏ vẻ nghi ngờ\nHùng: Chào.", "a face changes during its own actor's action"],
 		["Lan cúi chào\nHùng: Chào.\nÂm thanh: gió", 2, 0, 0.6, "Lan cúi chào\n+0.6 Âm thanh: gió\nHùng: Chào.", "a sound goes to any moment"],
 		["Lan cúi chào\n+0.4 Âm thanh: gió\n+0.4 Hùng cười", 1, 0, 1.0, "Lan cúi chào\n+0.8 Hùng cười\n+0.2 Âm thanh: gió", "those that stay keep their moment"],
 		["Lan: Một.\n+ Âm thanh: gió\nHùng: Hai ba bốn năm.\nLan cười", 0, 2, 1.8, "Hùng: Hai ba bốn năm.\nLan: Một.\n+ Âm thanh: gió\nLan cười", "what comes with a step moves with it"],
@@ -154,7 +155,7 @@ func _test_new_steps() -> void:
 
 func _test_lengths() -> void:
 	var cases: Array[Array] = [
-		["Chờ: 1", 0, 2.54, "Chờ: 2.5"], ["Hiệu ứng: lửa ở Lan", 0, 3.0, "Hiệu ứng: lửa ở Lan trong 3.0 giây"], ["Lan cười", 0, 6.0, "Lan cười trong 6.0 giây"],
+		["Chờ: 1", 0, 2.54, "Chờ: 2.5"], ["Hiệu ứng: lửa ở Lan", 0, 3.0, "Hiệu ứng: lửa ở Lan trong 3.0 giây"], ["Lan cười", 0, 6.0, "Lan cười trong 6.0 giây"], ["Lan ngồi xuống (buồn)", 0, 6.0, "Lan ngồi xuống trong 6.0 giây (buồn)"],
 		["Lan cười", 0, 0.2, "Lan cười"], ["Lan: Chào.", 0, 9.0, "Lan: Chào."], ["Hùng cười\n+1 Lan cười", 1, 6.0, "Hùng cười\n+1 Lan cười trong 6.0 giây"],
 	]
 	for case: Array in cases:

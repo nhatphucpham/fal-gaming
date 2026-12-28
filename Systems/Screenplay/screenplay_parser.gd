@@ -206,6 +206,9 @@ func _read_manner(cue: ScreenplayCue, manner: String, tones: Array[StringName]) 
 
 
 func _read_action(actor_name: String, text: String) -> void:
+	var manner := bracket_of(text) if text.ends_with(")") else ""
+	if manner != "":
+		text = text.left(text.find("(")).strip_edges()
 	var action := _words.match_start(_words.actions, text)
 	if action.is_empty():
 		_problem("%s không biết làm \"%s\".%s" % [actor_name, _short(text), _hint([_words.actions], text)])
@@ -229,6 +232,15 @@ func _read_action(actor_name: String, text: String) -> void:
 			return
 		cue.skill_id = skill["id"]
 		rest = skill["rest"]
+	elif cue.id == &"act.face" and manner == "":
+		var mood := _words.match_start(_words.moods, rest)
+		if mood.is_empty():
+			_problem("%s %s gì? Ví dụ \"%s %s nghi ngờ\".%s" % [actor_name, action["phrase"], actor_name, action["phrase"], _hint([_words.moods], rest)])
+			return
+		cue.mood_id = mood["id"]
+		rest = mood["rest"]
+	if manner != "" and not _read_face(cue, manner):
+		return
 	rest = _read_place_words(cue, rest)
 	if rest != "":
 		_problem("không hiểu \"%s\" sau \"%s\"." % [_short(rest), action["phrase"]])
@@ -236,6 +248,16 @@ func _read_action(actor_name: String, text: String) -> void:
 	if cue.target == actor_name:
 		cue.target = ""
 	_add(cue)
+
+
+# "Lan ngồi xuống (buồn)": the face that goes with an action.
+func _read_face(cue: ScreenplayCue, manner: String) -> bool:
+	var mood: Variant = _words.find(_words.moods, manner)
+	if mood == null:
+		_problem("không hiểu cảm xúc \"%s\".%s" % [_short(manner), _hint([_words.moods], manner)])
+		return false
+	cue.mood_id = mood
+	return true
 
 
 # Reads "từ trái", "tới giữa", "chỗ -30", "vào Ba Khắc" off `text` into the cue and

@@ -271,7 +271,7 @@ static func _is_in_the_way(group: Group, cue: ScreenplayCue, time: float) -> boo
 	return group.cues.any(func(other: ScreenplayCue) -> bool:
 		if other.start >= time + cue.seconds or other.get_end() <= time:
 			return false
-		return SPOKEN.has(cue.kind) and SPOKEN.has(other.kind) or cue.kind == ScreenplayCue.ACT and other.kind == cue.kind and other.actor == cue.actor)
+		return SPOKEN.has(cue.kind) and SPOKEN.has(other.kind) or not StageFight.is_aside(cue) and not StageFight.is_aside(other) and other.actor == cue.actor)
 
 
 # The nearest moment something begins, ends or strikes, or `time` itself, in
@@ -366,7 +366,7 @@ static func _write_together(draft: ScreenplayDraft, drop: Drop, party: Array[Scr
 # Whether an answer still follows the blow it answers.
 static func _is_right_after_blow(order: Array[ScreenplayCue], index: int) -> bool:
 	for before: int in range(index - 1, -1, -1):
-		if order[before].kind == ScreenplayCue.ACT:
+		if not StageFight.is_aside(order[before]):
 			return order[before].target == order[index].actor and not order[before].impacts.is_empty()
 	return false
 

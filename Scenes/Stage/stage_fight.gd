@@ -66,7 +66,7 @@ static func find_all(script: Array[ScreenplayCue]) -> Dictionary[ScreenplayCue, 
 			fight._enlist(cue)
 		elif is_bridge(cue):
 			# Nothing but people opens a fight.
-			if cue.kind == ScreenplayCue.ACT or not (fight.cues.is_empty() and pending.is_empty()):
+			if not is_aside(cue) or not (fight.cues.is_empty() and pending.is_empty()):
 				pending.append(cue)
 		else:
 			fight._add_to(found)
@@ -80,13 +80,19 @@ static func is_strike(cue: ScreenplayCue) -> bool:
 	return cue.kind == ScreenplayCue.ACT and (StageActions.get_move(cue.id) == StageActions.Move.STRIKE or cue.id in [SideMoves.SWORD_WAVE, &"act.skill"])
 
 
+## Whether `cue` takes up nobody's body: all but actions, and a change of
+## face, which goes with whatever its actor is doing.
+static func is_aside(cue: ScreenplayCue) -> bool:
+	return cue.kind != ScreenplayCue.ACT or cue.id == &"act.face"
+
+
 static func is_bridge(cue: ScreenplayCue) -> bool:
 	if cue.kind == ScreenplayCue.SAY or cue.kind == ScreenplayCue.NARRATE:
 		# Shouted in the middle of it.
 		return cue.is_with_previous
 	if cue.kind != ScreenplayCue.ACT:
 		return BRIDGE_KINDS.has(cue.kind)
-	return BRIDGES.has(cue.id) or (StageActions.get_move(cue.id) == StageActions.Move.GO and StageActions.ACTIONS[cue.id].has(StageActions.IS_RUN))
+	return is_aside(cue) or BRIDGES.has(cue.id) or (StageActions.get_move(cue.id) == StageActions.Move.GO and StageActions.ACTIONS[cue.id].has(StageActions.IS_RUN))
 
 
 ## Whether `cue`, done by `performer`, is how the target of `blow` escapes
@@ -126,7 +132,7 @@ static func defend(cue: ScreenplayCue, blow: ScreenplayCue, speed: float, home: 
 
 ## When `cue`, planned already, starts; never before `earliest`.
 func find_start(cue: ScreenplayCue, earliest: float) -> float:
-	if cue.kind != ScreenplayCue.ACT:
+	if is_aside(cue):
 		return maxf(earliest, _landed)
 	var start := maxf(maxf(earliest, _seen), _free.get(cue.actor, 0.0))
 	if is_strike(cue) and not cue.impacts.is_empty():
@@ -143,7 +149,7 @@ func goes_on_after(cue: ScreenplayCue) -> bool:
 ## Takes in when a planned `cue` starts and ends; `home`: seconds after which
 ## its actor is back in place, `ready`: after which it can act again.
 func note(cue: ScreenplayCue, speed: float, home: float, ready: float) -> void:
-	if cue.kind != ScreenplayCue.ACT:
+	if is_aside(cue):
 		if cue.kind == ScreenplayCue.CAMERA:
 			_see(cue.get_end())
 		return
@@ -197,7 +203,7 @@ func _takes(cue: ScreenplayCue) -> bool:
 
 func _is_struck_next(cue: ScreenplayCue) -> bool:
 	for next: ScreenplayCue in cues.slice(cues.find(cue) + 1):
-		if next.kind == ScreenplayCue.ACT:
+		if not is_aside(next):
 			return is_strike(next) and next.target == cue.actor
 	return false
 
@@ -219,7 +225,7 @@ func _enlist(cue: ScreenplayCue) -> void:
 
 # A single act is no fight.
 func _add_to(found: Dictionary[ScreenplayCue, StageFight]) -> void:
-	if last_strike == null or cues.filter(func(cue: ScreenplayCue) -> bool: return cue.kind == ScreenplayCue.ACT).size() < 2:
+	if last_strike == null or cues.filter(func(cue: ScreenplayCue) -> bool: return not is_aside(cue)).size() < 2:
 		return
 	for name: String in fighters:
 		if fighters[name] == "":
@@ -236,7 +242,7 @@ func _cut_short(cue: ScreenplayCue) -> void:
 	for earlier: ScreenplayCue in cues:
 		if earlier == cue:
 			return
-		if earlier.kind == ScreenplayCue.ACT and earlier.actor == cue.actor and earlier.start < cue.start and earlier.get_end() > cue.start:
+		if not is_aside(earlier) and earlier.actor == cue.actor and earlier.start < cue.start and earlier.get_end() > cue.start:
 			earlier.seconds = cue.start - earlier.start
 
 
