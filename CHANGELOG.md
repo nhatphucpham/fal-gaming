@@ -9,6 +9,17 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Xưởng phim: "Xuất phim" makes the video right in the app, 1080p or 720p,
+  with voices, music and sounds, and smooth outlines. On Windows it lands in
+  the Videos folder; in a browser (Chrome, Edge, Safari on iPhones from iOS
+  16.4) it is saved or shared from the page. Nothing needs to be installed.
+- Xưởng phim: "Mẫu" starts a film from one of six finished templates (duel,
+  narrated tale, karma story, short dialogue, character introduction, story
+  trailer). "Nhập JSON" takes a script as JSON or text, pasted or from a file,
+  and says where each mistake is. "Cho agent" gives the script as JSON and
+  an English guide with every word the engine knows, for ChatGPT, Claude and other AI
+  agents; on a computer with the source they can also write, check and save
+  scripts and export the video over MCP (`Tools/mcp_server.py`).
 - Xưởng phim: drag a character on the picture, or from the names below it, to
   where they should stand; the script is written for you ("chỗ 25"). Drag the
   dots of the commands, the scenes or the timeline to put them at another side,
@@ -25,8 +36,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   bright, with small type, and its tools are icons; rest the mouse on one to
   read what it does.
 - "Phim của bạn" lists every film with its scenes and characters.
-- Room for templates, JSON import, files for agents and film export; these
-  buttons say so until they are ready.
+- Room for film export; its button says so until it is ready.
 - A loading screen of our own, a film's countdown, in place of Godot's logo,
   also on the web page, and an app icon.
 - Xưởng phim (studio), now the first screen: characters perform a script

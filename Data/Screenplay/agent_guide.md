@@ -1,0 +1,92 @@
+# Writing screenplays for the Falemag studio
+
+This is for AI agents. You write one JSON file; the studio (Xưởng phim) reads
+it and has 2D characters act, speak and fight it out as a short film.
+
+## What to return
+
+Return only the JSON, without any explanation, so that the user can paste it
+straight into the studio (the **Nhập JSON** page). If you have Falemag's MCP
+tools, call `check_screenplay` until there are no problems, then
+`save_screenplay`. Problems are told in Vietnamese and begin with their place,
+such as `scenes[0].steps[2]`.
+
+```json
+{{example}}
+```
+
+## Language
+
+- Write what the audience hears or reads in Vietnamese, unless the user asks
+  for another language: `title`, `say`, `narrate`, `card`. The voices are
+  Vietnamese and read other languages badly.
+- Keys are in English. For the engine's words use the ids from the lists below
+  (`act.attack`) or the Vietnamese words beside them (`chém`); both mean the
+  same.
+- `note` and a scene's `name` are only for writers, in any language.
+
+## The parts
+
+- `title`, `frame` (`ratio.tall` for TikTok and Reels, `ratio.wide` for
+  YouTube, `ratio.square`), `subtitles` (on unless false).
+- `cast`: each character has a `name`, `traits` and a `voice`. `traits` are
+  short pieces in any order: gender, build, weapon, race, kind of clothes and
+  beard, by id or by word. Hair, hats and colours can also be written out in
+  Vietnamese: `tóc <style> <colour>` (hair), `mũ <kind>` (hat), `áo <colour>`
+  (clothes), `da <colour>` (skin), `mắt <colour>` (eyes). A `voice` is a name
+  from the list, and a tone may follow it: `Mai Anh trầm`.
+- `scenes`: in the order they are shown. Each has a `place`, should have a
+  `time`, may have `weather`, `transition` and `name`, and has `steps`.
+- `steps`: happen one after another. Each has exactly one main key:
+
+| Main key | May go with it | Meaning |
+| --- | --- | --- |
+| `say` | `who` (required), `mood`, `voice` | A character speaks |
+| `act` | `who` (required), `target`, `spot`, `x`, `seconds`, `skill` | A character does something |
+| `narrate` | `mood`, `voice` | The narrator speaks |
+| `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
+| `camera` | `target`, `spot`, `seconds` | The shot |
+| `effect` | `target`, `spot`, `seconds` | A visual effect |
+| `card` | | Large words in the middle of the screen |
+| `wait` | | Seconds in which nothing happens |
+| `note` | | A remark, not in the film |
+| `line` | | A line of the text form, when JSON has no part for it |
+
+`"together": true` makes a step happen at the same time as the one before it.
+
+## Rules
+
+- Use only words from the lists below; any other is a problem.
+- `who` and `target` must be names in `cast`, spelled the same.
+- To cast a skill: `"act": "act.skill"`, `"skill": "tactics_skill.fire_rain"`,
+  `"target": "..."`.
+- Children hold no weapons and do not fight.
+- `build.apron`, `build.silk` and `build.monk` are only for a man who is
+  `body.stout`. `build.modern` is only for slim adults.
+- Every scene begins with an empty stage. Let characters come in with
+  `act.enter`, or use `act.stand` for those who are there from the start.
+- `x` is an exact place, for `act.stand`, `act.appear`, `act.enter`, `act.walk` and
+  the like: -110 is the left edge, 0 the middle, 110 the right edge. Keep
+  characters about 45 apart. When they enter, `spot` is the side they come
+  from. Without `x` the engine finds a place.
+- Two or three characters in a scene are the easiest to follow.
+
+## Writing well
+
+- Keep each spoken line under 15 words and let people talk as people do. A
+  line takes about 1 second for every 13 letters.
+- A short video of 30 to 60 seconds: 2 to 4 scenes, 8 to 14 lines of speech
+  and narration.
+- Open with a situation within the first 3 seconds. End on a line worth
+  remembering.
+- Put actions between the lines, change the shot on an important line, and let
+  the listener react (`act.think`, `act.shake_head`, `act.cry`).
+- The blow comes first, its effect `together` with it. `act.dodge` also needs
+  to be `together` with the other's blow.
+
+## Words
+
+Each line has the id, then the Vietnamese words for it, the usual one first.
+Voices and colours have no id.
+
+{{words}}

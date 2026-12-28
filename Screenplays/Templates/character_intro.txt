@@ -1,0 +1,30 @@
+# Template: Character introduction
+# Use when: the viewer should learn who a character is, what they are good at and what they want.
+Tên: Liễu Mi
+Khung: dọc
+# Only one character. Add a second if they need someone to act against.
+Nhân vật Liễu Mi: nữ, kiếm, tóc dài đen, áo đỏ, giọng Mai Anh
+
+# Entrance: a wide shot, no words yet.
+Cảnh (Entrance): đèo núi, bình minh, lá rơi
+Nhạc: hào hùng
+Máy quay: toàn cảnh
+Liễu Mi vào từ trái
+Liễu Mi quay ra trước
+Chữ: Liễu Mi
+
+# Skill: their two or three finest moves.
+Cảnh (Skill): rừng trúc, hoàng hôn, hoa rơi, chớp sáng
+Liễu Mi đứng sẵn ở giữa
+Máy quay: tự động
+Liễu Mi nhào lộn
+Liễu Mi chém liên hoàn
++ Hiệu ứng: vệt tốc độ
+Liễu Mi vận công
++ Hiệu ứng: hào quang ở Liễu Mi
+
+# What they want: one line in close-up.
+Máy quay: cận Liễu Mi
+Liễu Mi (kiên định): Ta không tìm người mạnh nhất. Ta tìm người đã nói dối ta.
+Lời dẫn: Nàng đi qua mười ba tòa thành, chỉ để hỏi một câu.
+Hiệu ứng: tối dần

@@ -121,8 +121,8 @@ layout kept.
 
 ## Known limits
 
-- "Mẫu", "Nhập JSON", "Cho agent" and "Xuất phim" only say that they are being
-  built.
+- "Xuất phim" only says that it is being made. "Mẫu", "Nhập JSON" and
+  "Cho agent" are in [Screenplays for agents](screenplay_agents.md).
 - A touch screen shows no hint for an icon.
 - The timeline goes to the start of a scene, not to any moment.
 - A character put somewhere late in a very long scene appears after a short
