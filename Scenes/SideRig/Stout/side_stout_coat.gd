@@ -29,7 +29,7 @@ func _init(brush: SideBrush, subject: SideSubject, tones: SideStoutTones) -> voi
 	_s = subject
 	_tones = tones
 	shape = SideStoutShape.new(subject.frame)
-	outline = shape.get_outline(_LONG_COAT_END if _is_long() else SideStoutShape.HEM)
+	outline = shape.get_outline(_LONG_COAT_END if _is_long() or subject.has_bare_chest else SideStoutShape.HEM)
 	var top := shape.get_top()
 	neck = [SideHeads.make_neck(brush, subject).outline, SideBrush.limb(top, _s.at[SideRig.NECK], 5.6, 5.2)]
 	_shade = _get_shade()
@@ -48,7 +48,7 @@ func fill() -> void:
 	_brush.canvas.push_clip(outline)
 	_brush.fill(_shade, _tones.coat_dark)
 	_brush.fill(_under, _tones.coat_dark)
-	if not _s.is_back and _s.look.outfit != SideLook.Outfit.APRON:
+	if not _s.is_back and _s.look.outfit != SideLook.Outfit.APRON and not _s.has_bare_chest:
 		_brush.fill(SideBrush.blob(shape.across_all([Vector2(0.86, 0.74), Vector2(0.98, 0.84), Vector2(1.24, 0.89), Vector2(1.36, 0.84), Vector2(1.16, 0.78)])), _tones.coat_light)
 	_paint_collar()
 	_paint_folds()
@@ -181,7 +181,7 @@ func _paint_costume() -> void:
 	if costume == null:
 		return
 	if costume.cut == SideCostume.Cut.SHIRT:
-		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, outline, SHIRT_END))
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, outline, TO_SASH if costume.has_bare_chest else SHIRT_END))
 		return
 	var skirt: SideClothChart
 	if _skirt != null:

@@ -6,6 +6,8 @@ extends RefCounted
 ## behind it.
 
 const _CUFF: float = 0.74
+## An arm without a sleeve is drawn as one of skin that ends at the wrist.
+const _BARE_CUFF: float = 0.96
 const _DUSK := SidePalette.CAST
 
 var side: int
@@ -23,6 +25,8 @@ var _brush: SideBrush
 var _s: SideSubject
 var _body: SideElderBody
 var _cuff: Vector2
+## Half the sleeve at shoulder, elbow and cuff.
+var _width: Vector3
 ## 0 lit, 1 the far arm's colours.
 var _dim: float
 
@@ -37,8 +41,9 @@ func _init(brush: SideBrush, subject: SideSubject, body: SideElderBody, of_side:
 	wrist = subject.joint(SideRig.WR, side)
 	hand = subject.joint(SideRig.HA, side)
 	finger = subject.joint(SideRig.FI, side)
-	_cuff = elbow.lerp(wrist, _CUFF)
-	var width := body.sleeve
+	_cuff = elbow.lerp(wrist, _BARE_CUFF if subject.has_bare_chest else _CUFF)
+	_width = Vector3(body.sleeve.x * 0.92, body.wrist.x + 0.5, body.wrist.y + 0.1) if subject.has_bare_chest else body.sleeve
+	var width := _width
 	fore = SideBrush.limb(elbow, _cuff, width.y, width.z)
 	upper = SideBrush.limb(shoulder, elbow, width.x, width.y, 0.1)
 	if subject.is_full:
@@ -69,7 +74,7 @@ func is_behind() -> bool:
 func paint_far() -> void:
 	_paint_hand()
 	_brush.ink(sleeve, SideBrush.LINE * 2.0)
-	paint_round(_brush, sleeve, _coat(), _coat_dark(), _body.sleeve.x * 0.6)
+	paint_round(_brush, sleeve, _coat(), _coat_dark(), _width.x * 0.6)
 	_paint_trim()
 
 
@@ -77,7 +82,7 @@ func paint_far() -> void:
 func paint_near(torso: PackedVector2Array) -> void:
 	_paint_hand()
 	var canvas := _brush.canvas
-	var width := _body.sleeve.x * 0.6
+	var width := _width.x * 0.6
 	if _brush.is_plain:
 		_brush.fill(sleeve, _coat())
 		return
@@ -104,7 +109,7 @@ func paint_near(torso: PackedVector2Array) -> void:
 func paint_fore() -> void:
 	_paint_hand()
 	_brush.add(fore, _coat())
-	_brush.shade_area(SideSubject.form(elbow, _cuff, _body.sleeve.y, _body.sleeve.z), _coat_dark())
+	_brush.shade_area(SideSubject.form(elbow, _cuff, _width.y, _width.z), _coat_dark())
 	_brush.flush()
 	_paint_trim()
 
@@ -115,7 +120,7 @@ func paint_elbow() -> void:
 	if wrist.distance_to(shoulder) < SHORTEST or _brush.is_plain:
 		return
 	var from := shoulder.lerp(elbow, 0.5)
-	var patch := SideBrush.limb(from, elbow, _body.sleeve.x + 0.1, _body.sleeve.x - 0.1)
+	var patch := SideBrush.limb(from, elbow, _width.x + 0.1, _width.x - 0.1)
 	_paint_faded(patch)
 	_shade_upper(patch)
 
@@ -138,7 +143,7 @@ func _paint_faded(shape: PackedVector2Array) -> void:
 
 func _shade_upper(shape: PackedVector2Array) -> void:
 	_brush.canvas.push_clip(shape)
-	_brush.fill(SideSubject.form(shoulder, elbow, _body.sleeve.x, _body.sleeve.y, 0.3), _s.colors[SidePalette.COAT_DARK])
+	_brush.fill(SideSubject.form(shoulder, elbow, _width.x, _width.y, 0.3), _s.colors[SidePalette.COAT_DARK])
 	_brush.canvas.pop_clip(1)
 
 
@@ -195,9 +200,12 @@ func _paint_thumb(skin: Color) -> void:
 # The light band along the cuff.
 func _paint_trim() -> void:
 	const SHORTEST: float = 1.0
+	if _s.has_bare_chest:
+		_brush.fill(SideBrush.limb(elbow.lerp(wrist, 0.6), hand, _width.z - 0.3, _width.z - 0.3), _coat())
+		return
 	if _cuff.distance_to(elbow) < SHORTEST:
 		return
-	var width := _body.sleeve.z
+	var width := _width.z
 	var along := (_cuff - elbow).normalized()
 	var at := _cuff + along * (width - 1.0)
 	var out := along.orthogonal() * (width + 1.0)

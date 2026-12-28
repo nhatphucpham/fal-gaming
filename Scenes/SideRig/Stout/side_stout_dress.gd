@@ -135,7 +135,8 @@ func _paint_trunk(arms: Array[SideStoutArm]) -> void:
 			continue
 		_brush.canvas.push_clip(upper)
 		_brush.fill(SideSubject.form(arm.shoulder, arm.elbow, SideStoutArm.UPPER.x, SideStoutArm.UPPER.y, 0.3), _tones.coat_dark)
-		_brush.canvas.stroke_gradient(_coat.outline, true, 6.0, arm.shoulder, arm.elbow, [0.15, 0.8], [Color(SidePalette.CAST, 0.0), Color(SidePalette.CAST, 0.28)])
+		var dusk := Color(_tones.coat_dark, 0.6) if _s.has_bare_chest else Color(SidePalette.CAST, 0.28)
+		_brush.canvas.stroke_gradient(_coat.outline, true, 6.0, arm.shoulder, arm.elbow, [0.15, 0.8], [Color(dusk, 0.0), dusk])
 		_brush.canvas.pop_clip(1)
 	_coat.fill()
 	SideArmorPainter.paint_chest(_brush, _s, _coat.outline)

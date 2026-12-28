@@ -338,6 +338,9 @@ func _check_costumes(wardrobe: SideWardrobe, face: SideFace) -> void:
 		var costume := SideCostume.find(costume_id)
 		if not costume.fits(wardrobe.body, &"gender.female" if wardrobe.body in [SideBodies.Kind.WOMAN, SideBodies.Kind.CHILD, SideBodies.Kind.OLD_WOMAN] else &"gender.male"):
 			continue
+		if wardrobe.dresses.has(costume_id):
+			# Clothes this body has of its own, see _check_hats.
+			continue
 		var look := SideLook.new(costume.get_outfit(wardrobe.body), SideLook.Weapon.NONE)
 		look.body = wardrobe.body
 		look.hair = wardrobe.hairs[&""]

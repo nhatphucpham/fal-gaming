@@ -74,6 +74,7 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 	const LENGTH: float = 36.0
 	const LEG_WIDTHS := Vector3(5.2, 3.5, 3.0)
 	const RIPPLE: float = 0.15
+	const SEAT := Vector2(9.4, 12.5)
 	var open := absf(s.frame.sine)
 	var face := s.frame.face
 	var share := s.look.costume.get_length() if s.look.costume != null else 1.0
@@ -98,8 +99,21 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 		skirt.down = (pelvis - s.at[SideRig.WAIST]).normalized()
 	for side: int in 2:
 		skirt.add_leg(PackedVector2Array([s.joint(SideRig.HIP, side), s.joint(SideRig.KN, side), s.joint(SideRig.AN, side)]), LEG_WIDTHS)
-	skirt.cut(length * minf(1.0, share))
+	if s.has_bare_legs and open > 0.2 and _is_lying(s):
+		skirt.lay(0.88)
+		return skirt
+	length *= minf(1.0, share)
+	if s.is_full and s.is_back:
+		# Sitting down, the thighs point away from us: it still covers the seat.
+		skirt.add_sway(PackedVector2Array([pelvis + Vector2(SEAT.x, SEAT.y), pelvis + Vector2(-SEAT.x, SEAT.y)]))
+		length = maxf(length, SEAT.y + 2.5)
+	skirt.cut(length)
 	return skirt
+
+
+static func _is_lying(s: SideSubject) -> bool:
+	var spine := (s.frame.local[SideRig.NECK] - s.frame.local[SideRig.PELVIS]).rotated(s.frame.rotation)
+	return absf(spine.x) > absf(spine.y)
 
 
 static func paint_robe(brush: SideBrush, s: SideSubject, skirt: SideSkirt) -> void:

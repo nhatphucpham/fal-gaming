@@ -91,6 +91,50 @@ func cut(length: float) -> void:
 	first = _drape(ring, used, _waist[0])
 	ring.reverse()
 	last = _drape(ring, used, _waist[1])
+	_finish()
+
+
+## Instead of `cut`, for someone lying down half turned to us: one closed cloth
+## round both thighs, `share` of the way to the knees.
+func lay(share: float) -> void:
+	var waist := (_waist[0] + _waist[1]) / 2.0
+	var cloud := PackedVector2Array([_waist[0], _waist[1]])
+	var middle := Vector2.ZERO
+	for leg: PackedVector2Array in _legs:
+		var end := leg[0].lerp(leg[1], share)
+		middle += end / 2.0
+		_add_disc(cloud, leg[0], _widths[0].x + ease_width)
+		_add_disc(cloud, end, _widths[0].y + ease_width)
+	var along := (middle - waist).normalized()
+	var out := along.orthogonal()
+	if out.dot(_waist[0] - _waist[1]) < 0.0:
+		out = -out
+	_hull = Geometry2D.convex_hull(cloud)
+	var reach := 0.0
+	for point: Vector2 in _hull:
+		reach = maxf(reach, (point - waist).dot(along))
+	first = PackedVector2Array([_waist[0]])
+	last = PackedVector2Array([_waist[1]])
+	for index: int in range(1, _STEPS + 1):
+		# Not quite to the very end, where the hull comes to a point.
+		_add_width(waist + along * reach * 0.9 * index / _STEPS, out)
+	_finish()
+
+
+## Both edges of the hull straight across from `at`.
+func _add_width(at: Vector2, out: Vector2) -> void:
+	const FAR: float = 200.0
+	var sides := Vector2(-FAR, FAR)
+	var across := PackedVector2Array([at - out * FAR, at + out * FAR])
+	for part: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(across, _hull):
+		for point: Vector2 in part:
+			var side := (point - at).dot(out)
+			sides = Vector2(maxf(sides.x, side), minf(sides.y, side))
+	first.append(at + out * sides.x if sides.x > -FAR else first[-1])
+	last.append(at + out * sides.y if sides.y < FAR else last[-1])
+
+
+func _finish() -> void:
 	const BELOW_WAIST: int = 4
 	var is_first_dark := first[BELOW_WAIST].x < last[BELOW_WAIST].x
 	dark = first if is_first_dark else last

@@ -11,23 +11,24 @@ extends RefCounted
 
 ## LONG: to the ankles or the shins. KNEE: a coat to the knees. JACKET: to
 ## the thigh, with a sash. SHIRT: to the hips, over trousers and shoes.
-enum Cut { LONG, KNEE, JACKET, SHIRT }
+## SKIRT: down to just above the knees.
+enum Cut { LONG, KNEE, JACKET, SHIRT, SKIRT }
 
 const _OUTFITS: Dictionary[SideBodies.Kind, Array] = {
-	SideBodies.Kind.WOMAN: [SideLook.Outfit.ROBE, SideLook.Outfit.ROBE, SideLook.Outfit.ROBE, SideLook.Outfit.MODERN],
-	SideBodies.Kind.SCHOLAR: [SideLook.Outfit.GOWN, SideLook.Outfit.TUNIC, SideLook.Outfit.TUNIC, SideLook.Outfit.MODERN],
-	SideBodies.Kind.PAUPER: [SideLook.Outfit.GOWN, SideLook.Outfit.TUNIC, SideLook.Outfit.TUNIC, SideLook.Outfit.MODERN],
-	SideBodies.Kind.FIGHTER: [SideLook.Outfit.WRAP, SideLook.Outfit.WRAP, SideLook.Outfit.WRAP, SideLook.Outfit.WRAP],
-	SideBodies.Kind.CHILD: [SideLook.Outfit.CHILD_COAT, SideLook.Outfit.CHILD_COAT, SideLook.Outfit.CHILD_SHIRT, SideLook.Outfit.CHILD_SHIRT],
-	SideBodies.Kind.STOUT: [SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.PLAIN_COAT],
-	SideBodies.Kind.OLD_MAN: [SideLook.Outfit.ELDER_LONG_COAT, SideLook.Outfit.ELDER_LONG_COAT, SideLook.Outfit.ELDER_COAT, SideLook.Outfit.ELDER_COAT],
-	SideBodies.Kind.OLD_WOMAN: [SideLook.Outfit.ELDER_LONG_COAT, SideLook.Outfit.ELDER_LONG_COAT, SideLook.Outfit.ELDER_COAT, SideLook.Outfit.ELDER_COAT],
+	SideBodies.Kind.WOMAN: [SideLook.Outfit.ROBE, SideLook.Outfit.ROBE, SideLook.Outfit.ROBE, SideLook.Outfit.MODERN, SideLook.Outfit.ROBE],
+	SideBodies.Kind.SCHOLAR: [SideLook.Outfit.GOWN, SideLook.Outfit.TUNIC, SideLook.Outfit.TUNIC, SideLook.Outfit.MODERN, SideLook.Outfit.TUNIC],
+	SideBodies.Kind.PAUPER: [SideLook.Outfit.GOWN, SideLook.Outfit.TUNIC, SideLook.Outfit.TUNIC, SideLook.Outfit.MODERN, SideLook.Outfit.TUNIC],
+	SideBodies.Kind.FIGHTER: [SideLook.Outfit.WRAP, SideLook.Outfit.WRAP, SideLook.Outfit.WRAP, SideLook.Outfit.WRAP, SideLook.Outfit.WRAP],
+	SideBodies.Kind.CHILD: [SideLook.Outfit.CHILD_COAT, SideLook.Outfit.CHILD_COAT, SideLook.Outfit.CHILD_SHIRT, SideLook.Outfit.CHILD_SHIRT, SideLook.Outfit.CHILD_COAT],
+	SideBodies.Kind.STOUT: [SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.PLAIN_COAT, SideLook.Outfit.PLAIN_COAT],
+	SideBodies.Kind.OLD_MAN: [SideLook.Outfit.ELDER_LONG_COAT, SideLook.Outfit.ELDER_LONG_COAT, SideLook.Outfit.ELDER_COAT, SideLook.Outfit.ELDER_COAT, SideLook.Outfit.ELDER_COAT],
+	SideBodies.Kind.OLD_WOMAN: [SideLook.Outfit.ELDER_LONG_COAT, SideLook.Outfit.ELDER_LONG_COAT, SideLook.Outfit.ELDER_COAT, SideLook.Outfit.ELDER_COAT, SideLook.Outfit.ELDER_COAT],
 }
 ## Of the long robe's length, by cut.
-const _LENGTHS: Array[float] = [1.24, 0.72, 0.42, 0.0]
-const _COAT_SHARES: Array[float] = [1.3, 1.05, 0.75, 0.42]
+const _LENGTHS: Array[float] = [1.24, 0.72, 0.42, 0.0, 0.67]
+const _COAT_SHARES: Array[float] = [1.3, 1.05, 0.75, 0.42, 0.75]
 ## From above, how far down the leg the coat goes, by cut.
-const _HEMS: Array[float] = [0.86, 0.5, 0.28, 0.0]
+const _HEMS: Array[float] = [0.86, 0.5, 0.28, 0.0, 0.45]
 
 var id: StringName
 var cut: Cut
@@ -44,6 +45,10 @@ var has_short_sleeves: bool = false
 var is_modern: bool = false
 ## Only for women and girls.
 var is_womans: bool = false
+## Shows a grown man's skin where a coat would be, or a grown woman's below
+## a short skirt. The wearer's own colour, see SideLook.show_skin.
+var has_bare_chest: bool = false
+var has_bare_legs: bool = false
 ## func(on: SideCostumePainter, cloth: SideClothChart), for each part.
 var trunk: Callable
 var skirt: Callable
@@ -77,6 +82,10 @@ func get_outfit(body: SideBodies.Kind) -> SideLook.Outfit:
 func fits(body: SideBodies.Kind, gender: StringName) -> bool:
 	if is_womans and gender != &"gender.female":
 		return false
+	if has_bare_legs:
+		return body == SideBodies.Kind.WOMAN
+	if has_bare_chest:
+		return gender == &"gender.male" and body != SideBodies.Kind.CHILD
 	return body != SideBodies.Kind.FIGHTER or cut == Cut.JACKET
 
 
@@ -97,10 +106,14 @@ func get_above_cut() -> Dictionary:
 	out["trousers"] = 1.0
 	if has_short_sleeves:
 		out["sleeve"] = 0.55
+	if has_bare_chest:
+		out["sleeve"] = 0.0
 	return out
 
 
 func get_above_hem(usual: float) -> float:
+	if has_bare_chest:
+		return 0.0
 	return usual if usual <= 0.0 else _HEMS[cut] if cut != Cut.SHIRT else usual
 
 

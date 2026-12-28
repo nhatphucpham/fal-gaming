@@ -46,6 +46,8 @@ func _init(brush: SideBrush, subject: SideSubject, body: SideElderBody) -> void:
 
 ## `lap`: cloth that lies on the thigh of a seated figure, or empty.
 func paint(lap: PackedVector2Array) -> void:
+	if _s.has_bare_chest:
+		return
 	if not lap.is_empty():
 		_brush.add(lap, _s.colors[SidePalette.COAT])
 	var shade := _dark.duplicate()
@@ -68,7 +70,9 @@ func paint(lap: PackedVector2Array) -> void:
 
 
 func paint_costume(torso: PackedVector2Array) -> void:
-	if _s.look.costume != null:
+	if _s.has_bare_chest:
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8))
+	elif _s.look.costume != null:
 		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8), SideClothChart.on_skirt(_s, outline, _dark, _light))
 
 

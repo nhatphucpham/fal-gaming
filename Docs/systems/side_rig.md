@@ -107,7 +107,7 @@ Three more things go with any body, each a table of data drawn by one
 painter, so a new one needs no drawing for each body or view:
 
 - A costume (`SideCostume`, all in `SideCostumes`): áo dài, a suit, a tracksuit.
-  It names a cut (`LONG`, `KNEE`, `JACKET`, `SHIRT`), which picks the outfit of
+  It names a cut (`LONG`, `KNEE`, `JACKET`, `SHIRT`, `SKIRT`), which picks the outfit of
   that body from the table above, the colours, and what is drawn on the plain
   cloth. A dress paints its cloth without its own trim when
   `SideLook.costume` is set and calls `SideCostumePainter.paint`. The details
@@ -115,6 +115,11 @@ painter, so a new one needs no drawing for each body or view:
   `SideClothChart`: how far down the cloth and how many degrees round the body.
   The chart knows where that is seen, from any side and from above. `fits` says
   whom nobody has cut it for: the strong man only has the `JACKET` ones.
+  Two of them show skin: `has_bare_chest` (grown men) and `has_bare_legs` (grown
+  women, below a short skirt that stays one closed cloth; lying down it is
+  `SideSkirt.lay` round both thighs). `SideLook.show_skin` then gives the coat
+  or the trousers the wearer's own skin colour. A body's own clothes of the
+  same name, the strong man's `BARE_CHEST`, win over the costume.
 - A hairdo (`SideHairdo`: braids, buns, tails, curls): one of the cuts, with
   knots, ropes and falls at places on the head. Falls that swing are strands.
 - What is worn (`SideAccessory`), one in each place: `face`, `pin`, `ear`,

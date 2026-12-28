@@ -17,6 +17,9 @@ var is_modern: bool
 var has_sash: bool
 var has_plain_sleeves: bool
 var has_shoes: bool
+## Skin in place of a coat, or of trousers.
+var has_bare_chest: bool
+var has_bare_legs: bool
 var is_short_haired: bool
 var is_hair_up: bool
 ## A woman's long hair, tied, comes out below an iron helmet.
@@ -72,6 +75,8 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 	has_sash = not is_modern if costume == null else costume.has_sash and not is_modern
 	has_plain_sleeves = is_modern if costume == null else not (costume.has_bracers or costume.has_short_sleeves)
 	has_shoes = is_modern if costume == null else not costume.has_boots
+	has_bare_chest = costume != null and costume.has_bare_chest
+	has_bare_legs = costume != null and costume.has_bare_legs
 	is_short_haired = worn.hair == SideLook.Hair.SHORT or worn.hair == SideLook.Hair.CROPPED
 	is_hair_up = worn.hair in [SideLook.Hair.BUN, SideLook.Hair.TOPKNOT, SideLook.Hair.SHAVED, SideLook.Hair.BUNS, SideLook.Hair.TUFT] or SideHat.hides_hair(worn.hat)
 	has_low_tail = worn.hat == SideLook.Hat.IRON and worn.hair == SideLook.Hair.LONG and shown.body.head == SideBody.Head.WOMAN

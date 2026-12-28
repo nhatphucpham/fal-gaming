@@ -45,6 +45,9 @@ func _init(brush: SideBrush, subject: SideSubject, tones: SideStoutTones, of_sid
 	var covered: float = _SLEEVES.get(_s.look.outfit, 0.62)
 	_sleeve_end = elbow.lerp(wrist, covered)
 	_cuff = 4.9 + covered * 0.7
+	if _s.has_bare_chest:
+		_sleeve_end = elbow.lerp(wrist, 0.94)
+		_cuff = 3.1
 	_dim = 1.0 if _is_far else (0.0 if _s.is_side else clampf(-_s.get_lead(SideRig.SH, SideRig.WR, side) / 24.0, 0.0, 0.7))
 
 
@@ -153,6 +156,9 @@ func _shade_round(area: PackedVector2Array, color: Color, dark: Color) -> void:
 
 # The border of the sleeve's mouth.
 func _trim_cuff(area: PackedVector2Array) -> void:
+	if _s.has_bare_chest:
+		_brush.fill(SideBrush.limb(elbow.lerp(wrist, 0.6), hand, 2.8, 2.8), _get_coat())
+		return
 	if _s.is_plain or elbow.distance_to(wrist) < 1.0:
 		return
 	var along := (wrist - elbow).normalized()
