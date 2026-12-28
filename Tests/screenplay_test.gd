@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_test_pace()
 	_test_fights()
 	_test_sword_wave()
+	_test_palm_and_chant()
 	_test_effects()
 	_test_mood_effects()
 	_test_faces()
@@ -209,6 +210,47 @@ func _test_sword_wave() -> void:
 	_check(play.is_valid() and wave.to_x == wave.from_x and wave.launch_sec > 0.0, "a sword wave leaves from where its sender stands")
 	_check(wave.impacts[0] > wave.launch_sec and wave.impacts[0] < wave.launch_sec + 0.25, "and is there in a blink: %.2f after %.2f" % [wave.impacts[0], wave.launch_sec])
 	_check(play.cues[4].kind == ScreenplayCue.ACT and play.cues[4].id == &"act.sword_wave", "as an effect of a character it is the same cut")
+
+
+# The force of a palm flies out of the hand; only a chant falls from the sky.
+func _test_palm_and_chant() -> void:
+	var play := ScreenplayParser.parse(CAST + """Lan đứng sẵn bên trái
+Hùng đứng sẵn bên phải
+Lan tung chưởng Hùng
+Lan niệm phép Hùng
+Lan niệm mưa lửa vào Hùng
+Lan tung mưa lửa vào Hùng
+Hiệu ứng: chưởng ở Lan
+""")
+	_check(play.is_valid(), "palms and chants read: %s" % ", ".join(play.problems))
+	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
+	var palm := play.cues[3]
+	_check(palm.id == SideMoves.PALM and palm.to_x == palm.from_x and palm.impacts[0] > palm.launch_sec + 0.05, "a palm strikes from where it stands")
+	_check(play.cues[4].id == SideMoves.CHANT and play.cues[4].skill_id == &"" and play.cues[4].impacts[0] > FxPalm.FALL_SEC, "a chant needs no skill")
+	_check(play.cues[5].id == SideMoves.CHANT and play.cues[5].skill_id == &"tactics_skill.fire_rain" and play.cues[5].target == "Hùng", "but may name one")
+	_check(play.cues[7].id == SideMoves.PALM and play.cues[7].actor == "Lan", "as an effect of a character it is the same strike")
+	for skill_id: StringName in ScreenplayVocabulary.load_default().skills.values():
+		_check(StageSkills.get_look(skill_id).path != &"path.fall", "%s does not fall from the sky" % skill_id)
+		_check(StageSkills.is_on_caster(skill_id) or StageSkills.get_look(skill_id, true).path == &"path.fall", "but does when it is chanted")
+	_check(ScreenplayWriter.write_cue(play.cues[5]).contains("mưa lửa vào Hùng"), "it is written back with its skill")
+	var stage := StageView.new()
+	stage.size = Vector2(360, 640)
+	root.add_child(stage)
+	stage.set_process(false)
+	stage.open(play)
+	stage.play()
+	var seen: Dictionary[StringName, FxShot] = {}
+	var hand := Vector2.ZERO
+	while stage.is_playing:
+		stage.advance(STEP_SEC)
+		for shot: FxShot in stage._fx._shots:
+			if not seen.has(shot.effect.id):
+				seen[shot.effect.id] = shot
+				if shot.effect.id == &"fx.palm":
+					hand = stage._cast["Lan"].get_palm()
+	_check(seen.has(&"fx.palm") and seen[&"fx.palm"].place.distance_to(hand) < 3.0, "it leaves the palm")
+	_check(seen.has(&"fx.heaven") and absf(seen[&"fx.heaven"].place.x - stage.get_actor_x("Hùng")) < 1.0, "the sky falls on who it is meant for")
+	stage.queue_free()
 
 
 func _test_effects() -> void:

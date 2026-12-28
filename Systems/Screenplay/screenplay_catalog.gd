@@ -17,7 +17,7 @@ const USES: Dictionary[String, String] = {
 	"hairs": "cast[].traits; a word follows \"tóc\": \"tóc dài đen\"", "hats": "cast[].traits; a word follows \"mũ\": \"mũ nón lá\"", "builds": "cast[].traits",
 	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair); steps[].color of an effect", "spots": "steps[].spot",
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "effects": "steps[].effect",
-	"skills": "steps[].skill, with act \"act.skill\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "levels": "steps[].level",
+	"skills": "steps[].skill, with act \"act.skill\" or \"act.chant\"", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "levels": "steps[].level",
 	"transitions": "scenes[].transition", "beasts": "cast[].traits, alone: the character is an animal", "mounts": "cast[].traits of a rider, by the Vietnamese word only", "voices": "cast[].voice, steps[].voice",
 }
 

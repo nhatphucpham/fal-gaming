@@ -17,7 +17,7 @@ const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"b
 ## Bodies that modern clothes are cut for; every grown woman has the same.
 const MODERN_BODIES: Array[StringName] = [&"", &"body.scholar", &"body.swordsman"]
 ## What a child is never told to do.
-const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
+const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.palm", &"act.chant", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
 ## Effects that change a character and are nothing without one.
 const PERSONAL_EFFECTS: Array[StringName] = [
 	&"fx.dissolve", &"fx.ashes", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
@@ -223,6 +223,12 @@ func _read_action(actor_name: String, text: String) -> void:
 			return
 		cue.skill_id = skill["id"]
 		rest = skill["rest"]
+	elif cue.id == &"act.chant":
+		# Without a name, the sky sends what it likes.
+		var skill := _words.match_start(_words.skills, _skip_fillers(rest))
+		if not skill.is_empty():
+			cue.skill_id = skill["id"]
+			rest = skill["rest"]
 	elif cue.id == &"act.face" and manner == "":
 		var mood := _words.match_start(_words.moods, rest)
 		if mood.is_empty():
@@ -368,10 +374,10 @@ func _read_effect(text: String, _options: String) -> void:
 	elif cue.id.begins_with("fx.eyes_") and _play.cast[cue.target].is_beast():
 		_play.cues.erase(cue)
 		_problem("%s là con vật nên không đổi mắt được." % cue.target)
-	elif cue.id == &"fx.sword_wave" and cue.target != "" and _play.cast[cue.target].body_id != &"body.child" and not _play.cast[cue.target].is_beast():
-		# It comes out of a sword being drawn.
+	elif cue.id in [&"fx.sword_wave", &"fx.palm"] and cue.target != "" and _play.cast[cue.target].body_id != &"body.child" and not _play.cast[cue.target].is_beast():
+		# It comes out of a sword being drawn, or out of a palm.
 		cue.kind = ScreenplayCue.ACT
-		cue.id = &"act.sword_wave"
+		cue.id = &"act.sword_wave" if cue.id == &"fx.sword_wave" else &"act.palm"
 		cue.actor = cue.target
 		cue.target = ""
 

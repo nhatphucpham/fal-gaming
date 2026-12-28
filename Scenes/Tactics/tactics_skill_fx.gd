@@ -30,7 +30,7 @@ var _motifs: Dictionary[StringName, Callable] = {}
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_auras = {&"aura.swirl": _aura_swirl, &"aura.sigil": _aura_sigil, &"aura.rise": _aura_rise}
-	_paths = {&"path.arc": _path_arc, &"path.fall": _path_fall, &"path.beam": _path_beam, &"path.dash": _path_dash, &"path.wave": _path_wave}
+	_paths = {&"path.arc": _path_arc, &"path.throw": _path_throw, &"path.fall": _path_fall, &"path.beam": _path_beam, &"path.dash": _path_dash, &"path.wave": _path_wave}
 	_impacts = {&"impact.burst": _impact_burst, &"impact.slash": _impact_slash, &"impact.marks": _impact_marks}
 	_motifs = {
 		&"motif.feather": _motif_feather, &"motif.crescent": _motif_crescent, &"motif.flame": _motif_flame,
@@ -47,6 +47,12 @@ func present(skill_look: TacticsSkillLook, caster_chest: Vector2, caster_feet: V
 	_targets = targets_chest
 	_target_feet = targets_feet
 	time = 0.0
+
+
+## From now on it comes out of `hand` instead of the chest.
+func leave_from(hand: Vector2) -> void:
+	_caster = hand
+	queue_redraw()
 
 
 ## When the path reaches target `index`, in seconds from the start.
@@ -152,6 +158,23 @@ func _path_arc(from: Vector2, _from_feet: Vector2, index: int, u: float) -> void
 			draw_circle(back, 3.0, Color(look.color_main, 0.6 - trail * 0.12))
 		var ahead := _arc_point(from, aim, minf(v + 0.02, 1.0))
 		draw_motif(head, 18.0, (ahead - head).angle() + PI / 2.0, look.color_accent)
+
+
+# Out of the hand and nearly straight on, one behind the other.
+func _path_throw(from: Vector2, _from_feet: Vector2, index: int, u: float) -> void:
+	var to := _targets[index]
+	var way := to - from
+	for shot: int in 3:
+		var v := clampf(u * 1.3 - shot * 0.15, 0.0, 1.0)
+		if v <= 0.0 or v >= 1.0:
+			continue
+		var bend := way.orthogonal() * (shot - 1) * 0.09 * sin(v * PI)
+		var head := from + way * v + bend
+		var trail := way.normalized() * minf(70.0, way.length() * v)
+		draw_line(head - trail, head, Color(look.color_main, 0.5), 8.0)
+		draw_line(head - trail * 0.55, head, Color(look.color_accent, 0.9), 3.0)
+		draw_motif(head, 24.0, way.angle() + PI / 2.0, look.color_main)
+		draw_motif(head, 13.0, way.angle() + PI / 2.0, look.color_accent)
 
 
 func _path_fall(_from: Vector2, _from_feet: Vector2, index: int, u: float) -> void:

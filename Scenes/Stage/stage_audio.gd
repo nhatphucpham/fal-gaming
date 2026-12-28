@@ -11,13 +11,13 @@ const EFFECT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"fx.lightning": &"thunder", &"fx.fire": &"fire_whoosh", &"fx.explosion": &"boom", &"fx.ice": &"ice_crack", &"fx.sparks": &"clash", &"fx.aura": &"skill_cast",
 	&"fx.dark_aura": &"petrify", &"fx.sigil": &"epiphany", &"fx.heal": &"site_heal", &"fx.shockwave": &"boom", &"fx.slash": &"swing", &"fx.shake": &"boom",
 	&"fx.campfire": &"fire_whoosh", &"fx.fire_trail": &"fire_whoosh", &"fx.orb": &"spell", &"fx.barrier": &"spell", &"fx.dissolve": &"spell", &"fx.ashes": &"spell",
-	&"fx.sword_wave": &"swing", &"fx.hit": &"hit_heavy", &"fx.wound": &"hit_heavy", &"fx.quake": &"boom", &"fx.glint": &"sword_draw", &"fx.impact_frame": &"hit_heavy",
+	&"fx.palm": &"spell", &"fx.heaven": &"thunder", &"fx.sword_wave": &"swing", &"fx.hit": &"hit_heavy", &"fx.wound": &"hit_heavy", &"fx.quake": &"boom", &"fx.glint": &"sword_draw", &"fx.impact_frame": &"hit_heavy",
 	&"fx.whip_pan": &"swing", &"fx.ink": &"wind_gust", &"fx.memory": &"bell", &"fx.danger": &"heartbeat",
 	&"fx.eyes_beast": &"skill_cast", &"fx.eyes_demon": &"skill_cast", &"fx.eyes_fire": &"skill_cast", &"fx.eyes_trigrams": &"epiphany",
 	&"fx.eyes_blossom": &"epiphany", &"fx.eyes_magic": &"spell", &"fx.eyes_soulless": &"petrify",
 }
 const ACTION_SOUNDS: Dictionary[StringName, StringName] = {
-	&"act.fall": &"death", &"act.petrify": &"petrify", &"act.thaw": &"ice_crack", &"act.gather": &"skill_cast", &"act.rage": &"skill_cast",
+	&"act.fall": &"death", &"act.petrify": &"petrify", &"act.thaw": &"ice_crack", &"act.gather": &"skill_cast", &"act.palm": &"skill_cast", &"act.chant": &"epiphany", &"act.rage": &"skill_cast",
 	&"act.raise": &"sword_draw", &"act.sword_wave": &"sword_draw", &"act.block": &"sword_draw", &"act.parry": &"sword_draw", &"act.hit": &"hit_heavy", &"act.hit_face": &"hit_heavy", &"act.hit_belly": &"hit_heavy", &"act.hit_back": &"hit_heavy", &"act.knocked_back": &"hit_heavy", &"act.dodge": &"swing", &"act.jump": &"swing", &"act.appear": &"spell", &"act.vanish": &"spell",
 }
 

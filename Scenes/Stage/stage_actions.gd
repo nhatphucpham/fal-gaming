@@ -40,6 +40,8 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.critical": {"seconds": 2.9, "move": Move.STRIKE, "strikes": 5},
 	&"act.shoot": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
 	&"act.sword_wave": {"seconds": 0.95, "strikes": 1},
+	&"act.palm": {"seconds": 1.4, "strikes": 1},
+	&"act.chant": {"seconds": 2.4, "strikes": 1},
 	&"act.skill": {"seconds": 0.0},
 	&"act.gather": {"seconds": 1.4},
 	&"act.hit": {"seconds": 0.6},
@@ -137,6 +139,11 @@ const FLIGHT_SEC: float = 0.22
 ## second.
 const WAVE_AHEAD: float = 50.0
 const WAVE_SPEED: float = FxFight.WAVE_SPEED * SidePuppet.UNIT
+## The palms are this far before whoever sends it.
+const PALM_AHEAD: float = 21.0
+const PALM_SPEED: float = FxPalm.PALM_SPEED * SidePuppet.UNIT
+## Struck from afar, whatever is held.
+const FAR_STRIKES: Array[StringName] = [SideMoves.SHOOT, SideMoves.SWORD_WAVE, SideMoves.PALM, SideMoves.CHANT]
 const BLUNT_CLASSES: Array[StringName] = [&"class.plain", &"class.cane", &"class.broom", &"class.torch"]
 const SHIELD_CLASSES: Array[StringName] = [&"class.shield", &"class.shield_spear", &"class.shield_back", &"class.shield_spear_back"]
 const RANGED_CLASSES: Array[StringName] = [&"class.archer", &"class.mage", &"class.wand"]
@@ -173,9 +180,15 @@ static func get_impacts(action_id: StringName, actor: ScreenplayActor, speed: fl
 	return impacts
 
 
-## How long a sword wave flies to a target `distance` away.
-static func get_wave_sec(distance: float) -> float:
-	return maxf(distance - WAVE_AHEAD, 0.0) / WAVE_SPEED
+## How long a sword wave or the force of a palm flies to a target `distance`
+## away; 0 for what does not fly on its own.
+static func get_wave_sec(action_id: StringName, distance: float) -> float:
+	match action_id:
+		SideMoves.SWORD_WAVE:
+			return maxf(distance - WAVE_AHEAD, 0.0) / WAVE_SPEED
+		SideMoves.PALM:
+			return maxf(distance - PALM_AHEAD, 0.0) / PALM_SPEED
+	return 0.0
 
 
 ## The clip and its times; null for actions without one.
@@ -218,12 +231,12 @@ static func is_animals(action_id: StringName, actor: ScreenplayActor) -> bool:
 
 ## Strikes from where it stands, with something that flies.
 static func is_ranged(action_id: StringName, actor: ScreenplayActor) -> bool:
-	return not is_animals(action_id, actor) and (RANGED_CLASSES.has(actor.class_id) or action_id in [SideMoves.SHOOT, SideMoves.SWORD_WAVE])
+	return not is_animals(action_id, actor) and (RANGED_CLASSES.has(actor.class_id) or FAR_STRIKES.has(action_id))
 
 
 ## The stage lets something fly for it: not when it throws its own weapon.
 static func has_missile(action_id: StringName, actor: ScreenplayActor) -> bool:
-	if is_animals(action_id, actor) or action_id == SideMoves.SWORD_WAVE:
+	if is_animals(action_id, actor) or (FAR_STRIKES.has(action_id) and action_id != SideMoves.SHOOT):
 		return false
 	return SideMoves.has_move(action_id) and SideMoves.MISSILES.has(SideCasting.find_move(action_id, actor).clip_id)
 

@@ -89,6 +89,10 @@ func get_launch() -> Vector2:
 	return motion.frame.at[SideShaft.get_head(fields) if SideShaft.has_light(fields) else SideRig.HA_B] * _size
 
 
+func get_palm() -> Vector2:
+	return motion.frame.at[SideRig.HA_B] * _size
+
+
 func forget_travel(travel: float) -> void:
 	motion.forget_travel(travel / _size)
 	motion.seat.forget()

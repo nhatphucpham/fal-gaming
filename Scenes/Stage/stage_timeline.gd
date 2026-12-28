@@ -261,13 +261,19 @@ func _plan_blows(cue: ScreenplayCue) -> void:
 	cue.is_blocked = _guards.get(cue.target, false)
 	for impact: float in StageActions.get_impacts(cue.id, performer, _play.get_move_speed()):
 		cue.impacts.append(cue.move_seconds + impact)
-	if cue.id == SideMoves.SWORD_WAVE:
+	if cue.id in [SideMoves.SWORD_WAVE, SideMoves.PALM]:
 		cue.launch_sec = cue.impacts[0]
-		cue.impacts[0] += StageActions.get_wave_sec(absf(_x[cue.target] - cue.to_x)) if cue.target != "" else 0.0
+		cue.impacts[0] += StageActions.get_wave_sec(cue.id, absf(_x[cue.target] - cue.to_x)) if cue.target != "" else 0.0
 	if cue.id == &"act.skill":
 		var look := StageSkills.get_look(cue.skill_id)
 		cue.impacts = [look.get_impact_start()]
 		cue.seconds = look.get_total_sec()
+	elif cue.id == SideMoves.CHANT and cue.skill_id != &"":
+		# It lands as the hand comes down, or later when it takes its time.
+		var look := StageSkills.get_look(cue.skill_id, true)
+		cue.launch_sec = maxf(cue.impacts[0] - look.get_impact_start(), 0.0)
+		cue.impacts = [cue.launch_sec + look.get_impact_start()]
+		cue.seconds = maxf(cue.seconds, cue.launch_sec + look.get_total_sec())
 
 
 func _plan_entrance(cue: ScreenplayCue) -> void:

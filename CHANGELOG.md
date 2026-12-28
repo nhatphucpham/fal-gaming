@@ -9,6 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: "tung chưởng" sends force out of the open palms to the opponent, in
+  four shapes by turns, and "niệm phép" calls something down from the sky: a
+  giant hand, a pillar of light or falling swords. A chant may name a skill
+  ("niệm mưa lửa vào Hùng").
 - Films: characters have 29 faces instead of 13, clearly different and
   drawn for every kind of person, young and old: also laughing, gentle, moved,
   proud, playful, hateful, disgusted, resolved, doubting, thinking, dazed,
@@ -299,6 +303,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: skills leave the caster's hand. "Tung mưa lửa" is thrown at the
+  target now; the fire falls from the sky only when it is chanted.
 - Films are acted more slowly: moves play at three quarters of the speed they
   were drawn at, and each action is followed by a short rest before the next
   thing happens. Walking, running and what flies are as fast as before.

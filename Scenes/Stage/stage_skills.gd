@@ -12,10 +12,31 @@ const EXTRA_EFFECTS: Dictionary[StringName, Array] = {
 ## Skills that strengthen the one who casts them.
 const ON_CASTER: Array[StringName] = [&"tactics_skill.blood_oath", &"tactics_skill.rally_banner"]
 
+const _FROM_SKY: StringName = &"path.fall"
+const _FROM_HAND: StringName = &"path.throw"
+
 static var _looks: TacticsSkillLookSet
+static var _own_looks: Dictionary[String, TacticsSkillLook] = {}
 
 
-static func get_look(skill_id: StringName) -> TacticsSkillLook:
+## Only what is chanted comes down from the sky; the rest leaves the hand.
+static func get_look(skill_id: StringName, is_chanted: bool = false) -> TacticsSkillLook:
+	var look := _get_board_look(skill_id)
+	var path := look.path
+	if is_chanted and not is_on_caster(skill_id):
+		path = _FROM_SKY
+	elif not is_chanted and path == _FROM_SKY:
+		path = _FROM_HAND
+	if path == look.path:
+		return look
+	var key := "%s %s" % [skill_id, path]
+	if not _own_looks.has(key):
+		_own_looks[key] = look.duplicate()
+		_own_looks[key].path = path
+	return _own_looks[key]
+
+
+static func _get_board_look(skill_id: StringName) -> TacticsSkillLook:
 	if _looks == null:
 		_looks = load(LOOKS_PATH) as TacticsSkillLookSet
 	return _looks.get_look(skill_id)

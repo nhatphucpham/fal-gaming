@@ -62,7 +62,9 @@ such as `scenes[0].steps[2]`.
 - Use only words from the lists below; any other is a problem.
 - `who` and `target` must be names in `cast`, spelled the same.
 - To cast a skill: `"act": "act.skill"`, `"skill": "tactics_skill.fire_rain"`,
-  `"target": "..."`.
+  `"target": "..."`. It leaves the hand; with `"act": "act.chant"` it comes
+  down from the sky instead, and `skill` may be left out.
+- Force out of the bare palms is `act.palm`, with a `target`.
 - An effect may have a `color`: a word of `colors` or `#rrggbb`. Changed eyes
   (`fx.eyes_...`) last until `fx.eyes_normal` or the end of the scene.
 - Children hold no weapons and do not fight.

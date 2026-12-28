@@ -108,6 +108,13 @@ does not use the battle simulation.
 - "Kiếm khí" is an action, `act.sword_wave`: the draw cut throws it at
   `launch_sec`, and it lands after the distance at 390 units a second.
   "Hiệu ứng: kiếm khí ở Lan" is the same action.
+- Force comes out of the hand, and only a chant brings something down from
+  the sky. "Tung chưởng" (`act.palm`) needs no weapon: at `launch_sec` it
+  leaves the open palm (`StageActor.get_palm`) and lands after the distance.
+  "Niệm phép" (`act.chant`) calls down `fx.heaven`, or the skill it names
+  ("niệm mưa lửa vào Hùng"). The same skill without a chant ("tung mưa lửa")
+  is thrown from the hand: `StageSkills.get_look` picks the path. Both are
+  painted by `FxPalm`, in the light of the coat.
 - Changed eyes (`SideEyes`) stay until "mắt thường" or the next scene; the
   camera looks into them. Only the iris changes: nothing shines or burns
   around an eye. Animals keep their own.

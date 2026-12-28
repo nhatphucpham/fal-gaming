@@ -250,6 +250,10 @@ func get_launch() -> Vector2:
 	return figure.transform * frame.at[SideShaft.get_head(frame.pose.v) if SideShaft.has_light(frame.pose.v) else SideRig.HA_B]
 
 
+func get_palm() -> Vector2:
+	return figure.transform * figure.motion.frame.at[SideRig.HA_B]
+
+
 func advance(delta: float, x: float) -> void:
 	var motion := figure.motion
 	motion.travel += (x - _x) * facing / (UNIT * body_scale)
