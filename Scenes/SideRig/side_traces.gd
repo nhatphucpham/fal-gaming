@@ -30,6 +30,33 @@ static func paint_shade(canvas: ShapeCanvas, frame: SideFrame, color: Color) -> 
 		canvas.fill(SideBrush.ellipse(at, Vector2(6.6, 2.3) * near * frame.body.stature), Color(color, color.a * turned * near))
 
 
+## From above the shade lies round the feet and under the body.
+static func paint_shade_above(canvas: ShapeCanvas, frame: SideFrame, color: Color, view: AboveView) -> void:
+	const HALF := Vector2(17.0, 12.0)
+	var size := clampf(1.0 - frame.pose.v[SidePose.Y] / 110.0, 0.35, 1.0) * frame.body.stature
+	var low := frame.stand(frame.local[SideRig.PELVIS], 0.0)
+	var high := frame.stand(frame.local[SideRig.NECK], 0.0)
+	var from := Vector3(low.x, 0.0, low.z)
+	var to := Vector3(high.x, 0.0, high.z)
+	var rings := PackedVector3Array()
+	for at: Vector3 in [from, to]:
+		rings.append_array(AboveView.ring(at, Vector3(HALF.x * size, 0.0, 0.0), Vector3(0.0, 0.0, HALF.y * size), 28))
+	canvas.fill(AboveView.enclose(view.project_all(rings)), color)
+
+
+## The same trail with every point moved to where it is seen from above,
+## `aside` nearer to us than the figure's middle.
+static func see_from_above(trail: Array[SideMotion.TrailPoint], view: AboveView, aside: float) -> Array[SideMotion.TrailPoint]:
+	var seen: Array[SideMotion.TrailPoint] = []
+	for point: SideMotion.TrailPoint in trail:
+		var moved := SideMotion.TrailPoint.new()
+		moved.tip = view.project(Vector3(point.tip.x, -point.tip.y, aside))
+		moved.middle = view.project(Vector3(point.middle.x, -point.middle.y, aside))
+		moved.is_cutting = point.is_cutting
+		seen.append(moved)
+	return seen
+
+
 ## A crescent along the way the tip just went: pointed at its tail, widest
 ## near the blade, white outside and `color` within.
 static func paint_trail(canvas: ShapeCanvas, trail: Array[SideMotion.TrailPoint], color: Color) -> void:

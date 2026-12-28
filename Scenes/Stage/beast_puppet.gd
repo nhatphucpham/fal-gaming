@@ -202,8 +202,14 @@ func get_tones() -> PackedColorArray:
 
 func get_crown() -> Vector2:
 	if figure.rider != null:
-		return figure.transform * figure.rider.get_crown()
+		return _get_place(figure.rider.get_crown())
 	return Vector2(get_head_x() * facing, _get_crown_y())
+
+
+func get_eyes() -> Vector2:
+	if figure.rider != null:
+		return figure.transform * figure.see(figure.rider.get_eyes())
+	return super()
 
 
 func get_coat_color() -> Color:
@@ -232,12 +238,12 @@ func get_head_x() -> float:
 
 func get_launch() -> Vector2:
 	if figure.rider != null:
-		return figure.transform * figure.rider.get_launch()
+		return _get_place(figure.rider.get_launch())
 	return Vector2(BeastCasting.get_length_ahead(_actor) * facing, _head_y)
 
 
 func get_palm() -> Vector2:
-	return figure.transform * figure.rider.get_palm() if figure.rider != null else get_launch()
+	return _get_place(figure.rider.get_palm()) if figure.rider != null else get_launch()
 
 
 func advance(delta: float, x: float) -> void:
@@ -282,6 +288,13 @@ func _take_way() -> void:
 	_x += way
 
 
+# Where a point is on the stage. From above, a height on the stage is seen
+# shorter: this is the one that is seen where the point is.
+func _get_place(point: Vector2) -> Vector2:
+	var seen := figure.transform * figure.see(point)
+	return Vector2(seen.x, seen.y / cos(deg_to_rad(pitch)))
+
+
 func _find_rider_clip(action_id: StringName) -> StringName:
 	if action_id == &"act.skill":
 		return &"clip.gather"
@@ -320,3 +333,12 @@ func _refresh_when_due() -> void:
 	figure.scale = Vector2(facing, 1.0) * BeastCasting.UNIT * body_scale
 	_painted_x = _x
 	figure.refresh()
+
+
+func _turn_in_view() -> void:
+	figure.pitch = pitch
+	figure.refresh()
+
+
+func _lay_taper(part: float) -> void:
+	set_figure_taper(figure, part, 100.0)

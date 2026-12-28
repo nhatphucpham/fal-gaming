@@ -40,6 +40,9 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 @export var times: Dictionary[String, StringName] = {}
 @export var weathers: Dictionary[String, StringName] = {}
 @export var shots: Dictionary[String, StringName] = {}
+## From where the camera looks, and how it moves on a shot.
+@export var angles: Dictionary[String, StringName] = {}
+@export var camera_moves: Dictionary[String, StringName] = {}
 @export var effects: Dictionary[String, StringName] = {}
 @export var skills: Dictionary[String, StringName] = {}
 @export var sounds: Dictionary[String, StringName] = {}

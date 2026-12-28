@@ -26,6 +26,8 @@ const _AT_JOINTS: Dictionary[StringName, int] = {&"click": SideRig.MOUTH, &"clan
 const _AT_LIGHT: Array[StringName] = [&"flash", CHARGE, TRACE, &"rune", &"embers"]
 
 var ink: SideInk
+## Where the space of the figure lies on the canvas.
+var base := Transform2D()
 
 var _effects: Array[SideFx] = []
 
@@ -124,16 +126,16 @@ func _follow_light(fx: SideFx, light: Vector2) -> void:
 
 func paint(canvas: ShapeCanvas, motion: SideMotion, is_front: bool) -> void:
 	if ink != null:
-		canvas.transform = Transform2D(0.0, Vector2(ink.travel - motion.travel, 0.0))
+		canvas.transform = base * Transform2D(0.0, Vector2(ink.travel - motion.travel, 0.0))
 		if is_front:
 			ink.paint_drops(canvas)
 		else:
 			ink.paint_strokes(canvas)
 	for fx: SideFx in _effects:
-		canvas.transform = Transform2D(0.0, fx.at + Vector2(fx.travel - motion.travel, 0.0))
+		canvas.transform = base * Transform2D(0.0, fx.at + Vector2(fx.travel - motion.travel, 0.0))
 		SideFx.paint(canvas, fx, is_front)
 		if is_front and fx.kind == GATHER and fx.towards != 0.0 and fx.age < fx.size + 5.0:
-			canvas.transform = Transform2D()
+			canvas.transform = base
 			var point := _get_gathering_point(motion.frame)
 			if _effects.any(func(other: SideFx) -> bool: return other.kind == TIGER):
 				SideTigerFx.paint_gather(canvas, point, fx.age, fx.size)

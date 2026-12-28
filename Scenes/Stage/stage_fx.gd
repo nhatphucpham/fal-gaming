@@ -16,6 +16,10 @@ var over := StageFrameFx.new()
 ## Where the forms of a scene's effects start: scenes look different, and
 ## each looks the same whenever it is played.
 var scene_seed: int = 0
+## How the camera sees the stage, and func(actor: StageActor) -> float: how
+## far aside of its line someone is.
+var lens := StageLens.new()
+var get_lane: Callable
 
 ## What the camera sees, in stage units.
 var _view := Rect2(-100, -150, 200, 200)
@@ -176,7 +180,7 @@ func _paint(layer: CanvasItem, part: StringName) -> void:
 	for shot: FxShot in _shots:
 		var painter: Callable = shot.effect.get(part)
 		if painter.is_valid():
-			shot.fit_stage(_view)
+			shot.fit_stage(_view, lens.place(shot.place.x, get_lane.call(shot.actor) if shot.actor != null and get_lane.is_valid() else 0.0))
 			_pen.begin(shot.home, shot.get_opacity(), shot.get_seed())
 			painter.call(_pen, shot)
 	_pen.canvas.commit(layer.get_canvas_item())

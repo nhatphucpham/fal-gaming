@@ -10,6 +10,9 @@ extends StudioFields
 
 ## Stands for the exact place a character was dragged to.
 const EXACT: StringName = &"exact"
+## Offered for how much closer, and how far beside, a shot is.
+const ZOOMS: Array[float] = [0.6, 0.8, 1.0, 1.2, 1.5, 2.0]
+const SHIFTS: Array[float] = [-30.0, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0]
 
 var cue: ScreenplayCue
 ## False where the actions are shown as pictures instead.
@@ -46,8 +49,7 @@ func _add_fields() -> void:
 			_add_id_field("STUDIO_STEP_SOUND", StudioChoices.from_table(words.sounds))
 			_add_level_field()
 		ScreenplayCue.CAMERA:
-			_add_id_field("STUDIO_STEP_CAMERA", StudioChoices.from_table(words.shots))
-			_add_target_field("STUDIO_AT_WHOM")
+			_add_camera_fields()
 		ScreenplayCue.EFFECT:
 			_add_id_field("STUDIO_STEP_EFFECT", StudioChoices.get_effects(words))
 			_add_target_field("STUDIO_AT_WHOM")
@@ -59,6 +61,40 @@ func _add_fields() -> void:
 			add_seconds(cue.asked_seconds, false, _set_seconds)
 	if cue.kind != ScreenplayCue.SCENE:
 		add_switch("STUDIO_TOGETHER", cue.is_with_previous, func(is_on: bool) -> void: cue.is_with_previous = is_on)
+
+
+func _add_camera_fields() -> void:
+	_add_id_field("STUDIO_STEP_CAMERA", StudioChoices.from_table(words.shots))
+	_add_target_field("STUDIO_AT_WHOM")
+	if cue.id == &"shot.auto":
+		cue.angle_id = &""
+		cue.move_id = &""
+		cue.is_cut = false
+		cue.zoom = 1.0
+		cue.shift = Vector2.ZERO
+		return
+	var angles: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): &""}
+	angles.merge(StudioChoices.name_ids(words.angles))
+	add_choice("STUDIO_ANGLE", [ChoiceSheet.Group.new("", angles)], cue.angle_id, func(id: StringName) -> void: cue.angle_id = id)
+	if not ScreenplayCameraWords.PLAIN_SHOTS.has(cue.id):
+		add_choice("STUDIO_CAMERA_MOVE", StudioChoices.from_optional(words.camera_moves, &""), cue.move_id, func(id: StringName) -> void: cue.move_id = id)
+	add_seconds(cue.asked_seconds, true, _set_seconds)
+	add_choice("STUDIO_ZOOM", _name_numbers(ZOOMS, cue.zoom, "%s lần"), cue.zoom, func(zoom: float) -> void: cue.zoom = zoom)
+	add_choice("STUDIO_SHIFT_ACROSS", _name_numbers(SHIFTS, cue.shift.x, "%s%%"), cue.shift.x, func(shift: float) -> void: cue.shift.x = shift)
+	add_choice("STUDIO_SHIFT_DOWN", _name_numbers(SHIFTS, cue.shift.y, "%s%%"), cue.shift.y, func(shift: float) -> void: cue.shift.y = shift)
+	add_switch("STUDIO_CUT", cue.is_cut, func(is_on: bool) -> void: cue.is_cut = is_on)
+
+
+# The usual sizes, and the one a script has asked for.
+static func _name_numbers(usual: Array[float], own: float, form: String) -> Array[ChoiceSheet.Group]:
+	var numbers := usual.duplicate()
+	if not numbers.has(own):
+		numbers.append(own)
+		numbers.sort()
+	var choices: Dictionary[String, Variant] = {}
+	for number: float in numbers:
+		choices[form % String.num(number, 2)] = number
+	return [ChoiceSheet.Group.new("", choices)]
 
 
 func _add_action_fields() -> void:
@@ -82,9 +118,9 @@ func _add_action_fields() -> void:
 	else:
 		_add_target_field("STUDIO_WITH_WHOM")
 	var moves := StageActions.get_move(cue.id)
-	if moves == StageActions.Move.EXIT:
+	if moves in [StageActions.Move.EXIT, StageActions.Move.TRAVEL]:
 		cue.asked_x = NAN
-	if cue.id == &"act.stand" or (moves in [StageActions.Move.ENTER, StageActions.Move.EXIT, StageActions.Move.GO] and cue.target == ""):
+	if cue.id == &"act.stand" or moves == StageActions.Move.TRAVEL or (moves in [StageActions.Move.ENTER, StageActions.Move.EXIT, StageActions.Move.GO] and cue.target == ""):
 		_add_spot_field()
 	else:
 		cue.spot_id = &""

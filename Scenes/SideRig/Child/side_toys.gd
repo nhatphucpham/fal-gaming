@@ -56,7 +56,7 @@ static func _get_tip(s: SideSubject) -> Vector2:
 # A point `length` from the hand, `turned` degrees from the way it holds the toy.
 static func _get_point(s: SideSubject, turned: float, length: float) -> Vector2:
 	var angle := s.v[SidePose.L] + s.v[SidePose.W] * 0.5 + s.v[SidePose.GRIP]
-	return s.frame.project(s.frame.local[SideRig.HA] + SideRig.dir(angle + turned, length), s.frame.body.depth[SideRig.HA])
+	return s.project.call(s.frame.local[SideRig.HA] + SideRig.dir(angle + turned, length), s.frame.body.depth[SideRig.HA])
 
 
 # Lying flat before the child: heart, six petals, stem and leaf. The hand of

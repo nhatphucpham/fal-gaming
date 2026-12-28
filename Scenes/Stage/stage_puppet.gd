@@ -16,6 +16,26 @@ const SMALL_SCALE: float = 0.8
 ## 1 looks right, -1 left.
 var facing: float = 1.0
 var body_scale: float = 1.0
+## How far it is turned to the camera, in degrees; see SideMotion.view_aim.
+## Only people can be seen from before and behind.
+var view_aim: float = 0.0:
+	set(value):
+		if value != view_aim:
+			view_aim = value
+			_turn_in_view()
+## How much wider it is seen at the crown than at the feet.
+var taper: float = 0.0:
+	set(value):
+		if value != taper:
+			taper = value
+			_lay_taper(value)
+## How steeply it is looked down on, in degrees: above 0 it is drawn as it is
+## seen from above.
+var pitch: float = 0.0:
+	set(value):
+		if value != pitch:
+			pitch = value
+			_turn_in_view()
 ## Of its clips, beside the one they were drawn at. Walking and running go by
 ## the way covered instead.
 var move_speed: float = 1.0
@@ -169,11 +189,21 @@ func get_head_y() -> float:
 	return 0.0
 
 
+## Between its eyes at this moment, from its feet.
+func get_eyes() -> Vector2:
+	return Vector2(facing * get_head_x(), get_head_y() * cos(deg_to_rad(pitch)))
+
+
+## Beside a grown person's head.
+func get_head_size() -> float:
+	return body_scale
+
+
 ## The head at this moment, for a shot of nothing else: x is where
 ## the neck begins (up is negative), y how tall it is.
 func get_head_span() -> Vector2:
 	const TALL: float = 11.0
-	return Vector2(get_head_y(), TALL * body_scale)
+	return Vector2(get_head_y(), TALL * body_scale) * cos(deg_to_rad(pitch))
 
 
 func get_chest_y() -> float:
@@ -214,6 +244,29 @@ static func ease_ramps(part: float, seconds: float) -> float:
 	if part > end:
 		return 1.0 - (1.0 - part) * (1.0 - part) / (2.0 * ramp * end)
 	return (part - ramp / 2.0) / end
+
+
+## The way its drawing looks on the screen: turned to the camera or away, it
+## has no left or right.
+func get_shown_facing() -> float:
+	return 1.0 if absf(view_aim) > SideMotion.FACING_FROM_DEG else facing
+
+
+func _lay_taper(_part: float) -> void:
+	pass
+
+
+# At once: the camera has cut, and the next picture is already the new view.
+func _turn_in_view() -> void:
+	pass
+
+
+# Crown wider or narrower than the feet, `tall` in the figure's own units.
+static func set_figure_taper(figure: CanvasItem, part: float, tall: float) -> void:
+	if figure.material != null or part != 0.0:
+		var material := _get_figure_material(figure)
+		material.set_shader_parameter(&"tall", tall)
+		material.set_shader_parameter(&"taper", part)
 
 
 ## Fades `figure` to stone or back.

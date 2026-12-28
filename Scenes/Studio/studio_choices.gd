@@ -6,7 +6,7 @@ extends RefCounted
 ## The order of the groups is the order they are shown in.
 const ACTION_GROUPS: Dictionary[String, Array] = {
 	"STUDIO_ACTIONS_COME": [
-		&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.walk", &"act.run", &"act.dash", &"act.skip", &"act.sneak", &"act.exit", &"act.run_out", &"act.vanish",
+		&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.walk", &"act.run", &"act.dash", &"act.travel", &"act.travel_run", &"act.skip", &"act.sneak", &"act.exit", &"act.run_out", &"act.vanish",
 	],
 	"STUDIO_ACTIONS_MEET": [
 		&"act.look", &"act.bow", &"act.nod", &"act.shake_head", &"act.point", &"act.wave", &"act.thank", &"act.call", &"act.scold", &"act.beg", &"act.plead", &"act.tell",

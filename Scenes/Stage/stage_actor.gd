@@ -50,6 +50,15 @@ var _move_seconds: float = 0.0
 var _move_time: float = 0.0
 ## Fast at once, then slower.
 var _is_thrown: bool = false
+## Walking along with the world going by, and whether it goes on so when the
+## cue ends.
+var _is_travelling: bool = false
+var _goes_on: bool = false
+var _came_on: bool = false
+## Beside where it stands, and how large, the lens shows it.
+var _seen_beside := Vector2.ZERO
+## Of heights on the stage as they are seen.
+var _seen_tall: float = 1.0
 var _is_speaking: bool = false
 ## The face it goes back to when a passing one has passed.
 var _kept_mood: StringName = &"mood.neutral"
@@ -76,6 +85,7 @@ func place(x: float, direction: float) -> void:
 	_move_from = x
 	_move_to = x
 	_move_seconds = 0.0
+	_is_travelling = false
 	puppet.arrive(x)
 	face(direction)
 
@@ -125,6 +135,12 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 			_show_passing(mood_id)
 		else:
 			set_mood(mood_id)
+
+
+## A walk that goes on in the next cue is as far as that one is old, so no
+## step is lost between them. `age` in seconds, as the next step begins.
+func keep_pace(age: float) -> void:
+	_move_time = age
 
 
 ## Ends what an action left running (a gathering without its strike).
@@ -239,6 +255,28 @@ func get_mark_x() -> float:
 	return _move_to if _move_time < _move_seconds else position.x
 
 
+## On a long walk, on which the camera comes along.
+func is_travelling() -> bool:
+	return _is_travelling and is_moving()
+
+
+## Shows it as `lens` sees it, `aside` of the stage's line.
+func show_in(lens: StageLens, aside: float) -> void:
+	var seen := lens.place_figure(position.x, aside)
+	_seen_beside = seen.origin - position
+	_seen_tall = seen.get_scale().y * lens.upright
+	puppet.position = _seen_beside
+	puppet.scale = seen.get_scale()
+	puppet.view_aim = lens.get_aim(facing)
+	puppet.taper = lens.taper
+	puppet.pitch = lens.pitch
+
+
+## Its chest in the picture; `get_chest` is where it is on the stage.
+func get_seen_chest() -> Vector2:
+	return position + _seen_beside + Vector2(0.0, puppet.get_chest_y() * _seen_tall)
+
+
 func is_moving() -> bool:
 	return _move_time < _move_seconds
 
@@ -281,8 +319,10 @@ func advance(delta: float) -> void:
 		_move_time += delta
 		var part := clampf(_move_time / _move_seconds, 0.0, 1.0)
 		var way := 1.0 - pow(1.0 - part, 1.7) if _is_thrown else puppet.ease_move(part, _move_seconds)
+		if _is_travelling:
+			way = StageActions.ease_travel(part, _move_seconds, not _came_on, not _goes_on)
 		position.x = lerpf(_move_from, _move_to, way)
-		if _move_time >= _move_seconds:
+		if _move_time >= _move_seconds and not (_is_travelling and _goes_on):
 			puppet.stop_moving()
 	_let_face_pass(delta)
 	puppet.fades.advance(delta)
@@ -295,9 +335,13 @@ func _start_move(cue: ScreenplayCue) -> void:
 	_move_to = cue.to_x
 	_move_seconds = cue.move_seconds
 	_is_thrown = false
+	_is_travelling = StageActions.get_move(cue.id) == StageActions.Move.TRAVEL
+	_goes_on = cue.goes_on
+	_came_on = cue.came_on
 	_move_time = 0.0
 	position.x = cue.from_x
-	puppet.arrive(cue.from_x)
+	if not _came_on:
+		puppet.arrive(cue.from_x)
 	face(_move_to - _move_from)
 	puppet.start_moving(cue)
 
@@ -308,6 +352,7 @@ func glide(to_x: float, seconds: float) -> void:
 	_move_to = to_x
 	_move_seconds = maxf(seconds, 0.05)
 	_is_thrown = false
+	_is_travelling = false
 	_move_time = 0.0
 
 

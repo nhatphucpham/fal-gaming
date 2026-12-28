@@ -118,6 +118,15 @@ func project(point: Vector2, z: float = 0.0) -> Vector2:
 	return Vector2(seen.x, seen.y)
 
 
+## Where a point of the figure's flat space stands: x along the stage, y up
+## and z towards us, without what a drawing of it adds or leaves out.
+func stand(point: Vector2, z: float) -> Vector3:
+	var off := point - _hip
+	var x := _hip.x + off.x * _spin.x - off.y * _spin.y
+	var y := _hip.y + off.x * _spin.y + off.y * _spin.x
+	return Vector3(_root.x + x * cosine - z * sine, pose.v[SidePose.Y] - y - _root.y, x * sine + z * cosine)
+
+
 func side_of(joint: int, side: int) -> Vector2:
 	return at[joint + side]
 

@@ -59,7 +59,7 @@ func _test_new_words() -> void:
 func _describe(cue: ScreenplayCue) -> Array:
 	var style := cue.voice_style
 	return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.spot_id, cue.text, cue.mood_id, cue.voice,
-		cue.asked_seconds, cue.level_id, cue.transition_id, cue.is_with_previous, [style.speed, style.pitch, style.volume, style.effort] if style != null else []]
+		cue.asked_seconds, cue.level_id, cue.transition_id, cue.is_with_previous, cue.angle_id, cue.move_id, cue.is_cut, cue.zoom, cue.shift, [style.speed, style.pitch, style.volume, style.effort] if style != null else []]
 
 
 # Reads `line`, writes it from scratch and over itself, reads that.
@@ -104,6 +104,14 @@ func _test_writer() -> void:
 			_check_line("Hiệu ứng: %s ở góc phải trong 3 giây" % phrase)
 	for phrase: String in words.shots:
 		_check_line("Máy quay: %s Hùng Anh" % phrase)
+		if words.shots[phrase] != &"shot.auto":
+			_check_line("Máy quay: %s Hùng Anh, từ trên cao, trong 3 giây, cắt thẳng, phóng 1.3, lệch 10 -5" % phrase)
+	for phrase: String in words.angles:
+		_check_line("Máy quay: từ %s" % phrase)
+		_check_line("Máy quay: cận mặt Lan, từ %s, đẩy vào" % phrase)
+	for phrase: String in words.camera_moves:
+		_check_line("Máy quay: %s" % phrase)
+		_check_line("Máy quay: trung cảnh Lan từ sau lưng %s trong 2 giây" % phrase)
 	for phrase: String in words.places:
 		_check_line("Cảnh: %s" % phrase)
 	for phrase: String in words.times:

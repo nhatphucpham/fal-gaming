@@ -23,6 +23,12 @@ the studio or filmed to an MP4. It decides nothing about a story.
   `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`, `StageFrameFx`,
   `StageScreenFx`, `StageCaptions`, `StageCamera` with `StageShots` (which
   shot to take when the script does not say), `StageAudio`.
+- `StageLens` is from where the stage is seen, `StageCameraMove` how the
+  camera moves on a shot. Behind the actors `StageBackdrop` shows the place's
+  layers from the side, `StageAvenue` when looking along the road,
+  `StageAerial` when looking down, and `StageSky` over all of them.
+  `StageProps` draws the things of a place and `StageGrounds` says what lies
+  where, for all three.
 - Effects live in `Scenes/Stage/Fx/`. `StageEffects.table` holds one
   `StageEffect` (how long, how it moves the camera and light, which painters)
   per id; the painters are in `FxFire`, `FxMagic`, `FxFight`, `FxSky`
@@ -135,6 +141,22 @@ the studio or filmed to an MP4. It decides nothing about a story.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.
+- A camera cue holds its shot (`StageShots.film`): a kind of shot, an angle, a
+  move. The stage itself stays flat. `StageLens.place` says where someone at
+  `x` is seen and how large. From in front and behind (`is_along`) the
+  stage's `x` runs into the picture and people stand in lanes beside each
+  other. From above (`StagePuppet.pitch`) everyone, animals and riders too,
+  is another drawing, never the side view squashed: see
+  [Side rig](side_rig.md), "From above". From below the side view only grows
+  towards the feet. The bodies turn with
+  `SideMotion.view_aim`; animals and riders have no front, so the parser
+  refuses those angles for them.
+- A change of angle always cuts. A blow, a skill or something that flies is
+  only right from the side: the camera cuts back there and films by itself.
+- A long walk (`act.travel`, `act.travel_run`) takes the stage along:
+  `cue.origin_x` is where its middle is by then, and spots, wings and `chỗ`
+  count from there. The same walk again after a new shot goes on without a
+  step lost (`goes_on`, `came_on`). A scene with one repeats its backdrop.
 - `phông xanh`, `phông trắng` and `phông đen` are plain grounds without
   light, shade or scenery, to cut characters out in a video editor.
 - Music goes down under a voice (bus `Voice`).
@@ -149,6 +171,7 @@ the studio or filmed to an MP4. It decides nothing about a story.
 | `seek_scene(line_number)` | method | To the start of the scene that line of the script is in, stopped |
 | `seek(to: float)` | method | To any moment, stopped: performs its scene that far without a sound |
 | `find_actor_at(point)`, `has_actor(name)`, `get_actor_x(name)`, `get_ground_x(point)`, `get_ground_point(x)`, `hold_actor(name, x)` | methods | For a hand on the picture: who is there, where the ground is, and holding somebody at a place while stopped |
+| `is_seen_along()`, `show_side()`, `get_eyes_point(name)` | methods | Whether it is seen from before or behind, where nobody can be dragged; back to the side; where someone's eyes are in the picture |
 | `show_poster()` | method | A still with the cast and the title; `rewind()` before playing |
 | `advance(delta: float)` | method | Steps by hand (tests, films) |
 | `time`, `timeline.total_seconds` | properties | Seconds |
@@ -178,7 +201,10 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 | Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
 | Effect | a painter in one of the `Fx*` files, its entry in `StageEffects.table`, its sound in `StageAudio.EFFECT_SOUNDS` |
 | Eyes | `SideEyes.KINDS`, an entry with `eyes_id` in `StageEffects.table` |
-| Place | a painter in `StagePlaces.PAINTERS` |
+| Place | a painter in `StagePlaces.PAINTERS`, a row in `StageGrounds.ROWS`, and what stands beside its road (`StageAvenue`) and on its ground from above (`StageAerial`) |
+| Shot | `StageShots.TARGET_KINDS` and how `aim` frames it |
+| Angle | a row in `StageLens.ANGLES` |
+| Camera move | a row in `StageCameraMove.MOVES` |
 | Time of day | `StageLight.TIMES` |
 | Weather | a painter in `FxSky`, its entry in `StageEffects.table` |
 | Mood | `SideMoodFaces.FACES`, its voice in `ScreenplayVoices`, a word in the vocabulary |
@@ -189,11 +215,17 @@ Then add its words to the vocabulary.
 ## Tests
 
 `Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)),
-`Tests/side_rig_test.gd` and `Tests/beast_test.gd`.
+`Tests/side_rig_test.gd` and `Tests/beast_test.gd`. `Tests/camera_test.gd`:
+every angle with every move, every shot in three frames, long walks, and what a
+blow or a new scene does to an angle.
 
 ## Known limits
 
 - Pausing starts the music over; the voice goes on where it was.
 - Modern clothes are cut for grown women and slender men; the parser says so
   when anyone else is given them (`ScreenplayParser._can_be_modern`).
+- Seen from high up or from the ground, characters are the side figure made
+  shorter: neither the tops of their heads nor their soles are drawn.
+- Effects are drawn for the side view. Along the road they stand where their
+  character stands; those that fly bring the camera back to the side.
 - Characters stand on one line; there are no vehicles but the horse.

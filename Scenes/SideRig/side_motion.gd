@@ -22,6 +22,8 @@ const CLIP_FPS: float = 60.0
 const LONGEST_STEP_SEC: float = 0.5
 const GAIT_FADE_SEC: float = 0.2
 const EFFORT_PER_SEC: float = 2.6
+## Turned this far, a gait is drawn for the front or the back.
+const FACING_FROM_DEG: float = 60.0
 const PUSH_OFF_SEC: float = 0.4
 ## Lower than this a figure can push off for a hop; else it is in one.
 const ON_GROUND: float = 3.0
@@ -77,6 +79,13 @@ var fx := SideFxPlayer.new()
 var is_frozen: bool = false
 ## On horseback: holds the figure in the saddle.
 var seat: SideSeat
+## Where it is looked at from, in degrees: 0 from its side, 90 from before
+## it, -90 from behind.
+var view_aim: float = 0.0:
+	set(value):
+		if not is_equal_approx(value, view_aim):
+			view_aim = value
+			_settle_in_view()
 
 var _pose := SidePose.new() ## Before arms and reach: what the next move starts from.
 var _arms := SideArms.new()
@@ -251,6 +260,7 @@ func _tick(moved: float) -> void:
 		_arms.reset()
 	if shown.v[SidePose.SHAKE] > 0.0:
 		SideArms.shiver(shown, _steps * STEP_SEC * CLIP_FPS)
+	shown.v[SidePose.AIM] += view_aim
 	_going = move_toward(_going, float(gait != Gait.NONE), STEP_SEC / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	shown.v[SidePose.X] *= reach * body.way_scale
@@ -272,6 +282,23 @@ func _tick(moved: float) -> void:
 	_steps += 1
 	_leave_traces()
 	_play_fx()
+
+
+# Seen from elsewhere from one moment to the next: hair and cloth hang there
+# as if they always had been.
+func _settle_in_view() -> void:
+	const SETTLE_STEPS: int = 60
+	var shown := _pose.copy()
+	shown.v[SidePose.AIM] += view_aim
+	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
+	var seen := SideFrame.new(shown, body)
+	strands.forget_travel()
+	for _step: int in SETTLE_STEPS:
+		strands.step(seen, _seen_travel, STEP_SEC)
+	trail.clear()
+	afterimages.clear()
+	if not is_frozen:
+		_tick(0.0)
 
 
 # A low leap to the target and, after the blows, back.
@@ -321,7 +348,9 @@ func _next_clip_pose(free: PackedFloat32Array) -> SidePose:
 func _next_gait_pose(moved: float) -> SidePose:
 	_gait_time += STEP_SEC
 	var pose: SidePose
-	if gait == Gait.WALK or gait == Gait.SNEAK:
+	if absf(view_aim) > FACING_FROM_DEG and (gait == Gait.WALK or gait == Gait.RUN):
+		pose = _next_facing_pose(moved)
+	elif gait == Gait.WALK or gait == Gait.SNEAK:
 		_phase += absf(moved) / _get_stride()
 		pose = _manner.make_walk(_phase) if gait == Gait.WALK else _manner.make_sneak(_phase)
 		weapon.mark(pose)
@@ -345,6 +374,21 @@ func _next_gait_pose(moved: float) -> SidePose:
 		weapon.carry(pose, body, _phase, true, low)
 	if _gait_time < GAIT_FADE_SEC:
 		pose = _gait_from.blended(pose, smoothstep(0.0, GAIT_FADE_SEC, _gait_time))
+	return pose
+
+
+# Walks and runs have a drawing of their own from before and behind.
+func _next_facing_pose(moved: float) -> SidePose:
+	_phase += absf(moved) / _get_stride()
+	var is_run := gait == Gait.RUN
+	var pose := _manner.make_run_facing(_phase, view_aim) if is_run else _manner.make_walk_facing(_phase, view_aim)
+	# What the view adds is added to every pose alike.
+	pose.v[SidePose.AIM] -= view_aim
+	weapon.mark(pose)
+	if _is_guarded and not is_run:
+		weapon.carry_guarded(pose, body, _phase)
+	else:
+		weapon.carry(pose, body, _phase, is_run, 0.0)
 	return pose
 
 

@@ -66,7 +66,8 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái`, `màu <màu>` and `trong <số> giây`: `Hiệu ứng: lửa màu xanh ở Lan trong 3 giây`. Eyes (`mắt quỷ`, `mắt lửa`...; back with `mắt thường`) and `tan thành tro` need a character |
 | `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
-| `Máy quay:` | `cận <tên>`, `toàn cảnh`, `tự động`... |
+| `Máy quay:` | A shot (`toàn cảnh`, `trung cảnh`, `cận`, `cận mặt`, `cận mắt`, `bầu trời`, `giữ khung`) of a character, and in any order: from where (`từ trước mặt`, `sau lưng`, `góc chếch`, `trên cao`, `trên trời`, `dưới lên`), a move (`đẩy vào`, `kéo ra`, `lia trái`, `lia phải`, `ngước lên`, `hạ xuống`, `đi theo`, `lướt tới`, `cầm tay`), `trong <số> giây` for the move, `cắt thẳng`, `phóng 1.3` (times as close), `lệch 10 -5` (hundredths of the frame, right and down). It stays until the next one; `tự động` lets the engine film |
+| `<tên> đi dọc đường`, `chạy dọc đường` | A long walk the camera goes along with, `sang trái` to the left. Written again after a `Máy quay:` line it goes on, seen from the new angle |
 | `Chữ:` | A title card |
 | `Lời dẫn:` | The narrator (Thiện Minh, or `(giọng ...)`) |
 | `Chờ:` | Seconds of nothing |
@@ -90,6 +91,9 @@ its problem and opens as text.
 
 Scripts also come from templates and from JSON, written by hand or by an AI
 agent: see [Screenplays for agents](screenplay_agents.md).
+
+A camera line is read and written by `ScreenplayCameraWords`, so the parser,
+the writer and the form agree on its parts.
 
 ## Data
 
