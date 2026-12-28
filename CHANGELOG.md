@@ -10,7 +10,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Changed
 
 - Films: people and animals in the background stand and walk all over the
-  ground instead of in one row: the farther, the smaller and the paler. The
+  ground instead of in one row: the farther, the smaller, greyer and darker. The
   ground of every place reaches farther back for them, and what stands behind
   it is a little higher in the picture.
 
