@@ -41,6 +41,9 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 @export var weathers: Dictionary[String, StringName] = {}
 @export var shots: Dictionary[String, StringName] = {}
 @export var effects: Dictionary[String, StringName] = {}
+## Who a crowd is made of, and what it does.
+@export var crowds: Dictionary[String, StringName] = {}
+@export var crowd_moves: Dictionary[String, StringName] = {}
 @export var skills: Dictionary[String, StringName] = {}
 @export var sounds: Dictionary[String, StringName] = {}
 @export var musics: Dictionary[String, StringName] = {}

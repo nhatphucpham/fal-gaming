@@ -23,6 +23,8 @@ var look: SideLook
 var face := SideFace.new()
 
 var _painter := SidePainter.new()
+## How many pixels a unit has where it will be shown; 0 to ask the screen.
+var _asked_pixels: float = 0.0
 
 
 func _init(worn: SideLook) -> void:
@@ -42,6 +44,15 @@ func get_triangle_count() -> int:
 func _draw() -> void:
 	record()
 	_painter.canvas.commit(get_canvas_item())
+
+
+## The motion's present moment as a mesh, to be shown many times: for people
+## too far away to be painted afresh. `pixels` a unit of it will have.
+func make_mesh(pixels: float) -> ArrayMesh:
+	_asked_pixels = pixels
+	record()
+	_asked_pixels = 0.0
+	return _painter.canvas.make_mesh()
 
 
 ## Fills the canvas without showing it.
@@ -75,6 +86,8 @@ func _paint_afterimages() -> void:
 
 
 func _get_pixels_per_unit() -> float:
+	if _asked_pixels > 0.0:
+		return _asked_pixels
 	if not is_inside_tree():
 		return 1.0
 	return absf((get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().y)

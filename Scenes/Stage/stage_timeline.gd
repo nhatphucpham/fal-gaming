@@ -153,6 +153,8 @@ func _plan(cue: ScreenplayCue) -> void:
 			cue.seconds = SCENE_SEC
 		ScreenplayCue.CARD:
 			cue.seconds = asked if asked > 0.0 else CARD_SEC
+		ScreenplayCue.EFFECT when StageDisasters.has(cue.id):
+			cue.seconds = StageDisasters.get_cue_sec(cue.id, asked)
 		ScreenplayCue.EFFECT:
 			_ensure_target(cue)
 			cue.seconds = asked if asked > 0.0 else StageEffects.get_cue_sec(cue.id, EFFECT_SEC)

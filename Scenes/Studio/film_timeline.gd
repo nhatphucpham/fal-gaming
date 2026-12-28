@@ -31,7 +31,7 @@ const MIN_MARK_PX: float = 74.0
 const TAP_SLOP_PX: float = 14.0
 const TRACKS: Dictionary[String, Array] = {
 	"STUDIO_TRACK_VOICE": [ScreenplayCue.SAY, ScreenplayCue.NARRATE],
-	"STUDIO_TRACK_ACTING": [ScreenplayCue.ACT],
+	"STUDIO_TRACK_ACTING": [ScreenplayCue.ACT, ScreenplayCue.CROWD],
 	"STUDIO_TRACK_PICTURE": [ScreenplayCue.CAMERA, ScreenplayCue.EFFECT, ScreenplayCue.CARD],
 	"STUDIO_TRACK_SOUND": [ScreenplayCue.MUSIC, ScreenplayCue.SOUND],
 }

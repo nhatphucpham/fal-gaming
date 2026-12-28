@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include <godot_cpp/classes/array_mesh.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/variant/packed_color_array.hpp>
 #include <godot_cpp/variant/packed_float32_array.hpp>
@@ -58,6 +59,8 @@ public:
 
 	// Adds the recording to `item` as one triangle array and clears it.
 	void commit(const RID &p_item);
+	// The recording as a mesh to be drawn many times; clears it.
+	Ref<ArrayMesh> make_mesh();
 	void clear();
 	int get_triangle_count() const;
 	PackedVector2Array get_points() const;

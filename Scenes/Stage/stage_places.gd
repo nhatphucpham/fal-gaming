@@ -140,15 +140,10 @@ static func _near_reeds(b: StageBrush) -> void:
 
 static func _near_houses(b: StageBrush) -> void:
 	b.quad(-StageBrush.REACH, -6, StageBrush.REACH * 2, 80, b.light.near)
-	for x: float in [-142.0, -76.0, 82.0, 150.0]:
-		b.quad(x - 24, -38, 48, 38, b.light.lit(Color("c9ae84")))
-		for beam: float in [-24.0, -9.0, 9.0, 22.5]:
-			b.quad(x + beam, -38, 1.8, 38, b.light.lit(Palette.WOOD).darkened(0.2))
-		b.quad(x - 7, -28, 14, 28, b.light.near.darkened(0.3))
-		b.quad(x + 12, -28, 8, 9, Color("ffcf7a") if b.light.stars > 0.2 else b.light.near)
-		b.roof(x, -34, 36, 22, b.light.lit(Color("7d5a3c")))
-	b.lantern(-46, -34)
-	b.lantern(50, -34)
+	if not b.is_without_houses:
+		StageHouses.paint_whole(b)
+		b.lantern(-46, -34)
+		b.lantern(50, -34)
 
 
 static func _near_ruins(b: StageBrush) -> void:

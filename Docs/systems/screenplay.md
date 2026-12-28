@@ -63,6 +63,8 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like: an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |
 | `<tên> tung <chiêu> vào <tên>` | One of the five skills |
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái`, `màu <màu>` and `trong <số> giây`: `Hiệu ứng: lửa màu xanh ở Lan trong 3 giây`. Eyes (`mắt quỷ`, `mắt lửa`...; back with `mắt thường`) and `tan thành tro` need a character |
+| `Hiệu ứng: cháy nhà`, `thủy triều dâng`, `lũ`, `sóng thần`, `động đất`, `núi sập` | A disaster for the whole place, also written `Thảm họa:`. `trong 6 giây` is how long until it is at its worst, `ở bên trái` where it comes from. It goes on until the scene ends or `Hiệu ứng: lắng xuống` (`lửa tắt`, `nước rút`), and makes the crowd run |
+| `Đám đông:` | Small people in the background: how many (up to 40), who (`dân làng`, `lính`, `trẻ con`, `người thành phố`) and what they do (`đi lại`, `đi ngang qua`, `đứng xem`, `chạy loạn`, `chạy trốn`, `tản đi`), each of which may be left out: `Đám đông: 20 dân làng đi lại`, later `Đám đông: chạy trốn` |
 | `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
 | `Máy quay:` | `cận <tên>`, `toàn cảnh`, `tự động`... |
 | `Chữ:` | A title card |

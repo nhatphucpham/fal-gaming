@@ -98,6 +98,12 @@ func show_everyone(everyone: Array[StageActor]) -> void:
 		_frame(Kind.GROUP if everyone.size() > 0 else Kind.WIDE, everyone)
 
 
+## Something happens to the whole place.
+func show_place(everyone: Array[StageActor]) -> void:
+	if not _is_held:
+		_frame(Kind.WIDE, everyone)
+
+
 ## Points the camera at the current shot.
 func aim() -> void:
 	var spots: Array[float] = []

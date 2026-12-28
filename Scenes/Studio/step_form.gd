@@ -11,12 +11,12 @@ extends StudioForm
 const EXACT: StringName = &"exact"
 const TITLES: Dictionary[StringName, String] = {
 	ScreenplayCue.SAY: "STUDIO_STEP_SAY", ScreenplayCue.ACT: "STUDIO_STEP_ACT", ScreenplayCue.NARRATE: "STUDIO_STEP_NARRATE",
-	ScreenplayCue.CAMERA: "STUDIO_STEP_CAMERA", ScreenplayCue.EFFECT: "STUDIO_STEP_EFFECT", ScreenplayCue.SOUND: "STUDIO_STEP_SOUND",
+	ScreenplayCue.CAMERA: "STUDIO_STEP_CAMERA", ScreenplayCue.EFFECT: "STUDIO_STEP_EFFECT", ScreenplayCue.CROWD: "STUDIO_STEP_CROWD", ScreenplayCue.SOUND: "STUDIO_STEP_SOUND",
 	ScreenplayCue.MUSIC: "STUDIO_STEP_MUSIC", ScreenplayCue.CARD: "STUDIO_STEP_CARD", ScreenplayCue.WAIT: "STUDIO_STEP_WAIT", ScreenplayCue.SCENE: "STUDIO_PLACE",
 }
 ## What a new step of each kind begins with.
 const FIRST_IDS: Dictionary[StringName, StringName] = {
-	ScreenplayCue.ACT: &"act.enter", ScreenplayCue.CAMERA: &"shot.close", ScreenplayCue.EFFECT: &"fx.lightning", ScreenplayCue.SOUND: &"wind_gust",
+	ScreenplayCue.ACT: &"act.enter", ScreenplayCue.CAMERA: &"shot.close", ScreenplayCue.EFFECT: &"fx.lightning", ScreenplayCue.CROWD: &"crowd.wander", ScreenplayCue.SOUND: &"wind_gust",
 	ScreenplayCue.MUSIC: &"music_prep", ScreenplayCue.SCENE: &"place.village",
 }
 
@@ -84,6 +84,8 @@ func _add_fields() -> void:
 				_add_spot_field()
 			add_color("STUDIO_COLOR", cue.color, func(color: Color) -> void: cue.color = color)
 			add_seconds(cue.asked_seconds, true, _set_seconds)
+		ScreenplayCue.CROWD:
+			_add_crowd_fields()
 		ScreenplayCue.WAIT:
 			add_seconds(cue.asked_seconds, false, _set_seconds)
 	if cue.kind != ScreenplayCue.SCENE:
@@ -115,6 +117,16 @@ func _add_action_fields() -> void:
 			cue.asked_x = NAN
 	if cue.id != &"act.stand":
 		add_seconds(cue.asked_seconds, true, _set_seconds)
+
+
+func _add_crowd_fields() -> void:
+	const COUNTS: Array[int] = [6, 10, 14, 20, 30, 40]
+	_add_id_field("STUDIO_STEP_CROWD", StudioChoices.from_table(words.crowd_moves))
+	add_choice("STUDIO_WHO", StudioChoices.from_optional(words.crowds, &""), cue.crowd_id, func(id: StringName) -> void: cue.crowd_id = id)
+	var counts: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): 0}
+	for count: int in COUNTS + ([cue.count] if cue.count > 0 and not COUNTS.has(cue.count) else []):
+		counts[str(count)] = count
+	add_choice("STUDIO_HOW_MANY", [ChoiceSheet.Group.new("", counts)], cue.count, func(count: int) -> void: cue.count = count)
 
 
 func _add_scene_fields() -> void:

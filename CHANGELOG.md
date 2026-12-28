@@ -9,6 +9,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: disasters that change the whole place: "cháy nhà", "thủy triều dâng",
+  "lũ", "sóng thần", "động đất" and "núi sập", with sounds of their own. Water
+  comes up around the people standing in it, houses burn, lean and fall, and
+  "lắng xuống", "lửa tắt" or "nước rút" ends it.
+- Films: crowds of small people who walk about, stop and look around in the
+  background: "Đám đông: 20 dân làng đi lại", also soldiers, children and
+  people of today. They run from a disaster by themselves.
+- "động đất" is now the earthquake; for the cracked ground under one person
+  write "nứt đất".
 - Films: blows that follow one another in a script are now one flowing fight
   instead of turns. A counter starts while the first blow is still being
   recovered from, both keep their weapons up between blows, and "né đòn" or

@@ -59,7 +59,7 @@ func _test_new_words() -> void:
 func _describe(cue: ScreenplayCue) -> Array:
 	var style := cue.voice_style
 	return [cue.kind, cue.actor, cue.target, cue.id, cue.time_id, cue.weather_id, cue.skill_id, cue.spot_id, cue.text, cue.mood_id, cue.voice,
-		cue.asked_seconds, cue.level_id, cue.transition_id, cue.is_with_previous, [style.speed, style.pitch, style.volume, style.effort] if style != null else []]
+		cue.asked_seconds, cue.level_id, cue.transition_id, cue.is_with_previous, cue.count, cue.crowd_id, [style.speed, style.pitch, style.volume, style.effort] if style != null else []]
 
 
 # Reads `line`, writes it from scratch and over itself, reads that.
@@ -108,7 +108,12 @@ func _test_writer() -> void:
 		_check_line("Cảnh (Mở đầu): rừng trúc, %s, mưa" % phrase)
 	for phrase: String in words.weathers.keys() + words.transitions.keys():
 		_check_line("Cảnh: rừng trúc, %s" % phrase)
-	for line: String in ["Chờ: 1.5", "Chữ: Hết"]:
+	for phrase: String in words.crowd_moves:
+		_check_line("+ Đám đông: 12 người %s" % phrase)
+	for phrase: String in words.crowds:
+		_check_line("Đám đông: 20 %s chạy trốn" % phrase)
+		_check_line("Đám đông: %s đi lại" % phrase)
+	for line: String in ["Chờ: 1.5", "Chữ: Hết", "Đám đông: tản đi"]:
 		_check_line(line)
 	var firm := ScreenplayParser.parse(SCRIPT_TEXT).cues[4]
 	firm.text = "Khác."

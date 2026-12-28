@@ -9,6 +9,8 @@ const REACH: float = 330.0
 const DEEP: float = 240.0
 
 var light: StageLight
+## The houses are left to someone else.
+var is_without_houses: bool = false
 var dice := RandomNumberGenerator.new()
 
 var _mesh := MeshCanvas.new()

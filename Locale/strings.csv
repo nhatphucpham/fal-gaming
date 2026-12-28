@@ -1054,6 +1054,8 @@ STUDIO_STEP_ACT,Hành động,Action
 STUDIO_STEP_NARRATE,Lời dẫn,Narration
 STUDIO_STEP_CAMERA,Máy quay,Camera
 STUDIO_STEP_EFFECT,Hiệu ứng,Effect
+STUDIO_STEP_CROWD,Đám đông,Crowd
+STUDIO_HOW_MANY,Bao nhiêu người,How many
 STUDIO_STEP_SOUND,Âm thanh,Sound
 STUDIO_STEP_MUSIC,Nhạc nền,Music
 STUDIO_STEP_CARD,Chữ trên màn hình,Title card
@@ -1104,6 +1106,7 @@ STUDIO_ACTIONS_FIGHT,Giao đấu,Fighting
 STUDIO_ACTIONS_BODY,Tư thế,Postures
 STUDIO_EFFECTS_FIRE,Lửa khói,Fire and smoke
 STUDIO_EFFECTS_MAGIC,Phép thuật,Magic
+STUDIO_EFFECTS_DISASTER,Thảm họa,Disasters
 STUDIO_EFFECTS_EYES,Đổi mắt,Changing eyes
 STUDIO_EFFECTS_FRAME,Màn ảnh,The picture
 STUDIO_COLOR,Màu,Colour

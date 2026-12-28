@@ -60,6 +60,11 @@ const EFFECTS: Dictionary = {
 	&"heartbeat": [&"_heartbeat", 1.6, 0.0],
 	&"footstep": [&"_footstep", 0.1, -14.0],
 	&"wind_gust": [&"_wind_gust", 2.4, -6.0],
+	&"fire_crackle": [&"_fire_crackle", 4.2, -5.0],
+	&"earth_rumble": [&"_earth_rumble", 4.0, 0.0],
+	&"water_roar": [&"_water_roar", 4.6, -6.0],
+	&"wave_wash": [&"_wave_wash", 4.8, -8.0],
+	&"wave_crash": [&"_wave_crash", 4.4, 1.0],
 }
 ## Alias id -> [effect id it plays, volume_db]: the same file at another
 ## level (the tactics fog and weather reuse effects).
@@ -423,6 +428,50 @@ func _footstep(b: PackedFloat32Array) -> void:
 func _wind_gust(b: PackedFloat32Array) -> void:
 	for step: int in 20:
 		_hiss(b, step * 0.09, 0.6, 1.4 * sin(PI * (step + 1) / 21.0), 6.0, 0.93 - 0.05 * sin(step * 0.8))
+
+
+# The long ones swell and fade, so that one begun before the last has ended
+# joins it without a seam.
+
+func _fire_crackle(b: PackedFloat32Array) -> void:
+	for step: int in 26:
+		_hiss(b, step * 0.145, 0.7, 1.3 * sin(PI * (step + 1) / 27.0) * (0.8 + 0.3 * sin(step * 2.3)), 4.5, 0.955)
+	for pop: int in 46:
+		var at := 0.12 + pop * 0.082 + 0.035 * _noise()
+		_hiss(b, at, 0.016, 0.25 + 0.5 * absf(_noise()), 190.0, 0.1)
+
+
+func _earth_rumble(b: PackedFloat32Array) -> void:
+	for step: int in 24:
+		var swell := sin(PI * (step + 1) / 25.0)
+		_hiss(b, step * 0.14, 0.75, 3.0 * swell * (0.75 + 0.35 * sin(step * 1.9)), 4.0, 0.984)
+		_tone(b, step * 0.14, 0.4, 38.0 + 6.0 * sin(step * 2.7), 0.35 * swell, 5.0, 31.0, [[1.5, 0.3]], 0.05)
+	for stone: int in 7:
+		_hiss(b, 0.5 + stone * 0.42 + 0.1 * _noise(), 0.14, 0.7, 30.0, 0.85)
+
+
+func _water_roar(b: PackedFloat32Array) -> void:
+	for step: int in 30:
+		var swell := sin(PI * (step + 1) / 31.0)
+		_hiss(b, step * 0.135, 0.7, 1.5 * swell * (0.85 + 0.2 * sin(step * 1.3)), 4.0, 0.95)
+		_hiss(b, step * 0.135 + 0.05, 0.4, 0.22 * swell * (0.7 + 0.4 * sin(step * 2.9)), 6.0, 0.5)
+
+
+# It comes in, runs up the sand and hisses back.
+func _wave_wash(b: PackedFloat32Array) -> void:
+	for step: int in 30:
+		var s := step / 29.0
+		var swell := smoothstep(0.0, 0.32, s) * (1.0 - smoothstep(0.34, 1.0, s))
+		_hiss(b, step * 0.14, 0.6, 1.5 * swell, 5.0, 0.93)
+		_hiss(b, step * 0.14, 0.5, 0.35 * smoothstep(0.2, 0.45, s) * (1.0 - smoothstep(0.5, 1.0, s)), 6.0, 0.3)
+
+
+func _wave_crash(b: PackedFloat32Array) -> void:
+	for step: int in 8:
+		_hiss(b, step * 0.08, 0.7, 0.3 * (step + 1), 4.0, 0.95)
+	_hiss(b, 0.7, 3.4, 3.4, 1.4, 0.965)
+	_hiss(b, 0.72, 2.4, 0.9, 2.2, 0.6)
+	_tone(b, 0.7, 1.4, 60.0, 0.9, 3.0, 28.0, [[1.5, 0.3]], 0.01)
 
 
 # --- Music loops ---------------------------------------------------------

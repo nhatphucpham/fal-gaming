@@ -19,7 +19,7 @@ const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transiti
 const STEP_KEYS: Dictionary[String, Array] = {
 	"say": ["who", "mood", "voice", "together"], "act": ["who", "skill", "target", "spot", "x", "seconds", "together"], "narrate": ["mood", "voice", "together"],
 	"music": ["level", "together"], "sound": ["level", "together"], "camera": ["target", "spot", "seconds", "together"],
-	"effect": ["target", "color", "spot", "seconds", "together"], "card": ["together"], "wait": ["together"], "note": [], "line": [],
+	"effect": ["target", "color", "spot", "seconds", "together"], "crowd": ["people", "count", "together"], "card": ["together"], "wait": ["together"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
 const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
@@ -195,6 +195,8 @@ func _write_step(kind: String, step: Dictionary, path: String) -> String:
 			return "Máy quay: " + _say(_words.shots, text) + _get_aim(step, " ", path)
 		"effect":
 			return "Hiệu ứng: " + _say(_words.effects, text) + _get_color(step, path) + _get_aim(step, " ở ", path)
+		"crowd":
+			return "Đám đông: " + _get_crowd(step, path) + _say(_words.crowd_moves, text)
 		"card":
 			return "Chữ: " + text
 	return text
@@ -243,6 +245,16 @@ func _get_voice(part: Dictionary, path: String) -> String:
 
 func _get_color(step: Dictionary, path: String) -> String:
 	return " màu " + _get_text(step, "color", path).trim_prefix("màu ") if step.has("color") else ""
+
+
+func _get_crowd(step: Dictionary, path: String) -> String:
+	var who := ""
+	if step.has("count"):
+		if _is_number(step["count"]) and float(step["count"]) >= 1.0:
+			who += "%d " % int(step["count"])
+		else:
+			_problem(path, "\"count\" phải là số người, từ 1 đến %d." % ScreenplayParser.MAX_CROWD)
+	return who + (_say(_words.crowds, _get_text(step, "people", path)) + " " if step.has("people") else "")
 
 
 func _get_level(step: Dictionary, path: String) -> String:

@@ -29,6 +29,15 @@ does not use the battle simulation.
   per id; the painters are in `FxFire`, `FxMagic`, `FxFight`, `FxSky`
   (weather), `FxFrame` (the whole frame), `FxFeelings` and `FxEyes`. `FxShot`
   is one effect being played, `FxPen` the brushes, `FxPalette` the colours.
+- `Scenes/Stage/Crowd/`: `StageCrowd`, the small people between the backdrop
+  and the cast. Each is a `CrowdWalker`, who plans its own legs; what it looks
+  like is a `CrowdReel`, one look doing one thing, filmed into meshes that all
+  who look like that share. `CrowdCasting` says who they are.
+- `Scenes/Stage/Disaster/`: `StageDisasters` plans what happens to the whole
+  place and has one `DisasterPainter` for each kind (`DisasterFire`,
+  `DisasterQuake`, `DisasterLandslide`, `DisasterWater`) paint it on every
+  layer from the hills to the frame. `StageDisaster` is one that is under way,
+  `StageHouses` the houses, whole or not.
 - The [Studio](studio.md) plays it on screen.
   `ScreenplayEditor` is a text box of the web page in a browser, so a
   phone's own keyboard types Vietnamese, and a `TextEdit` elsewhere.
@@ -120,6 +129,22 @@ does not use the battle simulation.
   last one. "Hiệu ứng cảm xúc: tắt" turns all of it off.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
+- A crowd is chance with a seed: everyone's walks, stops and gestures come
+  from dice of their own and depend on the time alone, so a film and a jump
+  into it show the same people at the same places. Named before anything else
+  happened in a scene, they are there already; later, they walk in from the
+  sides. They never take part: no lines, no blows, no camera.
+- A disaster is planned as its scene opens, so that the mountain which will
+  fall stands there from the beginning. It grows for the time asked for (or
+  its own) while the script goes on after a moment (`StageDisasters.table`),
+  and stays until the scene ends or "lắng xuống", which leaves the damage. It
+  shows the whole place once and makes the crowd run; the cast does only what
+  the script says.
+- Water is one surface seen a little from above. Every layer paints the part
+  of it before what stands there, so people and houses are in it, not behind
+  it. It never rises above the shoulders of the smallest of the cast, but for
+  the moment a tsunami breaks over everything.
+- Whatever shakes moves backdrop, crowd and cast together; captions stay.
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.
@@ -166,6 +191,8 @@ outlines; `--oversampling 1` is about three times faster, for a quick look. 45 s
 | Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
 | Effect | a painter in one of the `Fx*` files, its entry in `StageEffects.table`, its sound in `StageAudio.EFFECT_SOUNDS` |
 | Eyes | `SideEyes.KINDS`, an entry with `eyes_id` in `StageEffects.table` |
+| Crowd | who: a row in `CrowdCasting.KINDS`; what they do: a move in `CrowdWalker` |
+| Disaster | a `DisasterPainter`, its entry in `StageDisasters.table`, a group in `StudioChoices.EFFECT_GROUPS` |
 | Place | a painter in `StagePlaces.PAINTERS` |
 | Time of day | `StageLight.TIMES` |
 | Weather | a painter in `FxSky`, its entry in `StageEffects.table` |
@@ -177,6 +204,7 @@ Then add its words to the vocabulary.
 ## Tests
 
 `Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)),
+`Tests/disaster_test.gd` (crowds and disasters),
 `Tests/side_rig_test.gd` and `Tests/beast_test.gd`.
 
 ## Known limits
@@ -184,4 +212,8 @@ Then add its words to the vocabulary.
 - Pausing starts the music over; the voice goes on where it was.
 - Modern clothes are cut for grown women and slender men; the parser says so
   when anyone else is given them (`ScreenplayParser._can_be_modern`).
+- The first time a crowd appears or runs, its pictures are filmed: the preview
+  may drop to about 15 frames a second for a second. A film does not show it.
+- A disaster changes the houses, not the other scenery: trees, gates and halls
+  stay as they are.
 - Characters stand on one line; there are no vehicles but the horse.

@@ -302,6 +302,8 @@ faces while someone speaks.
 | `SideMotion.step(seconds)` | method | The only source of time |
 | `SideMotion.reach` | property | Stretches a clip's way ahead so that blows land at any distance |
 | `SideMotion.frame.at[SideRig.<joint>]` | property | Where a joint is seen |
+| `ShapeCanvas.make_mesh()` | method | What was recorded as an `ArrayMesh` to draw again and again, instead of `commit` |
+| `SideFigure.make_mesh(pixels)` | method | The figure as it stands now, as such a mesh; `pixels` a rig unit will have |
 | `ShapeCanvas.fill/stroke/push_clip/push_cut/commit` | methods | Shapes with soft edges in one draw call; `tolerance` and `feather` in the caller's units |
 
 ## How to extend
