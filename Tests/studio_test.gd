@@ -57,7 +57,7 @@ func _test_boot() -> void:
 		if not is_instance_valid(boot):
 			break
 	_check(not is_instance_valid(boot), "the loading screen leaves")
-	_check(current_scene != null and current_scene.get(&"current_screen") is StudioScreen, "and the studio is there")
+	_check(current_scene != null and current_scene.get(&"studio") is StudioScreen, "and the studio is there")
 	if current_scene != null:
 		current_scene.queue_free()
 	await process_frame
@@ -91,24 +91,19 @@ func _test_desk() -> void:
 		studio.size = window
 		await process_frame
 		await process_frame
-		_check(studio._commands.vertical == (window.x > window.y), "commands stand at the side only on a wide window")
+		_check(studio._rail.vertical == (window.x > window.y), "the tabs stand at the side only on a wide window")
 		_check(studio._desk._rows.get_combined_minimum_size().x <= window.x - StudioScreen.MARGIN * 2.0, "nothing runs off a %s window" % window)
 		var playhead := roundf(studio.stage.time * studio._timeline._px_per_sec)
 		_check(studio._timeline._playhead.position.x == playhead, "the playhead keeps its time on a %s window" % window)
 		_check(studio.stage.size.y > window.y * 0.35, "the picture stays large on a %s window: %s" % [window, studio.stage.size])
-	_check(studio._scene_list._buttons.size() == 4, "beside the picture is every scene")
 	studio.add_script(FILM + "\nCảnh: đèo núi\nLan cười\nChờ: 30\nChờ: 30\nCảnh: làng quê\nLan cười")
 	studio.go_to_scene(studio._outline.scenes[-1].line)
 	for width: float in [2275.0, 720.0]:
 		studio.size = Vector2(width, 1280)
 		await create_timer(0.1).timeout
-	var view := studio._timeline._scroll
-	var seen := studio._timeline._playhead.position.x - view.scroll_horizontal
-	_check(view.scroll_horizontal > 0 and seen >= 0.0 and seen <= view.size.x, "a narrower window still shows the playhead")
-	for time: int in 2:
-		studio.add_script(studio.source)
-		await create_timer(0.1).timeout
-	_check(not studio._timeline._is_scroll_due, "opening a film as long leaves the next scroll to the user")
+	var timeline := studio._timeline
+	var seen := timeline._playhead.position.x - timeline._scroll_x
+	_check(timeline._scroll_x > 0.0 and seen >= 0.0 and seen <= timeline._view.size.x, "a narrower window still shows the playhead")
 	studio.go_to_scene(studio._outline.scenes[-1].line)
 	studio.add_script("Lan bay lên trời xanh")
 	_check(studio.stage.time > 0.0 and studio._outline == null, "a broken script leaves the stage where it was")
@@ -174,8 +169,8 @@ func _test_frames(studio: StudioScreen) -> void:
 	_check(studio._outline.find_at(studio.stage.time) == 2, "pressed while voices load, the scene is kept")
 	studio.change_ratio()
 	await process_frame
-	studio._create_new()
-	_check(studio.screenplay.ratio_id == &"ratio.wide" and studio.source.count("Khung:") == 1, "a new film keeps the frame of the one before")
+	studio._create_new(&"ratio.square")
+	_check(studio.screenplay.ratio_id == &"ratio.square" and studio.source.count("Khung:") == 1, "a new film has the frame asked for")
 
 
 func _tap_timeline(studio: StudioScreen, index: int) -> void:

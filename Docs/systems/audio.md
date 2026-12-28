@@ -2,9 +2,9 @@
 
 ## Purpose
 
-The game's sound: short effects by id and one music loop at a time, with a
+The app's sound: short effects by id and one music loop at a time, with a
 mute switch saved in the settings. It only plays: presentation code calls it
-on events; the simulation never does, and nothing ever waits for a sound.
+on events, and nothing ever waits for a sound.
 
 ## Layer and files
 
@@ -12,27 +12,15 @@ on events; the simulation never does, and nothing ever waits for a sound.
 - Code: `Systems/Audio/audio.gd` (`AudioService`, autoload `Audio`),
   `sound.gd` (`Sound`, static calls), `sound_data.gd`, `sound_bank.gd`;
   `Tools/make_sfx.gd` (the generator).
-- Data: `Data/Audio/sounds.tres` (`SoundBank`, in the catalog as
-  `sounds`), `Assets/Sfx/*.wav`.
-- Depends on: `RunSettings` (mute in `user://settings.json`).
+- Data: `Data/Audio/sounds.tres` (`SoundBank`), `Assets/Sfx/*.wav`.
+- Depends on: `AppSettings` (mute in `user://settings.json`).
 
 ## Data
 
 `SoundData`: `id` (`coin`, `music_prep`), `stream`, `volume_db` (-40..6),
-`is_music`. The bank has 66 effects (`ui_tap`, `coin`, `card_flip`, `buy`,
-`sell`, `merge`, `level_up`, `timer_tick`, `battle_drum`, `hit_light`,
-`hit_heavy`, `arrow`, `spell`, `skill_cast`, `block`, `charge`, `death`,
-`formation_on`, `formation_break`, `petrify`, `win`, `lose`, `epiphany`,
-`text_blip`; for the tactics sites and objectives `site_heal` (a rising
-chime), `site_fire` (a village burning), `capture` (a drum and a fifth),
-`war_horn` (an enemy wave, the general fleeing) and `cart` (the supply
-cart rolling); and for the tactics fog `fog_reveal`, `ambush`,
-`weather_turn`, aliases in `ALIASES` that play the `spell`, `petrify` and
-`epiphany` files at their own volumes) for the [stage](stage.md) `swing`,
-`clash`, `sword_draw`, `thunder`, `fire_whoosh`, `boom`, `ice_crack`,
-`gong`, `bell`, `heartbeat`, `footstep` and `wind_gust`; 22 recorded
-animal sounds (below); and 4 music loops
-(`music_prep`, `music_battle`, `music_sad`, `music_tense`).
+`is_music`. The bank has the [stage](stage.md)'s 28 effects (blows, magic,
+drums, weather, `coin`, `win`, `lose`, ...), 22 recorded animal sounds (below)
+and 4 music loops (`music_prep`, `music_battle`, `music_sad`, `music_tense`).
 
 All are 16-bit mono 22050 Hz WAVs, and all but the animals are made by `Tools/make_sfx.gd` from code
 (tones, noise, envelopes; effects end with a 6 ms fade, everything is
@@ -68,17 +56,13 @@ recording of the real ones was found.
   project has none. Effects use a pool of 8 players; music has its own.
 - The same id plays again only after 40 ms, and at most 4 voices of one id
   at once; a full pool reuses the oldest voice.
-- Effects pitch up by 4% per battle speed step above 1, during the battle
-  only: the run screen sets the speed when the battle starts (or the speed
-  button is pressed in it) and back to 1 when it ends or the screen
-  closes, so preparation and UI sounds keep their pitch.
 - An unknown id warns once ("Audio: unknown sound id") and plays nothing.
-- Web: nothing plays until `unlock()` (the title calls it on its first
+- Web: nothing plays until `unlock()` (the studio calls it on its first
   tap), then the requested music starts. The web export uses Sample
   playback (`audio/general/default_playback_type.web=1`).
 - With no sound device (headless runs, CI) nothing is started.
-- Mute mutes the Master bus, stops what plays and is saved; the title and
-  the run's top bar have the switch.
+- Mute mutes the Master bus, stops what plays and is saved; the
+  studio's transport has the switch.
 - While the app is hidden, `AppLifecycle` calls `set_suspended(true)`: the
   Master bus goes silent, every player pauses where it is and nothing new
   starts. `set_suspended(false)` resumes them and gives the bus back the
@@ -87,23 +71,13 @@ recording of the real ones was found.
 - While `film` is set (one step of a [film export](film_export.md)), what is
   played goes into that film's sound track and not to the speakers.
 
-## Hooks
-
-| Where | Sounds |
-| --- | --- |
-| Title, buttons, cards | `ui_tap`, music `music_prep` |
-| RunScreen (run signals) | `buy`, `sell`, `merge`, `level_up`, `card_flip`, `coin`, `timer_tick` (last 10 s), `battle_drum`, `win` / `lose`, music `music_prep` / `music_battle` |
-| SynergyHud | `formation_on` (a new formation), `formation_break` |
-| BattlePlayback / SkillPlayback | `hit_light`, `hit_heavy`, `block` (blocked or immune), `arrow`, `charge`, `death`, `skill_cast`, `spell`, `petrify` |
-| Cutscene | `text_blip`, `epiphany` |
-
 ## Public API
 
 | Member | Kind | Description |
 | --- | --- | --- |
 | `Sound.play(id, extra_db := 0.0)` | static | Plays an effect (nothing without the service). |
 | `Sound.play_music(id, extra_db := 0.0)` | static | Starts a loop; `&""` stops it. |
-| `Sound.set_battle_speed(speed)`, `Sound.toggle_muted() -> bool`, `Sound.is_muted()`, `Sound.unlock()`, `Sound.is_unlocked()` | static | |
+| `Sound.toggle_muted() -> bool`, `Sound.is_muted()`, `Sound.unlock()`, `Sound.is_unlocked()` | static | |
 | `AudioService.count_voices(id)`, `get_music_id()`, `set_bank(bank)`, `set_muted(muted)` | methods | For tests. |
 | `AudioService.clock_msec` | property | The milliseconds the cooldown is measured in (`Time.get_ticks_msec`); the test holds it still. |
 
@@ -120,7 +94,7 @@ and licence above.
 
 ## Tests
 
-`Tests/audio_test.gd`: the bank (66 + 4, looping music), an unknown id
+`Tests/audio_test.gd`: the bank, looping music, an unknown id
 warning once, the cooldown and voice limit (on a clock the test holds, so
 a loaded machine cannot break it), the web lock, mute saved and
 read back (to a test settings file). Nobody has listened to the sounds; the
@@ -138,7 +112,7 @@ and only lets an audio context start from a `touchend` or `click`. The Web
 export preset's `html/head_include` holds a small script that:
 
 - sets `navigator.audioSession.type = 'playback'` (Safari 16.4 and later),
-  so the game is heard like a video is;
+  so the app is heard like a video is;
 - on older iPhones without that API, loops a silent `<audio>` element from
   the first tap, which moves the page to the playback category too;
 - resumes every audio context that is not running on each `touchend`,
@@ -150,7 +124,7 @@ export preset's `html/head_include` holds a small script that:
   again; a resume the browser refuses there is retried by the next tap,
   for the contexts and the silent `<audio>` alike.
 
-The in-game speaker button is the mute. None of this has been checked on a
+The speaker button is the mute. None of this has been checked on a
 real iPhone from the build machine; it was checked that Chromium still
 plays.
 

@@ -46,37 +46,37 @@ func _check_rejects_bad_budgets() -> bool:
 	var bad: Array[Dictionary] = [
 		{"headless": {}},
 		{"headless": {"lobby": {"nodes": 10}}, "rendered": {}},
-		{"headless": {"title": {"draw_calls_max": 10}}, "rendered": {}},
-		{"headless": {"title": {"frame_ms_p95": 20}}, "rendered": {}},
-		{"headless": {"title": {"nodes": "many"}}, "rendered": {}},
+		{"headless": {"studio_idle": {"draw_calls_max": 10}}, "rendered": {}},
+		{"headless": {"studio_idle": {"frame_ms_p95": 20}}, "rendered": {}},
+		{"headless": {"studio_idle": {"nodes": "many"}}, "rendered": {}},
 		{"headless": {}, "rendered": {}, "gpu": {}},
-		{"headless": {"battle_x1": {"frames_changed_share": 0.5}}, "rendered": {}},
+		{"headless": {"studio_playing": {"frames_changed_share": 0.5}}, "rendered": {}},
 	]
 	for budget: Dictionary in bad:
 		if PerfBudget.validate(budget).is_empty():
 			push_error("A bad budget passed validation: %s" % budget)
 			return false
-	var good := {"headless": {"title": {"nodes": 10, "frames_changed_share": 0.6}}, "rendered": {"title": {"frames_drawn_share": 0.6}}}
+	var good := {"headless": {"studio_idle": {"nodes": 10, "frames_changed_share": 0.6}}, "rendered": {"studio_idle": {"frames_drawn_share": 0.6}}}
 	return PerfBudget.validate(good).is_empty()
 
 
 func _check_over_budget() -> bool:
 	var budget := {
-		"headless": {"title": {"nodes": 100, "cpu_ms_per_frame": 2.0}},
-		"rendered": {"title": {"draw_calls_max": 50}},
+		"headless": {"studio_idle": {"nodes": 100, "cpu_ms_per_frame": 2.0}},
+		"rendered": {"studio_idle": {"draw_calls_max": 50}},
 	}
-	var within := {"title": {"nodes": 100, "cpu_ms_per_frame": 1.5, "draw_calls_max": 900}}
+	var within := {"studio_idle": {"nodes": 100, "cpu_ms_per_frame": 1.5, "draw_calls_max": 900}}
 	if not PerfBudget.check(budget, within, false).is_empty():
 		push_error("Results within the headless budget failed it")
 		return false
 	if PerfBudget.check(budget, within, true).size() != 1:
 		push_error("900 draw calls should break a rendered budget of 50")
 		return false
-	var over := {"title": {"nodes": 101, "cpu_ms_per_frame": 2.5}}
+	var over := {"studio_idle": {"nodes": 101, "cpu_ms_per_frame": 2.5}}
 	if PerfBudget.check(budget, over, false).size() != 2:
 		push_error("Both headless metrics over budget should be reported")
 		return false
-	if PerfBudget.check(budget, {"title": {"nodes": 10}}, false).size() != 1:
+	if PerfBudget.check(budget, {"studio_idle": {"nodes": 10}}, false).size() != 1:
 		push_error("A budgeted metric that was not measured should fail")
 		return false
 	return PerfBudget.check(budget, {}, false).size() == 2

@@ -56,6 +56,7 @@ such as `scenes[0].steps[2]`.
 | `line` | | A line of the text form, when JSON has no part for it |
 
 `"together": true` makes a step happen at the same time as the one before it.
+With `"delay": 1.5` it starts that many seconds after the one before it does.
 
 ## Rules
 

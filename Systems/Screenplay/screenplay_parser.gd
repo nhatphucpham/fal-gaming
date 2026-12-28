@@ -12,6 +12,8 @@ extends RefCounted
 
 const COMMENT_MARK: String = "#"
 const WITH_PREVIOUS_MARK: String = "+"
+## The latest "+2.5" can put a step after the one before it.
+const MAX_DELAY_SEC: float = 120.0
 ## Who carries no weapon unless the script gives one.
 const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"body.stout", &"body.poor"]
 ## Bodies that modern clothes are cut for; every grown woman has the same.
@@ -33,7 +35,9 @@ var _traits: ScreenplayTraits
 var _play := Screenplay.new()
 var _line: int = 0
 var _is_with_previous: bool = false
+var _delay: float = 0.0
 var _commands: Dictionary[StringName, Callable] = {}
+static var _delay_pattern := RegEx.create_from_string("^\\+\\d+(?:[.,]\\d+)?(?= )")
 var _seconds_pattern := RegEx.create_from_string("(?:trong |suốt )?(\\d+(?:[.,]\\d+)?) ?(?:giây|s)\\b")
 var _color_pattern := RegEx.create_from_string("(?:^| )màu ")
 var _place_pattern := RegEx.create_from_string("^chỗ (-?\\d+(?:[.,]\\d+)?)(?= |$)")
@@ -82,7 +86,12 @@ func _is_cast_line(text: String) -> bool:
 
 func _read_line(raw: String) -> void:
 	_is_with_previous = raw.begins_with(WITH_PREVIOUS_MARK)
+	_delay = 0.0
 	var text := raw.trim_prefix(WITH_PREVIOUS_MARK).strip_edges()
+	# A character may be called "3 Râu".
+	if _is_with_previous and _match_actor(text) == "":
+		text = strip_mark(raw)
+		_delay = clampf(_to_seconds(raw.trim_prefix(WITH_PREVIOUS_MARK)), 0.0, MAX_DELAY_SEC) if _find_delay(raw) > 0 else 0.0
 	var actor := _match_actor(text)
 	if actor != "":
 		var rest := text.substr(actor.length()).strip_edges()
@@ -442,6 +451,7 @@ func _new_cue(kind: StringName) -> ScreenplayCue:
 	cue.kind = kind
 	cue.line_number = _line
 	cue.is_with_previous = _is_with_previous
+	cue.delay = _delay
 	return cue
 
 
@@ -481,6 +491,26 @@ func _take_seconds(cue: ScreenplayCue, text: String) -> String:
 
 static func _to_seconds(text: String) -> float:
 	return text.replace(",", ".").to_float()
+
+
+## A line without the "+" or "+1.5" it starts with.
+static func strip_mark(line: String) -> String:
+	var text := line.strip_edges()
+	if not text.begins_with(WITH_PREVIOUS_MARK):
+		return text
+	return text.substr(maxi(_find_delay(text), WITH_PREVIOUS_MARK.length())).strip_edges()
+
+
+## "+ " or "+1.5 ": what a step that starts `delay` seconds after the one
+## before it begins with.
+static func make_mark(delay: float) -> String:
+	return WITH_PREVIOUS_MARK + (String.num(delay, 2).trim_suffix(".0") if delay >= 0.01 else "") + " "
+
+
+# Where the "+1.5" at the start of a line ends; 0 when there is none.
+static func _find_delay(line: String) -> int:
+	var found := _delay_pattern.search(line)
+	return found.get_end() if found != null else 0
 
 
 ## What stands in the first brackets of `text`, or "".

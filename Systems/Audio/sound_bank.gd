@@ -1,6 +1,6 @@
 class_name SoundBank
 extends Resource
-## Every sound id of the game (Data/Audio/sounds.tres, listed in the
+## Every sound id (Data/Audio/sounds.tres, listed in the
 ## catalog as `sounds`). The Audio service looks ids up here, so adding a
 ## sound is a WAV file plus an entry. See Docs/systems/audio.md.
 

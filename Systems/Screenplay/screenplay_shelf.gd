@@ -38,6 +38,18 @@ static func list_files() -> PackedStringArray:
 	return names
 
 
+## The same, those worked on here last first and the untouched samples after.
+static func list_recent() -> PackedStringArray:
+	var names := Array(list_files())
+	var times: Dictionary[String, int] = {}
+	for file_name: String in names:
+		var path := user_dir.path_join(file_name)
+		times[file_name] = FileAccess.get_modified_time(path) if FileAccess.file_exists(path) else 0
+	# Files of one second, and the samples, by name.
+	names.sort_custom(func(one: String, other: String) -> bool: return times[one] > times[other] or times[one] == times[other] and one.naturalnocasecmp_to(other) > 0)
+	return PackedStringArray(names)
+
+
 ## The script's text; empty when there is none.
 static func read(file_name: String) -> String:
 	for folder: String in [user_dir, SAMPLES_DIR]:

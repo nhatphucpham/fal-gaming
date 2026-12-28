@@ -1,7 +1,6 @@
 extends SceneTree
 
-# Performance probe: drives the real screens through fixed scenes (title,
-# a full late preparation, a full battle at x1 and x4) at 60 frames a second
+# Performance probe: drives the studio at rest and while a film plays, at 60 frames a second
 # and prints, per scene, the CPU time per frame, the frame times, how many
 # canvas items redraw each second (by class), draw calls, the share of
 # frames really drawn (rendered) or changed (headless, idle scenes) and
@@ -32,10 +31,6 @@ const FPS: int = 60
 const SETTLE_SEC: float = 2.0
 const IDLE_FRAMES: int = 300
 const CHANGED_FRAMES: int = 180
-const MAX_BATTLE_FRAMES: int = 3600
-const LATE_STAGE: int = 11
-const MAX_SHOP_REFRESHES: int = 200
-const SAVE_PATH: String = "user://run_save_perf_probe.json"
 const SETTINGS_PATH: String = "user://settings_perf_probe.json"
 
 var _main: Node
@@ -47,9 +42,8 @@ var _errors := ErrorCounter.new()
 
 func _initialize() -> void:
 	OS.add_logger(_errors)
-	RunSave.path = SAVE_PATH
-	RunSettings.path = SETTINGS_PATH
-	# The figures' breathing phases and the title's hops use the global RNG.
+	AppSettings.path = SETTINGS_PATH
+	# The figures' blinks use the global RNG.
 	seed(SEED)
 	Engine.max_fps = FPS
 	_is_rendering = DisplayServer.get_name() != "headless"
@@ -57,7 +51,6 @@ func _initialize() -> void:
 	if not _is_budget_window():
 		push_warning("perf_probe: a %s window; draw calls are comparable with the budget only at --resolution %dx%d" % [DisplayServer.window_get_size(), PerfBudget.RENDERED_WINDOW.x, PerfBudget.RENDERED_WINDOW.y])
 	var ok := await _run()
-	RunSave.delete()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--json="):
@@ -87,74 +80,22 @@ func _is_budget_window() -> bool:
 
 
 func _run() -> bool:
-	if not ClassDB.class_exists("Battle"):
-		push_error("Battle is missing: build the GDExtension (scons) before importing")
+	if not ClassDB.class_exists("ShapeCanvas"):
+		push_error("ShapeCanvas is missing: build the GDExtension (scons) before importing")
 		return false
 	_main = (load("res://Scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(_main)
 	await _wait(SETTLE_SEC)
-	await _sample("studio_idle", IDLE_FRAMES, Callable())
-	(_main.current_screen as StudioScreen).toggle_play()
-	await _sample("studio_playing", IDLE_FRAMES * 4, Callable())
-	# Again, so that what the studio drew from the RNG does not move the hops.
-	seed(SEED)
-	_main.show_title()
-	await _wait(SETTLE_SEC)
-	await _sample("title", IDLE_FRAMES, Callable())
-	await _sample_changed_frames("title")
-
-	var screen := await _open_late_run()
-	await _wait(SETTLE_SEC)
-	await _sample("prep_full", IDLE_FRAMES, Callable())
-	await _sample_changed_frames("prep_full")
-	screen.start_battle()
-	await _sample("battle_x1", MAX_BATTLE_FRAMES, func() -> bool: return screen.run.phase != RunState.Phase.BATTLE)
-
-	screen = await _open_late_run()
-	for press: int in 2:
-		screen.cycle_speed()
-	await _wait(SETTLE_SEC)
-	screen.start_battle()
-	await _sample("battle_x4", MAX_BATTLE_FRAMES, func() -> bool: return screen.run.phase != RunState.Phase.BATTLE)
+	await _sample("studio_idle", IDLE_FRAMES)
+	await _sample_changed_frames("studio_idle")
+	(_main.studio as StudioScreen).toggle_play()
+	await _sample("studio_playing", IDLE_FRAMES * 4)
 	_main.queue_free()
 	await process_frame
 	return true
 
 
-# A stage-11 preparation with a full board (8 units), a full bench and the
-# stage's 8 enemies shown: the most figures a screen holds.
-func _open_late_run() -> RunScreen:
-	var run := RunState.new(_main._catalog, SEED)
-	run.start()
-	run.stage = LATE_STAGE
-	run.level = run.rules.max_level
-	run.gold = 100000
-	var screen: RunScreen = _main._open_run(run)
-	screen.is_saving = false
-	await _wait(0.6)
-	var cells: Array[Vector2i] = []
-	for row: int in [2, 1]:
-		for col: int in [1, 2, 3, 4, 5]:
-			cells.append(Vector2i(col, row))
-	var refreshes := 0
-	while refreshes < MAX_SHOP_REFRESHES and (run.get_board_count() < run.get_capacity() or run.has_free_bench_slot()):
-		for slot: int in run.rules.shop_slots:
-			if run.get_shop_offers()[slot] == &"":
-				continue
-			if run.get_board_count() < run.get_capacity():
-				var cell: Vector2i = cells[run.get_board_count()]
-				if run.get_board_piece(cell) == null:
-					run.buy_to(slot, RunPiece.NO_BENCH, cell)
-					continue
-			if run.has_free_bench_slot():
-				run.buy(slot)
-		run.gold = 100000
-		run.refresh_shop()
-		refreshes += 1
-	return screen
-
-
-func _sample(scene: String, max_frames: int, is_done: Callable) -> void:
+func _sample(scene: String, frame_count: int) -> void:
 	_redraws.clear()
 	var frame_ms := PackedFloat32Array()
 	var draw_calls := 0
@@ -165,7 +106,7 @@ func _sample(scene: String, max_frames: int, is_done: Callable) -> void:
 	var wall_start := Time.get_ticks_usec()
 	var last := wall_start
 	var frames := 0
-	while frames < max_frames and not (is_done.is_valid() and is_done.call()):
+	while frames < frame_count:
 		await process_frame
 		var now := Time.get_ticks_usec()
 		frame_ms.append((now - last) / 1000.0)
@@ -200,7 +141,6 @@ func _sample(scene: String, max_frames: int, is_done: Callable) -> void:
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 		"static_memory_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.01),
-		"rig_meshes": RigPainter.get_cached_mesh_count(),
 		"is_rendering": _is_rendering,
 	}
 	if _is_rendering:

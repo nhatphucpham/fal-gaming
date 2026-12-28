@@ -81,7 +81,7 @@ static func _put_one(draft: ScreenplayDraft, plan: StageTimeline, scene: int, ac
 			return _write_place(draft, next, x)
 	if time < cue.get_end():
 		# Held back on the way out.
-		var stay := _make_step(&"act.walk", actor_name, x, cue.is_with_previous)
+		var stay := _make_step(&"act.walk", actor_name, x, cue.is_with_previous, cue.delay)
 		draft.set_line(line, stay)
 		return line
 	return _insert(draft, _find_next(cues, cue, time), _make_step(&"act.enter", actor_name, x, false))
@@ -193,13 +193,14 @@ static func _make_mark(actor: String, time: float, x: float, cue: ScreenplayCue,
 	return mark
 
 
-static func _make_step(action_id: StringName, actor_name: String, x: float, is_with_previous: bool) -> String:
+static func _make_step(action_id: StringName, actor_name: String, x: float, is_with_previous: bool, delay: float = 0.0) -> String:
 	var cue := ScreenplayCue.new()
 	cue.kind = ScreenplayCue.ACT
 	cue.id = action_id
 	cue.actor = actor_name
 	cue.asked_x = x
 	cue.is_with_previous = is_with_previous
+	cue.delay = delay
 	return ScreenplayWriter.write_cue(cue)
 
 
