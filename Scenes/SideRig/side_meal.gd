@@ -24,7 +24,7 @@ const DISHES: Array[Array] = [
 ]
 
 ## Where the near hand, with the chopsticks, and the far one are to the side.
-const ASIDE: Array[float] = [9.0, -4.0]
+const ASIDE: Array[float] = [9.0, -2.0]
 
 
 ## `up`: how far they have come, 0..1; `see`: where a place on the table is
@@ -54,11 +54,13 @@ static func paint_bowl(brush: SideBrush, s: SideSubject) -> void:
 	paint_rice(brush, _get_bowl(s))
 
 
-# Upright on the far palm, whatever the arm does.
+# Upright on the far palm, whatever the arm does, and tipped to the lips.
 static func _get_bowl(s: SideSubject) -> Transform2D:
 	var hand := s.at[SideRig.HA_B].lerp(s.at[SideRig.FI_B], 0.5)
 	var size := SideProps.SIZE * s.frame.body.arm_scale
-	return Transform2D(Vector2(size, 0.0), Vector2(0.0, size), hand + Vector2(1.0 * s.frame.face, -3.4))
+	const TIPPED: float = -0.35
+	var tip := TIPPED * s.frame.face * absf(s.frame.cosine) * _get_raised(s.frame)
+	return Transform2D(tip, Vector2(size, size), 0.0, hand + Vector2(1.0 * s.frame.face, -3.4))
 
 
 ## The bowl itself; `place`: its foot is 3.2 below that. `paint_inside`:
@@ -91,22 +93,26 @@ static func paint_chopsticks(brush: SideBrush, s: SideSubject) -> void:
 	var from: Vector2 = s.project.call(end, end_aside)
 	var to: Vector2 = s.project.call(tip, tip_aside)
 	var across := (to - from).normalized().orthogonal() * size
-	if s.v[SidePose.USE] > 0.5:
-		brush.draw(SideBrush.ellipse(to, Vector2(2.4, 1.9) * size), _RICE, 1.3)
 	for side: float in [-1.0, 1.0]:
 		brush.draw(SideBrush.limb(from + across * side * APART.y, to + across * side * APART.x, 0.85, 0.45), _BAMBOO, 1.3)
 
 
-## Where the chopsticks end, in the space of `frame.local`: near the lips it
-## is there, whatever the length of the arm.
+## Where the chopsticks end, in the space of `frame.local`. With USE from 1 to
+## 2 that is from the near rim of a bowl at the lips to the lips, whatever the
+## length of the arm.
 static func get_tip(frame: SideFrame) -> Vector2:
-	const NEAR_LIPS: float = 8.0
+	const RIM := Vector2(3.4, 0.6) ## From the lips.
 	var v := frame.pose.v
 	# They leave the fist at the other side than a blade.
 	var way := -Vector2.from_angle(deg_to_rad(90.0 - v[SidePose.L] - v[SidePose.GRIP]))
 	var size := SideProps.SIZE * frame.body.arm_scale
 	var tip := frame.local[SideRig.HA] + way * _TIP * size
-	return tip.lerp(frame.lips, _get_nearness(tip, frame.lips, NEAR_LIPS * size))
+	return tip.lerp(frame.lips + RIM * size * clampf(2.0 - v[SidePose.USE], 0.0, 1.0), _get_raised(frame))
+
+
+# 1 with the bowl at the lips.
+static func _get_raised(frame: SideFrame) -> float:
+	return clampf(frame.pose.v[SidePose.USE], 0.0, 1.0)
 
 
 # 1 up to half of `reach` away, 0 from all of it on.
