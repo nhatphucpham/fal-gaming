@@ -33,8 +33,9 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 ## Behaviour
 
 - `FilmExport` opens the screenplay on a `StageView` of its own in a
-  `SubViewport` twice the film's size, shrinks each picture for smooth
-  outlines, and moves it 1/30 s at a time with
+  `StagePicture`, which draws it twice as large and shrinks it on the
+  graphics card for smooth outlines. Only the film's own pixels are read
+  back, since that is the slow part. It moves the stage 1/30 s at a time with
   `StageView.advance()`. Each step gives one picture and 1600 samples of
   sound, so a slow device takes longer and makes the same film.
 - During a step `AudioService.film` is set, and everything played goes to
