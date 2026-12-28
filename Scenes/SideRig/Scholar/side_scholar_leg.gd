@@ -30,7 +30,7 @@ func _init(brush: SideBrush, subject: SideSubject, side: int, deep: float) -> vo
 	_s = subject
 	_side = side
 	_deep = deep
-	_has_boots = _s.look.outfit == SideLook.Outfit.TUNIC
+	_has_boots = _s.look.outfit == SideLook.Outfit.TUNIC if _s.look.costume == null else _s.look.costume.has_boots
 	hip = _s.joint(SideRig.HIP, side)
 	knee = _s.joint(SideRig.KN, side)
 	ankle = _s.joint(SideRig.AN, side)

@@ -32,7 +32,9 @@ enum Hair { LONG, SHORT, BUN, CROPPED, TOPKNOT, SHAVED, PONYTAIL, HALF_UP, BUNS,
 ## RICH_CAP: tall, with a gold border and a jade. KERCHIEF: an old woman's,
 ## with a beak over the forehead. CONE: of straw. FEATHER, HELM: iron with
 ## pheasant's feathers or a plume. IRON: with guards for cheeks and nape.
-enum Hat { NONE, CAP, TURBAN, RICH_CAP, KERCHIEF, CONE, CROWN, FEATHER, HELM, HOOD, IRON, WIZARD }
+## The last eight are SideTurnedHat's: OFFICIAL has two wings, QUAI_THAO is
+## the wide disc of quan họ singers, HALO a bride's rolls of brocade.
+enum Hat { NONE, CAP, TURBAN, RICH_CAP, KERCHIEF, CONE, CROWN, FEATHER, HELM, HOOD, IRON, WIZARD, BASEBALL, BEANIE, STRAW, FEDORA, OFFICIAL, QUAI_THAO, HALO, WREATH }
 ## GHOST: only its colours tell. What the others have, see SideRace.
 enum Race { HUMAN, WOLF, FOX, DEMON, DRAGON, STONE, WOOD, GHOST }
 
@@ -44,8 +46,14 @@ const AFTERIMAGE_FADES: Array[float] = [0.3, 0.5, 0.68, 0.8]
 var body: SideBodies.Kind = SideBodies.Kind.WOMAN
 var race: Race = Race.HUMAN
 var outfit: Outfit = Outfit.ROBE
+## For clothes that a man wears plainer.
+var is_female: bool = false
+## Its colours and details on the outfit it names; null for the outfit as is.
+var costume: SideCostume
 var weapon: Weapon = Weapon.NONE
 var hair: Hair = Hair.LONG
+## Worn instead of `hair`, on any head; null for the cuts above.
+var hairdo: SideHairdo
 var hat: Hat = Hat.NONE
 ## In a girl's short hair.
 var has_flower: bool = false
@@ -53,6 +61,8 @@ var has_headband: bool = false
 var has_beard: bool = false
 var has_long_beard: bool = false
 var has_beads: bool = false
+## At most one in each SideAccessory.Place.
+var accessories: Array[SideAccessory] = []
 ## Plates over chest and shoulders, on any clothes but modern ones.
 var has_armor: bool = false
 var palette: SidePalette
@@ -68,6 +78,20 @@ func _init(worn: Outfit = Outfit.ROBE, carried: Weapon = Weapon.NONE) -> void:
 
 func is_modern() -> bool:
 	return outfit == Outfit.MODERN
+
+
+func wear_costume(worn: SideCostume) -> void:
+	costume = worn
+	palette.dye_coat(worn.coat, not worn.has_sash)
+	palette.dye(worn.accents)
+
+
+## Puts on a hairdo by its word, or none. Whatever asks for `hair` then sees
+## hair that is up: nothing of its own hangs.
+func wear_hairdo(hair_id: StringName) -> void:
+	hairdo = SideHairdo.find(hair_id)
+	if hairdo != null:
+		hair = Hair.TOPKNOT
 
 
 ## Tied high; under a hat that sits low the tail comes out below it.

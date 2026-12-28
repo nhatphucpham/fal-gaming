@@ -36,12 +36,17 @@ func _init(subject: AboveSubject, head: AboveHead) -> void:
 
 ## What stands behind the head.
 func paint_under() -> void:
+	if SideTurnedHat.find(_hat) != null:
+		SideTurnedHat.find(_hat).paint_under(_brush, _s.colors, _head.get_spots())
 	if _hat == SideLook.Hat.FEATHER:
 		for side: float in [-1.0, 1.0]:
 			_paint_feather(PackedVector3Array([Vector3(-4, -27, 2 * side), Vector3(-11, -40, 6 * side), Vector3(-24, -46, 9 * side), Vector3(-36, -40, 11 * side)]))
 
 
 func paint() -> void:
+	if SideTurnedHat.find(_hat) != null:
+		SideTurnedHat.find(_hat).paint(_brush, _s.colors, _head.get_spots(), _s.is_plain)
+		return
 	match _hat:
 		SideLook.Hat.NONE:
 			_paint_race()

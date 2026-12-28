@@ -5,6 +5,7 @@ extends RefCounted
 
 
 static func paint_hair(brush: SideBrush, s: SideSubject) -> void:
+	SideHeads.paint_hairdo_fall(brush, s)
 	if s.has_low_tail:
 		_paint_low_tail(brush, s)
 	if s.is_short_haired or s.is_hair_up:
@@ -75,8 +76,9 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 	const RIPPLE: float = 0.15
 	var open := absf(s.frame.sine)
 	var face := s.frame.face
-	var ahead := s.strands[SideStrands.TAIL_F]
-	var behind := s.strands[SideStrands.TAIL_B]
+	var share := s.look.costume.get_length() if s.look.costume != null else 1.0
+	var ahead := _lengthen(s.strands[SideStrands.TAIL_F], LENGTH * (share - 1.0))
+	var behind := _lengthen(s.strands[SideStrands.TAIL_B], LENGTH * (share - 1.0))
 	var pelvis := s.at[SideRig.PELVIS]
 	var front := ahead[0] + Vector2((_get_spread(0.0, open) + 1.2) * face, 0.0)
 	var back := behind[0] - Vector2((_get_spread(0.0, open) + 1.2) * face, 0.0)
@@ -87,16 +89,16 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 	skirt.wave = (ahead[-1].x - ahead[0].x) * RIPPLE
 	skirt.add_sway(_spread_edge(ahead, open, face))
 	skirt.add_sway(_spread_edge(behind, open, -face))
-	var length := LENGTH
+	var length := LENGTH * maxf(1.0, share)
 	if s.is_full:
 		skirt.add_sway(_spread_edge(ahead, open, -face))
 		skirt.add_sway(_spread_edge(behind, open, face))
-		length = minf(LENGTH, front.distance_to(_spread_edge(ahead, open, face)[-1]) - 0.6)
+		length = minf(LENGTH * maxf(1.0, share), front.distance_to(_spread_edge(ahead, open, face)[-1]) - 0.6)
 	else:
 		skirt.down = (pelvis - s.at[SideRig.WAIST]).normalized()
 	for side: int in 2:
 		skirt.add_leg(PackedVector2Array([s.joint(SideRig.HIP, side), s.joint(SideRig.KN, side), s.joint(SideRig.AN, side)]), LEG_WIDTHS)
-	skirt.cut(length)
+	skirt.cut(length * minf(1.0, share))
 	return skirt
 
 
@@ -111,7 +113,8 @@ static func paint_robe(brush: SideBrush, s: SideSubject, skirt: SideSkirt) -> vo
 	brush.trim(skirt.get_fold(0.2, 5, 23), s.colors[SidePalette.COAT_LIGHT], 0.8)
 	brush.trim(skirt.get_fold(0.36, 10, 24), s.colors[SidePalette.COAT_DARK], 0.7)
 	brush.trim(skirt.get_fold(0.76, 7, 24), s.colors[SidePalette.COAT_DARK], 0.7)
-	brush.trim(skirt.get_hem(1.7), s.colors[SidePalette.GOLD], 1.2)
+	if s.look.costume == null:
+		brush.trim(skirt.get_hem(1.7), s.colors[SidePalette.GOLD], 1.2)
 	brush.canvas.pop_clip(1)
 
 
@@ -133,6 +136,15 @@ static func _get_far_fold(skirt: SideSkirt) -> PackedVector2Array:
 # How far the cloth stands out beside its strand, from sash to hem.
 static func _get_spread(t: float, open: float) -> float:
 	return 0.4 + (1.0 - open) * 1.8 * t + open * (3.6 + 7.4 * t)
+
+
+# The strand carried on straight, for a coat longer than it.
+static func _lengthen(strand: PackedVector2Array, by: float) -> PackedVector2Array:
+	if by <= 0.0:
+		return strand
+	var out := strand.duplicate()
+	out.append(strand[-1] + (strand[-1] - strand[-3]).normalized() * by)
+	return out
 
 
 static func _spread_edge(strand: PackedVector2Array, open: float, way: float) -> PackedVector2Array:

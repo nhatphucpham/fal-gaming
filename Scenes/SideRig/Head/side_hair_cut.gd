@@ -11,9 +11,14 @@ extends RefCounted
 ## the temples bare. RING: bald on top. BOB: to the chin, over the ears.
 ## SPIKY: cropped, in tufts. MATTED: long, uncombed. PARTED: combed back
 ## from the middle. COVERED: the same under a kerchief that hides the ears.
-enum Kind { FRINGE, SWEPT, RECEDING, RING, BALD, BOB, SPIKY, MATTED, PARTED, COVERED }
+## BLUNT: a straight fringe, locks cut at the jaw. CURTAIN: loose from a
+## parting, over the ears. SIDE_PART, PIXIE: short and modern. QUEUE: shaved
+## up to the crown. CURLY, AFRO: a mass of curls, and a great ball of them.
+enum Kind { FRINGE, SWEPT, RECEDING, RING, BALD, BOB, SPIKY, MATTED, PARTED, COVERED, BLUNT, CURTAIN, SIDE_PART, PIXIE, QUEUE, CURLY, AFRO }
 
 var is_bald: bool = false
+## How far what is pinned to it stands off, against smooth hair.
+var bulk: float = 1.0
 var covers_ears: bool = false
 ## Every piece is inked first, then all are filled.
 var side: Array[PackedVector2Array] = []
@@ -49,6 +54,17 @@ static func get_swung(kind: Kind, swing: float) -> SideHairCut:
 	return get_cut(kind)._blend(_ahead[kind], swing)
 
 
+## Streaks of light, in the space of `view` (the profile's for a half-turned
+## head).
+func get_shine(view: SideHead.View) -> Array[String]:
+	const CURLED: Array[String] = ["M-9-21Q-7.4-23.4-5-23.4M-1-24Q1.6-24.6 3.4-22.8M-11.6-13Q-12-15.6-10.4-17M-8.6-15Q-7.4-17.4-5-17M-10-6Q-11.4-8-10.4-10M-6.4-4Q-7.8-6-6-8M-4-20Q-2-21.4 0-20", "M-8-20.6Q-6-23.4-3.6-23M1-23.6Q4-24 5.6-21.8M-10.4-12Q-11.2-15-9.6-17M10.2-11Q11-14 9.6-16.4M-3-19.4Q-.6-21 1.6-19.4"]
+	const SMOOTH: Array[String] = ["M-9-19Q-5-22.4 1.6-21.8M-8.4-6.4Q-10.6-9.4-10-13", "M-6.6-20Q-4-22-.6-21.8M2.6-21.6Q5.2-21 6.8-19.2", "M-7-17.6Q-8.4-12-6.4-6M7-17.6Q8.4-12 6.4-6M-3.2-16Q-3.8-12-2.8-8M3.2-16Q3.8-12 2.8-8"]
+	var is_side := view == SideHead.View.SIDE or view == SideHead.View.QUARTER
+	if covers_ears and behind.size() > 0:
+		return [CURLED[0 if is_side else 1]]
+	return [SMOOTH[0 if is_side else (1 if view == SideHead.View.FRONT else 2)]]
+
+
 static func _make(kind: Kind, swung: int) -> SideHairCut:
 	var cut := SideHairCut.new()
 	match kind:
@@ -82,6 +98,28 @@ static func _make(kind: Kind, swung: int) -> SideHairCut:
 			cut.back = SideOutline.read(SideHairLines.BALD_BACK)
 		Kind.BOB:
 			cut._cut_to_the_chin(swung)
+		Kind.BLUNT:
+			cut._cut_like_a_man(SideHairLines.BLUNT_SIDE, SideHairLines.BLUNT_FRONT, SideHairLines.FULL_BACK)
+			cut.far_quarter = SideOutline.read(SideHairLines.BLUNT_FAR_QUARTER)
+			cut.nape = SideOutline.read(SideHairLines.FULL_NAPE)
+		Kind.CURTAIN:
+			cut._cut_like_a_man(SideHairLines.CURTAIN_SIDE, SideHairLines.CURTAIN_FRONT, SideHairLines.CURTAIN_BACK)
+			cut.covers_ears = true
+			cut.far_quarter = SideOutline.read(SideHairLines.CURTAIN_FAR_QUARTER)
+			cut.nape = SideOutline.read(SideHairLines.FULL_NAPE)
+		Kind.SIDE_PART:
+			cut._cut_like_a_man(SideHairLines.SIDE_PART_SIDE, SideHairLines.SIDE_PART_FRONT, SideHairLines.MAN_BACK)
+		Kind.PIXIE:
+			cut._cut_like_a_man(SideHairLines.PIXIE_SIDE, SideHairLines.PIXIE_FRONT, SideHairLines.PIXIE_BACK)
+			cut.nape.clear()
+		Kind.QUEUE:
+			cut._cut_like_a_man(SideHairLines.QUEUE_SIDE, SideHairLines.RING_FRONT, SideHairLines.MAN_BACK)
+		Kind.CURLY:
+			cut.bulk = 1.12
+			cut._curl([SideHairLines.CURLY_SIDE, SideHairLines.CURLY_FRONT, SideHairLines.CURLY_BACK, SideHairLines.CURLY_FAR_QUARTER, SideHairLines.CURLY_BEHIND], 3.7)
+		Kind.AFRO:
+			cut.bulk = 1.36
+			cut._curl([SideHairLines.AFRO_SIDE, SideHairLines.AFRO_FRONT, SideHairLines.AFRO_BACK, SideHairLines.AFRO_FAR_QUARTER, SideHairLines.AFRO_BEHIND], 3.0)
 	return cut
 
 
@@ -91,6 +129,46 @@ func _cut_like_a_man(side_path: String, front_path: String, back_path: String) -
 	front = SideOutline.read(front_path)
 	back = SideOutline.read(back_path)
 	nape = SideOutline.read(SideHairLines.MAN_NAPE)
+
+
+# `paths`: side, front, back, the far side half turned, behind the face.
+func _curl(paths: Array[String], curl: float) -> void:
+	covers_ears = true
+	side = [curl_edge(SideOutline.read_shape(paths[0]), curl)]
+	quarter = [curl_edge(SideOutline.read_bent(paths[0], SideSkull.side_to_quarter)[0], curl)]
+	front = [curl_edge(SideOutline.read_shape(paths[1]), curl)]
+	back = [curl_edge(SideOutline.read_shape(paths[2]), curl)]
+	far_quarter = [curl_edge(SideOutline.read_shape(paths[3]), curl)]
+	behind = [curl_edge(SideOutline.read_shape(paths[4]), curl)]
+
+
+## The outline in round bumps, each about `curl` wide.
+static func curl_edge(edge: PackedVector2Array, curl: float) -> PackedVector2Array:
+	const STEPS: int = 5
+	const HEIGHT: float = 0.3
+	var length := edge[-1].distance_to(edge[0])
+	for index: int in range(1, edge.size()):
+		length += edge[index].distance_to(edge[index - 1])
+	var count := maxi(4, roundi(length / curl))
+	var marks := PackedVector2Array()
+	var left := 0.0
+	for index: int in edge.size():
+		var from := edge[index]
+		var to := edge[(index + 1) % edge.size()]
+		var span := from.distance_to(to)
+		while left < span and marks.size() < count:
+			marks.append(from.lerp(to, left / span))
+			left += length / count
+		left -= span
+	var way := 1.0 if Geometry2D.is_polygon_clockwise(edge) else -1.0
+	var out := PackedVector2Array()
+	for index: int in marks.size():
+		var from := marks[index]
+		var to := marks[(index + 1) % marks.size()]
+		for step: int in STEPS:
+			var t := float(step) / STEPS
+			out.append(from.lerp(to, t) + (to - from).orthogonal() * way * HEIGHT * 4.0 * t * (1.0 - t))
+	return out
 
 
 func _cut_to_the_chin(swung: int) -> void:

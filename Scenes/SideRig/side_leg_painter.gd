@@ -15,16 +15,16 @@ static func paint(brush: SideBrush, s: SideSubject, side: int, is_far: bool) -> 
 	var boot_color := colors[SidePalette.BOOT_DARK if is_far else SidePalette.BOOT]
 	var foot := _get_foot(s, side)
 	_add_trouser(brush, s, side, is_far)
-	if not s.is_modern:
+	if not s.has_shoes:
 		brush.add(SideBrush.limb(knee.lerp(ankle, 0.36), ankle, 3.35, 2.45, 0.15), boot_color)
 		brush.shade_under(knee, ankle, 2.4, colors[SidePalette.BOOT_DARK], s.frame.face)
-	var has_shoe := s.frame.is_flat or s.is_modern
+	var has_shoe := s.frame.is_flat or s.has_shoes
 	if not has_shoe:
 		brush.add(foot, boot_color)
 	brush.flush()
 	if has_shoe:
 		_paint_shoe(brush, s, side, is_far, foot)
-	if not s.is_modern:
+	if not s.has_shoes:
 		var cuff := knee.lerp(ankle, 0.33)
 		brush.line(SideBrush.across(cuff, knee, ankle, 3.4), SideBrush.INK, 3.2)
 		brush.trim(SideBrush.across(cuff, knee, ankle, 3.0), colors[SidePalette.GOLD], 1.7)
@@ -36,8 +36,8 @@ static func _add_trouser(brush: SideBrush, s: SideSubject, side: int, is_far: bo
 	var ankle := s.joint(SideRig.AN, side)
 	var color := s.colors[SidePalette.PANTS_FAR if is_far else SidePalette.PANTS]
 	var bend := knee.lerp(hip.lerp(ankle, 0.5), 0.1)
-	var end := ankle if s.is_modern else knee.lerp(ankle, 0.5)
-	var width := _jeans_width if s.is_modern else _trouser_width
+	var end := ankle if s.has_shoes else knee.lerp(ankle, 0.5)
+	var width := _jeans_width if s.has_shoes else _trouser_width
 	var cloth := SideBrush.band(PackedVector2Array([hip, hip.lerp(bend, 0.5), bend, bend.lerp(end, 0.55), end]), width, width)
 	var dark := PackedVector2Array()
 	for index: int in cloth.spine.size():

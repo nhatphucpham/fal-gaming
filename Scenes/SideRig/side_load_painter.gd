@@ -16,6 +16,8 @@ const _BOW_WOOD := Color("b4653f")
 
 
 static func paint(brush: SideBrush, s: SideSubject, place: Place) -> void:
+	if place == Place.BEHIND:
+		SideCape.paint(brush, s, place)
 	var is_its_turn := s.is_back == (place == Place.AHEAD) and place != Place.MIDDLE
 	if SideRace.has_fur(s.look.race) and is_its_turn:
 		_paint_tail(brush, s)
@@ -25,6 +27,8 @@ static func paint(brush: SideBrush, s: SideSubject, place: Place) -> void:
 		_paint_quiver(brush, s)
 		if s.v[SidePose.BOW] <= 0.0:
 			_paint_slung_bow(brush, s)
+	if place == Place.AHEAD:
+		SideCape.paint(brush, s, place)
 
 
 # It swings with the feet and lifts when they are far apart. A fox's is the

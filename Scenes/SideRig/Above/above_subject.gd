@@ -42,3 +42,10 @@ func shade(area: PackedVector2Array, dark: Color, by := SideBrush.FROM_LIGHT) ->
 func trace(points: PackedVector3Array, normals: PackedVector3Array, tone: Color, width: float) -> void:
 	for run: PackedVector2Array in view.trace(points, normals):
 		brush.trim(run, tone, width)
+
+
+## Places counted from the end of the neck, see SideSpots.on_body.
+func get_neck_spots() -> SideSpots:
+	var neck := solid.at[SideRig.NECK]
+	var seeing := func(at: Vector3) -> Vector2: return view.project(neck + solid.ahead * at.x - solid.up * at.y + solid.side * at.z)
+	return SideSpots.new(seeing, Vector3(solid.ahead.dot(view.out), -solid.up.dot(view.out), solid.side.dot(view.out)), view.get_size(neck))

@@ -35,6 +35,7 @@ func _paint_side() -> void:
 		SideGearPainter.paint_scabbard(_brush, s)
 		if s.has_scabbard:
 			s.paint_far_arm(_brush, func() -> void: SideStoutArm.new(_brush, s, _tones, s.far, true).paint_hand())
+	SideHeads.paint_hairdo_fall(_brush, s)
 	_paint_legs([SideStoutLeg.new(_brush, s, _tones, s.far, 1.0), SideStoutLeg.new(_brush, s, _tones, s.near, 0.0)])
 	for part: PackedVector2Array in _coat.neck:
 		_brush.ink(part, SideBrush.LINE * 2.0)
@@ -69,6 +70,7 @@ func _paint_legs(legs: Array[SideStoutLeg]) -> void:
 		SideStoutLeg.join_thighs(_brush, _s, legs)
 	for leg: SideStoutLeg in legs:
 		_brush.cast([leg.outline], [_coat.outline], Vector2(1.2, 3.4), _HEM_SHADOW)
+	_coat.paint_skirt()
 
 
 func _paint_full() -> void:
@@ -77,6 +79,7 @@ func _paint_full() -> void:
 	var is_blade_behind := not arms[1].is_ahead()
 	if s.is_front:
 		SideGearPainter.paint_scabbard_end(_brush, s)
+		SideHeads.paint_hairdo_fall(_brush, s)
 	if is_blade_behind:
 		_paint_sword()
 	for arm: SideStoutArm in arms:
@@ -100,6 +103,7 @@ func _paint_full() -> void:
 			arm.paint_fore(true)
 	if s.is_back:
 		SideHeads.paint(_brush, s)
+		SideHeads.paint_hairdo_fall(_brush, s)
 
 
 # Side by side the legs keep their order, so nothing flickers.

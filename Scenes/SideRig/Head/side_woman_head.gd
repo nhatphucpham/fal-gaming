@@ -24,6 +24,8 @@ func _prepare() -> void:
 	features.has_lashes = true
 	features.lip_color = _LIPS
 	features.nose_color = _s.colors[SidePalette.SKIN_DARK].lerp(SidePalette.INK, 0.15)
+	if _s.look.hairdo != null:
+		return
 	if _s.look.hair == SideLook.Hair.SHAVED:
 		cut = SideHairCut.get_cut(SideHairCut.Kind.BALD)
 	elif _s.is_short_haired:
@@ -32,9 +34,8 @@ func _prepare() -> void:
 		cut = SideHairCut.get_swung(SideHairCut.Kind.FRINGE, clampf(_get_drift() * _SWINGS[view], -1.0, 1.0))
 
 
-func paint() -> void:
-	super()
-	if view == View.SIDE and not (_s.is_short_haired or cut.is_bald or cut.covers_ears):
+func _paint_locks() -> void:
+	if view == View.SIDE and _s.look.hairdo == null and not (_s.is_short_haired or cut.is_bald or cut.covers_ears):
 		SideClothPainter.paint_lock(_brush, _s, get_place(), [skull.face_side, cut.side[0]])
 
 

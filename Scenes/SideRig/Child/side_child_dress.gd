@@ -20,6 +20,7 @@ func _paint_side() -> void:
 	trunk.paint_skirt()
 	trunk.paint_torso()
 	trunk.paint_collar()
+	trunk.paint_costume()
 	trunk.paint_sash()
 	SideHeads.paint(_brush, s)
 	SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
@@ -52,6 +53,7 @@ func _paint_full() -> void:
 	trunk.paint_skirt()
 	trunk.paint_torso_with(arms)
 	trunk.paint_collar()
+	trunk.paint_costume()
 	trunk.paint_sash()
 	if s.is_back:
 		_paint_arms_ahead(arms)
