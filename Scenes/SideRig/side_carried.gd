@@ -175,7 +175,10 @@ func _paint(brush: SideBrush, s: SideSubject, is_over: bool) -> void:
 	look.is_mirrored = s.face.is_mirrored
 	if s.frame.held != null:
 		s.frame.held.show(look, s.frame.sine, s.frame.cosine)
-	brush.canvas.transform = before * get_place(s.frame, s.project)
+	var place := get_place(s.frame, s.project)
+	if s.frame.held != null:
+		look.line = 1.0 / maxf(place.x.length(), 0.1)
+	brush.canvas.transform = before * place
 	row.paint.call(brush, look)
 	brush.canvas.transform = before
 

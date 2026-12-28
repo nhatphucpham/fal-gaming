@@ -252,24 +252,24 @@ static func _make() -> Dictionary[StringName, Array]:
 			SideHold.new(Shape.BOX, Vector3(14, -10, 0), Vector2.ZERO,
 				_hand(Kind.FLAT, Vector3(-8, 1, 5.4), Vector3(0.95, -0.1, -0.3), Vector3(0, -1, 0), 1.0).bent(Vector3(-0.8, -0.6, 0.9)),
 				_hand(Kind.FLAT, Vector3(4, 5.5, 0), Vector3(0.9, 0.0, 0.4), UP, 1.0)).along(Vector3(-1.0, 0.05, 0.0)),
-			SideHold.new(Shape.BOX, Vector3(20.5, -6, 0), Vector2.ZERO,
-				_hand(Kind.CUP, Vector3(-8.5, 3.5, 0), LOW_NEAR, UP, 1.2),
-				_hand(Kind.CUP, Vector3(8.5, 5, 0), LOW_FAR, UP, 1.2)).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
+			SideHold.new(Shape.BOX, Vector3(20.5, -3, 0), Vector2.ZERO,
+				_hand(Kind.FLAT, Vector3(-7.0, 3, -1.6), LOW_NEAR, UP, 1.5).bent(Vector3(-0.2, -1.0, 0.2)),
+				_hand(Kind.FLAT, Vector3(7.0, 3, -1.6), LOW_FAR, UP, 1.5).bent(Vector3(-0.2, -1.0, 0.2))).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
 		],
-		# In one fist like a staff of office; given with both hands.
+		# In one fist like a staff of office; its free end to whom it is given.
 		&"prop.scroll": [
 			SideHold.new(Shape.ROD, Vector3(16, -6, 5), Vector2(-3, -3),
 				_hand(Kind.FIST, Vector3(-3, -3, 0), Vector3(0.85, -0.5, 0.0), Vector3(0, 0, -1), 2.5), null).along(Vector3(0.5, 0.85, -0.12)).with_ends(),
-			SideHold.new(Shape.ROD, Vector3(23, -4, 0), Vector2(0, -3),
-				_hand(Kind.FLAT, Vector3(-5.5, -3, 0), LOW_NEAR, UP, 3.1),
-				_hand(Kind.FLAT, Vector3(5.5, -3, 0), LOW_FAR, UP, 3.1)).along(Vector3(0.36, 0.0, -0.93)).with_ends().on_arms(),
+			SideHold.new(Shape.ROD, Vector3(23, 1, 5), Vector2(-5.5, -3),
+				_hand(Kind.FIST, Vector3(-5.5, -3, 0), Vector3(0.8, -0.6, 0.0), Vector3(0, 0, -1), 2.5), null).along(Vector3(0.96, 0.24, -0.16)).with_ends(),
 		],
-		# A sheet: thumb before it, fingers behind.
+		# By its upper rod, so the sheet hangs: at the side like a bag, or
+		# from both ends of the rod with its writing to whom it is shown.
 		&"prop.sealed_letter": [
-			SideHold.new(Shape.PLATE, Vector3(16, -6, 4), Vector2(-3, -2),
-				_hand(Kind.PINCH, Vector3(-3.5, -2.5, 0), Vector3(0.75, 0.66, 0.0), OUT, 1.2).own(), null).along(Vector3(0.12, 0.99, 0.0)).faced(36, 36).on_arms(),
-			SideHold.new(Shape.PLATE, Vector3(22, -3, 0), Vector2(0, -4),
-				_hand(Kind.PINCH, Vector3(-7, -3, 0), Vector3(0.45, 0.9, 0.0), OUT, 1.2).own(),
-				_hand(Kind.PINCH, Vector3(7, -3, 0), Vector3(-0.45, 0.9, 0.0), OUT, 1.2).own()).along(Vector3(-0.1, 0.99, 0.0)).faced(30, 30).on_arms(),
+			SideHold.new(Shape.PLATE, Vector3(9, -21, 13), Vector2(0, -23.4),
+				_hand(Kind.FIST, Vector3(0, -23.4, 0), Vector3(0.25, -0.95, 0.0), Vector3(0, 0, -1), 1.6), null).along(Vector3(0.06, 0.99, 0.0)).faced(82, 82),
+			SideHold.new(Shape.PLATE, Vector3(22, 6, 0), Vector2(0, -23.4),
+				_hand(Kind.FIST, Vector3(-7.4, -23.4, 0), Vector3(0.95, 0.1, -0.2), Vector3(0, -1, 0), 1.6),
+				_hand(Kind.FIST, Vector3(7.4, -23.4, 0), Vector3(0.95, 0.1, 0.2), Vector3(0, -1, 0), 1.6)).along(Vector3(0.05, 0.99, 0.0)).faced(20, 20).on_arms(),
 		],
 	}

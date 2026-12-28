@@ -37,35 +37,48 @@ static func paint_coat(brush: SideBrush, look: PropLook) -> void:
 # Folded flat, in space: its sides show the folds, its top the collar.
 static func _paint_lying_coat(brush: SideBrush, look: PropLook, cloth: Color) -> void:
 	const HALF := Vector2(12.4, 8.4)
-	const THICK: float = 5.4
 	const FOLDS: int = 4
+	const THICK: float = 1.35
+	const ROUND: float = 2.4
+	# How far the cloth hangs down at its ends, off the hands.
+	const SAG: float = 0.7
 	# From the drawing of the top to its middle.
 	const MIDDLE := Vector2(0.0, -12.8)
+	# From its end the top is a sliver: nothing on it can be read.
+	const READABLE: float = 0.4
 	var x := look.ways[0]
 	var y := -look.ways[1]
-	var high := look.ways[2] * THICK
-	var lower := PackedVector2Array()
-	for corner: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-		lower.append(x * corner.x * HALF.x + y * corner.y * HALF.y)
-	var upper := Transform2D(0.0, high) * lower
-	brush.draw(Geometry2D.convex_hull(lower + upper), cloth.darkened(0.2), 2.4)
-	var nearness := [-look.nearness[1], look.nearness[0], look.nearness[1], -look.nearness[0]]
-	for side: int in 4:
-		if nearness[side] <= 0.0:
+	var sheet := _round_corners(HALF, ROUND)
+	for fold: int in FOLDS:
+		# Folded by hand: no layer ends just where the one below does.
+		var size := Vector2(1.0 - 0.035 * (fold % 2), 1.0 - 0.02 * ((fold + 1) % 2))
+		var lower := PackedVector2Array()
+		var upper := PackedVector2Array()
+		for corner: Vector2 in sheet:
+			var at := corner * size
+			var sunk := Vector2(0.0, SAG * (at / HALF).length_squared() * 0.5)
+			lower.append(x * at.x + y * at.y + look.ways[2] * THICK * fold + sunk)
+			upper.append(x * at.x + y * at.y + look.ways[2] * THICK * (fold + 1.0) + sunk)
+		brush.draw(Geometry2D.convex_hull(lower + upper), cloth.darkened(0.26 if fold % 2 == 0 else 0.1), 1.7)
+		if fold < FOLDS - 1 or look.nearness[2] <= 0.05:
 			continue
-		var from := lower[side]
-		var to := lower[(side + 1) % 4]
-		brush.fill(PackedVector2Array([from, to, to + high, from + high]), cloth.darkened(0.12 if side % 2 == 0 else 0.26))
-		for fold: int in range(1, FOLDS):
-			var up := high * (fold / float(FOLDS))
-			brush.trim(PackedVector2Array([from + up, to + up]), cloth.darkened(0.5), 0.6)
-	if look.nearness[2] <= 0.05:
-		return
-	brush.draw(upper, cloth, 1.3)
-	var before := brush.canvas.transform
-	brush.canvas.transform = before * Transform2D(x, y, high).translated_local(-MIDDLE)
-	_paint_coat_top(brush, look, cloth, Transform2D(0.0, MIDDLE) * PackedVector2Array([Vector2(-HALF.x, HALF.y), HALF, Vector2(HALF.x, -HALF.y), -HALF]))
-	brush.canvas.transform = before
+		brush.draw(upper, cloth, 0.9)
+		if absf(x.x) < READABLE:
+			continue
+		var before := brush.canvas.transform
+		brush.canvas.transform = before * Transform2D(x, y, look.ways[2] * THICK * FOLDS).translated_local(-MIDDLE)
+		_paint_coat_top(brush, look, cloth, Transform2D(0.0, MIDDLE) * sheet)
+		brush.canvas.transform = before
+
+
+static func _round_corners(half: Vector2, by: float) -> PackedVector2Array:
+	const STEPS: int = 4
+	var line := PackedVector2Array()
+	for corner: int in 4:
+		var middle := Vector2(half.x - by, half.y - by) * Vector2(1.0 if corner in [0, 3] else -1.0, 1.0 if corner < 2 else -1.0)
+		for step: int in STEPS + 1:
+			line.append(middle + Vector2.from_angle((corner + step / float(STEPS)) * PI / 2.0) * by)
+	return line
 
 
 static func _paint_coat_top(brush: SideBrush, look: PropLook, cloth: Color, top: PackedVector2Array) -> void:
@@ -158,11 +171,11 @@ static func _paint_held_scroll(brush: SideBrush, look: PropLook, paper: Color) -
 static func paint_letter(brush: SideBrush, look: PropLook) -> void:
 	var paper := look.get_color(_PAPER)
 	var sheet := PackedVector2Array([Vector2(-8.6, -1.6), Vector2(8.4, -1.8), Vector2(9.0, -7), Vector2(8.2, -12), Vector2(9.0, -17), Vector2(8.4, -23), Vector2(-8.8, -23)])
-	brush.draw(sheet, paper.darkened(0.07) if look.is_turned_away else paper, 2.0)
+	brush.draw(sheet, paper.darkened(0.07) if look.is_turned_away else paper, 2.0 * look.line)
 	if not look.is_turned_away:
 		_write_letter(brush, sheet)
-	brush.draw(SideBrush.limb(Vector2(-9.2, -23.4), Vector2(9.0, -23.4), 1.3, 1.3), paper.darkened(0.08), 1.6)
-	brush.draw(SideBrush.limb(Vector2(-9.2, -1.2), Vector2(9.0, -1.2), 1.3, 1.3), paper.darkened(0.08), 1.6)
+	brush.draw(SideBrush.limb(Vector2(-9.2, -23.4), Vector2(9.0, -23.4), 1.3, 1.3), paper.darkened(0.08), 1.6 * look.line)
+	brush.draw(SideBrush.limb(Vector2(-9.2, -1.2), Vector2(9.0, -1.2), 1.3, 1.3), paper.darkened(0.08), 1.6 * look.line)
 
 
 static func _write_letter(brush: SideBrush, sheet: PackedVector2Array) -> void:
