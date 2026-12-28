@@ -140,6 +140,9 @@ const TROUSER_TONES: Dictionary[int, float] = {PANTS: 1.0, PANTS_DARK: 0.74, PAN
 const SHOE_TONES: Dictionary[int, float] = {SHOE: 1.0, SHOE_DARK: 0.72, SHOE_FAR: 0.82, SHOE_MID: 0.8, SHOE_MID_DARK: 0.62}
 const BOOT_TONES: Dictionary[int, float] = {BOOT: 1.0, BOOT_DARK: 0.7, BOOT_LIGHT: 1.3, BOOT_FAR: 0.84, BOOT_FAR_DARK: 0.62, GUARD: 1.15}
 const SASH_TONES: Dictionary[int, float] = {SASH: 1.0, SASH_DARK: 0.7, SASH_SHADE: 0.64, SASH_FAR: 0.74, SASH_FOLD: 1.4, KNOT: 1.0}
+## Skin where a coat or trousers would be, for `show_skin`.
+const CHEST_SKIN: Dictionary[int, int] = {COAT: SKIN, COAT_DARK: SKIN_DARK, COAT_LIGHT: SKIN_LIGHT, COAT_LIT: SKIN_LIGHT, COAT_FAR: SKIN_FAR, TAIL_FAR: SKIN_FAR}
+const LEG_SKIN: Dictionary[int, int] = {PANTS: SKIN, PANTS_DARK: SKIN_DARK, PANTS_FAR: SKIN_FAR, PANTS_FAR_DARK: SKIN_SHADE, PANTS_MID: SKIN_FAR, PANTS_MID_DARK: SKIN_SHADE, KNEE_SHADE: SKIN_FAR, SEAM: SKIN_DARK}
 const _SHADE := Color("4a0848")
 const _WARM_LIGHT := Color("ffcf96")
 const _MOONLIGHT := Color("c4d6f6")
@@ -178,6 +181,12 @@ func _init(outfit: SideLook.Outfit = SideLook.Outfit.ROBE) -> void:
 func dye(table: Dictionary) -> void:
 	for id: int in table:
 		colors[id] = table[id]
+
+
+## Clothes that `table` names take the colours of the skin.
+func show_skin(table: Dictionary[int, int]) -> void:
+	for id: int in table:
+		colors[id] = colors[table[id]]
 
 
 ## A coat of another colour, with its own shade, light and far side.

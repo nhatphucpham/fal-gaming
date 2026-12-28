@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_test_peoples()
 	_test_all_words()
 	_test_costumes()
+	_test_bare_skin()
 	_test_worn_things()
 	if _failures == 0:
 		print("side_casting_test: OK")
@@ -289,9 +290,26 @@ func _test_costumes() -> void:
 			var na: ScreenplayActor = play.cast["Na"]
 			var look := SideCasting.make_look(na)
 			_check(play.is_valid() == costume.fits(look.body, na.gender), "%s in \"%s\": %s" % [who, word, play.problems])
-			_check(look.costume == costume, "%s wears \"%s\"" % [who, word])
+			var is_his_own := look.body == SideBodies.Kind.FIGHTER and costume_id == &"build.bare"
+			_check(look.costume == (null if is_his_own else costume), "%s wears \"%s\"" % [who, word])
 			if costume.is_modern:
 				_check(look.weapon in [SideLook.Weapon.NONE, SideLook.Weapon.CANE] and look.hat == SideLook.Hat.NONE, "%s in \"%s\" has no sword and no old hat" % [who, word])
+
+
+# What a costume leaves bare has the wearer's own colour, light or dark.
+func _test_bare_skin() -> void:
+	for who: String in ["thư sinh", "mập", "nghèo", "ông lão", "võ sĩ"]:
+		var play := ScreenplayParser.parse("Nhân vật Na: nam, %s, ở trần, da ngăm\nCảnh: rừng trúc\nNa: Chào.\n" % who)
+		var look := SideCasting.make_look(play.cast["Na"])
+		_check(play.is_valid(), "%s goes bare-chested: %s" % [who, play.problems])
+		if look.costume != null:
+			_check(look.palette.colors[SidePalette.COAT] == look.palette.colors[SidePalette.SKIN], "the chest of \"%s\" is his skin" % who)
+	var skirt := SideCasting.make_look(ScreenplayParser.parse("Nhân vật Na: nữ, váy ngắn, da ngăm\nCảnh: rừng trúc\nNa: Chào.\n").cast["Na"])
+	_check(skirt.palette.colors[SidePalette.PANTS] == skirt.palette.colors[SidePalette.SKIN], "the legs under a short skirt are her skin")
+	for who: String in ["bé gái", "bà lão", "bé trai", "nam"]:
+		_check(not ScreenplayParser.parse("Nhân vật Na: %s, váy ngắn\nCảnh: rừng trúc\nNa: Chào.\n" % who).is_valid(), "no short skirt for \"%s\"" % who)
+	for who: String in ["bé gái", "bé trai", "nữ", "bà lão"]:
+		_check(not ScreenplayParser.parse("Nhân vật Na: %s, ở trần\nCảnh: rừng trúc\nNa: Chào.\n" % who).is_valid(), "\"%s\" keeps the clothes on" % who)
 
 
 func _test_worn_things() -> void:

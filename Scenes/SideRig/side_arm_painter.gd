@@ -128,7 +128,7 @@ static func _add_upper(brush: SideBrush, s: SideSubject, side: int, is_far: bool
 static func _get_leather(s: SideSubject, sash_id: int) -> Color:
 	const SHADE: float = 0.35
 	const BARE: Dictionary[int, int] = {SidePalette.SASH: SidePalette.SKIN, SidePalette.SASH_DARK: SidePalette.SKIN_DARK, SidePalette.SASH_SHADE: SidePalette.SKIN_DARK, SidePalette.SASH_FAR: SidePalette.SKIN_FAR}
-	if _has_bare_forearms(s):
+	if _has_bare_forearms(s) or s.has_bare_chest:
 		return s.colors[BARE[sash_id]]
 	if not s.look.has_armor:
 		return s.colors[sash_id]
@@ -169,6 +169,8 @@ static func _trim_cuffs(brush: SideBrush, s: SideSubject, side: int, is_far: boo
 	if s.has_plain_sleeves and s.is_full:
 		var color := s.colors[SidePalette.COAT_FAR] if is_far else get_sleeve_end(s, side)
 		brush.fill(SideBrush.limb(s.joint(SideRig.SH, side).lerp(elbow, 0.62), elbow, 2.1, 2.1), color)
+	if s.has_bare_chest:
+		return
 	var gold := s.colors[SidePalette.GOLD]
 	if not s.has_plain_sleeves:
 		brush.trim(SideBrush.across(elbow.lerp(wrist, 0.24), elbow, wrist, 2.8 - 0.45 * s.arm_width), gold, 1.1)

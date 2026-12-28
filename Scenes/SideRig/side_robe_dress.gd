@@ -28,9 +28,11 @@ func _paint_side() -> void:
 		SideClothPainter.paint_hair(_brush, s)
 	SideLegPainter.paint(_brush, s, s.far, true)
 	SideLegPainter.paint(_brush, s, s.near, false)
+	var robe := SideClothPainter.cut_robe(s) if s.has_skirt else null
+	if s.has_bare_legs:
+		_brush.cast([SideLegPainter.get_bare_shape(s, s.near)], [robe.outline], Vector2(0.8, 2.6), 0.6)
 	var torso := SideTorsoPainter.new(_brush, s)
 	torso.paint(PackedVector2Array())
-	var robe := SideClothPainter.cut_robe(s) if s.has_skirt else null
 	if robe != null:
 		SideClothPainter.paint_robe(_brush, s, robe)
 	torso.paint_front()
@@ -175,7 +177,7 @@ func _paint_arm_behind(side: int) -> void:
 
 # Hands held out before the body shade it, the further out the lower.
 func _cast_on_body(torso: PackedVector2Array, skirt: PackedVector2Array) -> void:
-	if _s.is_plain:
+	if _s.is_plain or _s.has_bare_chest:
 		return
 	var body: Array[PackedVector2Array] = [torso]
 	if not skirt.is_empty():

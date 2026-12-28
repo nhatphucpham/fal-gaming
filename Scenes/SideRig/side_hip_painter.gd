@@ -74,11 +74,19 @@ func _init(brush: SideBrush, subject: SideSubject, skirt: PackedVector2Array) ->
 	_cast_skirt(_front_leg, skirt, Vector2(1.2, 3.6))
 	if not _s.is_plain:
 		_paint_seat()
+	if _s.has_bare_legs:
+		_paint_shorts()
 
 
 func _cast_skirt(leg: Leg, skirt: PackedVector2Array, shift: Vector2) -> void:
 	if not skirt.is_empty():
 		_brush.cast(leg.get_shapes(), [skirt], shift, 1.0)
+
+
+# Short trousers under a short skirt, for a leg thrown high.
+func _paint_shorts() -> void:
+	for leg: Leg in [_back_leg, _front_leg]:
+		_brush.fill(SideBrush.limb(leg.hip, leg.hip.lerp(leg.knee, SideLegPainter.SHORTS), _TOP, _TOP - _TAPER * SideLegPainter.SHORTS), _s.colors[SidePalette.SASH_DARK])
 
 
 func _make_leg(side: int, deep: float) -> Leg:
@@ -101,7 +109,7 @@ func _make_leg(side: int, deep: float) -> Leg:
 	leg.is_folded = is_front and _s.get_lead(SideRig.KN, SideRig.AN, side) < -13.0
 	leg.thigh = SideBrush.limb(leg.hip, leg.knee, _TOP, 3.3, 0.1)
 	leg.knee_shape = SideBrush.limb(leg.knee, leg.knee.lerp(leg.ankle, 0.5), 3.25, 2.6, 0.1)
-	leg.shaft = SideBrush.limb(leg.knee, leg.knee.lerp(leg.ankle, 0.97), 3.2, 2.9) if _s.has_shoes else _get_shaft(leg)
+	leg.shaft = SideBrush.limb(leg.knee, leg.knee.lerp(leg.ankle, 0.97), 3.1, 2.0 if _s.has_bare_legs else 2.9) if _s.has_shoes else _get_shaft(leg)
 	var crease := PackedVector2Array([Vector2(-1.9, 1.4), Vector2(-0.9, 2.4), Vector2(0.9, 2.5), Vector2(1.8, 1.5)])
 	if not is_front:
 		crease = PackedVector2Array([Vector2(-2.0, 2.2), Vector2(-0.7, 1.6), Vector2(0.7, 1.6), Vector2(2.0, 2.2)])

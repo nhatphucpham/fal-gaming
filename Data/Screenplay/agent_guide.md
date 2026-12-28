@@ -40,7 +40,8 @@ such as `scenes[0].steps[2]`.
   from the list, and a tone may follow it: `Mai Anh trầm`.
   Costumes are words of `builds`, such as `áo dài truyền thống`, `hán phục`,
   `áo vest` or `đồng phục học sinh`; `áo <colour>` beside one dyes it. `áo tứ
-  thân`, `áo nhật bình` and `váy liền` are for women. What is worn is in
+  thân`, `áo nhật bình` and `váy liền` are for women, `váy ngắn` and
+  `đầm ngắn` for grown women, `ở trần` for grown men. What is worn is in
   `accessories`, a colour may follow (`khăn quàng cổ xanh`): one thing each on
   the face, in the hair, on the ears, round the neck and on the back.
 - `scenes`: in the order they are shown. Each has a `place`, should have a

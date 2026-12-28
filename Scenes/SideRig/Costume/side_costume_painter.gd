@@ -121,6 +121,17 @@ func band(cloth: SideClothChart, from: float, to: float, tone: Color, is_inked: 
 			brush.trim(cloth.get_level(down), SideBrush.INK, 1.0)
 
 
+## Everything from this height down.
+func below(cloth: SideClothChart, down: float, tone: Color) -> void:
+	const FAR: float = 40.0
+	var edge := cloth.get_level(down)
+	var along := (edge[-1] - edge[0]).normalized() * FAR
+	edge.insert(0, edge[0] - along)
+	edge.append(edge[-1] + along)
+	var under := along.orthogonal() * -1.0
+	brush.fill(edge + PackedVector2Array([edge[-1] + under, edge[0] + under]), tone)
+
+
 func level(cloth: SideClothChart, down: float, tone: Color, width: float) -> void:
 	brush.trim(cloth.get_level(down), tone, width * unit)
 

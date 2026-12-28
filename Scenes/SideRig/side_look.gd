@@ -84,6 +84,17 @@ func wear_costume(worn: SideCostume) -> void:
 	costume = worn
 	palette.dye_coat(worn.coat, not worn.has_sash)
 	palette.dye(worn.accents)
+	show_skin()
+
+
+## Where the costume leaves the body bare. Again whenever the skin is dyed.
+func show_skin() -> void:
+	if costume == null:
+		return
+	if costume.has_bare_chest:
+		palette.show_skin(SidePalette.CHEST_SKIN)
+	if costume.has_bare_legs:
+		palette.show_skin(SidePalette.LEG_SKIN)
 
 
 ## Puts on a hairdo by its word, or none. Whatever asks for `hair` then sees

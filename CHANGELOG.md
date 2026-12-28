@@ -9,12 +9,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
-- 20 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",
+- 23 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",
   "áo tứ thân", "áo nhật bình", "áo tràng"), of the court and of martial arts
   ("hán phục", "long bào", "quan phục", "võ phục đai đen", "đồ dạ hành") and of
   today ("áo sơ mi", "áo vest", "áo thun", "áo hoodie", "áo măng tô", "váy
   liền", "đồng phục học sinh", "áo blouse trắng", "quân phục", "đồ thể thao"). Children, the
-  old, the stout and the poor wear them too.
+  old, the stout and the poor wear them too. Two short ones, "váy ngắn" and
+  "đầm ngắn", are for grown women; "ở trần" is now for a grown man of any body.
 - 15 hairstyles: braids, twin tails, curls, an afro, a side parting, a mohawk,
   coils, low and double buns, a palace style, a queue and more.
 - 8 hats: baseball cap, knitted cap, straw hat, fedora, an official's hat, "nón
@@ -25,6 +26,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Women's skirts seen from behind cover the seat when the woman sits.
 - Films: people and animals in the background stand and walk all over the
   ground instead of in one row: the farther, the smaller, greyer and darker. The
   ground of every place reaches farther back for them, and what stands behind

@@ -87,6 +87,7 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 		look.palette.tint_skin(actor.skin_color)
 	if actor.eye_color.a > 0.0:
 		look.palette.colors[SidePalette.IRIS] = actor.eye_color
+	look.show_skin()
 	return look
 
 
@@ -105,7 +106,8 @@ static func _dress(actor: ScreenplayActor, wardrobe: SideWardrobe) -> SideLook:
 		outfit = wardrobe.under_armor
 	elif has_color and actor.dress_id == &"":
 		outfit = wardrobe.coat
-	var costume := SideCostume.find(actor.dress_id)
+	# What a body's wardrobe has itself is better than a costume.
+	var costume := SideCostume.find(actor.dress_id) if not wardrobe.dresses.has(actor.dress_id) else null
 	if costume != null:
 		outfit = costume.get_outfit(wardrobe.body)
 	var look := SideLook.new(outfit, get_weapon_kind(actor))

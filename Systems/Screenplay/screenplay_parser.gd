@@ -137,7 +137,7 @@ func _read_actor(text: String) -> void:
 		# A rider who is given nothing carries a spear.
 		actor.class_id = &"class.spear"
 	if actor.gender == &"gender.male" and actor.body_id == &"" and actor.dress_id in [&"build.bare", &"build.wrap"]:
-		# Only the strong man has these clothes.
+		# These are the strong man's, unless the script names another body.
 		actor.body_id = &"body.fighter"
 	elif actor.gender == &"gender.male" and actor.body_id == &"" and actor.dress_id in [&"build.rags", &"build.homespun"]:
 		actor.body_id = &"body.poor"

@@ -8,8 +8,11 @@ extends RefCounted
 ## [/codeblock]
 
 ## Clothes of today, which nobody carries a sword in unless told to.
-const MODERN: Array[StringName] = [&"build.modern", &"build.shirt", &"build.suit", &"build.tee", &"build.hoodie", &"build.trench", &"build.frock", &"build.pupil", &"build.doctor", &"build.army", &"build.sport"]
-const WOMENS: Array[StringName] = [&"build.four_flaps", &"build.nhat_binh", &"build.frock"]
+const MODERN: Array[StringName] = [&"build.modern", &"build.shirt", &"build.suit", &"build.tee", &"build.hoodie", &"build.trench", &"build.frock", &"build.short_skirt", &"build.short_frock", &"build.pupil", &"build.doctor", &"build.army", &"build.sport"]
+const WOMENS: Array[StringName] = [&"build.four_flaps", &"build.nhat_binh", &"build.frock", &"build.short_skirt", &"build.short_frock"]
+## Only for grown women, and only for grown men.
+const GROWN_WOMENS: Array[StringName] = [&"build.short_skirt", &"build.short_frock"]
+const GROWN_MENS: Array[StringName] = [&"build.bare"]
 ## Drawn for the stout man only.
 const STOUT: Array[StringName] = [&"build.apron", &"build.silk", &"build.monk"]
 ## Costumes that nobody has cut for the strong man.
@@ -17,6 +20,8 @@ const NARROW: Array[StringName] = [
 	&"build.ao_dai", &"build.ba_ba", &"build.hanfu", &"build.dragon", &"build.official", &"build.pilgrim",
 	&"build.shirt", &"build.suit", &"build.tee", &"build.hoodie", &"build.trench", &"build.pupil", &"build.doctor", &"build.army", &"build.sport",
 ]
+## Bodies that no short skirt is cut for.
+const _NO_SHORT_SKIRT: Array[StringName] = [&"body.child", &"body.elder"]
 ## Bodies that a man's `build.modern` is cut for.
 const _MODERN_BODIES: Array[StringName] = [&"", &"body.scholar", &"body.swordsman"]
 
@@ -30,7 +35,11 @@ static func find_problem(actor: ScreenplayActor) -> String:
 	if dress in STOUT and (actor.body_id != &"body.stout" or is_woman):
 		return "tạp dề, áo gấm và cà sa mới chỉ có cho nam mập (thêm \"mập\"); %s chưa mặc được." % actor.name
 	if dress in WOMENS and not is_woman:
-		return "áo tứ thân, áo nhật bình và váy liền chỉ dành cho nữ; %s không mặc được." % actor.name
+		return "áo tứ thân, áo nhật bình và các loại váy chỉ dành cho nữ; %s không mặc được." % actor.name
+	if dress in GROWN_WOMENS and actor.body_id in _NO_SHORT_SKIRT:
+		return "váy ngắn và đầm ngắn chỉ có cho phụ nữ trẻ; %s mặc váy liền được." % actor.name
+	if dress in GROWN_MENS and (is_woman or actor.body_id == &"body.child"):
+		return "ở trần chỉ có cho đàn ông; %s cần một bộ đồ." % actor.name
 	if dress in NARROW and actor.body_id == &"body.fighter" and not is_woman:
 		return "nam lực lưỡng mới chỉ mặc được võ phục, đồ dạ hành hoặc mình trần; %s chưa mặc được bộ này." % actor.name
 	return ""

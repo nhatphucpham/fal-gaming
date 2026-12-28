@@ -497,6 +497,7 @@ func paint_arm(side: int) -> void:
 		a.brush.add(view.limb(elbow, wrist, radii.y * 0.95, radii.z * 0.9), skin)
 		a.brush.shade_under(view.project(elbow), view.project(wrist), radii.y, a.color(SidePalette.SKIN_DARK), 1.0)
 		a.brush.flush(_LINE)
+		_join_wrist(side, skin)
 	if sleeve > 0.0:
 		var loose := 1.18 if sleeve < 1.0 else 1.0
 		var end := elbow.lerp(wrist, clampf(sleeve * 2.0 - 1.0, 0.0, 1.0))
@@ -585,3 +586,13 @@ func paint_hand(side: int) -> void:
 	a.brush.add(a.view.limb(palm, palm.lerp(tips, lerpf(0.45, 1.0, open)), radius, radius * 0.72), skin)
 	a.brush.add(a.view.limb(palm.lerp(wrist, 0.4), palm.lerp(tips, 0.4) + inwards * radius * 0.8 + a.solid.ahead * 0.8, radius * 0.45, radius * 0.38), skin)
 	a.brush.flush(_LINE)
+	_join_wrist(side, skin)
+
+
+# Bare, arm and hand are one, whichever was painted first.
+func _join_wrist(side: int, skin: Color) -> void:
+	if _cut.sleeve >= 0.8 or _cut.cuff != Cuff.PLAIN:
+		return
+	var wrist := _a.joint(SideRig.WR, side)
+	var from := _a.joint(SideRig.EL, side).lerp(wrist, 0.7)
+	_a.brush.fill(_a.view.limb(from, wrist.lerp(_a.joint(SideRig.HA, side), 0.4), _a.shape.arm.z * 0.85, _a.shape.hand * 0.7), skin)
