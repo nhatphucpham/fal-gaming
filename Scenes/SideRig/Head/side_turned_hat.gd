@@ -87,13 +87,21 @@ func paint(brush: SideBrush, colors: PackedColorArray, spots: SideSpots, is_plai
 		_paint_layer(brush, colors, spots, layer, is_plain)
 	if _bobble.a > 0.0:
 		var top: Vector2 = spots.see.call(Vector3(-2.4, -29.6, 0.0))
-		for tuft: int in 7:
-			brush.add(SideBrush.dot(top + Vector2.from_angle(TAU * tuft / 7.0) * 1.9 * spots.size, 1.5 * spots.size, 10), _bobble)
-		brush.add(SideBrush.dot(top, 2.2 * spots.size, 10), _bobble)
-		brush.flush(2.2)
+		brush.draw(_get_wool(top, 3.4 * spots.size), _bobble, 2.2)
 	for flap: Flap in flaps:
 		_paint_flap(brush, spots, flap, true)
 	_paint_flowers(brush, spots, true)
+
+
+# The outline of a ball of wool, in seven round tufts.
+static func _get_wool(at: Vector2, radius: float) -> PackedVector2Array:
+	const TUFTS: int = 7
+	const STEPS: int = 5
+	var out := PackedVector2Array()
+	for index: int in TUFTS * STEPS:
+		var turn := float(index) / STEPS
+		out.append(at + Vector2.from_angle(TAU * turn / TUFTS) * radius * lerpf(0.84, 1.0, absf(sin(PI * turn))))
+	return out
 
 
 # Lines along its walls end where they turn away.
