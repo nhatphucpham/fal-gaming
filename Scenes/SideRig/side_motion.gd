@@ -141,7 +141,8 @@ func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.
 		_put_away = null
 	var own_id := weapon.get_clip(id, body)
 	assert(SideClips.has_clip(own_id), "SideRig: there is no clip %s" % own_id)
-	var keys := weapon.adapt(own_id, SideClips.get_keys(own_id, is_drawn))
+	var keys := SidePainClips.start_low(own_id, clip_id, SideClips.get_keys(own_id, is_drawn))
+	keys = weapon.adapt(own_id, keys)
 	if posture == Posture.KNEELING:
 		keys = SideGestures.make_kneeling(keys)
 	elif posture == Posture.SEATED and not SideLifeClips.SEATED.has(own_id):

@@ -40,6 +40,7 @@ func _init(brush: SideBrush, s: SideSubject) -> void:
 	view = View.QUARTER if s.is_quarter else (View.SIDE if s.is_side else (View.BACK if s.is_back else View.FRONT))
 	cut = SideHairCut.get_cut(SideHairCut.Kind.FRINGE)
 	expression = _read_expression()
+	SideFeeling.lay_over(expression, s)
 	features = SideFeatures.new(brush, s, skull, expression)
 	_prepare()
 	features.hides_mouth = features.hides_mouth or SideRace.has_fur(get_race())

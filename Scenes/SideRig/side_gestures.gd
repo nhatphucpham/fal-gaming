@@ -80,8 +80,8 @@ const CLIPS: Dictionary[StringName, Array] = {
 	],
 	&"clip.look": [[10, "o", {"hd": -5, "sp": 1, "hF": Vector2(2.2, 30.9)}], [14, "io", {"hd": 0}]],
 	&"clip.hit": [
-		[4, "o", {"hx": -6, "hy": 47, "sp": -17, "bd": -9, "hd": 15, "tw": -0.6, "fx": -14, "gx": 9, "ga": -10, "hF": Vector2(15, 18), "hB": Vector2(20, 12), "mood": 2, "eyes": 1}],
-		[12, "l", {"sp": -15}], [14, "io", {"hx": -1, "hy": 48.4, "sp": 8, "bd": 4, "hd": 4, "ga": 0, "eyes": 0, "hF": Vector2(8, 26), "hB": Vector2(12, 24), "mood": 1}],
+		[4, "o", {"hx": -6, "hy": 47, "sp": -17, "bd": -9, "hd": 15, "tw": -0.6, "fx": -14, "gx": 9, "ga": -10, "hF": Vector2(15, 18), "hB": Vector2(20, 12), "mood": 2, "feel": 1}],
+		[12, "l", {"sp": -15}], [14, "io", {"hx": -1, "hy": 48.4, "sp": 8, "bd": 4, "hd": 4, "ga": 0, "feel": 2, "hF": Vector2(8, 26), "hB": Vector2(12, 24), "mood": 1}],
 	],
 	&"clip.stagger": [
 		[4, "o", {"sheathed": 0, "duo": 1, "quiet": 1, "mood": 1, "hx": -5, "hy": 46.4, "sp": -2, "bd": -2, "hd": 2, "fx": -18, "gx": 12, "hF": Vector2(13, 5), "hB": Vector2(10, 8)}, {"aim": 142}],
@@ -121,7 +121,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 	&"clip.turn_side": [[17, "io", {"aim": 0, "turns": 1, "hz": 0}], [1, "l", {"turns": 0}]],
 }
 ## The figure stays in the last pose of these.
-const RESTS: Array[StringName] = [&"clip.kneel", &"clip.fall", &"clip.faint", &"clip.gather"]
+const RESTS: Array[StringName] = [&"clip.kneel", &"clip.fall", &"clip.faint", &"clip.gather", &"clip.knocked_back"]
 ## Gestures that can be made on one's knees.
 const KNEELING: Array[StringName] = [
 	&"clip.kneel", &"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.raise", &"clip.cheer",

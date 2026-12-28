@@ -81,6 +81,7 @@ func _test_timeline() -> void:
 		_check(kneeling.cues[-1].is_blocked == (weapon == "khiên"), "kneeling blocks behind a shield only: %s" % weapon)
 	_check(plan.total_seconds > cues[-1].get_end(), "the film runs a little past the last cue")
 	_test_side_moves()
+	_test_answers()
 	var staging := StageTimeline.new(ScreenplayParser.parse(CAST + "Chờ: 2\nLan hiện ra\nHùng: Ta ở đây từ đầu.\nHùng ra\nHùng: Ta quay lại.\n"), func(_cue: ScreenplayCue) -> float: return 1.0)
 	var times := staging.placements.map(func(placement: StageTimeline.Placement) -> String: return "%s %s" % [placement.actor, "at once" if placement.time == 0.0 else "later"])
 	_check(times == ["Hùng at once", "Lan later", "Hùng later"], "who speaks was there, who appears or returns was not: %s" % [times])
@@ -99,6 +100,23 @@ func _test_side_moves() -> void:
 	_check(cues[4].is_sprinting and absf(cues[4].to_x - cues[4].from_x) > 60.0, "a dash without a goal crosses the stage")
 	_check(cues[5].to_x == cues[5].from_x, "a dodge comes back by itself")
 	_check(cues[7].seconds > 2.0, "being shy takes its time")
+
+
+# Who is hit and then said to be struck is struck by that very blow.
+func _test_answers() -> void:
+	var play := ScreenplayParser.parse(CAST + "Lan vào từ trái\n+ Hùng vào từ phải\nLan chém liên hoàn Hùng\nHùng bị đánh văng\nHùng đứng dậy\nLan trúng bụng\nHùng chém Lan\nLan khóc\n")
+	_check(play.is_valid(), "the ways to be struck read: %s" % ", ".join(play.problems))
+	StageTimeline.new(play, func(_cue: ScreenplayCue) -> float: return 0.0)
+	var cues := play.cues
+	var blow := cues[3]
+	_check(blow.answer_id == &"act.knocked_back" and is_equal_approx(cues[4].start, blow.start + blow.impacts[-1]), "flies off as the last blow lands")
+	_check((cues[4].to_x - cues[4].from_x) * (cues[4].from_x - blow.to_x) > 0.0, "and away from who struck")
+	_check(cues[5].start >= cues[4].get_end() - 0.001 and cues[5].from_x == cues[4].to_x, "rises where he fell")
+	_check(cues[6].start >= cues[5].get_end() - 0.001, "a hurt without a blow waits for its turn")
+	var riding := ScreenplayParser.parse(CAST + "Nhân vật Hổ: con hổ\nNhân vật Mai: nữ, kiếm, cưỡi ngựa\nHổ bị thương\nMai bị thương\nMai trúng mặt\n")
+	_check(riding.is_valid() and riding.cues.slice(-3).map(func(cue: ScreenplayCue) -> StringName: return cue.id) == [&"act.hit", &"act.hit", &"act.hit_face"], "animals and riders are hurt their own way: %s" % ", ".join(riding.problems))
+	_check(not ScreenplayParser.parse(CAST + "Nhân vật Mai: nữ, cưỡi ngựa\nMai bị đánh văng\n").is_valid(), "nobody is thrown out of the saddle")
+	_check(cues[7].answer_id == &"" and cues[8].start >= cues[7].get_end() - 0.001, "crying is no answer to a blow")
 
 
 # A sword wave flies fast, and later into who stands farther.

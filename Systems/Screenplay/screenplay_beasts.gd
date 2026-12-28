@@ -32,7 +32,10 @@ const ON_HORSE: Array[StringName] = [&"act.voice", &"act.graze", &"act.trot", &"
 const NOT_ON_HORSE: Array[StringName] = [
 	&"act.roll", &"act.kneel", &"act.sit", &"act.jump", &"act.hop", &"act.spin", &"act.skip", &"act.trip", &"act.hide", &"act.draw", &"act.huddle", &"act.plead",
 	&"act.sweep", &"act.sneak", &"act.slam", &"act.sweep_staff", &"act.brace", &"act.write", &"act.drink", &"act.turn_back", &"act.turn_front", &"act.face_us", &"act.shy", &"act.back_ache", &"act.pinwheel",
+	&"act.knocked_back", &"act.collapse", &"act.wail",
 ]
+## However an animal is hurt, it flinches.
+const _HURTS: Array[StringName] = [&"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.wounded"]
 
 
 ## Whether an animal does `action_id`.
@@ -40,8 +43,11 @@ static func can_do(beast_id: StringName, action_id: StringName) -> bool:
 	return COMMON.has(action_id) or OWN[beast_id].has(action_id)
 
 
-## The same said of an animal: "rón rén" is how a cat stalks.
+## The same said of an animal: "rón rén" is how a cat stalks. A wounded rider
+## cannot go down on a knee.
 static func get_own_action(actor: ScreenplayActor, action_id: StringName) -> StringName:
+	if (actor.is_beast() and _HURTS.has(action_id)) or (actor.is_mounted() and action_id == &"act.wounded"):
+		return &"act.hit"
 	return &"act.creep" if action_id == &"act.sneak" and actor.is_beast() else action_id
 
 

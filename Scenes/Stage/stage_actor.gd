@@ -10,6 +10,8 @@ extends Node2D
 ## [/codeblock]
 
 const FADE_SEC: float = 0.6
+## From the blow until it has slid to a stop, as clip.knocked_back has it.
+const THROWN_SEC: float = 0.62
 ## Where a chest is when nobody is there to ask.
 const CHEST_Y: float = -34.0
 ## Actions that bring their own face; the others keep the last mood.
@@ -24,6 +26,8 @@ const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.bash": &"mood.angry", &"act.stab": &"mood.angry", &"act.parry": &"mood.cold", &"act.brace": &"mood.cold",
 	&"act.scold": &"mood.angry", &"act.tell": &"mood.happy", &"act.pounce": &"mood.angry",
 	&"act.slam": &"mood.angry", &"act.sweep_staff": &"mood.angry", &"act.rune": &"mood.cold", &"act.light": &"mood.neutral", &"act.sneak": &"mood.cold",
+	&"act.hit": &"mood.hurt", &"act.hit_face": &"mood.hurt", &"act.hit_belly": &"mood.hurt", &"act.hit_back": &"mood.hurt", &"act.knocked_back": &"mood.hurt", &"act.wounded": &"mood.hurt",
+	&"act.shock": &"mood.shock", &"act.gasp": &"mood.shock", &"act.collapse": &"mood.grief", &"act.grieve": &"mood.grief", &"act.clutch_head": &"mood.grief", &"act.wail": &"mood.grief",
 }
 
 var actor: ScreenplayActor
@@ -37,6 +41,8 @@ var _move_from: float = 0.0
 var _move_to: float = 0.0
 var _move_seconds: float = 0.0
 var _move_time: float = 0.0
+## Fast at once, then slower.
+var _is_thrown: bool = false
 var _is_speaking: bool = false
 
 
@@ -80,6 +86,10 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 		distance = absf(target.position.x - cue.to_x)
 	if cue.move_seconds > 0.0:
 		_start_move(cue)
+	elif cue.to_x != cue.from_x and StageActions.get_move(cue.id) == StageActions.Move.THROWN:
+		face(cue.from_x - cue.to_x)
+		glide(cue.to_x, THROWN_SEC)
+		_is_thrown = true
 	elif absf(cue.to_x - cue.from_x) > 0.5:
 		glide(cue.to_x, cue.seconds)
 	puppet.perform(cue, distance)
@@ -199,7 +209,8 @@ func advance(delta: float) -> void:
 	if _move_time < _move_seconds:
 		_move_time += delta
 		var part := clampf(_move_time / _move_seconds, 0.0, 1.0)
-		position.x = lerpf(_move_from, _move_to, puppet.ease_move(part, _move_seconds))
+		var way := 1.0 - pow(1.0 - part, 1.7) if _is_thrown else puppet.ease_move(part, _move_seconds)
+		position.x = lerpf(_move_from, _move_to, way)
 		if _move_time >= _move_seconds:
 			puppet.stop_moving()
 	puppet.fades.advance(delta)
@@ -211,6 +222,7 @@ func _start_move(cue: ScreenplayCue) -> void:
 	_move_from = cue.from_x
 	_move_to = cue.to_x
 	_move_seconds = cue.move_seconds
+	_is_thrown = false
 	_move_time = 0.0
 	position.x = cue.from_x
 	puppet.arrive(cue.from_x)
@@ -223,6 +235,7 @@ func glide(to_x: float, seconds: float) -> void:
 	_move_from = position.x
 	_move_to = to_x
 	_move_seconds = maxf(seconds, 0.05)
+	_is_thrown = false
 	_move_time = 0.0
 
 

@@ -19,8 +19,11 @@ const _SITTING: Dictionary = {"hold": SideShaft.CANE, "two": 0, "plant": 1, "kx"
 const _LEANING: Dictionary = {"hold": SideShaft.CANE, "two": 0, "loose": 1, "kx": -15.3, "ky": 0, "sa": 12, "gF": _KNOB}
 ## In the hand, off the ground: feet leave their place or the body turns over.
 const _CARRIED: Dictionary = {"hold": SideShaft.CANE, "two": 0, "sa": 52, "gF": _KNOB}
+## On the ground beside who lies there, the tip to the feet.
+const _LAID: Dictionary = {"sa": 4}
 const _CARRYING_CLIPS: Array[StringName] = [
 	&"clip.roll", &"clip.jump", &"clip.fall", &"clip.rise", &"clip.hit", &"clip.cheer", &"clip.rage", &"clip.dodge", &"clip.gather", &"clip.release",
+	&"clip.hit_belly", &"clip.hit_back", &"clip.knocked_back",
 ]
 ## Hanging straight down by the side.
 const _TURNING: Dictionary = {"hold": SideShaft.CANE, "two": 0, "sa": 2, "gF": _KNOB}
@@ -55,7 +58,10 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		return _hold_through(keys, _ALONE)
 	if _TURNING_CLIPS.has(clip_id):
 		return _hold_through(keys, _TURNING)
-	return _hold_through(keys, _CARRIED if _CARRYING_CLIPS.has(clip_id) else _STANDING)
+	var own := keys.duplicate(true)
+	SidePainClips.change_hands(clip_id, own)
+	SidePainClips.lay_down(clip_id, own, _LAID)
+	return _hold_through(own, _CARRIED if _CARRYING_CLIPS.has(clip_id) else _STANDING)
 
 
 # A foot walks and the cane steps with the far one; hurrying it is carried.

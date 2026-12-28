@@ -21,6 +21,10 @@ const ASIDE_WALKING: float = 7.8
 const PLANTED: Dictionary = {
 	"hold": SideShaft.STAFF, "two": 1, "span": SPAN, "gF": GRIP, "plant": 1, "kx": 15.4, "ky": 0, "sa": 0, "open": 0, "oF": ASIDE, "qF": ASIDE,
 }
+## Bent by a blow it leans on it: carried, so long a shaft would cross its
+## face and go into the ground.
+const _LEANING_CLIPS: Array[StringName] = [&"clip.hit_belly", &"clip.hit_back"]
+const _LEANT_ON: Dictionary = {"plant": 1, "kx": 30, "ky": 0}
 const _RUN_HAND := Vector2(4.8, 20.0)
 const _RUN_GRIP: float = 57.7
 const _RUN_ANGLE: float = -62.0
@@ -47,6 +51,8 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	if _TURNING_CLIPS.has(clip_id):
 		return _hold_through(keys, PLANTED)
 	var out := super(clip_id, keys).duplicate(true)
+	if _LEANING_CLIPS.has(clip_id):
+		(out[0][2] as Dictionary).merge(_LEANT_ON, true)
 	var is_held := false
 	for key: Array in out:
 		var fields: Dictionary = key[2]

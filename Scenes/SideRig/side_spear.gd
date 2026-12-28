@@ -16,9 +16,11 @@ const _BESIDE: Dictionary = {"hold": 1, "two": 0, "sa": 180, "gF": 69}
 const _BESIDE_HAND := Vector2(22, 11)
 ## Common clips in which the whole body leaves the ground or turns over: the
 ## spear lies along the way instead.
-const LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump", &"clip.child_trip"]
+const LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump", &"clip.child_trip", &"clip.knocked_back"]
 const _LEVEL: Dictionary = {"hold": 1, "two": 0, "sa": 94, "gF": 52}
 const _LEVEL_HAND := Vector2(-7, 29)
+## On the ground beside who lies there, the point past the head.
+const LAID: Dictionary = {"sa": 180}
 
 
 func _init() -> void:
@@ -36,8 +38,10 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		return keys
 	var is_level := LEVEL_CLIPS.has(clip_id)
 	var held: Array = []
-	for key: Array in keys:
-		var changed := key.duplicate(true)
+	var own := keys.duplicate(true)
+	SidePainClips.change_hands(clip_id, own)
+	SidePainClips.lay_down(clip_id, own, LAID)
+	for changed: Array in own:
 		var fields: Dictionary = changed[2]
 		for field: String in SideShaft.FREE_HAND:
 			fields.erase(field)

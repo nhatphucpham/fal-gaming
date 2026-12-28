@@ -18,6 +18,9 @@ const SPARE_SPOTS: Array[float] = [40.0, -40.0, 72.0, -72.0, 0.0, 104.0, -104.0]
 ## Out of every frame's sight.
 const WING_X: float = 165.0
 const MIN_GAP: float = 27.0
+## How far a blow throws someone, and what stops them.
+const THROWN: float = 46.0
+const THROWN_EDGE: float = 118.0
 ## A person may stand this much nearer to an animal than its nose reaches.
 const ELBOW_SHARE: float = 0.75
 const CHARS_PER_SEC: float = 13.0
@@ -63,13 +66,24 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 	cues = screenplay.cues
 	var cursor := 0.0
 	var previous_start := 0.0
+	var previous: ScreenplayCue = null
 	for cue: ScreenplayCue in cues:
 		cue.start = previous_start if cue.is_with_previous else cursor
+		if _is_answer(cue, previous):
+			previous.answer_id = cue.id
+			cue.start = previous.start + previous.impacts[-1]
 		_plan(cue)
+		previous = cue
 		previous_start = cue.start
 		cursor = maxf(cursor, cue.get_end())
 	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
 	total_seconds = cursor + END_SEC
+
+
+# Who is hit and then said to be struck is struck by that blow.
+static func _is_answer(cue: ScreenplayCue, blow: ScreenplayCue) -> bool:
+	return blow != null and cue.kind == ScreenplayCue.ACT and blow.kind == ScreenplayCue.ACT and not blow.impacts.is_empty() \
+			and cue.actor == blow.target and StageActions.STRUCK.has(cue.id)
 
 
 func get_actor(actor_name: String) -> ScreenplayActor:
@@ -141,10 +155,13 @@ func _plan_action(cue: ScreenplayCue) -> void:
 			StageActions.Move.STRIKE:
 				if cue.target != "" and not StageActions.is_ranged(cue.id, performer):
 					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer, _play.cast[cue.target]))
+			StageActions.Move.THROWN:
+				cue.to_x = _get_thrown_x(cue)
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
-	cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
-	if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
-		cue.move_seconds = cue.asked_seconds
+	if move != StageActions.Move.THROWN:
+		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
+		if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
+			cue.move_seconds = cue.asked_seconds
 	_plan_blows(cue)
 	cue.rest_x = cue.to_x
 	if BeastCasting.fits(performer):
@@ -178,6 +195,18 @@ func _get_goal(cue: ScreenplayCue) -> float:
 	if cue.is_sprinting and cue.spot_id == &"":
 		return SPOTS[&"spot.far_left"] if cue.from_x > 0.0 else SPOTS[&"spot.far_right"]
 	return SPOTS.get(cue.spot_id, 0.0)
+
+
+# Away from who struck it, or from whoever stands nearest.
+func _get_thrown_x(cue: ScreenplayCue) -> float:
+	var from := cue.target
+	if from == "" or from == cue.actor:
+		for other: String in _x:
+			if other != cue.actor and (from == "" or from == cue.actor or absf(_x[other] - cue.from_x) < absf(_x[from] - cue.from_x)):
+				from = other
+	var from_x: float = _x.get(from, 0.0) if from != cue.actor else 0.0
+	var way := signf(cue.from_x - from_x) if cue.from_x != from_x else -1.0
+	return cue.from_x + way * clampf(THROWN_EDGE - cue.from_x * way, 0.0, THROWN)
 
 
 func _plan_blows(cue: ScreenplayCue) -> void:

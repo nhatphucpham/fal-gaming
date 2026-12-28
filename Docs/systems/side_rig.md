@@ -274,6 +274,24 @@ Other places for a hand: `{"hip": point}`, `{"knee": point}` and
 teapot as it goes on to 2. Gestures of `SideGestures.SEATED` can be made
 there (`SideMotion.Posture`).
 
+### Hurt and grief
+
+`SidePainClips` has the ways to be struck (`hit_face`, `hit_belly`,
+`hit_back`, `knocked_back`, `wounded`), shocked (`shock`, `gasp`, `collapse`)
+and heartbroken (`grieve`, `clutch_head`, `wail`), once for all bodies. The
+pose's `feel` is the face that goes with the moment (`SideFeeling`: pain,
+ache, shock, numb, grief, wail); it lies over any head and any mood, and
+grief and wailing bring tears. `mood.shock` and `mood.grief` show the same
+faces while someone speaks.
+
+- A hand goes to the hurt. With a spear or a cane it is the far one
+  (`SidePainClips.change_hands`); a shield bearer keeps both on his arms.
+- Who is thrown on the back has spear or cane on the ground beside him
+  (`lay_down`); a sword stays in its scabbard.
+- On the heels already, `collapse` and `wail` go on from there (`start_low`).
+- Children are never struck: `SideMoves.CALM` gives them shock, a stumble or
+  sinking to the knees instead.
+
 ## Public API
 
 | Member | Kind | Description |
@@ -309,8 +327,8 @@ there (`SideMotion.Posture`).
 `Tests/side_rig_test.gd`: `ShapeCanvas`, joints and strands against the
 reference, every clip played after every other without a jump, blows that
 reach near and far targets, the sword put away by itself, feet that do not
-slide, every outfit in every view as sound triangles of bearable size, and
-who is cast.
+slide, every outfit in every view as sound triangles of bearable size,
+who is cast, and which hurts last, bring tears or leave one on the ground.
 
 `Tests/side_combination_test.gd`: the weapon standard for every body with
 every weapon (a clip for each action, blows that reach, hands that stay on

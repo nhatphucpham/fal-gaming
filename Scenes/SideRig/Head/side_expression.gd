@@ -21,6 +21,8 @@ const _CLENCHED_FROWN: float = 1.1
 var eye: Eye = Eye.OPEN
 ## How far the lids are open: 1 is calm, more is wide-eyed.
 var openness: float = 1.0
+## Size of the iris: small in a shock.
+var iris: float = 1.0
 ## Where the iris goes, -1..1, ahead and down.
 var gaze: Vector2
 ## How far the brow's end at the nose drops (below 0: rises), and how far

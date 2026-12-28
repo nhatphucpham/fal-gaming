@@ -70,6 +70,9 @@ var is_skipping: bool = false
 var is_sneaking: bool = false
 ## The target was on guard: the blow clashes instead of hurting.
 var is_blocked: bool = false
+## How the script says the target takes the last blow (an action of
+## StageActions.STRUCK), empty when it is up to the stage.
+var answer_id: StringName = &""
 
 
 func get_end() -> float:

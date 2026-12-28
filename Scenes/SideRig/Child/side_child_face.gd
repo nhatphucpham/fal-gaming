@@ -63,7 +63,7 @@ static func read(s: SideSubject) -> SideExpression:
 
 
 static func is_weeping(s: SideSubject) -> bool:
-	return s.face.is_crying or s.v[SidePose.LIPS] == CRY
+	return s.face.is_crying or s.v[SidePose.LIPS] == CRY or SideFeeling.is_weeping(s)
 
 
 ## Drops that have left the chin, in the figure's space: they fall straight

@@ -7,7 +7,7 @@ extends RefCounted
 
 enum Kind { WIDE, GROUP, CLOSE, FACE }
 
-const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise"]
+const TIGHT_MOODS: Array[StringName] = [&"mood.sad", &"mood.hurt", &"mood.fear", &"mood.whisper", &"mood.surprise", &"mood.shock", &"mood.grief"]
 const FIGURE_TALL: float = 60.0
 ## How much closer than CLOSE a face fills the frame, and how far before the
 ## feet it is.

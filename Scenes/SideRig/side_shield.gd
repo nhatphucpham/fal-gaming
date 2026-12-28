@@ -16,12 +16,14 @@ const _SPEAR_HELD: Dictionary = {"aF": [2, 82, 1], "oF": 3, "qF": 1, "sa": 180, 
 const _SWORD_KNEELING: Dictionary = {"hF": Vector3(-5.7, 18.2, 4.8)}
 const _SPEAR_KNEELING: Dictionary = {"hF": Vector3(-1.0, 16.3, 4.8), "sa": 130, "gF": 63}
 const _SPEAR_LEVEL: Dictionary = {"hF": Vector3(-6.7, 27.8, 4.0), "sa": 94, "gF": 45}
-## Clips that end with the near hand on the ground: from when the hip is this
-## low both go there, weapon and shield laid flat.
-const _GROUND_CLIPS: Array[StringName] = [&"clip.plead", &"clip.faint"]
+## Clips that end with the near hand on the ground: from when it is put there
+## or the hip is this low both go there, weapon and shield laid flat.
+const _GROUND_CLIPS: Array[StringName] = [&"clip.plead", &"clip.faint", &"clip.wail"]
 const _LOW_HIP: float = 12.0
 const _LAID: Dictionary = {"sk": 0, "st": 84}
 const _SPEAR_LAID: Dictionary = {"sa": 94, "gF": 45}
+## The shield of who lies on the back.
+const _ON_CHEST: Dictionary = {"hB": {"hip": Vector2(9, -12)}, "sk": -14, "st": 3}
 const _LAID_BLADE: float = 94.0
 const _REST_BLADE: float = 35.0
 const _KNEELING_BLADE: float = 96.0
@@ -97,7 +99,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	var is_low := false
 	for key: Array in out:
 		var was_low := is_low
-		is_low = is_low or _GROUND_CLIPS.has(clip_id) and (key[2] as Dictionary).get("hy", INF) < _LOW_HIP
+		is_low = is_low or _GROUND_CLIPS.has(clip_id) and _is_on_ground(key[2])
 		_strip(key, is_low)
 		if is_low and not was_low:
 			(key[2] as Dictionary).merge(_LAID, true)
@@ -105,6 +107,10 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 				(key[2] as Dictionary).merge(_SPEAR_LAID, true)
 		if is_low and not _has_spear:
 			_set_option(key, "blade", _LAID_BLADE)
+	if _has_spear:
+		SidePainClips.lay_down(clip_id, out, SideSpear.LAID)
+	if not _is_slung:
+		SidePainClips.lay_down(clip_id, out, _ON_CHEST)
 	if is_rest or not _is_slung:
 		first["held"] = 0.96
 	if is_rest:
@@ -116,6 +122,11 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	if not _has_spear:
 		_set_option(out[0], "blade", _KNEELING_BLADE if is_kneeling else _REST_BLADE)
 	return out
+
+
+static func _is_on_ground(fields: Dictionary) -> bool:
+	var hand: Variant = fields.get("hF")
+	return fields.get("hy", INF) < _LOW_HIP or hand is Dictionary and hand.has("at")
 
 
 func _get_held(clip_id: StringName) -> Dictionary:

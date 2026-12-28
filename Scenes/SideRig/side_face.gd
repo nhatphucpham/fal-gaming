@@ -11,6 +11,7 @@ const MOODS: Dictionary[StringName, Vector4] = {
 	&"mood.neutral": Vector4(1.0, 0.0, 0.0, 0.0), &"mood.happy": Vector4(1.0, -0.1, 0.5, 1.0), &"mood.angry": Vector4(0.86, 1.2, -0.2, -0.8),
 	&"mood.sad": Vector4(0.78, -1.0, 0.2, -0.8), &"mood.fear": Vector4(1.12, -1.0, 0.7, -0.6), &"mood.surprise": Vector4(1.18, -0.2, 1.1, 0.0),
 	&"mood.cold": Vector4(0.72, 0.5, -0.2, -0.2), &"mood.smirk": Vector4(0.76, 0.5, 0.2, 0.8), &"mood.hurt": Vector4(0.6, -0.8, 0.0, -0.8),
+	&"mood.shock": Vector4(1.28, -0.5, 1.3, -0.6), &"mood.grief": Vector4(0.62, -1.2, 0.0, -1.0),
 	&"mood.shout": Vector4(1.05, 1.2, 0.0, -0.6), &"mood.whisper": Vector4(0.85, -0.1, 0.0, 0.0),
 }
 

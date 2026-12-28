@@ -47,10 +47,19 @@ does not use the battle simulation.
   asks `StageActions`, which asks `SideMoves` or `BeastCasting`. An animal
   that leaps at its target stays where it lands. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
-  the next one. What flies from a ranged action is `StageActions.get_missile`:
-  an arrow, a bolt of light or, from a mage's critical, a beam
-  (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
+  the next one, and so do a wound and grief. What flies from a ranged action
+  is `StageActions.get_missile`: an arrow, a bolt of light or, from a mage's
+  critical, a beam (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
   `đỡ` guards against the next blow only.
+- An action of `StageActions.STRUCK` right after a blow, by who it was aimed
+  at, is how that blow is taken: it starts as the last blow lands, instead of
+  the usual flinch (`ScreenplayCue.answer_id`). `trúng lưng` turns its actor
+  away before the blow comes.
+- `bị đánh văng` throws its actor back from who stands nearest (or from its
+  target), at most `StageTimeline.THROWN`, never off the stage; it stays down
+  until `đứng dậy`. Whoever rides cannot be thrown, kneel or collapse; an
+  animal that is struck or wounded in any way flinches
+  (`ScreenplayBeasts.get_own_action`).
 - A painter is a pure function of its `FxShot`: the same second gives the
   same picture, forwards or after a seek. It draws in rig units (a person is
   100 tall) up to four layers, told apart by the method's name: `x_behind`
