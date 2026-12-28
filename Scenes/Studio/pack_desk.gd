@@ -1,11 +1,11 @@
 class_name PackDesk
-extends Node
+extends RefCounted
 ## Where files with props come in: dropped onto the window or chosen, one
 ## after the other, each is looked at (PackSheet) before it is kept.
 ## [codeblock]
 ## var packs := PackDesk.new(_lay_over)
 ## packs.changed.connect(_reload)
-## add_child(packs)
+## get_window().files_dropped.connect(packs.take_files)
 ## packs.open_list()
 ## [/codeblock]
 
@@ -21,10 +21,6 @@ var _open_sheet: StudioSheet
 
 func _init(lay_over: Callable) -> void:
 	_lay_over = lay_over
-
-
-func _ready() -> void:
-	get_window().files_dropped.connect(take_files)
 
 
 func open_list(problems: Array[String] = []) -> void:

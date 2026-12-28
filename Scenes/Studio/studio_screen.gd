@@ -56,7 +56,7 @@ func _ready() -> void:
 	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(ground)
 	add_child(_stills)
-	add_child(_packs)
+	get_window().files_dropped.connect(_packs.take_files)
 	_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
 	add_child(_desk)
 	_set_up_panels()
