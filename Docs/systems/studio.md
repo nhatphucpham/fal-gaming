@@ -144,13 +144,14 @@ plays, writes and hands out films. It performs nothing itself (see
 - Each of these is one step for undo, saved at once; the film stays at its time
   and the timeline at its view. A change that leaves no script is refused.
 
-## Silent lines
+## Settings and silent lines
 
-- When lines have no voice, the status under the picture (in
-  `CharacterViewer`, at the bottom) says why. A tap on it opens `VoiceSheet`,
-  where the person enters the voice service's key, kept on the device, and
+- "Cài đặt" (`SettingsSheet`, opened by `StudioScreen.open_settings()`) is
+  where the person pastes the voice service's key, kept on the device, and
   hears a test line. Closing it after that opens the film again with its
   voices.
+- When lines have no voice, the status under the picture (in
+  `CharacterViewer`, at the bottom) says why. A tap on it opens the settings.
 
 ## Looking at characters
 

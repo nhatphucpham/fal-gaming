@@ -123,7 +123,7 @@ func _say_voices(count: int) -> void:
 	if count == line_count:
 		_say("")
 	else:
-		_say_silent("%s. %s" % [tr("STUDIO_VOICED_FORMAT") % [count, line_count], VoiceSheet.invite(_voice)])
+		_say_silent("%s. %s" % [tr("STUDIO_VOICED_FORMAT") % [count, line_count], SettingsSheet.invite(_voice)])
 
 
 # Shows a script at once, in the voices it has; those it lacks come later.

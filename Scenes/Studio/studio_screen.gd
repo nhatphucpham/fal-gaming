@@ -693,11 +693,15 @@ func _say_silent(text: String) -> void:
 	_can_mend_voice = _voice != null
 
 
-# With a voice at last, the film is opened again to get the missing ones.
+# A line that says why voices are missing leads to where that is mended.
 func _on_status_input(event: InputEvent) -> void:
-	if not _can_mend_voice or not StudioKit.is_tap(event):
-		return
-	var sheet := VoiceSheet.new()
+	if _can_mend_voice and StudioKit.is_tap(event):
+		open_settings()
+
+
+## Opens the settings; the film is read again when they gave it voices.
+func open_settings() -> void:
+	var sheet := SettingsSheet.new()
 	sheet.closed.connect(func() -> void:
 		if sheet.has_spoken:
 			_open_source(source))
@@ -748,7 +752,8 @@ func _make_header() -> HBoxContainer:
 	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
 		film.add_theme_color_override(state, StudioTheme.TALLY)
 	var header := StudioKit.make_row([
-		StudioKit.make_icon_button(&"home", "STUDIO_HOME", open_home), _title_button, _undo_button, _redo_button, _ratio_button, _tune_button, film,
+		StudioKit.make_icon_button(&"home", "STUDIO_HOME", open_home), _title_button, _undo_button, _redo_button, _ratio_button, _tune_button,
+		StudioKit.make_icon_button(&"settings", "STUDIO_SETTINGS", open_settings), film,
 	])
 	header.add_theme_constant_override(&"separation", 2)
 	return header

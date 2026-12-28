@@ -132,7 +132,7 @@ the cache and the network, so shipped lines work offline and on the web.
 | `prefetch(texts: Array[String], voice := "", style: VoiceStyle = null)` | method | Fetches lines in the background, behind every spoken line. |
 | `cache_key(text, voice := "", style: VoiceStyle = null) -> String` | method | The cache file name of a line. |
 | `VoiceService.normalize(text) -> String`, `VoiceService.display_text(text) -> String` | static | The text as it is sent; the text as it is shown (tags removed). |
-| `save_api_key(key, path := CONFIG_PATH) -> bool` | method | Keeps the person's key in `voice.cfg` and uses it (the studio's `VoiceSheet`). |
+| `save_api_key(key, path := CONFIG_PATH) -> bool` | method | Keeps the person's key in `voice.cfg` and uses it (the studio's `SettingsSheet`). |
 | `get_problem() -> String` | method | Why no new line can be voiced now, one of the errors below; empty when one can. |
 | `is_online() -> bool`, `pending_count() -> int`, `clear_cache()`, `load_config(path)` | methods | `pending_count` includes prefetches waiting out a 429; `load_config` also lets voice try again after a refused key or an outage. |
 | `online_changed(online: bool)` | signal | The service went offline or came back; never the same value twice in a row. |
