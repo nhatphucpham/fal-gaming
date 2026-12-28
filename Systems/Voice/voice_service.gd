@@ -162,6 +162,12 @@ func get_line(text: String, voice := "", style: VoiceStyle = null) -> VoiceLine:
 	return _request(text, voice, style, false)
 
 
+## The audio of a line that is bundled or cached; null for any other, which is
+## not asked for.
+func get_kept_line(text: String, voice := "", style: VoiceStyle = null) -> AudioStreamWAV:
+	return _load_cached(cache_key(text, voice, style)) if normalize(text) != "" else null
+
+
 ## Fetches lines in the background so they are cached before they are needed,
 ## for example the next dialogue scene. Spoken lines always go first.
 func prefetch(texts: Array[String], voice := "", style: VoiceStyle = null) -> void:

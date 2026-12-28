@@ -63,11 +63,12 @@ func _choose(side: int) -> void:
 ## Films with the choices made.
 func start() -> void:
 	_show_filming()
+	var begun := film
 	var service: VoiceService = get_node_or_null(^"/root/Voice")
 	if service != null:
-		_voices = await ScreenplayCasting.gather(_screenplay, service)
-	# The person may have left, or given up, meanwhile.
-	if not is_inside_tree() or film == null:
+		_voices = await ScreenplayCasting.gather(_screenplay, service, _on_voices_progressed)
+	# The person may have left, given up or begun again meanwhile.
+	if not is_inside_tree() or film == null or film != begun:
 		return
 	_started_msec = Time.get_ticks_msec()
 	var picture := body.get_child(0) as TextureRect
@@ -101,6 +102,13 @@ func _show_filming() -> void:
 	_bar.add_theme_stylebox_override(&"fill", StudioTheme.make_box(StudioTheme.TALLY, 9))
 	foot.add_child(_bar)
 	foot.add_child(StudioKit.make_button("STUDIO_EXPORT_CANCEL", _give_up))
+
+
+func _on_voices_progressed(done: int, count: int) -> void:
+	# Given up, the page shows something else.
+	if film != null:
+		_bar.value = float(done) / count
+		_status.text = tr("STUDIO_VOICING_FORMAT") % [done, count]
 
 
 func _on_progressed(share: float) -> void:

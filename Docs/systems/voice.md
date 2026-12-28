@@ -129,6 +129,7 @@ the cache and the network, so shipped lines work offline and on the web.
 | --- | --- | --- |
 | `get_line(text, voice := "", style: VoiceStyle = null) -> VoiceLine` | method | Requests a line. Already done when it is bundled or cached (a cache hit reads the file synchronously) or when no voice can be had now. |
 | `play(player: AudioStreamPlayer, text, voice := "", style: VoiceStyle = null) -> bool` | method (await) | Gets the line and plays it; false when there is no voice. |
+| `get_kept_line(text, voice := "", style: VoiceStyle = null) -> AudioStreamWAV` | method | The audio of a bundled or cached line; null for any other, which is not requested. |
 | `prefetch(texts: Array[String], voice := "", style: VoiceStyle = null)` | method | Fetches lines in the background, behind every spoken line. |
 | `cache_key(text, voice := "", style: VoiceStyle = null) -> String` | method | The cache file name of a line. |
 | `VoiceService.normalize(text) -> String`, `VoiceService.display_text(text) -> String` | static | The text as it is sent; the text as it is shown (tags removed). |

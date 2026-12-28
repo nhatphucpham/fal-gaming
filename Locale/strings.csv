@@ -58,6 +58,8 @@ STUDIO_SOUND,Bật hoặc tắt tiếng,Sound on or off
 STUDIO_EXPAND,Phóng to hoặc thu nhỏ khung phim,Enlarge or shrink the picture
 STUDIO_MOVE_UP,Đưa lên,Move up
 STUDIO_MOVE_DOWN,Đưa xuống,Move down
+STUDIO_VOICING_FORMAT,Đang tạo giọng: %d/%d câu thoại,Making voices: %d of %d lines
+STUDIO_VOICING_LINE,Đang tạo giọng...,Making its voice...
 STUDIO_TRACK_SCENES,Cảnh,Scenes
 STUDIO_TRACK_VOICE,Thoại,Lines
 STUDIO_TRACK_ACTING,Diễn,Acting
