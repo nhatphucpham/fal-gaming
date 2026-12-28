@@ -95,7 +95,9 @@ the studio or filmed to an MP4. It decides nothing about a story.
   asks `StageActions`, which asks `SideMoves` or `BeastCasting`. An animal
   that leaps at its target stays where it lands. Actions in
   `SideMoves.LASTING` (reading, writing, fanning, tea, reciting) go on until
-  the next one, and so do a wound and grief. What flies from a ranged action
+  the next one, and so do a wound and grief; those of `LASTING_LOW` (reading,
+  a meal, tea) also on the knees, on a bench or at a table. `quỳ` is both knees,
+  `quỳ một gối` one; `ăn cơm` sits down at a table, `ăn` eats where one is. What flies from a ranged action
   is `StageActions.get_missile`: an arrow, a bolt of light or, from a mage's
   critical, a beam (`SideMoves.BEAMS`). Creeping (`act.sneak`) is a slow walk of its own gait.
   `đỡ` guards against the next blow only.
@@ -161,10 +163,13 @@ the studio or filmed to an MP4. It decides nothing about a story.
   hearts make happy, a demon's eyes smirk, also in the close-up. It stays
   until the next line, action or effect with a face of its own. The other way
   round, a mood or an action that is all feeling brings its effect (`FxMoods`),
-  as a quiet form (`StageFx.play_quiet`: a breath, a drop of sweat, a few
+  as a quiet form (`StageFx.play_quiet`: a small vein, a drop of sweat, a few
   motes) rather than the comic sign a script asks for by name. Lines bring a
   feeling once per character and scene, and never within four seconds of the
   last one. "Hiệu ứng cảm xúc: tắt" turns all of it off.
+- Anger shows on the face itself: an effect with `StageEffect.flushes` reddens
+  it from the brow down (`SideFace.flush`) and lets it calm again. Fur, stone
+  and animals only get the vein. Smoke is not a sign of anger here.
 - A face stays until something changes it. The one of a blow, given
   or taken, passes: once the body is calm the face from before comes back
   (`StageActor.show_hurt`). A shout, a whisper, a laugh and a panic calm down
@@ -302,7 +307,7 @@ blow or a new scene does to an angle.
 
 - Pausing starts the music over; the voice goes on where it was.
 - Modern clothes are cut for grown women and slender men; the parser says so
-  when anyone else is given them (`ScreenplayParser._can_be_modern`).
+  when anyone else is given them (`ScreenplayDresses.find_problem`).
 - The first time a crowd appears or runs, its pictures are filmed: the preview
   may drop to about 15 frames a second for a second. A film does not show it.
 - A disaster changes the houses, not the other scenery: trees, gates and halls

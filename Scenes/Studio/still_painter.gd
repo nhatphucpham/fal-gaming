@@ -240,6 +240,16 @@ static func _remember(key: String, picture: Texture2D) -> void:
 		_forget(_kept.keys()[0])
 
 
+## Drops the pictures whose script has one of `words`, which now looks another
+## way.
+static func forget_naming(words: PackedStringArray) -> void:
+	for key: String in _kept.keys():
+		for word: String in words:
+			if key.containsn(word):
+				_forget(key)
+				break
+
+
 static func _forget(key: String) -> void:
 	if _kept.has(key):
 		_kept_bytes -= _count_bytes(_kept[key])

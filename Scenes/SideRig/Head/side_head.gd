@@ -18,6 +18,10 @@ const _GAP_QUARTER := "M-5.4-6.6L-1-6.6L-1 4L-5.4 4Z"
 const _NAPE_GAP := "M-30-6.8L-3-6.8L-3 9L-30 9Z"
 ## Where the half-turned ear lies from the one in profile.
 const _QUARTER_EAR: float = -3.3
+## How hair lies on each head when it is tied; combed back on the others.
+const _TIED: Dictionary[SideBody.Head, SideHairCut.Kind] = {
+	SideBody.Head.WOMAN: SideHairCut.Kind.FRINGE, SideBody.Head.CHILD: SideHairCut.Kind.FRINGE, SideBody.Head.OLD_WOMAN: SideHairCut.Kind.PARTED, SideBody.Head.GAUNT: SideHairCut.Kind.MATTED,
+}
 
 var view: View
 var skull: SideSkull
@@ -31,6 +35,7 @@ var _s: SideSubject
 var _cheek_color := Color.TRANSPARENT
 
 static var _turned: Dictionary[String, Array] = {}
+static var _on_faces: Dictionary[String, Array] = {}
 
 
 func _init(brush: SideBrush, s: SideSubject) -> void:
@@ -45,6 +50,8 @@ func _init(brush: SideBrush, s: SideSubject) -> void:
 		s.face.flow(expression)
 	features = SideFeatures.new(brush, s, skull, expression)
 	_prepare()
+	if _get_hairdo() != null:
+		cut = SideHairCut.get_cut(_get_hairdo().get_kind(get_tied_cut(s.frame.body.head), _hides_top()))
 	features.hides_mouth = features.hides_mouth or SideRace.has_fur(get_race())
 	if SideHat.hides_hair(s.look.hat):
 		cut = SideHairCut.get_cut(SideHairCut.Kind.COVERED)
@@ -54,7 +61,10 @@ func paint() -> void:
 	var place := get_place()
 	_move(place)
 	SideHat.paint_under(self)
-	if not _hides_top():
+	_paint_pins(false)
+	if _get_hairdo() != null:
+		_paint_hairdo(false)
+	elif not _hides_top():
 		_paint_under()
 	if view == View.QUARTER and cut.covers_ears:
 		_fill_all(cut.far_quarter, true)
@@ -66,9 +76,15 @@ func paint() -> void:
 		_paint_front()
 	else:
 		_paint_turned()
-	if not _hides_top():
+	if _get_hairdo() != null:
+		_paint_hairdo(true)
+		_paint_cloth()
+	elif not _hides_top():
 		_paint_over()
+	_paint_locks()
+	if not _hides_top():
 		SideRace.paint_top(self)
+	_paint_pins(true)
 	SideHat.paint(self)
 	_brush.canvas.transform = _brush.place
 
@@ -81,6 +97,22 @@ func paint_nape() -> void:
 	for part: PackedVector2Array in cut.nape:
 		_put_shape(part, _get_nape_color())
 	_brush.canvas.transform = _brush.place
+
+
+## The falls of its hairdo that `is_wanted` (func(fall) -> bool), drawn in the
+## figure's space.
+func paint_falls(is_wanted: Callable) -> void:
+	const BROAD: float = 1.55
+	var cord := _s.strands[SideStrands.HAIR]
+	if cord.size() < 2:
+		return
+	var place := get_place()
+	var spots := SideSpots.on_head(view)
+	_brush.canvas.transform = _brush.place
+	for fall: SideHairdo.Fall in _get_hairdo().falls:
+		if is_wanted.call(fall):
+			var line := SideHairdo.hang(cord, fall, place * (spots.see.call(fall.root) as Vector2), _s.frame.face * absf(_s.frame.cosine))
+			SideHairdo.paint_fall(_brush, _s.colors, line, fall, lerpf(1.0, BROAD, absf(_s.frame.sine)))
 
 
 func get_place() -> Transform2D:
@@ -119,7 +151,66 @@ func _get_nape_color() -> Color:
 ## A hat covers knots, ribbons and flowers; heads with a hat made to go with
 ## them say so.
 func _hides_top() -> bool:
-	return _s.look.hat != SideLook.Hat.NONE and _s.look.hat != SideLook.Hat.CROWN
+	return not SideHat.is_bare_topped(_s.look.hat)
+
+
+func _paint_pins(is_over: bool) -> void:
+	if not _s.look.accessories.is_empty():
+		var has_ears := not cut.covers_ears and not SideHat.hides_hair(_s.look.hat)
+		SideAccessoryPainter.paint_pins(_brush, _s, SideSpots.on_head(view), is_over, _hides_top(), has_ears, cut.bulk)
+
+
+# A front and a profile path, each as this view of this skull has it.
+func _get_face_lines(front: String, side: String) -> Array[PackedVector2Array]:
+	var path := side if view == View.SIDE else front
+	if path == "":
+		return []
+	var key := "%d:%d:%s" % [view, _s.frame.body.head, path]
+	if not _on_faces.has(key):
+		_on_faces[key] = SideOutline.read_bent(path, skull.bend_side if view == View.SIDE else (skull.bend_front if view == View.FRONT else skull.turn_front))
+	return _on_faces[key]
+
+
+func _get_hairdo() -> SideHairdo:
+	return _s.look.hairdo
+
+
+static func get_tied_cut(kind: SideBody.Head) -> SideHairCut.Kind:
+	return _TIED.get(kind, SideHairCut.Kind.SWEPT)
+
+
+# Knots, and what falls beside the face, on this side of the head or behind.
+func _paint_hairdo(is_over: bool) -> void:
+	var hairdo := _get_hairdo()
+	var spots := SideSpots.on_head(view)
+	paint_falls(func(fall: SideHairdo.Fall) -> bool: return fall.root.z != 0.0 and (spots.get_lead(fall.root) > 0.0) == is_over)
+	_move(get_place())
+	if not _hides_top():
+		hairdo.paint_top(_brush, _s.colors, spots, is_over)
+
+
+# Light on a hairdo; other hair has its head's.
+func _paint_shine() -> void:
+	if _get_hairdo() == null:
+		_paint_strands()
+		return
+	var is_turned := view == View.FRONT or view == View.BACK
+	if cut.is_bald:
+		_streak("M-5.4-18.6Q-3.6-21-.6-21.2" if is_turned else "M0-20.8Q4-20.8 6-18.8", _s.colors[SidePalette.SKIN_LIGHT], 1.1)
+		return
+	for path: String in cut.get_shine(view):
+		_streak(path, _s.colors[SidePalette.HAIR_LIGHT], 0.9)
+
+
+## A band or a cloth tied round the head.
+func _paint_cloth() -> void:
+	if _s.look.has_headband and not _hides_top():
+		SideHeadband.paint(self)
+
+
+## Strands beside the face, before what is pinned on and the hat.
+func _paint_locks() -> void:
+	pass
 
 
 ## Knots behind the head.
@@ -186,6 +277,7 @@ func _paint_turned() -> void:
 	_paint_tone()
 	_cast_hair(hair + cut.quarter_locks if is_quarter else hair, Vector2(0.8, 1.0))
 	_paint_cheeks()
+	_paint_flush(face)
 	_brush.canvas.pop_clip(1)
 	if is_quarter:
 		_paint_quarter_face()
@@ -193,8 +285,9 @@ func _paint_turned() -> void:
 		_paint_side_face(face)
 	SideRace.paint_face(self, expression)
 	_paint_lower()
+	SideAccessoryPainter.paint_face(_brush, _s, _get_face_lines)
 	_fill_all(hair, false)
-	_paint_strands()
+	_paint_shine()
 	if not cut.covers_ears:
 		features.paint_side_ear(_QUARTER_EAR if is_quarter else 0.0)
 	if is_quarter and not cut.covers_ears:
@@ -273,6 +366,7 @@ func _paint_front() -> void:
 	_paint_tone()
 	_cast_hair(cut.front + cut.locks, Vector2(-0.5, 1.0))
 	_paint_cheeks()
+	_paint_flush(skull.face_front)
 	_brush.canvas.pop_clip(1)
 	_shift_features(false)
 	features.paint_folds(0.0, 1.0)
@@ -287,8 +381,9 @@ func _paint_front() -> void:
 	_move(get_place())
 	SideRace.paint_face(self, expression)
 	_paint_lower()
+	SideAccessoryPainter.paint_face(_brush, _s, _get_face_lines)
 	_fill_all(cut.front + cut.locks, false)
-	_paint_strands()
+	_paint_shine()
 
 
 func _paint_back() -> void:
@@ -305,7 +400,7 @@ func _paint_back() -> void:
 		_brush.canvas.pop_clip(1)
 	else:
 		_fill_all(cut.back, false)
-	_paint_strands()
+	_paint_shine()
 
 
 func _paint_cheeks() -> void:
@@ -324,6 +419,16 @@ func _paint_cheeks() -> void:
 		_:
 			features.paint_blush(-5.8, 2.0, color)
 			features.paint_blush(5.8, 2.0, color)
+
+
+# Anger goes to the head: deep red at the brow, fading towards the chin so
+# that the neck still goes with it. Fur and stone do not redden.
+func _paint_flush(face: PackedVector2Array) -> void:
+	const BROW := Vector2(0.0, -15.0)
+	const CHIN := Vector2(0.0, 0.0)
+	var depth := features.get_flush_depth()
+	if depth > 0.0:
+		_brush.fill_faded(face, BROW, CHIN, Color(SidePalette.FLUSH, depth), Color(SidePalette.FLUSH, 0.0))
 
 
 # Looking aside or down moves all features on the face.
@@ -412,6 +517,16 @@ func put_line(points: PackedVector2Array, color: Color, width: float) -> void:
 ## Ink under a line of `put_line`, see `SideBrush.line_around`.
 func put_ink_around(points: PackedVector2Array, core: float, edge: float) -> void:
 	_brush.line_around(points, core, edge)
+
+
+func paint_turned_hat(is_over: bool) -> void:
+	var hat := SideTurnedHat.find(get_hat())
+	if hat == null:
+		return
+	if is_over:
+		hat.paint(_brush, _s.colors, SideSpots.on_head(view), _s.is_plain)
+	else:
+		hat.paint_under(_brush, _s.colors, SideSpots.on_head(view))
 
 
 ## The one SideHat paints; none where the head has painted its own.

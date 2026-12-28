@@ -81,6 +81,12 @@ func trim(points: PackedVector2Array, color: Color, width: float) -> void:
 		canvas.stroke(points, false, color, SideLine.line(color, width))
 
 
+## An ink line inside the clothes: a lapel, a placket, a pocket.
+func seam(points: PackedVector2Array, width: float) -> void:
+	if not is_plain:
+		canvas.stroke(points, false, INK, SideLine.seam(width))
+
+
 ## `width` as in the first drawings, half of it under the fill.
 func ink(points: PackedVector2Array, width: float) -> void:
 	if is_plain:
@@ -198,6 +204,16 @@ static func limb(a: Vector2, b: Vector2, start: float, end: float, bulge: float 
 
 static func dot(at: Vector2, radius: float, sides: int = 24) -> PackedVector2Array:
 	return ellipse(at, Vector2(radius, radius), 0.0, sides)
+
+
+## The outline of a small blossom of five petals.
+static func blossom(at: Vector2, radius: float) -> PackedVector2Array:
+	const PETALS: int = 5
+	const POINTS: PackedFloat32Array = [1.0, 0.92, 0.6, 0.92]
+	var out := PackedVector2Array()
+	for index: int in PETALS * POINTS.size():
+		out.append(at + Vector2.from_angle(TAU * index / (PETALS * POINTS.size()) - PI / 2.0) * radius * POINTS[index % POINTS.size()])
+	return out
 
 
 static func ellipse(center: Vector2, radius: Vector2, turn: float = 0.0, sides: int = 24) -> PackedVector2Array:

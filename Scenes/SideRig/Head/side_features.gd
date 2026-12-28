@@ -5,6 +5,9 @@ extends RefCounted
 ## the head's own space. In profile there is one eye, close to the nose,
 ## with the iris at its front edge, so the look goes where the face goes.
 
+## How red the angriest face gets, 0..1.
+const _FLUSH_DEPTH: float = 0.4
+
 const _INK := SidePalette.INK
 const _EYE_AT := Vector2(4.5, -11.2)
 const _EYE := "M2.3-10.7Q3-12.7 4.7-12.7Q6.2-12.5 6.6-11.2Q5.6-9.8 4.4-9.8Q3-9.9 2.3-10.7Z"
@@ -131,7 +134,7 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 	var lids := place * _stretch(center, Vector2(openness if is_wide else 1.0, openness))
 	var white := lids * _press_lids(SideOutline.read_shape(path), center, nose)
 	var small := (0.8 if is_wide else 1.0) * _face.iris
-	var iris := Vector2(center.x + gaze * 0.7, center.y + clampf(_face.gaze.y, -1.0, 1.2) * 0.6)
+	var iris := Vector2(center.x + gaze * 0.7, center.y + clampf(_face.gaze.y, -1.0, SideExpression.LOWEST_GAZE) * 0.6)
 	var pupil := iris + Vector2(0.0, -0.1)
 	var glint := iris + Vector2(side * 0.45, -0.65)
 	var size := Vector2(1.25, 1.65) * small
@@ -351,7 +354,7 @@ func paint_side_ear(by: float) -> void:
 		return
 	var place := _drop(-10.2) * Transform2D(0.0, Vector2(by, 0.0))
 	_line(SideHeadLines.EAR_RIM, place, _INK, 1.6)
-	_brush.fill(place * SideOutline.read_shape(SideHeadLines.EAR_SIDE), _s.colors[SidePalette.SKIN])
+	_brush.fill(place * SideOutline.read_shape(SideHeadLines.EAR_SIDE), _get_ear_color())
 	_line("M-2.5-11.9Q-4.4-12.6-4.3-10.8Q-4-9.6-2.9-8.9", place, _shade, 0.7)
 	_line("M-2.4-10.9Q-3.2-10-2.1-9.4", place, _shade, 0.8)
 
@@ -363,10 +366,21 @@ func ink_ears() -> void:
 
 func fill_ears(is_front: bool) -> void:
 	for ear: PackedVector2Array in _get_ears():
-		_brush.fill(ear, _s.colors[SidePalette.SKIN])
+		_brush.fill(ear, _get_ear_color())
 	if is_front and not SideRace.has_fur(_s.look.race):
 		for side: float in [1.0, -1.0]:
 			_line("M8.9-12Q9.8-12.4 9.6-10.6Q9.3-9.2 8.8-8.6", _drop(-10.2) * Transform2D(0.0, Vector2(side, 1.0), 0.0, Vector2.ZERO), _shade, 0.7)
+
+
+## How much of SidePalette.FLUSH is in the skin now.
+func get_flush_depth() -> float:
+	if SideRace.has_fur(_s.look.race) or _s.look.race == SideLook.Race.STONE:
+		return 0.0
+	return _FLUSH_DEPTH * _s.face.flush
+
+
+func _get_ear_color() -> Color:
+	return _s.colors[SidePalette.SKIN].lerp(SidePalette.FLUSH, get_flush_depth())
 
 
 # A beast's are on top, SideRace has them.

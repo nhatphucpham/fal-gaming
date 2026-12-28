@@ -7,18 +7,45 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ## Unreleased
 
+### Added
+
+- 23 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",
+  "áo tứ thân", "áo nhật bình", "áo tràng"), of the court and of martial arts
+  ("hán phục", "long bào", "quan phục", "võ phục đai đen", "đồ dạ hành") and of
+  today ("áo sơ mi", "áo vest", "áo thun", "áo hoodie", "áo măng tô", "váy
+  liền", "đồng phục học sinh", "áo blouse trắng", "quân phục", "đồ thể thao"). Children, the
+  old, the stout and the poor wear them too. Two short ones are for grown women:
+  "váy ngắn" is a pleated skirt with a blouse, "đầm ngắn" a dress in one piece.
+  "Ở trần" is now for a grown man of any body.
+- 15 hairstyles: braids, twin tails, curls, an afro, a side parting, a mohawk,
+  coils, low and double buns, a palace style, a queue and more.
+- An emperor's dress: "long bào" with dragons in rounds, a jade belt and the sea at
+  its hem, and "mũ bình thiên" (also "mũ vua", "mũ miện") with strings of beads, which a man
+  in that robe wears unasked.
+- 8 more hats: baseball cap, knitted cap, straw hat, fedora, an official's hat, "nón
+  quai thao", "khăn mấn" and a wreath of flowers.
+- 17 things to wear: glasses, masks, hairpins, earrings, headphones, scarves,
+  necklaces, a cape and more, each in a colour of your choice. All of these are
+  on the page that changes a character and can be written in a script.
+
 ### Changed
 
 - People, animals and props are drawn with very fine outlines, a quarter as
   thick as before, close up as well as from afar. Shoulders, sleeves and round
   things are smoother in close-ups, the hems of old people's sleeves lie on the
   sleeve, and a little girl's ribbon hangs from her bun when she is half turned.
+- "mũ vương miện" is of gold with pearls, whatever the clothes are.
+- Women's skirts seen from behind cover the seat when the woman sits.
+- Films: an angry character goes red in the face, with one or two small veins,
+  instead of breathing out white smoke or giving off heat.
 - Making a video is faster on a computer with a graphics card: about two and a
   half times on the one tried, with the same picture.
 - Films: people and animals in the background stand and walk all over the
   ground instead of in one row: the farther, the smaller, greyer and darker. The
   ground of every place reaches farther back for them, and what stands behind
   it is a little higher in the picture.
+- "quỳ" and "quỳ xuống" go down on both knees, with a calm face. For one knee,
+  as before, write "quỳ một gối" or "khuỵu một gối".
 
 ### Removed
 
@@ -39,9 +66,24 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   twice at the same moment.
 - A character can be dragged in the middle of a blow or a fall, and the film
   stays there. Before, they walked to the place after it.
+- Whoever reads holds the book in both hands, turned to their own eyes, and
+  looks down at it. Before, it was pressed against the face.
 
 ### Added
 
+- Props can be added without installing the app again: drop a `.falasset` file
+  onto the window, or choose it with the button in the library's effects. One
+  page shows the thing from every side, opened and in its colours, and in the
+  hands of five people; "Chốt" keeps it, "Cần sửa" copies a note for whoever
+  drew it. Computers only.
+- "Đạo cụ: mở rương gỗ" and "đóng rương gỗ" open and shut a prop that has a lid
+  or a door.
+- Films: people sit down at a table ("ngồi vào bàn"), have a meal there with
+  rice, dishes and chopsticks ("ăn cơm"), read a letter ("đọc thư", "đọc
+  giấy") and drink tea. Reading and eating also work on a bench and on the
+  knees, for every character; weapons are put aside meanwhile.
+- Films: five more props: "bàn ăn", "ghế đẩu", "mâm cơm", "bát cơm" and
+  "quyển sách".
 - Films: twenty more places. Outdoors: "chợ quê", "phố cổ", "sân đình", "bãi
   biển", "ruộng bậc thang", "thác nước", "hồ sen", "núi tuyết", "sa mạc",
   "nghĩa địa", "tiên cảnh", "hang động", "núi lửa", "đầm lầy". Indoors: "trong

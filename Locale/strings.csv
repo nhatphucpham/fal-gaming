@@ -162,6 +162,12 @@ STUDIO_COAT,Màu áo,Coat colour
 STUDIO_HAIR,Kiểu tóc,Hair
 STUDIO_HAIR_COLOR,Màu tóc,Hair colour
 STUDIO_HAT,Mũ,Hat
+STUDIO_WORN_FACE,Đeo trên mặt,On the face
+STUDIO_WORN_PIN,Cài tóc,In the hair
+STUDIO_WORN_EAR,Đeo tai,On the ears
+STUDIO_WORN_NECK,Đeo cổ,Round the neck
+STUDIO_WORN_BACK,Sau lưng,On the back
+STUDIO_WORN_COLOR,Màu món này,Its colour
 STUDIO_VOICE,Giọng,Voice
 STUDIO_TONE,Giọng trầm hay cao,Pitch
 STUDIO_PACE,Nói chậm hay nhanh,Pace
@@ -260,3 +266,31 @@ STUDIO_TURN,Quay lưng hoặc quay lại,Turn around
 STUDIO_ADD_LINE,Thêm lời thoại,Add a line to say
 STUDIO_REMOVE_FROM_SCENE,Bỏ khỏi cảnh này,Remove from this scene
 STUDIO_SPLIT,Cắt đôi tại đầu đọc,Split at the playhead
+STUDIO_PACKS,Đồ vật từ tệp,Props from files
+STUDIO_PACKS_ABOUT,"Thả tệp .falasset vào cửa sổ này hoặc chọn tệp. Xem xong rồi mới chốt, không cần cài lại app.","Drop a .falasset file onto this window or choose one. You look at it before it is kept."
+STUDIO_PACKS_FILE,Chọn tệp đồ vật,Choose a prop file
+STUDIO_PACKS_COPY_PROBLEMS,Chép danh sách lỗi,Copy the problems
+STUDIO_PACKS_REMOVE,Gỡ khỏi app,Take out of the app
+STUDIO_PACK,Xem đồ vật,Look at a prop
+STUDIO_PACK_USED,Đưa ra,Held out
+STUDIO_PACK_OPENING,Mở,Open
+STUDIO_PACK_COLOR,Màu,Colour
+STUDIO_PACK_ALONE,Để riêng,By itself
+STUDIO_PACK_SIDE,Ngang,Side
+STUDIO_PACK_QUARTER,Chéo,Quarter
+STUDIO_PACK_FRONT,Trước,Front
+STUDIO_PACK_BEHIND,Sau,Behind
+STUDIO_PACK_ABOVE,Trên cao,Above
+STUDIO_PACK_WOMAN,Cô gái,Woman
+STUDIO_PACK_STOUT,Người mập,Stout man
+STUDIO_PACK_SCHOLAR,Thư sinh,Scholar
+STUDIO_PACK_ELDER,Ông lão,Old man
+STUDIO_PACK_CHILD,Bé gái,Girl
+STUDIO_PACK_NOTE,Cần sửa gì thì viết vào đây,Write here what should change
+STUDIO_PACK_KEEP,Chốt,Keep it
+STUDIO_PACK_CHANGE,Cần sửa,Needs changes
+STUDIO_PACK_KEPT_FORMAT,"Đã có ""%s"" trong kho, dùng được trong mọi phim.","""%s"" is in the store for every film."
+STUDIO_PACK_NOT_KEPT_FORMAT,"Không ghi được ""%s"" vào máy, xem lại ổ đĩa.","Cannot save ""%s"" on this device; check the disk."
+STUDIO_PACK_ASK_FORMAT,Đồ vật %s (%s) cần sửa: %s,Prop %s (%s) needs changes: %s
+STUDIO_PACK_ASKED_FORMAT,"Đã chép lời dặn về ""%s"", dán vào khung chat để gửi.","Copied your note about ""%s""; paste it in the chat."
+STUDIO_PACK_MISSED_FORMAT,Tay chưa chạm tới món: %s,Hands do not reach it: %s

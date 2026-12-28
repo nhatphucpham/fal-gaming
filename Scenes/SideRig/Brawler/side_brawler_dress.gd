@@ -32,6 +32,8 @@ func _paint_side() -> void:
 		SideGearPainter.paint_scabbard(_brush, s)
 		if not s.is_front and s.has_scabbard:
 			s.paint_far_arm(_brush, func() -> void: SideBrawlerArm.new(_brush, s, s.far, true).paint_hand())
+	if not s.is_back:
+		SideHeads.paint_hairdo_fall(_brush, s)
 	SideBrawlerLeg.new(_brush, s, s.far, true).paint()
 	SideBrawlerLeg.new(_brush, s, s.near, false).paint()
 	var trunk := SideBrawlerTrunk.new(_brush, s)
@@ -44,6 +46,7 @@ func _paint_side() -> void:
 		SideGearPainter.paint_scabbard(_brush, s)
 	SideHeads.paint(_brush, s)
 	if s.is_back:
+		SideHeads.paint_hairdo_fall(_brush, s)
 		SideClothPainter.paint_headband(_brush, s)
 	else:
 		_paint_near_side(trunk, far, holds)
@@ -83,6 +86,7 @@ func _paint_full() -> void:
 	var s := _s
 	if s.is_front:
 		SideHeads.paint_nape(_brush, s)
+		SideHeads.paint_hairdo_fall(_brush, s)
 		SideGearPainter.paint_scabbard_end(_brush, s)
 		SideClothPainter.paint_headband(_brush, s)
 	else:
@@ -102,12 +106,14 @@ func _paint_full() -> void:
 	else:
 		SideGearPainter.paint_scabbard_end(_brush, s)
 	if s.is_front:
+		SideProps.paint_before_arms(_brush, s)
 		_paint_upright_spear()
 	for arm: SideBrawlerArm in arms:
 		if _is_ahead(arm):
 			_paint_arm_ahead(arm, torso)
 	SideHeads.paint(_brush, s)
 	if s.is_back:
+		SideHeads.paint_hairdo_fall(_brush, s)
 		SideClothPainter.paint_headband(_brush, s)
 
 
@@ -119,7 +125,7 @@ func _paint_clasp() -> void:
 
 # A hand at the scabbard passes before the body, however little it leads.
 func _is_ahead(arm: SideBrawlerArm) -> bool:
-	return arm.get_lead() > _AHEAD or (_s.is_front and arm.side == SideRig.NEAR and _s.v[SidePose.ACROSS] > 0.5)
+	return arm.get_lead() > _AHEAD or (_s.is_front and SidePropHand.is_mine(_s, arm.side)) or (_s.is_front and arm.side == SideRig.NEAR and _s.v[SidePose.ACROSS] > 0.5)
 
 
 func _paint_arm_behind(arm: SideBrawlerArm) -> void:
@@ -135,6 +141,9 @@ func _paint_arm_behind(arm: SideBrawlerArm) -> void:
 # Hands before the body throw a shadow on it, the further out the lower.
 func _paint_arm_ahead(arm: SideBrawlerArm, torso: SideBrawlerTorso) -> void:
 	const FAR_OUT: float = 10.0
+	if SidePropHand.is_mine(_s, arm.side):
+		_paint_arm_over_prop(arm)
+		return
 	var out := _s.depth[SideRig.WR + arm.side] - _s.depth[SideRig.NECK]
 	_brush.cast([torso.outline, torso.sash], [arm.get_fore()], Vector2(3.0 + clampf(out * 0.25, 0.0, 3.0), 2.4), clampf(out / FAR_OUT, 0.0, 1.0))
 	if arm.wrist.y - arm.elbow.y <= _RAISED:
@@ -148,6 +157,17 @@ func _paint_arm_ahead(arm: SideBrawlerArm, torso: SideBrawlerTorso) -> void:
 	_brush.canvas.push_clip(_get_strip(arm.elbow, -4.0, -2.0))
 	_brush.fill(arm.get_upper(), _s.colors[SidePalette.COAT if _s.look.outfit == SideLook.Outfit.WRAP else SidePalette.SKIN])
 	arm.tone_upper()
+	_brush.canvas.pop_clip(1)
+
+
+# Before a carried thing and the chest: open from the armpit down.
+func _paint_arm_over_prop(arm: SideBrawlerArm) -> void:
+	const ARMPIT: float = 8.0
+	if arm.wrist.y - arm.elbow.y <= _RAISED:
+		arm.paint_fore()
+		return
+	_brush.canvas.push_clip(_get_strip(arm.shoulder, ARMPIT, 90.0))
+	arm.paint_fore(true)
 	_brush.canvas.pop_clip(1)
 
 

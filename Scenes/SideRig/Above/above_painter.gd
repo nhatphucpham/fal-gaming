@@ -68,6 +68,7 @@ func _turn_shield(above: AboveSubject) -> void:
 
 func _paint_parts(above: AboveSubject) -> void:
 	const TIE: float = 0.4
+	const UNDER_ALL: float = -1000.0
 	const OVER_SLEEVE: float = 4.0
 	var s := above.s
 	var dress := AboveDress.new(above)
@@ -85,10 +86,17 @@ func _paint_parts(above: AboveSubject) -> void:
 		_add(dress.get_arm_depth(side), dress.paint_arm.bind(side))
 	_add(dress.get_skirt_depth(), dress.paint_skirt)
 	_add(trunk + TIE, dress.paint_trunk)
-	_add(maxf(head.get_depth(), trunk + 1.0) if above.solid.up.dot(above.view.out) > 0.0 else head.get_depth(), head.paint)
 	# Hair lies on the back: over it when that is turned to us.
 	var is_back_up := above.solid.ahead.dot(above.view.out) < 0.0
+	var over_trunk := maxf(head.get_depth(), trunk + 1.0) if above.solid.up.dot(above.view.out) > 0.0 else head.get_depth()
+	_add(over_trunk, head.paint)
+	if not s.look.accessories.is_empty():
+		_add(trunk + TIE * 1.8 if is_back_up else UNDER_ALL, SideCape.paint_above.bind(above))
+		_add(over_trunk - TIE, func() -> void: SideAccessoryPainter.paint_neck(_brush, s, above.get_neck_spots()))
 	_add(trunk + (TIE * 2.0 if is_back_up else -TIE), head.paint_fall)
+	if s.look.hairdo != null:
+		_add(over_trunk - TIE / 2.0, head.paint_side_falls.bind(false))
+		_add(over_trunk + TIE / 2.0, head.paint_side_falls.bind(true))
 	var has_weapon := gear.has_weapon() and not s.frame.is_weapon_free
 	if s.frame.is_weapon_free:
 		_add((above.get_depth(SideRig.TIP) + above.get_depth(SideRig.BUTT)) / 2.0, func() -> void: SideSpearPainter.paint(_brush, s))

@@ -43,7 +43,8 @@ static var _web_taker: JavaScriptObject
 
 
 ## Asks for a file and calls `take` with its text; not at all when given up.
-static func open(parent: Node, take: Callable) -> void:
+## The browser's button takes scripts only.
+static func open(parent: Node, take: Callable, patterns: PackedStringArray = PATTERNS) -> void:
 	if OS.has_feature("web"):
 		_web_taker = JavaScriptBridge.create_callback(func(arguments: Array) -> void:
 			if take.is_valid():
@@ -51,7 +52,7 @@ static func open(parent: Node, take: Callable) -> void:
 		JavaScriptBridge.get_interface("window").falemagTakeFile = _web_taker
 		JavaScriptBridge.eval("%s(%s, %s, %s)" % [OPEN_JS, JSON.stringify(parent.tr("STUDIO_IMPORT")), JSON.stringify(parent.tr("STUDIO_IMPORT_FILE")), JSON.stringify(parent.tr("STUDIO_BACK"))])
 		return
-	_show_dialog(parent, FileDialog.FILE_MODE_OPEN_FILE, "", PATTERNS, func(path: String) -> void: take.call(FileAccess.get_file_as_string(path)))
+	_show_dialog(parent, FileDialog.FILE_MODE_OPEN_FILE, "", patterns, func(path: String) -> void: take.call(FileAccess.get_file_as_string(path)))
 
 
 ## Hands `bytes` over as a file; `done` is called with true once it is

@@ -15,7 +15,7 @@ const _LENGTHS: Dictionary[int, float] = {SideShaft.TORCH: 37.0, SideShaft.WAND:
 const _LEVEL_CLIPS: Array[StringName] = [&"clip.roll", &"clip.jump", &"clip.child_trip"]
 const _LEVEL := Vector3(20.0, 70.0, 140.0)
 ## Both hands are needed: it is put away.
-const _WITHOUT_CLIPS: Array[StringName] = [&"clip.shoot", &"clip.pray", &"clip.elder_cry", &"clip.sweep", &"clip.read", &"clip.write", &"clip.fan", &"clip.drink", &"clip.eat", &"clip.thread"]
+const _WITHOUT_CLIPS: Array[StringName] = [&"clip.shoot", &"clip.pray", &"clip.elder_cry", &"clip.sweep", &"clip.write", &"clip.fan", &"clip.drink", &"clip.eat", &"clip.thread"]
 
 ## How it is held at rest: upper arm, forearm (degrees) and where it points.
 var rest := Vector3(72.0, 138.0, 194.0)
@@ -34,7 +34,7 @@ func _init(kind: int) -> void:
 
 ## Common clips know nothing of it: the near hand keeps it.
 func adapt(clip_id: StringName, keys: Array) -> Array:
-	if SideTorchClips.clips.has(clip_id) or SideWandClips.clips.has(clip_id) or _WITHOUT_CLIPS.has(clip_id) or keys.is_empty():
+	if SideTorchClips.clips.has(clip_id) or SideWandClips.clips.has(clip_id) or _WITHOUT_CLIPS.has(clip_id) or SideRestClips.needs_hands(clip_id) or keys.is_empty():
 		return keys
 	var held: Array = []
 	for key: Array in keys:

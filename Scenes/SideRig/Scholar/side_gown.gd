@@ -5,6 +5,7 @@ extends RefCounted
 ## that steps ahead always lifts the cloth with it.
 
 const TUNIC_LINKS: int = 6
+const JACKET_LINKS: int = 4
 ## Of the sash, from the front.
 const SASH_HALF: float = 7.4
 const _HEM: int = 13
@@ -43,6 +44,8 @@ func _init(brush: SideBrush, subject: SideSubject, legs: Array[SideScholarLeg]) 
 # Strands to edges: wider apart towards the hem, more so seen from the front.
 func _lay_edges() -> void:
 	var count := TUNIC_LINKS if _s.look.outfit == SideLook.Outfit.TUNIC else _s.strands[SideStrands.TAIL_F].size()
+	if _s.look.costume != null and _s.look.costume.cut == SideCostume.Cut.JACKET:
+		count = JACKET_LINKS
 	var face := _s.frame.face
 	var flat := absf(_s.frame.cosine)
 	for index: int in count:
@@ -72,7 +75,8 @@ func _cover_thigh(legs: Array[SideScholarLeg]) -> void:
 	var face := _s.frame.face
 	var lead := legs[0] if (legs[0].knee.x - legs[0].hip.x - legs[1].knee.x + legs[1].hip.x) * face > 0.0 else legs[1]
 	if _s.look.outfit == SideLook.Outfit.TUNIC:
-		_pieces.append(SideBrush.limb(lead.hip.lerp(lead.knee, 0.3), lead.hip.lerp(lead.knee, 0.6), 5.1, 4.9))
+		var down := Vector2(0.3, 0.6) if _front.size() > JACKET_LINKS else Vector2(0.05, 0.2)
+		_pieces.append(SideBrush.limb(lead.hip.lerp(lead.knee, down.x), lead.hip.lerp(lead.knee, down.y), 5.1, 4.9))
 		return
 	_pieces.append(SideBrush.limb(lead.hip.lerp(lead.knee, 0.4), lead.knee, 5.0, 4.5))
 	var apron := ShapeCanvas.smooth(PackedVector2Array([_front[0], lead.knee + Vector2(5.1 * face, 0.0), _front[-1]]), 8)
@@ -100,13 +104,17 @@ func paint() -> void:
 	for part: PackedVector2Array in area:
 		_brush.canvas.push_clip(part)
 		_paint_folds()
+		if _s.look.costume != null:
+			_brush.canvas.pop_clip(1)
+			continue
 		_brush.trim(_get_hem(1.1), _s.colors[SidePalette.TRIM], 4.0)
 		_brush.trim(_get_hem(3.6), _s.colors[SidePalette.TRIM_LIGHT], 0.6)
 		_brush.canvas.pop_clip(1)
 
 
 func _paint_folds() -> void:
-	var is_front_dark := _front[4].x < _back[4].x
+	var below := mini(4, _front.size() - 1)
+	var is_front_dark := _front[below].x < _back[below].x
 	var dark := _front_line if is_front_dark else _back_line
 	var lit := _back_line if is_front_dark else _front_line
 	var shade := dark.duplicate()
@@ -118,7 +126,7 @@ func _paint_folds() -> void:
 	_paint_fold(lit, dark, 0.42, Vector2(0.62, 0.96), _s.colors[SidePalette.COAT_DARK], 0.7)
 	if _s.is_back:
 		_brush.trim(_get_seam(0.5), _s.colors[SidePalette.COAT_DARK], 0.9)
-	elif _s.is_full:
+	elif _s.is_full and _s.look.costume == null:
 		_brush.trim(_get_seam(0.56), _s.colors[SidePalette.TRIM], 2.6)
 		_brush.trim(_get_seam(0.56), _s.colors[SidePalette.TRIM_LIGHT], 0.6)
 
@@ -141,9 +149,15 @@ func _get_seam(share: float) -> PackedVector2Array:
 	return out
 
 
+func paint_costume(torso: SideScholarTorso) -> void:
+	if _s.look.costume != null:
+		var cloth := area[0]
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso.outline, 1.7), SideClothChart.on_skirt(_s, cloth, _front_line, _back_line))
+
+
 ## A jade ring on a cord, hanging from the sash over the gown.
 func paint_jade() -> void:
-	if _s.is_back or _s.look.outfit != SideLook.Outfit.GOWN:
+	if _s.is_back or _s.look.outfit != SideLook.Outfit.GOWN or _s.look.costume != null:
 		return
 	var from := _get_place(0.3)
 	var ring := _get_place(1.5)

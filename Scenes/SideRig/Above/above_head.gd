@@ -27,6 +27,20 @@ const _BOB: Array[Vector2] = [Vector2(-58, -70), Vector2(-56, -10), Vector2(-50,
 ## What a hood or a guard of iron leaves open.
 const HOOD: Array[Vector2] = [Vector2(-70, -80), Vector2(-68, -10), Vector2(-52, 20), Vector2(0, 26), Vector2(52, 20), Vector2(68, -10), Vector2(70, -80)]
 
+const _BLUNT: Array[Vector2] = [Vector2(-70, -56), Vector2(-58, -30), Vector2(-54, 8), Vector2(-28, 11), Vector2(0, 12), Vector2(28, 11), Vector2(54, 8), Vector2(58, -30), Vector2(70, -56)]
+const _CURTAIN: Array[Vector2] = [Vector2(-56, -80), Vector2(-54, -10), Vector2(-44, 16), Vector2(-24, 34), Vector2(0, 48), Vector2(24, 34), Vector2(44, 16), Vector2(54, -10), Vector2(56, -80)]
+const _PARTED: Array[Vector2] = [Vector2(-112, -60), Vector2(-108, -16), Vector2(-84, -6), Vector2(-66, 14), Vector2(-34, 28), Vector2(0, 42), Vector2(34, 28), Vector2(66, 14), Vector2(84, -6), Vector2(108, -16), Vector2(112, -60)]
+const _SIDE_PART: Array[Vector2] = [Vector2(-112, -60), Vector2(-108, -14), Vector2(-84, -8), Vector2(-72, 16), Vector2(-52, 24), Vector2(-20, 30), Vector2(16, 34), Vector2(34, 46), Vector2(50, 28), Vector2(74, 16), Vector2(84, -8), Vector2(108, -14), Vector2(112, -60)]
+const _SHAVED_UP: Array[Vector2] = [Vector2(-112, -60), Vector2(-108, -14), Vector2(-92, 0), Vector2(-88, 40), Vector2(-60, 62), Vector2(0, 70), Vector2(60, 62), Vector2(88, 40), Vector2(92, 0), Vector2(108, -14), Vector2(112, -60)]
+const _CURLY: Array[Vector2] = [Vector2(-76, -82), Vector2(-70, -20), Vector2(-60, 10), Vector2(-30, 26), Vector2(0, 30), Vector2(30, 26), Vector2(60, 10), Vector2(70, -20), Vector2(76, -82)]
+const _AFRO: Array[Vector2] = [Vector2(-72, -86), Vector2(-68, -24), Vector2(-56, 14), Vector2(-28, 36), Vector2(0, 40), Vector2(28, 36), Vector2(56, 14), Vector2(68, -24), Vector2(72, -86)]
+const _HAIRLINES: Dictionary[SideHairCut.Kind, Array] = {
+	SideHairCut.Kind.FRINGE: _FRINGE, SideHairCut.Kind.SWEPT: _SWEPT, SideHairCut.Kind.MATTED: _SPIKY, SideHairCut.Kind.PIXIE: _SPIKY, SideHairCut.Kind.PARTED: _PARTED, SideHairCut.Kind.BLUNT: _BLUNT,
+	SideHairCut.Kind.CURTAIN: _CURTAIN, SideHairCut.Kind.SIDE_PART: _SIDE_PART, SideHairCut.Kind.QUEUE: _SHAVED_UP, SideHairCut.Kind.CURLY: _CURLY, SideHairCut.Kind.AFRO: _AFRO,
+}
+## How far a mass of curls stands off the skull, and how wide a curl is.
+const _CURLS: Dictionary[SideHairCut.Kind, Vector2] = {SideHairCut.Kind.CURLY: Vector2(1.24, 3.7), SideHairCut.Kind.AFRO: Vector2(1.52, 3.0)}
+
 const _CLOSE: Array[SideLook.Hair] = [SideLook.Hair.CROPPED, SideLook.Hair.SHORT]
 const _HANGING: Array[SideLook.Hair] = [SideLook.Hair.LONG, SideLook.Hair.HALF_UP, SideLook.Hair.PONYTAIL]
 
@@ -40,6 +54,9 @@ var _is_bald: bool
 var _is_man: bool
 ## The hair is one short mass, wider than the skull.
 var _is_bob: bool
+var _hairdo: SideHairdo
+## How the hairdo is cut.
+var _cut: SideHairCut.Kind
 
 
 func _init(subject: AboveSubject) -> void:
@@ -51,6 +68,10 @@ func _init(subject: AboveSubject) -> void:
 	var kind := _s.frame.body.head
 	_is_man = kind == SideBody.Head.MAN
 	_is_bald = _s.look.hair == SideLook.Hair.SHAVED or _s.look.hair == SideLook.Hair.TUFT
+	_hairdo = _s.look.hairdo
+	if _hairdo != null:
+		_cut = _hairdo.get_kind(SideHead.get_tied_cut(kind), _has_covering_hat())
+		_is_bald = _cut == SideHairCut.Kind.BALD
 	_is_bob = _s.look.hair == SideLook.Hair.SHORT and not _is_man and kind != SideBody.Head.SCHOLAR
 
 
@@ -63,13 +84,18 @@ func paint() -> void:
 		_face = SideHeads.make(_brush, _s).expression
 	var hat := AboveHat.new(_a, self)
 	hat.paint_under()
+	_paint_hairdo(false)
+	_paint_pins(false)
 	_paint_skin()
 	if not _s.is_plain:
 		_paint_face()
 	if _s.look.has_beard or _s.look.has_long_beard:
 		_paint_beard()
+	SideAccessoryPainter.paint_face(_brush, _s, _get_face_lines)
 	if not SideHat.hides_hair(_s.look.hat):
 		_paint_hair()
+	_paint_hairdo(true)
+	_paint_pins(true)
 	hat.paint()
 
 
@@ -140,7 +166,7 @@ func _paint_skin() -> void:
 	_brush.add(head, skin)
 	_brush.flush(_LINE)
 	_a.shade(head, _s.colors[SidePalette.SKIN_DARK], Vector2(2.4, -2.2))
-	if not SideHat.hides_hair(_s.look.hat) and not _is_bob:
+	if not SideHat.hides_hair(_s.look.hat) and not _is_bob and not (_hairdo != null and SideHairCut.get_cut(_cut).covers_ears):
 		for side: float in [-1.0, 1.0]:
 			if (_place.basis.z * side).dot(_view.out) > 0.1:
 				var ear := ball(Vector3(-2.6, -10.2, 9.4 * side), Vector3(2.3, 3.1, 1.3))
@@ -169,10 +195,11 @@ func _trim_face(line: PackedVector2Array, color: Color, width: float) -> void:
 
 func _paint_blush() -> void:
 	const FAINT: float = 0.16
+	var red := _face.blush if SideRace.has_fur(_s.look.race) else maxf(_face.blush, _s.face.flush)
 	for side: float in [-1.0, 1.0]:
 		var cheek := wrap_face(SideBrush.ellipse(Vector2(5.4 * side, -7.4), Vector2(2.0, 1.3), 0.0, 10))
 		if not cheek.is_empty():
-			_brush.fill(cheek, Color(SidePalette.BLUSH, minf(FAINT + 0.5 * _face.blush, 0.6)))
+			_brush.fill(cheek, Color(SidePalette.BLUSH, minf(FAINT + 0.5 * red, 0.6)))
 
 
 func _paint_eye(side: float) -> void:
@@ -266,7 +293,57 @@ func _get_beard_lead() -> Vector3:
 	return Vector3(0.0, 0.0, 1.0) * 8.0 * _s.frame.sine
 
 
+## Its places as SideSpots, for what is worn on it.
+func get_spots() -> SideSpots:
+	var to_viewer := Vector3(_place.basis.x.dot(_view.out), _place.basis.y.dot(_view.out), _place.basis.z.dot(_view.out)) / _place.basis.x.length()
+	var spots := SideSpots.new(project, to_viewer, _place.basis.x.length() * _view.get_size(_place * SKULL_AT), SKULL_AT)
+	# What lies round the top is seen all round.
+	spots.over = -4.0
+	return spots
+
+
+func _paint_pins(is_over: bool) -> void:
+	if not _s.look.accessories.is_empty():
+		var has_ears := not SideHat.hides_hair(_s.look.hat) and not _is_bob and not (_hairdo != null and SideHairCut.get_cut(_cut).covers_ears)
+		SideAccessoryPainter.paint_pins(_brush, _s, get_spots(), is_over, _has_covering_hat(), has_ears, _CURLS[_cut].x if _has_curls() else 1.0)
+
+
+# From above the front's lines go round the whole face, the profile's are
+# not needed.
+func _get_face_lines(front: String, _side: String) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if front == "":
+		return out
+	var skull := SideSkull.get_skull(_s.frame.body.head)
+	# The near side is on the left of a painted front, and ahead of it here.
+	var bend := func(point: Vector2) -> Vector2: return skull.bend_front(point) * Vector2(-1.0, 1.0)
+	for part: PackedVector2Array in SideOutline.read_bent(front, bend):
+		var seen := wrap_face(part)
+		if not seen.is_empty():
+			out.append(seen)
+	return out
+
+
+func _has_curls() -> bool:
+	return _hairdo != null and _CURLS.has(_cut) and not SideHat.hides_hair(_s.look.hat)
+
+
+func _get_curls() -> PackedVector2Array:
+	return SideHairCut.curl_edge(ball(HAIR_AT, HAIR * _CURLS[_cut].x), _CURLS[_cut].y)
+
+
+func _paint_hairdo(is_over: bool) -> void:
+	if _has_curls() and not is_over:
+		_brush.draw(_get_curls(), _s.colors[SidePalette.HAIR].lerp(SidePalette.INK, 0.35))
+	if _hairdo != null and not _has_covering_hat():
+		_hairdo.paint_top(_brush, _s.colors, get_spots(), is_over)
+
+
 func _get_hairline() -> Array[Vector2]:
+	if _hairdo != null:
+		var line: Array[Vector2] = []
+		line.assign(_HAIRLINES.get(_cut, _SWEPT))
+		return line
 	if _is_bob:
 		return _BOB
 	if _is_man:
@@ -287,6 +364,9 @@ func _paint_hair() -> void:
 	var hair := _s.colors[SidePalette.HAIR]
 	var half := HAIR * (Vector3(1.05, 1.06, 1.1) if _is_bob else Vector3.ONE)
 	var cap := ball(HAIR_AT, half)
+	if _has_curls():
+		half = HAIR * _CURLS[_cut].x
+		cap = _get_curls()
 	if _is_bob:
 		cap = AboveView.join([cap, ball(Vector3(-2.6, -8.0, 0.0), Vector3(10.6, 8.0, 11.6))])
 	var line := _get_hairline()
@@ -390,18 +470,22 @@ func _paint_gloss(half: Vector3) -> void:
 		var eye := _get_eye_way(half)
 		if spots[0].dot(eye) > 0.15 and spots[2].dot(eye) > 0.15:
 			_brush.trim(ShapeCanvas.smooth(wrap_round(spots, HAIR_AT, half), 4), light, 1.2)
-	if _s.frame.body.head == SideBody.Head.WOMAN and _s.look.hair != SideLook.Hair.BUN:
+	if _s.frame.body.head == SideBody.Head.WOMAN and _s.look.hair != SideLook.Hair.BUN and _hairdo == null:
 		var parting := PackedVector3Array([on_ball(Vector2(-4, 44)), on_ball(Vector2(-4, 70)), on_ball(Vector2(180, 80))])
 		_brush.trim(wrap_round(parting, HAIR_AT, half), _s.colors[SidePalette.HAIR].lerp(SidePalette.INK, 0.5), 1.0)
 
 
 func _has_covering_hat() -> bool:
-	return _s.look.hat != SideLook.Hat.NONE and _s.look.hat != SideLook.Hat.CROWN
+	return not SideHat.is_bare_topped(_s.look.hat)
 
 
 func _paint_knots() -> void:
 	if _has_covering_hat():
 		return
+	if _hairdo != null:
+		return
+	if _s.look.has_flower:
+		_paint_flower(Vector3(2.0, -19.0, 9.6))
 	var kind := _s.frame.body.head
 	match _s.look.hair:
 		SideLook.Hair.BUNS:
@@ -418,8 +502,6 @@ func _paint_knots() -> void:
 				_paint_knot(Vector3(-7.6, -23.6, 0.0), 3.9, SidePalette.GOLD)
 			elif kind != SideBody.Head.CHILD:
 				_paint_knot(Vector3(-4.6, -26.0, 0.0), 4.2, SidePalette.RIBBON)
-	if _s.look.has_flower:
-		_paint_flower(Vector3(2.0, -19.0, 9.6))
 
 
 # Bound at its root, with a pin through it.
@@ -462,6 +544,7 @@ func _paint_tuft() -> void:
 
 ## What falls down the back: hair, and the ribbons that tie it.
 func paint_fall() -> void:
+	_paint_hairdo_falls(func(root: Vector3) -> bool: return root.z == 0.0)
 	if _is_bald or SideHat.hides_hair(_s.look.hat) and not _s.has_low_tail:
 		return
 	if _s.look.hair in _HANGING and _s.strands[SideStrands.HAIR].size() > 1:
@@ -470,11 +553,41 @@ func paint_fall() -> void:
 		var half := 3.6 if is_tail else (6.2 if is_woman else 4.8)
 		var chain := _hang(SideStrands.HAIR, 0.0)
 		_paint_mass(chain, half)
+	if _s.look.body == SideBodies.Kind.OLD_WOMAN:
+		# She ties her knot with a pin.
+		return
 	for strand: int in [SideStrands.RIBBON_A, SideStrands.RIBBON_B]:
 		if _s.strands[strand].size() > 1 and not _s.is_plain:
 			var line := _view.project_all(_hang(strand, 2.4 if strand == SideStrands.RIBBON_A else -2.4))
 			var wide := func(_t: float) -> float: return 1.5
 			_brush.draw(SideBrush.band(line, wide, wide).get_outline(), _s.colors[SidePalette.RIBBON], 2.2)
+
+
+## Of a hairdo, what falls beside the face: from this side of the head, or
+## from behind it.
+func paint_side_falls(is_over: bool) -> void:
+	const LEAD: float = 2.0
+	var spots := get_spots()
+	_paint_hairdo_falls(func(root: Vector3) -> bool: return root.z != 0.0 and (spots.get_lead(root) > LEAD) == is_over)
+
+
+# `is_wanted`: func(root: Vector3) -> bool.
+func _paint_hairdo_falls(is_wanted: Callable) -> void:
+	var cord := _s.strands[SideStrands.HAIR]
+	if _hairdo == null or cord.size() < 2:
+		return
+	for fall: SideHairdo.Fall in _hairdo.falls:
+		if not is_wanted.call(fall.root):
+			continue
+		var from := _place * fall.root - _a.solid.lift(cord[0], 0.0)
+		var chain := PackedVector3Array()
+		for index: int in cord.size():
+			var t := float(index) / (cord.size() - 1)
+			chain.append(_a.solid.lift(cord[index], 0.0) + from + _a.solid.ahead * fall.ahead * smoothstep(0.0, 0.45, t))
+		if fall.kind == SideHairdo.Fall.Kind.MASS:
+			_paint_mass(chain, fall.half * 1.45)
+		else:
+			SideHairdo.paint_fall(_brush, _s.colors, _view.project_all(chain), fall)
 
 
 # A chain drawn beside the figure, in space. Seen from before or behind it

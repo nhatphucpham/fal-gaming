@@ -32,7 +32,8 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideBladeClips` (the swordsman's cuts), `SideRangedClips` (shots with a bow),
   `SideTorchClips`, `SideWandClips`, `SideStaffClips`,
   `SideShieldClips` (sword or spear beside a shield), `SideStudyClips` with
-  `SideWriting` (reading, writing, tea), `SideChildClips` (a child's, open
+  `SideWriting` (writing, tea), `SideRestClips` (reading, a table to sit at,
+  a meal, both knees), `SideChildClips` (a child's, open
   to all), `SideStoutClips`, `SidePauperClips`, `SideCaneClips` and
   `SideLifeClips` (sitting, daily life, old people's gestures) (the clips), `SideGait`, `SideFighterGait`,
   `SideScholarGait`, `SideChildGait`, `SideStoutGait`, `SidePauperGait` and `SideElderGait` (walk, run, sprint;
@@ -65,12 +66,13 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   `SideCouchPainter` for the hand on a level spear beside it. All draw through
   `SideBrush`; `SideTraces` adds
   ground shade, sword trail and wind.
-- Things and effects: `SideProps` (book, fan, brush, cup, sheet in the
-  near hand; the stick and pinwheel of `SideToys`, which also draws a flower
+- Things and effects: `SideProps` (fan, brush, cup, sheet in the
+  near hand; the book and the letter that are read by `SideReading`; rice,
+  chopsticks and dishes by `SideMeal`; the stick and pinwheel of `SideToys`, which also draws a flower
   on the ground; bowl and bun by
   `SideFood`; leaf fan, incense, betel, needle and handkerchief by
-  `SideHousewares`) with `SideFurniture` (desk, tea table, stool) and
-  `SideBench`; `Fx/`:
+  `SideHousewares`) with `SideFurniture` (desk, tea table, stool),
+  `SideBoard` (the table to sit at, turned with the view) and `SideBench`; `Fx/`:
   `SideFxPlayer` starts what the keys ask for, `SideFx` is one effect and
   the table of kinds, painted by `SidePuffFx`, `SideGlintFx`, `SideStoneFx`,
   `SideStoneFist` (both from `SideStone`), `SideMagicFx` (flash, gathering
@@ -102,6 +104,33 @@ a headband too (`SideHeadband`).
 | `PAUPER` | `RAGS` (torn and patched), `HOMESPUN` (the same clothes whole), `GOWN`, `TUNIC` | `TOPKNOT`, `CROPPED`, `LONG`, `SHAVED` |
 | `OLD_MAN` | `ELDER_COAT` (short), `ELDER_LONG_COAT` | `TOPKNOT`, `SHAVED`; a beard unless told otherwise |
 | `OLD_WOMAN` | the same, in her own colours (`SideElderColors`) | `BUN` |
+
+Three more things go with any body, each a table of data drawn by one
+painter, so a new one needs no drawing for each body or view:
+
+- A costume (`SideCostume`, all in `SideCostumes`): áo dài, a suit, a tracksuit.
+  It names a cut (`LONG`, `KNEE`, `JACKET`, `SHIRT`, `SKIRT`), which picks the outfit of
+  that body from the table above, the colours, and what is drawn on the plain
+  cloth. A dress paints its cloth without its own trim when
+  `SideLook.costume` is set and calls `SideCostumePainter.paint`. The details
+  (`SideTrims`: collars, buttons, hems, a badge) are put at places of a
+  `SideClothChart`: how far down the cloth and how many degrees round the body.
+  The chart knows where that is seen, from any side and from above. `fits` says
+  whom nobody has cut it for: the strong man only has the `JACKET` ones.
+  An emperor's robe is drawn with `SideCourtTrims`; `go_with` names the hat a
+  man wears with a costume when the script names none.
+  Two of them show skin: `has_bare_chest` (grown men) and `has_bare_legs` (grown
+  women, below a short skirt that stays one closed cloth; lying down it is
+  `SideSkirt.lay` round both thighs). `flared` makes the hem of one stand out and
+  dyes the shorts under it: a skirt with a blouse has a waistband, a dress in one
+  piece has none and flares more. `SideLook.show_skin` then gives the coat
+  or the trousers the wearer's own skin colour. A body's own clothes of the
+  same name, the strong man's `BARE_CHEST`, win over the costume.
+- A hairdo (`SideHairdo`: braids, buns, tails, curls): one of the cuts, with
+  knots, ropes and falls at places on the head. Falls that swing are strands.
+- What is worn (`SideAccessory`), one in each place: `face`, `pin`, `ear`,
+  `neck`, `back`. `SideAccessoryPainter` draws it by `SideSpots`, which turns a
+  place on the head into one in the picture for every view; a cape is `SideCape`'s.
 
 All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
 `BROOM`, `BOW`, `STAFF` (a mage's), `TORCH`, `WAND` and the four with a shield
@@ -296,13 +325,36 @@ The pose's `prop` puts a thing in the near hand, along the line a blade
 would have; `use` opens, tips or turns it. `table` and `set` bring the
 furniture, made to the body's measure. A hand key `{"at": point}` is a place on
 that furniture, so every body writes on the paper. A figure with a spear
-keeps the spear; a cane is put aside.
+keeps the spear; a cane is put aside. For the clips of
+`SideRestClips.needs_hands` every weapon is: shafts stand behind their owner
+(`loose`), a shield goes on the back and the sword away.
 
 Other places for a hand: `{"hip": point}`, `{"knee": point}` and
-`{"head": point}`, each from that part of the body, whatever its size.
+`{"head": point}`, each from that part of the body, whatever its size;
+`{"lips": point}` is as far from the lips as the arm is long, and keeps the
+arm folded.
 `Table.BENCH` is a bench while `set` goes to 1, and gets a table with a
-teapot as it goes on to 2. Gestures of `SideGestures.SEATED` can be made
-there (`SideMotion.Posture`).
+teapot as it goes on to 2. `Table.BOARD` is a table with a stool; from 1 to
+2 a meal is laid on it.
+
+### Low down: knees, bench, table
+
+`SideMotion.Posture` says how low a figure is, and `SideGestures._LOW` what
+that means, a row each: hip and feet, the clips that take it there, the
+gestures that can be made there, the clip it rests in, the one that gets it
+up, and what it plays instead of another clip (a meal at the table is not the
+bun eaten on the ground). `SidePuppet` keeps the posture until a clip that
+does not belong there, and `act.rise` takes the posture's own way up. A new
+posture is a row there.
+
+### Reading
+
+A book or a letter lies in both hands and `SideReading.get_page` turns it:
+square to the line from the reader's eyes to the page, top edge up, never
+flatter than `_STEEPEST`. It is worked out from the pose, so no clip and no
+body can turn it away. The pose's `watch` (0..1) sends the eyes to the page,
+or to what the near hand holds, and lowers the lid; from the front the hands
+come together to its two edges.
 
 A prop of the store that a script gives to somebody is `SideMotion.carried`
 (`SideCarried`), whatever clip plays: it bends the arms that hold it and is
@@ -352,7 +404,7 @@ faces while someone speaks.
 | Member | Kind | Description |
 | --- | --- | --- |
 | `SideFigure.new(look)` | node | `motion`, `look`, `face`; draws only on `refresh()` |
-| `SideMotion.play(id, keeps_facing := true, posture := STANDING)` | method | Eases into a clip; with `false` it turns to the side first; `posture`: made on the knees or on a bench |
+| `SideMotion.play(id, keeps_facing := true, posture := STANDING)` | method | Eases into a clip; with `false` it turns to the side first; `posture`: made on the knees, on a bench or at a table |
 | `SideMotion.go(gait)` | method | `travel` (rig units) drives the feet, so a standing foot never slides |
 | `SideMotion.step(seconds)` | method | The only source of time |
 | `SideMotion.view_aim` | property | From where the figure is seen, in degrees beside its own pose: 90 from before, -90 from behind. Walking and running then use the clips drawn for those views; hair and cloth hang still at once |
@@ -374,6 +426,7 @@ them finer:
 | Outline (`ink`, `flush`, `draw`) | A quarter as wide (`WEIGHT`), never finer than `LEAST_PX` pixels of the picture, so that small and far figures keep it |
 | Ink under a coloured line | `line_around(points, core, edge)`: the colour's `core` stays, only the `edge` beside it thins |
 | A fine line of its own: lids, mouth, folds | Half as wide, or faces would fade |
+| An ink seam inside the clothes (`seam`) | As fine as the outline shows |
 | A coloured band | As given |
 
 What starts a drawing (`SideFigure`, `CreatureFigure`, `PropPiece`) first
@@ -387,7 +440,11 @@ nothing hides a corner: give outlines enough points (`SideBrush.curve`,
 | New | Where |
 | --- | --- |
 | A character of a type there is | nothing: a `SideLook` with its colours, or the traits of a screenplay |
-| An outfit | an entry in `SideLook.Outfit`, its colours in `SidePalette`, its painter in `SideDress.get_dress`, its word in a `SideWardrobe` |
+| An outfit with a shape of its own | an entry in `SideLook.Outfit`, its colours in `SidePalette`, its painter in `SideDress.get_dress`, its word in a `SideWardrobe` |
+| A costume | an entry in `SideCostumes.make_all`, a word in the vocabulary's `builds`, a place in the lists of `ScreenplayDresses` |
+| A hairdo | an entry in `SideHairdo._make_all`, a word in `hairs` |
+| Something worn | an entry in `SideAccessory._make_all`, a word in `accessories` |
+| A hat drawn for all views at once | an entry in `SideLook.Hat` and `SideTurnedHat._make_all`, its word in `SideCasting.HATS` |
 | Hair | an entry in `SideLook.Hair`, a `SideHairCut.Kind` with its lines and the head's `_CUTS`, its loose strands in `SideCords`, its word in a `SideWardrobe` |
 | A head | a `SideHead` in `Head/`, a `SideBody.Head` entry and its line in `SideHeads` |
 | A hat | an entry in `SideLook.Hat`, its outline in `SideHatLines` and painter in `SideHat`, its word in `SideCasting.HATS` |
@@ -396,6 +453,8 @@ nothing hides a corner: give outlines enough points (`SideBrush.curve`,
 | A move | a key list in one of the clip files and, for scripts, an entry in `SideMoves` |
 | An effect | a row in `SideFx`'s table and a function that paints it, its name in a key's `fx` |
 | A thing to hold | an entry in `SideProps.Held` and its painter, `prop` in a clip |
+| Something to read | an entry in `SideProps.Held`, its size and painter in `SideReading` |
+| A dish on the table | a row in `SideMeal.DISHES` |
 | A shaft that is no spear | a constant in `SideShaft`, a `SideCane` of its own |
 | Something that shines | a constant in `SideShaft` after `STAFF`, a `SideRod` or `SideStaff` of its own, its shape in `SideRodPainter`, its light in `SideLight` |
 | Another type | an entry in `SideBodies` with its measures and gait, a head and a dress, a `SideWardrobe` under its body word |
@@ -427,6 +486,12 @@ size.
 
 `Tests/side_shield_test.gd`: a shield's rules above, for every body with
 every weapon that goes with one.
+
+`Tests/side_rest_test.gd`: for every body with every weapon, a page that
+faces the eyes and eyes that look at it, chopsticks that come to the lips
+and never stand in the rice, folded arms,
+hands that are free for both, loops without a jump of the furniture,
+postures that last and the words for all of it.
 
 `Tests/side_stout_test.gd`: the words that dress a stout man, his clothes and
 hats in every view, a belly that swings and comes to rest, a raised arm that

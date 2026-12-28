@@ -14,12 +14,16 @@ A character's weapon is not a prop: it belongs to the
 
 - Layer: presentation, `Scenes/Props/`.
 - `PropCatalog`: the registry, one row per prop. `PropInstruments`,
-  `PropHousewares`, `PropPapers` and `PropYard` draw them with a `SideBrush`;
+  `PropHousewares`, `PropMeal`, `PropPapers` and `PropYard` draw them with a
+  `SideBrush`; the table, stool and dishes of `PropMeal` are those of the side
+  rig (`SideBoard`, `SideMeal`), drawn there once;
   `PropLook` is what a drawing may differ in (colour, time, whether it is seen
   from above).
 - `PropPiece`: one prop on the stage, standing, held or on its way from one to
   the other. `PropGlow`: the light of a lamp. `PropKeeper`: all pieces of the
   scene, behind and in front of the characters.
+- `PropPack`, `PropPackReader`, `PropPackShelf`: props that come as files, see
+  [Props from files](prop_packs.md).
 - `Scenes/SideRig/side_carried.gd` (`SideCarried`): the prop a figure holds;
   bends its arms round it and paints it between them.
 - Depends on: [Side rig](side_rig.md), [Stage](stage.md) (`StageLens`,
@@ -33,7 +37,10 @@ A character's weapon is not a prop: it belongs to the
 - Held: `hold.hand` in one hand, `hold.hug` in the arms, `hold.back` over the
   shoulder. The hand that has a weapon keeps it, the prop goes to the other
   one; during a gesture the far arm keeps what is hugged. One prop per
-  character: a new one takes the old one's place.
+  character: a new one takes the old one's place. While that hand has a book
+  or a bowl of the rig's own ("đọc sách", "ăn cơm"), the prop is out of sight.
+- Opened and shut (`way.open`, `way.shut`): over its row's `open_seconds`, at
+  once when the scene begins so. Only props from files open so far.
 - On another prop: at the height of its row's `top`.
 - Order: scenery, then what lies flat, then the rest, all behind the cast;
   what is changing hands is in front.
@@ -53,6 +60,9 @@ A character's weapon is not a prop: it belongs to the
 | `StagePuppet.carry(carried)` | method | Null for nothing |
 
 ## How to extend
+
+A prop that the app need not ship is a file, no code: see
+[Props from files](prop_packs.md).
 
 A prop needed by one film goes into this store, not into that film:
 
@@ -75,6 +85,8 @@ putting, handing over, taking away, scene changes and close-ups.
 
 - Animals and riders hold nothing.
 - A character holds one prop at a time.
+- Nobody sits down on a prop: "ngồi vào bàn" and "ăn cơm" bring their own
+  table and stool, so a film needs no `bàn ăn` there.
 - A prop does nothing by itself: a vase that breaks is a vase taken away and
   shards put down.
 - Props are not dragged on the stage in the studio; their place is a field of

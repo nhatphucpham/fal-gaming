@@ -40,7 +40,7 @@ func _init(brush: SideBrush, subject: SideSubject, side: int, depth: float) -> v
 	_ankle = _s.joint(SideRig.AN, side)
 	_toe = _s.joint(SideRig.TOE, side)
 	_sole = _s.joint(SideRig.SOLE, side)
-	_is_bare = _s.look.outfit == SideLook.Outfit.CHILD_SHIRT
+	_is_bare = _s.look.outfit == SideLook.Outfit.CHILD_SHIRT and _s.look.costume == null
 	_cut_trousers()
 
 

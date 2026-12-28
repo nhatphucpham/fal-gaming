@@ -91,6 +91,11 @@ func _paint_over() -> void:
 		SideStoutHat.paint_cloth(self)
 
 
+func _paint_cloth() -> void:
+	if _s.look.has_headband and not _hides_top():
+		SideStoutHat.paint_cloth(self)
+
+
 func _paint_crown() -> void:
 	_streak("M-5.4-19.8Q0-22.8 5.4-20.2" if view == View.FRONT else "M-6-20.4Q-2-22.6 3-21.6", _s.colors[SidePalette.SKIN_LIGHT], 1.3)
 	for x: float in _MARKS[view]:

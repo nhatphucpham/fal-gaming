@@ -99,9 +99,13 @@ func paint() -> void:
 func _paint_front() -> void:
 	if _s.is_back:
 		_paint_back()
+		if _s.look.costume != null:
+			SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, outline, 1.8))
 		return
 	_brush.canvas.push_clip(outline)
-	if _is_sleeved:
+	if _s.look.costume != null:
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, outline, 1.8))
+	elif _is_sleeved:
 		_paint_collar()
 	else:
 		_paint_muscles()

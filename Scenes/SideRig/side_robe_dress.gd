@@ -28,11 +28,15 @@ func _paint_side() -> void:
 		SideClothPainter.paint_hair(_brush, s)
 	SideLegPainter.paint(_brush, s, s.far, true)
 	SideLegPainter.paint(_brush, s, s.near, false)
+	var robe := SideClothPainter.cut_robe(s) if s.has_skirt else null
+	if s.has_bare_legs:
+		_brush.cast([SideLegPainter.get_bare_shape(s, s.near)], [robe.outline], Vector2(0.8, 2.6), 0.6)
 	var torso := SideTorsoPainter.new(_brush, s)
 	torso.paint(PackedVector2Array())
-	if s.has_skirt:
-		SideClothPainter.paint_robe(_brush, s, SideClothPainter.cut_robe(s))
+	if robe != null:
+		SideClothPainter.paint_robe(_brush, s, robe)
 	torso.paint_front()
+	torso.paint_costume(robe)
 	torso.paint_sash()
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
@@ -115,6 +119,7 @@ func _paint_full() -> void:
 	if robe != null:
 		SideClothPainter.paint_robe(_brush, s, robe)
 	torso.paint_front()
+	torso.paint_costume(robe)
 	torso.paint_sash()
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	_cast_on_body(torso.outline, skirt)
@@ -123,17 +128,30 @@ func _paint_full() -> void:
 	elif s.has_scabbard:
 		_paint_scabbard_behind()
 	if s.is_front:
+		SideProps.paint_before_arms(_brush, s)
 		_paint_upright_spear()
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
-		if _is_ahead(side) and not _is_raised(side) and (s.is_front or side == SideRig.NEAR or not s.has_scabbard):
+		if s.is_front and SidePropHand.is_mine(s, side):
+			_paint_arm_over_prop(side)
+		elif _is_ahead(side) and not _is_raised(side) and (s.is_front or side == SideRig.NEAR or not s.has_scabbard):
 			_brush.cast([SideBrush.limb(s.joint(SideRig.SH, side), s.joint(SideRig.EL, side), 2.9, 2.45)], SideArmPainter.get_fore_shapes(s, side), Vector2(1.8, 1.8), 1.0)
 			_paint_fore(side)
 	SideHeads.paint(_brush, s)
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
-		if _is_raised(side) and _is_ahead(side):
+		if _is_raised(side) and _is_ahead(side) and not SidePropHand.is_mine(s, side):
 			_paint_fore(side)
 	if s.is_back:
 		SideClothPainter.paint_hair(_brush, s)
+
+
+# Before a carried thing and the chest: the whole arm, from the armpit down.
+func _paint_arm_over_prop(side: int) -> void:
+	const ARMPIT: float = 5.0
+	const FAR_OFF: float = 90.0
+	var top := _s.joint(SideRig.SH, side) + Vector2(0.0, ARMPIT)
+	_brush.canvas.push_clip(PackedVector2Array([top + Vector2(-FAR_OFF, 0.0), top + Vector2(FAR_OFF, 0.0), top + Vector2(FAR_OFF, FAR_OFF), top + Vector2(-FAR_OFF, FAR_OFF)]))
+	SideArmPainter.paint(_brush, _s, side, false)
+	_brush.canvas.pop_clip(1)
 
 
 # How far the hand is nearer to us than the elbow.
@@ -172,7 +190,7 @@ func _paint_arm_behind(side: int) -> void:
 
 # Hands held out before the body shade it, the further out the lower.
 func _cast_on_body(torso: PackedVector2Array, skirt: PackedVector2Array) -> void:
-	if _s.is_plain:
+	if _s.is_plain or _s.has_bare_chest:
 		return
 	var body: Array[PackedVector2Array] = [torso]
 	if not skirt.is_empty():

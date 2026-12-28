@@ -85,6 +85,8 @@ func _paint_bare(forearm: SideChildTube) -> void:
 
 
 func _add_hand(skin: Color, thumb_side: float) -> void:
+	if SidePropHand.is_mine(_s, _side):
+		return
 	if _s.v[SidePose.OPEN + _side] < 0.5:
 		_brush.add(SideBrush.limb(_wrist, _hand, 1.5, 1.85), skin)
 		return

@@ -34,6 +34,12 @@ static func outline(width: float) -> float:
 	return width * share
 
 
+## Of an ink line inside a shape: no bolder than the outline round it, of
+## which only half shows.
+static func seam(width: float) -> float:
+	return width * minf(1.0, share * 1.5)
+
+
 ## Of an ink line under a coloured one `core` wide, `edge` wider in all.
 static func around(core: float, edge: float) -> float:
 	return core + edge * share

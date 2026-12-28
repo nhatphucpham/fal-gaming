@@ -83,7 +83,9 @@ func _paint_below() -> SideGown:
 
 func _finish_waist(gown: SideGown, torso: SideScholarTorso) -> void:
 	_brush.cast(gown.area, [torso.sash], Vector2(0.8, 2.2), 0.6)
-	torso.paint_sash()
+	gown.paint_costume(torso)
+	if _s.has_sash:
+		torso.paint_sash()
 	SideArmorPainter.paint_chest(_brush, _s, torso.outline)
 	gown.paint_jade()
 
@@ -108,7 +110,8 @@ func _paint_full() -> void:
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	else:
-		torso.paint_knot()
+		if s.has_sash:
+			torso.paint_knot()
 		_paint_arms_ahead(arms, torso)
 		SideGearPainter.paint_scabbard_end(_brush, s)
 	SideHeads.paint(_brush, s)
@@ -116,6 +119,7 @@ func _paint_full() -> void:
 		SideHeads.paint_loose_hair(_brush, s)
 		_paint_front_ribbon()
 	if s.is_front:
+		SideProps.paint_before_arms(_brush, s)
 		_paint_upright_spear()
 		_paint_arms_ahead(arms, torso)
 

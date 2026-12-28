@@ -25,6 +25,7 @@ static func paint_ribbon(brush: SideBrush, s: SideSubject, strand: int) -> void:
 
 ## The hair that falls on the neck.
 static func paint(brush: SideBrush, s: SideSubject) -> void:
+	SideHeads.paint_hairdo_fall(brush, s)
 	var cut := get_cut(s.look.hair)
 	if cut != SideLook.Hair.BUNS and cut != SideLook.Hair.SHORT:
 		return

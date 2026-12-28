@@ -32,6 +32,9 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 @export var genders: Dictionary[String, StringName] = {}
 @export var hairs: Dictionary[String, StringName] = {}
 @export var hats: Dictionary[String, StringName] = {}
+## Worn besides clothes and a hat; the start of an id, `face`, `pin`, `ear`,
+## `neck` or `back`, is where. One goes in each place.
+@export var accessories: Dictionary[String, StringName] = {}
 @export var builds: Dictionary[String, StringName] = {}
 @export var voice_tones: Dictionary[String, StringName] = {}
 @export var colors: Dictionary[String, Color] = {}
@@ -89,6 +92,18 @@ func get_crowds() -> Dictionary[String, StringName]:
 	if _all_crowds.is_empty():
 		_all_crowds.assign(crowds.merged(beasts))
 	return _all_crowds
+
+
+## Words for a prop that is not one of the app's own.
+func add_prop(id: StringName, names: PackedStringArray) -> void:
+	for name: String in names:
+		props[name] = id
+
+
+func remove_prop(id: StringName) -> void:
+	for name: String in props.keys():
+		if props[name] == id:
+			props.erase(name)
 
 
 ## `text` lower-cased with its Vietnamese marks removed.

@@ -29,7 +29,7 @@ Khải chém Vân
 + Vân né đòn
 Vân chém liên hoàn Khải
 Hiệu ứng: vệt chém ở Khải
-Khải quỳ xuống
+Khải quỳ một gối
 Nhạc: tắt
 
 # Truth: one line that changes how the whole fight is seen.

@@ -34,7 +34,7 @@ const ON_HORSE: Array[StringName] = [&"act.voice", &"act.graze", &"act.trot", &"
 const NOT_ON_HORSE: Array[StringName] = [
 	&"act.roll", &"act.kneel", &"act.sit", &"act.jump", &"act.hop", &"act.spin", &"act.skip", &"act.trip", &"act.hide", &"act.draw", &"act.huddle", &"act.plead",
 	&"act.sweep", &"act.sneak", &"act.slam", &"act.sweep_staff", &"act.brace", &"act.write", &"act.drink", &"act.turn_back", &"act.turn_front", &"act.face_us", &"act.shy", &"act.back_ache", &"act.pinwheel",
-	&"act.knocked_back", &"act.collapse", &"act.wail",
+	&"act.knocked_back", &"act.collapse", &"act.wail", &"act.kneel_both", &"act.sit_table", &"act.dine",
 ]
 ## However an animal is hurt, it flinches.
 const _HURTS: Array[StringName] = [&"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.wounded"]
@@ -67,7 +67,7 @@ static func find_problem(actor: ScreenplayActor, action_id: StringName, phrase: 
 
 ## What an animal was given that only people wear, or "".
 static func find_dressing(actor: ScreenplayActor) -> String:
-	var has_clothes := actor.dress_id != &"" or actor.hat_id != &"" or actor.coat_color.a > 0.0 or actor.has_beads
+	var has_clothes := actor.dress_id != &"" or actor.hat_id != &"" or actor.coat_color.a > 0.0 or actor.has_beads or not actor.accessories.is_empty()
 	if has_clothes or actor.is_armed_by_script or actor.is_mounted():
 		return "%s là con vật nên không mặc đồ, cầm vũ khí hay cưỡi ngựa." % actor.name
 	var has_looks := actor.hair_id != &"" or actor.hair_color.a > 0.0 or actor.skin_color.a > 0.0 or actor.eye_color.a > 0.0 or actor.has_beard

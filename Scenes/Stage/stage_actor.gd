@@ -21,7 +21,7 @@ const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.kneel": &"mood.hurt", &"act.block": &"mood.resolve", &"act.bow": &"mood.cold", &"act.shoot": &"mood.cold", &"act.shy": &"mood.shy", &"act.think": &"mood.think",
 	&"act.wave": &"mood.happy", &"act.clap": &"mood.happy", &"act.skip": &"mood.happy", &"act.hop": &"mood.happy", &"act.spin": &"mood.happy",
 	&"act.draw": &"mood.happy", &"act.pinwheel": &"mood.happy", &"act.sulk": &"mood.angry", &"act.trip": &"mood.hurt", &"act.hide": &"mood.worry",
-	&"act.hungry": &"mood.tired", &"act.cough": &"mood.tired", &"act.shiver": &"mood.worry", &"act.beg": &"mood.sad", &"act.eat": &"mood.happy",
+	&"act.hungry": &"mood.tired", &"act.cough": &"mood.tired", &"act.shiver": &"mood.worry", &"act.beg": &"mood.sad", &"act.eat": &"mood.happy", &"act.dine": &"mood.happy",
 	&"act.huddle": &"mood.sad", &"act.plead": &"mood.worry", &"act.faint": &"mood.tired", &"act.thank": &"mood.moved",
 	&"act.bash": &"mood.angry", &"act.stab": &"mood.angry", &"act.parry": &"mood.resolve", &"act.brace": &"mood.resolve",
 	&"act.scold": &"mood.angry", &"act.tell": &"mood.happy", &"act.pounce": &"mood.angry",
@@ -29,6 +29,8 @@ const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.hit": &"mood.hurt", &"act.hit_face": &"mood.hurt", &"act.hit_belly": &"mood.hurt", &"act.hit_back": &"mood.hurt", &"act.knocked_back": &"mood.hurt", &"act.wounded": &"mood.hurt",
 	&"act.shock": &"mood.shock", &"act.gasp": &"mood.shock", &"act.collapse": &"mood.grief", &"act.grieve": &"mood.grief", &"act.clutch_head": &"mood.grief", &"act.wail": &"mood.grief",
 }
+## Whoever settles down to these is past the pain that went over the face.
+const SETTLED: Array[StringName] = [&"act.read", &"act.read_letter", &"act.sit_table"]
 
 ## Faces that only go with the voice, and what is left of them after it.
 const _AFTER_LINE: Dictionary[StringName, StringName] = {
@@ -135,6 +137,8 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 			_show_passing(mood_id)
 		else:
 			set_mood(mood_id)
+	elif SETTLED.has(cue.id) and _passing_sec > 0.0:
+		set_mood(_kept_mood)
 
 
 ## A walk that goes on in the next cue is as far as that one is old, so no

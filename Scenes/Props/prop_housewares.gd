@@ -18,6 +18,9 @@ const _COPPER := Color("b7793a")
 
 ## Woven of dyed straw, seen as it lies.
 static func paint_mat(brush: SideBrush, look: PropLook) -> void:
+	if look.is_held:
+		_paint_rolled_mat(brush, look)
+		return
 	const HALF := Vector2(52, 32)
 	const STRANDS: int = 34
 	var straw := look.get_color(_STRAW)
@@ -32,6 +35,41 @@ static func paint_mat(brush: SideBrush, look: PropLook) -> void:
 	for index: int in 5:
 		var x := (index - 2) * 18.0
 		brush.fill(look.lay(PackedVector2Array([Vector2(x - 5, 0), Vector2(x, -6), Vector2(x + 5, 0), Vector2(x, 6)])), Color(_BORDER, 0.5))
+
+
+# Tied with hemp in two places. The end that points to us shows how it is
+# rolled.
+static func _paint_rolled_mat(brush: SideBrush, look: PropLook) -> void:
+	const HALF: float = 32.0
+	const RADIUS: float = 6.0
+	var straw := look.get_color(_STRAW)
+	var seen := sqrt(maxf(1.0 - look.end * look.end, 0.0))
+	var half := HALF * seen
+	var bulge := RADIUS * absf(look.end)
+	var near := signf(look.end) if look.end != 0.0 else 1.0
+	var body := get_roll(half, bulge, RADIUS)
+	brush.draw(body, straw, 2.4)
+	brush.canvas.push_clip(body)
+	for index: int in 7:
+		var y := lerpf(-RADIUS, RADIUS, (index + 0.5) / 7.0)
+		brush.trim(PackedVector2Array([Vector2(-half - 6, y), Vector2(half + 6, y)]), straw.darkened(0.12), 0.4)
+	brush.fill(PackedVector2Array([Vector2(-half - 7, RADIUS * 0.35), Vector2(half + 7, RADIUS * 0.35), Vector2(half + 7, 7), Vector2(-half - 7, 7)]), Color(straw.darkened(0.35), 0.45))
+	for band: Array in [[0.93, 3.4, Color(_BORDER, 0.9)], [-0.93, 3.4, Color(_BORDER, 0.9)], [0.45, 1.3, _HEMP.darkened(0.35)], [-0.45, 1.3, _HEMP.darkened(0.35)]]:
+		var line := PackedVector2Array()
+		for step: int in 9:
+			var angle := -PI / 2.0 + PI * step / 8.0
+			line.append(Vector2(half * float(band[0]) + cos(angle) * bulge * near, sin(angle) * RADIUS))
+		brush.trim(line, band[2], float(band[1]) * maxf(seen, 0.3))
+	brush.canvas.pop_clip(1)
+	if bulge < 1.0:
+		return
+	var disc := SideBrush.ellipse(Vector2(half * near, 0), Vector2(bulge, RADIUS), 0.0, 24)
+	brush.draw(disc, _BORDER.lerp(straw, 0.35), 1.6)
+	var curl := PackedVector2Array()
+	for step: int in 40:
+		var way := step / 39.0
+		curl.append(Vector2(half * near, 0) + Vector2.from_angle(way * TAU * 2.6) * Vector2(bulge, RADIUS) * (0.12 + 0.8 * way))
+	brush.trim(curl, straw.darkened(0.45), 0.6)
 
 
 ## Blue glass, so what is behind shows a little; its foot and mouth are gilt.
@@ -53,6 +91,9 @@ static func paint_vase(brush: SideBrush, look: PropLook) -> void:
 
 ## What is left of the vase.
 static func paint_shards(brush: SideBrush, look: PropLook) -> void:
+	if look.is_held:
+		_paint_gathered_shards(brush, look)
+		return
 	const COUNT: int = 17
 	var glass := look.get_color(_GLASS)
 	var dice := RandomNumberGenerator.new()
@@ -71,6 +112,19 @@ static func paint_shards(brush: SideBrush, look: PropLook) -> void:
 	brush.draw(foot, glass, 2.2)
 	brush.fill(PackedVector2Array([Vector2(2.2, -2.2), Vector2(2.8, -6.4), Vector2(4.4, -2.2)]), Color(1, 1, 1, 0.6))
 	brush.draw(SideBrush.limb(Vector2(-5.6, -0.6), Vector2(5.0, -0.6), 0.9, 0.9), _GILT, 1.5)
+
+
+# The few that were picked up, heaped in two hands.
+static func _paint_gathered_shards(brush: SideBrush, look: PropLook) -> void:
+	var glass := look.get_color(_GLASS)
+	for shard: Array in [
+		[Vector2(-5.6, -1.2), Vector2(-1.6, -6.0), Vector2(-0.6, -0.6), 0.1], [Vector2(0.4, -0.8), Vector2(4.8, -5.4), Vector2(5.6, -0.6), 0.25],
+		[Vector2(-2.6, -0.8), Vector2(1.6, -8.4), Vector2(3.0, -1.4), 0.0], [Vector2(-4.4, 0.6), Vector2(-3.2, -3.4), Vector2(0.8, 0.4), 0.35], [Vector2(0.4, 0.6), Vector2(3.2, -3.6), Vector2(4.6, 0.6), 0.12],
+	]:
+		var points := PackedVector2Array([shard[0], shard[1], shard[2]])
+		brush.draw(points, Color(glass.lightened(shard[3]), 0.94), 1.7)
+		brush.trim(PackedVector2Array([points[0].lerp(points[1], 0.15), points[0].lerp(points[1], 0.85)]), Color(1, 1, 1, 0.85), 0.5)
+	brush.trim(PackedVector2Array([Vector2(-2.0, -3.4), Vector2(1.9, -3.8)]), _GILT, 0.8)
 
 
 ## A brass lamp for peanut oil: a dish on a foot, a hood of wire and a ring to
@@ -105,9 +159,23 @@ static func paint_leaf_bowl(brush: SideBrush, look: PropLook) -> void:
 	brush.trim(PackedVector2Array([Vector2(-6.4, -3.6), Vector2(6.4, -3.6)]), Color("4c78a4"), 0.8)
 
 
+## Outline of a roll that lies along x, `bulge` as wide as its round ends are
+## seen.
+static func get_roll(half: float, bulge: float, radius: float) -> PackedVector2Array:
+	var body := PackedVector2Array()
+	for side: float in [1.0, -1.0]:
+		for step: int in 13:
+			var angle := -PI / 2.0 + PI * step / 12.0
+			body.append(Vector2(half + cos(angle) * bulge, sin(angle) * radius) * side)
+	return body
+
+
 ## Five rolls of dried mugwort tied with hemp.
 static func paint_moxa(brush: SideBrush, look: PropLook) -> void:
 	var herb := look.get_color(_MOXA)
+	if look.is_held:
+		_paint_held_moxa(brush, look, herb)
+		return
 	for roll: Vector2 in [Vector2(-0.8, -5.9), Vector2(1.0, -5.6), Vector2(-1.2, -3.7), Vector2(0.9, -3.4), Vector2(0, -1.6)]:
 		var from := Vector2(-8.4 + roll.x, roll.y)
 		var to := Vector2(8.2 + roll.x, roll.y)
@@ -119,11 +187,43 @@ static func paint_moxa(brush: SideBrush, look: PropLook) -> void:
 	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(3.4, -7.2), Vector2(5.4, -9.4), Vector2(7.0, -7.8)]), 8), _HEMP, 0.8)
 
 
+# From any side: the rolls lie round each other, and the end that points to
+# us shows their cut.
+static func _paint_held_moxa(brush: SideBrush, look: PropLook, herb: Color) -> void:
+	const HALF: float = 8.4
+	const RADIUS: float = 1.5
+	const MIDDLE: float = -3.7
+	var seen := sqrt(maxf(1.0 - look.end * look.end, 0.0))
+	var bulge := RADIUS * absf(look.end)
+	var near := signf(look.end) if look.end != 0.0 else 1.0
+	# Beside each other, x away from us, and over each other; far ones first.
+	for roll: Vector2 in [Vector2(2.0, 0.4), Vector2(1.1, -2.0), Vector2(0.0, 2.0), Vector2(-1.2, -1.8), Vector2(-2.0, 0.6)]:
+		var at := Vector2(roll.x * look.end, MIDDLE + roll.y)
+		var stick := Transform2D(0.0, at) * get_roll(HALF * seen, bulge, RADIUS)
+		brush.draw(stick, herb, 1.5)
+		if seen > 0.3:
+			brush.trim(PackedVector2Array([at + Vector2(-HALF * seen + 1.0, -0.5), at + Vector2(HALF * seen - 1.0, -0.5)]), herb.lightened(0.25), 0.5)
+		if bulge > 0.25:
+			brush.fill(SideBrush.ellipse(at + Vector2(HALF * seen * near, 0), Vector2(bulge, RADIUS) * 0.72, 0.0, 12), herb.darkened(0.3))
+			brush.fill(SideBrush.ellipse(at + Vector2(HALF * seen * near, 0), Vector2(bulge, RADIUS) * 0.3, 0.0, 10), herb.lightened(0.2))
+	if seen < 0.65:
+		return
+	for x: float in [-3.2, 3.2]:
+		var band := PackedVector2Array()
+		for step: int in 9:
+			var angle := -PI / 2.0 + PI * step / 8.0
+			band.append(Vector2(x * seen + cos(angle) * 3.4 * look.end, MIDDLE + sin(angle) * 3.7))
+		brush.line_around(band, 1.4, 1.0)
+		brush.trim(band, _HEMP, 1.4)
+	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(3.4 * seen, -7.4), Vector2(5.4 * seen, -9.4), Vector2(7.0 * seen, -7.8)]), 5), _HEMP, 0.8)
+
+
 ## Copper cash on three strings, held by their knot.
 static func paint_coins(brush: SideBrush, look: PropLook) -> void:
 	const COINS: int = 9
 	var copper := look.get_color(_COPPER)
-	for string: Vector2 in [Vector2(-4.4, 0.8), Vector2(4.2, 0.4), Vector2(0, 0)]:
+	for strand: Vector2 in [Vector2(-4.4, 0.8), Vector2(4.2, 0.4), Vector2(0, 0)]:
+		var string := Vector2(strand.x * look.spread, strand.y)
 		var top := Vector2(string.x * 0.25, -19.4)
 		var way := ShapeCanvas.smooth(PackedVector2Array([top, Vector2(string.x * 0.8, -15), Vector2(string.x, -string.y)]), 8)
 		brush.trim(way, _HEMP, 0.8)
