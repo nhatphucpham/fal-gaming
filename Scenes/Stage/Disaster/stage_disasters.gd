@@ -40,23 +40,16 @@ var _pen := FxPen.new()
 var _slot: int = -1
 var _pixels := Vector2.ONE
 var _backdrop: StageBackdrop
-## Every layer painted on, and which it is.
+var _crowd: StageCrowd
+## Every layer painted on, and which it is; none before the first disaster.
 var _layers: Array[CanvasItem] = []
 var _layer_ids: Array[DisasterPainter.Layer] = []
-var _has_crowd: Callable
 
 
 func _init(backdrop: StageBackdrop, crowd: StageCrowd) -> void:
 	_backdrop = backdrop
-	_has_crowd = func() -> bool: return not crowd.is_empty()
+	_crowd = crowd
 	over.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_layers.assign(backdrop.sets + crowd.covers + [front, over])
-	_layer_ids.assign([DisasterPainter.Layer.FAR, DisasterPainter.Layer.MID, DisasterPainter.Layer.NEAR, DisasterPainter.Layer.GROUND])
-	for cover: Node2D in crowd.covers:
-		_layer_ids.append(DisasterPainter.Layer.ROW if cover != crowd.covers[-1] else DisasterPainter.Layer.ROW_FRONT)
-	_layer_ids.append_array([DisasterPainter.Layer.FRONT, DisasterPainter.Layer.OVER])
-	for index: int in _layers.size():
-		_layers[index].draw.connect(_draw_layer.bind(index))
 
 
 static func has(effect_id: StringName) -> bool:
@@ -114,6 +107,8 @@ func open_scene(place_id: StringName, light: StageLight, cues: Array[ScreenplayC
 	for disaster: StageDisaster in _disasters:
 		disaster.houses = _houses
 	_backdrop.is_without_houses = not _disasters.is_empty()
+	if _layers.is_empty() and not _disasters.is_empty():
+		_take_layers()
 	_slot = -1
 	for layer: CanvasItem in _layers:
 		layer.queue_redraw()
@@ -170,6 +165,17 @@ func get_tint() -> Color:
 	return tint
 
 
+func _take_layers() -> void:
+	_crowd.add_covers()
+	_layers.assign(_backdrop.sets + _crowd.covers + [front, over])
+	_layer_ids.assign([DisasterPainter.Layer.FAR, DisasterPainter.Layer.MID, DisasterPainter.Layer.NEAR, DisasterPainter.Layer.GROUND])
+	for cover: Node2D in _crowd.covers:
+		_layer_ids.append(DisasterPainter.Layer.ROW if cover != _crowd.covers[-1] else DisasterPainter.Layer.ROW_FRONT)
+	_layer_ids.append_array([DisasterPainter.Layer.FRONT, DisasterPainter.Layer.OVER])
+	for index: int in _layers.size():
+		_layers[index].draw.connect(_draw_layer.bind(index))
+
+
 func _plan(cue: ScreenplayCue) -> StageDisaster:
 	var disaster := StageDisaster.new()
 	disaster.id = cue.id
@@ -195,7 +201,7 @@ func _draw_layer(index: int) -> void:
 		return
 	var layer := _layer_ids[index]
 	# Nobody stands between these rows of an empty street.
-	if layer == DisasterPainter.Layer.ROW and not _has_crowd.call():
+	if layer == DisasterPainter.Layer.ROW and _crowd.is_empty():
 		return
 	if layer in [DisasterPainter.Layer.ROW, DisasterPainter.Layer.ROW_FRONT]:
 		for disaster: StageDisaster in _disasters:

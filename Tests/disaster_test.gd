@@ -170,6 +170,8 @@ func _test_distance() -> void:
 	for place: String in ["làng quê", "phông xanh"]:
 		var stage := _open(PEOPLE + "Cảnh: %s\nLan đứng sẵn bên trái\nĐám đông: 24 dân làng đi lại\nChờ: 2\nMáy quay: cận cảnh Lan\nChờ: 9\n" % place)
 		var crowd := stage._crowd
+		_check(crowd.covers.is_empty(), "no water, nothing to paint it on")
+		crowd.add_covers()
 		for moment: float in [0.5, 6.0, 10.0]:
 			stage.seek(moment)
 			var last_haze := 1.0

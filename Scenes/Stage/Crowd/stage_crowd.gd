@@ -39,7 +39,8 @@ class Troop:
 
 ## Those of each lane, the nearer before the farther.
 var rows: Array[Node2D] = []
-## Over the people of each lane: water they stand in.
+## Over the people of each lane: water they stand in. None until
+## `add_covers`, since few films have a disaster.
 var covers: Array[Node2D] = []
 
 ## By CrowdCasting.Troop.
@@ -59,10 +60,18 @@ func _init() -> void:
 		var haze := ShaderMaterial.new()
 		haze.shader = _HAZE
 		row.material = haze
-		var cover := Node2D.new()
 		add_child(row)
-		add_child(cover)
 		rows.append(row)
+
+
+## Fills `covers`, once.
+func add_covers() -> void:
+	if not covers.is_empty():
+		return
+	for row: Node2D in rows:
+		var cover := Node2D.new()
+		cover.transform = row.transform
+		row.add_sibling(cover)
 		covers.append(cover)
 
 
@@ -163,7 +172,8 @@ func follow(backdrop: StageBackdrop) -> void:
 		return
 	for index: int in rows.size():
 		rows[index].transform = backdrop.get_lane_transform(LANES[index])
-		covers[index].transform = rows[index].transform
+		if not covers.is_empty():
+			covers[index].transform = rows[index].transform
 	position = backdrop.position
 
 
