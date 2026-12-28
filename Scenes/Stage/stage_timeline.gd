@@ -77,6 +77,8 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 	_play = screenplay
 	_voice_seconds = voice_seconds
 	cues = screenplay.cues
+	for cue: ScreenplayCue in cues:
+		cue.clear_plan()
 	fights = StageFight.find_all(cues)
 	var cursor := 0.0
 	var previous_start := 0.0

@@ -38,10 +38,8 @@ plays, writes and hands out films. It performs nothing itself (see
   script.
 - `FilmTimeline` draws the film and takes the hand; `TimelineBlocks` says where
   each step lies, `TimelineRange` is the bar that moves the view. `FilmCutter`
-  turns a drop into lines of the script. `FilmVoices` keeps the voices by line,
-  so that a changed script is shown at once. A film just opened is too: it
-  plays silently where a voice is still being fetched, and takes the voices in
-  once they are all there and it is not playing.
+  turns a drop into lines of the script. `FilmVoices` keeps the voices by line
+  and has the missing ones made; see "Voices, line by line".
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
 - Pages over the desk are `StudioSheet`s: `HomePage` (new films, the ones on
   this device, which can be deleted there), `ScreenplayBuilder` and its forms.
@@ -151,6 +149,29 @@ plays, writes and hands out films. It performs nothing itself (see
 - Each of these is one step for undo, saved at once; the film stays at its time
   and the timeline at its view. A change that leaves no script is refused.
 
+## Voices, line by line
+
+- A film just opened or changed is shown at once, in the voices kept on the
+  device. `FilmVoices` has the others made in the order of the script, from its
+  first line on, and asks the service for no more than `max_parallel` at a
+  time: a script changed meanwhile goes on with its own lines, and nothing
+  waits behind lines that are gone. A line the service had no time for
+  (`BUSY_ERRORS`) is asked for once more, last.
+- Each voice joins the film as it comes, also while it plays
+  (`StageView.take_voices`): the line gets its real length and what follows
+  moves, on the timeline too. What has begun never changes, so a voice for a
+  line before the moment shown waits until the film goes on from there
+  (`StudioFilm._take_late_voices`). Nothing moves while a hand holds the ruler
+  or a step.
+- How far it is stands with the lines: on the timeline's "Thoại" track a count
+  with a bar in place of the name, a line still waiting pale, the one being made
+  framed, a silent one grey; in the script panel a count with a bar, and at the
+  end of each line a ring, a half full ring, a tick or a dash. The status under
+  the picture says it too unless it has something else to say.
+- The page that films needs every voice, so it waits for them and shows the
+  same count. It works on a script read anew, because the studio's stage goes
+  on planning its own.
+
 ## Settings and silent lines
 
 - "Cài đặt" (`SettingsSheet`, opened by `StudioScreen.open_settings()`) is
@@ -216,7 +237,7 @@ also in `project.godot`, `export_presets.cfg` and the page of
 | `StudioScreen.undo()`, `redo()` | methods | Takes the last change of the script back, makes it again |
 | `StudioScreen.add_item(item, at)`, `add_scene()` | methods | What the library does |
 | `StudioScreen.open_home()`, `edit()` | methods | The first page, the script on a full page |
-| `StudioScreen.is_opening` | property | A script is being read and its voices gathered |
+| `StudioScreen.is_opening` | property | A script is being read |
 | `StudioScreen.open_viewer(name)` | method | The page of characters, at one of the film's |
 | `CharacterShelf.list_actors()`, `save(actor, old_name)`, `remove(name)` | static methods | The writer's own characters |
 | `CharacterViewer.show_actor(actor, home)`, `show_cue(cue)`, `step_action(by)` | methods | Another character keeps the action if it can |
@@ -256,6 +277,10 @@ panels on a phone.
 
 `Tests/studio_cut_test.gd`: "+1.5", every kind of drop and the lines it writes,
 a real film shuffled at random, and the timeline used by pointer and fingers.
+
+`Tests/film_voices_test.gd`: the order voices are asked for in, a script changed
+meanwhile, a busy and a missing service, voices coming at random while films
+play, and what the studio shows of it.
 
 `Tests/character_viewer_test.gd`: every sample with everything it is offered,
 the page of characters, and what is kept where.

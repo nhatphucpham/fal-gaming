@@ -17,7 +17,7 @@ var file_name: String = ""
 ## The script as written, and as read.
 var source: String = ""
 var screenplay: Screenplay
-## While a script is read and its voices are gathered.
+## While a script is read.
 var is_opening: bool = false
 
 var _picture := StagePicture.new(stage)
@@ -29,8 +29,8 @@ var _voices := FilmVoices.new()
 var _undo: Array[String] = []
 var _redo: Array[String] = []
 var _is_ready_to_play: bool = false
-## Raised with every script opened, so late voices of an old one are dropped.
-var _opening: int = 0
+## Some voices are not in the film yet, see _take_late_voices().
+var _has_late_voices: bool = false
 ## Where the script being opened goes once it is ready.
 var _next_scene: int = -1
 var _plays_next: bool = false
@@ -42,6 +42,10 @@ var _plays_after_look: bool = false
 ## for nowhere new.
 var _look_at: float = NAN
 var _is_hand_on_ruler: bool = false
+
+
+func _init() -> void:
+	_voices.changed.connect(_on_voices_changed)
 
 
 func _exit_tree() -> void:
@@ -83,7 +87,6 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 	_next_scene = next_scene
 	_plays_next = plays_next
 	screenplay = ScreenplayParser.parse(text)
-	_opening += 1
 	_is_ready_to_play = false
 	_look_at = NAN
 	is_opening = true
@@ -91,82 +94,79 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 	_show_film(null)
 	if not screenplay.is_valid():
 		is_opening = false
+		_voices.clear()
 		_show_problems()
 		return
-	# The film is there at once, silent where a voice is still on its way: the
-	# service may take a minute for all of them.
-	var lines: Dictionary[ScreenplayCue, VoiceLine] = {}
-	if _voice != null:
-		lines = ScreenplayCasting.ask(screenplay, _voice)
-	var voices: Dictionary[ScreenplayCue, AudioStream] = {}
-	for cue: ScreenplayCue in lines:
-		if lines[cue].stream != null:
-			voices[cue] = lines[cue].stream
-	var has_all := lines.values().all(func(line: VoiceLine) -> bool: return line.done)
-	_voices.keep(text, screenplay, voices, has_all)
-	stage.open(screenplay, voices)
+	# The film is there at once, silent where a voice is still to be made.
+	_voices.follow(screenplay, _voice)
+	_has_late_voices = false
+	stage.open(screenplay, _voices.pick())
 	_is_ready_to_play = true
 	is_opening = false
 	stage.show_poster()
-	if has_all:
-		_say_voices(voices.size())
-	else:
-		_say(tr("STUDIO_LOADING"))
+	_say("")
+	_say_voices()
 	_show_film(stage.timeline)
 	if next_scene >= 0 and next_scene < _outline.scenes.size():
 		go_to_scene(_outline.scenes[next_scene].line)
 		if _plays_next:
 			toggle_play()
-	if not has_all:
-		_fetch_voices()
-
-
-func _gather_voices() -> Dictionary[ScreenplayCue, AudioStream]:
-	var voices: Dictionary[ScreenplayCue, AudioStream] = {}
-	if _voice != null:
-		voices = await ScreenplayCasting.gather(screenplay, _voice)
-	return voices
-
-
-func _say_voices(count: int) -> void:
-	var line_count := screenplay.get_spoken_cues().size()
-	if count == line_count:
-		_say("")
-	else:
-		_say_silent("%s. %s" % [tr("STUDIO_VOICED_FORMAT") % [count, line_count], SettingsSheet.invite(_voice)])
 
 
 # Shows a script at once, in the voices it has; those it lacks come later.
 func _restage(text: String) -> void:
 	source = text
 	screenplay = ScreenplayParser.parse(text)
-	_opening += 1
-	stage.open(screenplay, _voices.pick(text, screenplay))
+	_voices.follow(screenplay, _voice)
+	_has_late_voices = false
+	stage.open(screenplay, _voices.pick())
 	_show_film(stage.timeline, true)
-	if not _voices.know(text, screenplay):
-		_fetch_voices()
 
 
-# The film goes on meanwhile; with the voices its steps get their real length.
-func _fetch_voices() -> void:
-	var opening := _opening
-	var voices := await _gather_voices()
-	if opening != _opening or not is_inside_tree():
+# --- Voices ---
+
+func _on_voices_changed() -> void:
+	if not _is_ready_to_play:
 		return
-	_voices.keep(source, screenplay, voices)
-	_say_voices(voices.size())
-	while stage.is_playing:
-		await get_tree().process_frame
-		if opening != _opening or not is_inside_tree():
-			return
-	if voices.is_empty():
+	_take_voices()
+	_on_voices_shown(stage.timeline)
+	_say_voices()
+
+
+# Each voice joins the film as it comes, also while it plays: with it the line
+# gets its real length. Nothing moves under a hand.
+func _take_voices() -> void:
+	_has_late_voices = true
+	if stage.is_seeking() or not is_nan(_look_at) or _is_hand_on_ruler or _is_timeline_held():
 		return
-	_settle()
-	var time := stage.time
-	var moment := StageMoment.new(source, stage.timeline, time)
-	stage.open(screenplay, voices)
-	_show_film(stage.timeline, true)
-	_return_to(moment.find_in(source, stage.timeline) if time > 0.0 else 0.0)
+	var plan := stage.timeline
+	_has_late_voices = not stage.take_voices(_voices.pick())
+	if stage.timeline != plan:
+		_outline = FilmOutline.new(stage.timeline)
+
+
+# Those of lines before the moment shown wait until the film goes on from
+# there, which has to be performed again then.
+func _take_late_voices() -> void:
+	if not _has_late_voices:
+		return
+	var moment := StageMoment.new(source, stage.timeline, stage.time) if stage.time > 0.0 else null
+	stage.rewind()
+	_take_voices()
+	_on_voices_shown(stage.timeline)
+	if moment != null:
+		stage.seek(moment.find_in(source, stage.timeline))
+
+
+func _say_voices() -> void:
+	var count := _voices.count_ready()
+	var line_count := _voices.count_lines()
+	if _voices.is_making():
+		_say_progress(tr("STUDIO_VOICING_FORMAT") % [count, line_count])
+	elif count == line_count:
+		_say_progress("")
+	else:
+		_say_silent("%s. %s" % [tr("STUDIO_VOICED_FORMAT") % [count, line_count], SettingsSheet.invite(_voice)])
 
 
 # --- Playing ---
@@ -182,6 +182,7 @@ func toggle_play() -> void:
 	else:
 		if stage.time <= 0.0 or stage.time >= stage.timeline.total_seconds:
 			stage.rewind()
+		_take_late_voices()
 		stage.play()
 	_update_playing()
 
@@ -194,6 +195,9 @@ func go_to_scene(line_number: int) -> void:
 	_settle()
 	_let_go()
 	var was_playing := stage.is_playing
+	if _has_late_voices:
+		stage.rewind()
+		_take_late_voices()
 	stage.seek_scene(line_number)
 	# One moment of the scene, so that it is seen while stopped.
 	stage.play()
@@ -400,6 +404,14 @@ func _show_film(plan: StageTimeline, is_changed: bool = false) -> void:
 @abstract func _on_film_shown(plan: StageTimeline, is_changed: bool) -> void
 
 
+## More voices are there; `plan` may be another one, of the same cues.
+@abstract func _on_voices_shown(plan: StageTimeline) -> void
+
+
+## A step or a scene is being dragged along the time.
+@abstract func _is_timeline_held() -> bool
+
+
 ## The view of the timeline goes along when `follows`.
 @abstract func _on_time_shown(time: float, follows: bool) -> void
 
@@ -420,6 +432,11 @@ func _show_film(plan: StageTimeline, is_changed: bool = false) -> void:
 
 
 @abstract func _say(text: String, is_problem: bool = false) -> void
+
+
+## How far the voices are, "" when they are done: gives way to anything else
+## that is said.
+@abstract func _say_progress(text: String) -> void
 
 
 ## Why lines are silent.

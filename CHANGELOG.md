@@ -19,12 +19,17 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   crowds no longer fill it up and hold on to it. The forest also opens
   faster and is not painted again when the film is looked at elsewhere.
 - A film opens at once instead of staying empty until all its voices have
-  been fetched, which could take minutes. The voices join when they come.
+  been fetched, which could take minutes.
+- After its voices had come, and in a finished video, a blow no longer lands
+  twice at the same moment.
 - A character can be dragged in the middle of a blow or a fall, and the film
   stays there. Before, they walked to the place after it.
 
 ### Added
 
+- Voices are made line by line from the first one, and each is in the film as
+  soon as it is ready, also while the film plays. The "Thoại" track and the
+  script show how many there are and which line is being made.
 - Films: "tung chưởng" sends force out of the open palms to the opponent, in
   eight shapes by turns, and "niệm phép" calls something down from the sky in
   nine: a giant hand, a pillar of light, swords, lightning, a meteor and more.

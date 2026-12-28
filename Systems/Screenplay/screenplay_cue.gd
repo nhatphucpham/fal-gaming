@@ -105,5 +105,28 @@ var guard_sec: float = 0.0
 var answer_id: StringName = &""
 
 
+## Forgets what StageTimeline set, so that it can plan the cue again.
+func clear_plan() -> void:
+	start = 0.0
+	seconds = 0.0
+	impacts.clear()
+	launch_sec = 0.0
+	from_x = 0.0
+	to_x = 0.0
+	rest_x = 0.0
+	move_seconds = 0.0
+	goes_on = false
+	came_on = false
+	origin_x = 0.0
+	is_running = false
+	is_sprinting = false
+	is_skipping = false
+	is_sneaking = false
+	is_blocked = false
+	missed_until = 0.0
+	guard_sec = 0.0
+	answer_id = &""
+
+
 func get_end() -> float:
 	return start + seconds
