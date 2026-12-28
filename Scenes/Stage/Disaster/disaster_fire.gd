@@ -42,7 +42,7 @@ func paint(pen: FxPen, d: StageDisaster, layer: Layer) -> void:
 			_paint_flames(pen, d)
 		Layer.GROUND:
 			for spot: Vector2 in _get_spots(d):
-				pen.glow(Vector2(spot.x, 0), 95.0, _GLOW, 0.4 * _get_burning(d, int(spot.y)), 0.2)
+				pen.glow(Vector2(spot.x, HORIZON + 9.0), 95.0, _GLOW, 0.4 * _get_burning(d, int(spot.y)), 0.2)
 		Layer.FRONT:
 			pen.embers(Vector2(0, 10), int(26 * _get_heat(d)), Vector2(d.reach * 2.2, 150), d.time * 0.45, FxPalette.get_set(&"fire"), 1.1)
 		Layer.OVER:

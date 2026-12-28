@@ -82,7 +82,7 @@ func _paint_cracks(pen: FxPen, d: StageDisaster) -> void:
 	var wide := d.reach * 1.25
 	_paint_crack(pen, d, Vector2(-wide * d.side, 15), Vector2(wide * d.side, 47), 4.6, open, 3.0)
 	_paint_crack(pen, d, Vector2(wide * 0.1 * d.side, 30), Vector2(-wide * 0.55 * d.side, 86), 3.4, clampf(open * 1.6 - 0.6, 0.0, 1.0), 11.0)
-	_paint_crack(pen, d, Vector2(wide * 0.25 * d.side, -7), Vector2(wide * 0.9 * d.side, -3), 0.9, open, 19.0)
+	_paint_crack(pen, d, Vector2(wide * 0.15 * d.side, -21), Vector2(wide * 0.9 * d.side, -8), 1.2, open, 19.0)
 	_paint_crack(pen, d, Vector2(wide * 0.42 * d.side, 37), Vector2(wide * 0.75 * d.side, 78), 2.4, clampf(open * 1.8 - 0.8, 0.0, 1.0), 27.0)
 
 
@@ -122,7 +122,7 @@ func _paint_pebbles(pen: FxPen, d: StageDisaster) -> void:
 	var color := d.light.ground.darkened(0.35)
 	for index: int in 30:
 		var hop := absf(sin(d.time * (8.0 + 5.0 * FxPen.rnd(index)) + index)) * force * (2.0 + 4.0 * FxPen.rnd(index + 3.0))
-		var y := lerpf(-6.0, 60.0, pow(FxPen.rnd(index + 50.0), 1.5))
+		var y := lerpf(-8.0, 60.0, pow(FxPen.rnd(index + 50.0), 1.5))
 		var spot := Vector2((FxPen.rnd(index + 9.0) - 0.5) * 2.4 * d.reach, y)
 		var half := (0.5 + 0.9 * FxPen.rnd(index + 13.0)) * (1.0 + y / 40.0) * d.part(0.05, 0.3)
 		pen.oval(spot + Vector2(0, half * 0.5), Vector2(half, half * 0.35), Color(0, 0, 0.05, 0.2))

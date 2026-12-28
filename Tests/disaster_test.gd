@@ -18,6 +18,7 @@ func _initialize() -> void:
 	_test_plan()
 	_test_looks()
 	await _test_crowd()
+	await _test_distance()
 	await _test_memory()
 	await _test_herds()
 	await _test_same_again()
@@ -161,6 +162,36 @@ func _test_crowd() -> void:
 	_check(crowd.is_empty(), "the next scene has nobody")
 	stage.queue_free()
 	await process_frame
+
+
+# All over the ground, the farther the smaller and the paler, wherever the
+# camera is.
+func _test_distance() -> void:
+	for place: String in ["làng quê", "phông xanh"]:
+		var stage := _open(PEOPLE + "Cảnh: %s\nLan đứng sẵn bên trái\nĐám đông: 24 dân làng đi lại\nChờ: 2\nMáy quay: cận cảnh Lan\nChờ: 9\n" % place)
+		var crowd := stage._crowd
+		for moment: float in [0.5, 6.0, 10.0]:
+			stage.seek(moment)
+			var last_haze := 1.0
+			var last_unit := 0.0
+			var last_y := -INF
+			for index: int in crowd.rows.size():
+				var lane := crowd.rows[index]
+				var walkers := lane.get_children()
+				_check(walkers.size() == 4, "every lane is filled alike: %d" % walkers.size())
+				for walker: CrowdWalker in walkers:
+					_check(absf(walker.position.y - StageCrowd.LANES[index]) <= CrowdWalker.OFF_LANE and walker.position.y > StageBrush.GROUND_TOP, "they stand on the ground, near their lane")
+				var haze: Color = (lane.material as ShaderMaterial).get_shader_parameter(&"haze")
+				var unit := lane.transform.y.y * StageBrush.get_size_at(StageCrowd.LANES[index])
+				var feet_y := (lane.transform * Vector2(0, StageCrowd.LANES[index])).y
+				_check(haze.a < last_haze and unit > last_unit and feet_y > last_y, "nearer is larger, lower and clearer")
+				_check(crowd.covers[index].transform == lane.transform, "water lies where they stand")
+				last_haze = haze.a
+				last_unit = unit
+				last_y = feet_y
+			_check(last_unit < stage._world.transform.y.y, "nobody is as large as the cast")
+		stage.queue_free()
+		await process_frame
 
 
 func _count_troop(stage: StageView, troop: CrowdCasting.Troop) -> int:

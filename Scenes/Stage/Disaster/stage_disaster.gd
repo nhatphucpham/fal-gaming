@@ -28,6 +28,8 @@ var reach: float = 100.0
 ## Where people of the cast stand, and how deep water may get for them.
 var spots := PackedFloat32Array()
 var deepest: float = 40.0
+## A row's layer only: where on the ground it stands.
+var row_y: float = 0.0
 ## The frame's layer only: all there is to see, the ground near y 0.
 var frame: Rect2
 

@@ -10,13 +10,20 @@ extends Control
 ## backdrop.follow(camera, lens, frame_size)
 ## [/codeblock]
 
-## How much of the camera's move each layer takes, back to front.
+## How much of the camera's move each layer takes, back to front. That of the
+## ground is what the cast's feet take.
 const DEPTHS: Array[float] = [0.12, 0.35, 0.65, 1.0]
 const FAR: int = 0
 const MID: int = 1
 const NEAR: int = 2
 const GROUND: int = 3
 const STAR_COUNT: int = 90
+## What stands behind the ground is painted with its feet at y 0 and hidden
+## by the ground up to -9; it is lifted to the ground's far end.
+const LIFT: float = -9.0 - StageBrush.GROUND_TOP
+## How much of the camera's move the ground's far end takes: not as little as
+## NEAR, or grass would lean too far with it.
+const GROUND_END_DEPTH: float = 0.82
 
 ## Half as wide as what is repeated of each layer when a long walk leaves the
 ## painted middle behind.
@@ -31,7 +38,7 @@ var light := StageLight.new(&"time.day")
 var sets: Array[Node2D] = []
 ## Someone else paints the houses of the place, to burn or fall.
 var is_without_houses: bool = false
-## The camera looks at the stage from its side, where `get_transform_at` holds.
+## The camera looks at the stage from its side, where `get_ground_transform` holds.
 var is_from_side: bool = true
 ## Belongs over the characters: clouds between them and a camera above.
 var over := Node2D.new()
@@ -88,9 +95,32 @@ func show_place(place_id: StringName, time_id: StringName, is_endless: bool = fa
 	_set_repeated(_is_endless)
 
 
-## Seen from the side, where a layer of `depth` is now: its stage units to
-## pixels.
-func get_transform_at(depth: float) -> Transform2D:
+## Seen from the side, the ground: its stage units to pixels. It leans as the
+## camera goes sideways, what is farther staying behind.
+func get_ground_transform() -> Transform2D:
+	var ground := _get_transform_at(1.0)
+	# A long walk goes too far for that.
+	if not _is_endless:
+		ground.y.x = (_get_transform_at(GROUND_END_DEPTH).origin.x - ground.origin.x) / StageBrush.GROUND_TOP
+	return ground
+
+
+## The same for whoever stands on the ground at `y`: upright, and growing
+## less than the cast does as the camera goes closer.
+func get_lane_transform(y: float) -> Transform2D:
+	var lane := _get_transform_at(lerpf(1.0, DEPTHS[NEAR], y / StageBrush.GROUND_TOP))
+	lane.origin = get_ground_transform() * Vector2(0, y) - Vector2(0, y) * lane.y.y
+	return lane
+
+
+func _get_layer_transform(index: int) -> Transform2D:
+	if index == GROUND:
+		return get_ground_transform()
+	return _get_transform_at(DEPTHS[index]).translated_local(Vector2(0, -LIFT))
+
+
+# Of what is upright at one depth.
+func _get_transform_at(depth: float) -> Transform2D:
 	var wide_zoom := _camera.get_wide_zoom()
 	var layer_zoom := wide_zoom * pow(_camera.zoom / wide_zoom, depth)
 	var rest_y := _camera.get_feet_anchor() * size.y + _camera.get_drop()
@@ -151,7 +181,7 @@ func _make_views(is_sky_seen: bool, is_along: bool, is_above: bool) -> void:
 
 func _follow_side(camera: StageCamera) -> void:
 	for index: int in _layers.size():
-		var where := get_transform_at(DEPTHS[index])
+		var where := _get_layer_transform(index)
 		_layers[index].transform = where
 		sets[index].transform = where
 		if _is_endless:

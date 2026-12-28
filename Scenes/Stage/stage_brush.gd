@@ -10,6 +10,10 @@ const ROUND_CORNERS: int = 7
 ## Layers are painted this far to each side, past any camera's reach.
 const REACH: float = 330.0
 const DEEP: float = 240.0
+## The ground, seen from the side: the cast stands at y 0, its far end is at
+## GROUND_TOP and the eye as high as EYE_Y, where it would run to for ever.
+const GROUND_TOP: float = -27.0
+const EYE_Y: float = -40.0
 ## A surface is closed once it has this many corners. Below 65536 they are
 ## counted in two bytes, and what is recorded meanwhile stays small.
 const SURFACE_CORNERS: int = 50000
@@ -127,9 +131,25 @@ func mist(y: float, height: float, alpha: float) -> void:
 			oval(center, Vector2(80.0, height) * (1.0 - ring * 0.18), Color(light.sky_low, alpha * 0.32))
 
 
-## The floor: from behind the characters' feet down past the frame.
-func floor_plane(color: Color, top: float = -9.0) -> void:
-	quad(-REACH, top, REACH * 2.0, DEEP, color)
+## How large something on the ground at `y` is beside the cast.
+static func get_size_at(y: float) -> float:
+	return 1.0 - y / EYE_Y
+
+
+## Where a line on the ground that runs away from the eye is at `y`, if it
+## passes the cast's feet at `x`.
+static func get_x_at(x: float, y: float) -> float:
+	return x * get_size_at(y)
+
+
+## The floor, from its far end down past the frame: paler in the distance.
+func floor_plane(color: Color) -> void:
+	const BANDS: int = 9
+	quad(-REACH, GROUND_TOP, REACH * 2.0, DEEP, color)
+	var haze := Color(light.mid.lerp(light.sky_low, 0.4), 0.045)
+	for band: int in BANDS:
+		var low := lerpf(GROUND_TOP + 1.5, -5.0, pow(float(band) / (BANDS - 1), 1.4))
+		wash(PackedVector2Array([Vector2(-REACH, GROUND_TOP), Vector2(REACH, GROUND_TOP), Vector2(REACH, low), Vector2(-REACH, low)]), haze)
 	for band: int in 3:
 		quad(-REACH, 14.0 + band * 16.0, REACH * 2.0, DEEP, Color(0, 0, 0.05, 0.09))
 
@@ -137,11 +157,18 @@ func floor_plane(color: Color, top: float = -9.0) -> void:
 func grass(count: int, color: Color, near_y: float = 34.0) -> void:
 	for index: int in count:
 		var base := Vector2(dice.randf_range(-190, 190), dice.randf_range(-8, near_y))
-		if absf(base.y) < 3.0:
-			continue
-		for blade: int in 3:
-			var tip := base + Vector2((blade - 1) * 1.7, -dice.randf_range(2.4, 5.0))
-			poly(PackedVector2Array([base + Vector2(blade - 1.5, 0), base + Vector2(blade - 0.7, 0), tip]), color)
+		if absf(base.y) >= 3.0:
+			_tuft(base, 1.0, color)
+	# Behind the cast, smaller and closer together.
+	for index: int in count:
+		var y := lerpf(GROUND_TOP + 1.0, -8.0, dice.randf())
+		_tuft(Vector2(dice.randf_range(-260, 260), y), get_size_at(y), color)
+
+
+func _tuft(base: Vector2, size: float, color: Color) -> void:
+	for blade: int in 3:
+		var tip := base + Vector2((blade - 1) * 1.7, -dice.randf_range(2.4, 5.0)) * size
+		poly(PackedVector2Array([base + Vector2(blade - 1.5, 0) * size, base + Vector2(blade - 0.7, 0) * size, tip]), color)
 
 
 func stones(count: int, color: Color) -> void:

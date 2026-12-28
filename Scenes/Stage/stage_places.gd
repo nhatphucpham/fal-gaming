@@ -70,10 +70,10 @@ static func _mid_bamboo(b: StageBrush) -> void:
 
 
 static func _mid_river(b: StageBrush) -> void:
-	b.ridge(-14, 20, 26, 1.0, false, b.light.mid)
-	b.quad(-StageBrush.REACH, -16, StageBrush.REACH * 2, 200, b.light.sky_low.lerp(b.light.mid, 0.35))
+	b.ridge(-20, 20, 26, 1.0, false, b.light.mid)
+	b.quad(-StageBrush.REACH, -22, StageBrush.REACH * 2, 200, b.light.sky_low.lerp(b.light.mid, 0.35))
 	for index: int in 40:
-		var at := Vector2(b.dice.randf_range(-260, 260), b.dice.randf_range(-14, 2))
+		var at := Vector2(b.dice.randf_range(-260, 260), b.dice.randf_range(-20, -6))
 		b.line(at, at + Vector2(b.dice.randf_range(6, 18), 0), Color(b.light.sky_low.lightened(0.3), 0.5), 0.5)
 
 
@@ -261,6 +261,9 @@ static func _ground_leaves(b: StageBrush) -> void:
 	for index: int in 90:
 		var at := Vector2(b.dice.randf_range(-190, 190), b.dice.randf_range(-6, 44))
 		b.oval(at, Vector2(b.dice.randf_range(1.5, 3.2), 0.6), b.light.lit(Color("a8a45a")))
+	for index: int in 90:
+		var at := Vector2(b.dice.randf_range(-260, 260), b.dice.randf_range(StageBrush.GROUND_TOP + 1.0, -6.0))
+		b.oval(at, Vector2(b.dice.randf_range(1.5, 3.2), 0.6) * StageBrush.get_size_at(at.y), b.light.lit(Color("a8a45a")))
 
 
 static func _ground_woods(b: StageBrush) -> void:
@@ -270,22 +273,22 @@ static func _ground_woods(b: StageBrush) -> void:
 static func _ground_flags(b: StageBrush) -> void:
 	var stone := b.light.lit(Color("8b8678"))
 	b.floor_plane(stone)
-	for row: float in [-4.0, 5.0, 17.0, 33.0, 54.0]:
+	for row: float in [-24.5, -21.6, -18.2, -14.2, -9.6, -4.0, 5.0, 17.0, 33.0, 54.0]:
 		b.line(Vector2(-StageBrush.REACH, row), Vector2(StageBrush.REACH, row), stone.darkened(0.2), 0.7)
-	for index: int in 25:
-		var x := (index - 12) * 19.0
-		b.line(Vector2(x * 0.86, -9), Vector2(x * 1.9, 80), stone.darkened(0.2), 0.6)
+	for index: int in 61:
+		var x := (index - 30) * 19.0
+		b.line(Vector2(StageBrush.get_x_at(x, StageBrush.GROUND_TOP), StageBrush.GROUND_TOP), Vector2(StageBrush.get_x_at(x, 80.0), 80), stone.darkened(0.2), 0.6)
 
 
 static func _ground_tiles(b: StageBrush) -> void:
 	var tile := b.light.lit(Color("6b4436"))
 	b.floor_plane(tile)
-	b.poly(PackedVector2Array([Vector2(-34, -9), Vector2(34, -9), Vector2(96, 120), Vector2(-96, 120)]), b.light.lit(Color("a83226")))
+	b.poly(PackedVector2Array([Vector2(-26, StageBrush.GROUND_TOP), Vector2(26, StageBrush.GROUND_TOP), Vector2(96, 120), Vector2(-96, 120)]), b.light.lit(Color("a83226")))
 	for side: float in [-1.0, 1.0]:
-		b.line(Vector2(side * 31, -9), Vector2(side * 88, 120), b.light.lit(Palette.GOLD), 1.6)
+		b.line(Vector2(side * 23.5, StageBrush.GROUND_TOP), Vector2(side * 88, 120), b.light.lit(Palette.GOLD), 1.6)
 
 
 static func _ground_bank(b: StageBrush) -> void:
-	b.floor_plane(b.light.lit(Color("b3a274")), -5.0)
+	b.floor_plane(b.light.lit(Color("b3a274")))
 	b.stones(44, b.light.lit(Color("8d8672")))
 	b.grass(20, b.light.near.lerp(b.light.ground, 0.4))

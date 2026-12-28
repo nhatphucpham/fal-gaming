@@ -40,8 +40,9 @@ var _pen := FxPen.new()
 var _slot: int = -1
 var _pixels := Vector2.ONE
 var _backdrop: StageBackdrop
-## Every layer painted on, by DisasterPainter.Layer.
+## Every layer painted on, and which it is.
 var _layers: Array[CanvasItem] = []
+var _layer_ids: Array[DisasterPainter.Layer] = []
 var _has_crowd: Callable
 
 
@@ -50,6 +51,10 @@ func _init(backdrop: StageBackdrop, crowd: StageCrowd) -> void:
 	_has_crowd = func() -> bool: return not crowd.is_empty()
 	over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layers.assign(backdrop.sets + crowd.covers + [front, over])
+	_layer_ids.assign([DisasterPainter.Layer.FAR, DisasterPainter.Layer.MID, DisasterPainter.Layer.NEAR, DisasterPainter.Layer.GROUND])
+	for cover: Node2D in crowd.covers:
+		_layer_ids.append(DisasterPainter.Layer.ROW if cover != crowd.covers[-1] else DisasterPainter.Layer.ROW_FRONT)
+	_layer_ids.append_array([DisasterPainter.Layer.FRONT, DisasterPainter.Layer.OVER])
 	for index: int in _layers.size():
 		_layers[index].draw.connect(_draw_layer.bind(index))
 
@@ -188,10 +193,13 @@ static func _get_painter(script: GDScript) -> DisasterPainter:
 func _draw_layer(index: int) -> void:
 	if _disasters.is_empty():
 		return
-	var layer := index as DisasterPainter.Layer
+	var layer := _layer_ids[index]
 	# Nobody stands between these rows of an empty street.
-	if layer in [DisasterPainter.Layer.ROW_BACK, DisasterPainter.Layer.ROW_MIDDLE] and not _has_crowd.call():
+	if layer == DisasterPainter.Layer.ROW and not _has_crowd.call():
 		return
+	if layer in [DisasterPainter.Layer.ROW, DisasterPainter.Layer.ROW_FRONT]:
+		for disaster: StageDisaster in _disasters:
+			disaster.row_y = StageCrowd.LANES[index - _backdrop.sets.size()]
 	_pen.fit(_layers[index])
 	var home := Transform2D()
 	if layer == DisasterPainter.Layer.OVER:

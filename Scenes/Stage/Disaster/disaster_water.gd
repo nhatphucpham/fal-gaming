@@ -29,7 +29,7 @@ const _FOAM := Color("eef6f4")
 
 
 func get_layers() -> Array[Layer]:
-	return [Layer.FAR, Layer.MID, Layer.NEAR, Layer.GROUND, Layer.ROW_BACK, Layer.ROW_MIDDLE, Layer.ROW_FRONT, Layer.FRONT, Layer.OVER]
+	return [Layer.FAR, Layer.MID, Layer.NEAR, Layer.GROUND, Layer.ROW, Layer.ROW_FRONT, Layer.FRONT, Layer.OVER]
 
 
 func change_houses(d: StageDisaster, houses: Array[StageHouses.House]) -> void:
@@ -61,14 +61,13 @@ func paint(pen: FxPen, d: StageDisaster, layer: Layer) -> void:
 			if d.id == TSUNAMI:
 				_paint_coming_wave(pen, d, layer)
 		Layer.NEAR:
-			_paint_sheet(pen, d, -6.0, 0.9, 1.0, 0)
+			_paint_sheet(pen, d, -6.0, StageBrush.get_size_at(HORIZON), 1.0, 0)
 			if d.id == TSUNAMI:
 				_paint_wave_at_houses(pen, d)
 		Layer.GROUND:
-			_paint_sheet(pen, d, HORIZON, 0.95, 1.0, 26)
-		Layer.ROW_BACK, Layer.ROW_MIDDLE, Layer.ROW_FRONT:
-			var row := StageCrowd.ROWS[layer - Layer.ROW_BACK]
-			_paint_sheet(pen, d, row.y, row.z, 1.0, 40 if layer == Layer.ROW_FRONT else 0)
+			_paint_sheet(pen, d, HORIZON, StageBrush.get_size_at(HORIZON), 1.0, 34)
+		Layer.ROW, Layer.ROW_FRONT:
+			_paint_sheet(pen, d, d.row_y, StageBrush.get_size_at(d.row_y), 1.0, 40 if layer == Layer.ROW_FRONT else 0)
 			if layer == Layer.ROW_FRONT:
 				_paint_debris(pen, d, true)
 		Layer.FRONT:
@@ -166,7 +165,7 @@ func _paint_sheet(pen: FxPen, d: StageDisaster, base_y: float, share: float, alp
 	var points := top.duplicate()
 	for index: int in range(bottom.size() - 1, -1, -1):
 		points.append(bottom[index])
-	pen.canvas.fill_gradient(points, Vector2(0, HORIZON - 24.0), Vector2(0, 95), PackedFloat32Array([0.0, 0.24, 0.55, 1.0]), colors)
+	pen.canvas.fill_gradient(points, Vector2(0, HORIZON - 8.0), Vector2(0, 95), PackedFloat32Array([0.0, 0.24, 0.55, 1.0]), colors)
 	if (base_y >= 0.0 or base_y == HORIZON) and not (d.id == FLOOD and d.part(0.0, 0.3) < 1.0):
 		pen.line(top, Color(_get_foam(d), 0.4 * density), 0.6)
 	if shore < _BOTTOM:
