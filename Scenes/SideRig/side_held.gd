@@ -54,7 +54,8 @@ func _init(id: StringName, share: float, frame: SideFrame, swing: float, beat: f
 	place.x += BELLY * (1.0 - share * 0.5) if body.has_belly else 0.0
 	if body.is_harmless:
 		# Its face is low and wide: tall things go below and ahead of it.
-		var stands := hold.shape != SideHold.Shape.ROD and hold.shape != SideHold.Shape.BOX and not hold.is_hanging
+		# A sheet held by its top hangs below the hands.
+		var stands := hold.shape != SideHold.Shape.ROD and hold.shape != SideHold.Shape.BOX and not hold.is_hanging and first.pivot.y > -20.0
 		var tall := clampf(PropCatalog.get_row(id).size.y / TALL, 0.0, 1.0) if stands else 0.0
 		place += Vector3(4.0, -8.0, 0.0) * tall
 	var tilt := deg_to_rad(trunk.lean * 0.6)
@@ -203,15 +204,17 @@ func get_place(project: Callable) -> Transform2D:
 			return Transform2D(seen, down, middle).translated_local(-hold.pivot)
 		SideHold.Shape.BOX:
 			return Transform2D(0.0, root)
-	if absf(x.cross(y)) < THINNEST:
-		x *= THINNEST / maxf(absf(x.cross(y)), 0.05)
+	if absf(x.x) < THINNEST:
+		# Wider, not steeper than a sheet seen on edge looks.
+		x.y *= 0.4
+		x.x = THINNEST if x.x >= 0.0 else -THINNEST
 	return Transform2D(x, y, root)
 
 
 ## Tells its drawing how much of its length and which of its sides is seen.
 func show(look: PropLook, sine: float, cosine: float) -> void:
 	## As from a little above, so its top is seen.
-	const PITCH: float = 0.3
+	const PITCH: float = 0.1
 	var view := Vector3(sine, 0.0, cosine)
 	look.end = right.dot(view)
 	# Hung on strings that lie side by side from its holder's back to front.

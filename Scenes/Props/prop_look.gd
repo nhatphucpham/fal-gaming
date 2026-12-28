@@ -29,6 +29,8 @@ var ways := PackedVector2Array([Vector2.RIGHT, Vector2.UP, Vector2.ZERO])
 var nearness := Vector3(0.0, 0.0, 1.0)
 ## Held: how much of its width is seen, 0..1.
 var spread: float = 1.0
+## Held aslant: lines are to be this much wider to look as wide as others.
+var line: float = 1.0
 
 
 func _init(asked_color := ScreenplayActor.NO_COLOR) -> void:
