@@ -152,7 +152,7 @@ Git.
 - [System doc template](Docs/systems/_template.md)
 - Systems: [Screenplay](Docs/systems/screenplay.md), [Studio](Docs/systems/studio.md),
   [Screenplays for agents](Docs/systems/screenplay_agents.md),
-  [Stage](Docs/systems/stage.md), [Side rig](Docs/systems/side_rig.md), [Props](Docs/systems/props.md), [Beasts](Docs/systems/beasts.md), [Audio](Docs/systems/audio.md),
+  [Stage](Docs/systems/stage.md), [Side rig](Docs/systems/side_rig.md), [Props](Docs/systems/props.md), [Props from files](Docs/systems/prop_packs.md), [Beasts](Docs/systems/beasts.md), [Audio](Docs/systems/audio.md),
   [Voice](Docs/systems/voice.md),
   [Film export](Docs/systems/film_export.md),
   [App lifecycle](Docs/systems/app_lifecycle.md),

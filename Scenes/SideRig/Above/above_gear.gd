@@ -85,7 +85,7 @@ func has_furniture() -> bool:
 ## What it sits on; it is painted before the figure.
 func paint_seat() -> void:
 	match int(_s.v[SidePose.TABLE]):
-		SideProps.Table.TEA:
+		SideProps.Table.TEA, SideProps.Table.BOARD:
 			_paint_table(Vector2(-15.0, 9.0), 9.0, 26.0, _SEAT, _WOOD)
 		SideProps.Table.BENCH:
 			_paint_table(Vector2(-32.0, 10.0), 10.0, 21.6, _BAMBOO, SideStoutTones.deepen(_BAMBOO, 0.3), 9)
@@ -110,6 +110,13 @@ func paint_table() -> void:
 		SideProps.Table.DESK:
 			_paint_table(Vector2(14.0, 60.0), 17.0, 38.0, _TOP, _WOOD)
 			_paint_desk_top()
+		SideProps.Table.BOARD:
+			_paint_table(Vector2(14.0, 60.0), 23.0, 38.0, _TOP, _WOOD)
+			if int(_s.v[SidePose.PROP]) == SideProps.Held.CUP:
+				_paint_pot(Vector3(46.0, 38.0, -2.0), _CHINA)
+			elif _s.v[SidePose.SET] > 1.02:
+				for dish: Array in SideMeal.DISHES:
+					_paint_dish(Vector3(dish[0], 38.0, dish[1]), dish[2], dish[3])
 		SideProps.Table.BRAZIER:
 			_paint_brazier()
 
@@ -160,6 +167,13 @@ func _paint_cup(at: Vector3) -> void:
 	var rim := _ring(at + Vector3(0.0, 4.0, 0.0), 3.0)
 	_brush.draw(AboveView.enclose(foot + rim), _CHINA, 2.0)
 	_brush.fill(_ring(at + Vector3(0.0, 4.0, 0.0), 2.2), Color("9a7a48"))
+
+
+func _paint_dish(at: Vector3, radius: float, food: Color) -> void:
+	const HIGH: float = 2.6
+	var rim := _ring(at + Vector3(0.0, HIGH, 0.0), radius)
+	_brush.draw(AboveView.enclose(_ring(at, radius * 0.6) + rim), _CHINA, 2.0)
+	_brush.fill(_ring(at + Vector3(0.0, HIGH, 0.0), radius * 0.72), food)
 
 
 func _ring(at: Vector3, radius: float) -> PackedVector2Array:

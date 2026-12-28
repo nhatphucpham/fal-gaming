@@ -44,8 +44,9 @@ func _init(id: StringName, share: float, frame: SideFrame, swing: float, beat: f
 	const BELLY: float = 5.5
 	const TALL: float = 25.0
 	const STEEP: float = 0.45
-	var first := SideHold.get_hold(id, SideHold.CARRIED, is_spare)
-	var last := SideHold.get_hold(id, SideHold.USED, is_spare)
+	var build := SideHold.get_build(frame.body)
+	var first := SideHold.get_hold(id, SideHold.CARRIED, build, is_spare)
+	var last := SideHold.get_hold(id, SideHold.USED, build, is_spare)
 	hold = last if share > 0.5 else first
 	var trunk := frame.trunk
 	var body := frame.body
@@ -167,17 +168,45 @@ func _play(beat: float) -> void:
 	hands[SideRig.FAR].at += _step(Vector3(0.0, place * SLIDE, 0.0))
 
 
+## Brings the whole thing so near that both hands get to their places on it.
+func come_within_reach(shoulders: PackedVector3Array, body: SideBody) -> void:
+	const ROUNDS: int = 12
+	const CLOSE_ENOUGH: float = 0.15
+	const FARTHEST: float = 12.0
+	var gone := Vector3.ZERO
+	for _round: int in ROUNDS:
+		var step := Vector3.ZERO
+		for side: int in 2:
+			var hand := hands[side]
+			if hand == null:
+				continue
+			if hold.shape == SideHold.Shape.PLATE and side == SideRig.FAR and hands[SideRig.NEAR] != null:
+				_slide_near(hand, shoulders[side] + _get_way(hand, shoulders[side]) * SideRig.HAND * body.hand_scale, body.upper_arm + body.forearm)
+			step += _get_miss(shoulders[side], side, body) * hand.weight
+		if step.length() < CLOSE_ENOUGH or (gone + step).length() > FARTHEST:
+			return
+		gone += step
+		shift(step)
+
+
+# From where a hand should be to where the arm gets it.
+func _get_miss(shoulder: Vector3, side: int, body: SideBody) -> Vector3:
+	return reach(shoulder, side, body)[2] - hands[side].at
+
+
+# The way of the hand; the wrist gives half the way between forearm and
+# fingers.
+func _get_way(hand: Hand, shoulder: Vector3) -> Vector3:
+	const EASE: float = 0.25
+	var way := Vector3(hand.fingers.x, -hand.fingers.y, hand.fingers.z)
+	return way.lerp((hand.at - shoulder).normalized(), EASE).normalized()
+
+
 ## Elbow, wrist, palm and fingertips of an arm from `shoulder` that holds it.
 func reach(shoulder: Vector3, side: int, body: SideBody) -> PackedVector3Array:
-	const EASE: float = 0.25
-	const SLACK: float = 3.0
 	var hand := hands[side]
 	var palm := SideRig.HAND * body.hand_scale
-	var way := Vector3(hand.fingers.x, -hand.fingers.y, hand.fingers.z)
-	# The wrist gives half the way between forearm and fingers.
-	way = way.lerp((hand.at - shoulder).normalized(), EASE).normalized()
-	if hold.shape == SideHold.Shape.PLATE and side == SideRig.FAR and hands[SideRig.NEAR] != null:
-		_slide_near(hand, shoulder + way * palm, body.upper_arm + body.forearm + SLACK)
+	var way := _get_way(hand, shoulder)
 	var wrist := hand.at - way * palm
 	var step := wrist - shoulder
 	var far := clampf(step.length(), absf(body.upper_arm - body.forearm) + 1.0, body.upper_arm + body.forearm - 0.05)

@@ -177,11 +177,26 @@ func get_place(frame: SideFrame, project: Callable) -> Transform2D:
 
 
 ## Before the figure when it is on the back, between body and near arm
-## otherwise.
+## otherwise. What is in a hand is put away while it has a book or a bowl.
 func paint(brush: SideBrush, s: SideSubject) -> void:
-	if is_coming:
-		return
+	if _is_shown(s):
+		_paint(brush, s, false)
+		# The drawing from above has no turn for what is over the hands.
+		if _is_from_above(s) and row.pack != null:
+			_paint(brush, s, true)
+
+
+## What of it lies over the hands that hold it, after them.
+func paint_over(brush: SideBrush, s: SideSubject) -> void:
+	if row.pack != null and _is_shown(s) and not _is_from_above(s):
+		_paint(brush, s, true)
+
+
+func _paint(brush: SideBrush, s: SideSubject, is_over: bool) -> void:
 	var before := brush.canvas.transform
+	look.is_over = is_over
+	look.aim = rad_to_deg(atan2(s.frame.sine, s.frame.cosine))
+	look.seen = PropPack.ABOVE if _is_from_above(s) else PropPack.SIDE
 	look.is_mirrored = s.face.is_mirrored
 	if s.frame.held != null:
 		s.frame.held.show(look, s)
@@ -189,11 +204,19 @@ func paint(brush: SideBrush, s: SideSubject) -> void:
 	if s.frame.held != null:
 		look.line = 1.0 / maxf(place.x.length(), 0.1)
 	brush.canvas.transform = before * place
-	PropCatalog.paint(id, brush, look)
+	row.paint.call(brush, look)
 	brush.canvas.transform = before
 
 
 ## The light it gives, over the whole figure.
 func paint_glow(brush: SideBrush, s: SideSubject) -> void:
-	if row.has_glow() and not is_coming:
+	if row.has_glow() and _is_shown(s):
 		PropGlow.paint(brush.canvas, get_place(s.frame, s.project) * row.glow_at, row, look.seconds)
+
+
+static func _is_from_above(s: SideSubject) -> bool:
+	return s.project != s.frame.project
+
+
+func _is_shown(s: SideSubject) -> bool:
+	return not is_coming and not (hold_id == PropCatalog.HAND and SideProps.is_held(s))

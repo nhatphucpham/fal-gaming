@@ -12,8 +12,9 @@ extends RefCounted
 ## [/codeblock]
 
 enum Gait { NONE, WALK, RUN, SKIP, SNEAK }
-## Gestures can be made on one's knees or on a bench.
-enum Posture { STANDING, KNEELING, SEATED }
+## Gestures can be made on one knee, on a bench, at a table or on both knees;
+## see SideGestures.
+enum Posture { STANDING, KNEELING, SEATED, AT_TABLE, ON_KNEES }
 
 const STEPS_PER_SEC: float = 120.0
 const STEP_SEC: float = 1.0 / STEPS_PER_SEC
@@ -146,8 +147,8 @@ func _let_strands_settle(cords: Dictionary[int, SideCords.Cord]) -> SideStrands:
 	return resting
 
 
-## `keeps_facing`: see SideKeys. `posture`: how a gesture of
-## SideGestures.KNEELING or SEATED is made.
+## `keeps_facing`: see SideKeys. `posture`: how a gesture is made
+## that can be made low down, see SideGestures.
 func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.STANDING) -> void:
 	var first := _get_start() if _keys != null else null
 	var is_drawn := first != null and is_sword_out()
@@ -166,10 +167,7 @@ func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.
 	elif first != null and id == weapon.get_clip(&"act.block", body) and first.v[SidePose.Y] < ON_GROUND:
 		keys = SideClips.come_home(first.v[SidePose.X], keys)
 	keys = weapon.adapt(own_id, keys)
-	if posture == Posture.KNEELING:
-		keys = SideGestures.make_kneeling(keys)
-	elif posture == Posture.SEATED and not SideLifeClips.SEATED.has(own_id):
-		keys = SideGestures.make_seated(keys)
+	keys = SideGestures.make_low(own_id, keys, posture)
 	_keys = SideKeys.new(keys, body, weapon, first, keeps_facing, _is_natural(own_id))
 	_loop_frames = SideClips.get_loop_frames(own_id)
 	_flight = null

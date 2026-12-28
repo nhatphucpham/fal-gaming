@@ -70,8 +70,16 @@ var is_hanging: bool = false
 ## Its drawing shows by itself how much of its length is seen.
 var has_ends: bool = false
 
+## Who may need a hold of their own: a child, and somebody with a belly.
+const ANYBODY: StringName = &"anybody"
+const CHILD: StringName = &"child"
+const STOUT: StringName = &"stout"
+const BUILDS: Array[StringName] = [ANYBODY, CHILD, STOUT]
+
 static var _holds: Dictionary[StringName, Array] = {}
 static var _spare_holds: Dictionary[StringName, Array] = {}
+## By build and prop, for those of BUILDS after the first.
+static var _own_holds: Dictionary[StringName, Dictionary] = {}
 
 
 func _init(as_shape: Shape, where: Vector3, held_at: Vector2, near: Hand, far: Hand) -> void:
@@ -117,19 +125,39 @@ static func has(id: StringName) -> bool:
 
 
 ## `is_spare`: for one hand alone, because the other one has a weapon.
-static func get_hold(id: StringName, which: int, is_spare: bool = false) -> SideHold:
+static func get_hold(id: StringName, which: int, build: StringName = ANYBODY, is_spare: bool = false) -> SideHold:
 	if is_spare:
 		if _spare_holds.is_empty():
 			_spare_holds = _make_spare()
 		if _spare_holds.has(id):
 			return _spare_holds[id][which]
-	return _get_holds()[id][which]
+	var own: Array = _get_own_holds().get(build, {}).get(id, [])
+	return (own if not own.is_empty() else _get_holds()[id])[which]
+
+
+static func get_build(body: SideBody) -> StringName:
+	return CHILD if body.is_harmless else (STOUT if body.has_belly else ANYBODY)
+
+
+## For a prop from a file: how it is carried and used; empty for none.
+static func put_hold(id: StringName, build: StringName, both: Array) -> void:
+	var holds: Dictionary = _get_holds() if build == ANYBODY else _get_own_holds()[build]
+	if both.is_empty():
+		holds.erase(id)
+	else:
+		holds[id] = both
 
 
 static func _get_holds() -> Dictionary[StringName, Array]:
 	if _holds.is_empty():
 		_holds = _make()
 	return _holds
+
+
+static func _get_own_holds() -> Dictionary[StringName, Dictionary]:
+	if _own_holds.is_empty():
+		_own_holds = {CHILD: _make_for_children(), STOUT: _make_for_the_stout()}
+	return _own_holds
 
 
 static func _hand(kind: Kind, at: Vector3, fingers: Vector3, palm: Vector3, gap: float) -> Hand:
@@ -170,7 +198,7 @@ static func _make() -> Dictionary[StringName, Array]:
 				_hand(Kind.CUP, Vector3(6, -4, 0), Vector3(0.9, 0.15, -0.4), UP, 2.0),
 				_hand(Kind.CUP, Vector3(0, -45, 0), Vector3(1, 0, 0), OUT, 4.0).own().bent(wide)).along(Vector3(0.62, 0.76, -0.2)).turned(Vector3(0.36, 0.72, -0.6)).faced(58, 14),
 			SideHold.new(Shape.PLATE, Vector3(21, -4, 0), Vector2(0, -26),
-				_hand(Kind.CUP, Vector3(14.5, -13, 0), LOW_NEAR, UP, 1.5),
+				_hand(Kind.CUP, Vector3(9, -15, 0), LOW_NEAR, UP, 1.5),
 				_hand(Kind.CUP, Vector3(5.5, -46, 0), LOW_FAR, UP, 1.5)).along(Vector3(0.72, 0.12, -0.68)).turned(Vector3(0.3, 0.12, -0.94)).faced(50, 10).on_arms(),
 		],
 		# Rolled up under the arm; given lying on both hands.
@@ -254,6 +282,50 @@ static func _make() -> Dictionary[StringName, Array]:
 			SideHold.new(Shape.PLATE, Vector3(22, 6, 0), Vector2(0, -23.4),
 				_hand(Kind.FIST, Vector3(-7.4, -23.4, 0), Vector3(0.95, 0.1, -0.2), Vector3(0, -1, 0), 1.6),
 				_hand(Kind.FIST, Vector3(7.4, -23.4, 0), Vector3(0.95, 0.1, 0.2), Vector3(0, -1, 0), 1.6)).along(Vector3(0.05, 0.99, 0.0)).faced(20, 20).on_arms(),
+		],
+	}
+
+
+# How children carry what is too long for their arms: against the chest, a
+# hand on its face instead of under it, and a vase by its two sides.
+static func _make_for_children() -> Dictionary[StringName, Array]:
+	const INWARDS := Vector3(0, 0, -1)
+	const OUT := Vector3(0, 0, 1)
+	const AHEAD := Vector3(0.95, -0.2, 0)
+	var elbow := Vector3(-1.0, -0.5, 0.7)
+	var wide := Vector3(-0.6, -0.8, 0.9)
+	var low := Vector3(-0.4, -0.7, 0.9)
+	var near := _hand(Kind.CUP, Vector3(-2, -9, 7), Vector3(0.97, 0.1, -0.2), INWARDS, 0.6).bent(low)
+	var far := _hand(Kind.CUP, Vector3(-2, -9, -7), Vector3(0.97, 0.1, 0.2), OUT, 0.6).bent(low)
+	return {
+		&"prop.lute": [
+			SideHold.new(Shape.PLATE, Vector3(13, -15, 2), Vector2(0, -15),
+				_hand(Kind.FLAT, Vector3(-3, -17, 0), AHEAD, INWARDS, 1.6).own().bent(elbow),
+				_hand(Kind.FIST, Vector3(0, -40, 0), Vector3(1, 0, 0), OUT, 1.9).own().bent(wide)).along(Vector3(0.42, 0.9, -0.1)).turned(Vector3(0.3, 0.86, -0.42)).faced(58, 12),
+			_get_holds()[&"prop.lute"][USED],
+		],
+		&"prop.wrapped_lute": [
+			SideHold.new(Shape.PLATE, Vector3(13, -12, 1), Vector2(0, -22),
+				_hand(Kind.FLAT, Vector3(-3, -18, 0), AHEAD, INWARDS, 2.0).own().bent(elbow),
+				_hand(Kind.CUP, Vector3(0, -42, 0), Vector3(1, 0, 0), OUT, 4.0).own().bent(wide)).along(Vector3(0.62, 0.76, -0.2)).turned(Vector3(0.36, 0.72, -0.6)).faced(58, 14),
+			_get_holds()[&"prop.wrapped_lute"][USED],
+		],
+		&"prop.glass_vase": [
+			SideHold.new(Shape.ROUND, Vector3(13, -15, 0), Vector2.ZERO, near, far),
+			SideHold.new(Shape.ROUND, Vector3(20, -9, 0), Vector2.ZERO, near, far),
+		],
+	}
+
+
+# A vase as high as others hold it would hide the face over a belly.
+static func _make_for_the_stout() -> Dictionary[StringName, Array]:
+	const UP := Vector3(0, 1, 0)
+	var under := _hand(Kind.FLAT, Vector3(-0.5, 0, 0), Vector3(0.95, 0.0, -0.3), UP, 1.1)
+	var round_neck := _hand(Kind.CUP, Vector3(-0.5, -20.5, 0), Vector3(0.95, 0.2, -0.1), Vector3(0, 0, 1), 2.8).bent(Vector3(-0.2, -0.75, 1.0))
+	return {
+		&"prop.glass_vase": [
+			SideHold.new(Shape.ROUND, Vector3(17, -17, 0), Vector2.ZERO, under, round_neck),
+			SideHold.new(Shape.ROUND, Vector3(23, -14, 0), Vector2.ZERO, under, round_neck),
 		],
 	}
 
