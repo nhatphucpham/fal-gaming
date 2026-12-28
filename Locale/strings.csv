@@ -1080,6 +1080,25 @@ STUDIO_ACTIONS_FIGHT,Giao đấu,Fighting
 STUDIO_ACTIONS_BODY,Tư thế,Postures
 STUDIO_ACTIONS_LIFE,Đời thường,Everyday
 STUDIO_ACTIONS_BEAST,Con vật,Animals
+STUDIO_TEMPLATES_ABOUT,"Chọn một phim mẫu gần với ý của bạn, rồi đổi nhân vật và lời thoại.","Pick the film closest to your idea, then change its characters and lines."
+STUDIO_IMPORT_ABOUT,"Dán kịch bản dạng JSON hoặc dạng chữ, hoặc chọn tệp .json, .txt.","Paste a script as JSON or text, or choose a .json or .txt file."
+STUDIO_IMPORT_PASTE,Dán,Paste
+STUDIO_IMPORT_PASTE_HERE,Dán kịch bản vào đây,Paste the script here
+STUDIO_IMPORT_FILE,Chọn tệp,Choose a file
+STUDIO_IMPORT_FOUND_FORMAT,"%s: %d nhân vật, %d cảnh","%s: %d characters, %d scenes"
+STUDIO_IMPORT_OPEN,Mở trong Xưởng phim,Open in the studio
+STUDIO_IMPORT_OPEN_ANYWAY,Vẫn mở để sửa,Open anyway to mend it
+STUDIO_IMPORT_COPY_PROBLEMS,Xem và chép danh sách lỗi,View and copy the problems
+STUDIO_AGENT_SCRIPT,Kịch bản này dạng JSON,This script as JSON
+STUDIO_AGENT_SHOW,Xem và chép,View and copy
+STUDIO_AGENT_SAVE_JSON,Tải tệp .json,Save .json
+STUDIO_AGENT_KIT,Bộ tài liệu cho AI viết kịch bản,Files for an AI to write scripts
+STUDIO_AGENT_KIT_ABOUT,"Gửi hướng dẫn này cho ChatGPT, Claude hay agent khác, nhờ viết kịch bản, rồi dán kết quả vào Nhập JSON.","Give this guide to ChatGPT, Claude or another agent, ask for a script, then paste the result into Import JSON."
+STUDIO_AGENT_GUIDE,Xem và chép hướng dẫn,View and copy guide
+STUDIO_AGENT_SAVE_KIT,Tải cả bộ (.zip),Save all (.zip)
+STUDIO_AGENT_MCP,"Trên máy tính có mã nguồn, agent có thể tự viết, kiểm tra và lưu kịch bản qua MCP: Tools/mcp_server.py.","On a computer with the source code, agents can write, check and save scripts themselves over MCP: Tools/mcp_server.py."
+STUDIO_SAVED,Đã lưu tệp.,File saved.
+STUDIO_NOT_SAVED,Không lưu được tệp trên máy này.,This device could not save the file.
 STUDIO_MOVE_PANEL,Kéo để dời bảng. Bấm đúp để về bố cục đầu,Drag to move the panel. Double-click for the first layout
 STUDIO_RESIZE_PANEL,Kéo để chỉnh cỡ,Drag to resize
 STUDIO_DRAG_HINT,Kéo tên vào khung hình để đặt chỗ đứng,Drag the name into the picture to place them

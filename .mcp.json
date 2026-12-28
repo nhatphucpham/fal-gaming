@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"falemag-studio": {
+			"command": "${FALEMAG_PYTHON:-python}",
+			"args": ["Tools/mcp_server.py"]
+		}
+	}
+}

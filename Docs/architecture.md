@@ -72,7 +72,8 @@
   regions, markets and items (see [Tactics world](systems/tactics_world.md)),
   and `Data/Tactics/Looks/`, how each leader
   skill looks in the close-up (see [Tactics screen](systems/tactics_screen.md)).
-- `Screenplays/` holds the sample screenplays (`.txt`), and
+- `Screenplays/` holds the sample screenplays (`.txt`), with
+  `Screenplays/Templates/` to start new ones from, and
   `Data/Screenplay/vocabulary.tres` the words a screenplay can use.
 - `Systems/Screenplay/` reads screenplays (see
   [Screenplay](systems/screenplay.md)); `Scenes/Stage/` performs them and
@@ -81,7 +82,9 @@
   side-view figure of films and their animals (see
   [Side rig](systems/side_rig.md) and [Beasts](systems/beasts.md)), drawn with the native
   `ShapeCanvas` (`Native/src/shapes/`).
-  `Tools/render_screenplay.py` films them.
+  `Tools/render_screenplay.py` films them. JSON, templates and the MCP server
+  `Tools/mcp_server.py` (with `Tools/agent_bridge.gd`, listed in `.mcp.json`)
+  are in [Screenplays for agents](systems/screenplay_agents.md).
 - `Systems/` holds GDScript bridge services and data scripts, one folder per
   system. `Systems/Content/` has `Catalog` (lookup and validation),
   `SandboxData`, `UnitStats` (player-facing stats, derived through
