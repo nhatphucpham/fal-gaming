@@ -53,7 +53,7 @@
 - `Assets/Sfx/` holds the sound effects and 4 music loops as 16-bit
   mono WAV files, stored with Git LFS. `Assets/Voice/` is for voice lines
   baked into the build, named by `Voice.cache_key()` (those of the sample
-  screenplay; see [Voice](systems/voice.md)).
+  screenplay and of the page of characters; see [Voice](systems/voice.md)).
 - `Data/` holds game content as typed `.tres` resources: `Data/Classes/`,
   `Data/Units/`, `Data/Skills/` and `Data/Passives/` (each class's skill and
   passive), `Data/Rules/` (battle rules and `run_rules.tres`),
