@@ -17,8 +17,6 @@ signal finished()
 signal failed(reason: String)
 
 const FPS: int = 30
-## The stage is drawn this many times larger and shrunk, for smooth outlines.
-const OVERSAMPLING: int = 2
 ## How often progressed is emitted, in film frames.
 const PROGRESS_FRAMES: int = 6
 
@@ -132,8 +130,7 @@ func _film_frame(size: Vector2i) -> bool:
 		return false
 	if picture.get_format() != Image.FORMAT_RGBA8:
 		picture.convert(Image.FORMAT_RGBA8)
-	var pixels := FilmTools.shrink(picture.get_data(), size.x, size.y, OVERSAMPLING)
-	encoder.add_frame(FilmTools.to_i420(pixels, size.x, size.y))
+	encoder.add_frame(FilmTools.to_i420(picture.get_data(), size.x, size.y))
 	_frame_count += 1
 	# Whole samples that never drift from the pictures.
 	var due := _frame_count * FilmEncoder.SOUND_RATE / FPS
@@ -158,7 +155,7 @@ func _set_stage(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioS
 	_sample_count = 0
 	_sound = FilmSound.new()
 	_viewport = SubViewport.new()
-	_viewport.size = size * OVERSAMPLING
+	_viewport.size = size
 	# The stage is laid out in design pixels, whatever it is drawn at.
 	_viewport.size_2d_override = screenplay.get_frame_size()
 	_viewport.size_2d_override_stretch = true
@@ -166,8 +163,11 @@ func _set_stage(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioS
 	_viewport.gui_disable_input = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	stage = StageView.new()
-	stage.size = Vector2(screenplay.get_frame_size())
-	_viewport.add_child(stage)
+	# Drawn larger and shrunk on the graphics card, for smooth outlines: only
+	# the film's own pixels come back from it, which is the slow part.
+	var shown := StagePicture.new(stage)
+	shown.size = Vector2(screenplay.get_frame_size())
+	_viewport.add_child(shown)
 	add_child(_viewport)
 	# Stepped by _film(), not by the tree, which turns this on as it enters.
 	stage.set_process(false)
