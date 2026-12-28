@@ -70,10 +70,15 @@ func list_groups() -> Array[Group]:
 	for choices: ChoiceSheet.Group in StudioChoices.get_actions(_words, actor):
 		var group := Group.new(choices.title)
 		for phrase: String in choices.choices:
-			# Shown by the skills themselves.
-			if choices.choices[phrase] != &"act.skill":
+			# Shown by the skills and the faces themselves.
+			if not choices.choices[phrase] in [&"act.skill", &"act.face"]:
 				group.cues[phrase] = _make_cue(ScreenplayCue.ACT, choices.choices[phrase])
 		groups.append(group)
+	if _actions.has(&"act.face"):
+		groups.append(_list_table("STUDIO_FACES", _words.moods, func(id: StringName) -> ScreenplayCue:
+			var cue := _make_cue(ScreenplayCue.ACT, &"act.face")
+			cue.mood_id = id
+			return cue))
 	groups.append(_list_table("STUDIO_SPEAKING", _words.moods, func(id: StringName) -> ScreenplayCue:
 		var cue := _make_cue(ScreenplayCue.SAY)
 		cue.mood_id = id
@@ -140,7 +145,7 @@ func can_turn(cue: ScreenplayCue) -> bool:
 	# Riders are drawn from one side only.
 	if not _actions.has(TURNS[View.FRONT]) or actor.class_id == &"class.cavalry":
 		return false
-	if cue.kind != ScreenplayCue.ACT or cue.id == &"act.stand":
+	if cue.kind != ScreenplayCue.ACT or cue.id in [&"act.stand", &"act.face"]:
 		return true
 	return not TURNS.values().has(cue.id) and SideMoves.has_move(cue.id) and SideMoves.FACING_CLIPS.has(SideCasting.find_move(cue.id, actor).clip_id)
 

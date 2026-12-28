@@ -20,11 +20,14 @@ static func is_man(s: SideSubject) -> bool:
 
 static func read(s: SideSubject) -> SideExpression:
 	const HALF_OPEN: float = 0.6
+	# Old lids no longer open as wide.
+	const WIDEST: float = 1.2
 	var out := SideExpression.new(s)
 	var v := s.v
 	if out.mouth != SideExpression.Mouth.SPEAK:
 		var lips := int(v[SidePose.LIPS]) as Lips
-		out.mouth = _LIPS.get(lips, SideExpression.Mouth.REST)
+		if lips != Lips.CALM:
+			out.mouth = _LIPS.get(lips, SideExpression.Mouth.REST)
 		if lips == Lips.SAD:
 			out.bend = -1.0
 		elif lips == Lips.PRESSED:
@@ -42,6 +45,6 @@ static func read(s: SideSubject) -> SideExpression:
 		out.eye = _EYES[int(v[SidePose.EYES])]
 	elif v[SidePose.EYES] < 0.0:
 		out.openness = _SQUINT
-	out.openness = minf(out.openness, 1.0)
+	out.openness = minf(out.openness, WIDEST)
 	out.blush = maxf(out.blush, v[SidePose.PUFF])
 	return out

@@ -13,7 +13,7 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.turn_back", &"act.turn_front", &"act.face_us",
 	],
 	"STUDIO_ACTIONS_FEEL": [
-		&"act.laugh", &"act.cry", &"act.cheer", &"act.clap", &"act.rage", &"act.tremble", &"act.think", &"act.shy", &"act.sulk", &"act.hungry", &"act.shiver", &"act.cough", &"act.back_ache",
+		&"act.face", &"act.laugh", &"act.cry", &"act.cheer", &"act.clap", &"act.rage", &"act.tremble", &"act.think", &"act.shy", &"act.sulk", &"act.hungry", &"act.shiver", &"act.cough", &"act.back_ache",
 		&"act.shock", &"act.gasp", &"act.grieve", &"act.clutch_head", &"act.collapse", &"act.wail",
 	],
 	"STUDIO_ACTIONS_FIGHT": [
