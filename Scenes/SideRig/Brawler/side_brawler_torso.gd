@@ -161,6 +161,9 @@ func _paint_back() -> void:
 # The near flap of a crossed jacket lies over the far one.
 func _paint_jacket() -> void:
 	_paint_dark_side([Vector2(0.44, -14.5), Vector2(0.6, -11.0), Vector2(0.9, -8.4), Vector2(1.3, -7.6), Vector2(1.9, -8.2)])
+	if _s.look.costume != null:
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, outline, 1.8))
+		return
 	if _s.is_back:
 		_line([Vector2(0.5, 0.0), Vector2(1.0, 0.4), Vector2(1.7, 0.0)], 1.0)
 		_lines([Vector2(0.4, 9.6), Vector2(0.62, 5.6)], 1.0)

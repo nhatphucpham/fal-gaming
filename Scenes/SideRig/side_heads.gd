@@ -15,6 +15,8 @@ static func make(brush: SideBrush, s: SideSubject) -> SideHead:
 
 
 static func paint(brush: SideBrush, s: SideSubject) -> void:
+	if not s.look.accessories.is_empty():
+		SideAccessoryPainter.paint_neck(brush, s, SideSpots.on_body(s, SideRig.NECK, deg_to_rad(s.frame.trunk.lean)))
 	make(brush, s).paint()
 
 
@@ -26,6 +28,9 @@ static func paint_nape(brush: SideBrush, s: SideSubject) -> void:
 
 ## Hair falling behind the body, for outfits that go with any head.
 static func paint_loose_hair(brush: SideBrush, s: SideSubject) -> void:
+	if s.look.hairdo != null:
+		paint_hairdo_fall(brush, s)
+		return
 	match s.frame.body.head:
 		SideBody.Head.SCHOLAR:
 			SideScholarHair.paint(brush, s)
@@ -37,6 +42,13 @@ static func paint_loose_hair(brush: SideBrush, s: SideSubject) -> void:
 		_:
 			if not s.is_hair_up or s.has_low_tail:
 				SideClothPainter.paint_hair(brush, s)
+
+
+## What of a hairdo falls down the back; what falls beside the face goes with
+## the head.
+static func paint_hairdo_fall(brush: SideBrush, s: SideSubject) -> void:
+	if s.look.hairdo != null:
+		make(brush, s).paint_falls(func(fall: SideHairdo.Fall) -> bool: return fall.root.z == 0.0)
 
 
 static func paint_neck(brush: SideBrush, s: SideSubject) -> SideNeck:

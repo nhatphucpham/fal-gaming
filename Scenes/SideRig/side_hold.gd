@@ -312,7 +312,7 @@ static func _make_for_children() -> Dictionary[StringName, Array]:
 		],
 		&"prop.glass_vase": [
 			SideHold.new(Shape.ROUND, Vector3(13, -15, 0), Vector2.ZERO, near, far),
-			SideHold.new(Shape.ROUND, Vector3(20, -9, 0), Vector2.ZERO, near, far),
+			SideHold.new(Shape.ROUND, Vector3(20, -13, 0), Vector2.ZERO, near, far),
 		],
 	}
 

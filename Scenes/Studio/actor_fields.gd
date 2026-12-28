@@ -9,6 +9,8 @@ extends StudioFields
 
 const SIZES: Dictionary[String, StringName] = {"thường": &"", "to lớn": &"build.big", "nhỏ bé": &"build.small"}
 const BEARDS: Dictionary[String, StringName] = {"không": &"", "râu": &"build.beard", "râu dài": &"build.long_beard"}
+## The label of each place that something is worn in.
+const ACCESSORIES: Dictionary[StringName, String] = {&"face": "STUDIO_WORN_FACE", &"pin": "STUDIO_WORN_PIN", &"ear": "STUDIO_WORN_EAR", &"neck": "STUDIO_WORN_NECK", &"back": "STUDIO_WORN_BACK"}
 const NO_ID: StringName = &""
 
 var actor: ScreenplayActor
@@ -37,7 +39,7 @@ func _add_fields() -> void:
 
 # What an animal has none of.
 func _add_person_fields() -> void:
-	add_choice("STUDIO_GENDER", StudioChoices.from_table(words.genders), actor.gender, func(id: StringName) -> void: actor.gender = id)
+	add_choice("STUDIO_GENDER", StudioChoices.from_table(words.genders), actor.gender, _set_gender)
 	add_choice("STUDIO_BODY", [ChoiceSheet.Group.new("", _get_bodies())], actor.body_id, _set_body)
 	add_choice("STUDIO_WEAPON", StudioChoices.from_table(words.weapons), actor.class_id, func(id: StringName) -> void:
 		actor.class_id = id
@@ -47,6 +49,8 @@ func _add_person_fields() -> void:
 	add_choice("STUDIO_HAIR", _with_usual(words.hairs), actor.hair_id, func(id: StringName) -> void: actor.hair_id = id)
 	add_color("STUDIO_HAIR_COLOR", actor.hair_color, func(color: Color) -> void: actor.hair_color = color)
 	add_choice("STUDIO_HAT", _with_usual(words.hats), actor.hat_id, func(id: StringName) -> void: actor.hat_id = id)
+	for slot: StringName in ACCESSORIES:
+		_add_accessory(slot)
 	add_choice("STUDIO_BEARD", [ChoiceSheet.Group.new("", BEARDS)], _get_beard(), _set_beard)
 	add_switch("STUDIO_BEADS", actor.has_beads, func(is_on: bool) -> void: actor.has_beads = is_on)
 	add_color("STUDIO_SKIN", actor.skin_color, func(color: Color) -> void: actor.skin_color = color)
@@ -73,6 +77,29 @@ func _set_body(body_id: StringName) -> void:
 	actor.class_id = &"class.plain" if body_id == &"body.child" else &"class.sword"
 	actor.dress_id = &""
 	_find_usual_weapon()
+
+
+# Clothes that are only for the other gender are taken off.
+func _set_gender(gender: StringName) -> void:
+	actor.gender = gender
+	if not ScreenplayDresses.can_wear(actor, actor.dress_id):
+		actor.dress_id = &""
+
+
+# What is worn in one place, and its colour once there is something.
+func _add_accessory(slot: StringName) -> void:
+	var choices: Dictionary[String, Variant] = {StudioChoices.NONE: NO_ID}
+	for phrase: String in StudioChoices.name_ids(words.accessories):
+		if words.accessories[phrase].begins_with(slot + "."):
+			choices[phrase] = words.accessories[phrase]
+	var worn: StringName = actor.accessories.get(slot, NO_ID)
+	add_choice(ACCESSORIES[slot], [ChoiceSheet.Group.new("", choices)], worn, func(id: StringName) -> void:
+		actor.accessories.erase(slot)
+		actor.accessory_colors.erase(slot)
+		if id != NO_ID:
+			actor.wear(id))
+	if worn != NO_ID:
+		add_color("STUDIO_WORN_COLOR", actor.accessory_colors.get(slot, ScreenplayActor.NO_COLOR), func(color: Color) -> void: actor.wear(worn, color))
 
 
 func _set_mount(mount_id: StringName) -> void:
@@ -131,7 +158,7 @@ func _get_builds(prefix: String, except: Array[StringName]) -> Array[ChoiceSheet
 	var choices: Dictionary[String, Variant] = {tr("STUDIO_USUAL"): NO_ID}
 	for phrase: String in StudioChoices.name_ids(words.builds):
 		var id: StringName = words.builds[phrase]
-		if id.begins_with(prefix) and not except.has(id):
+		if id.begins_with(prefix) and not except.has(id) and ScreenplayDresses.can_wear(actor, id):
 			choices[phrase] = id
 	return [ChoiceSheet.Group.new("", choices)]
 

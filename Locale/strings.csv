@@ -162,6 +162,12 @@ STUDIO_COAT,Màu áo,Coat colour
 STUDIO_HAIR,Kiểu tóc,Hair
 STUDIO_HAIR_COLOR,Màu tóc,Hair colour
 STUDIO_HAT,Mũ,Hat
+STUDIO_WORN_FACE,Đeo trên mặt,On the face
+STUDIO_WORN_PIN,Cài tóc,In the hair
+STUDIO_WORN_EAR,Đeo tai,On the ears
+STUDIO_WORN_NECK,Đeo cổ,Round the neck
+STUDIO_WORN_BACK,Sau lưng,On the back
+STUDIO_WORN_COLOR,Màu món này,Its colour
 STUDIO_VOICE,Giọng,Voice
 STUDIO_TONE,Giọng trầm hay cao,Pitch
 STUDIO_PACE,Nói chậm hay nhanh,Pace

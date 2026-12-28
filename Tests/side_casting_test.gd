@@ -15,6 +15,10 @@ func _initialize() -> void:
 	_test_lights()
 	_test_peoples()
 	_test_all_words()
+	_test_costumes()
+	_test_bare_skin()
+	_test_emperor()
+	_test_worn_things()
 	if _failures == 0:
 		print("side_casting_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -271,3 +275,61 @@ func _test_all_words() -> void:
 				continue
 			var look := SideCasting.make_look(na)
 			_check(SideCasting.HATS.has(na.hat_id) == (look.hat != SideLook.Hat.NONE) or na.hat_id == &"", "\"%s\" is worn" % word)
+
+
+# The parser refuses just what nobody has cut, and every word dresses.
+func _test_costumes() -> void:
+	const BODIES: Array[String] = ["nam", "nữ", "nam, võ sĩ", "nam, thư sinh", "nam, mập", "nam, nghèo", "bé trai", "bé gái", "ông lão", "bà lão"]
+	var words := ScreenplayVocabulary.load_default()
+	for costume_id: StringName in SideCostume.get_all():
+		var word: Variant = words.builds.find_key(costume_id)
+		_check(word != null, "%s has a word" % costume_id)
+		var costume := SideCostume.find(costume_id)
+		_check(costume.is_modern == (costume_id in ScreenplayDresses.MODERN), "%s is of today for both" % costume_id)
+		for who: String in BODIES:
+			var play := ScreenplayParser.parse("Nhân vật Na: %s, %s\nCảnh: rừng trúc\nNa: Chào.\n" % [who, word])
+			var na: ScreenplayActor = play.cast["Na"]
+			var look := SideCasting.make_look(na)
+			_check(play.is_valid() == costume.fits(look.body, na.gender), "%s in \"%s\": %s" % [who, word, play.problems])
+			var is_his_own := look.body == SideBodies.Kind.FIGHTER and costume_id == &"build.bare"
+			_check(look.costume == (null if is_his_own else costume), "%s wears \"%s\"" % [who, word])
+			if costume.is_modern:
+				_check(look.weapon in [SideLook.Weapon.NONE, SideLook.Weapon.CANE] and look.hat == SideLook.Hat.NONE, "%s in \"%s\" has no sword and no old hat" % [who, word])
+
+
+# What a costume leaves bare has the wearer's own colour, light or dark.
+func _test_bare_skin() -> void:
+	for who: String in ["thư sinh", "mập", "nghèo", "ông lão", "võ sĩ"]:
+		var play := ScreenplayParser.parse("Nhân vật Na: nam, %s, ở trần, da ngăm\nCảnh: rừng trúc\nNa: Chào.\n" % who)
+		var look := SideCasting.make_look(play.cast["Na"])
+		_check(play.is_valid(), "%s goes bare-chested: %s" % [who, play.problems])
+		if look.costume != null:
+			_check(look.palette.colors[SidePalette.COAT] == look.palette.colors[SidePalette.SKIN], "the chest of \"%s\" is his skin" % who)
+	var skirt := SideCasting.make_look(ScreenplayParser.parse("Nhân vật Na: nữ, váy ngắn, da ngăm\nCảnh: rừng trúc\nNa: Chào.\n").cast["Na"])
+	_check(skirt.palette.colors[SidePalette.PANTS] == skirt.palette.colors[SidePalette.SKIN], "the legs under a short skirt are her skin")
+	for who: String in ["bé gái", "bà lão", "bé trai", "nam"]:
+		_check(not ScreenplayParser.parse("Nhân vật Na: %s, váy ngắn\nCảnh: rừng trúc\nNa: Chào.\n" % who).is_valid(), "no short skirt for \"%s\"" % who)
+	for who: String in ["bé gái", "bé trai", "nữ", "bà lão"]:
+		_check(not ScreenplayParser.parse("Nhân vật Na: %s, ở trần\nCảnh: rừng trúc\nNa: Chào.\n" % who).is_valid(), "\"%s\" keeps the clothes on" % who)
+
+
+func _test_emperor() -> void:
+	var cast := ScreenplayParser.parse("Nhân vật Vua: nam, long bào\nNhân vật Hoàng: nam, long bào, mũ vương miện\nNhân vật Hậu: nữ, long bào\nCảnh: rừng trúc\nVua: Chào.\n").cast
+	_check(SideCasting.make_look(cast["Vua"]).hat == SideLook.Hat.IMPERIAL, "an emperor's robe brings his cap")
+	_check(SideCasting.make_look(cast["Hoàng"]).hat == SideLook.Hat.CROWN, "unless the script names another")
+	_check(SideCasting.make_look(cast["Hậu"]).hat == SideLook.Hat.NONE, "a woman keeps her hair to be seen")
+
+
+func _test_worn_things() -> void:
+	var words := ScreenplayVocabulary.load_default()
+	for accessory_id: StringName in SideAccessory.get_ids():
+		_check(words.accessories.find_key(accessory_id) != null, "%s has a word" % accessory_id)
+	for word: String in words.accessories:
+		var play := ScreenplayParser.parse("Nhân vật Na: nữ, %s xanh\nCảnh: rừng trúc\nNa: Chào.\n" % word)
+		_check(play.is_valid() and SideCasting.make_look(play.cast["Na"]).accessories.size() == 1, "\"%s\" is worn: %s" % [word, play.problems])
+	for word: String in words.hairs:
+		var id := words.hairs[word]
+		var look := SideCasting.make_look(ScreenplayParser.parse("Nhân vật Na: nữ, tóc %s\nCảnh: rừng trúc\nNa: Chào.\n" % word).cast["Na"])
+		_check((look.hairdo != null) == SideHairdo.get_ids().has(id), "hair \"%s\" is drawn" % word)
+	var both: ScreenplayActor = ScreenplayParser.parse("Nhân vật Na: nữ, kính cận, kính râm, khăn quàng cổ đỏ, hoa tai\nCảnh: rừng trúc\nNa: Chào.\n").cast["Na"]
+	_check(both.accessories.size() == 3 and both.accessories[&"face"] == &"face.sunglasses", "one thing in each place, the last one said")

@@ -12,12 +12,32 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: a character can hold out, play or hold up what they have, and lower
   it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
   "Đạo cụ: thu về cuộn giấy ở Lan".
+- 23 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",
+  "áo tứ thân", "áo nhật bình", "áo tràng"), of the court and of martial arts
+  ("hán phục", "long bào", "quan phục", "võ phục đai đen", "đồ dạ hành") and of
+  today ("áo sơ mi", "áo vest", "áo thun", "áo hoodie", "áo măng tô", "váy
+  liền", "đồng phục học sinh", "áo blouse trắng", "quân phục", "đồ thể thao"). Children, the
+  old, the stout and the poor wear them too. Two short ones are for grown women:
+  "váy ngắn" is a pleated skirt with a blouse, "đầm ngắn" a dress in one piece.
+  "Ở trần" is now for a grown man of any body.
+- 15 hairstyles: braids, twin tails, curls, an afro, a side parting, a mohawk,
+  coils, low and double buns, a palace style, a queue and more.
+- An emperor's dress: "long bào" with dragons in rounds, a jade belt and the sea at
+  its hem, and "mũ bình thiên" (also "mũ vua", "mũ miện") with strings of beads, which a man
+  in that robe wears unasked.
+- 8 more hats: baseball cap, knitted cap, straw hat, fedora, an official's hat, "nón
+  quai thao", "khăn mấn" and a wreath of flowers.
+- 17 things to wear: glasses, masks, hairpins, earrings, headphones, scarves,
+  necklaces, a cape and more, each in a colour of your choice. All of these are
+  on the page that changes a character and can be written in a script.
 
 ### Changed
 
 - Films: each of the thirteen props that can be held has its own way of being
   held, with real hands round it, from every side and from above. Whoever has
   a weapon or a cane holds it in the other hand.
+- "mũ vương miện" is of gold with pearls, whatever the clothes are.
+- Women's skirts seen from behind cover the seat when the woman sits.
 - Films: an angry character goes red in the face, with one or two small veins,
   instead of breathing out white smoke or giving off heat.
 - Making a video is faster on a computer with a graphics card: about two and a

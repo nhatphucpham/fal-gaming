@@ -40,6 +40,7 @@ const _LOOSE: float = 2.6
 
 var _a: AboveSubject
 var _cut: Dictionary
+var _costume: SideCostume
 var _is_skirted: bool
 var _hips: PackedVector3Array
 var _waist: PackedVector3Array
@@ -53,6 +54,10 @@ var _outline: PackedVector2Array
 func _init(subject: AboveSubject) -> void:
 	_a = subject
 	_cut = _USUAL.merged(CUTS.get(_a.s.look.outfit, {}), true)
+	_costume = _a.s.look.costume
+	if _costume != null:
+		_cut.merge(_costume.get_above_cut(), true)
+		_cut.hem = _costume.get_above_hem(_cut.hem)
 	_is_skirted = _cut.hem > 0.0
 	var solid := _a.solid
 	var shape := _a.shape
@@ -187,7 +192,9 @@ func paint_skirt() -> void:
 	a.brush.canvas.push_clip(outline)
 	_paint_folds(edge)
 	a.shade(outline, a.color(SidePalette.COAT_DARK), Vector2(4.0, -2.0))
-	if edge.size() > 1:
+	if _costume != null:
+		SideCostumePainter.paint_above(a.brush, a.s, _get_skirt_chart(outline), true)
+	elif edge.size() > 1:
 		var middle := a.view.project(a.solid.at[SideRig.PELVIS])
 		a.brush.trim(_pull(edge, middle, 1.9), a.color(_cut.edge), 1.7)
 		if _cut.edge == SidePalette.GOLD:
@@ -195,6 +202,40 @@ func paint_skirt() -> void:
 	if a.s.look.outfit == SideLook.Outfit.APRON:
 		_paint_apron(low)
 	a.brush.canvas.pop_clip(1)
+
+
+# Its hem goes round both legs.
+func _get_skirt_chart(outline: PackedVector2Array) -> SideClothChart:
+	var solid := _a.solid
+	var shape := _a.shape
+	var legs: Array[Vector3] = [_on_leg(0, _cut.hem), _on_leg(1, _cut.hem)]
+	var apart := legs[0] - legs[1]
+	var wide := lerpf(shape.hip.y * 0.8, shape.leg.y + _LOOSE, minf(1.0, _cut.hem * 1.3))
+	var half := Vector2(absf(apart.dot(solid.side)) / 2.0 + wide, absf(apart.dot(solid.ahead)) / 2.0 + wide)
+	var top := solid.at[SideRig.PELVIS] + solid.ahead * shape.belly * 0.8
+	var rings: Array[Array] = []
+	for share: float in [0.0, 0.25, 0.5, 0.75, 1.0]:
+		var size := shape.hip.lerp(half, share)
+		rings.append([top.lerp(legs[0].lerp(legs[1], 0.5), share), solid.side * size.x, solid.ahead * size.y])
+	return SideClothChart.on_rings(_a.view, outline, rings)
+
+
+# From the end of the neck to the sash, or to the hips without one.
+func _get_trunk_chart(outline: PackedVector2Array) -> SideClothChart:
+	var solid := _a.solid
+	var shape := _a.shape
+	var neck := Vector2.ONE * (shape.neck + 0.8)
+	var rings: Array[Array] = [
+		[solid.at[SideRig.NECK] - solid.up, neck], [_shoulders_at + solid.up * 0.8, Vector2(shape.shoulder.x * 0.8, shape.shoulder.y)],
+		[_chest_at + solid.ahead * (shape.bust + shape.belly * 0.4), shape.chest],
+		[_chest_at.lerp(solid.at[SideRig.WAIST], 0.5) + solid.ahead * (shape.bust * 0.5 + shape.belly * 0.7), shape.chest.lerp(shape.waist, 0.5)],
+		[solid.at[SideRig.WAIST].lerp(solid.at[SideRig.PELVIS], 0.25) + solid.ahead * shape.belly, shape.waist],
+	]
+	for ring: Array in rings:
+		var half: Vector2 = ring[1]
+		ring[1] = solid.side * half.x
+		ring.append(solid.ahead * half.y)
+	return SideClothChart.on_rings(_a.view, outline, rings)
 
 
 # Trousers over the hips.
@@ -304,6 +345,9 @@ func paint_trunk() -> void:
 		a.brush.canvas.push_clip(outline)
 		if is_bare:
 			_paint_muscles(dark)
+		elif _costume != null:
+			_paint_shoulder_light()
+			SideCostumePainter.paint_above(a.brush, a.s, _get_trunk_chart(outline), false)
 		else:
 			_paint_collar(chest, collar)
 			_paint_shoulder_light()
@@ -453,6 +497,7 @@ func paint_arm(side: int) -> void:
 		a.brush.add(view.limb(elbow, wrist, radii.y * 0.95, radii.z * 0.9), skin)
 		a.brush.shade_under(view.project(elbow), view.project(wrist), radii.y, a.color(SidePalette.SKIN_DARK), 1.0)
 		a.brush.flush(_LINE)
+		_join_wrist(side, skin)
 	if sleeve > 0.0:
 		var loose := 1.18 if sleeve < 1.0 else 1.0
 		var end := elbow.lerp(wrist, clampf(sleeve * 2.0 - 1.0, 0.0, 1.0))
@@ -541,3 +586,13 @@ func paint_hand(side: int) -> void:
 	a.brush.add(a.view.limb(palm, palm.lerp(tips, lerpf(0.45, 1.0, open)), radius, radius * 0.72), skin)
 	a.brush.add(a.view.limb(palm.lerp(wrist, 0.4), palm.lerp(tips, 0.4) + inwards * radius * 0.8 + a.solid.ahead * 0.8, radius * 0.45, radius * 0.38), skin)
 	a.brush.flush(_LINE)
+	_join_wrist(side, skin)
+
+
+# Bare, arm and hand are one, whichever was painted first.
+func _join_wrist(side: int, skin: Color) -> void:
+	if _cut.sleeve >= 0.8 or _cut.cuff != Cuff.PLAIN:
+		return
+	var wrist := _a.joint(SideRig.WR, side)
+	var from := _a.joint(SideRig.EL, side).lerp(wrist, 0.7)
+	_a.brush.fill(_a.view.limb(from, wrist.lerp(_a.joint(SideRig.HA, side), 0.4), _a.shape.arm.z * 0.85, _a.shape.hand * 0.7), skin)

@@ -82,13 +82,24 @@ func paint_front() -> void:
 			_shade_collar()
 		else:
 			_shade_back()
-	if not _s.is_back:
+	if not _s.is_back and _s.look.costume == null:
 		_paint_opening()
 
 
+## What a costume adds, on the coat and on its skirt (null without one).
+func paint_costume(robe: SideSkirt) -> void:
+	if _s.look.costume == null:
+		return
+	if _s.has_bare_chest:
+		_join_trousers()
+	var skirt := SideClothChart.on_skirt(_s, robe.outline, robe.first, robe.last) if robe != null else null
+	SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, outline, 2.16 if robe == null else 1.7), skirt)
+
+
 func paint_sash() -> void:
-	if _s.is_modern:
-		_paint_hem()
+	if not _s.has_sash:
+		if _s.look.costume == null:
+			_paint_hem()
 	elif _s.is_full:
 		_paint_full_sash()
 	else:
@@ -220,6 +231,8 @@ func _shade_back() -> void:
 	hollow.append_array(SideBrush.curve(PackedVector2Array([_on(1.5, 1.5), _on(1.0, 0.8), _on(0.55, 0.0)])))
 	canvas.fill_gradient(hollow, _on(0.55, 0.0), _on(1.5, 0.0), [0.0, 0.55, 1.0], [Color(dark, 0.0), Color(dark, 0.6), Color(dark, 0.1)])
 	canvas.pop_clip(1)
+	if _s.look.costume != null:
+		return
 	_paint_collar(SideBrush.curve(PackedVector2Array([_on(-0.03, -4.0), _on(0.0, -2.0), _on(0.01, 0.0), _on(0.0, 2.0), _on(-0.03, 4.0)])))
 
 
@@ -256,6 +269,18 @@ func _paint_hem() -> void:
 		hem = SideBrush.curve(PackedVector2Array([_get_rim(_pelvis, _tilt, -8.0, 1.4, 9.0), _at(_pelvis, _tilt, 0.0, 2.2), _get_rim(_pelvis, _tilt, 8.0, 1.4, 9.0)]))
 	_brush.canvas.push_clip(outline)
 	_brush.trim(hem, _s.colors[SidePalette.GOLD], 2.2)
+	_brush.canvas.pop_clip(1)
+
+
+# Trousers go up to the waist: covers the line where a shirt would end.
+func _join_trousers() -> void:
+	const RADIUS: float = 5.0
+	if _s.is_plain:
+		return
+	var near := _s.joint(SideRig.HIP, _s.near)
+	var area := SideBrush.limb(_s.joint(SideRig.HIP, _s.far), near, RADIUS, RADIUS) if _s.is_full else SideBrush.dot(near, RADIUS)
+	_brush.canvas.push_cut(outline)
+	_brush.fill(area, _s.colors[SidePalette.PANTS])
 	_brush.canvas.pop_clip(1)
 
 
