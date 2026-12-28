@@ -1,0 +1,114 @@
+class_name PropPapers
+extends RefCounted
+## Paints cloth and paper that a story turns on: a folded brocade coat with a
+## name sewn into its collar, a scroll and a letter with half a seal.
+
+const _BROCADE := Color("2f5f9c")
+const _SILVER := Color("cfd6dc")
+const _PAPER := Color("f2e4c2")
+const _SEAL := Color("c2321f")
+const _WRITING := Color("35283a")
+## The name Lương, 梁: its strokes in a box from 0 to 10.
+static var _name: Array[PackedVector2Array] = [
+	PackedVector2Array([Vector2(0.8, 0.6), Vector2(2.0, 1.5)]), PackedVector2Array([Vector2(0.4, 2.5), Vector2(1.6, 3.3)]), PackedVector2Array([Vector2(0.6, 5.2), Vector2(2.3, 3.4)]),
+	PackedVector2Array([Vector2(3.4, 0.9), Vector2(7.7, 0.9), Vector2(7.5, 4.0), Vector2(6.8, 4.7), Vector2(6.2, 4.2)]), PackedVector2Array([Vector2(5.4, 1.0), Vector2(5.0, 3.0), Vector2(3.4, 4.9)]),
+	PackedVector2Array([Vector2(3.7, 2.0), Vector2(3.1, 3.2)]), PackedVector2Array([Vector2(8.7, 1.8), Vector2(9.5, 3.0)]),
+	PackedVector2Array([Vector2(0.6, 6.3), Vector2(9.4, 6.3)]), PackedVector2Array([Vector2(5.0, 5.0), Vector2(5.0, 10.0)]), PackedVector2Array([Vector2(4.8, 6.4), Vector2(3.2, 8.3), Vector2(0.8, 9.6)]), PackedVector2Array([Vector2(5.2, 6.4), Vector2(6.8, 8.3), Vector2(9.2, 9.6)]),
+]
+
+
+## Folded square with its collar on top; the name is sewn in there with silver
+## thread that has gone dull.
+static func paint_coat(brush: SideBrush, look: PropLook) -> void:
+	var cloth := look.get_color(_BROCADE)
+	var dark := cloth.darkened(0.3)
+	# The folds under the top one.
+	for layer: int in 3:
+		var y := -0.6 - layer * 1.5
+		brush.draw(SideBrush.limb(Vector2(-11.6 + layer * 0.3, y), Vector2(11.6 - layer * 0.2, y), 1.0, 1.0), cloth.darkened(0.2 - layer * 0.05), 1.8)
+	var top := PackedVector2Array([Vector2(-12.4, -4.6), Vector2(12.4, -4.6), Vector2(11.4, -19.4), Vector2(-11.4, -19.4)])
+	brush.draw(top, cloth, 2.4)
+	brush.canvas.push_clip(top)
+	brush.fill(PackedVector2Array([Vector2(-13, -7), Vector2(13, -6.2), Vector2(13, -4), Vector2(-13, -4)]), dark)
+	# Clouds woven into it.
+	for row: int in 3:
+		for column: int in 5:
+			var at := Vector2((column - 2) * 5.4 + (row % 2) * 2.7, -7.4 - row * 4.6)
+			for ring: float in [1.7, 0.9]:
+				var cloud := PackedVector2Array()
+				for step: int in 10:
+					cloud.append(at + Vector2.from_angle(-PI * 1.15 + step * 0.4) * Vector2(ring, ring * 0.8))
+				brush.trim(cloud, cloth.lightened(0.28), 0.4)
+			brush.trim(PackedVector2Array([at + Vector2(1.6, 0.5), at + Vector2(3.2, 0.6)]), cloth.lightened(0.28), 0.4)
+	brush.canvas.pop_clip(1)
+	# The collar, laid open.
+	var collar := _round(PackedVector2Array([Vector2(-8.4, -20.8), Vector2(8.4, -20.8), Vector2(9.2, -15.6), Vector2(4.4, -10.6), Vector2(-4.4, -10.6), Vector2(-9.2, -15.6)]))
+	brush.draw(collar, cloth.darkened(0.34), 1.8)
+	var lining := _round(PackedVector2Array([Vector2(-6.9, -19.6), Vector2(6.9, -19.6), Vector2(7.4, -15.9), Vector2(3.6, -11.8), Vector2(-3.6, -11.8), Vector2(-7.4, -15.9)]))
+	brush.fill(lining, cloth.lerp(Color("20304a"), 0.55))
+	brush.trim(lining + PackedVector2Array([lining[0]]), Color(_SILVER, 0.75), 0.35)
+	_write_name(brush, look, Vector2(0, -15.7), 6.4)
+
+
+# Sewn: every stroke is a row of short stitches.
+static func _write_name(brush: SideBrush, look: PropLook, middle: Vector2, tall: float) -> void:
+	const STITCH: float = 0.5
+	const GAP: float = 0.12
+	var size := tall / 10.0
+	var place := Transform2D(0.0, Vector2(-size if look.is_mirrored else size, size), 0.0, middle) * Transform2D(0.0, Vector2(-5.0, -5.0))
+	for stroke: PackedVector2Array in _name:
+		var line := place * stroke
+		for index: int in line.size() - 1:
+			var way := line[index + 1] - line[index]
+			var count := maxi(1, roundi(way.length() / (STITCH + GAP)))
+			for stitch: int in count:
+				var from := line[index] + way * (stitch / float(count))
+				var to := line[index] + way * ((stitch + 1.0 - GAP / (STITCH + GAP)) / count)
+				brush.trim(PackedVector2Array([from, to]), _SILVER.darkened(0.06 * (stitch % 3)), 0.42)
+
+
+static func paint_scroll(brush: SideBrush, look: PropLook) -> void:
+	var paper := look.get_color(_PAPER)
+	brush.draw(SideBrush.limb(Vector2(-9, -3), Vector2(9, -3), 2.6, 2.6), paper, 2.0)
+	brush.trim(PackedVector2Array([Vector2(-8.4, -1.6), Vector2(8.4, -1.6)]), paper.darkened(0.2), 1.0)
+	brush.trim(PackedVector2Array([Vector2(-8.6, -4.0), Vector2(5, -4.2)]), paper.darkened(0.12), 0.4)
+	for end: Array in [[2.0, 0.4], [1.2, 0.35]]:
+		brush.trim(SideBrush.ellipse(Vector2(9.6, -3), Vector2(end[0] * 0.55, end[0])), paper.darkened(0.4), end[1])
+	brush.draw(SideBrush.limb(Vector2(-0.6, -0.4), Vector2(-0.4, -5.6), 0.7, 0.7), _SEAL, 1.0)
+	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(-0.5, -1), Vector2(-2.6, 0.8), Vector2(-2.0, 2.4)]), 5), _SEAL, 0.6)
+
+
+## Half unrolled: columns of writing, and half of an office's red seal at the
+## torn edge.
+static func paint_letter(brush: SideBrush, look: PropLook) -> void:
+	var paper := look.get_color(_PAPER)
+	var sheet := PackedVector2Array([Vector2(-8.6, -1.6), Vector2(8.4, -1.8), Vector2(9.0, -7), Vector2(8.2, -12), Vector2(9.0, -17), Vector2(8.4, -23), Vector2(-8.8, -23)])
+	brush.draw(sheet, paper, 2.0)
+	brush.canvas.push_clip(sheet)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 9
+	for column: int in 5:
+		var x := -6.8 + column * 2.4
+		var y := -21.0
+		while y < -4.0 - column % 2 * 3.0:
+			for stroke: int in 3:
+				var at := Vector2(x + dice.randf_range(-0.6, 0.6), y + dice.randf_range(-0.6, 0.6))
+				brush.trim(PackedVector2Array([at, at + Vector2(dice.randf_range(-0.7, 0.7), dice.randf_range(-0.6, 0.6))]), _WRITING, 0.32)
+			y += 2.0
+	var seal := Vector2(8.8, -8.0)
+	for box: Array in [[4.6, 0.7], [3.6, 0.3]]:
+		var half: float = box[0]
+		brush.trim(PackedVector2Array([seal + Vector2(-half, -half), seal + Vector2(half, -half), seal + Vector2(half, half), seal + Vector2(-half, half), seal + Vector2(-half, -half)]), _SEAL, box[1])
+	for bar: Array in [[Vector2(-2.6, -2.4), Vector2(0, -2.4)], [Vector2(-2.6, -0.6), Vector2(0, -0.6)], [Vector2(-2.6, -2.4), Vector2(-2.6, 2.6)], [Vector2(-1.2, -0.6), Vector2(-1.2, 2.6)], [Vector2(-2.6, 2.6), Vector2(0, 2.6)]]:
+		brush.trim(PackedVector2Array([seal + bar[0], seal + bar[1]]), _SEAL, 0.65)
+	brush.canvas.pop_clip(1)
+	brush.draw(SideBrush.limb(Vector2(-9.2, -23.4), Vector2(9.0, -23.4), 1.3, 1.3), paper.darkened(0.08), 1.6)
+	brush.draw(SideBrush.limb(Vector2(-9.2, -1.2), Vector2(9.0, -1.2), 1.3, 1.3), paper.darkened(0.08), 1.6)
+
+
+# Like SideBrush.blob, for what is seen from very near.
+static func _round(points: PackedVector2Array) -> PackedVector2Array:
+	const STEPS: int = 12
+	var ring := PackedVector2Array([points[-1]]) + points + PackedVector2Array([points[0], points[1]])
+	var smooth := ShapeCanvas.smooth(ring, STEPS)
+	return smooth.slice(STEPS, smooth.size() - STEPS - 1)

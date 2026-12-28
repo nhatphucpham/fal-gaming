@@ -10,7 +10,7 @@ extends RefCounted
 
 const WORDS_BY_KIND: Dictionary[StringName, String] = {
 	ScreenplayCue.SAY: "say", ScreenplayCue.NARRATE: "narrate", ScreenplayCue.ACT: "act", ScreenplayCue.MUSIC: "music", ScreenplayCue.SOUND: "sound",
-	ScreenplayCue.CAMERA: "camera", ScreenplayCue.EFFECT: "effect", ScreenplayCue.CROWD: "crowd", ScreenplayCue.CARD: "card", ScreenplayCue.WAIT: "wait",
+	ScreenplayCue.CAMERA: "camera", ScreenplayCue.EFFECT: "effect", ScreenplayCue.CROWD: "crowd", ScreenplayCue.PROP: "prop", ScreenplayCue.CARD: "card", ScreenplayCue.WAIT: "wait",
 }
 
 var _words := ScreenplayVocabulary.load_default()
@@ -162,7 +162,7 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step["who"] = cue.actor
 	var tables: Dictionary[StringName, Dictionary] = {
 		ScreenplayCue.ACT: _words.actions, ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots,
-		ScreenplayCue.EFFECT: _words.effects, ScreenplayCue.CROWD: _words.crowd_moves,
+		ScreenplayCue.EFFECT: _words.effects, ScreenplayCue.CROWD: _words.crowd_moves, ScreenplayCue.PROP: _words.props,
 	}
 	if cue.kind == ScreenplayCue.WAIT:
 		step["wait"] = cue.asked_seconds
@@ -174,6 +174,12 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		_add_manner(step, cue, line)
 	elif cue.id == &"act.face" or (cue.kind == ScreenplayCue.ACT and cue.mood_id != &"mood.neutral"):
 		step["mood"] = _say(_words.moods, cue.mood_id, line)
+	if cue.way_id != &"":
+		step["way"] = _say(_words.prop_ways, cue.way_id, line)
+	if cue.hold_id != &"":
+		step["hold"] = _say(_words.prop_holds, cue.hold_id, line)
+	if cue.prop_id != &"":
+		step["prop" if cue.kind == ScreenplayCue.CAMERA else "on"] = _say(_words.props, cue.prop_id, line)
 	if cue.crowd_id != &"":
 		step["people"] = _say(_words.get_crowds(), cue.crowd_id, line)
 	if cue.count > 0:

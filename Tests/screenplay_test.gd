@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_test_faces()
 	_test_blow_effects()
 	_test_vocabulary()
+	_test_own_places()
 	_test_samples()
 	_test_shelf()
 	await _test_performance()
@@ -418,7 +419,7 @@ func _test_vocabulary() -> void:
 		_check(StageFx.has_effect(effect_id) or StageDisasters.has(effect_id) or effect_id in [&"fx.flash", &"fx.shake", &"fx.fade_out", &"fx.fade_in", &"fx.blood_moon", &"fx.eyes_normal"], "effect %s has a painter" % effect_id)
 	_check(StageDisasters.table.keys().all(func(id: StringName) -> bool: return words.effects.values().has(id)), "every disaster has a word")
 	for place_id: StringName in words.places.values():
-		_check(StagePlaces.PAINTERS.has(place_id) or StagePlaces.PLAIN.has(place_id), "place %s has painters" % place_id)
+		_check(StagePlaces.has(place_id), "place %s has painters" % place_id)
 	for time_id: StringName in words.times.values():
 		_check(StageLight.TIMES.has(time_id), "time %s has colours" % time_id)
 	for weather_id: StringName in words.weathers.values():
@@ -430,6 +431,23 @@ func _test_vocabulary() -> void:
 	var bank := load(AudioService.BANK_PATH) as SoundBank
 	for sound_id: StringName in words.sounds.values() + words.musics.values() + StageAudio.EFFECT_SOUNDS.values() + StageAudio.ACTION_SOUNDS.values():
 		_check(sound_id == &"" or bank.get_sound(sound_id) != null, "sound %s is in the bank" % sound_id)
+
+
+# A place with a script of its own fills every layer and shows from the road.
+func _test_own_places() -> void:
+	var words := ScreenplayVocabulary.load_default()
+	var light := StageLight.new(&"time.day")
+	for place_id: StringName in StagePlaces.OWN:
+		_check(words.places.values().has(place_id), "place %s has a word" % place_id)
+		_check(StageGrounds.ROWS.has(place_id), "place %s has a ground" % place_id)
+		for depth: int in 4:
+			var brush := StageBrush.new(light)
+			StagePlaces.paint(place_id, depth, brush)
+			_check(brush.make_mesh().get_surface_count() > 0, "place %s has something at depth %d" % [place_id, depth])
+		var roadside := StageBrush.new(light)
+		for turn: int in 4:
+			StagePlaces.find(place_id).paint_roadside(roadside, 30.0, 1.0 if turn % 2 == 0 else -1.0, turn)
+		_check(roadside.make_mesh().get_surface_count() > 0, "place %s has something beside its road" % place_id)
 
 
 func _test_samples() -> void:

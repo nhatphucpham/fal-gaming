@@ -16,6 +16,7 @@ const SOUND: StringName = &"cue.sound"
 const WAIT: StringName = &"cue.wait"
 const CARD: StringName = &"cue.card"
 const CROWD: StringName = &"cue.crowd"
+const PROP: StringName = &"cue.prop"
 
 var kind: StringName = WAIT
 ## The line of the script it comes from, from 1.
@@ -46,6 +47,12 @@ var color := ScreenplayActor.NO_COLOR
 ## same people. `id` is what they do.
 var count: int = 0
 var crowd_id: StringName = &""
+## Of a prop: that it is one more or goes away (empty: it is put there), how
+## `target` carries it (empty: as such a thing is carried) and what it is put
+## on. A camera cue has the prop it looks at in `prop_id`.
+var way_id: StringName = &""
+var hold_id: StringName = &""
+var prop_id: StringName = &""
 ## `skill`: the tactics skill whose look the action uses.
 var skill_id: StringName = &""
 ## What a palm's force or a chant is made of; empty for bare force.

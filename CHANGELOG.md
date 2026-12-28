@@ -36,6 +36,21 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: twenty more places. Outdoors: "chợ quê", "phố cổ", "sân đình", "bãi
+  biển", "ruộng bậc thang", "thác nước", "hồ sen", "núi tuyết", "sa mạc",
+  "nghĩa địa", "tiên cảnh", "hang động", "núi lửa", "đầm lầy". Indoors: "trong
+  nhà", "quán trọ", "thư phòng", "khuê phòng", "ngục tối", "lò rèn". Each one
+  has every hour of the day and can be filmed from the side, along its road
+  and from above.
+- Films: props. "Đạo cụ: cây đàn ở Khiêm" puts a thing into someone's hands,
+  "Đạo cụ: bình lưu ly trên ban thờ" on another one, "Đạo cụ: chiếu chỗ -30" on
+  the ground; written again it goes to its new place, "thêm" puts one more and
+  "cất" takes it away. The first nineteen: two lutes and one in its cloth, mat,
+  glass vase and its shards, oil lamp, bowl of leaves, moxa, strings of coins,
+  brocade coat, scroll, sealed letter, plumeria tree, stone goat, plinth, altar,
+  locked door, wet footprints. "Máy quay: cận đạo cụ áo gấm" films one from
+  near. The library has a shelf of them, and JSON has `prop`.
+- Two places indoors: "trong đền" (the main hall of a temple) and "trong lều".
 - Voices are made line by line from the first one, and each is in the film as
   soon as it is ready, also while the film plays. The "Thoại" track and the
   script show how many there are and which line is being made.

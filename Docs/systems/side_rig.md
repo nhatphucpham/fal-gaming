@@ -304,6 +304,10 @@ Other places for a hand: `{"hip": point}`, `{"knee": point}` and
 teapot as it goes on to 2. Gestures of `SideGestures.SEATED` can be made
 there (`SideMotion.Posture`).
 
+A prop of the store that a script gives to somebody is `SideMotion.carried`
+(`SideCarried`), whatever clip plays: it bends the arms that hold it and is
+painted between them. See [Props](props.md).
+
 ### From above
 
 `SideFigure.pitch` and `CreatureFigure.pitch`, in degrees, swap the drawing

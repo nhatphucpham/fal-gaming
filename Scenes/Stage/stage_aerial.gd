@@ -18,11 +18,15 @@ const BACK_ROWS: Array[float] = [-466.0, -390.0, -318.0, -252.0, -190.0, -132.0,
 const TALLEST: float = 92.0
 const FRONT_ROWS: Array[float] = [118.0, 176.0, 238.0, 304.0]
 
+## Heights and depths as seen from the lens's pitch.
+var upright: float = 1.0
+var lying: float = 0.5
+
 var _place_id: StringName = &"place.mountain"
+## Null for places without a script of their own.
+var _place: StagePlace
 var _light: StageLight
 var _angle_id: StringName = &""
-var _upright: float = 1.0
-var _lying: float = 0.5
 var _ground := Node2D.new()
 var _tiles: Array[Node2D] = []
 ## The stretch, the same on every tile; null until one is seen.
@@ -41,6 +45,7 @@ func _init() -> void:
 
 func show_place(place_id: StringName, light: StageLight) -> void:
 	_place_id = place_id
+	_place = StagePlaces.find(place_id)
 	_light = light
 	_repaint()
 
@@ -49,9 +54,9 @@ func show_place(place_id: StringName, light: StageLight) -> void:
 func follow(lens: StageLens, center_x: float) -> void:
 	if lens.angle_id != _angle_id:
 		_angle_id = lens.angle_id
-		_lying = lens.lying
+		lying = lens.lying
 		# True to the pitch: nothing here was drawn for a side view.
-		_upright = sqrt(1.0 - _lying * _lying)
+		upright = sqrt(1.0 - lying * lying)
 		_repaint()
 	_ground.position.x = center_x
 	var first := roundi(center_x / (HALF * 2.0)) - TILES / 2
@@ -73,11 +78,11 @@ func _paint_ground() -> void:
 	if ground.has_water:
 		b.quad(-WIDE, -TALL, WIDE * 2.0, TALL + _deep(-58.0), ground.water)
 		b.quad(-WIDE, _deep(-60.0), WIDE * 2.0, 2.4, ground.soil.lightened(0.18))
-	var half := ground.half * _lying
+	var half := ground.half * lying
 	b.quad(-WIDE, -half, WIDE * 2.0, half * 2.0, ground.road)
 	for side: float in [-1.0, 1.0]:
 		b.quad(-WIDE, side * half - 0.7, WIDE * 2.0, 1.4, ground.trim)
-	if not ground.is_paved and _place_id != &"place.palace":
+	if not ground.is_paved and not ground.is_indoors:
 		for wheel: float in [-0.36, 0.36]:
 			b.quad(-WIDE, wheel * half - 0.7, WIDE * 2.0, 1.4, Color(ground.road.darkened(0.14), 0.7))
 	b.finish(_ground)
@@ -94,21 +99,21 @@ func _paint_stretch() -> ArrayMesh:
 	var ground := StageGrounds.new(_place_id, _light)
 	if ground.is_paved:
 		_pave(b, ground)
-	elif _place_id == &"place.palace":
+	elif ground.is_indoors:
 		_lay_tiles(b, ground)
-	else:
+	elif not ground.is_bare:
 		_strew(b, ground)
 	for row: float in BACK_ROWS:
 		_paint_row(b, ground, row)
 	# So far before the characters that nothing in front reaches up to them.
-	var clear := (TALLEST * _upright + 14.0) / _lying
+	var clear := (TALLEST * upright + 14.0) / lying
 	for row: float in FRONT_ROWS:
 		_paint_row(b, ground, row + maxf(0.0, clear - FRONT_ROWS[0]))
 	return b.make_mesh()
 
 
 func _pave(b: StageBrush, ground: StageGrounds) -> void:
-	var half := ground.half * _lying
+	var half := ground.half * lying
 	for row: int in 4:
 		var y := -half + (row + 0.5) * half / 2.0
 		if row > 0:
@@ -134,7 +139,7 @@ func _strew(b: StageBrush, ground: StageGrounds) -> void:
 		var at := Vector2(b.dice.randf_range(-HALF, HALF) * 0.98, _deep(b.dice.randf_range(-480, 330)))
 		if ground.has_water and at.y < _deep(-62.0):
 			b.quad(at.x, at.y, b.dice.randf_range(8, 24), 0.7, Color(_light.sky_low.lightened(0.3), 0.5))
-		elif absf(at.y) < ground.half * _lying:
+		elif absf(at.y) < ground.half * lying:
 			b.oval(at, Vector2(1.5, 1.0), ground.road.darkened(0.14))
 		else:
 			b.blot(at, Vector2(b.dice.randf_range(2, 5), b.dice.randf_range(1.2, 2.6)), Color(green, 0.5))
@@ -150,107 +155,133 @@ func _paint_row(b: StageBrush, ground: StageGrounds, row: float) -> void:
 		var at := Vector2(x + b.dice.randf_range(-16, 16), _deep(row + b.dice.randf_range(-12, 12)))
 		var turn := posmod(place * 5 + index, 4)
 		if ground.has_water and is_behind:
-			if row > -80.0 and turn < 2:
+			if row > -80.0 and turn < 2 and _place == null:
 				_reeds(b, Vector2(at.x, _deep(-58.0)))
+			continue
+		if _place != null:
+			_place.paint_from_above(b, self, at, turn, row)
 			continue
 		match _place_id:
 			&"place.camp":
 				if turn < 2:
 					_tent(b, at)
 				elif turn == 2:
-					_tree(b, at, b.dice.randf_range(24, 40))
+					paint_tree(b, at, b.dice.randf_range(24, 40))
 			&"place.village":
 				if turn < 2:
-					_house(b, at, Color("7d5a3c"))
+					paint_house(b, at, Color("7d5a3c"))
 				elif turn == 2:
-					_field(b, at)
+					paint_field(b, at)
 				else:
-					_tree(b, at, b.dice.randf_range(26, 44))
+					paint_tree(b, at, b.dice.randf_range(26, 44))
 			&"place.road":
 				if turn < 2:
-					_field(b, at)
+					paint_field(b, at)
 				else:
-					_tree(b, at, b.dice.randf_range(28, 50))
+					paint_tree(b, at, b.dice.randf_range(28, 50))
 			&"place.palace":
 				if place % 2 == 0:
-					_column(b, Vector2(x, _deep(row)), 74.0, _light.lit(Color("a8382a")))
+					paint_column(b, Vector2(x, _deep(row)), 74.0, _light.lit(Color("a8382a")))
+			&"place.temple":
+				if place % 2 == 1:
+					paint_column(b, Vector2(x, _deep(row)), 78.0, _light.lit(Color("a23a2a")))
+			&"place.tent":
+				# Inside there is nothing but the cloth, far from the camera.
+				pass
 			&"place.ruins":
 				if turn < 3:
-					_column(b, at, b.dice.randf_range(12, 46), _light.lit(StageProps.STONE))
+					paint_column(b, at, b.dice.randf_range(12, 46), _light.lit(StageProps.STONE))
 				else:
-					_tree(b, at, b.dice.randf_range(20, 34))
+					paint_tree(b, at, b.dice.randf_range(20, 34))
 			&"place.gate":
 				if row == WALL_ROW:
 					if place == 0:
 						_wall(b, _deep(row))
 				elif turn < 2 and is_behind:
-					_house(b, at, Color("3f4a58"))
+					paint_house(b, at, Color("3f4a58"))
 				elif turn != 3:
-					_tree(b, at, b.dice.randf_range(24, 40))
+					paint_tree(b, at, b.dice.randf_range(24, 40))
 			&"place.bamboo":
 				for stem: int in 2:
 					_bamboo(b, at + Vector2(stem * 30.0 - 15.0, b.dice.randf_range(-7, 7)))
 			&"place.forest":
-				_great_tree(b, at + Vector2(b.dice.randf_range(-12, 12), 0), b.dice.randf_range(52, 84))
+				paint_great_tree(b, at + Vector2(b.dice.randf_range(-12, 12), 0), b.dice.randf_range(52, 84))
 			_:
-				_tree(b, at + Vector2(b.dice.randf_range(-14, 14), 0), b.dice.randf_range(28, 62))
+				paint_tree(b, at + Vector2(b.dice.randf_range(-14, 14), 0), b.dice.randf_range(28, 62))
 
 
 # --- Things, `at` their feet ---
 
-func _tree(b: StageBrush, at: Vector2, tall: float) -> void:
-	var color := _light.near
+## A box: `half` as wide and deep, its top and its front.
+func paint_box(b: StageBrush, at: Vector2, half: Vector2, tall: float, color: Color) -> void:
+	var front := at.y + half.y * lying
+	var high := tall * upright
+	b.poly(PackedVector2Array([Vector2(at.x - half.x, front), Vector2(at.x + half.x + high * 0.3, front + 2.0), Vector2(at.x + half.x + high * 0.3, at.y - half.y * lying - high * 0.5), Vector2(at.x + half.x, at.y - half.y * lying - high)]), Color(0, 0, 0.05, 0.16))
+	b.quad(at.x - half.x, front - high, half.x * 2.0, high, color.darkened(0.2))
+	b.quad(at.x - half.x, front - high - half.y * 2.0 * lying, half.x * 2.0, half.y * 2.0 * lying, color)
+
+
+## Stripes over the top of such a box.
+func paint_stripes(b: StageBrush, at: Vector2, half: Vector2, tall: float, color: Color) -> void:
+	const COUNT: int = 4
+	var wide := half.x / COUNT
+	for stripe: int in COUNT:
+		b.quad(at.x - half.x + (stripe * 2 + 1) * wide, at.y - half.y * lying - tall * upright, wide, half.y * 2.0 * lying, color)
+
+
+## `color`: of its leaves; those of the hour when it has none.
+func paint_tree(b: StageBrush, at: Vector2, tall: float, color: Color = _light.near) -> void:
 	var wide := tall * 0.34
-	_shade(b, at, wide * 1.1)
-	b.line(at, at - Vector2(0, tall * 0.4 * _upright), _light.lit(Palette.WOOD).darkened(0.3), tall * 0.06)
+	shade(b, at, wide * 1.1)
+	b.line(at, at - Vector2(0, tall * 0.4 * upright), _light.lit(Palette.WOOD).darkened(0.3), tall * 0.06)
 	for tier: int in 5:
-		var up := lerpf(0.28, 1.0, tier / 4.0) * tall * _upright
+		var up := lerpf(0.28, 1.0, tier / 4.0) * tall * upright
 		var half := wide * (1.0 - tier * 0.21)
-		b.oval(at - Vector2(0, up), Vector2(half, half * lerpf(0.55, 1.0, _lying)), color.darkened(0.12).lerp(color.lightened(0.16), tier / 4.0))
+		b.oval(at - Vector2(0, up), Vector2(half, half * lerpf(0.55, 1.0, lying)), color.darkened(0.12).lerp(color.lightened(0.16), tier / 4.0))
 
 
 # Wide crowns that all but close over the ground.
-func _great_tree(b: StageBrush, at: Vector2, tall: float) -> void:
+func paint_great_tree(b: StageBrush, at: Vector2, tall: float) -> void:
 	const HEAPS: int = 5
 	var wide := tall * 0.46
-	var top := at - Vector2(0, tall * 0.8 * _upright)
-	_shade(b, at, wide * 0.85)
+	var top := at - Vector2(0, tall * 0.8 * upright)
+	shade(b, at, wide * 0.85)
 	b.line(at, top, _light.lit(Palette.WOOD).darkened(0.3), tall * 0.1)
 	for heap: int in HEAPS:
 		var way := Vector2.from_angle(PI * 1.5 + TAU * heap / HEAPS)
-		StageWoods.paint_crown(b, top + way * Vector2(wide, wide * _lying) * 0.5, wide * 0.55, 0.06 * way.y)
-	StageWoods.paint_crown(b, top - Vector2(0, tall * 0.1 * _upright), wide * 0.62, -0.05)
+		StageWoods.paint_crown(b, top + way * Vector2(wide, wide * lying) * 0.5, wide * 0.55, 0.06 * way.y)
+	StageWoods.paint_crown(b, top - Vector2(0, tall * 0.1 * upright), wide * 0.62, -0.05)
 
 
 func _bamboo(b: StageBrush, at: Vector2) -> void:
 	var color := _light.lit(Color("5d8a4c"))
 	var tall := b.dice.randf_range(64, 92)
-	_shade(b, at, 13.0)
+	shade(b, at, 13.0)
 	for stem: int in 4:
 		var foot := at + Vector2(b.dice.randf_range(-6, 6), b.dice.randf_range(-3, 3))
-		var top := foot + Vector2(b.dice.randf_range(-10, 10), -tall * _upright)
+		var top := foot + Vector2(b.dice.randf_range(-10, 10), -tall * upright)
 		b.line(foot, top, color.darkened(0.1), 1.8)
 		for leaf: int in 9:
-			var tip := top + Vector2.from_angle(TAU * leaf / 9.0 + b.dice.randf()) * Vector2(15.0, 15.0 * lerpf(0.6, 1.0, _lying))
+			var tip := top + Vector2.from_angle(TAU * leaf / 9.0 + b.dice.randf()) * Vector2(15.0, 15.0 * lerpf(0.6, 1.0, lying))
 			var side := (tip - top).orthogonal().normalized() * 2.0
 			b.poly(PackedVector2Array([top, top.lerp(tip, 0.45) + side, tip, top.lerp(tip, 0.45) - side]), color.lightened(0.03 * (leaf % 4)))
 
 
-func _house(b: StageBrush, at: Vector2, roof: Color) -> void:
+func paint_house(b: StageBrush, at: Vector2, roof: Color) -> void:
 	const HALF_WIDE: float = 27.0
 	const HALF_DEEP: float = 19.0
 	const EAVES: float = 27.0
 	const RIDGE: float = 45.0
 	var color := _light.lit(roof)
-	var front := at.y + HALF_DEEP * _lying
-	var eaves_front := front + 4.0 * _lying - EAVES * _upright
-	var eaves_back := at.y - (HALF_DEEP + 4.0) * _lying - EAVES * _upright
-	var ridge := at.y - RIDGE * _upright
+	var front := at.y + HALF_DEEP * lying
+	var eaves_front := front + 4.0 * lying - EAVES * upright
+	var eaves_back := at.y - (HALF_DEEP + 4.0) * lying - EAVES * upright
+	var ridge := at.y - RIDGE * upright
 	b.poly(PackedVector2Array([Vector2(at.x - HALF_WIDE, front), Vector2(at.x + HALF_WIDE + 16, front + 4), Vector2(at.x + HALF_WIDE + 16, eaves_back + 14), Vector2(at.x + HALF_WIDE, eaves_back + 8)]), Color(0, 0, 0.05, 0.16))
 	b.quad(at.x - HALF_WIDE, eaves_front - 1.0, HALF_WIDE * 2.0, front - eaves_front + 1.0, _light.lit(Color("c9ae84")))
-	b.quad(at.x - 6, front - 21.0 * _upright, 12, 21.0 * _upright, _light.near.darkened(0.3))
+	b.quad(at.x - 6, front - 21.0 * upright, 12, 21.0 * upright, _light.near.darkened(0.3))
 	if _light.stars > 0.2:
-		b.quad(at.x + 11, front - 20.0 * _upright, 8, 8.0 * _upright, Color("ffcf7a"))
+		b.quad(at.x + 11, front - 20.0 * upright, 8, 8.0 * upright, Color("ffcf7a"))
 	var wide := HALF_WIDE + 6.0
 	b.poly(PackedVector2Array([Vector2(at.x - wide, eaves_back), Vector2(at.x + wide, eaves_back), Vector2(at.x + wide * 0.8, ridge), Vector2(at.x - wide * 0.8, ridge)]), color.darkened(0.16))
 	b.poly(PackedVector2Array([Vector2(at.x - wide * 0.8, ridge), Vector2(at.x + wide * 0.8, ridge), Vector2(at.x + wide, eaves_front), Vector2(at.x - wide, eaves_front)]), color)
@@ -263,9 +294,9 @@ func _house(b: StageBrush, at: Vector2, roof: Color) -> void:
 func _tent(b: StageBrush, at: Vector2) -> void:
 	const HALF_SIDE: float = 24.0
 	var canvas := _light.lit(Palette.PAPER_DARK)
-	var top := at - Vector2(0, 40.0 * _upright)
-	var deep := HALF_SIDE * _lying
-	_shade(b, at + Vector2(6, 4), HALF_SIDE * 1.1)
+	var top := at - Vector2(0, 40.0 * upright)
+	var deep := HALF_SIDE * lying
+	shade(b, at + Vector2(6, 4), HALF_SIDE * 1.1)
 	var corners := [at + Vector2(-HALF_SIDE, deep), at + Vector2(HALF_SIDE, deep), at + Vector2(HALF_SIDE, -deep), at + Vector2(-HALF_SIDE, -deep)]
 	b.poly(PackedVector2Array([corners[3], corners[2], top]), canvas.lightened(0.05))
 	b.poly(PackedVector2Array([corners[0], corners[3], top]), canvas.darkened(0.05))
@@ -275,15 +306,15 @@ func _tent(b: StageBrush, at: Vector2) -> void:
 	b.disc(top, 2.4, _light.lit(Palette.VERMILION))
 
 
-func _column(b: StageBrush, at: Vector2, tall: float, color: Color) -> void:
+func paint_column(b: StageBrush, at: Vector2, tall: float, color: Color) -> void:
 	const HALF_WIDE: float = 8.0
-	var round := Vector2(HALF_WIDE, HALF_WIDE * _lying)
-	_shade(b, at, HALF_WIDE * 1.7)
+	var round := Vector2(HALF_WIDE, HALF_WIDE * lying)
+	shade(b, at, HALF_WIDE * 1.7)
 	b.oval(at, round * 1.35, _light.lit(Color("bfa77c")))
-	b.quad(at.x - HALF_WIDE, at.y - tall * _upright, HALF_WIDE * 2.0, tall * _upright, color)
-	b.quad(at.x + HALF_WIDE * 0.3, at.y - tall * _upright, HALF_WIDE * 0.7, tall * _upright, color.darkened(0.18))
+	b.quad(at.x - HALF_WIDE, at.y - tall * upright, HALF_WIDE * 2.0, tall * upright, color)
+	b.quad(at.x + HALF_WIDE * 0.3, at.y - tall * upright, HALF_WIDE * 0.7, tall * upright, color.darkened(0.18))
 	b.oval(at, Vector2(HALF_WIDE, round.y), color)
-	b.oval(at - Vector2(0, tall * _upright), round, color.lightened(0.14))
+	b.oval(at - Vector2(0, tall * upright), round, color.lightened(0.14))
 
 
 # Across the whole stretch, with a gate in its middle.
@@ -291,19 +322,19 @@ func _wall(b: StageBrush, y: float) -> void:
 	const HIGH: float = 46.0
 	const THICK: float = 22.0
 	var stone := _light.lit(Color("8d8a84"))
-	var top := y - HIGH * _upright
-	b.quad(-HALF, top, HALF * 2.0, HIGH * _upright, stone)
-	b.quad(-HALF, top - THICK * _lying, HALF * 2.0, THICK * _lying, stone.lightened(0.12))
+	var top := y - HIGH * upright
+	b.quad(-HALF, top, HALF * 2.0, HIGH * upright, stone)
+	b.quad(-HALF, top - THICK * lying, HALF * 2.0, THICK * lying, stone.lightened(0.12))
 	for index: int in 30:
 		b.quad(-HALF + index * HALF / 15.0, top - 5.0, 8.0, 6.0, stone.lightened(0.04))
-	b.quad(-20, y - 36.0 * _upright, 40, 36.0 * _upright, _light.lit(Color("6b3b26")))
-	b.line(Vector2(0, y - 36.0 * _upright), Vector2(0, y), Palette.INK, 1.0)
-	_house(b, Vector2(0, top - 4.0), Color("3f4a58"))
+	b.quad(-20, y - 36.0 * upright, 40, 36.0 * upright, _light.lit(Color("6b3b26")))
+	b.line(Vector2(0, y - 36.0 * upright), Vector2(0, y), Palette.INK, 1.0)
+	paint_house(b, Vector2(0, top - 4.0), Color("3f4a58"))
 
 
-func _field(b: StageBrush, at: Vector2) -> void:
+func paint_field(b: StageBrush, at: Vector2) -> void:
 	var wide := b.dice.randf_range(24, 31)
-	var deep := 19.0 * _lying
+	var deep := 19.0 * lying
 	var color := _light.ground.lerp(_light.lit([Color("86a04e"), Color("a3a552"), Color("6f9455")][b.dice.randi() % 3]), 0.7)
 	b.quad(at.x - wide - 1.4, at.y - deep - 1.4, wide * 2.0 + 2.8, deep * 2.0 + 2.8, _light.ground.darkened(0.16))
 	b.quad(at.x - wide, at.y - deep, wide * 2.0, deep * 2.0, color)
@@ -314,12 +345,12 @@ func _field(b: StageBrush, at: Vector2) -> void:
 func _reeds(b: StageBrush, at: Vector2) -> void:
 	for index: int in 8:
 		var foot := at + Vector2(b.dice.randf_range(-12, 12), b.dice.randf_range(-3, 3))
-		b.line(foot, foot + Vector2(b.dice.randf_range(-4, 4), -26.0 * _upright), _light.near, 1.0)
+		b.line(foot, foot + Vector2(b.dice.randf_range(-4, 4), -26.0 * upright), _light.near, 1.0)
 
 
-func _shade(b: StageBrush, at: Vector2, half: float) -> void:
-	b.blot(at + Vector2(half * 0.3, half * 0.12), Vector2(half, half * _lying), Color(0, 0, 0.05, 0.17))
+func shade(b: StageBrush, at: Vector2, half: float) -> void:
+	b.blot(at + Vector2(half * 0.3, half * 0.12), Vector2(half, half * lying), Color(0, 0, 0.05, 0.17))
 
 
 func _deep(z: float) -> float:
-	return z * _lying
+	return z * lying

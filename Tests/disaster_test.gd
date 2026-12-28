@@ -252,7 +252,7 @@ func _test_disasters() -> void:
 		turn += 1
 		var phrase: String = words.effects.find_key(id)
 		# The village, and every other place with a third of them.
-		for place_id: StringName in StagePlaces.PAINTERS.keys() + StagePlaces.PLAIN.keys():
+		for place_id: StringName in StagePlaces.PAINTERS.keys() + StagePlaces.OWN.keys() + StagePlaces.PLAIN.keys():
 			turn += 1
 			if not words.places.values().has(place_id) or (turn % 3 > 0 and place_id != &"place.village"):
 				continue

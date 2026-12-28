@@ -47,10 +47,22 @@ func refresh() -> void:
 	queue_redraw()
 
 
+## Takes a prop into its hands, or none with null.
+func carry(carried: SideCarried) -> void:
+	motion.carried = carried
+	_painter.carried = carried
+	_above.carried = carried
+
+
 ## Where a point of the figure's flat space is seen from above, for a `pitch`
 ## above 0.
 func see(point: Vector2) -> Vector2:
-	return _view.project(motion.frame.stand(point, 0.0))
+	return see_aside(point, 0.0)
+
+
+## The same, `z` to its near side.
+func see_aside(point: Vector2, z: float) -> Vector2:
+	return _view.project(motion.frame.stand(point, z))
 
 
 func get_triangle_count() -> int:

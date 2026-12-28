@@ -93,12 +93,37 @@ func oval(center: Vector2, radius: Vector2, color: Color) -> void:
 
 ## A see-through patch, fading out towards its edge when it is `soft`.
 func blot(center: Vector2, radius: Vector2, color: Color, soft: bool = false) -> void:
-	var rings := 7 if soft else 1
-	for ring: int in rings:
-		var points := PackedVector2Array()
-		for index: int in 28:
-			points.append(center + Vector2.from_angle(TAU * index / 28.0) * radius * (1.0 - ring / float(rings)))
-		_mesh.draw_colored_polygon(points, Color(color, color.a / rings))
+	const CORNERS: int = 28
+	var points := PackedVector2Array()
+	for index: int in CORNERS + 1 if soft else CORNERS:
+		points.append(center + Vector2.from_angle(TAU * index / CORNERS) * radius)
+	if not soft:
+		_mesh.draw_colored_polygon(points, color)
+		return
+	var colors := PackedColorArray()
+	colors.resize(points.size())
+	colors.fill(Color(color, 0.0))
+	points.insert(0, center)
+	colors.insert(0, color)
+	_mesh.draw_shaded_polygon(points, colors)
+
+
+## A line without a hard edge, `width` at either end and never so thin that
+## it breaks into dots: it pales instead.
+func crease(from: Vector2, to: Vector2, from_width: float, to_width: float, color: Color) -> void:
+	const THINNEST: float = 0.9
+	var out := (to - from).orthogonal().normalized()
+	var from_color := Color(color, color.a * minf(from_width / THINNEST, 1.0))
+	var to_color := Color(color, color.a * minf(to_width / THINNEST, 1.0))
+	var from_out := out * maxf(from_width, THINNEST)
+	var to_out := out * maxf(to_width, THINNEST)
+	for side: float in [-1.0, 1.0]:
+		_mesh.draw_shaded_polygon(PackedVector2Array([from, to, to + to_out * side, from + from_out * side]), PackedColorArray([from_color, to_color, Color(color, 0.0), Color(color, 0.0)]))
+
+
+## From edge to edge, running from one colour at `top` to another at `low`.
+func fade(top: float, low: float, from: Color, to: Color) -> void:
+	_mesh.draw_shaded_polygon(PackedVector2Array([Vector2(-REACH, top), Vector2(REACH, top), Vector2(REACH, low), Vector2(-REACH, low)]), PackedColorArray([from, from, to, to]))
 
 
 ## The sun or moon with a halo.
@@ -127,8 +152,7 @@ func ridge(base_y: float, height: float, stride: float, phase: float, sharp: boo
 func mist(y: float, height: float, alpha: float) -> void:
 	for index: int in 9:
 		var center := Vector2(-REACH + index * 82.0 + dice.randf() * 30.0, y + dice.randf_range(-3, 3))
-		for ring: int in 5:
-			oval(center, Vector2(80.0, height) * (1.0 - ring * 0.18), Color(light.sky_low, alpha * 0.32))
+		blot(center, Vector2(80.0, height), Color(light.sky_low, minf(alpha * 1.6, 1.0)), true)
 
 
 ## How large something on the ground at `y` is beside the cast.
@@ -144,14 +168,13 @@ static func get_x_at(x: float, y: float) -> float:
 
 ## The floor, from its far end down past the frame: paler in the distance.
 func floor_plane(color: Color) -> void:
-	const BANDS: int = 9
 	quad(-REACH, GROUND_TOP, REACH * 2.0, DEEP, color)
-	var haze := Color(light.mid.lerp(light.sky_low, 0.4), 0.045)
-	for band: int in BANDS:
-		var low := lerpf(GROUND_TOP + 1.5, -5.0, pow(float(band) / (BANDS - 1), 1.4))
-		wash(PackedVector2Array([Vector2(-REACH, GROUND_TOP), Vector2(REACH, GROUND_TOP), Vector2(REACH, low), Vector2(-REACH, low)]), haze)
-	for band: int in 3:
-		quad(-REACH, 14.0 + band * 16.0, REACH * 2.0, DEEP, Color(0, 0, 0.05, 0.09))
+	var haze := light.mid.lerp(light.sky_low, 0.4)
+	fade(GROUND_TOP, -16.0, Color(haze, 0.36), Color(haze, 0.12))
+	fade(-16.0, -4.0, Color(haze, 0.12), Color(haze, 0.0))
+	var shade := Color(0, 0, 0.05, 0.25)
+	fade(2.0, 58.0, Color(shade, 0.0), shade)
+	fade(58.0, DEEP, shade, shade)
 
 
 func grass(count: int, color: Color, near_y: float = 34.0) -> void:

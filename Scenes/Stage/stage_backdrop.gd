@@ -29,7 +29,7 @@ const GROUND_END_DEPTH: float = 0.82
 ## painted middle behind.
 const REPEAT_HALVES: Array[float] = [330.0, 300.0, 236.0, 192.0]
 ## Seen along the road, how large the layer behind the road's end is.
-const END_SCALES: Dictionary[StringName, float] = {&"place.gate": 0.5, &"place.palace": 0.42}
+const END_SCALES: Dictionary[StringName, float] = {&"place.gate": 0.5, &"place.palace": 0.42, &"place.temple": 0.5, &"place.tent": 0.6}
 ## The clouds under a camera high above, nearer to it than the ground.
 const CLOUD_DEPTH: float = 1.7
 
@@ -44,6 +44,8 @@ var is_from_side: bool = true
 var over := Node2D.new()
 
 var _place_id: StringName = &"place.mountain"
+# Seen along the road, how large the layers behind its end are.
+var _end_scale: float = 0.8
 var _time_id: StringName = &"time.day"
 var _layers: Array[Node2D] = []
 ## Each layer again beside itself, for long walks; see REPEAT_HALVES.
@@ -78,6 +80,8 @@ func _init() -> void:
 ## `is_endless`: somebody walks along the road for long in this scene.
 func show_place(place_id: StringName, time_id: StringName, is_endless: bool = false) -> void:
 	_place_id = place_id
+	var place := StagePlaces.find(place_id)
+	_end_scale = place.get_end_scale() if place != null else END_SCALES.get(place_id, 0.8)
 	_time_id = time_id
 	_is_plain = StagePlaces.PLAIN.has(place_id)
 	_is_endless = is_endless and not _is_plain
@@ -148,7 +152,7 @@ func follow(camera: StageCamera, lens: StageLens, pixels: Vector2) -> void:
 		_avenue.visible = is_along and not _is_plain
 	if _aerial != null:
 		_aerial.visible = is_above and not _is_plain
-	over.visible = is_above and not _is_plain and lens.angle_id == &"angle.top" and _place_id != &"place.palace"
+	over.visible = is_above and not _is_plain and lens.angle_id == &"angle.top" and not StagePlaces.ROOFED.has(_place_id)
 	is_from_side = not is_along and not is_above
 	for index: int in _layers.size():
 		sets[index].visible = is_from_side
@@ -195,7 +199,7 @@ func _follow_along(camera: StageCamera, lens: StageLens) -> void:
 	var horizon := camera.get_transform() * Vector2(0.0, StageLens.EYE_Y)
 	var wide_zoom := camera.get_wide_zoom()
 	for index: int in [FAR, MID, NEAR]:
-		var layer_zoom: float = wide_zoom * pow(camera.zoom / wide_zoom, 0.6) * (END_SCALES.get(_place_id, 0.8) if index != FAR else 0.8)
+		var layer_zoom: float = wide_zoom * pow(camera.zoom / wide_zoom, 0.6) * (_end_scale if index != FAR else 0.8)
 		_layers[index].scale = Vector2(layer_zoom, layer_zoom)
 		_layers[index].position = Vector2(horizon.x, horizon.y + 4.0 * layer_zoom)
 

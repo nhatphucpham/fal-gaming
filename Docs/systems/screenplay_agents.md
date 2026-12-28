@@ -45,7 +45,7 @@ scripts.
 ```
 
 A step has exactly one of `say`, `act`, `narrate`, `music`, `sound`, `camera`,
-`effect`, `crowd`, `card`, `wait`, `note` (a remark) and `line` (a line of the text form,
+`effect`, `crowd`, `prop`, `card`, `wait`, `note` (a remark) and `line` (a line of the text form,
 for what JSON has no part for). `ScreenplayJsonReader.STEP_KEYS` lists what
 each may have beside it; the full rules, in English, are in
 `Data/Screenplay/agent_guide.md`, which is also what agents are given.
@@ -55,7 +55,11 @@ Values are words of the vocabulary or their ids (`"act": "act.attack"`).
 `"x": 25` on an `act` is the text form's `chỗ 25`, where the studio writes a
 dragged character; `spot` beside it is the side they come in from.
 
-A `camera` step may have `target`, `angle`, `move`, `seconds`, `cut`, `zoom` and
+A `prop` step may have `way`, `target`, `hold`, `on`, `spot`, `x` and `color`:
+`{"prop": "prop.lute", "target": "Lan", "hold": "hold.back"}`. See
+[Props](props.md).
+
+A `camera` step may have `target`, `prop` (for `shot.prop`), `angle`, `move`, `seconds`, `cut`, `zoom` and
 `shift`: `{"camera": "shot.eyes", "target": "Lan", "angle": "angle.front",
 "move": "move.push", "seconds": 4}`.
 

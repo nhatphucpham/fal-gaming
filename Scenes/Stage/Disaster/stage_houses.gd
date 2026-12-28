@@ -17,7 +17,7 @@ const BROUGHT: Array[float] = [-150.0, -76.0, 80.0, 154.0]
 const MIDDLE_X: float = 3.0
 const MIDDLE_INDEX: int = 4
 ## Halls and walls that have no room for a house.
-const FULL_PLACES: Array[StringName] = [&"place.palace", &"place.gate", &"place.ruins"]
+const FULL_PLACES: Array[StringName] = [&"place.palace", &"place.gate", &"place.ruins", &"place.temple", &"place.tent", &"place.market", &"place.street", &"place.yard", &"place.falls", &"place.lotus", &"place.heaven", &"place.cave", &"place.lava", &"place.home", &"place.inn", &"place.study", &"place.chamber", &"place.dungeon", &"place.forge"]
 
 
 class House:

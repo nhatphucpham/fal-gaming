@@ -1,0 +1,166 @@
+class_name PropKeeper
+extends RefCounted
+## Who has which prop on the stage and where the others stand. It performs
+## the prop cues of a script and finds a prop for the camera.
+## [codeblock]
+## keeper.show_cue(cue, actor, origin_x, false)
+## keeper.follow(lens)
+## var frame := keeper.get_view(&"prop.lute", lens)
+## [/codeblock]
+
+const ADD: StringName = &"way.add"
+const AWAY: StringName = &"way.away"
+## From hand to hand, or down on the ground.
+const GLIDE_SEC: float = 0.35
+
+## Behind the characters, and over them for what is just changing hands.
+var behind := Node2D.new()
+var front := Node2D.new()
+
+## The last one touched is the last.
+var _pieces: Array[PropPiece] = []
+
+
+func clear() -> void:
+	for piece: PropPiece in _pieces:
+		piece.queue_free()
+	_pieces.clear()
+
+
+func get_pieces() -> Array[PropPiece]:
+	return _pieces
+
+
+## `target` holds it, if the cue names somebody. `origin_x`: where the middle
+## of the stage is by now. `is_there`: the scene has just begun, so nothing is
+## seen to move.
+func show_cue(cue: ScreenplayCue, target: StageActor, origin_x: float, is_there: bool) -> void:
+	if cue.way_id == AWAY:
+		_take_away(cue, target, origin_x)
+		return
+	var spot := _find_spot(cue, origin_x)
+	var goal_x := target.position.x if target != null else spot.x
+	var piece := _find_nearest(cue.id, goal_x, target) if cue.way_id != ADD else null
+	if piece == null:
+		piece = PropPiece.new(cue.id, cue.color)
+	else:
+		_pieces.erase(piece)
+		if not is_there:
+			piece.glide(piece.get_spot(), GLIDE_SEC)
+		if cue.color.a > 0.0:
+			piece.look.color = cue.color
+	_let_go(piece)
+	if target != null:
+		_empty_hands(target)
+		piece.holder = target
+		piece.carried = SideCarried.new(cue.id, cue.hold_id, piece.look.color)
+		piece.carried.is_coming = piece.is_gliding()
+		target.puppet.carry(piece.carried)
+	piece.x = goal_x
+	piece.height = spot.y
+	_pieces.append(piece)
+	_lay_in_order(piece)
+	piece.queue_redraw()
+
+
+func advance(delta: float, now: float) -> void:
+	for piece: PropPiece in _pieces.duplicate():
+		if piece.holder != null and not is_instance_valid(piece.holder):
+			_drop(piece)
+			continue
+		piece.advance(delta, now)
+		_lay_in_order(piece)
+
+
+func follow(lens: StageLens) -> void:
+	for piece: PropPiece in _pieces:
+		piece.show_in(lens)
+
+
+## The prop named, the last touched first; empty when there is none. In the
+## picture's stage units.
+func get_view(prop_id: StringName, lens: StageLens) -> Rect2:
+	for index: int in range(_pieces.size() - 1, -1, -1):
+		if _pieces[index].id == prop_id:
+			return _pieces[index].get_view(lens)
+	return Rect2()
+
+
+func _take_away(cue: ScreenplayCue, target: StageActor, origin_x: float) -> void:
+	var found: PropPiece
+	if target != null:
+		for piece: PropPiece in _pieces:
+			if piece.id == cue.id and piece.holder == target:
+				found = piece
+	elif cue.spot_id != &"" or not is_nan(cue.asked_x) or cue.prop_id != &"":
+		found = _find_nearest(cue.id, _find_spot(cue, origin_x).x, null)
+	else:
+		for piece: PropPiece in _pieces:
+			if piece.id == cue.id:
+				found = piece
+	if found != null:
+		_let_go(found)
+		_drop(found)
+
+
+# Along the stage and how high: on top of another prop when the cue says so.
+func _find_spot(cue: ScreenplayCue, origin_x: float) -> Vector2:
+	var spot := Vector2(origin_x + StageTimeline.SPOTS.get(cue.spot_id, 0.0), 0.0)
+	if cue.prop_id != &"":
+		for piece: PropPiece in _pieces:
+			if piece.id == cue.prop_id and piece.holder == null:
+				spot = Vector2(piece.x, piece.height + piece.row.top * SidePuppet.UNIT)
+	if not is_nan(cue.asked_x):
+		spot.x = origin_x + cue.asked_x
+	return spot
+
+
+# Whoever asks for what they hold already gets that very one.
+func _find_nearest(prop_id: StringName, x: float, holder: StageActor) -> PropPiece:
+	var nearest: PropPiece
+	for piece: PropPiece in _pieces:
+		if piece.id != prop_id:
+			continue
+		if holder != null and piece.holder == holder:
+			return piece
+		if nearest == null or absf(piece.get_spot().x - x) < absf(nearest.get_spot().x - x):
+			nearest = piece
+	return nearest
+
+
+func _empty_hands(actor: StageActor) -> void:
+	for piece: PropPiece in _pieces.duplicate():
+		if piece.holder == actor:
+			_drop(piece)
+
+
+func _let_go(piece: PropPiece) -> void:
+	if piece.holder != null and is_instance_valid(piece.holder):
+		piece.holder.puppet.carry(null)
+	piece.holder = null
+	piece.carried = null
+
+
+func _drop(piece: PropPiece) -> void:
+	_pieces.erase(piece)
+	piece.queue_free()
+
+
+# Scenery first, then what lies on the ground, then the rest; what changes
+# hands is over everybody.
+func _lay_in_order(piece: PropPiece) -> void:
+	var layer := front if piece.is_gliding() else behind
+	if piece.get_parent() == layer:
+		return
+	if piece.get_parent() != null:
+		piece.get_parent().remove_child(piece)
+	layer.add_child(piece)
+	var index := 0
+	for other: PropPiece in layer.get_children():
+		if other != piece and _get_rank(other) <= _get_rank(piece):
+			index += 1
+	layer.move_child(piece, index)
+
+
+static func _get_rank(piece: PropPiece) -> int:
+	return 0 if piece.row.is_set else (1 if piece.row.is_flat else 2)

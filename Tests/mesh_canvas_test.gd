@@ -20,12 +20,24 @@ func _initialize() -> void:
 
 func _run() -> bool:
 	return _check_shapes() and _check_line() and _check_outline() and _check_commit() \
-		and _check_soft_polygon() and _check_mesh() and _check_dashes() and _check_multiline() and _check_open()
+		and _check_soft_polygon() and _check_shaded_polygon() and _check_mesh() and _check_dashes() and _check_multiline() and _check_open()
 
 
 func _fail(message: String) -> bool:
 	push_error("Mesh canvas test: " + message)
 	return false
+
+
+func _check_shaded_polygon() -> bool:
+	var canvas := MeshCanvas.new()
+	var corners := PackedVector2Array([Vector2.ZERO, Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])
+	canvas.draw_shaded_polygon(corners, PackedColorArray([Color.RED, Color.RED, Color.BLUE, Color.BLUE]))
+	if canvas.get_triangle_count() != 2 or canvas._colors[0] != Color.RED or canvas._colors[3] != Color.BLUE:
+		return _fail("a shaded square should be 2 triangles that keep each corner's colour")
+	canvas.draw_shaded_polygon(corners, PackedColorArray([Color.RED]))
+	if canvas.get_triangle_count() != 2:
+		return _fail("a shaded polygon without a colour for each corner should draw nothing")
+	return true
 
 
 func _check_shapes() -> bool:

@@ -33,6 +33,8 @@ static var _held: Dictionary[int, Callable] = {
 ## away from; under it, what it draws on the ground.
 static func paint_behind(brush: SideBrush, s: SideSubject) -> void:
 	SideToys.paint_sketch(brush, s)
+	if s.carried != null and ((s.carried.is_on_back() and not s.is_back) or (not s.carried.is_on_back() and s.is_back)):
+		s.carried.paint(brush, s)
 	if s.is_plain or not _has_table(s):
 		return
 	if s.v[SidePose.TABLE] == Table.BENCH:
@@ -50,6 +52,8 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 	SideLoadPainter.paint(brush, s, SideLoadPainter.Place.MIDDLE)
 	if s.is_plain or s.is_full:
 		return
+	if s.carried != null and not s.carried.is_on_back():
+		s.carried.paint(brush, s)
 	if _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:
 		SideFurniture.paint_table(brush, s)
 	paint_held(brush, s)
@@ -59,6 +63,8 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 static func paint_front(brush: SideBrush, s: SideSubject) -> void:
 	if s.is_plain:
 		return
+	if s.carried != null and s.is_full and s.carried.is_on_back() == s.is_back:
+		s.carried.paint(brush, s)
 	if s.v[SidePose.PROP] == Held.PINWHEEL and _is_free(s):
 		SideToys.paint_sails(brush, s)
 	if not s.is_front:

@@ -102,6 +102,18 @@ func draw_colored_polygon(points: PackedVector2Array, color: Color) -> void:
 		_indices.append(base + index)
 
 
+## A convex polygon whose colour runs from corner to corner: a light that
+## fades, a sky that darkens, without the steps that stacked shapes leave.
+func draw_shaded_polygon(points: PackedVector2Array, colors: PackedColorArray) -> void:
+	if points.size() < 3 or colors.size() != points.size():
+		return
+	var base := _points.size()
+	_points.append_array(points)
+	_colors.append_array(colors)
+	for index: int in range(2, points.size()):
+		_indices.append_array([base, base + index - 1, base + index])
+
+
 ## A polygon with a soft edge: looks like draw_colored_polygon() and an
 ## antialiased draw_polyline() round it in the same colour, in less than half
 ## the triangles, because nothing is painted twice. For see-through colours,

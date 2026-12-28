@@ -82,6 +82,8 @@ var swing_number: int = 0
 var afterimages: Array[Afterimage] = []
 var fx := SideFxPlayer.new()
 var is_frozen: bool = false
+## A prop of the store its arms are bent round, or null.
+var carried: SideCarried
 ## On horseback: holds the figure in the saddle.
 var seat: SideSeat
 ## Where it is looked at from, in degrees: 0 from its side, 90 from before
@@ -268,6 +270,8 @@ func _tick(moved: float) -> void:
 	shown.v[SidePose.AIM] += view_aim
 	_going = move_toward(_going, float(gait != Gait.NONE), STEP_SEC / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
+	if carried != null:
+		carried.lay(shown, clip_id, gait == Gait.NONE and is_acting(), STEP_SEC)
 	shown.v[SidePose.X] *= reach * body.way_scale
 	shown.v[SidePose.Y] *= body.way_scale
 	_close_in(shown)

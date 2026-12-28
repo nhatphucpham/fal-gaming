@@ -18,6 +18,8 @@ const USES: Dictionary[String, String] = {
 	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair); steps[].color of an effect", "spots": "steps[].spot",
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "angles": "steps[].angle of a camera step", "camera_moves": "steps[].move of a camera step", "effects": "steps[].effect",
 	"crowds": "steps[].people, with a crowd; any word of beasts too", "crowd_moves": "steps[].crowd",
+	"props": "steps[].prop, a thing put on the stage or carried; steps[].on, what it is put on; steps[].prop of a camera step with \"shot.prop\"",
+	"prop_ways": "steps[].way of a prop step; none: the prop is put there, or moves there if it is on the stage", "prop_holds": "steps[].hold of a prop step with a target",
 	"skills": "steps[].skill, with act \"act.skill\" or \"act.chant\"", "elements": "steps[].element, what the force of act \"act.palm\" or \"act.chant\" is made of; not together with a skill", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "levels": "steps[].level",
 	"transitions": "scenes[].transition", "beasts": "cast[].traits, alone: the character is an animal", "mounts": "cast[].traits of a rider, by the Vietnamese word only", "voices": "cast[].voice, steps[].voice",
 }
@@ -51,6 +53,7 @@ static func make_schema() -> Dictionary:
 		"who": who, "target": who, "act": _one_of(words.actions), "skill": _one_of(words.skills), "element": _one_of(words.elements), "spot": _one_of(words.spots), "mood": _one_of(words.moods),
 		"music": _one_of(words.musics), "sound": _one_of(words.sounds), "camera": _one_of(words.shots), "effect": _one_of(words.effects), "level": _one_of(words.levels),
 		"crowd": _one_of(words.crowd_moves), "people": _one_of(words.get_crowds()), "count": {"type": "integer", "minimum": 1, "maximum": ScreenplayParser.MAX_CROWD},
+		"prop": _one_of(words.props), "on": _one_of(words.props), "way": _one_of(words.prop_ways), "hold": _one_of(words.prop_holds),
 		"x": {"type": "number", "minimum": -ScreenplayParser.MAX_PLACE_X, "maximum": ScreenplayParser.MAX_PLACE_X, "description": "Where to stand, 0 is the middle"},
 		"angle": _one_of(words.angles), "move": _one_of(words.camera_moves), "cut": {"type": "boolean", "description": "Jumps to the shot instead of gliding there"},
 		"zoom": {"type": "number", "minimum": ScreenplayCameraWords.LEAST_ZOOM, "maximum": ScreenplayCameraWords.MOST_ZOOM, "description": "Times as close as the shot usually is, 1 by default"},
