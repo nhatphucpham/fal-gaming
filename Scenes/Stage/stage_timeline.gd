@@ -234,10 +234,12 @@ func _plan_action(cue: ScreenplayCue) -> void:
 				else:
 					cue.to_x = _x_beside(cue, _get_talk_gap(cue)) if cue.target != "" else _free_x(_get_goal(cue), cue.actor)
 			StageActions.Move.STRIKE:
-				if cue.target != "" and not StageActions.is_ranged(cue.id, performer):
+				if not is_nan(cue.asked_x):
+					cue.to_x = _origin + cue.asked_x
+				elif cue.target != "" and not StageActions.is_ranged(cue.id, performer):
 					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer, _play.cast[cue.target]))
 			StageActions.Move.THROWN:
-				cue.to_x = _get_thrown_x(cue)
+				cue.to_x = _origin + cue.asked_x if not is_nan(cue.asked_x) else _get_thrown_x(cue)
 			StageActions.Move.TRAVEL:
 				_plan_travel(cue)
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
@@ -249,7 +251,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	cue.rest_x = cue.to_x
 	if BeastCasting.fits(performer):
 		cue.rest_x = _get_leap_end(cue, performer)
-	elif move == StageActions.Move.STRIKE and cue.to_x != cue.from_x:
+	elif move == StageActions.Move.STRIKE and cue.to_x != cue.from_x and is_nan(cue.asked_x):
 		# A step back after the blow, so blades and faces do not overlap.
 		cue.rest_x = _x[cue.target] + signf(cue.to_x - _x[cue.target]) * maxf(_get_talk_gap(cue), absf(cue.to_x - _x[cue.target]))
 	_x[cue.actor] = cue.rest_x
