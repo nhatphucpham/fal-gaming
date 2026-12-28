@@ -44,6 +44,8 @@ var _outline: FilmOutline
 var _voice: VoiceService
 ## The voices of the script shown, in the order of its lines.
 var _voices: Array[AudioStream] = []
+## The status says why lines are silent; a tap on it leads on.
+var _can_mend_voice: bool = false
 ## The script before each change made here, the latest last.
 var _undo: Array[String] = []
 var _is_ready_to_play: bool = false
@@ -337,7 +339,11 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 	is_opening = false
 	stage.show_poster()
 	var line_count := screenplay.get_spoken_cues().size()
-	_say("" if voices.size() == line_count else tr("STUDIO_VOICED_FORMAT") % [voices.size(), line_count])
+	if voices.size() == line_count:
+		_say("")
+	else:
+		_say("%s. %s" % [tr("STUDIO_VOICED_FORMAT") % [voices.size(), line_count], VoiceSheet.invite(_voice)])
+		_can_mend_voice = _voice != null
 	_show_film(stage.timeline)
 	if next_scene >= 0 and next_scene < _outline.scenes.size():
 		go_to_scene(_outline.scenes[next_scene].line)
@@ -367,7 +373,20 @@ func _show_title() -> void:
 	_title_button.text = screenplay.title if screenplay.title != "" else file_name
 
 
+# With a voice at last, the film is opened again to get the missing ones.
+func _on_status_input(event: InputEvent) -> void:
+	if not _can_mend_voice or not StudioKit.is_tap(event):
+		return
+	_pause()
+	var sheet := VoiceSheet.new()
+	sheet.closed.connect(func() -> void:
+		if sheet.has_spoken:
+			_open_source(source))
+	add_child(sheet)
+
+
 func _say(text: String, is_problem: bool = false) -> void:
+	_can_mend_voice = false
 	_status.text = text
 	_status.theme_type_variation = &"ProblemLabel" if is_problem else &"DimLabel"
 	_status.visible = text != "" and not _is_expanded
@@ -511,6 +530,8 @@ func _set_up_picture() -> void:
 	stage.theme = StudioTheme.make_film_theme()
 	_stage_box.add_child(_picture)
 	_stage_box.add_child(_hands)
+	_status.mouse_filter = Control.MOUSE_FILTER_STOP
+	_status.gui_input.connect(_on_status_input)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

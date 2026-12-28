@@ -3,7 +3,7 @@ extends Node
 ## Spoken dialogue from the Falevon TTS service, registered as the "Voice"
 ## autoload. Requests are polled and never block a frame; lines baked into
 ## res://Assets/Voice come first, then the cache in user://voice_cache. When
-## no voice can be had (offline, no key, web build) lines resolve to null at
+## no voice can be had (offline, no key) lines resolve to null at
 ## once and the game shows the text only. See Docs/systems/voice.md.
 ## [codeblock]
 ## var stream := await Voice.get_line("Ngươi đã phản bội ta.", "Mai Anh").wait()
@@ -107,9 +107,11 @@ func _exit_tree() -> void:
 
 
 ## Reads user://voice.cfg (section [voice]) and the FALEMAG_TTS_URL /
-## FALEMAG_TTS_KEY environment variables, which win. Clears a refused key.
+## FALEMAG_TTS_KEY environment variables, which win. Clears a refused key and
+## lets the next line try at once after an outage.
 func load_config(path := CONFIG_PATH) -> void:
 	_auth_failed = false
+	_retry_at_ms = 0
 	var cfg := ConfigFile.new()
 	if cfg.load(path) == OK:
 		enabled = _config_value(cfg, path, "enabled", enabled)
@@ -127,6 +129,26 @@ func load_config(path := CONFIG_PATH) -> void:
 	if not sample_rate in SAMPLE_RATES:
 		push_warning("Voice: unsupported sample_rate %d, using %d" % [sample_rate, DEFAULT_SAMPLE_RATE])
 		sample_rate = DEFAULT_SAMPLE_RATE
+
+
+## Keeps the person's API key on this device and uses it from now on; false
+## when the disk refuses. An environment variable still wins.
+func save_api_key(key: String, path := CONFIG_PATH) -> bool:
+	var cfg := ConfigFile.new()
+	var err := cfg.load(path)
+	if err != OK and err != ERR_FILE_NOT_FOUND:
+		push_warning("Voice: cannot read %s (%s); it is written anew" % [path, error_string(err)])
+	# Pasted from a message, it may hold line breaks, which no header may.
+	cfg.set_value("voice", "api_key", _space.sub(key, "", true))
+	var is_saved := cfg.save(path) == OK
+	load_config(path)
+	return is_saved
+
+
+## Why no new line can be voiced now, as in [member VoiceLine.error]; empty
+## when one can be asked for.
+func get_problem() -> String:
+	return _unavailable_reason()
 
 
 func is_online() -> bool:
@@ -262,9 +284,7 @@ func _promote(line: VoiceLine) -> void:
 
 
 func _unavailable_reason() -> String:
-	# Web: the service sends no CORS headers, so the browser would block it.
-	if _closing or not enabled or base_url == "" or OS.has_feature("web") \
-			or not is_inside_tree():
+	if _closing or not enabled or base_url == "" or not is_inside_tree():
 		return "disabled"
 	if api_key == "":
 		return "no_key"

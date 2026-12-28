@@ -142,6 +142,8 @@ func _count_troop(stage: StageView, troop: CrowdCasting.Troop) -> int:
 # People, a herd and a flock are there together, and fire drives off all.
 func _test_herds() -> void:
 	var stage := _open("Cảnh: rừng\nĐám đông: 3 dân làng đi lại\nĐàn thú: 9 con thú rừng đi lại\nĐàn thú: 5 con cò bay qua\nChờ: 4\nĐàn thú: 6 con gặm cỏ\nChờ: 20\nChờ: 20\nHiệu ứng: cháy rừng\nChờ: 12\n")
+	stage.seek(0.1)
+	_check(_list_places(stage._crowd).size() == 17, "they are there before the scene has faded in")
 	stage.seek(1.0)
 	var counts: Array[int] = []
 	for troop: CrowdCasting.Troop in CrowdCasting.Troop.values():

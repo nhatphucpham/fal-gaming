@@ -379,7 +379,8 @@ func _start_cue(cue: ScreenplayCue) -> void:
 		ScreenplayCue.EFFECT:
 			_start_effect(cue)
 		ScreenplayCue.CROWD:
-			_crowd.show_cue(cue, time, _is_opening(cue))
+			if not _is_opening(cue):
+				_crowd.show_cue(cue, time, cue.start <= 0.01)
 		ScreenplayCue.CAMERA:
 			_shots.direct(cue.id, _find_actor(cue.target), _get_troupe())
 
@@ -396,6 +397,10 @@ func _open_scene(cue: ScreenplayCue) -> void:
 	_shade.visible = not PLAIN_PLACES.has(cue.id)
 	_troupe.modulate = _get_cast_light()
 	_crowd.modulate = _troupe.modulate
+	# There before the picture has faded in.
+	for asked: ScreenplayCue in _get_cues_of_scene(cue):
+		if asked.kind == ScreenplayCue.CROWD and _is_opening(asked):
+			_crowd.show_cue(asked, cue.start, true)
 	_screen_fx.clear()
 	if cue.transition_id == &"transition.flash":
 		_screen_fx.flash()
@@ -429,7 +434,7 @@ func _is_opening(cue: ScreenplayCue) -> bool:
 			continue
 		if before.kind == ScreenplayCue.SCENE:
 			return true
-	return cue.start <= 0.01
+	return false
 
 
 func _clear_stage(keeps_cover: bool = false) -> void:

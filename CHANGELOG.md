@@ -27,6 +27,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - "rừng" is now the forest; for bamboo write "rừng trúc" or "rừng tre".
 - "động đất" is now the earthquake; for the cracked ground under one person
   write "nứt đất".
+- Xưởng phim: when lines are silent, the studio says why. A tap there opens
+  "Giọng nói", where the key of the voice service is entered once per device,
+  in the browser as in the installed version.
 - Films: characters have 29 faces instead of 13, clearly different and
   drawn for every kind of person, young and old: also laughing, gentle, moved,
   proud, playful, hateful, disgusted, resolved, doubting, thinking, dazed,
@@ -364,6 +367,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Xưởng phim: characters are heard when they speak on the page of characters,
+  which was always silent.
 - The title on a film's poster no longer drops over the characters' legs when the
   picture changes size.
 - Shop cards: a long unit name ("Trường Thương Vệ", "Phong Pháp Sư") no
