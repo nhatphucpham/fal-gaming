@@ -175,6 +175,11 @@ func set_gone(part: float) -> void:
 	modulate.a = 1.0 - part
 
 
+## Its face goes red with anger, 0..1. Animals keep their coat.
+func set_flush(_part: float) -> void:
+	pass
+
+
 ## Gives it eyes of SideEyes; empty for its own.
 func set_eyes(_eyes_id: StringName) -> void:
 	pass

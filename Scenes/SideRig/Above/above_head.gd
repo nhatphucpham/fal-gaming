@@ -169,10 +169,11 @@ func _trim_face(line: PackedVector2Array, color: Color, width: float) -> void:
 
 func _paint_blush() -> void:
 	const FAINT: float = 0.16
+	var red := _face.blush if SideRace.has_fur(_s.look.race) else maxf(_face.blush, _s.face.flush)
 	for side: float in [-1.0, 1.0]:
 		var cheek := wrap_face(SideBrush.ellipse(Vector2(5.4 * side, -7.4), Vector2(2.0, 1.3), 0.0, 10))
 		if not cheek.is_empty():
-			_brush.fill(cheek, Color(SidePalette.BLUSH, minf(FAINT + 0.5 * _face.blush, 0.6)))
+			_brush.fill(cheek, Color(SidePalette.BLUSH, minf(FAINT + 0.5 * red, 0.6)))
 
 
 func _paint_eye(side: float) -> void:
