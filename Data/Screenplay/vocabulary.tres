@@ -406,6 +406,7 @@ moods = Dictionary[String, StringName]({
 "giận dữ": &"mood.angry",
 "phẫn nộ": &"mood.angry",
 "buồn": &"mood.sad",
+"thất vọng": &"mood.sad",
 "đau buồn": &"mood.sad",
 "đau khổ": &"mood.grief",
 "tuyệt vọng": &"mood.grief",

@@ -4,7 +4,6 @@ extends RefCounted
 ## a script asks for them by name, and quieter (`FxShot.is_quiet`), as breath,
 ## a drop, a shadow, when they come by themselves. Each has three forms.
 
-const _GLOOM := Color(0.24, 0.2, 0.47, 0.75)
 const _HEARTS: Array[Color] = [Color("ff5f86"), Color("ff8fab"), Color("e8365f")]
 const _HEART := "M0 7Q-10.5-0.6-7-6.2Q-3-10 0-5Q3-10 7-6.2Q10.5-0.6 0 7Z"
 const _DROP := "M0-8Q5.4-0.6 4.4 3Q3.4 7.6 0 7.6Q-3.4 7.6-4.4 3Q-5.4-0.6 0-8Z"
@@ -175,50 +174,23 @@ func hearts(pen: FxPen, p: FxShot) -> void:
 	pen.home()
 
 
-func gloom_behind(pen: FxPen, p: FxShot) -> void:
-	pen.haze(Vector2(0, 13), 75.0, Color("171635"), 0.45 if p.is_quiet else 0.7)
-
-
-## A cloud with its rain of lines, or one of the two.
+## Cold motes sinking, a falling leaf, or both. Nothing hangs over or round
+## the head: a cloud was too much.
 func gloom(pen: FxPen, p: FxShot) -> void:
 	var form := p.get_form(3)
-	if p.is_quiet:
-		match form:
-			0:
-				_fall(pen, p, 7)
-			1:
-				_paint_lines(pen, p)
-			_:
-				_drop_leaf(pen, p)
-		return
-	if form != 2:
-		_paint_lines(pen, p)
 	if form != 1:
-		_paint_cloud(pen, p)
+		_fall(pen, p, 7 if p.is_quiet else 12)
+	if form != 0:
+		_drop_leaf(pen, p)
 
 
 # Motes of cold light sinking past.
 func _fall(pen: FxPen, p: FxShot, count: int) -> void:
 	for index: int in count:
 		var s := fposmod(p.time * (0.2 + 0.12 * FxPen.rnd(index)) + FxPen.rnd(index + 5), 1.0)
-		pen.dot(Vector2((FxPen.rnd(index + 9) - 0.5) * 84.0 + 4.0 * sin(s * 6.0 + index), -26.0 + 84.0 * s), 0.9 + 0.8 * FxPen.rnd(index + 2), Color(0.78, 0.82, 1.0, 0.9 * FxPen.swell(s)))
+		pen.dot(Vector2((FxPen.rnd(index + 9) - 0.5) * 84.0 + 4.0 * sin(s * 6.0 + index), -26.0 + 84.0 * s), 0.5 + 0.4 * FxPen.rnd(index + 2), Color(0.78, 0.82, 1.0, 0.8 * FxPen.swell(s)))
 
 
 func _drop_leaf(pen: FxPen, p: FxShot) -> void:
 	var u := p.time / p.seconds
 	FxSky.paint_petal(pen, Vector2(18.0 + 13.0 * sin(u * 8.0), -34.0 + 96.0 * u), 0.9 * sin(u * 8.0 + 1.0), 3.4, Color("8d84b8"), 1)
-
-
-func _paint_lines(pen: FxPen, p: FxShot) -> void:
-	var color := Color(0.6, 0.62, 0.9, 0.4) if p.is_quiet else _GLOOM
-	for index: int in 11:
-		var tall := (18.0 + 15.0 * FxPen.rnd(index + 2) - absf(index - 5) * 1.4) * (0.86 + 0.14 * sin(p.time * 2.0 + index)) * 0.72
-		pen.rect(Rect2((index - 5) * 5.6 - 0.65, -26.0, 1.3, tall), color)
-
-
-func _paint_cloud(pen: FxPen, p: FxShot) -> void:
-	var t := p.time
-	var puffs := PackedVector3Array()
-	for index: int in 9:
-		puffs.append(Vector3((index - 4) * 8.0 + 2.0 * sin(t + index), -30.0 + 2.0 * sin(t * 1.3 + index * 2) + absf(index - 4) * 0.7, 6.5 + 2.4 * FxPen.rnd(index)))
-	pen.heap(puffs, FxPen.INK, Color("4b4478"), Color("6a62a0"), 2.0)

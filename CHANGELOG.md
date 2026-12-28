@@ -16,6 +16,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - A face can change without a word: "Lan tỏ vẻ nghi ngờ", and go with an
   action: "Lan ngồi xuống (buồn)". Both are in the studio's forms, the
   character viewer ("Nét mặt") and JSON.
+- Sadness and disappointment ("thất vọng", now a word too) no longer hang a
+  cloud, rain or a dark halo over the head: only a few motes or a leaf fall.
 - After a blow, given or taken, a character's earlier face comes back.
 - Wolves and foxes no longer smile through every feeling: the lips hang, the
   mouth opens, fangs show.
