@@ -11,6 +11,8 @@ extends RefCounted
 
 ## The joints a hand's goal decides.
 const ARM: Array[int] = [SideRig.EL, SideRig.WR, SideRig.HA, SideRig.FI]
+## Half of a box's top, across and along.
+const BOX_HALF := Vector2(12.4, 8.4)
 
 
 class Hand:
@@ -52,7 +54,8 @@ func _init(id: StringName, share: float, frame: SideFrame, swing: float, beat: f
 	place.x += BELLY * (1.0 - share * 0.5) if body.has_belly else 0.0
 	if body.is_harmless:
 		# Its face is low and wide: tall things go below and ahead of it.
-		var tall := clampf(PropCatalog.get_row(id).size.y / TALL, 0.0, 1.0) if hold.shape != SideHold.Shape.ROD and not hold.is_hanging else 0.0
+		var stands := hold.shape != SideHold.Shape.ROD and hold.shape != SideHold.Shape.BOX and not hold.is_hanging
+		var tall := clampf(PropCatalog.get_row(id).size.y / TALL, 0.0, 1.0) if stands else 0.0
 		place += Vector3(4.0, -8.0, 0.0) * tall
 	var tilt := deg_to_rad(trunk.lean * 0.6)
 	var from_chest := Vector2(place.x, -place.y).rotated(tilt)
@@ -91,6 +94,10 @@ func _lay(axis: Vector3, facing: Vector2, turned: float, swing: float) -> void:
 			var face := Vector3(cos(aside), 0.0, sin(aside))
 			up = axis
 			out = (face - axis * axis.dot(face)).normalized()
+			right = up.cross(out)
+		SideHold.Shape.BOX:
+			up = axis
+			out = (Vector3(0, 1, 0) - axis * axis.y).normalized()
 			right = up.cross(out)
 
 
@@ -194,6 +201,8 @@ func get_place(project: Callable) -> Transform2D:
 			var middle := _see(project, origin + _step(Vector3(hold.pivot.x, hold.pivot.y, 0.0)))
 			var seen := way if hold.has_ends else way * maxf(x.length(), THINNEST)
 			return Transform2D(seen, down, middle).translated_local(-hold.pivot)
+		SideHold.Shape.BOX:
+			return Transform2D(0.0, root)
 	if absf(x.cross(y)) < THINNEST:
 		x *= THINNEST / maxf(absf(x.cross(y)), 0.05)
 	return Transform2D(x, y, root)
@@ -201,8 +210,17 @@ func get_place(project: Callable) -> Transform2D:
 
 ## Tells its drawing how much of its length and which of its sides is seen.
 func show(look: PropLook, sine: float, cosine: float) -> void:
+	## As from a little above, so its top is seen.
+	const PITCH: float = 0.3
 	var view := Vector3(sine, 0.0, cosine)
 	look.end = right.dot(view)
+	# Hung on strings that lie side by side from its holder's back to front.
+	look.spread = maxf(absf(0.92 * cosine + 0.4 * sine), 0.5) if hold.is_hanging else 1.0
+	for index: int in 3:
+		var way: Vector3 = [right, up, out][index]
+		var near := way.x * sine + way.z * cosine
+		look.ways[index] = Vector2(way.x * cosine - way.z * sine, near * sin(PITCH) - way.y * cos(PITCH))
+		look.nearness[index] = near * cos(PITCH) + way.y * sin(PITCH)
 	look.is_turned_away = hold.shape == SideHold.Shape.PLATE and out.dot(view) < 0.0
 
 
@@ -218,6 +236,10 @@ func get_depth(point: Vector3, sine: float, cosine: float) -> float:
 	match hold.shape:
 		SideHold.Shape.ROD:
 			off -= right * off.dot(right)
+		SideHold.Shape.BOX:
+			# What comes out from under it is before its sides.
+			var is_beside := absf(off.dot(right)) > BOX_HALF.x or absf(off.dot(up)) > BOX_HALF.y
+			return absf(off.dot(out)) if is_beside else off.dot(out)
 		SideHold.Shape.PLATE:
 			return off.dot(out) * (1.0 if out.dot(view) >= 0.0 else -1.0)
 	return off.dot(view)

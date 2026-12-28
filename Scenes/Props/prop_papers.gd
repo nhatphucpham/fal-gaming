@@ -21,13 +21,54 @@ static var _name: Array[PackedVector2Array] = [
 ## thread that has gone dull.
 static func paint_coat(brush: SideBrush, look: PropLook) -> void:
 	var cloth := look.get_color(_BROCADE)
-	var dark := cloth.darkened(0.3)
+	if look.is_held:
+		_paint_lying_coat(brush, look, cloth)
+		return
 	# The folds under the top one.
 	for layer: int in 3:
 		var y := -0.6 - layer * 1.5
 		brush.draw(SideBrush.limb(Vector2(-11.6 + layer * 0.3, y), Vector2(11.6 - layer * 0.2, y), 1.0, 1.0), cloth.darkened(0.2 - layer * 0.05), 1.8)
 	var top := PackedVector2Array([Vector2(-12.4, -4.6), Vector2(12.4, -4.6), Vector2(11.4, -19.4), Vector2(-11.4, -19.4)])
 	brush.draw(top, cloth, 2.4)
+	_paint_coat_top(brush, look, cloth, top)
+
+
+# Folded flat, in space: its sides show the folds, its top the collar.
+static func _paint_lying_coat(brush: SideBrush, look: PropLook, cloth: Color) -> void:
+	const HALF := Vector2(12.4, 8.4)
+	const THICK: float = 5.4
+	const FOLDS: int = 4
+	# From the drawing of the top to its middle.
+	const MIDDLE := Vector2(0.0, -12.8)
+	var x := look.ways[0]
+	var y := -look.ways[1]
+	var high := look.ways[2] * THICK
+	var lower := PackedVector2Array()
+	for corner: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		lower.append(x * corner.x * HALF.x + y * corner.y * HALF.y)
+	var upper := Transform2D(0.0, high) * lower
+	brush.draw(Geometry2D.convex_hull(lower + upper), cloth.darkened(0.2), 2.4)
+	var nearness := [-look.nearness[1], look.nearness[0], look.nearness[1], -look.nearness[0]]
+	for side: int in 4:
+		if nearness[side] <= 0.0:
+			continue
+		var from := lower[side]
+		var to := lower[(side + 1) % 4]
+		brush.fill(PackedVector2Array([from, to, to + high, from + high]), cloth.darkened(0.12 if side % 2 == 0 else 0.26))
+		for fold: int in range(1, FOLDS):
+			var up := high * (fold / float(FOLDS))
+			brush.trim(PackedVector2Array([from + up, to + up]), cloth.darkened(0.5), 0.6)
+	if look.nearness[2] <= 0.05:
+		return
+	brush.draw(upper, cloth, 1.3)
+	var before := brush.canvas.transform
+	brush.canvas.transform = before * Transform2D(x, y, high).translated_local(-MIDDLE)
+	_paint_coat_top(brush, look, cloth, Transform2D(0.0, MIDDLE) * PackedVector2Array([Vector2(-HALF.x, HALF.y), HALF, Vector2(HALF.x, -HALF.y), -HALF]))
+	brush.canvas.transform = before
+
+
+static func _paint_coat_top(brush: SideBrush, look: PropLook, cloth: Color, top: PackedVector2Array) -> void:
+	var dark := cloth.darkened(0.3)
 	brush.canvas.push_clip(top)
 	brush.fill(PackedVector2Array([Vector2(-13, -7), Vector2(13, -6.2), Vector2(13, -4), Vector2(-13, -4)]), dark)
 	# Clouds woven into it.
@@ -69,6 +110,9 @@ static func _write_name(brush: SideBrush, look: PropLook, middle: Vector2, tall:
 
 static func paint_scroll(brush: SideBrush, look: PropLook) -> void:
 	var paper := look.get_color(_PAPER)
+	if look.is_held:
+		_paint_held_scroll(brush, look, paper)
+		return
 	brush.draw(SideBrush.limb(Vector2(-9, -3), Vector2(9, -3), 2.6, 2.6), paper, 2.0)
 	brush.trim(PackedVector2Array([Vector2(-8.4, -1.6), Vector2(8.4, -1.6)]), paper.darkened(0.2), 1.0)
 	brush.trim(PackedVector2Array([Vector2(-8.6, -4.0), Vector2(5, -4.2)]), paper.darkened(0.12), 0.4)
@@ -78,12 +122,49 @@ static func paint_scroll(brush: SideBrush, look: PropLook) -> void:
 	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(-0.5, -1), Vector2(-2.6, 0.8), Vector2(-2.0, 2.4)]), 5), _SEAL, 0.6)
 
 
+# The end that points to us shows how it is rolled.
+static func _paint_held_scroll(brush: SideBrush, look: PropLook, paper: Color) -> void:
+	const HALF: float = 10.5
+	const RADIUS: float = 2.7
+	const MIDDLE: float = -3.0
+	var seen := sqrt(maxf(1.0 - look.end * look.end, 0.0))
+	var half := HALF * seen
+	var bulge := RADIUS * absf(look.end)
+	var near := signf(look.end) if look.end != 0.0 else 1.0
+	var body := Transform2D(0.0, Vector2(0, MIDDLE)) * PropHousewares.get_roll(half, maxf(bulge, 0.4), RADIUS)
+	brush.draw(body, paper, 2.0)
+	brush.canvas.push_clip(body)
+	brush.trim(PackedVector2Array([Vector2(-half - 3, MIDDLE + 1.5), Vector2(half + 3, MIDDLE + 1.5)]), paper.darkened(0.2), 1.2)
+	brush.trim(PackedVector2Array([Vector2(-half, MIDDLE - 1.0), Vector2(half * 0.6, MIDDLE - 1.2)]), paper.darkened(0.12), 0.4)
+	var ribbon := PackedVector2Array()
+	for step: int in 9:
+		var angle := -PI / 2.0 + PI * step / 8.0
+		ribbon.append(Vector2(cos(angle) * bulge * near, MIDDLE + sin(angle) * RADIUS))
+	brush.trim(ribbon, _SEAL, 1.5)
+	brush.canvas.pop_clip(1)
+	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(bulge * near * 0.6, -0.8), Vector2(-1.6, 1.0), Vector2(-1.0, 2.6)]), 5), _SEAL, 0.6)
+	if bulge < 0.7:
+		return
+	var disc := Vector2(half * near, MIDDLE)
+	brush.draw(SideBrush.ellipse(disc, Vector2(bulge, RADIUS), 0.0, 20), paper.lightened(0.15), 1.2)
+	for ring: float in [0.66, 0.34]:
+		var curl := SideBrush.ellipse(disc, Vector2(bulge, RADIUS) * ring, 0.0, 16)
+		brush.trim(curl + PackedVector2Array([curl[0]]), paper.darkened(0.45), 0.4)
+
+
 ## Half unrolled: columns of writing, and half of an office's red seal at the
 ## torn edge.
 static func paint_letter(brush: SideBrush, look: PropLook) -> void:
 	var paper := look.get_color(_PAPER)
 	var sheet := PackedVector2Array([Vector2(-8.6, -1.6), Vector2(8.4, -1.8), Vector2(9.0, -7), Vector2(8.2, -12), Vector2(9.0, -17), Vector2(8.4, -23), Vector2(-8.8, -23)])
-	brush.draw(sheet, paper, 2.0)
+	brush.draw(sheet, paper.darkened(0.07) if look.is_turned_away else paper, 2.0)
+	if not look.is_turned_away:
+		_write_letter(brush, sheet)
+	brush.draw(SideBrush.limb(Vector2(-9.2, -23.4), Vector2(9.0, -23.4), 1.3, 1.3), paper.darkened(0.08), 1.6)
+	brush.draw(SideBrush.limb(Vector2(-9.2, -1.2), Vector2(9.0, -1.2), 1.3, 1.3), paper.darkened(0.08), 1.6)
+
+
+static func _write_letter(brush: SideBrush, sheet: PackedVector2Array) -> void:
 	brush.canvas.push_clip(sheet)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 9
@@ -102,8 +183,6 @@ static func paint_letter(brush: SideBrush, look: PropLook) -> void:
 	for bar: Array in [[Vector2(-2.6, -2.4), Vector2(0, -2.4)], [Vector2(-2.6, -0.6), Vector2(0, -0.6)], [Vector2(-2.6, -2.4), Vector2(-2.6, 2.6)], [Vector2(-1.2, -0.6), Vector2(-1.2, 2.6)], [Vector2(-2.6, 2.6), Vector2(0, 2.6)]]:
 		brush.trim(PackedVector2Array([seal + bar[0], seal + bar[1]]), _SEAL, 0.65)
 	brush.canvas.pop_clip(1)
-	brush.draw(SideBrush.limb(Vector2(-9.2, -23.4), Vector2(9.0, -23.4), 1.3, 1.3), paper.darkened(0.08), 1.6)
-	brush.draw(SideBrush.limb(Vector2(-9.2, -1.2), Vector2(9.0, -1.2), 1.3, 1.3), paper.darkened(0.08), 1.6)
 
 
 # Like SideBrush.blob, for what is seen from very near.

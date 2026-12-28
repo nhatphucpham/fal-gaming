@@ -12,7 +12,7 @@ extends RefCounted
 ## Directions are x ahead, y up, z to the near side, unless a hand says that
 ## they are the prop's own: x and y as it is drawn (y up), z out of its face.
 
-enum Shape { ROUND, ROD, PLATE } ## The same from all around; long; flat.
+enum Shape { ROUND, ROD, PLATE, BOX } ## The same from all around; long; flat; lying, with a top and sides.
 ## How far each kind of hand bends its fingers.
 enum Kind { FLAT, CUP, FIST, PINCH, HOOK, PLUCK }
 
@@ -53,7 +53,8 @@ var shape: Shape
 ## Of `pivot`, a point of the drawing, from the middle of the chest.
 var at: Vector3
 var pivot: Vector2
-## A rod's way from left to right as drawn; a plate's way up.
+## A rod's way from left to right as drawn; a plate's way up; on a box the
+## way from its near edge to the far one, for who reads its top.
 var axis := Vector3.UP
 ## The same turned to us: a long thing seen from its end tells nothing.
 var front_axis := Vector3.UP
@@ -133,6 +134,8 @@ static func _make() -> Dictionary[StringName, Array]:
 	const OUT := Vector3(0, 0, 1)
 	const LOW_NEAR := Vector3(0.93, 0.0, -0.36)
 	const LOW_FAR := Vector3(0.93, 0.0, 0.36)
+	## Lying over both hands, with one end to the near side.
+	const ACROSS := Vector3(0.16, 0.0, -0.987)
 	var wide := Vector3(-0.2, -0.75, 1.0)
 	var far_elbow := Vector3(-0.3, -1.0, 0.5)
 	return {
@@ -165,12 +168,12 @@ static func _make() -> Dictionary[StringName, Array]:
 		],
 		# Rolled up under the arm; given lying on both hands.
 		&"prop.mat": [
-			SideHold.new(Shape.ROD, Vector3(3, -12.5, 12), Vector2.ZERO,
+			SideHold.new(Shape.ROD, Vector3(3, -13, 12), Vector2.ZERO,
 				_hand(Kind.CUP, Vector3(13, 0, 0), Vector3(0.7, -0.1, -0.7), Vector3(0, 0.9, -0.45), 6.4).bent(Vector3(-0.8, -0.7, 0.9)),
-				null).along(Vector3(0.97, 0.2, -0.12)).with_ends(),
-			SideHold.new(Shape.ROD, Vector3(21, -5, 0), Vector2.ZERO,
+				null).along(Vector3(0.995, 0.07, -0.06)).with_ends(),
+			SideHold.new(Shape.ROD, Vector3(20, -5, 0), Vector2.ZERO,
 				_hand(Kind.CUP, Vector3(-9, 0, 0), LOW_NEAR, UP, 6.2),
-				_hand(Kind.CUP, Vector3(9, 0, 0), LOW_FAR, UP, 6.2)).along(Vector3(0.6, 0.0, -0.8)).turned(Vector3(0.25, 0.0, -0.97)).with_ends().on_arms(),
+				_hand(Kind.CUP, Vector3(9, 0, 0), LOW_FAR, UP, 6.2)).along(ACROSS).with_ends().on_arms(),
 		],
 		# Glass: one hand under its foot, the other round its neck.
 		&"prop.glass_vase": [
@@ -209,9 +212,9 @@ static func _make() -> Dictionary[StringName, Array]:
 		# Upright like a bunch of flowers.
 		&"prop.moxa": [
 			SideHold.new(Shape.ROD, Vector3(15, -7, 5), Vector2(0, -3.7),
-				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.95, -0.3, 0.0), Vector3(0, 0, -1), 3.6), null).along(Vector3(0.3, 0.95, -0.08)),
+				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.95, -0.3, 0.0), Vector3(0, 0, -1), 3.6), null).along(Vector3(0.3, 0.95, -0.08)).with_ends(),
 			SideHold.new(Shape.ROD, Vector3(25, -1, 3), Vector2(0, -3.7),
-				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.9, 0.0, -0.4), Vector3(0, 1, 0), 3.4), null).along(Vector3(0.8, 0.15, -0.58)).turned(Vector3(0.3, 0.15, -0.94)),
+				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.92, 0.0, -0.4), UP, 3.4), null).along(Vector3(0.82, 0.12, -0.56)).with_ends(),
 		],
 		# The knot between thumb and finger, the strings hang free.
 		&"prop.coins": [
@@ -222,27 +225,27 @@ static func _make() -> Dictionary[StringName, Array]:
 		],
 		# Pressed to the heart; given lying on both forearms.
 		&"prop.brocade_coat": [
-			SideHold.new(Shape.PLATE, Vector3(11, -4, 0), Vector2(0, -10),
-				_hand(Kind.FLAT, Vector3(-1.5, -5.5, 0), Vector3(0.97, 0.15, 0.0), Vector3(0, 0, -1), 2.6).own().bent(Vector3(-0.9, -0.8, 0.5)),
-				_hand(Kind.FLAT, Vector3(4, 0.4, -1), Vector3(0.9, 0.0, 0.3), UP, 1.0)).along(Vector3(0.14, 0.98, 0.0)).faced(52, 14),
-			SideHold.new(Shape.PLATE, Vector3(22, -7, 0), Vector2(0, -4),
-				_hand(Kind.FLAT, Vector3(-6, 0.2, 0), LOW_NEAR, UP, 1.2),
-				_hand(Kind.FLAT, Vector3(6, 0.2, 0), LOW_FAR, UP, 1.2)).along(Vector3(0.62, 0.78, 0.0)).faced(52, 6).on_arms(),
+			SideHold.new(Shape.BOX, Vector3(14, -10, 0), Vector2.ZERO,
+				_hand(Kind.FLAT, Vector3(-8, 1, 5.4), Vector3(0.95, -0.1, -0.3), Vector3(0, -1, 0), 1.0).bent(Vector3(-0.8, -0.6, 0.9)),
+				_hand(Kind.FLAT, Vector3(4, 5.5, 0), Vector3(0.9, 0.0, 0.4), UP, 1.0)).along(Vector3(-1.0, 0.05, 0.0)),
+			SideHold.new(Shape.BOX, Vector3(20.5, -6, 0), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(-8.5, 3.5, 0), LOW_NEAR, UP, 1.2),
+				_hand(Kind.CUP, Vector3(8.5, 5, 0), LOW_FAR, UP, 1.2)).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
 		],
 		# In one fist like a staff of office; given with both hands.
 		&"prop.scroll": [
 			SideHold.new(Shape.ROD, Vector3(16, -6, 5), Vector2(-3, -3),
-				_hand(Kind.FIST, Vector3(-3, -3, 0), Vector3(0.85, -0.5, 0.0), Vector3(0, 0, -1), 2.5), null).along(Vector3(0.5, 0.85, -0.12)),
+				_hand(Kind.FIST, Vector3(-3, -3, 0), Vector3(0.85, -0.5, 0.0), Vector3(0, 0, -1), 2.5), null).along(Vector3(0.5, 0.85, -0.12)).with_ends(),
 			SideHold.new(Shape.ROD, Vector3(23, -4, 0), Vector2(0, -3),
 				_hand(Kind.FLAT, Vector3(-5.5, -3, 0), LOW_NEAR, UP, 3.1),
-				_hand(Kind.FLAT, Vector3(5.5, -3, 0), LOW_FAR, UP, 3.1)).along(Vector3(0.78, 0.0, -0.62)).turned(Vector3(0.2, 0.0, -0.98)).on_arms(),
+				_hand(Kind.FLAT, Vector3(5.5, -3, 0), LOW_FAR, UP, 3.1)).along(Vector3(0.36, 0.0, -0.93)).with_ends().on_arms(),
 		],
 		# A sheet: thumb before it, fingers behind.
 		&"prop.sealed_letter": [
 			SideHold.new(Shape.PLATE, Vector3(16, -6, 4), Vector2(-3, -2),
-				_hand(Kind.PINCH, Vector3(-3.5, -2.5, 0), Vector3(0.75, 0.66, 0.0), OUT, 1.2).own(), null).along(Vector3(0.2, 0.97, 0.0)).faced(60, 10).on_arms(),
+				_hand(Kind.PINCH, Vector3(-3.5, -2.5, 0), Vector3(0.75, 0.66, 0.0), OUT, 1.2).own(), null).along(Vector3(0.12, 0.99, 0.0)).faced(36, 36).on_arms(),
 			SideHold.new(Shape.PLATE, Vector3(22, -3, 0), Vector2(0, -4),
 				_hand(Kind.PINCH, Vector3(-7, -3, 0), Vector3(0.45, 0.9, 0.0), OUT, 1.2).own(),
-				_hand(Kind.PINCH, Vector3(7, -3, 0), Vector3(-0.45, 0.9, 0.0), OUT, 1.2).own()).along(Vector3(0.45, 0.89, 0.0)).faced(52, 6),
+				_hand(Kind.PINCH, Vector3(7, -3, 0), Vector3(-0.45, 0.9, 0.0), OUT, 1.2).own()).along(Vector3(-0.1, 0.99, 0.0)).faced(30, 30).on_arms(),
 		],
 	}
