@@ -83,12 +83,23 @@ func _test_low(body_kind: SideBodies.Kind) -> void:
 			var painter := SidePainter.new()
 			painter.paint(motion.frame, motion.strands.points, look, SideFace.new())
 			_check(painter.canvas.get_triangle_count() > 0, "%s in %s is not painted" % [who, action_id])
+	_test_folded(body_kind)
 	if SideBodies.get_body(body_kind).is_harmless:
 		return
 	for action_id: StringName in LYING:
 		var at := _play(_make_look(body_kind), action_id, 1.0).frame.at
 		var along := (at[SideRig.CROWN] - at[SideRig.AN]).abs()
 		_check(along.x > along.y * LONGER, "%s in %s lies end on: %s" % [who, action_id, along])
+
+
+# Bowed down to the ground, the hips show beside the head, not behind it.
+func _test_folded(body_kind: SideBodies.Kind) -> void:
+	const BESIDE: float = 9.0
+	for view_aim: float in [FRONT_DEG, -FRONT_DEG]:
+		var motion := _play(_make_look(body_kind), &"act.plead", 0.62, view_aim)
+		var at := motion.frame.at
+		var apart := at[SideRig.CROWN].x - at[SideRig.PELVIS].x
+		_check(apart > BESIDE, "%s begs end on, seen from %.0f: hips %.1f from the head" % [SideBodies.Kind.find_key(body_kind), view_aim, apart])
 
 
 # The approved drawings from the side know nothing of the front's rules.

@@ -22,6 +22,7 @@ const CLIP_FPS: float = 60.0
 ## Footfalls are never heard further apart than this.
 const LONGEST_STEP_SEC: float = 0.5
 const GAIT_FADE_SEC: float = 0.2
+const ASKEW_FADE_SEC: float = 0.4
 const EFFORT_PER_SEC: float = 2.6
 ## Turned this far, a gait is drawn for the front or the back.
 const FACING_FROM_DEG: float = 60.0
@@ -137,6 +138,8 @@ var _gait_from: SidePose
 var _gait_time: float = 0.0
 var _phase: float = 0.0
 var _going: float = 0.0 ## 1 on the way, 0 in a clip, eased between them.
+## 1 turned half aside to be seen folding up, 0 not, eased between them.
+var _askew: float = 0.0
 var _is_guarded: bool = false ## The walk came out of a guard.
 var _effort: float = 0.0
 var _put_away: SideKeys
@@ -325,6 +328,7 @@ func _tick(moved: float, count: int = 1) -> void:
 		# What it holds on to does not turn with it.
 		shown.v[SidePose.AIM] = 0.0
 		shown.v[SidePose.YAW] = 0.0
+	_askew = move_toward(_askew, float(gait == Gait.NONE and _keys.folds_up), delta / ASKEW_FADE_SEC)
 	_turn_in_view(shown)
 	_going = move_toward(_going, float(gait != Gait.NONE), delta / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
@@ -400,17 +404,21 @@ func _get_seen_aim(own: float) -> float:
 	return own + view_aim * (1.0 - minf(absf(own) / 90.0, 1.0))
 
 
-# Seen from before or behind, a body that goes down turns across the picture:
-# end on, nothing of it could be told.
+# Seen from before or behind, a body that goes down turns across the picture,
+# and one that folds up half across: end on, nothing of it could be told but
+# a head on the ground.
 func _turn_in_view(shown: SidePose) -> void:
 	const LYING := Vector2(20.0, 65.0)
 	const FACE_DOWN := Vector2(67.0, 80.0)
 	const ACROSS_DEG: float = 24.0
+	const HALF_ACROSS_DEG: float = 45.0
 	var v := shown.v
 	if _keys != null and _keys.is_turn_to_us and (view_aim != 0.0 or v[SidePose.AIM] != 0.0):
 		v[SidePose.AIM] += v[SidePose.YAW] * (1.0 - minf(absf(v[SidePose.AIM]) / 90.0, 1.0))
 		v[SidePose.YAW] = 0.0
 	var aim := _get_seen_aim(v[SidePose.AIM])
+	if absf(aim) > HALF_ACROSS_DEG:
+		aim = lerpf(aim, HALF_ACROSS_DEG * signf(aim), smoothstep(0.0, 1.0, _askew))
 	if absf(aim) > ACROSS_DEG:
 		var lying := smoothstep(LYING.x, LYING.y, absf(SideRig.wrap(v[SidePose.ROT])))
 		lying = maxf(lying, smoothstep(FACE_DOWN.x, FACE_DOWN.y, v[SidePose.SP]))

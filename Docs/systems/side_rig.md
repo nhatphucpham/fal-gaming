@@ -435,7 +435,9 @@ is, not how far to the side. When the view turns to the front (`is_full`):
 - `SideLap` paints legs and coat of whoever is low (hip under `_LOW`) as
   solids, with the painters of the view from above, and their bench.
 - `SideMotion._turn_in_view` lays a body that goes down across the picture:
-  end on, nothing of it could be told.
+  end on, nothing of it could be told. For a clip that folds the body up near
+  the ground (`SideKeys.folds_up`: begging, wailing, crouching) it turns half
+  across for the whole clip, so that back, hips and knees are seen.
 - `SideHead.get_bow` lowers the features and the hair of a bowed head, and
   the pose's `aside` moves them as it is shaken.
 - `SideFurniture.paint_end_on` puts desk, tea table and brazier before the
@@ -594,8 +596,9 @@ hands that are free for both, loops without a jump of the furniture,
 postures that last and the words for all of it.
 
 `Tests/side_front_test.gd`: for every body seen from the front, hands at the
-face and in each other, heads above the ground, lying across the picture, a
-sword and a bow that are seen, and who stays facing us.
+face and in each other, heads above the ground, lying across the
+picture, hips seen beside a head bowed to the ground, a sword
+and a bow that are seen, and who stays facing us.
 
 `Tests/climb_test.gd`: for every body, hands that keep to the edge of things
 of several sizes, a way without a jump, the words and what they refuse, props

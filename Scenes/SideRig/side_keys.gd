@@ -78,6 +78,8 @@ class Cue:
 var total_frames: float = 0.0
 ## Its spin only turns the figure to us, as a child does to wave.
 var is_turn_to_us: bool = false
+## It folds up near the ground: bows down to it on its knees, or crouches.
+var folds_up: bool = false
 
 var _keys: Array[KeyPose] = []
 var _cues: Array[Cue] = []
@@ -113,8 +115,16 @@ func _init(clip: Array, body: SideBody, weapon: SideWeapon, first: SidePose = nu
 	for entry: Array in clip:
 		last = _add_key(entry, raw, last)
 		most_yaw = maxf(most_yaw, absf(raw.v[SidePose.YAW]))
+		folds_up = folds_up or _is_folded(raw.v)
 		_add_cues(_keys[-1])
 	is_turn_to_us = is_equal_approx(most_yaw, 90.0)
+
+
+static func _is_folded(v: PackedFloat32Array) -> bool:
+	const CROUCHING: float = 8.0
+	const KNEELING: float = 20.0
+	const BENT_DEG: float = 36.0
+	return v[SidePose.HY] <= CROUCHING or (v[SidePose.HY] < KNEELING and v[SidePose.SP] > BENT_DEG)
 
 
 ## The frame on which the key at `index` begins.
