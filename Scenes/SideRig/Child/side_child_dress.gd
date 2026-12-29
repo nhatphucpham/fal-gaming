@@ -49,12 +49,21 @@ func _paint_full() -> void:
 		SideChildHair.paint_ribbon(_brush, s, SideStrands.RIBBON_A)
 	SideHeads.paint_nape(_brush, s)
 	var trunk := SideChildTrunk.new(_brush, s)
-	_paint_legs(trunk)
-	trunk.paint_skirt()
+	var lap := SideLap.of(_brush, s)
+	if lap == null:
+		_paint_legs(trunk)
+		trunk.paint_skirt()
+	else:
+		lap.paint(SideLap.Place.BEHIND)
 	trunk.paint_torso_with(arms)
 	trunk.paint_collar()
-	trunk.paint_costume()
-	trunk.paint_sash()
+	trunk.paint_costume(lap == null)
+	if lap != null:
+		lap.paint(SideLap.Place.UNDER_SASH)
+	if lap == null or not lap.hides_sash():
+		trunk.paint_sash()
+	if lap != null:
+		lap.paint(SideLap.Place.OVER_SASH)
 	if s.is_back:
 		_paint_arms_ahead(arms)
 		SideChildHair.paint(_brush, s)

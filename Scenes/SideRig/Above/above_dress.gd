@@ -38,6 +38,9 @@ const _LINE: float = SideBrush.LINE * 2.0
 ## The skirt stands this far off the leg.
 const _LOOSE: float = 2.6
 
+## No trousers show beside the skirt, as when it is sat on.
+var has_coat_on_thighs: bool = false
+
 var _a: AboveSubject
 var _cut: Dictionary
 var _costume: SideCostume
@@ -103,7 +106,13 @@ func _on_leg(side: int, share: float) -> Vector3:
 	return knee.lerp(_a.joint(SideRig.AN, side), share * 2.0 - 1.0)
 
 
-func paint_leg(side: int) -> void:
+## Its coat goes down over the thighs.
+func is_skirted() -> bool:
+	return _is_skirted
+
+
+## `is_foot_last`: the shin stands behind its foot, seen from the front.
+func paint_leg(side: int, is_foot_last: bool = false) -> void:
 	var a := _a
 	var view := a.view
 	var radii := a.shape.leg
@@ -112,7 +121,9 @@ func paint_leg(side: int) -> void:
 	var hip := a.joint(SideRig.HIP, side)
 	var knee := a.joint(SideRig.KN, side)
 	var ankle := a.joint(SideRig.AN, side)
-	_paint_foot(side, is_far)
+	is_foot_last = is_foot_last or is_sole_seen(side)
+	if not is_foot_last:
+		_paint_foot(side, is_far)
 	var end: float = _cut.trousers
 	var low := knee.lerp(ankle, end * 2.0 - 1.0) if end > 0.5 else knee
 	var feet: Feet = _cut.feet
@@ -125,10 +136,43 @@ func paint_leg(side: int) -> void:
 			a.brush.add(view.limb(knee.lerp(ankle, 0.66), ankle, radii.z * 1.05, radii.z), a.color(SidePalette.WRAP))
 	a.brush.flush(_LINE)
 	var wide := 1.35 if feet == Feet.WRAPPED else 1.0
-	a.brush.add(view.limb(hip, knee, radii.x, radii.y * wide), pants)
+	a.brush.add(view.limb(hip, knee, radii.x, radii.y * wide), a.color(SidePalette.COAT) if has_coat_on_thighs else pants)
 	a.brush.add(view.limb(knee, low, radii.y * wide, lerpf(radii.y, radii.z * 1.15, end) * wide), pants)
 	a.brush.shade_under(view.project(knee), view.project(low), radii.y, a.color(SidePalette.PANTS_DARK), 1.0)
 	a.brush.flush(_LINE)
+	if is_foot_last:
+		_paint_foot(side, is_far)
+
+
+## Lying down, the soles are what is nearest to us.
+func is_sole_seen(side: int) -> bool:
+	const TURNED: float = 0.45
+	return _get_sole_way(side).dot(_a.view.out) > TURNED
+
+
+# Out of the sole: away from the ankle, across the foot.
+func _get_sole_way(side: int) -> Vector3:
+	var heel := _a.joint(SideRig.SOLE, side)
+	var along := (_a.joint(SideRig.TOE, side) - heel).normalized()
+	var leg := heel - _a.joint(SideRig.AN, side)
+	return (leg - along * leg.dot(along)).normalized()
+
+
+# A foot from below: wide at the ball, a paler sole inside its edge.
+func _paint_sole(side: int, heel: Vector3, toe: Vector3, tone: Color) -> void:
+	const EDGE: float = 0.72
+	var a := _a
+	var radius := a.shape.leg.z
+	a.brush.draw(a.view.limb(heel, toe, radius * 1.05, radius * 1.4), tone)
+	if a.s.is_plain:
+		return
+	var inner := a.color(SidePalette.SKIN) if _cut.feet == Feet.BARE else tone.lerp(a.color(SidePalette.SOLE), 0.4)
+	a.brush.fill(a.view.limb(heel.lerp(toe, 0.04), heel.lerp(toe, 0.96), radius * 1.05 * EDGE, radius * 1.4 * EDGE), inner)
+
+
+## Over a hem that reaches down to it.
+func paint_seen_sole(side: int) -> void:
+	_paint_foot(side, side == _a.s.far)
 
 
 func _paint_foot(side: int, is_far: bool) -> void:
@@ -149,6 +193,9 @@ func _paint_foot(side: int, is_far: bool) -> void:
 			tone = SidePalette.SKIN_FAR if is_far else SidePalette.SKIN
 	if _a.s.frame.body.has_belly:
 		tone = SidePalette.BOOT
+	if is_sole_seen(side):
+		_paint_sole(side, heel, toe, a.color(tone))
+		return
 	a.brush.draw(a.view.limb(heel, toe, radius * 0.95, radius * 1.05), a.color(tone))
 	if _cut.feet == Feet.SANDALS:
 		for share: float in [0.45, 0.8]:
@@ -199,7 +246,7 @@ func paint_skirt() -> void:
 		a.brush.trim(_pull(edge, middle, 1.9), a.color(_cut.edge), 1.7)
 		if _cut.edge == SidePalette.GOLD:
 			a.brush.trim(_pull(edge, middle, 3.5), a.color(SidePalette.COAT_DARK), 0.8)
-	if a.s.look.outfit == SideLook.Outfit.APRON:
+	if a.s.look.outfit == SideLook.Outfit.APRON and (a.s.v[SidePose.HY] > SideLap.LOW or a.solid.ahead.dot(a.view.out) > 0.0 or not a.s.is_full):
 		_paint_apron(low)
 	a.brush.canvas.pop_clip(1)
 
@@ -356,7 +403,8 @@ func paint_trunk() -> void:
 		_paint_robe(outline)
 	if a.s.look.has_armor:
 		_paint_plates(outline, chest)
-	_paint_neck()
+	if not is_neck_apart():
+		paint_neck()
 	if _cut.has_sash and not is_sash_under:
 		_paint_sash()
 	if a.s.look.has_beads:
@@ -409,7 +457,13 @@ func _paint_muscles(dark: Color) -> void:
 	a.trace(PackedVector3Array([back + solid.up * 9.0, back, back - solid.up * 9.0]), PackedVector3Array([solid.up - solid.ahead, -solid.ahead, -solid.ahead]), dark, 1.2)
 
 
-func _paint_neck() -> void:
+## Lying with the feet to us, the head is beyond the trunk and the neck
+## between them: a part of its own then.
+func is_neck_apart() -> bool:
+	return _a.solid.up.dot(_a.view.out) < 0.0
+
+
+func paint_neck() -> void:
 	var a := _a
 	var skull := a.solid.head * Vector3(-1.5, -5.0, 0.0)
 	a.brush.draw(a.view.limb(a.solid.at[SideRig.NECK] - a.solid.up * 1.6, skull, a.shape.neck, a.shape.neck), a.color(SidePalette.SKIN_SHADE))

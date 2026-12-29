@@ -20,7 +20,11 @@ func paint(brush: SideBrush, subject: SideSubject) -> void:
 	if _s.is_side:
 		_paint_side()
 	else:
+		if _s.is_back:
+			_paint_drawn_weapon()
 		_paint_full()
+		if not _s.is_back:
+			_paint_drawn_weapon()
 		_paint_clasped_staff()
 
 
@@ -73,6 +77,12 @@ func _paint_legs(legs: Array[SideStoutLeg]) -> void:
 	_coat.paint_skirt()
 
 
+# A sword goes with its arm, see _paint_full.
+func _paint_drawn_weapon() -> void:
+	if _s.v[SidePose.BOW] > 0.0:
+		super()
+
+
 func _paint_full() -> void:
 	var s := _s
 	var arms: Array[SideStoutArm] = [SideStoutArm.new(_brush, s, _tones, SideRig.FAR, false), SideStoutArm.new(_brush, s, _tones, SideRig.NEAR, false)]
@@ -85,9 +95,17 @@ func _paint_full() -> void:
 	for arm: SideStoutArm in arms:
 		if not arm.is_ahead():
 			arm.paint_fore(false)
-	_paint_legs(_get_legs_in_order())
+	var lap := SideLap.of(_brush, s)
+	if lap == null:
+		_paint_legs(_get_legs_in_order())
+	else:
+		# The belly lies on the thighs.
+		lap.paint(SideLap.Place.BEHIND)
+		lap.paint(SideLap.Place.UNDER_SASH)
 	SideHeads.paint_nape(_brush, s)
 	_paint_trunk(arms)
+	if lap != null:
+		lap.paint(SideLap.Place.OVER_SASH)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	else:

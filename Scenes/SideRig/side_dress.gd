@@ -40,7 +40,12 @@ func paint(brush: SideBrush, subject: SideSubject) -> void:
 	_brush = brush
 	_s = subject
 	if _s.is_full:
+		var is_weapon_last := _s.is_front == _is_weapon_ahead()
+		if not is_weapon_last:
+			_paint_drawn_weapon()
 		_paint_full()
+		if is_weapon_last:
+			_paint_drawn_weapon()
 		_paint_clasped_staff()
 	else:
 		_paint_side()
@@ -54,6 +59,22 @@ func _paint_side() -> void:
 ## From front or back.
 func _paint_full() -> void:
 	pass
+
+
+# Of front and back views, which paint a hand and no weapon in it: a sword
+# or a bow held out to where the figure looks is nearest to who it faces.
+func _paint_drawn_weapon() -> void:
+	if _s.v[SidePose.BOW] > 0.0:
+		SideGearPainter.paint_bow_end_on(_brush, _s)
+	elif not _s.has_spear and not _s.has_shield and SideGrip.holds(_s, SideRig.NEAR):
+		_paint_sword()
+		for side: int in [SideRig.FAR, SideRig.NEAR]:
+			if SideGrip.holds(_s, side):
+				SideGrip.paint_fist(_brush, _s, side)
+
+
+func _is_weapon_ahead() -> bool:
+	return _s.v[SidePose.BOW] > 0.0 or _s.frame.local[SideRig.HA].x > _s.frame.local[SideRig.SH].x
 
 
 # Before everything else, see SideSubject.is_clasping.

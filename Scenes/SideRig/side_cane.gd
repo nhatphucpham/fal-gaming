@@ -55,7 +55,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	if SideLifeClips.SEATED.has(clip_id):
 		return _hold_through(keys, _LEANING)
 	if _ALONE_CLIPS.has(clip_id) or SideRestClips.needs_hands(clip_id):
-		return _hold_through(keys, _ALONE)
+		return _hold_through(keys, SideRestClips.lay_beside(clip_id, _ALONE))
 	if _TURNING_CLIPS.has(clip_id):
 		return _hold_through(keys, _TURNING)
 	var own := keys.duplicate(true)

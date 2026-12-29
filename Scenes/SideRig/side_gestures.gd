@@ -15,7 +15,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[10, "o", {"hd": 17, "bd": 3, "hF": Vector2(2.2, 30.9)}], [10, "io", {"hd": -2, "bd": 0}], [10, "o", {"hd": 13, "bd": 2}], [14, "io", {"hd": 0, "bd": 0}],
 	],
 	&"clip.shake_head": [
-		[9, "o", {"hd": 10, "tw": -0.35, "hF": Vector2(3, 30.6)}], [11, "io", {"hd": 1, "tw": 0.4}], [11, "io", {"hd": 11, "tw": -0.35}], [11, "io", {"hd": 2, "tw": 0.3}], [14, "io", {"hd": 0, "tw": 0}],
+		[9, "o", {"hd": 10, "tw": -0.35, "aside": 1, "hF": Vector2(3, 30.6)}], [11, "io", {"hd": 1, "tw": 0.4, "aside": -1}], [11, "io", {"hd": 11, "tw": -0.35, "aside": 1}], [11, "io", {"hd": 2, "tw": 0.3, "aside": -0.8}], [14, "io", {"hd": 0, "tw": 0, "aside": 0}],
 	],
 	&"clip.kneel": [
 		[18, "io", {"hy": 38, "sp": 14, "bd": 4, "hd": 4, "fx": -16, "fy": 1, "fa": 26, "gx": 12, "hF": Vector2(6, 28), "hB": "scab"}],
@@ -181,6 +181,11 @@ const _LOW: Dictionary[SideMotion.Posture, Dictionary] = {
 	SideMotion.Posture.PERCHED: {
 		"pose": SideClimbClips.PERCHED, "own": [&"clip.climb_on", &"clip.perched"], "gestures": PERCHED, "rest": &"clip.perched", "up": &"clip.climb_off",
 		"instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl", &"clip.sit": &"clip.perched", &"clip.child_wave": &"clip.perched_wave"},
+	},
+	# For a gesture it sits up on the ground.
+	SideMotion.Posture.LYING: {
+		"pose": {"y": 0, "hy": 6, "hx": -9, "fx": 36, "fy": 2, "fa": -50, "gx": 37, "gy": 2, "ga": -50},
+		"own": [&"clip.lie", &"clip.lying"], "gestures": SEATED, "rest": &"clip.lying", "up": &"clip.rise", "instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl"},
 	},
 }
 
