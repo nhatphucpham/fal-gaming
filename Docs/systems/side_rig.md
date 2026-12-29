@@ -632,8 +632,9 @@ hands that are free for both, loops without a jump of the furniture,
 postures that last and the words for all of it.
 
 `Tests/side_frail_test.gd`: who has died is still and who has fainted breathes,
-shafts that end on the ground, nobody who lies stands up first, hunger and
-thirst that go on, and the words for all four.
+shafts that end on the ground, nobody who lies stands up first, a stout trunk
+that stays whole lying down, hunger and thirst that go on, and the words for
+all four.
 
 `Tests/side_front_test.gd`: for every body seen from the front, hands at the
 face and in each other, heads above the ground, lying across the

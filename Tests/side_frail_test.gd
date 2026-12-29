@@ -33,6 +33,7 @@ func _initialize() -> void:
 					_test_down(look, action_id, SideMotion.Posture.LYING)
 			if weapon_kind <= SideLook.Weapon.SPEAR:
 				_test_want(look)
+	_test_belly()
 	_test_words()
 	_test_puppet()
 	if _failures == 0:
@@ -88,6 +89,30 @@ func _test_down(look: SideLook, action_id: StringName, posture: SideMotion.Postu
 		_check(most < 0.01, "%s moves again: %.2f" % [who, most])
 	else:
 		_check(most > 0.3, "%s does not breathe: %.2f" % [who, most])
+
+
+# A round trunk lying down stays whole: as thick as a body everywhere, and
+# pressed flat on the ground when the belly is under it.
+func _test_belly() -> void:
+	const THINNEST: float = 12.0
+	const LOWEST: float = 12.0
+	var look := SideLook.new(SideLook.Outfit.APRON, SideLook.Weapon.NONE)
+	look.body = SideBodies.Kind.STOUT
+	for action_id: StringName in [&"act.lie", &"act.fall", &"act.die", &"act.faint"]:
+		var motion := SideMotion.new(look)
+		motion.play(SideMoves.find(action_id, motion.weapon, motion.body).clip_id)
+		_run(motion, 3.0)
+		var thinnest := INF
+		var lowest := -INF
+		for _step: int in 120:
+			motion.step(SideMotion.STEP_SEC)
+			var shape := SideStoutShape.new(motion.frame)
+			for index: int in range(4, SideStoutShape.RINGS + 1):
+				var t := SideStoutShape.HEM * index / SideStoutShape.RINGS
+				thinnest = minf(thinnest, shape.across(t, 0.0).distance_to(shape.across(t, 1.0)))
+				lowest = maxf(lowest, maxf(shape.across(t, 0.0).y, shape.across(t, 1.0).y))
+		_check(thinnest > THINNEST, "%s: a trunk %.1f thick" % [_name(look, action_id), thinnest])
+		_check(lowest < LOWEST, "%s: the trunk is %.1f in the ground" % [_name(look, action_id), lowest])
 
 
 # On their feet, and it does not end.
