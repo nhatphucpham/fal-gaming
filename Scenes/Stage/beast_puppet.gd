@@ -243,6 +243,7 @@ func set_eyes(eyes_id: StringName) -> void:
 
 func set_marks(marks: Array[SideMark]) -> void:
 	if figure.rider != null:
+		figure.rider.look.marks = []
 		figure.rider.face.marks = marks
 		_is_dirty = true
 

@@ -108,7 +108,7 @@ func _add_accessory(slot: StringName) -> void:
 func _add_marks() -> void:
 	var choices := words.marks.duplicate()
 	for phrase: String in words.marks:
-		if words.marks[phrase] == &"mark.none":
+		if words.marks[phrase] in ScreenplayVocabulary.MARK_CHANGES:
 			choices.erase(phrase)
 	for index: int in actor.marks.size() + 1:
 		add_choice("STUDIO_MARK" if index == 0 else "%s %d" % [tr("STUDIO_MARK"), index + 1], StudioChoices.from_optional(choices, NO_ID), actor.marks[index] if index < actor.marks.size() else NO_ID, _set_mark.bind(index))

@@ -23,7 +23,7 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 		return true
 	# Before hair and eyes: "đầu chảy máu", "mắt bầm".
 	var mark: Variant = _words.find(_words.marks, text)
-	if mark != null and mark != &"mark.none":
+	if mark != null and not mark in ScreenplayVocabulary.MARK_CHANGES:
 		if not actor.marks.has(mark):
 			actor.marks.append(mark)
 		return true

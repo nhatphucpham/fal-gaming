@@ -152,7 +152,8 @@ painter, so a new one needs no drawing for each body or view:
   and under the hair, lumps through the hair and under a hat. A lump stands on
   a place of `SideSpots`, so it turns with the head. All lie on the side that is
   near when the figure looks right; seen from its other side they are mirrored
-  with it.
+  with it, except one `is_on_left`, which keeps to its owner's left. A growth is
+  a lump with `growth_colors` and a mark that it `leaves` when it drops off.
 
 All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
 `BROOM`, `BOW`, `STAFF` (a mage's), `TORCH`, `WAND` and the four with a shield

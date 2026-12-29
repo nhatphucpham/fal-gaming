@@ -44,7 +44,8 @@ const EFFECT_GROUPS: Dictionary[String, Array] = {
 		&"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
 	],
 	"STUDIO_EFFECTS_MARKS": [
-		&"mark.lump", &"mark.lump_head", &"mark.swollen_cheek", &"mark.black_eye", &"mark.bruise", &"mark.slap", &"mark.split_lip", &"mark.nosebleed", &"mark.bleeding_head", &"mark.cut", &"mark.scrape", &"mark.scar", &"mark.scar_eye", &"mark.plaster", &"mark.none",
+		&"mark.lump", &"mark.lump_head", &"mark.swollen_cheek", &"mark.black_eye", &"mark.bruise", &"mark.slap", &"mark.split_lip", &"mark.nosebleed", &"mark.bleeding_head", &"mark.cut", &"mark.scrape", &"mark.scar", &"mark.scar_eye", &"mark.plaster",
+		&"mark.growth_ear", &"mark.growth_temple", &"mark.growth_temple_left", &"mark.shed", &"mark.bare_ear", &"mark.bare_temple", &"mark.bare_temple_left", &"mark.none",
 	],
 	"STUDIO_ACTIONS_FEEL": [&"fx.anger", &"fx.startle", &"fx.sweat", &"fx.hearts", &"fx.gloom"],
 	"STUDIO_EFFECTS_FRAME": [

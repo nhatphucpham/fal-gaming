@@ -2,7 +2,8 @@ class_name StageEffects
 extends RefCounted
 ## Every effect and weather by id. A new one is a painter method (in FxFire,
 ## FxMagic, FxFight, FxSlash, FxWound, FxPalm, FxHeaven, FxFeelings,
-## FxFrame, FxSky or a new class) and an entry here; then its words go into the vocabulary.
+## FxFrame, FxSky or a new class) and an entry here; then its words go into the vocabulary,
+## unless the stage plays it by itself (a bolt, a growth that drops off).
 ## [codeblock]
 ## var effect := StageEffects.find(&"fx.fire")
 ## [/codeblock]
@@ -39,6 +40,7 @@ static var table: Dictionary[StringName, Array] = {
 	&"fx.kicked_dust": [FxFight, &"kicked_dust", &"earth", 0.95, {}],
 	&"fx.glint": [FxFight, &"glint", &"ice", 0.75, {"scale": 0.8, "lift": 60.0, "mood": &"mood.cold"}],
 	&"fx.splash": [FxFight, &"splash", &"water", 1.5, {"scale": 0.85, "mood": &"mood.surprise"}],
+	&"fx.falling_growth": [FxGrowth, &"falling_growth", &"earth", 60.0, {"stays": true}],
 	&"fx.petals": [FxFight, &"petals", &"red", 3.0, {"is_loop": true, "follows": true, "mood": &"mood.happy"}],
 	&"fx.arrow": [FxFight, &"arrow", &"earth", 0.22, {"is_flying": true}],
 	&"fx.bolt": [FxFight, &"bolt", &"ice", 0.22, {"is_flying": true}],

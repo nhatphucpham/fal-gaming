@@ -180,7 +180,8 @@ belongs to, with a `delay` when it happens in the middle of a long line.
   nose or a cut put an effect of `marks` after it:
   `{"effect": "mark.black_eye", "target": "Hùng"}`. Marks add up and stay through all
   later scenes until `mark.none`. They are small: show them with `shot.close` or
-  `shot.face`. Animals have none.
+  `shot.face`. Animals have none. Growths (`mark.growth_ear`, `mark.growth_temple`,
+  best as a trait) drop to the ground with `mark.shed` and leave red skin.
 - A disaster (`fx.house_fire`, `fx.forest_fire`, `fx.tide`, `fx.flood`, `fx.tsunami`,
   `fx.earthquake`, `fx.landslide`) happens to the whole scene: no `target`,
   `spot` is the side it comes from, `seconds` how long until it is at its

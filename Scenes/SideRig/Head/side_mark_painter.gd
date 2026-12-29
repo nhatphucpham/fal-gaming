@@ -39,7 +39,17 @@ static func paint_on_skin(brush: SideBrush, s: SideSubject, find_lines: Callable
 ## Lumps, over the hair and under a hat; behind the head when not `is_over`.
 static func paint_lumps(brush: SideBrush, s: SideSubject, spots: SideSpots, is_over: bool) -> void:
 	for mark: SideMark in get_marks(s):
-		if mark.lump_size > 0.0 and (spots.get_lead(mark.lump_at) > spots.over) == is_over:
+		if mark.lump_size <= 0.0:
+			continue
+		var place := mark.get_lump_at(s.face.is_mirrored)
+		if (spots.get_lead(place) > spots.over) != is_over:
+			continue
+		if mark.is_bare:
+			if is_over:
+				_paint_bare(brush, s, spots.see.call(place), mark.lump_size * spots.size)
+		elif not mark.growth_colors.is_empty():
+			paint_growth(brush, spots.see.call(place), mark.lump_size * spots.size, mark)
+		else:
 			_paint_lump(brush, s, spots, mark)
 
 
@@ -132,6 +142,41 @@ static func _paint_lump(brush: SideBrush, s: SideSubject, spots: SideSpots, mark
 	brush.canvas.pop_clip(1)
 	_paint_taper(brush, rim, SidePalette.INK, 0.42, false)
 	brush.fill(place * SideBrush.ellipse(Vector2(-0.36, -0.58), Vector2(0.2, 0.11), -0.7, 12), Color(Color.WHITE, 0.45))
+
+
+## A round one, on a head or on its way down.
+static func paint_growth(brush: SideBrush, at: Vector2, size: float, mark: SideMark) -> void:
+	var light := mark.growth_colors[0]
+	var dark := mark.growth_colors[1]
+	var ball := SideBrush.ellipse(at, Vector2(size, size * 0.96), 0.0, 28)
+	brush.draw(ball, light, _OUTLINE)
+	brush.canvas.push_clip(ball)
+	_paint_soft(brush, SideBrush.dot(at + Vector2(0.3, 0.5) * size, size * 0.95), dark, 0.6, 0.3)
+	brush.canvas.pop_clip(1)
+	if mark.has_grain:
+		# Rings round a knot, like an eye in wood.
+		for ring: Vector2 in [Vector2(0.78, 0.6), Vector2(0.54, 0.38), Vector2(0.3, 0.19)]:
+			var line := SideBrush.ellipse(at, ring * size, -0.35, 20)
+			line.append(line[0])
+			brush.fill(SideBrush.band(line, _get_grain, _get_grain).get_outline(), dark.darkened(0.2))
+		brush.fill(SideBrush.ellipse(at, Vector2(0.14, 0.1) * size, -0.35, 10), dark.darkened(0.45))
+	else:
+		for vein: String in ["M-.7-.15Q-.35-.35-.1-.1Q.1.1.4-.05", "M-.3.5Q0 .3.35.45", "M.1-.75Q.25-.5.6-.45"]:
+			_paint_taper(brush, Transform2D(0.0, Vector2(size, size), 0.0, at) * SideOutline.read_shape(vein), dark, 0.32, false)
+	brush.fill(SideBrush.ellipse(at + Vector2(-0.4, -0.48) * size, Vector2(0.2, 0.11) * size, -0.6, 12), Color(Color.WHITE, 0.35))
+
+
+static func _get_grain(_t: float) -> float:
+	return 0.13
+
+
+# Creased and still red.
+static func _paint_bare(brush: SideBrush, s: SideSubject, at: Vector2, size: float) -> void:
+	var area := SideBrush.ellipse(at, Vector2(size, size * 0.85), 0.2, 24)
+	brush.fill(area, s.colors[SidePalette.SKIN])
+	_paint_soft(brush, area, SideMark.SORE, 0.6)
+	for crease: String in ["M-.65-.3Q0-.55.6-.25", "M-.75.05Q0-.2.7.1", "M-.5.4Q0 .2.5.42"]:
+		_paint_taper(brush, Transform2D(0.0, Vector2(size, size), 0.0, at) * SideOutline.read_shape(crease), _sink_in(s, SideMark.SORE.darkened(0.45)), 0.42, false)
 
 
 # A broad face moves a mark out, but does not stretch it.

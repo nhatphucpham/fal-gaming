@@ -165,7 +165,7 @@ func _test_actors() -> void:
 		traits.append(phrase)
 	traits.append("nam, sẹo, bầm mắt, tóc trắng, mắt xanh")
 	for phrase: String in words.marks:
-		if words.marks[phrase] != SideMark.NONE:
+		if not words.marks[phrase] in ScreenplayVocabulary.MARK_CHANGES:
 			traits.append(phrase)
 	for phrase: String in words.hairs:
 		traits.append("tóc " + phrase)

@@ -138,7 +138,11 @@ func get_effects() -> Dictionary[String, StringName]:
 	return _all_effects
 
 
-## Whether an effect is such a mark, or takes them away.
+## Not marks: they take them off, or let growths drop.
+const MARK_CHANGES: Array[StringName] = [&"mark.none", &"mark.shed"]
+
+
+## Whether an effect is such a mark, or changes them.
 static func is_mark(effect_id: StringName) -> bool:
 	return effect_id.begins_with("mark.")
 

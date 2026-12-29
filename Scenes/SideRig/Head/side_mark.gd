@@ -36,6 +36,8 @@ enum Kind { STAIN, PRINT, SWELLING, CUT, TRICKLE, LINE, PATCH }
 
 ## Takes all marks off a face; not one itself.
 const NONE: StringName = &"mark.none"
+## Not one either: growths drop off and leave the skin under them.
+const SHED: StringName = &"mark.shed"
 const BLOOD := Color("b81f2d")
 const SORE := Color("e0524f")
 const _BRUISE := Color("6d4688")
@@ -50,6 +52,15 @@ var on_skin: Array[Piece] = []
 ## the hair if there is any; none when `lump_size` is 0.
 var lump_at: Vector3
 var lump_size: float = 0.0
+## What kind of lump: sore from a blow; a growth, round and long there, of
+## these colours, light and dark; or, `is_bare`, the skin where one was.
+var growth_colors: PackedColorArray
+var has_grain: bool = false
+var is_bare: bool = false
+## On the left of whoever has it, whichever way they look.
+var is_on_left: bool = false
+## The mark a growth leaves when it drops off.
+var leaves: StringName
 
 static var _all: Dictionary[StringName, SideMark] = {}
 
@@ -75,6 +86,20 @@ static func find_all(ids: Array[StringName]) -> Array[SideMark]:
 	return out
 
 
+## Those left once the growths among them have dropped off.
+static func shed(ids: Array[StringName]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for mark_id: StringName in ids:
+		var mark := find(mark_id)
+		out.append(mark.leaves if mark != null and mark.leaves != &"" else mark_id)
+	return out
+
+
+## Where its lump is on a head that is drawn mirrored or not.
+func get_lump_at(is_mirrored: bool) -> Vector3:
+	return Vector3(lump_at.x, lump_at.y, -lump_at.z) if is_on_left and not is_mirrored else lump_at
+
+
 static func _add(mark_id: StringName) -> SideMark:
 	var mark := SideMark.new()
 	mark.id = mark_id
@@ -84,6 +109,7 @@ static func _add(mark_id: StringName) -> SideMark:
 
 static func _make_all() -> void:
 	_make_lumps()
+	_make_growths()
 	_make_bruises()
 	_make_bleeding()
 	_make_scars()
@@ -99,6 +125,31 @@ static func _make_lumps() -> void:
 	_add(&"mark.swollen_cheek").on_skin = [
 		Piece.new(Kind.SWELLING, "M-8.7-6.4Q-8.6-9-6-8.8Q-3.4-8.6-3.2-5.8Q-3.4-2.9-6-2.7Q-8.8-3-8.7-6.4Z", "M1.8-6Q2-8.8 4.8-8.7Q7.6-8.5 7.6-5.7Q7.4-2.8 4.8-2.7Q1.8-3 1.8-6Z", SORE),
 	]
+
+
+static func _make_growths() -> void:
+	# As large as an orange.
+	_add_growth(&"mark.growth_temple", &"mark.bare_temple", Vector3(1.8, -14.8, 8.6), 3.7)
+	_add_growth(&"mark.growth_temple_left", &"mark.bare_temple_left", Vector3(1.8, -14.8, 8.6), 3.7)
+	for mark_id: StringName in [&"mark.growth_temple_left", &"mark.bare_temple_left"]:
+		_all[mark_id].is_on_left = true
+	var ear := _add_growth(&"mark.growth_ear", &"mark.bare_ear", Vector3(-6.6, -8.4, 9.2), 2.6)
+	ear.growth_colors = [Color("b98350"), Color("7d5230")]
+	ear.has_grain = true
+
+
+static func _add_growth(mark_id: StringName, bare_id: StringName, at: Vector3, size: float) -> SideMark:
+	var growth := _add(mark_id)
+	growth.lump_at = at
+	growth.lump_size = size
+	growth.growth_colors = [Color("d99a78"), Color("a8664f")]
+	growth.leaves = bare_id
+	var bare := _add(bare_id)
+	# On the skin, not beside it.
+	bare.lump_at = at + Vector3(1.4, 0.8, -1.8)
+	bare.lump_size = size * 0.72
+	bare.is_bare = true
+	return growth
 
 
 static func _make_bruises() -> void:

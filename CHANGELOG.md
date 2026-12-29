@@ -15,6 +15,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   "Hùng bị bầm mắt" or "Hiệu ứng: u đầu ở Hùng", in the library under "Vết trên
   mặt"; they stay for the rest of the film until "Hùng hết vết thương". Someone
   may also have them from the start: "Nhân vật Hùng: nam, sẹo".
+  Growths too: "bướu sau tai", "bướu thái dương", "bướu thái dương trái", which
+  drop to the ground with "Hùng rụng bướu" and leave red, creased skin.
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with

@@ -1057,6 +1057,8 @@ func _start_effect(cue: ScreenplayCue) -> void:
 	var target := _find_actor(cue.target)
 	if ScreenplayVocabulary.is_mark(cue.id):
 		if target != null:
+			if cue.id == SideMark.SHED:
+				_drop_growths(cue.target, target)
 			_show_marks(cue.target, target)
 		return
 	match cue.id:
@@ -1079,14 +1081,35 @@ func _start_effect(cue: ScreenplayCue) -> void:
 # What the script has done to a face so far. It stays from scene to scene,
 # also when the film is opened in the middle.
 func _show_marks(actor_name: String, actor: StageActor) -> void:
-	var marks: Array[StringName] = []
-	for cue: ScreenplayCue in _play.cues.slice(0, _next_cue):
-		if cue.kind == ScreenplayCue.EFFECT and cue.target == actor_name and ScreenplayVocabulary.is_mark(cue.id):
-			if cue.id == SideMark.NONE:
-				marks.clear()
-			elif not marks.has(cue.id):
-				marks.append(cue.id)
-	actor.puppet.set_marks(SideMark.find_all(marks))
+	actor.puppet.set_marks(SideMark.find_all(_get_marks(actor_name, _next_cue)))
+
+
+# After that many cues. Those someone came with stay, except growths.
+func _get_marks(actor_name: String, cue_count: int) -> Array[StringName]:
+	var own: Array[StringName] = _play.cast[actor_name].marks.duplicate() if _play.cast.has(actor_name) else []
+	var told: Array[StringName] = []
+	for cue: ScreenplayCue in _play.cues.slice(0, cue_count):
+		if cue.kind != ScreenplayCue.EFFECT or cue.target != actor_name or not ScreenplayVocabulary.is_mark(cue.id):
+			continue
+		if cue.id == SideMark.NONE:
+			told.clear()
+		elif cue.id == SideMark.SHED:
+			own = SideMark.shed(own)
+			told = SideMark.shed(told)
+		elif not own.has(cue.id) and not told.has(cue.id):
+			told.append(cue.id)
+	return own + told
+
+
+# Each falls from its place to the ground and lies there.
+func _drop_growths(actor_name: String, actor: StageActor) -> void:
+	for mark: SideMark in SideMark.find_all(_get_marks(actor_name, _next_cue - 1)):
+		if mark.leaves == &"":
+			continue
+		var from: Vector2 = actor.transform * (actor.puppet.transform * actor.puppet.get_lump_place(mark))
+		var shot := _fx.play(&"fx.falling_growth", from, actor.get_scale_factor(), from + Vector2(actor.facing, 0))
+		shot.mark = mark
+		shot.ground = (actor.position.y - from.y) / (StageFx.UNIT * shot.size)
 
 
 # It was planned when the scene opened; now it is heard, seen as a whole

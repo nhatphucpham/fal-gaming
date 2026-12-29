@@ -351,9 +351,9 @@ func _test_worn_things() -> void:
 func _test_marks() -> void:
 	const MOST_TRIANGLES: int = 950
 	var words := ScreenplayVocabulary.load_default()
-	_check(SideMark.find(SideMark.NONE) == null and words.marks.values().has(SideMark.NONE), "there is a word to take them off")
+	_check(SideMark.find(SideMark.NONE) == null and ScreenplayVocabulary.MARK_CHANGES.all(func(id: StringName) -> bool: return words.marks.values().has(id)), "there are words to take them off")
 	for word: String in words.marks:
-		if words.marks[word] != SideMark.NONE:
+		if not words.marks[word] in ScreenplayVocabulary.MARK_CHANGES:
 			var play := ScreenplayParser.parse("Nhân vật Na: nữ, %s, mắt xanh\nCảnh: rừng trúc\nNa: Chào.\n" % word)
 			_check(play.is_valid() and SideCasting.make_look(play.cast["Na"]).marks == [SideMark.find(words.marks[word])], "\"%s\" is on her face: %s" % [word, play.problems])
 	for mark_id: StringName in SideMark.get_ids():
@@ -371,7 +371,9 @@ func _test_marks() -> void:
 			var plain := _paint(motion, look, [])
 			for mark_id: StringName in SideMark.get_ids():
 				var more := _paint(motion, look, [SideMark.find(mark_id)]) - plain
-				_check(more > 0 and more < MOST_TRIANGLES, "%s on %s at %d degrees is %d triangles" % [mark_id, SideBodies.Kind.find_key(body_kind), aim, more])
+				# A left one is behind a head that looks right, sore skin behind an ear.
+				var is_hidden := SideMark.find(mark_id).is_on_left and aim < 90.0 or mark_id == &"mark.bare_ear" and aim == 90.0
+				_check((more > 0 or is_hidden) and more < MOST_TRIANGLES, "%s on %s at %d degrees is %d triangles" % [mark_id, SideBodies.Kind.find_key(body_kind), aim, more])
 			_check(_paint(motion, look, []) == plain, "and is gone again")
 
 

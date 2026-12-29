@@ -234,6 +234,11 @@ func set_marks(_marks: Array[SideMark]) -> void:
 	pass
 
 
+## Where a mark's lump is, as get_eyes() counts.
+func get_lump_place(_mark: SideMark) -> Vector2:
+	return get_eyes()
+
+
 ## Of its skin, the skin's shade, its hair and its eyes.
 func get_tones() -> PackedColorArray:
 	return PackedColorArray([Color("f7d3b5"), Color("dda383"), Color("2b1f33"), Color("5a3a2a")])
