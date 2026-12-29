@@ -5,8 +5,10 @@ extends ColorRect
 ## shows the moment it is told, so a film made slowly has every picture.
 ## `intro.tenth_house_1` is `Assets/Clips/intro_tenth_house_1.ogv` with its
 ## sound beside it in an .ogg of the same length, which StageAudio plays.
+## A clip made for each shape of film has a video for each instead, such as
+## `intro_falevon_tall.ogv` for `ratio.tall`, and one sound.
 ## [codeblock]
-## clip.open(&"intro.tenth_house_1")
+## clip.open(&"intro.falevon", &"ratio.tall")
 ## clip.show_at(2.5)
 ## [/codeblock]
 
@@ -52,11 +54,17 @@ static func _get_path(clip_id: StringName) -> String:
 	return FOLDER + String(clip_id).replace(".", "_")
 
 
-func open(clip_id: StringName) -> void:
+## The video of a clip for a film of that shape.
+static func find_video(clip_id: StringName, ratio_id: StringName) -> String:
+	var own := "%s_%s.ogv" % [_get_path(clip_id), String(ratio_id).get_slice(".", 1)]
+	return own if ResourceLoader.exists(own) else _get_path(clip_id) + ".ogv"
+
+
+func open(clip_id: StringName, ratio_id: StringName) -> void:
 	id = clip_id
 	visible = true
 	_shown = -INF
-	_player.stream = load(_get_path(clip_id) + ".ogv") as VideoStream
+	_player.stream = load(find_video(clip_id, ratio_id)) as VideoStream
 	if _player.stream == null:
 		push_error("Stage: no video for %s" % clip_id)
 		return
