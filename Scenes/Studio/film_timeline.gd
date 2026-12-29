@@ -72,7 +72,7 @@ const TRACKS: Dictionary[String, Array] = {
 	"STUDIO_TRACK_VOICE": [ScreenplayCue.SAY, ScreenplayCue.NARRATE],
 	"STUDIO_TRACK_ACTING": [ScreenplayCue.ACT, ScreenplayCue.CROWD, ScreenplayCue.PROP, ScreenplayCue.WAIT],
 	"STUDIO_TRACK_PICTURE": [ScreenplayCue.CAMERA, ScreenplayCue.EFFECT, ScreenplayCue.CARD],
-	"STUDIO_TRACK_SOUND": [ScreenplayCue.MUSIC, ScreenplayCue.SOUND],
+	"STUDIO_TRACK_SOUND": [ScreenplayCue.MUSIC, ScreenplayCue.AMBIENCE, ScreenplayCue.SOUND],
 }
 
 ## Says which lines have their voice; null when nobody knows.
@@ -595,7 +595,7 @@ func _is_on_edge(block: TimelineBlocks.Block, at: Vector2) -> bool:
 
 
 static func _can_resize(cue: ScreenplayCue) -> bool:
-	return cue.kind == ScreenplayCue.MUSIC or FilmCutter.can_resize(cue)
+	return cue.is_loop() or FilmCutter.can_resize(cue)
 
 
 func _find_cursor(at: Vector2) -> Control.CursorShape:
@@ -715,6 +715,8 @@ func _get_color(cue: ScreenplayCue) -> Color:
 	match cue.kind:
 		ScreenplayCue.MUSIC:
 			return color.lerp(StudioTheme.PANEL, 0.45)
+		ScreenplayCue.AMBIENCE:
+			return color.lerp(StudioTheme.PANEL, 0.7)
 		ScreenplayCue.WAIT:
 			return StudioTheme.RAISED
 	match _get_voice_state(cue):
@@ -799,8 +801,8 @@ func _draw_held_cues() -> void:
 		return
 	var from := start / _px_per_sec
 	var until := from + _held_block.cue.seconds
-	if _held_block.cue.kind == ScreenplayCue.MUSIC:
-		# Over when the next piece begins, wherever it begins itself.
+	if _held_block.cue.is_loop():
+		# Over when the next one begins, wherever it begins itself.
 		until = from
 	_draw_guide(from, true)
 	if until > from:

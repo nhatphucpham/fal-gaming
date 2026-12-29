@@ -69,7 +69,7 @@ func _init() -> void:
 	_commands = {
 		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.pace": _read_pace, &"command.subtitles": _read_subtitles, &"command.mood_effects": _read_mood_effects,
 		&"command.intro": _read_intro, &"command.outro": _read_outro,
-		&"command.scene": _read_scene, &"command.music": _read_music, &"command.camera": _read_camera,
+		&"command.scene": _read_scene, &"command.music": _read_music, &"command.ambience": _read_ambience, &"command.camera": _read_camera,
 		&"command.effect": _read_effect, &"command.crowd": _read_crowd, &"command.herd": _read_herd, &"command.prop": _read_prop, &"command.sound": _read_sound, &"command.wait": _read_wait,
 		&"command.card": _read_card, &"command.narrate": _read_narration,
 	}
@@ -506,6 +506,10 @@ func _read_scene(text: String, options: String) -> void:
 
 func _read_music(text: String, _options: String) -> void:
 	_add_heard(ScreenplayCue.MUSIC, _words.musics, text, "nhạc")
+
+
+func _read_ambience(text: String, _options: String) -> void:
+	_add_heard(ScreenplayCue.AMBIENCE, _words.ambiences, text, "âm thanh nền")
 
 
 func _read_sound(text: String, _options: String) -> void:

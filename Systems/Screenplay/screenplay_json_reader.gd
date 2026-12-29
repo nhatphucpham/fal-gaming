@@ -18,7 +18,7 @@ const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transiti
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
 	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "element", "prop", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
-	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "prop", "spot", "angle", "move", "seconds", "cut", "zoom", "shift", "together", "delay"],
+	"music": ["level", "together", "delay"], "ambience": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "prop", "spot", "angle", "move", "seconds", "cut", "zoom", "shift", "together", "delay"],
 	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "crowd": ["people", "count", "together", "delay"], "prop": ["way", "target", "hold", "on", "color", "spot", "x", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
@@ -209,6 +209,8 @@ func _write_step(kind: String, step: Dictionary, path: String) -> String:
 			return _write_action(step, text, path)
 		"music":
 			return "Nhạc: %s%s" % [_say(_words.musics, text), _get_level(step, path)]
+		"ambience":
+			return "Âm thanh nền: %s%s" % [_say(_words.ambiences, text), _get_level(step, path)]
 		"sound":
 			return "Âm thanh: %s%s" % [_say(_words.sounds, text), _get_level(step, path)]
 		"camera":

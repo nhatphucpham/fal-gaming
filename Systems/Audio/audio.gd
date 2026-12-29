@@ -1,8 +1,9 @@
 class_name AudioService
 extends Node
 ## The app's sound, as the autoload `Audio`: sound effects by id from a
-## pool of players on the Sfx bus, one music loop on the Music bus, and the
-## mute switch saved in the settings. Presentation code reaches it through
+## pool of players on the Sfx bus, one loop of music on the Music bus and one
+## of a place's sound on the Ambience bus, and the mute switch saved in the
+## settings. Presentation code reaches it through
 ## Sound's static calls.
 ## On the web nothing plays until the first user gesture ([method unlock]),
 ## and nothing here ever waits for audio. See Docs/systems/audio.md.
@@ -14,17 +15,29 @@ extends Node
 const BANK_PATH: String = "res://Data/Audio/sounds.tres"
 const MUSIC_BUS: StringName = &"Music"
 const SFX_BUS: StringName = &"Sfx"
+const AMBIENCE_BUS: StringName = &"Ambience"
 const POOL_SIZE: int = 8
 ## The same id plays again only after this long.
 const COOLDOWN_MSEC: int = 40
 ## At most this many voices of one id at once.
 const MAX_VOICES_PER_ID: int = 4
-const MUSIC_DB: float = -10.0
 const SFX_DB: float = -3.0
+## The buses with a loop in the background, and their loudness.
+const LOOP_DB: Dictionary[StringName, float] = {MUSIC_BUS: -10.0, AMBIENCE_BUS: -12.0}
 
 ## The service in the tree (the autoload), for Sound's static calls; null
 ## when none is (a --script run without autoloads).
 static var instance: AudioService
+
+
+## A loop somebody wants to hear.
+class LoopRequest extends RefCounted:
+	var id: StringName
+	var extra_db: float
+	var from_sec: float
+	var asked_msec: int
+
+
 
 ## False on the web until the first gesture; true elsewhere.
 var is_unlocked: bool = true
@@ -41,10 +54,9 @@ var _bank: SoundBank
 var _players: Array[AudioStreamPlayer] = []
 ## The id each pool player plays (or last played).
 var _player_ids: Array[StringName] = []
-var _music: AudioStreamPlayer
-var _music_id: StringName = &""
-## Added to the music's own loudness.
-var _music_extra_db: float = 0.0
+var _loops: Dictionary[StringName, SoundLoop] = {}
+## What is asked for on each bus, heard or not, while there is anything.
+var _asked: Dictionary[StringName, LoopRequest] = {}
 var _last_played_msec: Dictionary[StringName, int] = {}
 var _warned_ids: Dictionary[StringName, bool] = {}
 var _is_muted: bool = false
@@ -59,15 +71,17 @@ func _exit_tree() -> void:
 	if instance == self:
 		instance = null
 	# Let go of every stream, so quitting while sounds play leaks nothing.
-	for player: AudioStreamPlayer in _players + [_music]:
-		if player != null:
-			player.stop()
-			player.stream = null
+	for player: AudioStreamPlayer in _players:
+		player.stop()
+		player.stream = null
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_ensure_bus(MUSIC_BUS, MUSIC_DB)
+	for bus: StringName in LOOP_DB:
+		_ensure_bus(bus, LOOP_DB[bus])
+		_loops[bus] = SoundLoop.new(bus)
+		add_child(_loops[bus])
 	_ensure_bus(SFX_BUS, SFX_DB)
 	for index: int in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
@@ -75,9 +89,6 @@ func _ready() -> void:
 		add_child(player)
 		_players.append(player)
 		_player_ids.append(&"")
-	_music = AudioStreamPlayer.new()
-	_music.bus = MUSIC_BUS
-	add_child(_music)
 	if _bank == null and ResourceLoader.exists(BANK_PATH):
 		_bank = load(BANK_PATH) as SoundBank
 	is_unlocked = not OS.has_feature("web")
@@ -97,8 +108,7 @@ func unlock() -> void:
 	if is_unlocked:
 		return
 	is_unlocked = true
-	if _music_id != &"":
-		_start_music(_music_id)
+	_start_asked()
 
 
 ## Plays a sound effect. An unknown id warns once and plays nothing; the
@@ -124,22 +134,40 @@ func play(id: StringName, extra_db: float = 0.0) -> void:
 	player.play()
 
 
-## Starts a music loop (keeps playing when it is already the one); an
+## Starts a music loop at once (keeps playing when it is already the one); an
 ## empty id stops the music.
 func play_music(id: StringName, extra_db: float = 0.0) -> void:
+	play_loop(MUSIC_BUS, id, extra_db)
+
+
+## Starts the one loop of `bus` (one of LOOP_DB) at `from_sec`, or stops it
+## with an empty id. The one before fades over `fade_sec`, the new one swells
+## over `rise_sec`. What already plays goes on, at its new loudness.
+func play_loop(bus: StringName, id: StringName, extra_db: float = 0.0, from_sec: float = 0.0, fade_sec: float = 0.0, rise_sec: float = 0.0) -> void:
+	var sound := _find(id) if id != &"" else null
 	if film != null:
-		film.play_music(_find(id) if id != &"" else null, extra_db)
+		film.play_loop(bus, sound, extra_db, from_sec, fade_sec, rise_sec)
 		return
-	if id == _music_id and not is_equal_approx(extra_db, _music_extra_db):
-		_music.volume_db += extra_db - _music_extra_db
-	_music_extra_db = extra_db
-	if id == _music_id and (_music.playing or not is_unlocked or _is_muted):
-		return
-	_music_id = id
+	var loop := _loops[bus]
 	if id == &"":
-		_music.stop()
+		_asked.erase(bus)
+		loop.end(fade_sec)
 		return
-	_start_music(id)
+	var asked := LoopRequest.new()
+	asked.id = id
+	asked.extra_db = extra_db
+	asked.from_sec = from_sec
+	asked.asked_msec = Time.get_ticks_msec()
+	_asked[bus] = asked
+	if sound == null:
+		loop.end(fade_sec)
+	elif loop.id == id and loop.is_playing():
+		loop.set_loudness(sound.volume_db + extra_db)
+	elif is_unlocked and not _is_muted and not is_silent:
+		loop.start(sound, extra_db, from_sec, fade_sec, rise_sec)
+		loop.set_suspended(_is_suspended)
+	else:
+		loop.end()
 
 
 func set_muted(muted: bool) -> void:
@@ -148,9 +176,10 @@ func set_muted(muted: bool) -> void:
 	if muted:
 		for player: AudioStreamPlayer in _players:
 			player.stop()
-		_music.stop()
-	elif _music_id != &"":
-		_start_music(_music_id)
+		for loop: SoundLoop in _loops.values():
+			loop.end()
+	else:
+		_start_asked()
 
 
 func is_muted() -> bool:
@@ -164,8 +193,10 @@ func is_muted() -> bool:
 func set_suspended(suspended: bool) -> void:
 	_is_suspended = suspended
 	AudioServer.set_bus_mute(0, suspended or _is_muted)
-	for player: AudioStreamPlayer in _players + [_music]:
+	for player: AudioStreamPlayer in _players:
 		player.stream_paused = suspended
+	for loop: SoundLoop in _loops.values():
+		loop.set_suspended(suspended)
 
 
 func is_suspended() -> bool:
@@ -188,21 +219,25 @@ func count_voices(id: StringName) -> int:
 
 
 func get_music_id() -> StringName:
-	return _music_id
+	return get_loop_id(MUSIC_BUS)
 
 
-func _start_music(id: StringName) -> void:
-	var sound := _find(id)
-	if sound == null or not is_unlocked or _is_muted or is_silent:
-		return
-	_music.stream = sound.stream
-	_music.volume_db = sound.volume_db + _music_extra_db
-	_music.play()
-	_music.stream_paused = _is_suspended
+## The loop asked for on this bus, or an empty id.
+func get_loop_id(bus: StringName) -> StringName:
+	return _asked[bus].id if _asked.has(bus) else &""
+
+
+# After the first gesture, or once no longer muted: from where they would be.
+func _start_asked() -> void:
+	for bus: StringName in _asked:
+		var asked := _asked[bus]
+		play_loop(bus, asked.id, asked.extra_db, asked.from_sec + (Time.get_ticks_msec() - asked.asked_msec) / 1000.0)
 
 
 func _find(id: StringName) -> SoundData:
 	var sound := _bank.get_sound(id) if _bank != null else null
+	if sound == null:
+		sound = OwnSounds.find(id)
 	if sound == null and not _warned_ids.has(id):
 		_warned_ids[id] = true
 		push_warning("Audio: unknown sound id '%s'" % id)

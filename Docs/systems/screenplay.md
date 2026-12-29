@@ -78,7 +78,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Đám đông:` | Small people in the background, near and far: how many (up to 40), who (`dân làng`, `lính`, `trẻ con`, `người thành phố`) and what they do (`đi lại`, `đi ngang qua`, `đứng xem`, `chạy loạn`, `chạy trốn`, `tản đi`), each of which may be left out: `Đám đông: 20 dân làng đi lại`, later `Đám đông: chạy trốn` |
 | `Đàn thú:` | The same for animals: any animal (`Đàn thú: 8 con nai gặm cỏ`, `12 con ngựa chạy trốn`) or a mixed herd (`thú rừng`, `hươu nai`, `gia súc`, `gia cầm`). `Đàn thú: 6 con cò bay qua` is a flock in the sky. People, a herd and a flock can be on stage together; without a name it means the animals that are there |
 | `Đạo cụ:` | A thing of the prop store: `Đạo cụ: cây đàn chỗ -30` puts it on the ground, `... bình lưu ly trên ban thờ` on another one, `... cây đàn ở Lan` in her hands (`trên tay`, `trong lòng`, `sau lưng` say how). One that is there already moves; `thêm` puts one more, `cất` takes it away, `mở` and `đóng` open and shut what has a lid or a door. `màu <màu>` colours it. Gone when the scene changes. See [Props](props.md) |
-| `Nhạc:`, `Âm thanh:` | Music (`tắt` stops it) and sounds; `, nhỏ` or `, to` after it sets how loud |
+| `Nhạc:`, `Âm thanh nền:`, `Âm thanh:` | Music, the sound of a place beside it (`mưa`, `gió`, `chợ`, `đêm khuya`...) and short sounds. The first two repeat, through scenes too, until `tắt` or another; `, nhỏ` or `, to` after it sets how loud. The user's own files are called by their names ([Audio](audio.md)) |
 | `Máy quay:` | A shot (`toàn cảnh`, `trung cảnh`, `cận`, `cận mặt`, `cận mắt`, `bầu trời`, `giữ khung`) of a character, or `cận đạo cụ <đạo cụ>`, and in any order: from where (`từ trước mặt`, `sau lưng`, `góc chếch`, `trên cao`, `trên trời`, `dưới lên`), a move (`đẩy vào`, `kéo ra`, `lia trái`, `lia phải`, `ngước lên`, `hạ xuống`, `đi theo`, `lướt tới`, `cầm tay`), `trong <số> giây` for the move, `cắt thẳng`, `phóng 1.3` (times as close), `lệch 10 -5` (hundredths of the frame, right and down). It stays until the next one; `tự động` lets the engine film |
 | `<tên> đi dọc đường`, `chạy dọc đường` | A long walk the camera goes along with, `sang trái` to the left. Written again after a `Máy quay:` line it goes on, seen from the new angle |
 | `Chữ:` | A title card |
@@ -94,7 +94,8 @@ somebody can do, `StageTimeline` whom to show.
 
 "Kịch bản" opens `ScreenplayBuilder`: the film, its cast, and its scenes in
 the order they are shown, one of them open with its steps. Each step is a line
-said, an action, narration, a sound, music, a camera move, an effect, a title
+said, an action, narration, a sound, music, a background
+sound, a camera move, an effect, a title
 card or a pause. A form asks for its parts and a small stage above performs it.
 Steps and scenes are moved with arrows, copied, removed, and undone. "Dạng chữ"
 shows the text itself, to paste or copy a whole script.

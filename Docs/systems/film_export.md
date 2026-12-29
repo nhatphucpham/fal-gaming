@@ -48,8 +48,9 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
   makes every picture a step of its own, so they move at 60 too. The clips of
   the background crowd keep their 12 pictures a second.
 - During a step `AudioService.film` is set, and everything played goes to
-  `FilmSound` instead of the speakers: voice, effects and music with the
-  levels of their buses, music turned down under a voice, then 4.5 dB louder
+  `FilmSound` instead of the speakers: voice, effects, music
+  and the sound of the place with the levels of their buses, the last two
+  turned down under a voice, then 4.5 dB louder
   with rounded peaks (about -16 LUFS for the sample). A muted app still
   makes a film with sound. A sound played outside a step, like a button's,
   is not in the film.

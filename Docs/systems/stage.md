@@ -257,7 +257,9 @@ the studio or filmed to an MP4. It decides nothing about a story.
   step lost (`goes_on`, `came_on`). A scene with one repeats its backdrop.
 - `phông xanh`, `phông trắng` and `phông đen` are plain grounds without
   light, shade or scenery, to cut characters out in a video editor.
-- Music goes down under a voice (bus `Voice`).
+- Music goes down under a voice (bus `Voice`), the sound of a place half as
+  far (`StageAudio.DUCK_DB`). Both go on where they were after a pause or a
+  jump, and fade out with the ending.
 - A stopped stage redraws nothing and releases the full frame rate.
 
 ### Intro and outro
@@ -363,7 +365,6 @@ blow or a new scene does to an angle.
 
 ## Known limits
 
-- Pausing starts the music over; the voice goes on where it was.
 - Modern clothes are cut for grown women and slender men; the parser says so
   when anyone else is given them (`ScreenplayDresses.find_problem`).
 - The first time a crowd appears or runs while the film plays, its pictures are

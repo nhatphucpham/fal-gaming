@@ -8,7 +8,7 @@ const ROW_HEIGHT: float = 64.0
 const GAP: int = 10
 const KIND_COLORS: Dictionary[StringName, Color] = {
 	ScreenplayCue.SAY: StudioTheme.VOICE, ScreenplayCue.NARRATE: StudioTheme.VOICE, ScreenplayCue.ACT: StudioTheme.ACTING, ScreenplayCue.CROWD: StudioTheme.ACTING, ScreenplayCue.PROP: StudioTheme.ACTING, ScreenplayCue.CAMERA: StudioTheme.PICTURE,
-	ScreenplayCue.EFFECT: StudioTheme.PICTURE, ScreenplayCue.CARD: StudioTheme.PICTURE, ScreenplayCue.SOUND: StudioTheme.SOUND, ScreenplayCue.MUSIC: StudioTheme.SOUND,
+	ScreenplayCue.EFFECT: StudioTheme.PICTURE, ScreenplayCue.CARD: StudioTheme.PICTURE, ScreenplayCue.SOUND: StudioTheme.SOUND, ScreenplayCue.MUSIC: StudioTheme.SOUND, ScreenplayCue.AMBIENCE: StudioTheme.SOUND,
 	ScreenplayCue.WAIT: StudioTheme.TEXT_DIM,
 }
 const STRIP_PX: int = 6

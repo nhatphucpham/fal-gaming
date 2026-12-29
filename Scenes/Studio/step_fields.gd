@@ -55,6 +55,9 @@ func _add_fields() -> void:
 		ScreenplayCue.MUSIC:
 			_add_id_field("STUDIO_STEP_MUSIC", StudioChoices.from_table(words.musics))
 			_add_level_field()
+		ScreenplayCue.AMBIENCE:
+			_add_id_field("STUDIO_STEP_AMBIENCE", StudioChoices.from_table(words.ambiences))
+			_add_level_field()
 		ScreenplayCue.SOUND:
 			_add_id_field("STUDIO_STEP_SOUND", StudioChoices.from_table(words.sounds))
 			_add_level_field()

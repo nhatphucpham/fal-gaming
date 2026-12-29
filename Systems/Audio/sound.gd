@@ -20,6 +20,12 @@ static func play_music(id: StringName, extra_db: float = 0.0) -> void:
 		AudioService.instance.play_music(id, extra_db)
 
 
+## The one loop of a bus of AudioService.LOOP_DB; see AudioService.play_loop.
+static func play_loop(bus: StringName, id: StringName, extra_db: float = 0.0, from_sec: float = 0.0, fade_sec: float = 0.0, rise_sec: float = 0.0) -> void:
+	if AudioService.instance != null:
+		AudioService.instance.play_loop(bus, id, extra_db, from_sec, fade_sec, rise_sec)
+
+
 ## The sound track being made now, which gets what is played instead of the
 ## speakers; null outside a step of a FilmExport.
 static func get_film() -> FilmSound:

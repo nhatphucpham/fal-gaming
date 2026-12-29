@@ -98,7 +98,7 @@ func _test_writer() -> void:
 		_check_line("Lời dẫn (%s): Hết." % phrase)
 		_check_line("Lan tỏ vẻ %s Hùng Anh trong 2 giây" % phrase)
 		_check_line("Lan ngồi xuống bên trái trong 2.5 giây (%s)" % phrase)
-	for table: Array in [["Nhạc", words.musics], ["Âm thanh", words.sounds]]:
+	for table: Array in [["Nhạc", words.musics], ["Âm thanh", words.sounds], ["Âm thanh nền", words.ambiences]]:
 		for phrase: String in table[1]:
 			_check_line("%s: %s" % [table[0], phrase])
 			_check_line("%s: %s, to" % [table[0], phrase])
