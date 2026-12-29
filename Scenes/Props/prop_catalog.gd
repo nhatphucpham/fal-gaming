@@ -32,6 +32,11 @@ class Row:
 	var is_flat: bool = false
 	## Part of the place: behind everything else, and faces the stage's side.
 	var is_set: bool = false
+	## Its painter draws it as a thing in space (PropLook.eye, `upright`), so it
+	## turns with the view; others face us from wherever they are seen.
+	var is_solid: bool = false
+	## Scenery that runs across the way people go, or into the ground under it.
+	var is_across: bool = false
 	## Where something that is put on it stands.
 	var top: float = 0.0
 	## What people climb: how (StageClimbs), and its top, from its origin: from
@@ -68,6 +73,14 @@ class Row:
 	func scenery(stand_at: float = 0.0) -> Row:
 		is_set = true
 		top = stand_at
+		return self
+
+	func solid() -> Row:
+		is_solid = true
+		return self
+
+	func across() -> Row:
+		is_across = true
 		return self
 
 	func climbed(id: StringName, from: float, to: float, height: float) -> Row:
@@ -125,30 +138,30 @@ static func _get_rows() -> Dictionary[StringName, Row]:
 			&"prop.lute": Row.new(PropInstruments.paint_lute, Vector2(32, 66)).carried(HUG, Vector2(0, -24), 24.0),
 			&"prop.big_lute": Row.new(PropInstruments.paint_big_lute, Vector2(38, 82)).carried(HUG, Vector2(0, -30), 24.0),
 			&"prop.wrapped_lute": Row.new(PropInstruments.paint_wrapped_lute, Vector2(34, 68)).carried(HUG, Vector2(0, -26), 24.0),
-			&"prop.mat": Row.new(PropHousewares.paint_mat, Vector2(104, 64)).flat().carried(HUG, Vector2.ZERO),
+			&"prop.mat": Row.new(PropHousewares.paint_mat, Vector2(104, 64)).flat().solid().carried(HUG, Vector2.ZERO),
 			&"prop.glass_vase": Row.new(PropHousewares.paint_vase, Vector2(16, 30)).carried(HAND, Vector2(0, -12)),
-			&"prop.glass_shards": Row.new(PropHousewares.paint_shards, Vector2(44, 34)).flat().carried(HAND, Vector2.ZERO),
+			&"prop.glass_shards": Row.new(PropHousewares.paint_shards, Vector2(44, 34)).flat().solid().carried(HAND, Vector2.ZERO),
 			&"prop.oil_lamp": Row.new(PropHousewares.paint_lamp, Vector2(16, 26)).carried(HAND, Vector2(0, -25.5)).lit(Color("ffab45"), Vector2(0, -13.5), 78.0),
 			&"prop.leaf_bowl": Row.new(PropHousewares.paint_leaf_bowl, Vector2(17, 9)).carried(HAND, Vector2(0, -1)),
 			&"prop.moxa": Row.new(PropHousewares.paint_moxa, Vector2(18, 8)).carried(HAND, Vector2(0, -3.5), -12.0),
 			&"prop.coins": Row.new(PropHousewares.paint_coins, Vector2(13, 20)).carried(HAND, Vector2(0, -19)),
-			&"prop.brocade_coat": Row.new(PropPapers.paint_coat, Vector2(26, 21)).carried(HUG, Vector2(0, -9), -4.0),
+			&"prop.brocade_coat": Row.new(PropPapers.paint_coat, Vector2(26, 8)).solid().carried(HUG, Vector2(0, -9), -4.0),
 			&"prop.scroll": Row.new(PropPapers.paint_scroll, Vector2(20, 7)).carried(HAND, Vector2(0, -3), -14.0),
 			&"prop.sealed_letter": Row.new(PropPapers.paint_letter, Vector2(19, 25)).carried(HAND, Vector2(0, -4), 4.0),
-			&"prop.table": Row.new(PropMeal.paint_table, Vector2(46, SideBoard.HEIGHT)),
-			&"prop.stool": Row.new(PropMeal.paint_stool, Vector2(22, SideBoard.STOOL_HEIGHT)),
+			&"prop.table": Row.new(PropMeal.paint_table, Vector2(46, SideBoard.HEIGHT)).solid(),
+			&"prop.stool": Row.new(PropMeal.paint_stool, Vector2(22, SideBoard.STOOL_HEIGHT)).solid(),
 			&"prop.meal": Row.new(PropMeal.paint_meal, Vector2(38, 14)).carried(HUG, Vector2(0, -1)),
 			&"prop.rice_bowl": Row.new(PropMeal.paint_rice_bowl, Vector2(12, 9)).carried(HAND, Vector2(0, -0.5)),
 			&"prop.book": Row.new(PropPapers.paint_book, Vector2(21, 7)).carried(HAND, Vector2(0, -2.6), -14.0),
 			&"prop.plumeria": Row.new(PropYard.paint_plumeria, Vector2(210, 250)).scenery(),
 			DisasterRoots.TREE: Row.new(PropYard.paint_hollow_tree, Vector2(340, 340)).scenery(),
-			&"prop.stone_goat": Row.new(PropYard.paint_goat, Vector2(50, 60)).scenery(50.0).climbed(StageClimbs.ON, -21.0, 9.0, 40.6),
+			&"prop.stone_goat": Row.new(PropYard.paint_goat, Vector2(50, 60)).scenery(50.0).solid().climbed(StageClimbs.ON, -21.0, 9.0, 40.6),
 			&"prop.plinth": Row.new(PropYard.paint_plinth, Vector2(50, 25)).scenery(25.0),
-			&"prop.altar": Row.new(PropYard.paint_altar, Vector2(124, 78)).scenery(54.0),
-			&"prop.locked_door": Row.new(PropYard.paint_door, Vector2(236, 168)).scenery(),
-			&"prop.stone_elephant": Row.new(PropClimb.paint_elephant, Vector2(94, 58)).scenery(44.0).climbed(StageClimbs.ON, -36.0, 10.0, 44.0),
-			&"prop.wall": Row.new(PropClimb.paint_wall, Vector2(24, 77)).scenery(76.0).climbed(StageClimbs.OVER, -10.0, 10.0, 76.0),
-			&"prop.cellar": Row.new(PropClimb.paint_cellar, Vector2(80, 50)).scenery().climbed(StageClimbs.DOWN, -23.0, 24.0, 7.0),
-			&"prop.wet_footprints": Row.new(PropYard.paint_footprints, Vector2(164, 34)).flat(),
+			&"prop.altar": Row.new(PropYard.paint_altar, Vector2(124, 78)).scenery(54.0).solid(),
+			&"prop.locked_door": Row.new(PropYard.paint_door, Vector2(236, 168)).scenery().solid(),
+			&"prop.stone_elephant": Row.new(PropClimb.paint_elephant, Vector2(94, 58)).scenery(44.0).solid().climbed(StageClimbs.ON, -36.0, 10.0, 44.0),
+			&"prop.wall": Row.new(PropClimb.paint_wall, Vector2(24, 77)).scenery(76.0).solid().across().climbed(StageClimbs.OVER, -10.0, 10.0, 76.0),
+			&"prop.cellar": Row.new(PropClimb.paint_cellar, Vector2(80, 50)).scenery().solid().across().climbed(StageClimbs.DOWN, -23.0, 24.0, 7.0),
+			&"prop.wet_footprints": Row.new(PropYard.paint_footprints, Vector2(164, 34)).flat().solid(),
 		}
 	return _rows

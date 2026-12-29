@@ -108,6 +108,15 @@ var origin_x: float = 0.0
 var climbed_id: StringName = &""
 var climbed_x: float = 0.0
 var brings_prop: bool = false
+## Who sits down at a table or on a stool of the scene: the way they look, 0
+## for nobody; where the table and the stool then stand, NAN for none; and
+## from where that is drawn up. `brings`: [prop id, x] of what has to stand
+## there from the scene's beginning for that.
+var seat_way: float = 0.0
+var table_x: float = NAN
+var stool_x: float = NAN
+var stool_from: float = NAN
+var brings: Array[Array] = []
 ## The horse that is got on or down from, and who the actor is afterwards.
 var horse_name: String = ""
 var becomes: ScreenplayActor
@@ -149,6 +158,11 @@ func clear_plan() -> void:
 	climbed_id = &""
 	climbed_x = 0.0
 	brings_prop = false
+	seat_way = 0.0
+	table_x = NAN
+	stool_x = NAN
+	stool_from = NAN
+	brings.clear()
 	horse_name = ""
 	becomes = null
 	is_running = false

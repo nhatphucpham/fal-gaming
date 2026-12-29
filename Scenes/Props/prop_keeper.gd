@@ -21,12 +21,17 @@ var front := Node2D.new()
 
 ## The last one touched is the last.
 var _pieces: Array[PropPiece] = []
+var _seating := PropSeating.new()
+## Seen along the stage all stand among the characters.
+var _is_along: bool = false
 
 
 func clear() -> void:
 	for piece: PropPiece in _pieces:
 		piece.queue_free()
 	_pieces.clear()
+	_seating.clear()
+	_is_along = false
 
 
 func get_pieces() -> Array[PropPiece]:
@@ -85,18 +90,84 @@ func stand(prop_id: StringName, x: float) -> void:
 	_lay_in_order(piece)
 
 
+## Whoever does what `cue` says sits down at a table that stands there, or up
+## on the thing they climb.
+func serve(cue: ScreenplayCue, actor: StageActor) -> void:
+	_seating.serve(cue, actor, _pieces)
+	if cue.climbed_id != &"":
+		var climbed := _find_nearest(cue.climbed_id, cue.climbed_x, null)
+		if climbed != null:
+			climbed.rider = actor
+
+
 func advance(delta: float, now: float) -> void:
 	for piece: PropPiece in _pieces.duplicate():
 		if piece.holder != null and not is_instance_valid(piece.holder):
 			_drop(piece)
 			continue
 		piece.advance(delta, now)
-		_lay_in_order(piece)
+		if not _is_along:
+			_lay_in_order(piece)
 
 
-func follow(lens: StageLens) -> void:
+## After the characters have been put where the camera sees them. `troupe`:
+## their layer.
+func follow(shots: StageShots, troupe: Node2D) -> void:
+	var lens := shots.lens
+	_seating.cover(lens, _pieces)
+	_seating.share_lanes(shots)
 	for piece: PropPiece in _pieces:
 		piece.show_in(lens)
+		if lens.is_along() and shots.hides(piece.get_spot().x) and not _seating.is_used(piece):
+			piece.visible = false
+	_seating.refresh()
+	if lens.is_along():
+		_sort_by_depth(lens, troupe)
+	elif _is_along:
+		for piece: PropPiece in _pieces:
+			_lay_in_order(piece)
+	_is_along = lens.is_along()
+
+
+# Along the stage the nearest are in front, characters and things alike.
+func _sort_by_depth(lens: StageLens, troupe: Node2D) -> void:
+	var depths: Dictionary[Node, float] = {}
+	for node: Node in troupe.get_children():
+		if node is StageActor:
+			depths[node] = node.position.x * lens.way
+	for piece: PropPiece in _pieces:
+		if piece.get_parent() != troupe:
+			_move_to(piece, troupe)
+		depths[piece] = _get_depth(piece, lens)
+	var row := depths.keys()
+	row.sort_custom(func(a: Node, b: Node) -> bool: return depths[a] > depths[b] if depths[a] != depths[b] else a.get_index() < b.get_index())
+	for index: int in row.size():
+		if (row[index] as Node).get_index() != index:
+			troupe.move_child(row[index], index)
+
+
+# Of its middle, along the way the camera looks. What people sit at or on is
+# painted before them, what stands on a thing after it.
+func _get_depth(piece: PropPiece, lens: StageLens) -> float:
+	const NEXT: float = 0.01
+	if piece.is_flying():
+		return -INF
+	var depth := piece.get_spot().x * lens.way
+	if piece.row.is_flat:
+		return INF
+	if piece.has_rider():
+		return maxf(depth, piece.rider.position.x * lens.way) + NEXT
+	if piece.height > 0.0:
+		for other: PropPiece in _pieces:
+			if other != piece and other.holder == null and other.height < piece.height and absf(other.x - piece.x) <= other.row.size.x / 2.0 * SidePuppet.UNIT:
+				return _get_depth(other, lens) - NEXT
+	return maxf(depth, _seating.get_sitters_depth(piece, lens.way)) + NEXT * 2.0
+
+
+static func _move_to(piece: PropPiece, layer: Node) -> void:
+	if piece.get_parent() != null:
+		piece.get_parent().remove_child(piece)
+	layer.add_child(piece)
 
 
 ## The prop named, the last touched first; empty when there is none. In the
@@ -160,12 +231,18 @@ func _use(piece: PropPiece, cue: ScreenplayCue, is_there: bool) -> void:
 # Along the stage and how high: on top of another prop when the cue says so.
 func _find_spot(cue: ScreenplayCue, origin_x: float) -> Vector2:
 	var spot := Vector2(origin_x + StageTimeline.SPOTS.get(cue.spot_id, 0.0), 0.0)
+	var under: PropPiece
 	if cue.prop_id != &"":
 		for piece: PropPiece in _pieces:
 			if piece.id == cue.prop_id and piece.holder == null:
+				under = piece
 				spot = Vector2(piece.x, piece.height + piece.row.top * SidePuppet.UNIT)
 	if not is_nan(cue.asked_x):
 		spot.x = origin_x + cue.asked_x
+		# Nothing hangs over the edge of what it lies on.
+		if under != null:
+			var free := maxf((under.row.size.x - PropCatalog.get_row(cue.id).size.x) / 2.0 * SidePuppet.UNIT, 0.0)
+			spot.x = clampf(spot.x, under.x - free, under.x + free)
 	return spot
 
 
@@ -204,12 +281,10 @@ func _drop(piece: PropPiece) -> void:
 # hands is over everybody, but behind who takes it on the side we do not see.
 func _lay_in_order(piece: PropPiece) -> void:
 	var is_hidden := piece.holder != null and piece.holder.puppet.is_turned_away() != piece.carried.is_on_back()
-	var layer := front if piece.is_gliding() and not is_hidden else behind
+	var layer := front if piece.is_flying() and not is_hidden else behind
 	if piece.get_parent() == layer:
 		return
-	if piece.get_parent() != null:
-		piece.get_parent().remove_child(piece)
-	layer.add_child(piece)
+	_move_to(piece, layer)
 	var index := 0
 	for other: PropPiece in layer.get_children():
 		if other != piece and _get_rank(other) <= _get_rank(piece):
