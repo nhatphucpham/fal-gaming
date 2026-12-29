@@ -214,14 +214,20 @@ func _test_lengths() -> void:
 	_check(absf(_plan(walk.play).cues[0].seconds - 5.0) < 0.1, "a walk too: %s" % walk.get_text())
 	var music := ScreenplayDraft.new(CAST + "Nhạc: nhẹ nhàng\nLan cười\nChờ: 5\nHùng cười")
 	var plan := _plan(music.play)
-	FilmCutter.end_music(music, plan, plan.cues[0], plan.cues[2].start + 1.0)
+	FilmCutter.end_loop(music, plan, plan.cues[0], plan.cues[2].start + 1.0)
 	_check(music.get_text().trim_prefix(CAST) == "Nhạc: nhẹ nhàng\nLan cười\nChờ: 5\n+1 Nhạc: tắt\nHùng cười", "music ends where its edge is put: %s" % music.get_text())
 	plan = _plan(music.play)
-	var now := FilmCutter.end_music(music, plan, plan.cues[0], plan.cues[2].start + 3.0)
+	var now := FilmCutter.end_loop(music, plan, plan.cues[0], plan.cues[2].start + 3.0)
 	_check(now == 2 and music.get_text().contains("+3 Nhạc: tắt"), "and is moved again: %s %s" % [now, music.get_text()])
 	plan = _plan(music.play)
-	FilmCutter.end_music(music, plan, plan.cues[0], plan.total_seconds)
+	FilmCutter.end_loop(music, plan, plan.cues[0], plan.total_seconds)
 	_check(not music.get_text().contains("tắt"), "to the end it plays on: %s" % music.get_text())
+	var both := ScreenplayDraft.new(CAST + "Nhạc: nhẹ nhàng\n+ Âm thanh nền: mưa\nLan cười\nChờ: 5\nHùng cười")
+	plan = _plan(both.play)
+	FilmCutter.end_loop(both, plan, plan.cues[1], plan.cues[3].start + 1.0)
+	_check(both.get_text().contains("+1 Âm thanh nền: tắt"), "the sound of a place ends by itself: %s" % both.get_text())
+	plan = _plan(both.play)
+	_check(TimelineBlocks.find_loop_end(plan, plan.cues[0]) == plan.story_end and TimelineBlocks.find_loop_end(plan, plan.cues[1]) < plan.story_end, "and the music goes on")
 
 
 func _test_scenes() -> void:

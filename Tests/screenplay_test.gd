@@ -568,7 +568,7 @@ func _test_vocabulary() -> void:
 	for mood_id: StringName in words.moods.values():
 		_check(SideMoodFaces.has_face(mood_id), "mood %s has a face" % mood_id)
 	var bank := load(AudioService.BANK_PATH) as SoundBank
-	for sound_id: StringName in words.sounds.values() + words.musics.values() + StageAudio.EFFECT_SOUNDS.values() + StageAudio.ACTION_SOUNDS.values():
+	for sound_id: StringName in words.sounds.values() + words.musics.values() + words.ambiences.values() + StageAudio.EFFECT_SOUNDS.values() + StageAudio.ACTION_SOUNDS.values():
 		_check(sound_id == &"" or bank.get_sound(sound_id) != null, "sound %s is in the bank" % sound_id)
 	for cue_id: StringName in [&"act.vanish", &"fx.dissolve", &"fx.ashes"]:
 		_check(not StageAudio.ACTION_SOUNDS.has(cue_id) and not StageAudio.EFFECT_SOUNDS.has(cue_id), "%s is silent" % cue_id)

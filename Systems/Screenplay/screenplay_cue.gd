@@ -10,6 +10,9 @@ const NARRATE: StringName = &"cue.narrate"
 const ACT: StringName = &"cue.act"
 const SCENE: StringName = &"cue.scene"
 const MUSIC: StringName = &"cue.music"
+## The sound of a place, under everything else until it is changed.
+const AMBIENCE: StringName = &"cue.ambience"
+const LOOPS: Array[StringName] = [MUSIC, AMBIENCE]
 const CAMERA: StringName = &"cue.camera"
 const EFFECT: StringName = &"cue.effect"
 const SOUND: StringName = &"cue.sound"
@@ -32,7 +35,7 @@ var delay: float = 0.0
 ## Who does it, and to whom (actor names); empty for none.
 var actor: String = ""
 var target: String = ""
-## What: an action, shot, effect, sound, music or place id.
+## What: an action, shot, effect, sound, music, ambience or place id.
 var id: StringName = &""
 ## The place's time of day and weather (scene cues).
 var time_id: StringName = &"time.day"
@@ -123,6 +126,11 @@ var guard_sec: float = 0.0
 ## How the script says the target takes the last blow (an action of
 ## StageActions.STRUCK), empty when it is up to the stage.
 var answer_id: StringName = &""
+
+
+## Whether it goes on until another of its kind begins.
+func is_loop() -> bool:
+	return LOOPS.has(kind)
 
 
 ## Forgets what StageTimeline set, so that it can plan the cue again.

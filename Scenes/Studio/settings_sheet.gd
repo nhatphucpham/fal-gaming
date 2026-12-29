@@ -1,12 +1,16 @@
 class_name SettingsSheet
 extends StudioSheet
 ## The settings of the studio: here the person gives the key of the voice
-## service, once per device, and hears whether it works.
+## service, once per device, and hears whether it works, and sees which
+## version of the app this is.
 ## [codeblock]
 ## var sheet := SettingsSheet.new()
 ## sheet.closed.connect(func() -> void: if sheet.has_spoken: open_again())
 ## add_child(sheet)
 ## [/codeblock]
+
+## The person wants to know whether there is a newer version.
+signal update_requested()
 
 ## Why a line is silent, by [member VoiceLine.error].
 const PROBLEMS: Dictionary[String, String] = {
@@ -22,12 +26,16 @@ var _player := AudioStreamPlayer.new()
 var _try := StudioKit.make_icon_text_button(&"sound", "STUDIO_VOICE_TRY", try_voice)
 
 
-func _init() -> void:
+## `installed_version` is "" where the app cannot be updated from within.
+func _init(installed_version: String = "") -> void:
 	super("STUDIO_SETTINGS")
 	body.add_child(StudioKit.make_label("STUDIO_VOICE_PAGE", &"Label"))
 	body.add_child(StudioKit.make_label("STUDIO_VOICE_ABOUT"))
 	body.add_child(StudioKit.make_row([StudioKit.make_icon_text_button(&"edit", "STUDIO_VOICE_ENTER_KEY", _ask_key), _try]))
 	body.add_child(_result)
+	if installed_version != "":
+		body.add_child(StudioKit.make_label(tr("STUDIO_VERSION_FORMAT") % installed_version, &"Label", true))
+		body.add_child(StudioKit.make_icon_text_button(&"import", "STUDIO_UPDATE_CHECK", update_requested.emit))
 	_player.bus = StageAudio.VOICE_BUS
 	add_child(_player)
 

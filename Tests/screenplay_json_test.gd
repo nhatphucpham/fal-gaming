@@ -147,7 +147,7 @@ func _test_camera() -> void:
 
 func _test_every_word() -> void:
 	for entry: Array in [
-		[_words.actions, {"who": "Lan", "target": "Hùng Anh", "spot": "spot.left", "seconds": 2}, "act"], [_words.musics, {"level": "nhỏ"}, "music"], [_words.sounds, {"level": "level.loud"}, "sound"],
+		[_words.actions, {"who": "Lan", "target": "Hùng Anh", "spot": "spot.left", "seconds": 2}, "act"], [_words.musics, {"level": "nhỏ"}, "music"], [_words.ambiences, {"level": "level.soft"}, "ambience"], [_words.sounds, {"level": "level.loud"}, "sound"],
 		[_words.shots, {"target": "hùng anh"}, "camera"], [_words.angles, {"camera": "shot.close", "target": "Lan"}, "angle"], [_words.camera_moves, {"camera": "shot.close", "target": "Lan"}, "move"],
 		[_words.effects, {"target": "Lan", "together": true}, "effect"],
 	]:

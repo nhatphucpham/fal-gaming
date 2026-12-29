@@ -19,6 +19,7 @@ func _initialize() -> void:
 	# The autoloads are ready one frame later.
 	await process_frame
 	PropPackShelf.load_all()
+	OwnSounds.load_all()
 	var arguments := OS.get_cmdline_user_args()
 	if arguments.size() != 2:
 		printerr("Screenplay: agent_bridge needs a request file and an answer file")

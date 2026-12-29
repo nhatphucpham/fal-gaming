@@ -10,7 +10,7 @@ extends RefCounted
 ## [/codeblock]
 
 const LEADS: Dictionary[StringName, String] = {
-	ScreenplayCue.SCENE: "Cảnh", ScreenplayCue.MUSIC: "Nhạc", ScreenplayCue.SOUND: "Âm thanh", ScreenplayCue.CAMERA: "Máy quay",
+	ScreenplayCue.SCENE: "Cảnh", ScreenplayCue.MUSIC: "Nhạc", ScreenplayCue.AMBIENCE: "Âm thanh nền", ScreenplayCue.SOUND: "Âm thanh", ScreenplayCue.CAMERA: "Máy quay",
 	ScreenplayCue.EFFECT: "Hiệu ứng", ScreenplayCue.CROWD: "Đám đông", ScreenplayCue.PROP: "Đạo cụ", ScreenplayCue.WAIT: "Chờ", ScreenplayCue.CARD: "Chữ", ScreenplayCue.NARRATE: "Lời dẫn",
 }
 ## Moves that come from a place rather than go to one.
@@ -157,7 +157,7 @@ func _write_scene(cue: ScreenplayCue) -> String:
 
 func _write_thing(cue: ScreenplayCue) -> String:
 	var table: Dictionary[String, StringName] = {
-		ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots, ScreenplayCue.EFFECT: _words.effects,
+		ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.AMBIENCE: _words.ambiences, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots, ScreenplayCue.EFFECT: _words.effects,
 	}[cue.kind]
 	var text := _say(table, cue.id)
 	if cue.kind == ScreenplayCue.CAMERA and cue.prop_id != &"":

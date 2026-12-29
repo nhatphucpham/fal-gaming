@@ -24,7 +24,8 @@
   [Screenplay](systems/screenplay.md) and, for JSON, templates and the MCP
   server, [Screenplays for agents](systems/screenplay_agents.md)); `Film/` makes
   video files of them (see [Film export](systems/film_export.md)); `Audio/`,
-  `Voice/` and `App/` hold the autoloads below.
+  `Voice/` and `App/` hold the autoloads below; `App/` also has the
+  [App updater](systems/app_updater.md), a node of the studio.
 - `Screenplays/` holds the sample screenplays (`.txt`), `Templates/` whole
   films to start from and `Scenes/` single scenes for the studio's library.
 - `Data/` holds content as typed `.tres` resources: `Data/Screenplay/` (the
@@ -35,6 +36,7 @@
   in one triangle array), `Palette` and `IdleTicks`, the clock of idle
   animation (see [Performance](systems/performance.md)).
 - `Assets/Sfx/` holds the sounds and 4 music loops as 16-bit mono WAV files,
+  `Assets/Ambience/` the sounds of places as OGG, all
   stored with Git LFS. `Assets/Clips/` holds the
   intros and outros of films. `Assets/Voice/` is for voice lines baked into the build,
   named by `Voice.cache_key()` (those of the sample screenplay and of

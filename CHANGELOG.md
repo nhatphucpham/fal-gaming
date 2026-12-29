@@ -9,10 +9,19 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
-- Five voices to choose from: "Thảo Vy-emotions" (a woman of 25, southern),
-  "Thu Hà-emotions" (a woman of 48, northern), "Bà Thơm-emotions" (an old woman,
-  northern), "Gia Huy-emotions" (a man of 32, northern) and "Ông Tư-emotions"
-  (an old man, southern).
+- On Windows the studio says when a newer version is out: a yellow button at the top
+  ("Có bản 0.4.0") opens a page with what is new, and "Cập nhật ngay" downloads it, closes
+  the app, installs it and opens it again. "Cài đặt" shows the version and can look
+  for a newer one at once. The first version with this still has to be installed by hand.
+- Films: your own music and sounds. "Thêm nhạc, âm thanh" above the sounds of
+  the library, or MP3, OGG and WAV files dropped on the window: give each a name
+  and say whether it is music, a background sound or a short one. It is then in
+  the library, in scripts ("Nhạc: đàn tranh") and in exported films, as loud as
+  the app's own.
+- Films: "Âm thanh nền", the sound of a place that goes on beside the music:
+  rain, a storm, wind, a stream, the sea, night, a forest, a market, fire, a
+  battle. In the library, the timeline, scripts ("Âm thanh nền: mưa, nhỏ") and
+  JSON (`"ambience"`).
 - An intro and an outro for every film: `"intro": "chung", "outro": "chung"`
   in JSON, "Mở đầu: chung" and "Kết: chung" in a script, or "chung" on the
   film's page. They name no story and no chapter, and there is one for each
@@ -39,6 +48,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   its voice before the first scene and after the last, in the studio and in the
   exported film. They are chosen on the film's page too. The first two are for
   "Người Nhà Thứ Mười", chapter 1. Not in the web and Android versions.
+- Five voices to choose from: "Thảo Vy-emotions" (a woman of 25, southern),
+  "Thu Hà-emotions" (a woman of 48, northern), "Bà Thơm-emotions" (an old woman,
+  northern), "Gia Huy-emotions" (a man of 32, northern) and "Ông Tư-emotions"
+  (an old man, southern).
 - The library has a tab "Đồ vật" with every prop, which were at the end of
   "Hiệu ứng" before: those you added first, then what can be carried, then
   what stands in a place. "Thêm đồ vật" on top takes a prop from a file and
@@ -117,6 +130,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Music goes on where it was after a pause or a jump in a film, where it used to
+  start over.
 - Props seen from the front: a scroll or a bunch of moxa that is handed over
   stands in the fist and no longer floats across the chest, the tray, the bowl
   of rice and the book are held by real hands, a folded coat lies on the palms,

@@ -1,7 +1,8 @@
 # Installs a built Falemag-Setup-*.exe silently, starts the installed app,
-# upgrades over it and uninstalls it. Fails when any step fails. CI runs it on
-# a clean Windows machine; on your own machine it would remove an installed
-# Falemag (never the scripts, settings and films).
+# upgrades over it, once closed and once while it is open, and uninstalls it.
+# Fails when any step fails. CI runs it on a clean Windows machine; on your own
+# machine it would remove an installed Falemag (never the scripts, settings
+# and films).
 param(
 	[Parameter(Mandatory)] [string] $Setup,
 	[Parameter(Mandatory)] [string] $Version,
@@ -53,6 +54,23 @@ if ($Screenshot) {
 
 Invoke-Checked $Setup $silent 300
 if (-not (Test-Path $exe)) { throw "Installer: Falemag.exe is missing after the upgrade" }
+
+# As AppUpdater.install() does, but with the app still open: it must be closed,
+# replaced and opened again.
+$old = Start-Process -FilePath $exe -PassThru
+$null = $old.Handle
+Start-Sleep -Seconds 10
+if ($old.HasExited) { throw "Installer: the app closed by itself before the update" }
+Invoke-Checked $Setup @("/SILENT", "/NORESTART", "/relaunch=1") 300
+if (-not $old.WaitForExit(10000)) { throw "Installer: the old app is still open after the update" }
+$new = $null
+for ($i = 0; $i -lt 20 -and -not $new; $i++) {
+	Start-Sleep -Seconds 1
+	$new = Get-Process -Name Falemag -ErrorAction SilentlyContinue
+}
+if (-not $new) { throw "Installer: the app was not opened again after the update" }
+$new | Stop-Process -Force
+$new | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
 
 Invoke-Checked (Join-Path $app "unins000.exe") @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") 120
 # The uninstaller ends just before its copy in %TEMP% has removed the folder.
