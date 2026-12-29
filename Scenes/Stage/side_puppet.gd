@@ -186,6 +186,10 @@ func carry(carried: SideCarried) -> void:
 	_is_dirty = true
 
 
+func is_turned_away() -> bool:
+	return figure.motion.is_turned_away()
+
+
 func get_carried_place() -> Transform2D:
 	var frame := figure.motion.frame
 	if pitch <= 0.0:

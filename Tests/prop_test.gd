@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_test_holds()
 	_test_gestures()
 	_test_falls()
+	_test_changes()
 	_test_places()
 	_test_scenes()
 	_test_views()
@@ -200,6 +201,26 @@ func _test_falls() -> void:
 		for _step: int in 80:
 			motion.step(1.0 / 20)
 		_check(not motion.carried.is_loose() and _get_miss(motion.frame, SideRig.NEAR) < 1.0, "%s is picked up" % id)
+
+
+# What somebody has is never seen away from them.
+func _test_changes() -> void:
+	var stage := _play("Cảnh: làng quê, cắt thẳng\nLan vào từ trái tới chỗ 0\n+ Đạo cụ: bọc đàn sau lưng Lan\nĐạo cụ: bọc đàn trong lòng Lan\nChờ: 2", 0.8)
+	var lute := _get_pieces(stage, &"prop.wrapped_lute")
+	_check(lute.size() == 1 and lute[0].holder != null and not lute[0].is_gliding(), "who walks in has the lute from the first step on")
+	while lute[0].carried.is_on_back() and stage.time < 20.0:
+		stage.advance(STEP_SEC)
+	_check(lute[0].carried.hold_id == PropCatalog.HUG and not lute[0].is_gliding(), "from the back to the arms it does not fly")
+	stage.free()
+	stage = _play("Cảnh: trong đền, cắt thẳng\nLan đứng sẵn giữa\nĐạo cụ: bình lưu ly chỗ 20\nLan quay lưng\nLan khấn\nĐạo cụ: bình lưu ly ở Lan\nChờ: 2", 1.5)
+	var vase := _get_pieces(stage, &"prop.glass_vase")[0]
+	var turned := 0
+	while vase.holder == null and stage.time < 40.0:
+		stage.advance(STEP_SEC)
+		turned += int(stage._find_actor("Lan").puppet.is_turned_away())
+	_check(turned > 20, "who has turned their back prays so, %d steps" % turned)
+	_check(vase.is_gliding() and vase.get_parent() == stage.props.behind, "what they take goes behind them")
+	stage.free()
 
 
 func _test_places() -> void:

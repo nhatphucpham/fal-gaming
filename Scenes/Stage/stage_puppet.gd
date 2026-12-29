@@ -115,6 +115,11 @@ func carry(_carried: SideCarried) -> void:
 	pass
 
 
+## With its back to us, so what it holds is behind it.
+func is_turned_away() -> bool:
+	return false
+
+
 ## From the space of the prop it carries to its own.
 func get_carried_place() -> Transform2D:
 	return Transform2D(0.0, Vector2(0.0, get_chest_y()))

@@ -55,7 +55,8 @@ func show_cue(cue: ScreenplayCue, target: StageActor, origin_x: float, is_there:
 		piece = PropPiece.new(cue.id, cue.color)
 	else:
 		_pieces.erase(piece)
-		if not is_there:
+		# From one's arms to one's own back it does not fly past everybody.
+		if not is_there and (target == null or piece.holder != target):
 			piece.glide(piece.get_spot(), GLIDE_SEC)
 		if cue.color.a > 0.0:
 			piece.look.color = cue.color
@@ -200,9 +201,10 @@ func _drop(piece: PropPiece) -> void:
 
 
 # Scenery first, then what lies on the ground, then the rest; what changes
-# hands is over everybody.
+# hands is over everybody, but behind who takes it on the side we do not see.
 func _lay_in_order(piece: PropPiece) -> void:
-	var layer := front if piece.is_gliding() else behind
+	var is_hidden := piece.holder != null and piece.holder.puppet.is_turned_away() != piece.carried.is_on_back()
+	var layer := front if piece.is_gliding() and not is_hidden else behind
 	if piece.get_parent() == layer:
 		return
 	if piece.get_parent() != null:
