@@ -227,6 +227,8 @@ the studio or filmed to an MP4. It decides nothing about a story.
   it. It never rises above the shoulders of the smallest of the cast, but for
   the moment a tsunami breaks over everything.
 - Whatever shakes moves backdrop, crowd and cast together; captions stay.
+- The speaker's name is right above the first line of the subtitles and keeps
+  its place; a second line goes below (`StageCaptions`).
 - Leaving the camera alone: whoever speaks is framed closer, an action
   frames both sides, everyone else a wide shot. `Máy quay: tự động`
   returns to this.

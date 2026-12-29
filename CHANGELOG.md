@@ -33,6 +33,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: subtitles are about a fifth smaller, and the speaker's name is right
+  above the words.
 - People, animals and props are drawn with very fine outlines, a quarter as
   thick as before, close up as well as from afar. Shoulders, sleeves and round
   things are smoother in close-ups, the hems of old people's sleeves lie on the
