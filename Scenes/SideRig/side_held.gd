@@ -37,15 +37,18 @@ var hands: Array[Hand] = [null, null]
 
 
 ## `share` 0: as it is carried, 1: as it is used. `swing` in degrees.
-func _init(id: StringName, share: float, frame: SideFrame, swing: float, beat: float) -> void:
+## `is_spare`: only the far hand is free for it. Without a frame it is empty.
+func _init(id: StringName, share: float, frame: SideFrame, swing: float, beat: float, is_spare: bool = false) -> void:
 	const UP_THE_CHEST: float = 0.36
 	const USUAL_REACH: float = 29.5
 	const BELLY: float = 5.5
 	const TALL: float = 25.0
 	const STEEP: float = 0.45
+	if frame == null:
+		return
 	var build := SideHold.get_build(frame.body)
-	var first := SideHold.get_hold(id, SideHold.CARRIED, build)
-	var last := SideHold.get_hold(id, SideHold.USED, build)
+	var first := SideHold.get_hold(id, SideHold.CARRIED, build, is_spare)
+	var last := SideHold.get_hold(id, SideHold.USED, build, is_spare)
 	hold = last if share > 0.5 else first
 	var trunk := frame.trunk
 	var body := frame.body
@@ -72,8 +75,28 @@ func _init(id: StringName, share: float, frame: SideFrame, swing: float, beat: f
 	origin = at - _step(Vector3(pivot.x, pivot.y, 0.0))
 	for side: int in 2:
 		hands[side] = _hold_with(first.hands[side], last.hands[side], share, side, body.hand_scale)
-	if beat > 0.0 and _is_played(hold):
+	if is_spare:
+		_change_sides()
+	elif beat > 0.0 and _is_played(hold):
 		_play(beat)
+
+
+# Holds are written for the near hand: this is their mirror image.
+func _change_sides() -> void:
+	const OVER := Vector3(1, 1, -1)
+	origin *= OVER
+	right *= OVER
+	up *= OVER
+	out *= OVER
+	if hold.shape == SideHold.Shape.PLATE or hold.shape == SideHold.Shape.BOX:
+		# What is written on it still reads from left to right.
+		right = -right
+	var hand := hands[SideRig.NEAR]
+	hand.at *= OVER
+	hand.fingers *= OVER
+	hand.palm *= OVER
+	hand.elbow *= OVER
+	hands = [null, hand]
 
 
 static func _is_played(how: SideHold) -> bool:
@@ -147,17 +170,60 @@ func _play(beat: float) -> void:
 	hands[SideRig.FAR].at += _step(Vector3(0.0, place * SLIDE, 0.0))
 
 
+## Brings the whole thing so near that both hands get to their places on it.
+## A hand on its way to it or off it has as much of a say as it has of it.
+func come_within_reach(shoulders: PackedVector3Array, body: SideBody) -> void:
+	var weights := Vector2(hands[0].weight if hands[0] != null else 0.0, hands[1].weight if hands[1] != null else 0.0)
+	var lesser := SideRig.NEAR if weights[SideRig.NEAR] < weights[SideRig.FAR] else SideRig.FAR
+	var share := weights[lesser] / maxf(weights[1 - lesser], 0.0001)
+	var sides: Array[int] = [1 - lesser]
+	var alone := _find_reach(shoulders, body, sides) if share < 1.0 and weights[1 - lesser] > 0.0 else Vector3.ZERO
+	if share <= 0.0:
+		shift(alone)
+		return
+	sides.append(lesser)
+	shift(alone.lerp(_find_reach(shoulders, body, sides), share))
+
+
+# How far it has to come for the hands of these sides.
+func _find_reach(shoulders: PackedVector3Array, body: SideBody, sides: Array[int]) -> Vector3:
+	const ROUNDS: int = 12
+	const CLOSE_ENOUGH: float = 0.15
+	const FARTHEST: float = 24.0
+	var gone := Vector3.ZERO
+	for _round: int in ROUNDS:
+		var step := Vector3.ZERO
+		for side: int in sides:
+			var hand := hands[side]
+			if hold.shape == SideHold.Shape.PLATE and side == SideRig.FAR and sides.size() > 1:
+				_slide_near(hand, shoulders[side] + _get_way(hand, shoulders[side]) * SideRig.HAND * body.hand_scale, body.upper_arm + body.forearm)
+			step += _get_miss(shoulders[side], side, body)
+		if step.length() < CLOSE_ENOUGH or (gone + step).length() > FARTHEST:
+			break
+		gone += step
+		shift(step)
+	shift(-gone)
+	return gone
+
+
+# From where a hand should be to where the arm gets it.
+func _get_miss(shoulder: Vector3, side: int, body: SideBody) -> Vector3:
+	return reach(shoulder, side, body)[2] - hands[side].at
+
+
+# The way of the hand; the wrist gives half the way between forearm and
+# fingers.
+func _get_way(hand: Hand, shoulder: Vector3) -> Vector3:
+	const EASE: float = 0.25
+	var way := Vector3(hand.fingers.x, -hand.fingers.y, hand.fingers.z)
+	return way.lerp((hand.at - shoulder).normalized(), EASE).normalized()
+
+
 ## Elbow, wrist, palm and fingertips of an arm from `shoulder` that holds it.
 func reach(shoulder: Vector3, side: int, body: SideBody) -> PackedVector3Array:
-	const EASE: float = 0.25
-	const SLACK: float = 3.0
 	var hand := hands[side]
 	var palm := SideRig.HAND * body.hand_scale
-	var way := Vector3(hand.fingers.x, -hand.fingers.y, hand.fingers.z)
-	# The wrist gives half the way between forearm and fingers.
-	way = way.lerp((hand.at - shoulder).normalized(), EASE).normalized()
-	if hold.shape == SideHold.Shape.PLATE and side == SideRig.FAR:
-		_slide_near(hand, shoulder + way * palm, body.upper_arm + body.forearm + SLACK)
+	var way := _get_way(hand, shoulder)
 	var wrist := hand.at - way * palm
 	var step := wrist - shoulder
 	var far := clampf(step.length(), absf(body.upper_arm - body.forearm) + 1.0, body.upper_arm + body.forearm - 0.05)
@@ -190,10 +256,11 @@ func get_place(project: Callable) -> Transform2D:
 	x /= 10.0
 	var y := _see(project, origin + Vector3(-up.x, up.y, -up.z) * 10.0) - root
 	y /= 10.0
+	var size := _get_size(project)
 	match hold.shape:
 		SideHold.Shape.ROUND:
 			var turn := atan2(right.y, right.x)
-			return Transform2D(-turn, root)
+			return Transform2D(-turn, root).scaled_local(Vector2(size, size))
 		SideHold.Shape.ROD:
 			var way := x.normalized() if x.length() > 0.02 else Vector2.RIGHT
 			var down := Vector2(-way.y, way.x)
@@ -201,23 +268,45 @@ func get_place(project: Callable) -> Transform2D:
 				down = -down
 			# Its pivot, not its origin, is what is held.
 			var middle := _see(project, origin + _step(Vector3(hold.pivot.x, hold.pivot.y, 0.0)))
-			var seen := way if hold.has_ends else way * maxf(x.length(), THINNEST)
-			return Transform2D(seen, down, middle).translated_local(-hold.pivot)
+			var seen := way * (size if hold.has_ends else maxf(x.length(), THINNEST))
+			return Transform2D(seen, down * size, middle).translated_local(-hold.pivot)
 		SideHold.Shape.BOX:
 			return Transform2D(0.0, root)
-	if absf(x.x) < THINNEST:
+	var is_level := is_equal_approx(_see(project, origin + Vector3(0, 0, 10)).y, root.y)
+	if is_level and absf(x.x) < THINNEST:
 		# Wider, not steeper than a sheet seen on edge looks.
 		x.y *= 0.4
 		x.x = THINNEST if x.x >= 0.0 else -THINNEST
+	elif not is_level and absf(x.cross(y)) < THINNEST * maxf(x.length(), y.length()) * 0.9:
+		# On edge from above too: its shorter way still shows a little.
+		if x.length() < y.length():
+			x = _widen(x, y.normalized(), THINNEST)
+		else:
+			y = _widen(y, x.normalized(), THINNEST)
 	return Transform2D(x, y, root)
 
 
+static func _widen(way: Vector2, along: Vector2, least: float) -> Vector2:
+	var aside := along.orthogonal()
+	var off := way.dot(aside)
+	return along * way.dot(along) + aside * (least if off >= 0.0 else -least)
+
+
+# How large a thing there is shown: from above the higher is the larger.
+func _get_size(project: Callable) -> float:
+	const STEP: float = 10.0
+	var root := _see(project, origin).x
+	return Vector3(_see(project, origin + Vector3(STEP, 0, 0)).x - root, _see(project, origin + Vector3(0, STEP, 0)).x - root, _see(project, origin + Vector3(0, 0, STEP)).x - root).length() / STEP
+
+
 ## Tells its drawing how much of its length and which of its sides is seen.
-func show(look: PropLook, sine: float, cosine: float) -> void:
+func show(look: PropLook, s: SideSubject) -> void:
 	## As from a little above, so its top is seen.
 	const PITCH: float = 0.1
-	var view := Vector3(sine, 0.0, cosine)
-	look.end = right.dot(view)
+	var sine := s.frame.sine
+	var cosine := s.frame.cosine
+	look.end = right.dot(s.eye)
+	look.tilt = s.eye.y
 	# Hung on strings that lie side by side from its holder's back to front.
 	look.spread = maxf(absf(0.92 * cosine + 0.4 * sine), 0.5) if hold.is_hanging else 1.0
 	for index: int in 3:
@@ -225,7 +314,101 @@ func show(look: PropLook, sine: float, cosine: float) -> void:
 		var near := way.x * sine + way.z * cosine
 		look.ways[index] = Vector2(way.x * cosine - way.z * sine, near * sin(PITCH) - way.y * cos(PITCH))
 		look.nearness[index] = near * cos(PITCH) + way.y * sin(PITCH)
-	look.is_turned_away = hold.shape == SideHold.Shape.PLATE and out.dot(view) < 0.0
+		if s.is_above:
+			look.ways[index] = (_see(s.project, origin + Vector3(way.x, -way.y, way.z) * 10.0) - _see(s.project, origin)) / 10.0
+			look.nearness[index] = way.dot(s.eye)
+	look.is_turned_away = hold.shape == SideHold.Shape.PLATE and out.dot(s.eye) < 0.0
+
+
+## Goes along with the hand that has it while an arm does something else.
+func shift(by: Vector3) -> void:
+	origin += by
+	for hand: Hand in hands:
+		if hand != null:
+			hand.at += by
+
+
+## On its way from how it was held, `share` 0..1 there.
+func come_from(before: SideHeld, share: float) -> void:
+	const HAS_IT: float = 0.15
+	const LETS_GO: float = 0.75
+	shift((before.origin - origin) * (1.0 - share))
+	for side: int in 2:
+		var had_it := before.hands[side] != null and before.hands[side].weight > 0.0
+		var has_it := hands[side] != null and hands[side].weight > 0.0
+		if has_it and not had_it:
+			hands[side].weight *= smoothstep(0.0, HAS_IT, share)
+		elif had_it and not has_it:
+			# The hand that gives it over is on it until the other one has it.
+			hands[side] = before.hands[side]
+			hands[side].at += origin - before.origin
+			hands[side].weight *= 1.0 - smoothstep(LETS_GO, 1.0, share)
+	right = before.right.lerp(right, share).normalized()
+	up = before.up.lerp(up, share)
+	up = (up - right * up.dot(right)).normalized()
+	out = before.out.lerp(out, share).normalized()
+
+
+## As it is now, but in the ground's space: it stays there while the figure
+## goes down. Its hands are left out.
+func copy_on_ground(frame: SideFrame) -> SideHeld:
+	var other := SideHeld.new(&"", 0.0, null, 0.0, 0.0)
+	other.hold = hold
+	other.origin = frame.to_ground(origin)
+	other._set_ways(right, up, out, -frame.rotation)
+	return other
+
+
+## On the ground before the figure, or on its way there from `before`, where
+## it was let go; `share` 0..1 of the time that takes.
+func fall_from(before: SideHeld, share: float, frame: SideFrame) -> void:
+	const AHEAD: float = 7.0
+	const LOWER: float = 3.5
+	const NEARER: float = 15.0
+	const FLAT: float = 0.8
+	const THICKNESS: float = 4.0
+	if before == null:
+		return
+	var turned := smoothstep(0.0, 1.0, share)
+	hold = before.hold
+	match hold.shape:
+		SideHold.Shape.ROUND, SideHold.Shape.ROD:
+			_set_ways(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1), 0.0)
+		SideHold.Shape.PLATE:
+			var face := Vector3(0, FLAT, sqrt(1.0 - FLAT * FLAT))
+			_set_ways(Vector3(1, 0, 0).cross(face), Vector3(1, 0, 0), face, 0.0)
+		SideHold.Shape.BOX:
+			_set_ways(Vector3(-1, 0, 0).cross(Vector3(0, 1, 0)), Vector3(-1, 0, 0), Vector3(0, 1, 0), 0.0)
+	var pivot := Vector3(hold.pivot.x, hold.pivot.y, 0.0)
+	var there := Vector3((before.origin + before._step(pivot)).x + AHEAD, LOWER, NEARER)
+	if hold.shape != SideHold.Shape.ROUND:
+		there.y -= THICKNESS
+	if hold.shape == SideHold.Shape.PLATE:
+		there -= _step(pivot)
+	var start := before.origin
+	origin = Vector3(lerpf(start.x, there.x, turned), lerpf(start.y, there.y, share * share), lerpf(start.z, there.z, turned))
+	origin = frame.from_ground(origin)
+	var x := before.right.lerp(right, turned).normalized()
+	var y := before.up.lerp(up, turned)
+	y = (y - x * y.dot(x)).normalized()
+	var z := before.out.lerp(out, turned)
+	_set_ways(x, y, (z - x * z.dot(x) - y * z.dot(y)).normalized(), frame.rotation)
+
+
+# What stands on its foot is drawn upright however the figure lies.
+func _set_ways(x: Vector3, y: Vector3, z: Vector3, turn: float) -> void:
+	var is_turned := hold.shape == SideHold.Shape.ROD or hold.shape == SideHold.Shape.PLATE
+	var way := Basis(Vector3(0, 0, 1), turn if is_turned else 0.0)
+	right = way * x
+	up = way * y
+	out = way * z
+
+
+## Whether the body is between it and us.
+func is_behind(s: SideSubject) -> bool:
+	const PAST_THE_MIDDLE: float = 2.0
+	var middle := origin + _step(Vector3(hold.pivot.x, hold.pivot.y, 0.0))
+	return hands[SideRig.NEAR] == null and middle.x * s.eye.x + middle.z * s.eye.z < -PAST_THE_MIDDLE
 
 
 static func _see(project: Callable, point: Vector3) -> Vector2:
@@ -233,8 +416,7 @@ static func _see(project: Callable, point: Vector3) -> Vector2:
 
 
 ## How far a point is towards us from the thing itself, not from its middle.
-func get_depth(point: Vector3, sine: float, cosine: float) -> float:
-	var view := Vector3(sine, 0.0, cosine)
+func get_depth(point: Vector3, view: Vector3) -> float:
 	var off := point - origin - _step(Vector3(hold.pivot.x, hold.pivot.y, 0.0))
 	off.y = -off.y
 	match hold.shape:

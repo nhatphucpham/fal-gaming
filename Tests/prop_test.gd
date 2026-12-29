@@ -15,6 +15,10 @@ func _initialize() -> void:
 	_test_store()
 	_test_problems()
 	_test_hands()
+	_test_using()
+	_test_holds()
+	_test_gestures()
+	_test_falls()
 	_test_places()
 	_test_scenes()
 	_test_views()
@@ -61,7 +65,7 @@ func _test_store() -> void:
 
 
 func _test_problems() -> void:
-	for line: String in ["Đạo cụ: máy bay", "Đạo cụ: cây đàn ở Hổ", "Đạo cụ: ban thờ ở Lan", "Đạo cụ: cây đàn ở Mai", "Máy quay: cận đạo cụ"]:
+	for line: String in ["Đạo cụ: máy bay", "Đạo cụ: cây đàn ở Hổ", "Đạo cụ: ban thờ ở Lan", "Đạo cụ: cây đàn ở Mai", "Đạo cụ: đưa ra cuộn giấy", "Máy quay: cận đạo cụ"]:
 		var play := ScreenplayParser.parse(CAST + "Cảnh: làng quê\n" + line)
 		_check(play.problems.size() == 1, "\"%s\" is a problem: %s" % [line, play.problems])
 
@@ -85,6 +89,117 @@ func _test_hands() -> void:
 		stage.advance(STEP_SEC)
 	_check(stage.props.get_pieces().is_empty(), "put away")
 	stage.free()
+
+
+func _test_using() -> void:
+	var stage := _play("Cảnh: làng quê\nLan đứng sẵn chỗ -30\nHùng đứng sẵn chỗ 30\nĐạo cụ: cuộn giấy ở Lan\nChờ: 1\nĐạo cụ: đưa ra cuộn giấy ở Lan\nChờ: 1\nĐạo cụ: thu về cuộn giấy ở Lan\nChờ: 1\nĐạo cụ: gảy cây đàn ở Hùng\nChờ: 5", 0.9)
+	var carried := _get_pieces(stage, &"prop.scroll")[0].carried
+	_check(carried.use_goal == 0.0, "carried until told otherwise")
+	for step: Array in [[1.9, 1.0], [2.9, 0.0]]:
+		while stage.time < step[0]:
+			stage.advance(STEP_SEC)
+		var pieces := _get_pieces(stage, &"prop.scroll")
+		_check(pieces.size() == 1 and pieces[0].carried == carried and carried.use_goal == step[1], "the same one, used %s" % step[1])
+	while stage.time < 3.9:
+		stage.advance(STEP_SEC)
+	var lute := _get_pieces(stage, &"prop.lute")
+	_check(lute.size() == 1 and lute[0].holder.actor.name == "Hùng" and lute[0].carried.use_goal == 1.0, "who plays what they did not have gets it")
+	stage.free()
+
+
+# Every hand on a prop is where the prop is, whatever else its holder has.
+func _test_holds() -> void:
+	const NEAR_ENOUGH: float = 1.0
+	for person: String in ["nữ, tay không", "nam, võ sĩ", "nam, mập, tay không", "bé gái", "nam, lính, thương", "ông lão, chống gậy"]:
+		var play := ScreenplayParser.parse("Nhân vật Na: %s\nCảnh: làng quê\nNa: Chào.\n" % person)
+		for id: StringName in PropCatalog.list_ids():
+			if not SideHold.has(id):
+				continue
+			for use: float in [0.0, 1.0]:
+				var motion := SideMotion.new(SideCasting.make_look(play.cast["Na"]))
+				motion.carried = SideCarried.new(id)
+				motion.carried.use_goal = use
+				for _step: int in 40:
+					motion.step(1.0 / 20)
+				var frame := motion.frame
+				_check(frame.held != null, "%s: %s is held" % [person, id])
+				_check((frame.held.hands[SideRig.NEAR] == null) == (person.contains("thương") or person.contains("gậy")), "%s: the hand with a weapon has nothing else" % person)
+				for side: int in 2:
+					var hand := frame.held.hands[side]
+					if hand == null or hand.weight < 1.0:
+						continue
+					var off := _get_miss(frame, side)
+					_check(off < NEAR_ENOUGH, "%s: hand %d is %.1f off %s, used %s" % [person, side, off, id, use])
+
+
+# How far a hand is from its place on the prop.
+func _get_miss(frame: SideFrame, side: int) -> float:
+	var palm := Vector3(frame.local[SideRig.HA + side].x, frame.local[SideRig.HA + side].y, frame.aside[SideRig.HA + side])
+	return palm.distance_to(frame.held.hands[side].at)
+
+
+func _start(id: StringName) -> SideMotion:
+	var play := ScreenplayParser.parse("Nhân vật Na: nữ, tay không\nCảnh: làng quê\nNa: Chào.\n")
+	var motion := SideMotion.new(SideCasting.make_look(play.cast["Na"]))
+	motion.carried = SideCarried.new(id)
+	for _step: int in 20:
+		motion.step(1.0 / 20)
+	return motion
+
+
+# Whoever points or wipes their tears has the other hand on the prop; who
+# only nods or is hit keeps it where it is.
+func _test_gestures() -> void:
+	const NEAR_ENOUGH: float = 1.0
+	const FARTHEST_STEP: float = 6.0
+	for id: StringName in [&"prop.scroll", &"prop.glass_vase", &"prop.mat", &"prop.lute"]:
+		for clip: StringName in [&"clip.point", &"clip.cry", &"clip.nod", &"clip.hit"]:
+			var motion := _start(id)
+			motion.play(clip)
+			for _step: int in 12:
+				motion.step(1.0 / 20)
+			var is_telling := clip == &"clip.point" or clip == &"clip.cry"
+			var side := SideRig.FAR if is_telling else SideRig.NEAR
+			var hand := motion.frame.held.hands[side]
+			_check(hand != null and hand.weight >= 1.0 and _get_miss(motion.frame, side) < NEAR_ENOUGH, "%s: hand %d has %s" % [clip, side, id])
+			if is_telling:
+				_check(_get_farthest_step(id, clip) < FARTHEST_STEP, "%s: %s goes over without a jump" % [clip, id])
+
+
+# How far the prop gets from one step to the next while `clip` lasts, as the
+# chest sees it.
+func _get_farthest_step(id: StringName, clip: StringName) -> float:
+	var motion := _start(id)
+	motion.play(clip)
+	var farthest := 0.0
+	var before := _get_from_neck(motion.frame)
+	for _step: int in 90:
+		motion.step(1.0 / 30)
+		var now := _get_from_neck(motion.frame)
+		farthest = maxf(farthest, now.distance_to(before))
+		before = now
+	return farthest
+
+
+func _get_from_neck(frame: SideFrame) -> Vector2:
+	return Vector2(frame.held.origin.x, frame.held.origin.y) - frame.local[SideRig.NECK]
+
+
+# What somebody has when they fall is on the ground, and in their hands
+# again when they are up.
+func _test_falls() -> void:
+	const ON_GROUND: float = 9.0
+	for id: StringName in [&"prop.scroll", &"prop.glass_vase", &"prop.mat", &"prop.brocade_coat"]:
+		var motion := _start(id)
+		motion.play(&"clip.fall")
+		for _step: int in 60:
+			motion.step(1.0 / 20)
+		var height := absf(motion.frame.to_ground(motion.frame.held.origin).y)
+		_check(motion.carried.is_loose() and height < ON_GROUND, "%s lies on the ground, %.1f" % [id, height])
+		motion.play(&"clip.rise")
+		for _step: int in 80:
+			motion.step(1.0 / 20)
+		_check(not motion.carried.is_loose() and _get_miss(motion.frame, SideRig.NEAR) < 1.0, "%s is picked up" % id)
 
 
 func _test_places() -> void:

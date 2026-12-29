@@ -128,12 +128,16 @@ belongs to, with a `delay` when it happens in the middle of a long line.
 {"prop": "prop.glass_vase", "way": "way.add", "on": "prop.altar", "x": 20},
 {"prop": "prop.wrapped_lute", "target": "Lan", "hold": "hold.back"},
 {"camera": "shot.prop", "prop": "prop.glass_vase"},
+{"prop": "prop.sealed_letter", "way": "way.use", "target": "Lan"},
 {"prop": "prop.glass_vase", "way": "way.away", "x": 20}
 ```
 
 - Without `way` the prop is put there. If the scene already has one, the
   nearest one moves: that is how a thing goes from hand to hand or from a hand
   to the ground. `way.add` puts one more, `way.away` takes it away.
+- `way.use` makes its `target` do with it what it is for: hold it out to
+  somebody, play the lute, hold the lamp up. `way.rest` goes back to carrying
+  it. Whoever does not have it yet gets it first.
 - `target` is who holds it; without a `target` it stands on the ground at `x`
   or `spot`, or `on` another prop, such as a vase on the altar. `hold` is
   `hold.hand`, `hold.hug` or `hold.back`; leave it out for the usual one.

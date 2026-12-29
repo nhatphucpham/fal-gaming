@@ -55,6 +55,10 @@ var carried: SideCarried
 ## Where a point of the figure's flat space is seen: func(point: Vector2,
 ## z: float) -> Vector2. The view from above has its own.
 var project: Callable
+## Towards the eye in that same space, but with y up.
+var eye: Vector3
+## Painted by AbovePainter.
+var is_above: bool = false
 
 var _shield: SideShieldShape
 
@@ -62,6 +66,7 @@ var _shield: SideShieldShape
 func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: SideLook, shown_face: SideFace, palette: SidePalette, plain: bool) -> void:
 	frame = shown
 	project = shown.project
+	eye = Vector3(shown.sine, 0.0, shown.cosine)
 	v = shown.pose.v
 	at = shown.at
 	depth = shown.depth

@@ -21,7 +21,7 @@ const USES: Dictionary[String, String] = {
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "angles": "steps[].angle of a camera step", "camera_moves": "steps[].move of a camera step", "effects": "steps[].effect",
 	"crowds": "steps[].people, with a crowd; any word of beasts too", "crowd_moves": "steps[].crowd",
 	"props": "steps[].prop, a thing put on the stage or carried; steps[].on, what it is put on; steps[].prop of a camera step with \"shot.prop\"",
-	"prop_ways": "steps[].way of a prop step; none: the prop is put there, or moves there if it is on the stage", "prop_holds": "steps[].hold of a prop step with a target",
+	"prop_ways": "steps[].way of a prop step; none: the prop is put there, or moves there if it is on the stage; way.use and way.rest need a target", "prop_holds": "steps[].hold of a prop step with a target",
 	"skills": "steps[].skill, with act \"act.skill\" or \"act.chant\"", "elements": "steps[].element, what the force of act \"act.palm\" or \"act.chant\" is made of; not together with a skill", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "levels": "steps[].level",
 	"transitions": "scenes[].transition", "beasts": "cast[].traits, alone: the character is an animal", "mounts": "cast[].traits of a rider, by the Vietnamese word only", "voices": "cast[].voice, steps[].voice",
 }
