@@ -222,6 +222,7 @@ func _test_moments(studio: StudioScreen) -> void:
 	var bow := studio.stage.timeline.cues[3]
 	studio.stage.seek(bow.get_end() - 0.1)
 	studio.put_actor("Lan", -90.0)
+	studio._settle()
 	_check(studio._outline.find_at(studio.stage.time) == 0 and studio.stage.get_actor_x("Lan") == -90.0, "a shorter walk stays in its scene")
 	_check(studio.stage._audio._music_id == &"music_tense", "with the music from before the first scene")
 	studio.step_scene(1)
@@ -231,6 +232,7 @@ func _test_moments(studio: StudioScreen) -> void:
 	await process_frame
 	studio.go_to_scene(studio._outline.scenes[0].line)
 	studio.put_actor("Lan", 20.0)
+	studio._settle()
 	_check(studio.stage._cast["Lan"].puppet.modulate.a > 0.9 or studio.stage._cast["Lan"].modulate.a > 0.9, "one who appears later is seen where put")
 	studio.add_script(CAST + "Lan đứng sẵn bên trái\nLan đi tới bên phải")
 	await process_frame

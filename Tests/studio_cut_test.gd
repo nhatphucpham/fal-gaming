@@ -35,6 +35,7 @@ func _initialize() -> void:
 	_test_scenes()
 	_test_anything_goes()
 	await _test_hands()
+	await _test_long_scene()
 	DirAccess.remove_absolute(LAYOUT_PATH)
 	for file_name: String in DirAccess.get_files_at(TEST_DIR):
 		DirAccess.remove_absolute(TEST_DIR.path_join(file_name))
@@ -47,6 +48,42 @@ func _check(condition: bool, what: String) -> void:
 	if not condition:
 		_failures += 1
 		printerr("FAIL: %s" % what)
+
+
+# Late in a scene that takes long to perform, everything goes on at once.
+func _test_long_scene() -> void:
+	var studio := StudioScreen.new()
+	studio.size = Vector2(1280, 720)
+	root.add_child(studio)
+	var film := CAST + "Cảnh: rừng trúc\nLan đứng sẵn chỗ -30\nHùng đứng sẵn chỗ 30\n" + "Lan cúi chào\nHùng cười\nChờ: 20\n".repeat(20)
+	studio.add_script(film)
+	await process_frame
+	var late := studio.stage.timeline.total_seconds - 5.0
+	studio.look_at_time(late)
+	_check(studio.is_looking() and studio.get_moment() == late, "a late moment is looked for")
+	var sound := LibraryItem.make_step("", "Âm thanh: gió", &"sound", Color.WHITE)
+	studio.add_item(sound)
+	_check(studio.source.count("Âm thanh: gió") == 1 and studio.is_looking() and studio._picture._is_held, "a step is added without waiting for the picture")
+	_check(is_equal_approx(studio.get_moment(), late), "at the moment asked for: %f" % studio.get_moment())
+	studio.add_item(sound)
+	studio.put_actor("Hùng", 50.0)
+	_check(studio.source.count("Âm thanh: gió") == 2 and studio.source.contains("chỗ 50") and studio._undo.size() == 3 and studio.is_looking(), "nor do the next ones: %s" % studio.source.right(80))
+	studio._choose_actor("Hùng")
+	_check(studio._actor == "Hùng" and studio._inspector._title.text == "Hùng", "somebody can be chosen meanwhile")
+	studio.undo()
+	studio.undo()
+	studio.toggle_play()
+	_check(studio.is_looking() and not studio.stage.is_playing and studio.source.count("Âm thanh: gió") == 1, "and undone, and played")
+	while studio.is_looking():
+		await process_frame
+	_check(studio.stage.is_playing and absf(studio.stage.time - late) < 0.3 and not studio._picture._is_held, "it plays from there once the picture is there: %s" % [[studio.stage.is_playing, studio.stage.time - late, studio._picture._is_held, studio._plays_after_look]])
+	studio.toggle_play()
+	studio.put_actor("Hùng", 45.0)
+	studio._hands._press(Vector2(-10, -10))
+	_check(not studio.is_looking() and studio.stage.get_actor_x("Hùng") == 45.0, "a hand on the picture finds everybody in their place")
+	studio._hands.let_go()
+	studio.queue_free()
+	await process_frame
 
 
 func _plan(play: Screenplay) -> StageTimeline:

@@ -141,6 +141,12 @@ func take_motion(_motion: SideMotion) -> void:
 	pass
 
 
+## On its way to a later moment, with nobody looking: see
+## SideMotion.is_hurried.
+func set_hurried(_is_on: bool) -> void:
+	pass
+
+
 func get_rider_motion() -> SideMotion:
 	return null
 

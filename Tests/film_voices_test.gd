@@ -181,7 +181,9 @@ func _test_studio() -> void:
 	service.answer("Câu ba.", 9.0)
 	_check(studio._has_late_voices and cues[6].seconds < 5.0, "a line before the moment shown waits")
 	studio.toggle_play()
-	_check(not studio._has_late_voices and cues[6].seconds > 9.0 and absf(studio.stage.time - cues[7].start - 0.2) < 0.06, "until the film goes on, from the same moment: %f" % (studio.stage.time - cues[7].start))
+	while studio.is_looking():
+		await process_frame
+	_check(not studio._has_late_voices and studio.stage.is_playing and cues[6].seconds > 9.0 and absf(studio.stage.time - cues[7].start - 0.2) < 0.2, "until the film goes on, from the same moment: %f" % (studio.stage.time - cues[7].start))
 	studio.toggle_play()
 	# Nothing moves under a hand.
 	var plan := studio.stage.timeline

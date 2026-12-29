@@ -83,13 +83,17 @@ func show_nothing() -> void:
 	_actor_rows.visible = false
 
 
-## `present`: what they do at the moment shown, null for standing.
+## `present`: what they do at the moment shown, null for standing; `x` is NAN
+## as long as it is not known where they are.
 func show_actor(actor: ScreenplayActor, present: ScreenplayCue, x: float) -> void:
 	_begin(actor.name, "actor %s" % actor.name)
 	_actor_rows.visible = true
+	if is_nan(x) and _actor_name != actor.name:
+		_spot.text = ""
 	_actor_name = actor.name
 	_actions.show_actor(actor, present)
-	show_place(x)
+	if not is_nan(x):
+		show_place(x)
 
 
 ## Where the character stands while they are moved.

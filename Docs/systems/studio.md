@@ -122,6 +122,13 @@ plays, writes and hands out films. It performs nothing itself (see
   Going on within a scene performs only what lies between, going back performs
   the scene again up to there, a little each frame (`StageView.start_seek`,
   `go_on_seeking`); until then the last picture stays (`StagePicture.hold`).
+- A change of the script (a step added, moved or removed, somebody placed or
+  turned, undo, redo) is shown the same way: the script, the timeline and the
+  panels change at once, the picture follows. The next change, or play, does
+  not wait for it. While `StudioFilm.is_looking()`, `stage.time` is only on
+  its way: the moment worked on is `get_moment()`. Whatever needs people in
+  their places (a hand on the picture, a character added, the export page)
+  calls `_settle()` first, which does wait; nothing else should.
 - The magnifiers, Ctrl and the wheel, or two fingers zoom, from the whole film
   to 200 px a second. The wheel, an empty place or the bar below move the view.
 - A tap on a step chooses it and goes there; Delete removes it.
@@ -291,6 +298,7 @@ the page of characters, and what is kept where.
 - The library's pictures need a renderer; headless there are none.
 - A touch screen shows no hint for an icon.
 - Sounds, camera moves, title cards and lines have no length to drag.
-- A character put somewhere late in a very long scene appears after a short
-  wait: the scene is performed again up to there.
+- A change late in a very long scene is seen after a short wait: the scene is
+  performed again up to there. Nothing else waits, but touching the picture
+  before then does. Scenes with riders and climbs take the longest.
 - The window opens 1280 x 720 on a computer.

@@ -65,17 +65,19 @@ func _init() -> void:
 func _parse(source: String) -> Screenplay:
 	var lines := source.replace("\r", "").replace("：", ":").split("\n")
 	# The cast first, so an actor may be used above its "Nhân vật" line.
-	for is_casting: bool in [true, false]:
-		for index: int in lines.size():
-			_line = index + 1
-			var text := lines[index].replace("\u00a0", " ").strip_edges()
-			if text == "" or text.begins_with(COMMENT_MARK):
-				continue
-			if _is_cast_line(text) == is_casting:
-				if is_casting:
-					_read_actor(text)
-				else:
-					_read_line(text)
+	var others: Dictionary[int, String] = {}
+	for index: int in lines.size():
+		_line = index + 1
+		var text := lines[index].replace("\u00a0", " ").strip_edges()
+		if text == "" or text.begins_with(COMMENT_MARK):
+			continue
+		if _is_cast_line(text):
+			_read_actor(text)
+		else:
+			others[_line] = text
+	for number: int in others:
+		_line = number
+		_read_line(others[number])
 	if _play.cues.is_empty() and _play.problems.is_empty():
 		_play.problems.append("Kịch bản chưa có dòng nào để diễn.")
 		_play.problem_lines.append(0)
@@ -83,7 +85,7 @@ func _parse(source: String) -> Screenplay:
 
 
 func _is_cast_line(text: String) -> bool:
-	return _words.match_start(_words.commands, text).get("id", &"") == &"command.actor" and text.contains(":")
+	return text.contains(":") and _words.match_start(_words.commands, text).get("id", &"") == &"command.actor"
 
 
 func _read_line(raw: String) -> void:
