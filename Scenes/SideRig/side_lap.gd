@@ -93,9 +93,13 @@ static func _find_place(frame: SideFrame) -> Place:
 	return Place.OVER_SASH if highest < frame.at[SideRig.WAIST].y + UP else Place.UNDER_SASH
 
 
-## Bent far down, the chest is before the sash as well.
+## Bent far down, the chest is before the sash as well. Between a chest and
+## trousers of another colour it is missed sooner than on one long coat.
 func hides_sash() -> bool:
-	return place == Place.BEHIND
+	const ON_COAT: float = 10.0
+	const ON_TROUSERS: float = 3.0
+	var at := _above.s.frame.at
+	return place == Place.BEHIND and at[SideRig.WAIST].y - at[SideRig.NECK].y < (ON_COAT if AboveDress.new(_above).is_skirted() else ON_TROUSERS)
 
 
 ## Paints it if this is its place in the order of the whole figure.
