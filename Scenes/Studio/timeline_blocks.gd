@@ -21,7 +21,7 @@ class Block:
 	var rect: Rect2
 	## What it says, without what its track already tells.
 	var label: String
-	## When a piece of music is over; for others the end of the step.
+	## When a loop is over; for others the end of the step.
 	var end: float
 
 
@@ -35,12 +35,12 @@ func lay_out(plan: StageTimeline, lines: PackedStringArray, tracks: Array, px_pe
 		var row: Array[Block] = []
 		for cue: ScreenplayCue in plan.cues:
 			# "Nhạc: tắt" is seen as the end of the music before.
-			if not tracks[track].has(cue.kind) or cue.kind == ScreenplayCue.MUSIC and cue.id == &"":
+			if not tracks[track].has(cue.kind) or cue.is_loop() and cue.id == &"":
 				continue
 			var block := Block.new()
 			block.cue = cue
 			block.track = track
-			block.end = find_music_end(plan, cue) if cue.kind == ScreenplayCue.MUSIC else cue.get_end()
+			block.end = find_loop_end(plan, cue) if cue.is_loop() else cue.get_end()
 			block.label = _make_label(cue, lines)
 			block.rect = Rect2(cue.start * px_per_sec, tops[track] + INSET, maxf(MIN_PX, (block.end - cue.start) * px_per_sec - 2.0), height - INSET * 2.0)
 			row.append(block)
@@ -92,9 +92,10 @@ static func make_new(cue: ScreenplayCue, tracks: Array, px_per_sec: float, tops:
 	return null
 
 
-static func find_music_end(plan: StageTimeline, music: ScreenplayCue) -> float:
+## When music or the sound of a place gives way to the next.
+static func find_loop_end(plan: StageTimeline, loop: ScreenplayCue) -> float:
 	for cue: ScreenplayCue in plan.cues:
-		if cue.kind == ScreenplayCue.MUSIC and cue.line_number > music.line_number:
+		if cue.kind == loop.kind and cue.line_number > loop.line_number:
 			return cue.start
 	return plan.story_end
 

@@ -17,6 +17,7 @@ func _enter_tree() -> void:
 	TranslationServer.set_locale(LOCALE)
 	# Before the first film, which may use them.
 	PropPackShelf.load_all()
+	OwnSounds.load_all()
 
 
 func _ready() -> void:

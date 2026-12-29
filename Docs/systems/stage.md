@@ -251,7 +251,9 @@ the studio or filmed to an MP4. It decides nothing about a story.
   step lost (`goes_on`, `came_on`). A scene with one repeats its backdrop.
 - `phông xanh`, `phông trắng` and `phông đen` are plain grounds without
   light, shade or scenery, to cut characters out in a video editor.
-- Music goes down under a voice (bus `Voice`).
+- Music goes down under a voice (bus `Voice`), the sound of a place half as
+  far (`StageAudio.DUCK_DB`). Both go on where they were after a pause or a
+  jump, and fade out with the ending.
 - A stopped stage redraws nothing and releases the full frame rate.
 
 ### Intro and outro
@@ -265,9 +267,15 @@ loudness a film ends up with. In a frame of another shape it has black bars.
 
 `StageClip` steps Godot's own video player by the stage's clock, so a film
 made slowly has each picture once. Godot plays only Ogg Theora, and a jump
-decodes from the picture before that is whole (every 64th).
+decodes from the picture before that is whole (every 16th).
 
-The Android and web presets leave `Assets/Clips/` out, about 42 MB; there a
+A clip may have a video for each shape of film (`intro_falevon_wide.ogv`,
+`_tall`, `_square`, after the ends of the `ratio.` ids) and one sound for all.
+`StageClip.find_video` takes the one of the film's shape, else the one without
+a shape. `intro.falevon` and `outro.falevon` name no story and no chapter, so
+they fit every film; `intro.tenth_house_1` and its outro are chapter 1's.
+
+The Android and web presets leave `Assets/Clips/` out, about 113 MB; there a
 film starts with its first scene and ends with its last.
 
 ### Sitting down
@@ -320,12 +328,16 @@ graphics card (`StagePicture`), for smooth outlines; `--oversampling 1` is about
 
 - An intro or outro: a word and an id like `intro.my_story_1` in the
   vocabulary's `intros` or `outros`, and `Assets/Clips/intro_my_story_1.ogv`
-  and `.ogg`, from an MP4 of 30 pictures a second at -16 LUFS:
+  (or `_wide`, `_tall`, `_square` before `.ogv`, all of one length) and
+  `.ogg`, from an MP4 of 30 pictures a second at -16 LUFS:
 
   ```bash
-  ffmpeg -i in.mp4 -an -c:v libtheora -q:v 8 -g 64 intro_my_story_1.ogv
+  ffmpeg -i in.mp4 -an -c:v libtheora -q:v 7 -g 16 intro_my_story_1.ogv
   ffmpeg -i in.mp4 -vn -af volume=-1.5dB -c:a libvorbis -q:a 7 intro_my_story_1.ogg
   ```
+
+  Below quality 7 dark colours come out wrong. Whole pictures more seldom than
+  every 16th make the file no smaller.
 | New | Where |
 | --- | --- |
 | Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
@@ -359,7 +371,6 @@ blow or a new scene does to an angle.
 
 ## Known limits
 
-- Pausing starts the music over; the voice goes on where it was.
 - Modern clothes are cut for grown women and slender men; the parser says so
   when anyone else is given them (`ScreenplayDresses.find_problem`).
 - The first time a crowd appears or runs while the film plays, its pictures are

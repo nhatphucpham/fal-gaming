@@ -469,7 +469,7 @@ func _goes_on(cue: ScreenplayCue) -> bool:
 		if not other.is_with_previous:
 			if is_next or other.kind == ScreenplayCue.SCENE:
 				return false
-			is_next = not (other.kind in [ScreenplayCue.CAMERA, ScreenplayCue.MUSIC, ScreenplayCue.SOUND] and other.asked_seconds <= 0.0)
+			is_next = not (other.kind in [ScreenplayCue.CAMERA, ScreenplayCue.MUSIC, ScreenplayCue.AMBIENCE, ScreenplayCue.SOUND] and other.asked_seconds <= 0.0)
 		if is_next and _is_same_travel(other, cue):
 			return true
 	return false

@@ -164,6 +164,9 @@ static func _add_text_box() -> void:
 	for state: StringName in [&"normal", &"read_only"]:
 		_theme.set_stylebox(state, &"LineEdit", make_box(GROUND, RADIUS, 14, 6))
 	_theme.set_stylebox(&"focus", &"LineEdit", StyleBoxEmpty.new())
+	# On a page, which has the colour a field has on a panel.
+	_theme.set_type_variation(&"SheetField", &"LineEdit")
+	_theme.set_stylebox(&"normal", &"SheetField", make_box(PANEL, RADIUS, 14, 6))
 	_theme.set_color(&"font_color", &"LineEdit", TEXT)
 	_theme.set_color(&"font_placeholder_color", &"LineEdit", TEXT_DIM)
 	_theme.set_color(&"caret_color", &"LineEdit", TEXT)
