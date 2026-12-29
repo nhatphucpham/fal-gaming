@@ -81,7 +81,8 @@ TOOLS = {
         "film", "Export a film as MP4",
         "Starts making the video (MP4 with voices, music and sounds) of a saved screenplay on this computer, and answers at once. It takes about as long "
         "as the film or longer: follow it with check_export. One film at a time. Tall, wide 16:9 or square comes from the screenplay's own frame.",
-        {"name": NAME, "size": {"type": "integer", "enum": FILM_SIZES, "description": "Pixels of the shorter side; 1080 when left out, 2160 is 4K, 360 for a quick look"}},
+        {"name": NAME, "size": {"type": "integer", "enum": FILM_SIZES, "description": "Pixels of the shorter side; 1080 when left out, 2160 is 4K, 360 for a quick look"},
+         "studio_voices": {"type": "boolean", "description": "Have ElevenLabs read the lines of \"-emotions\" voices, which costs credits. Only when the user has approved the final words and asked for it; otherwise other voices stand in for them"}},
         ["name"], read_only=False,
     ),
     "check_export": tool(None, "Progress of the export", "How far the film is: waits up to %d seconds for its end, then gives the percentage or the file's path. Call it again until the state is done, failed or cancelled." % EXPORT_WAIT_SEC),
@@ -157,7 +158,7 @@ class Exports:
         if "error" in found or found.get("problems"):
             return {"error": "The screenplay is not ready to film.", **found}
         try:
-            self.job = FilmJob(godot, PROJECT, found.pop("text"), size, self.folder)
+            self.job = FilmJob(godot, PROJECT, found.pop("text"), size, self.folder, arguments.get("studio_voices") is True)
         except OSError as error:
             raise EngineError("Could not run Godot: %s" % error)
         return {**self.job.answer, **found}

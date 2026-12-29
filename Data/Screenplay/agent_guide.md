@@ -42,6 +42,16 @@ such as `scenes[0].steps[2]`.
   Vietnamese: `tóc <style> <colour>` (hair), `mũ <kind>` (hat), `áo <colour>`
   (clothes), `da <colour>` (skin), `mắt <colour>` (eyes). A `voice` is a name
   from the list, and a tone may follow it: `Mai Anh trầm`.
+  Voices ending in `-emotions` are ElevenLabs voices and cost credits for
+  every character: `Thảo Vy-emotions` (woman, 25, southern), `Gia Huy-emotions`
+  (man, 32, northern), `Thu Hà-emotions` (woman, 48, northern), `Ông
+  Tư-emotions` (man, 75, southern), `Bà Thơm-emotions` (woman, 72, northern).
+  Use them only when the user asks, for short lines with real feeling, never
+  for the narrator. A line's `mood` tells them how; or put one tag before the
+  words, such as `[whispers] Ai đấy?`: `[whispers]`, `[excited]`, `[sad]`,
+  `[angry]`, `[crying]`, `[sarcastic]`, `[laughs]`, `[sighs]`. Other voices
+  read these lines until the user has them bought; after that, changing even
+  a comma or the mood costs the whole line again.
   Costumes are words of `builds`, such as `áo dài truyền thống`, `hán phục`,
   `áo vest` or `đồng phục học sinh`; `áo <colour>` beside one dyes it. `áo tứ
   thân`, `áo nhật bình` and `váy liền` are for women, `váy ngắn` and

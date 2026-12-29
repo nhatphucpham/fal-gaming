@@ -131,7 +131,8 @@ hides the sample of the same name.
 | `Screenplay.problem_lines` | member | The line of each problem |
 | `ScreenplayWriter.write_cue(cue, original)`, `write_actor(actor, original)` | static methods | A line that reads back the same |
 | `ScreenplayDraft.new(source)` | class | `scenes`, `problems`, `add_line`, `set_line`, `move_step`, `move_scene`, `copy_scene`, `set_actor` (renames everywhere), `undo`, signal `changed` |
-| `ScreenplayCasting.gather(screenplay, service, on_progress := Callable()) -> Dictionary` | static coroutine | Cue to `AudioStream`; a line that cannot be voiced is missing. `on_progress(done, count)` is told while it waits |
+| `ScreenplayCasting.pick_request(cue, service, buys := false)`, `list_unbought(screenplay, service)`, `count_characters(requests)` | static methods | An ElevenLabs line ([Voice](voice.md)) as it is when bought or to be bought, else read by its stand-in; those still to buy, and what they cost |
+| `ScreenplayCasting.gather(screenplay, service, on_progress := Callable(), buys := false) -> Dictionary` | static coroutine | Cue to `AudioStream`; a line that cannot be voiced is missing. `on_progress(done, count)` is told while it waits |
 | `ScreenplayShelf.list_files/read/save/make_new_name` | static methods | The scripts on this device |
 
 ## How to extend
@@ -147,7 +148,9 @@ hides the sample of the same name.
 - A command: an id in `commands` and a handler in `ScreenplayParser._commands`.
 - A voice of the service: its name in `voices`, exactly as `GET /v1/voices`
   gives it, ending included (`Thảo Vy-emotions`): the service refuses a line in
-  a voice it does not know. Any other name may be written by hand.
+  a voice it does not know. Any other name may be written by hand. An
+  ElevenLabs voice also needs a stand-in in `ScreenplayVoices.STAND_INS`
+  (`Tests/film_voices_test.gd` fails until it has one).
 - Baked voices of a sample (needed on the web, which cannot reach the
   service): copy the line's file from `user://voice_cache/` to
   `Assets/Voice/` and import it with `compress/mode=0`, so that the mouth

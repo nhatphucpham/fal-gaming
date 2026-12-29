@@ -137,7 +137,7 @@ Any other client, such as Claude Desktop (`claude_desktop_config.json`):
 | `check_screenplay` | Problems, or the length and the scenes' starts |
 | `list_screenplays`, `read_screenplay` | The studio's scripts on this computer |
 | `save_screenplay` | Saves a script without problems for the studio to show; an existing one only with `overwrite` |
-| `export_film` | Starts the video of a saved script, `size` 1080 (default), 2160 (4K), 1440, 720 or 360, and answers at once |
+| `export_film` | Starts the video of a saved script, `size` 1080 (default), 2160 (4K), 1440, 720 or 360, and answers at once; with `studio_voices` ElevenLabs reads its lines, which costs credits |
 | `check_export` | Waits up to 20 s for the end, then `state` and `percent`, or the file's `path` |
 | `cancel_export` | Stops the video and removes the unfinished file |
 
@@ -145,7 +145,8 @@ A film is made as "Xuất phim" makes it ([Film export](film_export.md)) and
 lands in the same folder, `Falemag` among the person's videos, or in the one
 given with `--films`. It takes longer than a client waits for an answer, hence
 the three tools. One film at a time. `lines_without_voice` counts the lines no
-voice was found for.
+voice was found for, `elevenlabs_lines_read_by_stand_ins` those of ElevenLabs
+voices nobody has bought ([Voice](voice.md)).
 
 Resources: `falemag://guide`, `falemag://catalog`, `falemag://schema`.
 

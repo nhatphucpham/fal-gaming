@@ -120,6 +120,30 @@ set: a tag next to one is treated as if it were next to a letter
 but line breaks are kept (without spaces around them), since a caption may
 have several lines.
 
+**ElevenLabs voices.** Voices whose name ends in `-emotions` are read by
+ElevenLabs and cost credits, about one per character, tags and spaces
+included; the month has 40,000. They follow rules of their own:
+
+- Nothing is bought by itself. `get_line`, `play` and `prefetch` give a kept
+  line or `not_bought`; only `buy_line` asks for one, after the person said so.
+  The studio does so on "Xuất phim" alone, the tools with `--studio-voices`.
+- They need a second key, sent as `X-VieNeu-Studio` with these lines only. It
+  comes from the environment variable `VIENEU_STUDIO_KEY` alone and is never
+  saved, shown or logged. Do not add a page to type it in, and do not put it
+  in a web build.
+- One line at a time, after all others, with 180 s to answer. After any
+  failure but 400 (that line only) and 429 (waits for `Retry-After`) the rest
+  are dropped and nothing more is bought until `resume_buying()`: a new try may
+  cost again. The other voices go on.
+- The service keeps what it read: the same words, tags and voice cost nothing
+  again, and neither does another speed, pitch or volume.
+- Never use this audio as a sample for `POST /v1/voices` or to train a voice.
+
+They understand `[whispers]`, `[excited]`, `[sad]`, `[angry]`, `[crying]`,
+`[sarcastic]`, `[laughs]` and `[sighs]` before the words, which
+`display_text` hides too. `VoiceTags.fit_words` takes out or translates the
+cues that whoever reads the words does not know.
+
 **Bundled lines.** A file at `res://Assets/Voice/<key>.wav` is used before
 the cache and the network, so shipped lines work offline and on the web.
 
@@ -130,6 +154,12 @@ the cache and the network, so shipped lines work offline and on the web.
 | `get_line(text, voice := "", style: VoiceStyle = null) -> VoiceLine` | method | Requests a line. Already done when it is bundled or cached (a cache hit reads the file synchronously) or when no voice can be had now. |
 | `play(player: AudioStreamPlayer, text, voice := "", style: VoiceStyle = null) -> bool` | method (await) | Gets the line and plays it; false when there is no voice. |
 | `get_kept_line(text, voice := "", style: VoiceStyle = null) -> AudioStreamWAV` | method | The audio of a bundled or cached line; null for any other, which is not requested. |
+| `buy_line(text, voice := "", style: VoiceStyle = null) -> VoiceLine` | method | The same as `get_line` for an ElevenLabs voice, and costs credits. |
+| `resume_buying()`, `cancel_buying()`, `get_studio_problem() -> String`, `get_studio_message() -> String` | methods | Buy again after a refusal; drop the lines not asked for yet; why nothing can be bought, and what the service said. |
+| `fetch_studio_usage() -> Dictionary[String, int]` | method (await) | `characters` used this month and the `limit`; empty when unknown. |
+| `is_kept(text, voice := "", style: VoiceStyle = null) -> bool` | method | Whether a line is bundled or cached. |
+| `VoiceRequest`: `text`, `voice`, `style`, `is_studio()` | `RefCounted` | What to ask for. |
+| `VoiceTags.is_studio_voice(voice)`, `is_studio_line(text, voice)`, `fit_words(text, voice, rename)` | static | See **ElevenLabs voices**. |
 | `prefetch(texts: Array[String], voice := "", style: VoiceStyle = null)` | method | Fetches lines in the background, behind every spoken line. |
 | `cache_key(text, voice := "", style: VoiceStyle = null) -> String` | method | The cache file name of a line. |
 | `VoiceService.normalize(text) -> String`, `VoiceService.display_text(text) -> String` | static | The text as it is sent; the text as it is shown (tags removed). |
@@ -166,6 +196,8 @@ $Caption.text = VoiceService.display_text("[thở dài] Đứng lại!")  # "Đ�
 | `unauthorized` | 401/403: the key was refused. | Voice is off until `load_config()`. |
 | `offline` | Connection failure or 502/503/504. | The service goes offline: queued lines fail, and new lines fail at once until the retry time (15 s, doubling up to 5 min). A stale failure (see **Going offline**) fails this line only. |
 | `timeout` | No answer within `request_timeout`. | This line only; the online state does not change. |
+| `not_bought`, `no_studio_key`, `cancelled` | An ElevenLabs line nobody bought; no `VIENEU_STUDIO_KEY`; given up before it was asked for. | This line. |
+| `studio_unauthorized` (401), `studio_limit` (402), `studio_failed` (502, 500), `studio_off` (503), `studio_lost` (504, timeout, no connection) | The service refused an ElevenLabs line. | No more are bought until `resume_buying()`. |
 | `http_<code>` | Any other answer, such as 400 (unknown voice, also in a tag), 429 (busy; a prefetch first retries, see **Busy server**) or 500. | This line only; the service counts as online. |
 
 **Requests.** At most `max_parallel` requests run at once. They are polled
@@ -249,7 +281,8 @@ style values that are NaN or infinite, `display_text` (several keys in one
 tag, number pairs before or after a voice name, a voice name with spaces
 and Vietnamese letters, a tag between two words, closing punctuation and
 quotes, a tag at the start or after an opening character, straight quotes,
-line breaks, a tag alone on its line, whitespace inside a tag, no-break
+line breaks, ElevenLabs lines (never bought by `get_line`, one at a time, the
+key on them only, each refusal stopping the rest), a tag alone on its line, whitespace inside a tag, no-break
 spaces, near-miss tags and other brackets kept), cache key (a null or
 default style matching the key computed the pre-style way, styles and tags
 in the key), caching and prefetch, request shape with and without a style,
@@ -275,6 +308,8 @@ godot --headless --path . --script res://Tests/voice_test.gd
 
 ## Known limits
 
+- **Not checked against the real service:** ElevenLabs lines, for want of a
+  studio key (2026-12-30).
 - **Checked against the real service (2026-11-14).** A short line (1 to 2 s
   of audio) comes back in about 2 s; an 18 s paragraph took 11 s, so keep
   lines short or prefetch them. Eight requests at once were all served, the

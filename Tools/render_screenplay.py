@@ -5,7 +5,8 @@
 
 Three steps: Godot lists the voice lines the script needs; the ones not in
 the voice cache yet are fetched from the TTS service (key in FALEMAG_TTS_KEY,
-never printed); Godot plays the script in Movie Maker mode and ffmpeg encodes
+never printed). ElevenLabs lines cost credits: a stand-in reads them unless
+--studio-voices is given, which needs VIENEU_STUDIO_KEY too. Then Godot plays the script in Movie Maker mode and ffmpeg encodes
 it. Needs `godot` and `ffmpeg` on the PATH (or --godot, --ffmpeg); without a
 screen (Linux server) also `xvfb-run`. See Docs/systems/stage.md.
 """
@@ -27,6 +28,7 @@ OVERRIDE = os.path.join(PROJECT, "override.cfg")
 SCENE = "res://Scenes/Stage/stage_movie.tscn"
 ATTEMPTS = 5
 LIST_TIMEOUT_SEC = 120
+STUDIO_TIMEOUT_SEC = 180
 
 
 def wav_bytes(pcm, rate):
@@ -34,6 +36,25 @@ def wav_bytes(pcm, rate):
     header = b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt "
     header += struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
     return header + b"data" + struct.pack("<I", len(pcm)) + pcm
+
+
+def fetch_studio(base_url, key, studio_key, body):
+    """An ElevenLabs line. Asked for again only when the service was busy: anything else may cost again."""
+    request = urllib.request.Request(
+        base_url.rstrip("/") + "/v1/audio/speech",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + key, "X-VieNeu-Studio": studio_key, "User-Agent": "falemag-render"},
+    )
+    for attempt in range(ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=STUDIO_TIMEOUT_SEC) as answer:
+                return answer.read()
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or attempt == ATTEMPTS - 1:
+                sys.exit("ElevenLabs line refused (%d): %s" % (error.code, error.read().decode("utf-8", "replace")[:300]))
+            time.sleep(float(error.headers.get("Retry-After") or 2 ** attempt))
+        except OSError as error:
+            sys.exit("ElevenLabs line lost (%s). Wait a minute, then run this again: lines already read cost nothing more." % error)
 
 
 def fetch(base_url, key, body):
@@ -56,10 +77,10 @@ def fetch(base_url, key, body):
             time.sleep(2 ** attempt)
 
 
-def list_voices(godot, script, folder):
+def list_voices(godot, script, folder, studio_voices):
     listing = os.path.join(folder, "voices.json")
     result = subprocess.run(
-        [godot, "--headless", "--path", PROJECT, SCENE, "--", script, "--list-voices", listing],
+        [godot, "--headless", "--path", PROJECT, SCENE, "--", script, "--list-voices", listing] + (["--studio-voices"] if studio_voices else []),
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=LIST_TIMEOUT_SEC,
     )
     if result.returncode != 0 or not os.path.exists(listing):
@@ -75,16 +96,21 @@ def fetch_missing(plan):
     for line in plan["voices"]:
         name = line["key"] + ".wav"
         if not any(os.path.exists(os.path.join(plan[where], name)) for where in ("cache_dir", "bundled_dir")):
-            missing[name] = line["body"]
+            missing[name] = line
     if not missing:
         return
     key = os.environ.get("FALEMAG_TTS_KEY", "").strip()
     if not key:
         print("No FALEMAG_TTS_KEY: %d lines will have subtitles only" % len(missing))
         return
-    for index, (name, body) in enumerate(missing.items(), 1):
+    studio_key = os.environ.get("VIENEU_STUDIO_KEY", "").strip()
+    if not studio_key and any(line["is_studio"] for line in missing.values()):
+        sys.exit("VIENEU_STUDIO_KEY is not set")
+    # Those that cost come last, when the others are known to work.
+    for index, (name, line) in enumerate(sorted(missing.items(), key=lambda item: item[1]["is_studio"]), 1):
+        body = line["body"]
         print("Voice %d/%d: %s" % (index, len(missing), body["input"][:60]), flush=True)
-        pcm = fetch(plan["base_url"], key, body)
+        pcm = fetch_studio(plan["base_url"], key, studio_key, body) if line["is_studio"] else fetch(plan["base_url"], key, body)
         with open(os.path.join(plan["cache_dir"], name), "wb") as file:
             file.write(wav_bytes(pcm, plan["sample_rate"]))
 
@@ -139,6 +165,7 @@ def main():
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--crf", type=int, default=12, help="H.264 quality, lower is better")
     parser.add_argument("--oversampling", type=int, choices=(1, 2), default=2, help="draw this many times larger, for smooth outlines; 1 for a quick look")
+    parser.add_argument("--studio-voices", action="store_true", help="have ElevenLabs voices read their lines, which costs credits")
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     parser.add_argument("--ffmpeg", default="ffmpeg")
     args = parser.parse_args()
@@ -147,7 +174,7 @@ def main():
             sys.exit("Not found: %s" % tool)
     script = os.path.abspath(args.screenplay)
     with tempfile.TemporaryDirectory() as folder:
-        plan = list_voices(args.godot, script, folder)
+        plan = list_voices(args.godot, script, folder, args.studio_voices)
         fetch_missing(plan)
         film(args, plan, script, folder)
     print("Wrote %s" % args.output)
