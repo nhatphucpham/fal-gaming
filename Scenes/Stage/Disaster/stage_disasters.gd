@@ -20,6 +20,7 @@ static var table: Dictionary[StringName, Array] = {
 	&"fx.forest_fire": [DisasterForestFire, 10.0, 3.0, true, [[&"fire_crackle", 0.0, 3.4, 12, &"level.normal"], [&"fire_whoosh", 0.6, 4.2, 4, &"level.soft"]]],
 	&"fx.earthquake": [DisasterQuake, 7.0, 4.0, false, [[&"earth_rumble", 0.0, 3.2, 2, &"level.normal"], [&"boom", 2.6, 1.4, 2, &"level.soft"]]],
 	&"fx.landslide": [DisasterLandslide, 7.0, 6.0, true, [[&"earth_rumble", 0.0, 2.8, 3, &"level.normal"], [&"boom", 1.9, 1.3, 3, &"level.soft"]]],
+	&"fx.roots": [DisasterRoots, 9.0, 5.0, false, [[&"earth_rumble", 0.0, 3.0, 3, &"level.normal"], [&"boom", 0.7, 1.7, 4, &"level.soft"]]],
 	&"fx.tide": [DisasterWater, 12.0, 3.0, true, [[&"wave_wash", 0.0, 4.2, 8, &"level.normal"]]],
 	&"fx.flood": [DisasterWater, 9.0, 3.0, true, [[&"water_roar", 0.0, 3.6, 9, &"level.normal"]]],
 	&"fx.tsunami": [DisasterWater, 10.0, 9.5, true, [[&"earth_rumble", 0.0, 3.0, 2, &"level.soft"], [&"water_roar", 2.5, 3.0, 4, &"level.normal"], [&"wave_crash", 6.0, 9.0, 1, &"level.loud"]]],
@@ -62,6 +63,13 @@ static func get_cue_sec(effect_id: StringName, asked: float) -> float:
 	return minf(usual, asked) if asked > 0.0 else usual
 
 
+## Seconds until the last of the crowd is dead; 0 for one that kills nobody.
+static func get_doom_sec(cue: ScreenplayCue) -> float:
+	if table[cue.id][0] != DisasterRoots:
+		return 0.0
+	return DisasterRoots.LAST * (cue.asked_seconds if cue.asked_seconds > 0.0 else float(table[cue.id][1]))
+
+
 static func makes_leave(effect_id: StringName) -> bool:
 	return table[effect_id][3]
 
@@ -101,6 +109,9 @@ func open_scene(place_id: StringName, light: StageLight, cues: Array[ScreenplayC
 					disaster.calm_seconds = cue.asked_seconds if cue.asked_seconds > 0.0 else CALM_SEC
 		elif not _disasters.any(func(other: StageDisaster) -> bool: return other.id == cue.id and other.calm_start == INF and cue.start < other.start + other.seconds):
 			_disasters.append(_plan(cue))
+	var has_tree := cues.any(func(cue: ScreenplayCue) -> bool: return cue.kind == ScreenplayCue.PROP and cue.id == DisasterRoots.TREE)
+	for disaster: StageDisaster in _disasters:
+		disaster.has_own_tree = has_tree
 	var needs_any := _disasters.any(func(disaster: StageDisaster) -> bool: return disaster.painter.needs_houses())
 	var burns := _disasters.any(func(disaster: StageDisaster) -> bool: return disaster.id == &"fx.house_fire")
 	_houses = StageHouses.make(place_id, burns, needs_any) if not _disasters.is_empty() else ([] as Array[StageHouses.House])

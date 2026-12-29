@@ -31,6 +31,18 @@ STUDIO_EXPORT_FILMING_FORMAT,Đang quay %d%%,Filming %d%%
 STUDIO_EXPORT_LEFT_FORMAT,"Đang quay %d%%, còn khoảng %s","Filming %d%%, about %s left"
 STUDIO_EXPORT_FINISHING,Đang đóng gói phim...,Packing the film...
 STUDIO_EXPORT_DONE,Phim đã xong,The film is done
+STUDIO_ELEVENLABS,Giọng ElevenLabs,ElevenLabs voices
+STUDIO_ELEVENLABS_DRAFT,Đọc nháp (miễn phí),Draft (free)
+STUDIO_ELEVENLABS_BUY,Đọc thật (tốn credit),Real (costs credits)
+STUDIO_ELEVENLABS_COST_FORMAT,"%d câu chưa đọc, khoảng %d ký tự. Bản nháp dùng giọng VieNeu thay thế. Câu đã đọc rồi không tốn thêm.","%d lines not read yet, about %d characters. A draft uses VieNeu voices instead. Lines already read cost nothing more."
+STUDIO_ELEVENLABS_USED_FORMAT,Tháng này đã dùng %d trên %d ký tự.,%d of %d characters used this month.
+STUDIO_ELEVENLABS_STOPPED,"Chưa đọc đủ các câu ElevenLabs nên chưa quay phim. Câu đã đọc được giữ lại, không tốn thêm.","Not every ElevenLabs line was read, so the film was not made. Those already read are kept and cost nothing more."
+STUDIO_ELEVENLABS_NO_KEY,"Máy này chưa có khóa ElevenLabs (biến môi trường VIENEU_STUDIO_KEY), nên các câu này do giọng VieNeu đọc thay.","This computer has no ElevenLabs key (environment variable VIENEU_STUDIO_KEY), so VieNeu voices read these lines instead."
+STUDIO_ELEVENLABS_BAD_KEY,"Máy chủ không nhận khóa. Kiểm tra khóa giọng nói và biến môi trường VIENEU_STUDIO_KEY rồi mở lại app.","The service refused the key. Check the voice key and the environment variable VIENEU_STUDIO_KEY, then start the app again."
+STUDIO_ELEVENLABS_LIMIT,Số ký tự ElevenLabs còn lại của tháng này không đủ.,Not enough ElevenLabs characters are left this month.
+STUDIO_ELEVENLABS_REFUSED,ElevenLabs từ chối hoặc không trả lời. Mỗi lần thử lại có thể tốn thêm credit.,ElevenLabs refused or did not answer. Each new try may cost more credits.
+STUDIO_ELEVENLABS_OFF,"Máy chủ giọng nói đang khởi động lại, hoặc giọng ElevenLabs đang tắt. Đợi khoảng một phút rồi thử lại.","The voice service is starting again, or ElevenLabs voices are turned off. Wait about a minute, then try again."
+STUDIO_ELEVENLABS_LOST,"Mất kết nối hoặc hết giờ chờ. Đợi một phút rồi thử lại, câu đã đọc không tốn thêm.","The connection was lost or took too long. Wait a minute, then try again; lines already read cost nothing more."
 STUDIO_EXPORT_SAVED_FORMAT,Đã lưu tại %s,Saved at %s
 STUDIO_EXPORT_SAVE_WEB,"Bấm nút dưới đây để lưu phim. Trên iPhone, chọn ""Lưu video"" để phim vào thư viện Ảnh.","Tap below to keep the film. On an iPhone, choose ""Save Video"" to put it in Photos."
 STUDIO_EXPORT_SILENT_FORMAT,"%d trên %d câu chưa có giọng, trong phim chỉ hiện phụ đề.","%d of %d lines have no voice yet and only show subtitles."

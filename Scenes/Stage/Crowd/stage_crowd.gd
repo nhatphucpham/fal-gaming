@@ -149,6 +149,18 @@ func scare(time: float, from_side: float, is_leaving: bool) -> void:
 				walker.begin(move_id, time, false, -from_side)
 
 
+## Roots take all the people within `seconds`, one after another, but for
+## those who are out of sight by then: they do not come back. Children get
+## away.
+func doom(time: float, seconds: float) -> void:
+	const SOONEST: float = 0.12
+	for walker: CrowdWalker in _troops[CrowdCasting.Troop.PEOPLE].walkers:
+		if not walker.look.is_child:
+			walker.doom_at(time + seconds * walker.dice.randf_range(SOONEST, 1.0))
+		elif not walker.is_away:
+			walker.begin(CrowdWalker.FLEE, time, false, 1.0 if walker.position.x > 0.0 else -1.0)
+
+
 func advance(time: float) -> void:
 	for troop: Troop in _troops:
 		for walker: CrowdWalker in troop.walkers:

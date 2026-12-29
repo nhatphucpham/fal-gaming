@@ -42,6 +42,16 @@ such as `scenes[0].steps[2]`.
   Vietnamese: `tóc <style> <colour>` (hair), `mũ <kind>` (hat), `áo <colour>`
   (clothes), `da <colour>` (skin), `mắt <colour>` (eyes). A `voice` is a name
   from the list, and a tone may follow it: `Mai Anh trầm`.
+  Voices ending in `-emotions` are ElevenLabs voices and cost credits for
+  every character: `Thảo Vy-emotions` (woman, 25, southern), `Gia Huy-emotions`
+  (man, 32, northern), `Thu Hà-emotions` (woman, 48, northern), `Ông
+  Tư-emotions` (man, 75, southern), `Bà Thơm-emotions` (woman, 72, northern).
+  Use them only when the user asks, for short lines with real feeling, never
+  for the narrator. A line's `mood` tells them how; or put one tag before the
+  words, such as `[whispers] Ai đấy?`: `[whispers]`, `[excited]`, `[sad]`,
+  `[angry]`, `[crying]`, `[sarcastic]`, `[laughs]`, `[sighs]`. Other voices
+  read these lines until the user has them bought; after that, changing even
+  a comma or the mood costs the whole line again.
   Costumes are words of `builds`, such as `áo dài truyền thống`, `hán phục`,
   `áo vest` or `đồng phục học sinh`; `áo <colour>` beside one dyes it. `áo tứ
   thân`, `áo nhật bình` and `váy liền` are for women, `váy ngắn` and
@@ -184,11 +194,15 @@ belongs to, with a `delay` when it happens in the middle of a long line.
   `shot.face`. Animals have none. Growths (`mark.growth_ear`, `mark.growth_temple`,
   best as a trait) drop to the ground with `mark.shed` and leave red skin.
 - A disaster (`fx.house_fire`, `fx.forest_fire`, `fx.tide`, `fx.flood`, `fx.tsunami`,
-  `fx.earthquake`, `fx.landslide`) happens to the whole scene: no `target`,
+  `fx.earthquake`, `fx.landslide`, `fx.roots`) happens to the whole scene: no `target`,
   `spot` is the side it comes from, `seconds` how long until it is at its
   worst. It lasts until `fx.calm_down` or the end of the scene; give it a
   `wait` of 5 to 8 seconds to be seen. The crowd runs from it by itself, the
   cast only when told.
+- `fx.roots` is a disaster that kills: the roots of a hollow tree break out of
+  the ground and take the grown people of the crowd one by one. The tree
+  (`prop.hollow_tree`) stands there by itself, or where a prop step puts it.
+  `fx.root_grab` with a `target` kills that one character; they stay down.
 - Children hold no weapons and do not fight.
 - `build.apron`, `build.silk` and `build.monk` are only for a man who is
   `body.stout`. `build.modern` is only for slim adults.

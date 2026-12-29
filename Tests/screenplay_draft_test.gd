@@ -169,6 +169,10 @@ func _test_actors() -> void:
 			traits.append(phrase)
 	for phrase: String in words.hairs:
 		traits.append("tóc " + phrase)
+	for voice: String in words.voices:
+		traits.append("giọng %s trầm" % voice)
+		var spoken := ScreenplayParser.parse("Nhân vật Lan: giọng %s trầm\nChờ: 1" % voice).cast["Lan"]
+		_check(spoken.voice == voice and spoken.voice_tones == [&"tone.low"], "\"%s\" is a voice" % voice)
 	for line: String in traits:
 		var read := ScreenplayParser.parse("Nhân vật Lan: %s\nChờ: 1" % line)
 		_check(read.is_valid(), "\"%s\" reads: %s" % [line, read.problems])

@@ -6,6 +6,8 @@ extends Control
 ## picture back is there only while an effect asks for it.
 
 const _GRADE_SHADER: Shader = preload("res://Scenes/Stage/grade.gdshader")
+## Apart from the other, for it has the picture blurred, which costs.
+const _MEMORY_SHADER: Shader = preload("res://Scenes/Stage/memory.gdshader")
 
 var shots: Array[FxShot]
 ## From the stage to the frame's pixels.
@@ -14,11 +16,13 @@ var world: Transform2D
 var _pen := FxPen.new()
 var _glass := ColorRect.new()
 var _grade := ShaderMaterial.new()
+var _memory := ShaderMaterial.new()
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_grade.shader = _GRADE_SHADER
+	_memory.shader = _MEMORY_SHADER
 	_glass.material = _grade
 	_glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_glass.show_behind_parent = true
@@ -55,6 +59,14 @@ func _show_grade(grade: FxFrame.Grade) -> void:
 	_glass.visible = grade != null and grade.is_seen()
 	if not _glass.visible:
 		return
+	if grade.memory > 0.0:
+		_glass.material = _memory
+		_memory.set_shader_parameter(&"size", _glass.size)
+		_memory.set_shader_parameter(&"strength", grade.memory)
+		for field: StringName in [&"veil", &"time", &"shift"]:
+			_memory.set_shader_parameter(field, grade.get(field))
+		return
+	_glass.material = _grade
 	_grade.set_shader_parameter(&"size", _glass.size)
 	for field: StringName in [&"grey", &"negative", &"tint", &"lift", &"rim", &"rim_from", &"edge", &"edge_from"]:
 		_grade.set_shader_parameter(field, grade.get(field))

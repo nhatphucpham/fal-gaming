@@ -48,6 +48,10 @@ var dissolves: bool
 var is_final: bool
 ## The face of the character it is on goes red, and calms down at the end.
 var flushes: bool
+## It kills the character it is on: after how many seconds they are held,
+## and after how many they fall. 0 for never.
+var seizes_sec: float = 0.0
+var kills_sec: float = 0.0
 ## The face the character it is on makes; empty to keep the one it has.
 var mood: StringName
 ## Eyes it gives a character.
@@ -56,7 +60,7 @@ var eyes_id: StringName
 
 ## Changes a character, so it is nothing without one.
 func needs_actor() -> bool:
-	return dissolves or eyes_id != &""
+	return dissolves or kills_sec > 0.0 or eyes_id != &""
 
 
 ## At a place of the stage, not only over the frame.

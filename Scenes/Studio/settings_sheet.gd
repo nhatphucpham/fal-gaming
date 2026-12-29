@@ -15,6 +15,8 @@ signal update_requested()
 ## Why a line is silent, by [member VoiceLine.error].
 const PROBLEMS: Dictionary[String, String] = {
 	"no_key": "STUDIO_VOICE_NO_KEY", "unauthorized": "STUDIO_VOICE_BAD_KEY", "offline": "STUDIO_VOICE_OFFLINE", "disabled": "STUDIO_VOICE_DISABLED",
+	"no_studio_key": "STUDIO_ELEVENLABS_NO_KEY", "studio_unauthorized": "STUDIO_ELEVENLABS_BAD_KEY", "studio_limit": "STUDIO_ELEVENLABS_LIMIT",
+	"studio_failed": "STUDIO_ELEVENLABS_REFUSED", "studio_off": "STUDIO_ELEVENLABS_OFF", "studio_lost": "STUDIO_ELEVENLABS_LOST",
 }
 const OTHER_PROBLEM: String = "STUDIO_VOICE_FAILED"
 
@@ -53,6 +55,12 @@ func _ready() -> void:
 ## What keeps `service` from voicing a line now, for the person to read.
 static func describe_problem(service: VoiceService) -> String:
 	return _describe(service.get_problem() if service != null else "disabled")
+
+
+## What kept it from having ElevenLabs read a line.
+static func describe_studio_problem(service: VoiceService) -> String:
+	var problem := service.get_problem() if service.get_problem() != "" else service.get_studio_problem()
+	return ("%s %s" % [_describe(problem), service.get_studio_message()]).strip_edges()
 
 
 ## The same for a line of text that opens this page when tapped.

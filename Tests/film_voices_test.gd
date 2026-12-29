@@ -48,6 +48,7 @@ func _initialize() -> void:
 	_test_failures()
 	_test_plan_again()
 	_test_playing_on()
+	_test_stand_ins()
 	await _test_studio()
 	for file_name: String in DirAccess.get_files_at(TEST_DIR):
 		DirAccess.remove_absolute(TEST_DIR.path_join(file_name))
@@ -98,6 +99,52 @@ func _test_failures() -> void:
 	service.problem = "offline"
 	voices.follow(ScreenplayParser.parse(FILM.replace("Câu", "Lời")), service)
 	_check(not voices.is_making() and voices.count_ready() == 0, "nobody waits for a service that is gone")
+	service.free()
+
+
+# ElevenLabs lines cost credits: a stand-in reads them until they are bought.
+func _test_stand_ins() -> void:
+	for voice: String in ScreenplayVocabulary.load_default().voices:
+		_check(VoiceTags.is_studio_voice(voice) == ScreenplayVoices.STAND_INS.has(voice), "%s has a stand-in if it costs credits" % voice)
+	var service := VoiceService.new()
+	root.add_child(service)
+	service.enabled = false
+	service.cache_dir = TEST_DIR
+	var play := ScreenplayParser.parse("""Nhân vật Bà: bà lão, giọng Bà Thơm-emotions chậm
+Lời dẫn: Đêm ba mươi.
+Bà (thì thầm): Ai đấy?
+Bà (thì thầm): Ai đấy?
+Bà (hét): Đi đi!
+Bà (sợ): [crying] Con ơi.""")
+	var cues := play.get_spoken_cues()
+	var said := cues.map(func(cue: ScreenplayCue) -> String: return ScreenplayCasting.pick_request(cue, service, true).text)
+	_check(said == ["Đêm ba mươi.", "[whispers] Ai đấy?", "[whispers] Ai đấy?", "Đi đi!", "[crying] Con ơi."], "a mood is told by a tag, unless the line has one: %s" % [said])
+	var shout := ScreenplayCasting.pick_request(cues[3], service, true)
+	_check(shout.style.request_fields() == ({"speed": 0.85, "effort": 2.0} as Dictionary[String, float]), "a shout by its effort: %s" % [shout.style.request_fields()])
+	var draft := ScreenplayCasting.pick_request(cues[4], service)
+	_check(draft.voice == "Bà Cụ" and draft.text.strip_edges() == "Con ơi." and draft.style == cues[4].voice_style, "a stand-in reads it as any other voice")
+	var unbought := ScreenplayCasting.list_unbought(play, service)
+	_check(unbought.size() == 3 and ScreenplayCasting.count_characters(unbought) == "[whispers] Ai đấy?Đi đi![crying] Con ơi.".length(), "the same line costs once")
+	service._save(service.cache_key(unbought[0].text, unbought[0].voice, unbought[0].style), PackedByteArray([0, 0]))
+	_check(ScreenplayCasting.pick_request(cues[1], service).is_studio() and not ScreenplayCasting.pick_request(cues[3], service).is_studio(), "bought, it is used everywhere")
+	_check(ScreenplayCasting.list_requests(play, service).filter(func(request: Dictionary) -> bool: return request["is_studio"]).size() == 2, "and listed so")
+	# The page asks before anything is bought.
+	var own: VoiceService = root.get_node(^"Voice")
+	own.studio_key = ""
+	var sheet := ExportSheet.new(play)
+	root.add_child(sheet)
+	sheet.buys_voices = true
+	sheet._show_choices()
+	_check(not sheet.buys_voices and not sheet._unbought.is_empty(), "without the key nothing can be bought")
+	own.studio_key = "x"
+	sheet._show_choices()
+	_check(not sheet.buys_voices, "a draft unless the person chooses")
+	sheet._usage = {"characters": 39990, "limit": 40000}
+	sheet._choose(720, 30, true)
+	_check(sheet.buys_voices and not sheet.has_bought, "chosen, not bought yet")
+	own.studio_key = ""
+	sheet.free()
+	service.clear_cache()
 	service.free()
 
 

@@ -35,6 +35,7 @@ static var table: Dictionary[StringName, Array] = {
 	&"fx.wound": [FxWound, &"wound", &"blood", 1.25, {"scale": 0.8, "lift": 54.0, "mood": &"mood.hurt"}],
 	&"fx.sparks": [FxFight, &"sparks", &"gold", 0.95, {"scale": 0.75, "lift": 56.0, "shakes": [[0.0, 0.52]], "mood": &"mood.angry"}],
 	&"fx.quake": [FxFight, &"quake", &"earth", 2.2, {"scale": 0.8, "shakes": [[0.0, 1.1]], "mood": &"mood.angry"}],
+	&"fx.root_grab": [FxRoots, &"root_grab", &"earth", 4.2, {"cue_sec": 3.4, "seizes_sec": 0.12, "kills_sec": StageRoots.KILL_SEC, "shakes": [[0.0, 0.9], [StageRoots.KILL_SEC, 0.6]], "mood": &"mood.hurt"}],
 	&"fx.shockwave": [FxFight, &"shockwave", &"earth", 1.4, {"scale": 0.72, "shakes": [[0.0, 0.98]], "flash": 0.18, "mood": &"mood.angry"}],
 	&"fx.dust": [FxFight, &"dust", &"earth", 1.4, {"scale": 0.75}],
 	&"fx.kicked_dust": [FxFight, &"kicked_dust", &"earth", 0.95, {}],

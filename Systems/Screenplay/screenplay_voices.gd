@@ -2,7 +2,8 @@ class_name ScreenplayVoices
 extends RefCounted
 ## How a mood and an actor's tone of voice turn into a VoiceStyle for the
 ## TTS service: [speed factor, pitch semitones, volume, effort] per mood,
-## added to the tones of the actor.
+## added to the tones of the actor. An ElevenLabs voice acts the mood itself,
+## told by a tag before the line.
 
 const NARRATOR_VOICE: String = "Thiện Minh"
 const MOODS: Dictionary[StringName, Array] = {
@@ -20,6 +21,45 @@ const MOODS: Dictionary[StringName, Array] = {
 const TONES: Dictionary[StringName, Array] = {
 	&"tone.low": [1.0, -3.0], &"tone.high": [1.0, 2.5], &"tone.slow": [0.85, 0.0], &"tone.fast": [1.2, 0.0], &"tone.old": [0.88, -2.0],
 }
+
+## The tag that tells an ElevenLabs voice a mood; the rest go without one, for
+## it knows only a few.
+const MOOD_TAGS: Dictionary[StringName, String] = {
+	&"mood.happy": "excited", &"mood.angry": "angry", &"mood.sad": "sad", &"mood.surprise": "excited", &"mood.smirk": "sarcastic",
+	&"mood.whisper": "whispers", &"mood.grief": "crying", &"mood.laugh": "laughs", &"mood.moved": "crying", &"mood.playful": "excited",
+	&"mood.hate": "angry", &"mood.regret": "sad", &"mood.tired": "sighs",
+}
+## Who reads for an ElevenLabs voice until its line is bought.
+const STAND_INS: Dictionary[String, String] = {
+	"Thảo Vy-emotions": "Thùy Dung", "Gia Huy-emotions": "Hải Đăng", "Thu Hà-emotions": "Ngọc Huyền", "Ông Tư-emotions": "Ông Cụ", "Bà Thơm-emotions": "Bà Cụ",
+}
+
+
+## A spoken cue as the script has it.
+static func make_request(cue: ScreenplayCue) -> VoiceRequest:
+	var text := VoiceTags.fit_words(cue.text, cue.voice)
+	if not VoiceTags.is_studio_voice(cue.voice):
+		return VoiceRequest.new(text, cue.voice, cue.voice_style)
+	if MOOD_TAGS.has(cue.mood_id) and not VoiceTags.has_studio_word(text):
+		text = "[%s] %s" % [MOOD_TAGS[cue.mood_id], text]
+	# Its own acting, not ours: only the tones, and the effort of a shout.
+	var tones: Array[StringName] = []
+	tones.assign(cue.voice_tones.split(",", false))
+	var style := make_style(&"mood.neutral", tones)
+	if cue.mood_id == &"mood.shout":
+		style.effort = VoiceStyle.EFFORT_MAX
+	return VoiceRequest.new(text, cue.voice, style)
+
+
+## The same without ElevenLabs voices.
+static func make_stand_in(cue: ScreenplayCue) -> VoiceRequest:
+	var voice := name_stand_in(cue.voice)
+	return VoiceRequest.new(VoiceTags.fit_words(cue.text, voice, name_stand_in), voice, cue.voice_style)
+
+
+## Any other voice stands for itself.
+static func name_stand_in(voice: String) -> String:
+	return STAND_INS.get(voice, VoiceService.SERVER_DEFAULT_VOICE) if VoiceTags.is_studio_voice(voice) else voice
 
 
 static func make_style(mood_id: StringName, tones: Array[StringName]) -> VoiceStyle:

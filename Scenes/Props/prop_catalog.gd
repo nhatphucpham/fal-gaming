@@ -154,6 +154,7 @@ static func _get_rows() -> Dictionary[StringName, Row]:
 			&"prop.rice_bowl": Row.new(PropMeal.paint_rice_bowl, Vector2(12, 9)).carried(HAND, Vector2(0, -0.5)),
 			&"prop.book": Row.new(PropPapers.paint_book, Vector2(21, 7)).carried(HAND, Vector2(0, -2.6), -14.0),
 			&"prop.plumeria": Row.new(PropYard.paint_plumeria, Vector2(210, 250)).scenery(),
+			DisasterRoots.TREE: Row.new(PropYard.paint_hollow_tree, Vector2(340, 340)).scenery(),
 			&"prop.stone_goat": Row.new(PropYard.paint_goat, Vector2(50, 60)).scenery(50.0).solid().climbed(StageClimbs.ON, -21.0, 9.0, 40.6),
 			&"prop.plinth": Row.new(PropYard.paint_plinth, Vector2(50, 25)).scenery(25.0),
 			&"prop.altar": Row.new(PropYard.paint_altar, Vector2(124, 78)).scenery(54.0).solid(),

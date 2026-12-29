@@ -5,11 +5,14 @@ extends SceneTree
 ## [codeblock]
 ## godot --path . --script res://Tools/export_film.gd -- script.txt folder 720 [job]
 ## [/codeblock]
+## `--studio-voices` anywhere has ElevenLabs lines read, which costs credits;
+## without it a stand-in reads those not bought yet.
 ## Exits with 1 when the film was not made. With `job`, a folder, it writes
 ## how far it is to state.json there and stops once a file named "stop" is.
 
 const STATE_FILE: String = "state.json"
 const STOP_FILE: String = "stop"
+const STUDIO_FLAG: String = "--studio-voices"
 const TELL_ATTEMPTS: int = 20
 
 var _job: String = ""
@@ -21,6 +24,9 @@ func _initialize() -> void:
 	PropPackShelf.load_all()
 	OwnSounds.load_all()
 	var arguments := OS.get_cmdline_user_args()
+	var buys := arguments.has(STUDIO_FLAG)
+	if buys:
+		arguments.remove_at(arguments.find(STUDIO_FLAG))
 	if arguments.size() < 3:
 		_fail("give a screenplay, a folder and the pixels of the shorter side")
 		return
@@ -39,7 +45,13 @@ func _initialize() -> void:
 	if folder != "":
 		FilmFiles.folder = folder if folder.is_absolute_path() else ProjectSettings.globalize_path("res://").path_join(folder)
 	_tell({"state": "voicing", "percent": 0})
-	var voices := await ScreenplayCasting.gather(screenplay, root.get_node(^"Voice"))
+	var service: VoiceService = root.get_node(^"Voice")
+	var voices := await ScreenplayCasting.gather(screenplay, service, Callable(), buys)
+	var unbought := ScreenplayCasting.list_unbought(screenplay, service)
+	if buys and not unbought.is_empty():
+		var problem := service.get_problem() if service.get_problem() != "" else service.get_studio_problem()
+		_fail("%d ElevenLabs lines were not read (%s). %s Those read are kept. Do not try again without asking the user." % [unbought.size(), problem, service.get_studio_message()])
+		return
 	_film = FilmExport.new()
 	root.add_child(_film)
 	var started := Time.get_ticks_msec()
@@ -48,7 +60,7 @@ func _initialize() -> void:
 	_film.failed.connect(_fail)
 	_film.finished.connect(func() -> void:
 		var size := FilmExport.get_film_size(screenplay, int(arguments[2]))
-		_tell({"state": "done", "percent": 100, "path": _film.encoder.path, "width": size.x, "height": size.y, "lines_without_voice": silent})
+		_tell({"state": "done", "percent": 100, "path": _film.encoder.path, "width": size.x, "height": size.y, "lines_without_voice": silent, "elevenlabs_lines_read_by_stand_ins": unbought.size()})
 		print("Film: %s in %.1f s, %d lines voiced" % [_film.encoder.path, (Time.get_ticks_msec() - started) / 1000.0, voices.size()])
 		quit())
 	_film.start(screenplay, voices, int(arguments[2]))

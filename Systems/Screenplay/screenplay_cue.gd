@@ -76,6 +76,9 @@ var text: String = ""
 var mood_id: StringName = &"mood.neutral"
 var voice: String = ""
 var voice_style: VoiceStyle
+## The ids of the tones asked for, with commas: ScreenplayLineMemory keeps no
+## arrays.
+var voice_tones: String = ""
 ## Seconds the script asks for; below 0 the cue's own length.
 var asked_seconds: float = -1.0
 ## How loud a sound or music is.

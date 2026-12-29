@@ -14,6 +14,13 @@ const NUMBER_KEYS: Array[String] = ["speed", "pitch", "volume", "effort", "shout
 ## Tags without a value: [reset] and the non-verbal cues. A space in a cue
 ## matches any whitespace run, since the text is sent normalized.
 const WORDS: Array[String] = ["reset", "cười", "thở dài", "hắng giọng"]
+## What an ElevenLabs voice understands instead: how the words after it are
+## said. The other voices would read them out.
+const STUDIO_WORDS: Array[String] = ["whispers", "excited", "sad", "angry", "crying", "sarcastic", "laughs", "sighs"]
+## The cues both kinds of voice know, by the word of the others.
+const STUDIO_CUES: Dictionary[String, String] = {"cười": "laughs", "thở dài": "sighs"}
+## The voices of ElevenLabs, which cost credits, end so.
+const STUDIO_ENDING := "-emotions"
 const NUMBER := "[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)"
 ## A removed tag right before one of these takes the whitespace around it
 ## along. Straight quotes are left out: they open and close alike.
@@ -29,6 +36,7 @@ const BLANK := "(?:[^\\S\\n]|\\x{A0})"
 static var _body := _body_pattern()
 static var _tag := RegEx.create_from_string("\\[" + _body + "\\]")
 static var _exact := RegEx.create_from_string("^" + _body + "$")
+static var _voice_name := RegEx.create_from_string("(?:^|\\s)voice=(.+?)(?=\\s+(?:%s)=|$)" % "|".join(NUMBER_KEYS))
 static var _blank := RegEx.create_from_string(BLANK + "+")
 static var _line_break := RegEx.create_from_string(BLANK + "*\\n" + BLANK + "*")
 
@@ -68,11 +76,68 @@ static func is_tag(inner: String) -> bool:
 	return _exact.search(inner) != null
 
 
+static func is_studio_voice(voice: String) -> bool:
+	return voice.strip_edges().ends_with(STUDIO_ENDING)
+
+
+## Whether an ElevenLabs voice reads [param text], or a part of it.
+static func is_studio_line(text: String, voice: String) -> bool:
+	return is_studio_voice(voice) or _tag.search_all(text).any(func(found: RegExMatch) -> bool:
+		return is_studio_voice(_get_voice_name(_get_inner(found))))
+
+
+## Whether the text itself says how an ElevenLabs voice is to say it.
+static func has_studio_word(text: String) -> bool:
+	return _tag.search_all(text).any(func(found: RegExMatch) -> bool: return _get_inner(found) in STUDIO_WORDS)
+
+
+## [param text], first read by [param voice], with only those cues that whoever
+## reads them knows. [param rename]: func(voice: String) -> String, for the
+## names in its tags. A text without such cues stays as it is.
+static func fit_words(text: String, voice: String, rename := Callable()) -> String:
+	var out := ""
+	var from := 0
+	var reader := voice
+	for found: RegExMatch in _tag.search_all(text):
+		out += text.substr(from, found.get_start() - from)
+		from = found.get_end()
+		var tag := found.get_string()
+		var inner := _get_inner(found)
+		var name := _get_voice_name(inner)
+		if name != "":
+			reader = rename.call(name) if rename.is_valid() else name
+			tag = tag.replace("voice=" + name, "voice=" + reader)
+		elif inner == "reset":
+			reader = voice
+		else:
+			tag = _fit_word(tag, inner, is_studio_voice(reader))
+		out += tag
+	return out + text.substr(from)
+
+
+static func _fit_word(tag: String, inner: String, is_studio: bool) -> String:
+	if is_studio and inner in WORDS:
+		return "[%s]" % STUDIO_CUES[inner] if STUDIO_CUES.has(inner) else ""
+	if not is_studio and inner in STUDIO_WORDS:
+		var cue: Variant = STUDIO_CUES.find_key(inner)
+		return "[%s]" % cue if cue != null else ""
+	return tag
+
+
+static func _get_inner(found: RegExMatch) -> String:
+	return VoiceService.normalize(found.get_string().trim_prefix("[").trim_suffix("]"))
+
+
+static func _get_voice_name(inner: String) -> String:
+	var found := _voice_name.search(inner)
+	return found.get_string(1) if found != null else ""
+
+
 static func _body_pattern() -> String:
 	var pair := "(?:%s)=%s" % ["|".join(NUMBER_KEYS), NUMBER]
 	var voice := "(?:%s\\s+)*voice=[^\\[\\]\\s](?:[^\\[\\]]*[^\\[\\]\\s])?" % pair
 	var words: Array[String] = []
-	for word: String in WORDS:
+	for word: String in WORDS + STUDIO_WORDS:
 		words.append(word.replace(" ", "\\s+"))
 	return "(?:%s(?:\\s+%s)*|%s|%s)" % [pair, pair, voice, "|".join(words)]
 

@@ -75,6 +75,7 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `Hiệu ứng:` | An effect, `ở <tên>` or `ở bên trái`, `màu <màu>` and `trong <số> giây`: `Hiệu ứng: lửa màu xanh ở Lan trong 3 giây`. Eyes (`mắt quỷ`, `mắt lửa`...; back with `mắt thường`) and `tan thành tro` need a character |
 | `Hiệu ứng: bầm mắt ở <tên>`, `<tên> bị bầm mắt` | A mark on the face (`marks`): `nổi bướu`, `u đầu`, `sưng má`, `bầm mắt`, `bầm má`, `in dấu tay`, `rách môi`, `chảy máu mũi`, `đầu chảy máu`, `rách má`, `trầy má`, `sẹo`, `sẹo ngang mắt`, `dán băng`; growths: `bướu sau tai` (with a grain like wood), `bướu thái dương` (as large as an orange, on the side we see) and `bướu thái dương trái` (on their own left, so out of sight when they look right). `<tên> rụng bướu` lets growths drop to the ground and leaves sore, creased skin. Marks add up and stay from scene to scene until `<tên> hết vết thương`; those of the cast line stay for good. A blow leaves none by itself |
 | `Hiệu ứng: cháy nhà`, `cháy rừng`, `thủy triều dâng`, `lũ`, `sóng thần`, `động đất`, `núi sập` | A disaster for the whole place, also written `Thảm họa:`. `trong 6 giây` is how long until it is at its worst, `ở bên trái` where it comes from. It goes on until the scene ends or `Hiệu ứng: lắng xuống` (`lửa tắt`, `nước rút`), and makes the crowd run |
+| `Hiệu ứng: rễ cây trồi lên` | A disaster too, and it kills: roots break out of the ground and take the grown people of the crowd one by one (children get away). A hollow tree stands there from the beginning, or where `Đạo cụ: Ông Rỗng chỗ -30` puts it. `Hiệu ứng: rễ quấn chết ở <tên>` kills one character, who falls and stays down |
 | `Đám đông:` | Small people in the background, near and far: how many (up to 40), who (`dân làng`, `lính`, `trẻ con`, `người thành phố`) and what they do (`đi lại`, `đi ngang qua`, `đứng xem`, `chạy loạn`, `chạy trốn`, `tản đi`), each of which may be left out: `Đám đông: 20 dân làng đi lại`, later `Đám đông: chạy trốn` |
 | `Đàn thú:` | The same for animals: any animal (`Đàn thú: 8 con nai gặm cỏ`, `12 con ngựa chạy trốn`) or a mixed herd (`thú rừng`, `hươu nai`, `gia súc`, `gia cầm`). `Đàn thú: 6 con cò bay qua` is a flock in the sky. People, a herd and a flock can be on stage together; without a name it means the animals that are there |
 | `Đạo cụ:` | A thing of the prop store: `Đạo cụ: cây đàn chỗ -30` puts it on the ground, `... bình lưu ly trên ban thờ` on another one, `... cây đàn ở Lan` in her hands (`trên tay`, `trong lòng`, `sau lưng` say how). One that is there already moves; `thêm` puts one more, `cất` takes it away, `mở` and `đóng` open and shut what has a lid or a door. `màu <màu>` colours it. Gone when the scene changes. See [Props](props.md) |
@@ -132,7 +133,8 @@ hides the sample of the same name.
 | `Screenplay.problem_lines` | member | The line of each problem |
 | `ScreenplayWriter.write_cue(cue, original)`, `write_actor(actor, original)` | static methods | A line that reads back the same |
 | `ScreenplayDraft.new(source)` | class | `scenes`, `problems`, `add_line`, `set_line`, `move_step`, `move_scene`, `copy_scene`, `set_actor` (renames everywhere), `undo`, signal `changed` |
-| `ScreenplayCasting.gather(screenplay, service, on_progress := Callable()) -> Dictionary` | static coroutine | Cue to `AudioStream`; a line that cannot be voiced is missing. `on_progress(done, count)` is told while it waits |
+| `ScreenplayCasting.pick_request(cue, service, buys := false)`, `list_unbought(screenplay, service)`, `count_characters(requests)` | static methods | An ElevenLabs line ([Voice](voice.md)) as it is when bought or to be bought, else read by its stand-in; those still to buy, and what they cost |
+| `ScreenplayCasting.gather(screenplay, service, on_progress := Callable(), buys := false) -> Dictionary` | static coroutine | Cue to `AudioStream`; a line that cannot be voiced is missing. `on_progress(done, count)` is told while it waits |
 | `ScreenplayShelf.list_files/read/save/make_new_name` | static methods | The scripts on this device |
 
 ## How to extend
@@ -146,8 +148,11 @@ hides the sample of the same name.
 - A new action also goes into a group of `StudioChoices.ACTION_GROUPS`, an
   effect or mark into one of `EFFECT_GROUPS`, so that the form offers it (`Tests/screenplay_draft_test.gd` fails until it does).
 - A command: an id in `commands` and a handler in `ScreenplayParser._commands`.
-- A voice of the service: its name in `voices`. Any other name may be written by
-  hand.
+- A voice of the service: its name in `voices`, exactly as `GET /v1/voices`
+  gives it, ending included (`Thảo Vy-emotions`): the service refuses a line in
+  a voice it does not know. Any other name may be written by hand. An
+  ElevenLabs voice also needs a stand-in in `ScreenplayVoices.STAND_INS`
+  (`Tests/film_voices_test.gd` fails until it has one).
 - Baked voices of a sample (needed on the web, which cannot reach the
   service): copy the line's file from `user://voice_cache/` to
   `Assets/Voice/` and import it with `compress/mode=0`, so that the mouth

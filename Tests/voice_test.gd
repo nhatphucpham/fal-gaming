@@ -245,6 +245,8 @@ func _run() -> void:
 	await _test_busy_ends_offline(url, fake)
 	await _test_busy_exit(url, fake)
 	await _test_malformed_url()
+	_test_studio_words()
+	await _test_studio(url, fake)
 
 	# unreachable server: offline, and later lines fail at once
 	var off := _service("http://127.0.0.1:%d" % _unused_port())
@@ -262,6 +264,74 @@ func _run() -> void:
 	if _failures == 0:
 		print("Voice test passed")
 	quit(1 if _failures > 0 else 0)
+
+
+func _test_studio_words() -> void:
+	_check(VoiceTags.is_studio_line("Ai?", "Bà Thơm-emotions") and VoiceTags.is_studio_line("A [voice=Ông Tư-emotions speed=0.9] b", "Mai Anh")
+			and VoiceTags.is_studio_line("A [speed=0.9 voice=Ông Tư-emotions] b", "") and not VoiceTags.is_studio_line("[sad] Ai?", "Mai Anh"), "who is an ElevenLabs voice")
+	_check(VoiceService.display_text("[whispers] Ai đấy [sighs]?") == "Ai đấy?", "its tags are not shown")
+	_check(VoiceTags.fit_words("[sad] A [laughs] b", "Mai Anh") == " A [cười] b", "other voices do not get its tags")
+	_check(VoiceTags.fit_words("[thở dài] A [sad] b", "Bà Thơm-emotions") == "[sighs] A [sad] b", "it does not get theirs")
+	_check(VoiceTags.fit_words("[cười] A [voice=Bà Thơm-emotions speed=0.9] [cười] [sad] b [reset] [cười] [sad]c", "Mai Anh")
+			== "[cười] A [voice=Bà Thơm-emotions speed=0.9] [laughs] [sad] b [reset] [cười] c", "each part by who reads it")
+	var rename := func(_voice: String) -> String: return "Bà Cụ"
+	_check(VoiceTags.fit_words("A [voice=Bà Thơm-emotions speed=0.9][sad] b", "Mai Anh", rename) == "A [voice=Bà Cụ speed=0.9] b", "a voice in a tag gets its stand-in")
+
+
+## ElevenLabs lines cost credits: nothing is asked for unless bought, one at a
+## time, and never again by itself.
+func _test_studio(url: String, fake: FakeServer) -> void:
+	var svc := _service(url)
+	fake.status = 200
+	var voice := "Bà Thơm-emotions"
+	var count := fake.requests.size()
+	svc.studio_key = ""
+	_check(svc.buy_line("Một", voice).error == "no_studio_key", "buying needs the studio key")
+	svc.studio_key = "studio-test"
+	svc.prefetch(["Một"], voice)
+	_check(svc.get_line("Một", voice).error == "not_bought" and not svc.is_kept("Một", voice) and svc.pending_count() == 0 and fake.requests.size() == count, "asking for a line does not buy it")
+	var one := svc.buy_line("Một", voice)
+	var two := svc.buy_line("Hai", voice)
+	_check(svc._active == 1, "one is read at a time")
+	svc.get_line("Ba", "Mai Anh")
+	await _wait_idle(svc)
+	_check(one.stream != null and two.stream != null and fake.requests.size() == count + 3, "both are bought")
+	for index: int in range(count, count + 3):
+		_check(fake.has_header(index, "X-VieNeu-Studio: studio-test") == (fake.inputs()[index] != "Ba"), "only they carry the studio key")
+	_check(svc.get_line("Một", voice).stream != null and fake.requests.size() == count + 3, "bought once, it is there for all")
+	# A busy service has read nothing: asked again after a while.
+	fake.status = 429
+	var busy := svc.buy_line("Bận", voice)
+	await _wait_busy(busy)
+	fake.status = 200
+	_check(await busy.wait() != null, "a busy service is asked again")
+	var problems: Dictionary[int, String] = {401: "studio_unauthorized", 402: "studio_limit", 500: "studio_failed", 502: "studio_failed", 503: "studio_off", 504: "studio_lost"}
+	print("(a warning for each of %d refusals is expected)" % problems.size())
+	for status: int in problems:
+		fake.status = status
+		count = fake.requests.size()
+		var refused := svc.buy_line("Bốn", voice)
+		var waiting := svc.buy_line("Năm", voice)
+		await refused.wait()
+		_check(refused.error == problems[status] and waiting.error == problems[status] and fake.requests.size() == count + 1, "%d stops the rest: %s" % [status, refused.error])
+		_check(svc.buy_line("Bốn", voice).error == problems[status] and fake.requests.size() == count + 1, "%d: nothing is asked for again" % status)
+		_check(svc.is_online() and svc.get_problem() == "", "%d: the other voices go on" % status)
+		svc.resume_buying()
+	fake.status = 400
+	_check(await svc.buy_line("Bốn", voice).wait() == null and svc.get_studio_problem() == "", "a wrong name is that line's only")
+	fake.status = 200
+	var paid := svc.buy_line("Bốn", voice)
+	var dropped := svc.buy_line("Năm", voice)
+	svc.cancel_buying()
+	await paid.wait()
+	_check(paid.stream != null and dropped.error == "cancelled", "given up, the one on its way is kept")
+	svc.resume_buying()
+	fake.body = '{"month": "2026-12", "characters": 342, "limit": 40000}'.to_utf8_buffer()
+	_check(await svc.fetch_studio_usage() == ({"characters": 342, "limit": 40000} as Dictionary[String, int]), "how much of the month is used")
+	_check(fake.requests[-1].begins_with("GET /v1/elevenlabs/usage") and fake.has_header(fake.requests.size() - 1, "X-VieNeu-Studio: studio-test"), "asked with the studio key")
+	fake.body = _test_wav()
+	svc.clear_cache()
+	svc.queue_free()
 
 
 ## A port nothing listens on: listen on one, then stop.

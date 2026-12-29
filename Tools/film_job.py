@@ -23,7 +23,7 @@ LOG_TAIL = 600
 
 
 class FilmJob:
-    def __init__(self, godot, project, text, short_side, folder=""):
+    def __init__(self, godot, project, text, short_side, folder="", studio_voices=False):
         self.home = tempfile.mkdtemp(prefix="falemag_film_")
         self.started = time.monotonic()
         self.answer = {"state": "starting", "percent": 0}
@@ -34,6 +34,8 @@ class FilmJob:
             godot, "--path", project, "--audio-driver", "Dummy", "--resolution", "160x160", "--script", "res://Tools/export_film.gd", "--",
             script, folder, str(short_side), self.home,
         ]
+        if studio_voices:
+            command.append("--studio-voices")
         with open(self._path("log.txt"), "wb") as log:
             # Its own stdin: the engine must not read the client's messages.
             self.process = subprocess.Popen(

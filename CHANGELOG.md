@@ -36,6 +36,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   shape of film: wide, tall and square. `true` now means these; for those of
   "Người Nhà Thứ Mười", chapter 1, give the name. Not in the web and Android
   versions.
+- Films: roots that kill. "Hiệu ứng: rễ cây trồi lên" makes roots break out of
+  the ground all over the place and drag down the crowd one by one, before a
+  hollow old tree with a red cloth round it; "Hiệu ứng: rễ quấn chết ở Lan"
+  kills one character. The tree is in the prop store too: "Đạo cụ: Ông Rỗng".
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
@@ -56,6 +60,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   its voice before the first scene and after the last, in the studio and in the
   exported film. They are chosen on the film's page too. The first two are for
   "Người Nhà Thứ Mười", chapter 1. Not in the web and Android versions.
+- Five voices of ElevenLabs, which act: "Thảo Vy-emotions" (a woman of 25, southern),
+  "Thu Hà-emotions" (a woman of 48, northern), "Bà Thơm-emotions" (an old woman,
+  northern), "Gia Huy-emotions" (a man of 32, northern) and "Ông Tư-emotions"
+  (an old man, southern). They whisper, cry or shout as the line's mood says.
+  They cost credits, so other voices read their lines until the words are final:
+  then choose "Đọc thật" in "Xuất phim", which says how many characters it takes
+  and how many the month has left. A line read once is kept. This needs the
+  environment variable `VIENEU_STUDIO_KEY` on the computer.
 - The library has a tab "Đồ vật" with every prop, which were at the end of
   "Hiệu ứng" before: those you added first, then what can be carried, then
   what stands in a place. "Thêm đồ vật" on top takes a prop from a file and
@@ -86,6 +98,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: "hồi ức" (a memory) is drawn anew. Warm, faded colours in which people
+  stay easy to tell apart, soft light at the rim instead of a white ring, drifting dust
+  instead of square specks and scratches. It comes and goes through a wash of
+  light.
 - Exported films keep the same quality in busy scenes (fights, rain, fire) as in
   still ones, and colours no longer sit half a pixel off their outlines.
 - Exported films move evenly: about once a second a character used to stand still

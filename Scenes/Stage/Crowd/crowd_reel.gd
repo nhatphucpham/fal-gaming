@@ -38,6 +38,11 @@ func get_clip_frame(time: float) -> int:
 	return posmod(floori(time * CLIP_RATE), _count)
 
 
+## The same for a clip that ends, as a fall does.
+func get_last_frame(time: float) -> int:
+	return clampi(floori(time * CLIP_RATE), 0, _count - 1)
+
+
 func get_mesh(frame: int) -> ArrayMesh:
 	while _meshes.size() <= frame:
 		film_next()

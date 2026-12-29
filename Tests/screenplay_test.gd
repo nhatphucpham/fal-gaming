@@ -398,8 +398,27 @@ func _test_slash_on_blade() -> void:
 		stage.queue_free()
 
 
+# Light washes over a memory as it comes, and as it goes if it does.
+func _test_memory_effect() -> void:
+	var painter := FxFrame.new()
+	var shot := FxShot.new()
+	shot.seconds = 6.0
+	var veils: Array[float] = []
+	for time: float in [0.0, 3.0, 6.0]:
+		shot.time = time
+		veils.append(painter.memory_grade(shot).veil)
+	_check(veils == ([1.0, 0.0, 1.0] as Array[float]), "a memory comes and goes through light: %s" % [veils])
+	shot.seconds = INF
+	shot.time = 60.0
+	_check(painter.memory_grade(shot).veil == 0.0, "one that stays is clear")
+	var gone := painter.memory_grade(shot)
+	gone.fade(0.0)
+	_check(gone.memory == 0.0 and not gone.is_seen(), "faded out, nothing of it is left")
+
+
 func _test_effects() -> void:
 	_test_slash_on_blade()
+	_test_memory_effect()
 	for effect_id: StringName in StageEffects.table:
 		var mood := StageEffects.find(effect_id).mood
 		_check(mood == &"" or SideMoodFaces.has_face(mood), "%s has a face that exists" % effect_id)

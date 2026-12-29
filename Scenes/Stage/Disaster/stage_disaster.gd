@@ -18,6 +18,8 @@ var time: float = -INF
 var side: float = 1.0
 ## The script named that side.
 var is_side_asked: bool = false
+## The script has put the hollow tree on the stage itself.
+var has_own_tree: bool = false
 ## Those of the place, as they are now.
 var houses: Array[StageHouses.House] = []
 var seed: float = 0.0

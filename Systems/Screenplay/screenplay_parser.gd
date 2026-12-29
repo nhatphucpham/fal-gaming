@@ -22,7 +22,7 @@ const DOWN_WORDS: Array[String] = ["leo xuống", "trèo xuống", "tụt xuốn
 const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.palm", &"act.chant", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
 ## Effects that change a character and are nothing without one.
 const PERSONAL_EFFECTS: Array[StringName] = [
-	&"fx.dissolve", &"fx.ashes", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
+	&"fx.dissolve", &"fx.ashes", &"fx.root_grab", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
 ]
 ## As many as fill the widest frame.
 const MAX_CROWD: int = 40
@@ -216,6 +216,7 @@ func _read_speech(actor_name: String, rest: String) -> void:
 	_read_manner(cue, bracket_of(rest.left(colon)), tones)
 	cue.text = rest.substr(colon + 1).strip_edges()
 	cue.voice_style = ScreenplayVoices.make_style(cue.mood_id, tones)
+	cue.voice_tones = ",".join(tones)
 	if cue.text == "":
 		_problem("%s chưa có lời thoại." % actor_name)
 		return
@@ -711,6 +712,7 @@ func _read_narration(text: String, options: String) -> void:
 	var tones: Array[StringName] = []
 	_read_manner(cue, options, tones)
 	cue.voice_style = ScreenplayVoices.make_style(cue.mood_id, tones)
+	cue.voice_tones = ",".join(tones)
 	cue.text = text
 	_add(cue)
 
