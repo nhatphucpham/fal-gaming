@@ -56,6 +56,10 @@ var answers: Dictionary[ScreenplayCue, ScreenplayCue] = {}
 ## The fights by each of their cues.
 var fights: Dictionary[ScreenplayCue, StageFight] = {}
 var total_seconds: float = 0.0
+## Until when the intro goes on, and when the outro begins: at 0 and at
+## total_seconds in a film without them.
+var intro_seconds: float = 0.0
+var story_end: float = 0.0
 
 var _play: Screenplay
 var _voice_seconds: Callable
@@ -90,8 +94,9 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 	for cue: ScreenplayCue in cues:
 		cue.clear_plan()
 	fights = StageFight.find_all(cues)
-	var cursor := 0.0
-	var previous_start := 0.0
+	intro_seconds = StageClip.get_seconds(screenplay.intro_id)
+	var cursor := intro_seconds
+	var previous_start := intro_seconds
 	var previous: ScreenplayCue = null
 	# Until when nothing new begins, for the eye to take in what was done.
 	var rested := 0.0
@@ -121,7 +126,8 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 			if cue.kind == ScreenplayCue.ACT and cue.seconds > 0.0 and not cue.goes_on:
 				rested = maxf(rested, (cue.get_end() if fight == null else cursor) + screenplay.get_rest_sec())
 	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
-	total_seconds = cursor + END_SEC
+	story_end = cursor + END_SEC
+	total_seconds = story_end + StageClip.get_seconds(screenplay.outro_id)
 
 
 # Lets a planned cue of a fight start as early as the others allow.
@@ -157,6 +163,18 @@ func _fit_into(fight: StageFight, cue: ScreenplayCue, previous: ScreenplayCue, p
 static func _is_answer(cue: ScreenplayCue, blow: ScreenplayCue) -> bool:
 	return blow != null and cue.delay <= 0.0 and cue.kind == ScreenplayCue.ACT and blow.kind == ScreenplayCue.ACT and not blow.impacts.is_empty() \
 			and cue.actor == blow.target and StageActions.STRUCK.has(cue.id)
+
+
+## The finished video shown at `time`; empty while the story is told.
+func find_clip(time: float) -> StringName:
+	if time < intro_seconds:
+		return _play.intro_id
+	return _play.outro_id if time >= story_end and total_seconds > story_end else &""
+
+
+## When the video shown at `time` begins.
+func get_clip_start(time: float) -> float:
+	return 0.0 if time < intro_seconds else story_end
 
 
 ## Whether somebody goes along the road in a scene, counted from 1.

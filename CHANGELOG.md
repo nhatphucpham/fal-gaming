@@ -13,6 +13,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   panel on the right has "Trái", "Phải", "Trước" and "Sau", the tools over the
   picture a button that turns them round, and a script "Lan quay sang trái".
   They stay so, whoever speaks, until they go somewhere or turn to somebody.
+- Films: an intro and an outro. A JSON script with `"intro"` and `"outro"` (a name,
+  or `true`), or a script with "Mở đầu:" and "Kết:", plays a finished video with
+  its voice before the first scene and after the last, in the studio and in the
+  exported film. They are chosen on the film's page too. The first two are for
+  "Người Nhà Thứ Mười", chapter 1. Not in the web and Android versions.
 - The library has a tab "Đồ vật" with every prop, which were at the end of
   "Hiệu ứng" before: those you added first, then what can be carried, then
   what stands in a place. "Thêm đồ vật" on top takes a prop from a file and

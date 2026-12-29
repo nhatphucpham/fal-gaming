@@ -28,6 +28,7 @@ scripts.
 {
 	"format": "falemag.screenplay", "version": 1,
 	"title": "Kẻ giữ cửa ải", "frame": "dọc", "subtitles": true,
+	"intro": "Người Nhà Thứ Mười chương 1", "outro": true,
 	"cast": [
 		{"name": "Lan", "traits": ["nữ", "kiếm", "tóc dài đen"], "voice": "Mai Anh trầm"}
 	],
@@ -51,6 +52,10 @@ each may have beside it; the full rules, in English, are in
 `Data/Screenplay/agent_guide.md`, which is also what agents are given.
 
 Values are words of the vocabulary or their ids (`"act": "act.attack"`).
+
+`intro` and `outro` play a finished video before the first scene and after the
+last (`Mở đầu:` and `Kết:` of the text form). `true` is the first of its kind;
+left out or `false` there is none.
 
 `"x": 25` on an `act` is the text form's `chỗ 25`, where the studio writes a
 dragged character; `spot` beside it is the side they come in from.

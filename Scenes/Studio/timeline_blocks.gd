@@ -96,7 +96,7 @@ static func find_music_end(plan: StageTimeline, music: ScreenplayCue) -> float:
 	for cue: ScreenplayCue in plan.cues:
 		if cue.kind == ScreenplayCue.MUSIC and cue.line_number > music.line_number:
 			return cue.start
-	return plan.total_seconds
+	return plan.story_end
 
 
 static func _make_label(cue: ScreenplayCue, lines: PackedStringArray) -> String:

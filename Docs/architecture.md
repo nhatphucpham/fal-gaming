@@ -35,7 +35,8 @@
   in one triangle array), `Palette` and `IdleTicks`, the clock of idle
   animation (see [Performance](systems/performance.md)).
 - `Assets/Sfx/` holds the sounds and 4 music loops as 16-bit mono WAV files,
-  stored with Git LFS. `Assets/Voice/` is for voice lines baked into the build,
+  stored with Git LFS. `Assets/Clips/` holds the
+  intros and outros of films. `Assets/Voice/` is for voice lines baked into the build,
   named by `Voice.cache_key()` (those of the sample screenplay and of
   the page of characters).
 - `Tests/` holds the headless tests run in CI; each system page names its own.

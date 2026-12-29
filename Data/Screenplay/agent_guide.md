@@ -31,7 +31,10 @@ such as `scenes[0].steps[2]`.
   YouTube, `ratio.square`), `pace` (how fast it is acted: `pace.normal` unless said,
   `pace.slow`, or `pace.fast` without a rest between actions), `subtitles` (on
   unless false), `mood_effects` (on unless false: strong moods and feelings
-  bring effects by themselves).
+  bring effects by themselves), `intro` and `outro` (a finished video with its own
+  voice before the first scene and after the last, from the lists `intros` and
+  `outros`; each names its story and chapter, so use one only for that chapter
+  or when asked to).
 - `cast`: each character has a `name`, `traits` and a `voice`. `traits` are
   short pieces in any order: gender, build, weapon, race, kind of clothes and
   beard, by id or by word. Hair, hats and colours can also be written out in

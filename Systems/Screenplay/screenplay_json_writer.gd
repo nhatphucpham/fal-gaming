@@ -67,6 +67,9 @@ func _write(source: String) -> Dictionary:
 		"frame": String(play.ratio_id) if _uses_ids else _words.ratios.find_key(play.ratio_id),
 		"pace": String(play.pace_id) if _uses_ids else _words.paces.find_key(play.pace_id), "subtitles": play.has_subtitles, "mood_effects": play.has_mood_effects, "cast": [], "scenes": _scenes,
 	}
+	for clip: Array in [["intro", play.intro_id, _words.intros], ["outro", play.outro_id, _words.outros]]:
+		if clip[1] != &"":
+			_film[clip[0]] = String(clip[1]) if _uses_ids else clip[2].find_key(clip[1])
 	var cues: Dictionary[int, ScreenplayCue] = {}
 	for cue: ScreenplayCue in play.cues:
 		cues[cue.line_number] = cue
@@ -117,7 +120,7 @@ func _write_line(line: String, cue: ScreenplayCue, has_problem: bool) -> void:
 	if command == &"command.actor":
 		_flush_notes()
 		_film["cast"].append(_write_actor(line))
-	elif command in [&"command.title", &"command.ratio", &"command.pace", &"command.subtitles", &"command.mood_effects"] and not has_problem:
+	elif command in ScreenplayDraft.SETTINGS and not has_problem:
 		_flush_notes()
 	else:
 		_flush_notes()
