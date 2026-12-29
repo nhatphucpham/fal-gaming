@@ -55,6 +55,8 @@ var hair: Hair = Hair.LONG
 ## Worn instead of `hair`, on any head; null for the cuts above.
 var hairdo: SideHairdo
 var hat: Hat = Hat.NONE
+## A face of its own; null for that of its type.
+var visage: SideVisage
 ## In a girl's short hair.
 var has_flower: bool = false
 var has_headband: bool = false

@@ -26,7 +26,7 @@ const IN_HAND: Dictionary[StringName, Vector2] = {&"clip.hit": Vector2(11, 13), 
 ## way in.
 const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.stand": 110.0, &"clip.stand_facing": 110.0, &"clip.guard": 138.0, &"clip.guard_bare": 84.0, &"clip.shy": 194.0}
 ## Clips with the sword in hand from their first frame on.
-const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical", &"clip.draw_cut"]
+const DRAWN: Array[StringName] = [&"clip.guard", &"clip.stagger", &"clip.raise_drawn", &"clip.cut", &"clip.combo", &"clip.critical", &"clip.sheathe", &"clip.blade_guard", &"clip.blade_cut", &"clip.blade_combo", &"clip.blade_critical", &"clip.lead_critical", &"clip.draw_cut"]
 ## Where the target of the combo and the critical stands, and how far from it
 ## the combo's blows are struck.
 const TARGET_X: float = 134.0
@@ -52,7 +52,7 @@ const _TABLE_LOOPS: Array[Dictionary] = [
 ## With the bow; what flies then is an arrow.
 const SHOTS: Array[StringName] = [&"clip.shoot", &"clip.shoots", &"clip.shoot_far"]
 ## The hit of the critical that lands once the sword is back: it breaks.
-const LAST_IS_BURST: Array[StringName] = [&"clip.critical", &"clip.blade_critical"]
+const LAST_IS_BURST: Array[StringName] = [&"clip.critical", &"clip.blade_critical", &"clip.lead_critical"]
 
 const _STAND: Array = [
 	[14, "io", {"hF": AT_SIDE, "hB": "scab"}],
@@ -345,7 +345,7 @@ static func _make_keys(clip_id: StringName, opening: Array, is_drawn: bool) -> A
 		&"clip.strikes":
 			return SideGestures.CLIPS[&"clip.strike"] + SideGestures.CLIPS[&"clip.strike"] + SideGestures.CLIPS[&"clip.strike"]
 	if SideBladeClips.CLIPS.has(clip_id):
-		var home := _backflip_round(176.0, 98.0, 720.0) if clip_id == &"clip.blade_critical" else []
+		var home := _backflip_round(176.0, 98.0, 720.0) if clip_id in LAST_IS_BURST else []
 		return SideBladeClips.get_keys(clip_id, is_drawn) + home
 	if SideStudyClips.CLIPS.has(clip_id):
 		return SideStudyClips.get_keys(clip_id)

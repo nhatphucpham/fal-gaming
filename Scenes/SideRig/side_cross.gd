@@ -7,6 +7,9 @@ extends RefCounted
 
 ## Where the elbow goes, of ahead, down and out to its own side.
 const _ELBOW_WAY := Vector3(-0.6, -0.1, 1.0)
+## The same for an arm that goes round the waist: well back, so that the
+## forearm lies across the belly.
+const _ELBOW_BACK := Vector3(-1.0, -0.1, 0.6)
 ## The hand is never further from the shoulder than this share of the arm,
 ## so the elbow stays bent.
 const _MOST_REACH: float = 0.96
@@ -31,7 +34,8 @@ static func reach(shoulder: Vector3, hand: Vector3, mouth: Vector3, axis: Vector
 	var step := wrist - shoulder
 	var dist := clampf(step.length(), absf(body.upper_arm - body.forearm) + 0.5, body.upper_arm + body.forearm - 0.05)
 	var ahead := step.normalized()
-	var out := (_ELBOW_WAY - ahead * _ELBOW_WAY.dot(ahead)).normalized()
+	var aim := _ELBOW_WAY if body.scabbard_rise == Vector2.ZERO else _ELBOW_BACK
+	var out := (aim - ahead * aim.dot(ahead)).normalized()
 	var along := (dist * dist + body.upper_arm * body.upper_arm - body.forearm * body.forearm) / (2.0 * dist)
 	var elbow := shoulder + ahead * along + out * sqrt(maxf(body.upper_arm * body.upper_arm - along * along, 0.0))
 	return PackedVector3Array([elbow, wrist, goal, goal + (wrist - elbow).normalized() * SideRig.FINGERS * body.hand_scale])

@@ -17,6 +17,8 @@ var is_armed_by_script: bool = false
 var hair_id: StringName = &""
 ## Empty: the class's own headgear; `hat.none` shows the hair.
 var hat_id: StringName = &""
+## A face of its own, `visage.strategist`; empty: that of its type.
+var visage_id: StringName = &""
 var hair_color := NO_COLOR
 var skin_color := NO_COLOR
 var coat_color := NO_COLOR
@@ -82,4 +84,4 @@ func wear(accessory_id: StringName, color: Color = NO_COLOR) -> void:
 ## Every look field as text: the same text looks the same.
 func get_look_key() -> String:
 	return "|".join([gender, race_id, class_id, hair_id, hat_id, hair_color.to_html(), skin_color.to_html(),
-		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard), beast_id, mount_id, str(accessories), str(accessory_colors)])
+		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard), beast_id, mount_id, visage_id, str(accessories), str(accessory_colors)])

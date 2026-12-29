@@ -26,7 +26,7 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 		return _read_hair(actor, text.substr(4))
 	if plain.begins_with("da "):
 		return _read_color(text.substr(3), func(color: Color) -> void: actor.skin_color = color)
-	if plain.begins_with("mắt "):
+	if plain.begins_with("mắt ") and _words.find(_words.visages, text) == null:
 		return _read_color(text.substr(4), func(color: Color) -> void: actor.eye_color = color)
 	for lead: String in ["đội mũ ", "mũ ", "đội "]:
 		if plain.begins_with(lead):
@@ -39,6 +39,10 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 		actor.hat_id = bare_hat
 		return true
 	if _read_accessory(actor, text):
+		return true
+	var visage: Variant = _words.find(_words.visages, text)
+	if visage != null:
+		actor.visage_id = visage
 		return true
 	var beast: Variant = _words.find(_words.beasts, text)
 	if beast != null:

@@ -19,6 +19,10 @@ static func paint_shade(canvas: ShapeCanvas, frame: SideFrame, color: Color) -> 
 	var size := clampf(1.0 - v[SidePose.Y] / 110.0, 0.35, 1.0)
 	var body := Vector2(frame.at[SideRig.PELVIS].x - 3.0 * turned, 1.6)
 	size *= frame.body.stature
+	if frame.body.build != Vector3.ONE and turned < 0.75:
+		# Whoever sits has it from the seat to the feet.
+		var feet := (frame.at[SideRig.AN].x + frame.at[SideRig.AN_B].x) / 2.0
+		body.x = lerpf(body.x, (body.x + feet * 2.0) / 3.0, minf(1.0, v[SidePose.SET]) * smoothstep(42.0, 30.0, v[SidePose.HY]))
 	canvas.fill(SideBrush.ellipse(body, Vector2((21.0 - 4.0 * turned) * size, 3.8 * size)), color)
 	if turned < 0.2:
 		return

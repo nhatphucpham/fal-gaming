@@ -64,6 +64,8 @@ var eye_size: float = 1.0
 ## A head whose beard covers the mouth paints it later.
 var hides_mouth: bool = false
 var nose_color: Color
+## Null for the face of its type.
+var visage: SideVisage
 
 var _brush: SideBrush
 var _s: SideSubject
@@ -95,7 +97,7 @@ func paint_side_eye() -> void:
 	else:
 		_paint_shut_eye(place, 1, _face.eye)
 	var end := 8.8 + (brow_width - 0.75) * 0.3
-	_paint_brow(_get_brow(Vector2(end, -14.4), Vector2(6.8, -15.7), Vector2(4.5, -14.4), 0.85, _face.skew), Transform2D(0.0, by + Vector2(0.0, -1.6 * (eye_size - 1.0))))
+	_paint_brow(_get_brow(Vector2(end, -14.4), Vector2(6.8, -15.7), Vector2(4.5 - _get_brow_reach(), -14.4), 0.85, _face.skew), Transform2D(0.0, by + Vector2(0.0, -1.6 * (eye_size - 1.0))))
 
 
 ## Both eyes of a face seen from the front or half turned; there the far one
@@ -110,7 +112,7 @@ func paint_eyes(is_quarter: bool) -> void:
 		place.origin += Vector2(0.0, _skull.get_drop(_EYE_AT.y))
 		_paint_eye(place * _grow(_EYE_AT, eye_size), gaze, side)
 		var inner := Vector2(2.3 - brow_width * 0.2, -14.5)
-		_paint_brow(_get_brow(inner, Vector2(4.4, -15.7), Vector2(6.8 + brow_width * 0.2, -14.4), 1.0, _face.skew * -side * 0.6), place * Transform2D(0.0, Vector2(0.0, -1.6 * (eye_size - 1.0))))
+		_paint_brow(_get_brow(inner, Vector2(4.4, -15.7), Vector2(6.8 + brow_width * 0.2 + _get_brow_reach(), -14.4), 1.0, _face.skew * -side * 0.6), place * Transform2D(0.0, Vector2(0.0, -1.6 * (eye_size - 1.0))))
 
 
 func _paint_eye(place: Transform2D, gaze: float, side: float) -> void:
@@ -129,10 +131,10 @@ func _paint_eye(place: Transform2D, gaze: float, side: float) -> void:
 func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vector2, is_side: bool, gaze: float = 0.0, side: float = 1.0) -> void:
 	const WIDE: float = 1.1
 	var nose := 1.0 if is_side else -1.0
-	var openness := _face.openness
+	var openness := _face.openness * (visage.openness if visage != null else 1.0)
 	var is_wide := openness > WIDE
 	var lids := place * _stretch(center, Vector2(openness if is_wide else 1.0, openness))
-	var white := lids * _press_lids(SideOutline.read_shape(path), center, nose)
+	var white := lids * _press_lids(_set_eye(SideOutline.read_shape(path), center, nose), center, nose)
 	var small := (0.8 if is_wide else 1.0) * _face.iris
 	var iris := Vector2(center.x + gaze * 0.7, center.y + clampf(_face.gaze.y, -1.0, SideExpression.LOWEST_GAZE) * 0.6)
 	var pupil := iris + Vector2(0.0, -0.1)
@@ -149,16 +151,31 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 	if eyes_id != &"":
 		_paint_strange_iris(place * Transform2D(0.0, size, 0.0, iris))
 	else:
-		_brush.fill(place * SideBrush.ellipse(iris, size), _s.colors[SidePalette.IRIS])
+		_paint_iris(place, iris, size, _s.colors[SidePalette.IRIS])
 		_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 20), _INK)
+	if visage != null and visage.relief > 0.0:
+		# The lid's shadow on the eye.
+		_brush.canvas.push_cut(SideBrush.shifted(white, place.basis_xform(Vector2(0.0, 0.75))))
+		_brush.fill(white, Color(_INK, 0.24 * visage.relief))
+		_brush.canvas.pop_clip(1)
 	if _face.has_wet_eyes:
 		_brush.fill(place * PackedVector2Array([center + Vector2(-4.0, 0.7), center + Vector2(2.4, 0.7), center + Vector2(2.4, 2.4), center + Vector2(-4.0, 2.4)]), Color(SidePalette.TEAR, 0.9))
+	if eyes_id != SideEyes.SOULLESS and visage != null and visage.has_deep_iris:
+		_brush.fill(place * SideBrush.ellipse(iris * 2.0 - glint + Vector2(0.0, 0.1), Vector2(0.2, 0.22), 0.0, 6), Color(Color.WHITE, 0.85))
 	_brush.canvas.pop_clip(1)
 	if eyes_id != SideEyes.SOULLESS:
 		_brush.fill(place * SideBrush.ellipse(glint, Vector2(0.38, 0.45), 0.0, 14), Color.WHITE)
-	_brush.trim(lids * _press_lids(SideOutline.read_shape(lid), center, nose), _INK, 1.0)
+	var lid_line := _press_lids(_set_eye(SideOutline.read_shape(lid), center, nose), center, nose)
+	_paint_lid_color(lids, lid_line, is_side)
+	_paint_liner(lids, lid_line, is_side)
+	_brush.trim(lids * lid_line, _INK, 1.0)
+	_paint_lashes(lids, lid_line, is_side)
+	if visage != null and visage.has_crease and not is_wide:
+		_brush.trim(lids * SideBrush.shifted(lid_line, Vector2(0.0, -1.15)), _shade, 0.5)
+	if visage != null and visage.relief > 0.0 and not is_wide:
+		_brush.trim(lids * SideBrush.shifted(_press_lids(_set_eye(SideOutline.read_shape(_SIDE_LOW_LID if is_side else _LOW_LID), center, nose), center, nose), Vector2(0.0, 0.3)), Color(_shade, minf(visage.relief * 1.2, 1.0)), 0.4)
 	if _face.squint > 0.3:
-		var low := _press_lids(SideOutline.read_shape(_SIDE_LOW_LID if is_side else _LOW_LID), center, nose)
+		var low := _press_lids(_set_eye(SideOutline.read_shape(_SIDE_LOW_LID if is_side else _LOW_LID), center, nose), center, nose)
 		_brush.trim(lids * SideBrush.shifted(low, Vector2(0.0, 0.75)), Color(_shade, minf(1.0, _face.squint * 1.4)), 0.6)
 	if is_wide:
 		_brush.line(white, _INK, 0.6, true)
@@ -193,7 +210,11 @@ func _paint_strange_iris(place: Transform2D) -> void:
 
 
 func _paint_shut_eye(place: Transform2D, view: int, eye: SideExpression.Eye) -> void:
-	_line(_SHUT_EYES[eye][view], place, _INK, 1.05)
+	var center := _SIDE_EYE_AT if view == 1 else _EYE_AT
+	for part: PackedVector2Array in SideOutline.read(_SHUT_EYES[eye][view]):
+		var line := _set_eye(part, center, 1.0 if view == 1 else -1.0)
+		_paint_liner(place, line, view == 1)
+		_brush.trim(place * line, _INK, 1.05)
 	if eye == SideExpression.Eye.DOWN:
 		_line(["M3.7-9.5L5.3-9.5", "M6.6-9.6L8-9.7"][view], place, _s.colors[SidePalette.IRIS], 0.7)
 	elif eye == SideExpression.Eye.STRAIN:
@@ -212,6 +233,9 @@ func _paint_spiral(at: Vector2) -> void:
 func _get_brow(inner: Vector2, middle: Vector2, outer: Vector2, slant: float, raised: float) -> PackedVector2Array:
 	var drop := _face.frown * slant
 	var lift := _face.lift + raised
+	if visage != null:
+		lift -= visage.brow_drop
+		outer.y -= visage.brow_tilt
 	var points := PackedVector2Array([inner + Vector2(0.0, drop - lift)])
 	# A slight frown slopes the whole brow, a strong one mostly its inner end.
 	var strong := smoothstep(0.7, 1.4, absf(drop))
@@ -220,10 +244,93 @@ func _get_brow(inner: Vector2, middle: Vector2, outer: Vector2, slant: float, ra
 
 
 func _paint_brow(points: PackedVector2Array, place: Transform2D) -> void:
+	if visage != null and visage.brow != Vector3.ZERO:
+		_paint_own_brow(place * points)
+		return
 	var brow := place * points
 	if has_brow_edge:
 		_brush.line_around(brow, brow_width, 1.3)
 	_brush.trim(brow, brow_color, brow_width)
+
+
+# Thickest past its middle, then a point.
+func _paint_own_brow(line: PackedVector2Array) -> void:
+	const PEAK: float = 0.6
+	var width := visage.brow
+	var half := func(t: float) -> float: return lerpf(width.x, width.y, smoothstep(0.0, PEAK, t)) if t < PEAK else lerpf(width.y, width.z, (t - PEAK) / (1.0 - PEAK))
+	_brush.fill(SideBrush.band(line, half, half).get_outline(), brow_color)
+
+
+func _get_brow_reach() -> float:
+	return 0.0 if visage == null else (visage.eye_length - 1.0) * 3.0
+
+
+func _set_eye(points: PackedVector2Array, center: Vector2, nose: float) -> PackedVector2Array:
+	return points if visage == null else visage.set_eye(points, center, nose)
+
+
+# From the lid's outer end on, up to the temple.
+func _paint_liner(place: Transform2D, lid: PackedVector2Array, is_side: bool) -> void:
+	# The far eye of a half-turned face ends at its edge.
+	const NARROW: float = 0.5
+	if visage == null or visage.liner.a == 0.0 or place.x.length() < NARROW:
+		return
+	var way := -1.0 if is_side else 1.0
+	var corner := lid[0] if (lid[0].x - lid[-1].x) * way > 0.0 else lid[-1]
+	var back := lid[lid.size() / 2] - corner
+	var wing := PackedVector2Array([corner + back * 0.8 + Vector2(0.0, -0.15)])
+	SideOutline.add_curve(wing, corner + Vector2(way * 0.1, -0.1), corner + Vector2(way * 1.5, -1.45))
+	var wide := func(t: float) -> float: return 0.05 + 0.5 * sin(PI * pow(t, 0.8)) * (1.0 - 0.45 * t)
+	_brush.fill(place * SideBrush.band(wing, wide, wide).get_outline(), visage.liner)
+
+
+# From the lid's line up to its fold, and a little past its outer end.
+func _paint_lid_color(place: Transform2D, lid: PackedVector2Array, is_side: bool) -> void:
+	if visage == null or visage.lid_color.a == 0.0:
+		return
+	var way := -1.0 if is_side else 1.0
+	var line := lid.duplicate()
+	if (line[0].x - line[-1].x) * way > 0.0:
+		line.reverse()
+	var color := visage.lid_color
+	for layer: Vector3 in [Vector3(0.0, 1.5, 0.55), Vector3(0.45, 1.0, 0.7)]:
+		var low := PackedVector2Array()
+		var high := PackedVector2Array()
+		for index: int in line.size():
+			var t := float(index) / (line.size() - 1)
+			if t < layer.x:
+				continue
+			var along := (t - layer.x) / (1.0 - layer.x)
+			var out := Vector2(way * 1.1, -0.9) * pow(along, 4.0)
+			low.append(line[index] + out)
+			high.append(line[index] + out + Vector2(0.0, -layer.y * sin(PI * minf(0.12 + along * 0.88, 1.0)) - 0.02))
+		high.reverse()
+		_brush.fill(place * (low + high), Color(color, color.a * layer.z))
+
+
+func _paint_iris(place: Transform2D, at: Vector2, size: Vector2, color: Color) -> void:
+	if visage == null or not visage.has_deep_iris:
+		_brush.fill(place * SideBrush.ellipse(at, size), color)
+		return
+	_brush.fill(place * SideBrush.ellipse(at, size * 1.08, 0.0, 22), color.lerp(_INK, 0.6))
+	_brush.fill(place * SideBrush.ellipse(at, size * 0.9, 0.0, 22), color)
+	_brush.fill(place * SideBrush.ellipse(at + Vector2(0.0, size.y * 0.42), size * Vector2(0.62, 0.42), 0.0, 18), color.lerp(Color("fff3cf"), 0.5))
+
+
+# Fanned out from the outer end of the lid, the outermost longest.
+func _paint_lashes(place: Transform2D, lid: PackedVector2Array, is_side: bool) -> void:
+	if visage == null or visage.lashes == 0:
+		return
+	const GAP: float = 0.13
+	var way := -1.0 if is_side else 1.0
+	var starts_out := (lid[0].x - lid[-1].x) * way > 0.0
+	for index: int in visage.lashes:
+		var share := GAP * index
+		var root := lid[roundi((share if starts_out else 1.0 - share) * (lid.size() - 1))]
+		var long := 1.5 - 0.3 * index
+		var out := root + Vector2(way * (0.85 - 0.22 * index), -0.75 - 0.12 * index) * long
+		var side := Vector2(0.28, 0.34 * way)
+		_brush.fill(place * PackedVector2Array([root + side, out, root - side]), _INK)
 
 
 ## `middle`: where the mouth's middle is; `wide`: 1 as seen from the front.
@@ -248,15 +355,19 @@ func paint_mouth(middle: float, wide: float, is_side: bool = false) -> void:
 		SideExpression.Mouth.TEETH, SideExpression.Mouth.GRIT, SideExpression.Mouth.SNARL:
 			_paint_bared_teeth(place)
 		SideExpression.Mouth.TREMBLE, SideExpression.Mouth.WAVE, SideExpression.Mouth.PRESSED:
-			if lip_color.a > 0.0:
-				_line(_LINES[_face.mouth], place * Transform2D(0.0, Vector2(0.0, 0.1)), lip_color, 1.55)
-			_line(_LINES[_face.mouth], place, _INK if lip_color.a == 0.0 else SidePalette.MOUTH, 0.85 if lip_color.a == 0.0 else 0.55)
+			_paint_tense_mouth(place)
 			if _face.mouth == SideExpression.Mouth.PRESSED:
 				_line("M-.8-3.3Q0-3 .8-3.3", place, _shade, 0.6)
 		_:
 			var open := place * _stretch(Vector2(0.0, -5.6), Vector2(1.0, clampf(_face.gape, 0.4, 1.4)))
 			var teeth: float = _TEETH_SHOWN.get(_face.mouth, NAN)
 			_paint_open_mouth(open * SideOutline.read_shape(_OPEN_MOUTHS[_face.mouth]), open * Vector2(0.0, -2.9), wide, open, teeth)
+
+
+func _paint_tense_mouth(place: Transform2D) -> void:
+	if lip_color.a > 0.0:
+		_line(_LINES[_face.mouth], place * Transform2D(0.0, Vector2(0.0, 0.1)), lip_color, 1.55)
+	_line(_LINES[_face.mouth], place, _INK if lip_color.a == 0.0 else SidePalette.MOUTH, 0.85 if lip_color.a == 0.0 else 0.55)
 
 
 func _paint_bared_teeth(place: Transform2D) -> void:
@@ -282,8 +393,29 @@ func _paint_shut_mouth(place: Transform2D) -> void:
 		_brush.trim(place * points, _INK, 0.85)
 		return
 	var lips := SideOutline.read_shape("M-2-4.9Q-.9-5.8 0-5.4Q.9-5.8 2-4.9Q0-3.1-2-4.9Z" if bend >= 0.0 else "M-1.9-4.5Q-.9-5.8 0-5.4Q.9-5.8 1.9-4.5Q0-3.7-1.9-4.5Z")
+	if visage != null and visage.gloss > 0.0:
+		_paint_full_lips(place, points)
+		return
 	_brush.fill(place * lips, lip_color)
 	_brush.trim(place * points, SidePalette.MOUTH, 0.55)
+
+
+# The upper lip in shade, light on the lower one.
+func _paint_full_lips(place: Transform2D, line: PackedVector2Array) -> void:
+	var left := line[0]
+	var right := line[-1]
+	var low := PackedVector2Array([right])
+	SideOutline.add_curve(low, Vector2(1.0, -3.15), Vector2(0.0, -3.1))
+	SideOutline.add_curve(low, Vector2(-1.0, -3.15), left)
+	var high := PackedVector2Array([left])
+	SideOutline.add_curve(high, Vector2(-0.8, -5.95), Vector2(0.0, -5.55))
+	SideOutline.add_curve(high, Vector2(0.8, -5.95), right)
+	var back := line.duplicate()
+	back.reverse()
+	_brush.fill(place * (line + low), lip_color)
+	_brush.fill(place * (high + back), lip_color.lerp(SidePalette.MOUTH, 0.3))
+	_brush.fill(place * SideBrush.ellipse(Vector2(0.15, -3.95), Vector2(0.6, 0.2), 0.0, 12), Color(Color.WHITE, visage.gloss))
+	_brush.trim(place * line, SidePalette.MOUTH, 0.45)
 
 
 func _paint_speaking(place: Transform2D) -> void:

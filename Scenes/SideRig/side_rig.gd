@@ -81,6 +81,7 @@ static func leg(pose: SidePose, body: SideBody, pelvis: Vector2, side: int) -> P
 
 
 static func trunk(pose: SidePose, body: SideBody) -> Trunk:
+	const LEVEL: float = 12.0
 	var v := pose.v
 	var out := Trunk.new()
 	var spine := v[SidePose.SP]
@@ -97,5 +98,6 @@ static func trunk(pose: SidePose, body: SideBody) -> Trunk:
 		out.shoulders[side] = out.nape + front * clampf(at.x + v[SidePose.TW] * at.y, at.z, at.w) + down
 	out.scabbard_angle = -64.0 - spine * 0.35 + v[SidePose.SC]
 	out.mouth = out.pelvis + Vector2(0.0, body.scabbard_at.y) + Vector2(body.scabbard_at.x, 0.0).rotated(deg_to_rad(spine)) + dir(out.scabbard_angle, v[SidePose.SB])
+	out.mouth += body.scabbard_rise * clampf(-v[SidePose.SC] / LEVEL, 0.0, 1.0)
 	out.hilt = out.mouth + dir(out.scabbard_angle + 180.0, 5.5)
 	return out

@@ -724,7 +724,11 @@ hairs = Dictionary[String, StringName]({
 "cung đình": &"hair.palace",
 "hai búi": &"hair.double_bun",
 "búi hai bên": &"hair.double_bun",
-"đuôi sam": &"hair.queue"
+"đuôi sam": &"hair.queue",
+"đuôi phượng": &"hair.phoenix",
+"buộc cao": &"hair.phoenix",
+"sói": &"hair.wolf",
+"bờm sói": &"hair.wolf"
 })
 hats = Dictionary[String, StringName]({
 "không": &"hat.none",
@@ -822,6 +826,14 @@ accessories = Dictionary[String, StringName]({
 "choàng vai": &"back.cape",
 "áo choàng vai": &"back.cape",
 "áo choàng sau lưng": &"back.cape"
+})
+visages = Dictionary[String, StringName]({
+"mặt quân sư": &"visage.strategist",
+"nét mặt quân sư": &"visage.strategist",
+"mày kiếm": &"visage.strategist",
+"mắt phượng": &"visage.phoenix",
+"mặt phượng": &"visage.phoenix",
+"nét mặt phượng": &"visage.phoenix"
 })
 builds = Dictionary[String, StringName]({
 "to lớn": &"build.big",

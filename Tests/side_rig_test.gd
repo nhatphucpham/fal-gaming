@@ -303,10 +303,17 @@ static func _stand(frame: SideFrame, joint: int) -> Vector3:
 	return Vector3(frame.local[joint].x, frame.local[joint].y, frame.aside[joint])
 
 
-# A foot on the ground stays where it is while the body goes on.
+# A foot on the ground stays where it is while the body goes on, also half
+# turned, where a stride looks shorter.
 func _test_walk() -> void:
+	for view_aim: float in [0.0, 45.0]:
+		_check_walk(view_aim)
+
+
+func _check_walk(view_aim: float) -> void:
 	const SPEED: float = 60.0
 	var motion := SideMotion.new(_make_look(SideLook.Weapon.SWORD))
+	motion.view_aim = view_aim
 	motion.go(SideMotion.Gait.WALK)
 	motion.step(0.5)
 	var slid := 0.0
@@ -319,7 +326,7 @@ func _test_walk() -> void:
 		if is_flat and last != Vector2.INF:
 			slid = maxf(slid, absf(sole.x - last.x))
 		last = sole if is_flat else Vector2.INF
-	_check(slid < 0.2, "a standing foot slides %.2f a step" % slid)
+	_check(slid < 0.05, "seen at %d degrees a standing foot slides %.2f a step" % [view_aim, slid])
 	_check(motion.get_step_sec() > 0.3 and motion.get_step_sec() < 0.6, "footfalls follow the speed: %.2f" % motion.get_step_sec())
 
 

@@ -34,6 +34,11 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 	brush.canvas.transform = before
 
 
+## Where the seat ends under the knees and how high it is, for legs of `leg_scale`.
+static func get_seat(leg_scale: float) -> Vector2:
+	return Vector2(10.0, -21.6) * leg_scale / _LEGS
+
+
 static func _box(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:
 	return PackedVector2Array([Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom)])
 

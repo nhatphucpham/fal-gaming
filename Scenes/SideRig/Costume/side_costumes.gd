@@ -113,8 +113,13 @@ static func _four_flaps(on: SideCostumePainter, cloth: SideClothChart) -> void:
 	on.field(cloth, [Vector2(0.12, -16.0), Vector2(0.24, -42.0), Vector2(1.05, -32.0), Vector2(1.05, 32.0), Vector2(0.24, 42.0), Vector2(0.12, 16.0)], _RED, true)
 	for way: float in [-1.0, 1.0]:
 		on.line(cloth, [Vector2(0.13, way * 15.0), Vector2(-0.1, way * 34.0)], _RED, 1.2)
+		if on.s.is_lead:
+			continue
 		on.border(cloth, [Vector2(-0.06, way * 50.0), Vector2(0.3, way * 43.0), Vector2(1.05, way * 32.0)], on.color(SidePalette.COAT_LIGHT), 1.4)
-	SideTrims.nape(on, cloth, on.color(SidePalette.COAT_LIGHT), 1.4)
+	if on.s.is_lead:
+		SideTrims.open_edges(on, cloth, on.color(SidePalette.COAT_LIGHT), 1.7, _RED)
+	else:
+		SideTrims.nape(on, cloth, on.color(SidePalette.COAT_LIGHT), 1.4)
 
 
 static func _four_flaps_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void:
@@ -131,7 +136,7 @@ static func _nhat_binh(on: SideCostumePainter, cloth: SideClothChart) -> void:
 	on.field(cloth, [Vector2(-0.14, -30.0), Vector2(1.05, -14.0), Vector2(1.05, 14.0), Vector2(-0.14, 30.0)], _WHITE)
 	SideTrims.stand_collar(on, cloth, _WHITE)
 	for way: float in [-1.0, 1.0]:
-		on.field(cloth, [Vector2(-0.05, way * 44.0), Vector2(1.05, way * 34.0), Vector2(1.05, way * 8.0), Vector2(0.06, way * 14.0)], _JADE, true)
+		on.field(cloth, [Vector2(0.05 if on.s.is_lead else -0.05, way * 44.0), Vector2(1.05, way * 34.0), Vector2(1.05, way * 8.0), Vector2(0.06, way * 14.0)], _JADE, true)
 		for down: float in [0.16, 0.36, 0.56, 0.76]:
 			on.dot(cloth, Vector2(down, way * 25.0), 1.0, _GOLD, false)
 	for place: Vector2 in [Vector2(0.44, 68.0), Vector2(0.44, -68.0), Vector2(0.4, 180.0)]:
@@ -179,7 +184,10 @@ static func _dragon_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void
 
 
 static func _official(on: SideCostumePainter, cloth: SideClothChart) -> void:
-	on.band(cloth, -0.1, 0.06, _WHITE, true)
+	if on.s.is_lead:
+		SideTrims.stand_collar(on, cloth, _WHITE)
+	else:
+		on.band(cloth, -0.1, 0.06, _WHITE, true)
 	on.line(cloth, [Vector2(0.08, 60.0), Vector2(0.13, 0.0), Vector2(0.08, -60.0)], on.color(SidePalette.COAT_DARK), 1.2)
 	SideTrims.rank_badge(on, cloth, Color("b5383c"), _GOLD)
 
@@ -255,7 +263,10 @@ static func _suit(on: SideCostumePainter, cloth: SideClothChart) -> void:
 		on.dot(cloth, Vector2(down, -4.0), 0.9, on.color(SidePalette.TRIM), true)
 	for way: float in [-1.0, 1.0]:
 		on.line(cloth, [Vector2(0.8, way * 34.0), Vector2(0.8, way * 66.0)], SideBrush.INK, 1.0)
-	on.field(cloth, [Vector2(0.33, 44.0), Vector2(0.28, 50.0), Vector2(0.33, 60.0), Vector2(0.38, 60.0), Vector2(0.38, 44.0)], _WHITE)
+	if on.s.is_lead:
+		on.field(cloth, [Vector2(0.355, 49.0), Vector2(0.335, 53.0), Vector2(0.35, 59.0), Vector2(0.38, 59.0), Vector2(0.385, 49.0)], _WHITE)
+	else:
+		on.field(cloth, [Vector2(0.33, 44.0), Vector2(0.28, 50.0), Vector2(0.33, 60.0), Vector2(0.38, 60.0), Vector2(0.38, 44.0)], _WHITE)
 	on.line(cloth, [Vector2(0.7, 180.0), Vector2(1.05, 180.0)], SideBrush.INK, 0.9)
 
 
@@ -270,6 +281,8 @@ static func _hoodie(on: SideCostumePainter, cloth: SideClothChart) -> void:
 	on.line(cloth, [Vector2(0.94, -52.0), Vector2(0.78, -50.0), Vector2(0.64, -26.0), Vector2(0.64, 26.0), Vector2(0.78, 50.0), Vector2(0.94, 52.0)], dark, 1.2)
 	on.band(cloth, 0.94, 1.2, on.color(SidePalette.GOLD))
 	SideTrims.hood(on, cloth, on.color(SidePalette.COAT), dark)
+	if on.s.is_lead:
+		SideTrims.stand_collar(on, cloth, on.color(SidePalette.COAT), 1.0)
 
 
 static func _trench(on: SideCostumePainter, cloth: SideClothChart) -> void:
@@ -365,8 +378,11 @@ static func _doctor_skirt(on: SideCostumePainter, cloth: SideClothChart) -> void
 static func _army(on: SideCostumePainter, cloth: SideClothChart) -> void:
 	SideTrims.buttons(on, cloth, _GOLD, 5, 0.2)
 	SideTrims.shirt_collar(on, cloth, on.color(SidePalette.COAT))
+	if on.s.is_lead:
+		SideTrims.collar_tabs(on, cloth, _RED)
 	for way: float in [-1.0, 1.0]:
-		on.field(cloth, [Vector2(0.03, way * 58.0), Vector2(0.13, way * 48.0), Vector2(0.17, way * 60.0), Vector2(0.07, way * 72.0)], Color("c8352f"), true)
+		if not on.s.is_lead:
+			on.field(cloth, [Vector2(0.03, way * 58.0), Vector2(0.13, way * 48.0), Vector2(0.17, way * 60.0), Vector2(0.07, way * 72.0)], Color("c8352f"), true)
 		SideTrims.pocket(on, cloth, Vector2(0.32, way * 24.0), Vector2(0.5, way * 58.0), SideBrush.INK)
 		on.line(cloth, [Vector2(0.38, way * 24.0), Vector2(0.38, way * 58.0)], SideBrush.INK, 0.8)
 	on.band(cloth, 0.76, 0.86, Color("5b4030"), true)

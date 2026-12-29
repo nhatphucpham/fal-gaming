@@ -34,6 +34,8 @@ var down := Vector2.ZERO
 var can_sit: bool = false
 ## Runs the ripple of the hem along.
 var wave: float = 0.0
+## How deep the hem waves.
+var ripple: float = 0.55
 
 var _face: float
 var _waist: PackedVector2Array
@@ -91,7 +93,7 @@ func cut(length: float) -> void:
 	first = _drape(ring, used, _waist[0])
 	ring.reverse()
 	last = _drape(ring, used, _waist[1])
-	_finish()
+	finish()
 
 
 ## Instead of `cut`, for someone lying down half turned to us: one closed cloth
@@ -118,7 +120,7 @@ func lay(share: float) -> void:
 	for index: int in range(1, _STEPS + 1):
 		# Not quite to the very end, where the hull comes to a point.
 		_add_width(waist + along * reach * 0.9 * index / _STEPS, out)
-	_finish()
+	finish()
 
 
 ## Both edges of the hull straight across from `at`.
@@ -140,10 +142,10 @@ func spread(more: float) -> void:
 		var out := (first[index] - last[index]).normalized() * more * pow(float(index) / _STEPS, 0.8)
 		first[index] += out
 		last[index] -= out
-	_finish()
+	finish()
 
 
-func _finish() -> void:
+func finish() -> void:
 	const BELOW_WAIST: int = 4
 	var is_first_dark := first[BELOW_WAIST].x < last[BELOW_WAIST].x
 	dark = first if is_first_dark else last
@@ -166,7 +168,7 @@ func get_hem(lift: float) -> PackedVector2Array:
 	for index: int in _HEM_STEPS + 1:
 		var t := float(index) / _HEM_STEPS
 		var round_share := sin(t * PI)
-		var at := from.lerp(to, t) + out * (minf(3.2, width * 0.11) * round_share + 0.55 * sin(t * 15.0 + wave) * round_share - lift)
+		var at := from.lerp(to, t) + out * (minf(3.2, width * 0.11) * round_share + ripple * sin(t * 15.0 + wave) * round_share - lift)
 		points.append(Vector2(at.x, minf(_FLOOR, at.y)))
 	return points
 

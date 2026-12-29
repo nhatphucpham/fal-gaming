@@ -35,7 +35,7 @@ const _SHAVED_UP: Array[Vector2] = [Vector2(-112, -60), Vector2(-108, -14), Vect
 const _CURLY: Array[Vector2] = [Vector2(-76, -82), Vector2(-70, -20), Vector2(-60, 10), Vector2(-30, 26), Vector2(0, 30), Vector2(30, 26), Vector2(60, 10), Vector2(70, -20), Vector2(76, -82)]
 const _AFRO: Array[Vector2] = [Vector2(-72, -86), Vector2(-68, -24), Vector2(-56, 14), Vector2(-28, 36), Vector2(0, 40), Vector2(28, 36), Vector2(56, 14), Vector2(68, -24), Vector2(72, -86)]
 const _HAIRLINES: Dictionary[SideHairCut.Kind, Array] = {
-	SideHairCut.Kind.FRINGE: _FRINGE, SideHairCut.Kind.SWEPT: _SWEPT, SideHairCut.Kind.MATTED: _SPIKY, SideHairCut.Kind.PIXIE: _SPIKY, SideHairCut.Kind.PARTED: _PARTED, SideHairCut.Kind.BLUNT: _BLUNT,
+	SideHairCut.Kind.FRINGE: _FRINGE, SideHairCut.Kind.SWEPT: _SWEPT, SideHairCut.Kind.MATTED: _SPIKY, SideHairCut.Kind.PIXIE: _SPIKY, SideHairCut.Kind.PARTED: _PARTED, SideHairCut.Kind.WOLF: _SWEPT, SideHairCut.Kind.BLUNT: _BLUNT,
 	SideHairCut.Kind.CURTAIN: _CURTAIN, SideHairCut.Kind.SIDE_PART: _SIDE_PART, SideHairCut.Kind.QUEUE: _SHAVED_UP, SideHairCut.Kind.CURLY: _CURLY, SideHairCut.Kind.AFRO: _AFRO,
 }
 ## How far a mass of curls stands off the skull, and how wide a curl is.
@@ -337,6 +337,8 @@ func _paint_hairdo(is_over: bool) -> void:
 		_brush.draw(_get_curls(), _s.colors[SidePalette.HAIR].lerp(SidePalette.INK, 0.35))
 	if _hairdo != null and not _has_covering_hat():
 		_hairdo.paint_top(_brush, _s.colors, get_spots(), is_over)
+		if not _s.is_plain:
+			_hairdo.paint_leaves(_brush, _s.colors, get_spots(), is_over)
 
 
 func _get_hairline() -> Array[Vector2]:
@@ -579,7 +581,7 @@ func _paint_hairdo_falls(is_wanted: Callable) -> void:
 	for fall: SideHairdo.Fall in _hairdo.falls:
 		if not is_wanted.call(fall.root):
 			continue
-		var from := _place * fall.root - _a.solid.lift(cord[0], 0.0)
+		var from := _place * fall.get_root(_has_covering_hat()) - _a.solid.lift(cord[0], 0.0)
 		var chain := PackedVector3Array()
 		for index: int in cord.size():
 			var t := float(index) / (cord.size() - 1)

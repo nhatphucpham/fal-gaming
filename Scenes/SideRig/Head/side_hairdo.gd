@@ -39,22 +39,67 @@ class Rope:
 		end = half_end
 
 
+## One of the tapering strands of a fall: how far from the cord it spreads,
+## how much of the cord it follows, how its end curls.
+class Plume:
+	extends RefCounted
+	var spread: float
+	var reach: float
+	var half: float
+	var curl: float
+	var color: int
+	var tip: int
+
+	func _init(aside: float, share: float, half_width: float, curls: float, from: int = SidePalette.HAIR, to: int = SidePalette.HAIR) -> void:
+		spread = aside
+		reach = share
+		half = half_width
+		curl = curls
+		color = from
+		tip = to
+
+
+## A pointed lock in space, for a head seen from above: there the paths of
+## the details do not fit.
+class Leaf:
+	extends RefCounted
+	var root: Vector3
+	var end: Vector3
+	var half: float
+	var color: int
+	var tip: int
+
+	func _init(from: Vector3, to: Vector3, half_width: float, slot: int, tip_slot: int) -> void:
+		root = from
+		end = to
+		half = half_width
+		color = slot
+		tip = tip_slot
+
+
 ## Hair that hangs and swings: from `root`, on the cord SideStrands.HAIR.
 class Fall:
 	extends RefCounted
-	enum Kind { MASS, TAIL, BRAID }
+	enum Kind { MASS, TAIL, BRAID, PLUMES }
 	var kind: Kind
 	var root: Vector3
 	var half: float
 	var tie: int = SidePalette.RIBBON
 	## It comes this far ahead, over the shoulder.
 	var ahead: float = 0.0
+	## Of a fall of plumes, the lowest first.
+	var plumes: Array[Plume] = []
 
 	func _init(hanging_as: Kind, from: Vector3, half_width: float, forward: float = 0.0) -> void:
 		kind = hanging_as
 		root = from
 		half = half_width
 		ahead = forward
+
+	## A hat that covers the top presses down what is tied up high.
+	func get_root(is_under_hat: bool) -> Vector3:
+		const BRIM: float = -9.0
+		return Vector3(root.x, maxf(root.y, BRIM), root.z) if is_under_hat else root
 
 
 var id: StringName
@@ -65,6 +110,10 @@ var cut_under_hat: int = -1
 var knots: Array[Knot] = []
 var ropes: Array[Rope] = []
 var falls: Array[Fall] = []
+## Laid over the cut, the first lowest.
+var details: Array[SideHairDetail] = []
+## The locks among them as seen from above.
+var leaves: Array[Leaf] = []
 ## Of the cord that all falls hang on: links, and how long each is.
 var links: int = 0
 var link_length: float = 0.0
@@ -84,6 +133,11 @@ static func get_ids() -> Array[StringName]:
 	return _all.keys()
 
 
+## Bands and strands of light among its details, in place of the cut's.
+func has_own_light() -> bool:
+	return details.any(func(detail: SideHairDetail) -> bool: return detail.strength < 1.0)
+
+
 func get_kind(usual: SideHairCut.Kind, is_under_hat: bool) -> SideHairCut.Kind:
 	if is_under_hat and cut_under_hat >= 0:
 		return cut_under_hat as SideHairCut.Kind
@@ -97,6 +151,19 @@ func paint_top(brush: SideBrush, colors: PackedColorArray, spots: SideSpots, is_
 	for knot: Knot in knots:
 		if (spots.get_lead(knot.at) > spots.over) == is_over:
 			_paint_knot(brush, colors, spots, knot)
+
+
+func paint_leaves(brush: SideBrush, colors: PackedColorArray, spots: SideSpots, is_over: bool) -> void:
+	for leaf: Leaf in leaves:
+		if (spots.get_lead(leaf.end) > spots.over) != is_over:
+			continue
+		var from: Vector2 = spots.see.call(leaf.root)
+		var to: Vector2 = spots.see.call(leaf.end)
+		var wide := func(t: float) -> float: return leaf.half * spots.size * sin(PI * (0.3 + 0.7 * t)) + 0.05
+		brush.add(SideBrush.band(PackedVector2Array([from, from.lerp(to, 0.35), from.lerp(to, 0.7), to]), wide, wide).get_outline(), colors[leaf.color])
+		if leaf.tip != leaf.color:
+			brush.fade_piece(from, to, colors[leaf.tip])
+		brush.flush(1.6)
 
 
 static func _paint_knot(brush: SideBrush, colors: PackedColorArray, spots: SideSpots, knot: Knot) -> void:
@@ -158,6 +225,33 @@ static func paint_fall(brush: SideBrush, colors: PackedColorArray, line: PackedV
 			_paint_tail(brush, colors, line, fall)
 		Fall.Kind.BRAID:
 			_paint_braid(brush, colors, line, fall)
+		Fall.Kind.PLUMES:
+			_paint_plumes(brush, colors, line, fall, widen)
+
+
+# Each on its own way from the root, so that they part as they fall.
+static func _paint_plumes(brush: SideBrush, colors: PackedColorArray, line: PackedVector2Array, fall: Fall, widen: float) -> void:
+	const STEPS: int = 9
+	for plume: Plume in fall.plumes:
+		var points := PackedVector2Array()
+		for index: int in STEPS:
+			var t := float(index) / (STEPS - 1)
+			var on := _get_on(line, t * plume.reach)
+			var across := (_get_on(line, minf(1.0, t * plume.reach + 0.05)) - _get_on(line, maxf(0.0, t * plume.reach - 0.05))).normalized().orthogonal()
+			points.append(on + across * (plume.spread * widen * smoothstep(0.0, 0.8, t) + plume.curl * sin(t * PI * 1.5) * t))
+		var wide := func(t: float) -> float: return plume.half * (0.5 + 0.5 * sin(PI * minf(1.0, t * 0.9 + 0.12))) * (1.0 - pow(t, 3.0)) + 0.05
+		var band := SideBrush.band(points, wide, wide)
+		brush.add(band.get_outline(), colors[plume.color])
+		if plume.tip != plume.color:
+			brush.fade_piece(points[2], points[-1], colors[plume.tip])
+		brush.flush(2.2)
+		for share: float in [0.45, -0.3]:
+			var streak := PackedVector2Array()
+			for index: int in range(band.spine.size() / 8, band.spine.size() * 2 / 3):
+				streak.append(band.spine[index].lerp(band.left[index] if share > 0.0 else band.right[index], absf(share)))
+			brush.trim(streak, Color(colors[SidePalette.HAIR_LIGHT], 0.8), 0.6)
+	if fall.half > 0.0:
+		_paint_tie(brush, colors[fall.tie], line[0], line[1], fall.half)
 
 
 static func _paint_mass(brush: SideBrush, colors: PackedColorArray, line: PackedVector2Array, half: float) -> void:
@@ -230,6 +324,8 @@ static func _make_all() -> void:
 	_add(&"hair.blunt", KIND.BLUNT)._let_fall(10, 5.0, [Fall.new(Fall.Kind.MASS, Vector3(-7.4, -7.4, 0.0), 5.4)])
 	_add(&"hair.curly", KIND.CURLY)
 	_add(&"hair.afro", KIND.AFRO).cut_under_hat = KIND.CURLY
+	_make_phoenix(_add(&"hair.phoenix", KIND.SWOOP))
+	_make_wolf(_add(&"hair.wolf", KIND.WOLF))
 	_add(&"hair.side_part", KIND.SIDE_PART)
 	_add(&"hair.pixie", KIND.PIXIE)
 	var mohawk := _add(&"hair.mohawk", KIND.BALD)
@@ -299,3 +395,65 @@ static func _make_palace(out: SideHairdo) -> void:
 			loop.append(Vector3(-4.4 - 0.8 * sin(angle), -28.6 + 6.0 * cos(angle), side * (5.6 + 3.9 * sin(angle) + 1.8 * (1.0 - cos(angle)) / 2.0)))
 		out.ropes.append(Rope.new(loop, 1.9, 1.9))
 	out.knots = [Knot.new(Vector3(-4.6, -25.6, 0.0), 4.4, SidePalette.GOLD, Vector3(0.6, 4.2, 0.0)), Knot.new(Vector3(-13.0, -7.0, 0.0), 4.0, SidePalette.GOLD, Vector3(3.0, -0.6, 0.0))]
+
+
+# A high tail of long plumes, lighter at their ends, a braid round the head
+# and a loose lock on either side of the face.
+# Combed to where it is tied, in a few long lines, with the lock over the
+# front of the ear.
+func _comb_back(side_tie: Vector2, quarter_tie: Vector2) -> void:
+	const EAR_SIDE := "M-2.1-14Q-1.5-12.6-1.4-10.6Q-1.2-8.2-.7-5.6Q.4-8.6.8-11.2Q1.2-13.2 1-14.6Z"
+	const EAR_QUARTER := "M-5.6-14Q-4.7-12.8-4.5-10.6Q-4.1-7.6-3.3-5.4Q-2.4-8.2-1.9-11Q-1.6-13-2-14.6ZM10.6-12Q10.9-8 10.1-5.4Q9.9-8.6 9.55-12.4Z"
+	const FRONT_END := "M9.65-11.4Q9.6-7.8 8.5-4.8Q8.4-8.2 7.7-11.4Z"
+	const BACK := "M0-2Q5-2.6 7.6-7Q9-10.6 8.8-15"
+	details.append(SideHairDetail.new(SidePalette.HAIR, EAR_SIDE, FRONT_END).glow(0.99).pair().turned(EAR_QUARTER))
+	details.append(SideHairDetail.new(SidePalette.HAIR_LIGHT,
+		SideHairComb.comb("M6.4-20.4Q3-18.6 1-15.6Q-3-15.2-6.4-14.2Q-8-10-10.6-9", side_tie, 9, 0.0, Vector2(0.45, 0.85), 0.11, 0.1),
+		"M3-21.4Q6.4-20 8.1-14.6Q6.2-19.4 3-21.4ZM4.4-22.6Q8-20.6 9-14Q7.6-19.8 4.4-22.6Z",
+		SideHairComb.comb(BACK, Vector2(0.0, -23.0), 8, 0.0, Vector2(0.45, 0.85), 0.11, 0.1)
+	).glow(0.6).pair().turned(SideHairComb.comb("M5.4-20.8Q2-19.2-1-15.6Q-4-15.4-8.6-14.4", quarter_tie, 8, 0.0, Vector2(0.45, 0.85), 0.11, 0.1)))
+
+
+# A thin lock that comes loose at the hairline and falls before the face.
+func _let_loose(slot: int, side_path: String, front_path: String, is_on_both: bool, quarter_path: String = "") -> void:
+	var lock := SideHairDetail.new(slot, side_path, front_path).before_face().glow(0.99).turned(quarter_path)
+	details.append(lock.pair() if is_on_both else lock)
+
+
+static func _make_phoenix(out: SideHairdo) -> void:
+	const HAIR := SidePalette.HAIR
+	const GLOW := SidePalette.HAIR_ACCENT
+	var tail := Fall.new(Fall.Kind.PLUMES, Vector3(-11.4, -22.6, 0.0), 2.2)
+	tail.plumes = [
+		Plume.new(-4.2, 0.82, 2.3, -2.0, HAIR, GLOW), Plume.new(3.6, 0.74, 2.2, 2.0, HAIR, GLOW),
+		Plume.new(-1.4, 1.0, 2.9, 1.8, HAIR, GLOW), Plume.new(1.4, 0.9, 2.5, -1.4, HAIR, GLOW),
+	]
+	out.knots = [Knot.new(Vector3(-9.8, -24.6, 0.0), 2.9, SidePalette.RIBBON, Vector3(1.4, 2.4, 0.0))]
+	tail.half = 1.5
+	tail.root = Vector3(-11.0, -21.8, 0.0)
+	out._let_fall(11, 5.2, [tail])
+	out._comb_back(Vector2(-9.6, -23.0), Vector2(-7.0, -23.4))
+	out._let_loose(HAIR, "M4-19.4Q1.9-16.6 2.1-12.4Q2.2-9 1.3-6Q1.2-9.2 1-12.2Q.8-17.4 4-19.4Z", "M2.6-20.2Q6.9-18 7.6-13Q8-9.4 7.4-6.4Q7.1-9.8 6.6-12.8Q5.6-17.8 2.6-20.2Z", true, "M2.6-18.6Q-.6-15.2-.5-10.6Q-.4-8-.3-5.9Q-1.3-8.6-1.3-11.6Q-1.2-16.6 2.6-18.6Z")
+	for side: float in [-1.0, 1.0]:
+		out.leaves.append(Leaf.new(Vector3(4.6, -17.0, side * 6.6), Vector3(3.0, 2.6, side * 7.6), 1.6, HAIR, GLOW))
+
+
+# Tufts tied up on the crown with a cord, a mane below them, and one loose
+# lock of another colour before the face.
+static func _make_wolf(out: SideHairdo) -> void:
+	const HAIR := SidePalette.HAIR
+	const GREY := SidePalette.HAIR_ACCENT
+	const ROOT := Vector3(-8.8, -23.4, 0.0)
+	out.knots = [Knot.new(ROOT + Vector3(-1.8, -1.5, 0.0), 2.3, SidePalette.RIBBON, Vector3(1.4, 1.5, 0.0))]
+	var mane := Fall.new(Fall.Kind.PLUMES, Vector3(-9.0, -3.4, 0.0), 0.0)
+	mane.plumes = [
+		Plume.new(5.2, 0.66, 2.4, 1.8), Plume.new(-4.8, 0.7, 2.4, -1.6), Plume.new(2.4, 0.9, 2.7, -1.2),
+		Plume.new(-2.4, 1.0, 2.7, 1.4), Plume.new(0.4, 0.82, 1.9, -1.8),
+	]
+	var tail := Fall.new(Fall.Kind.PLUMES, ROOT + Vector3(-2.6, -1.2, 0.0), 0.0)
+	tail.plumes = [Plume.new(-2.8, 0.74, 1.7, -1.6), Plume.new(2.4, 0.66, 1.6, 1.4), Plume.new(-0.4, 0.84, 2.0, 1.2)]
+	out._let_fall(9, 4.4, [mane, tail])
+	out._comb_back(Vector2(-9.6, -23.0), Vector2(-7.0, -23.4))
+	out._let_loose(HAIR, "M4.6-18.8Q2.8-16 2.8-12.4Q2.9-9.6 2-7.2Q1.9-9.6 1.6-12Q1.4-16.8 4.6-18.8Z", "M3.4-20Q7.2-17.6 7.8-12.8Q8-10 7.4-7.6Q7-10.2 6.5-12.6Q5.8-17.2 3.4-20Z", false, "M9.9-16L10-15L9.9-14Z")
+	out._let_loose(GREY, "M6.6-21.6Q2-19 .9-13.6Q.5-9.4-.5-5.4Q-1-9.4-.6-13.8Q.6-19.6 6.6-21.6Z", "M.4-22.4Q-6-20.6-8-14.4Q-8.8-9.6-8.6-4.4Q-9.4-9.4-9-14.4Q-7.4-21.2 .4-22.4Z", false)
+	out.leaves = [Leaf.new(Vector3(5.4, -17.6, 6.0), Vector3(3.0, 1.0, 8.4), 1.7, GREY, GREY)]

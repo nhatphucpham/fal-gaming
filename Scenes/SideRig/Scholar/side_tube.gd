@@ -4,6 +4,7 @@ extends RefCounted
 ## instead of breaking, as cloth does. Widths are half widths at the start,
 ## the joint and the end. `firm` 1 keeps the curve close to the joint, as a
 ## tight sleeve shows the bones: a soft one makes the arm look limp.
+## `swell` rounds the muscles below shoulder and elbow, or hip and knee.
 ## [codeblock]
 ## brush.draw(SideTube.make(shoulder, elbow, wrist, Vector3(3.7, 3.9, 2.9)), coat)
 ## [/codeblock]
@@ -12,7 +13,7 @@ const _CURVE: int = 14
 const _CAP: int = 12
 
 
-static func make(from: Vector2, joint: Vector2, to: Vector2, widths: Vector3, firm: float = 0.0) -> PackedVector2Array:
+static func make(from: Vector2, joint: Vector2, to: Vector2, widths: Vector3, firm: float = 0.0, swell := Vector2.ZERO) -> PackedVector2Array:
 	var bend := absf((joint - from).angle_to(to - joint))
 	var cut := 0.5 - 0.16 * minf(1.0, bend / 1.6)
 	cut *= 1.0 - 0.52 * firm
@@ -26,8 +27,12 @@ static func make(from: Vector2, joint: Vector2, to: Vector2, widths: Vector3, fi
 		spine.append(start.lerp(control, t).lerp(control.lerp(end, t), t))
 		var along := 0.5 + 1.0 * t
 		half.append(lerpf(widths.x, widths.y, along) if along < 1.0 else lerpf(widths.y, widths.z, along - 1.0))
+	if swell != Vector2.ZERO:
+		half[1] += swell.x
+		half[2] += swell.x * 0.7
+		half[-1] += swell.y
 	spine.append_array([end.lerp(to, 0.5), to])
-	half.append_array([lerpf(widths.y, widths.z, 0.75), widths.z])
+	half.append_array([lerpf(widths.y, widths.z, 0.75) + swell.y * 0.8, widths.z])
 	return _close(spine, half)
 
 

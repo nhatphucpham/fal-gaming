@@ -43,6 +43,8 @@ enum {
 	ACROSS, ## How far the near arm reaches across the body to the scabbard, 0..1; see SideCross.
 	WATCH, ## How closely the eyes follow what the near hand holds, 0..1; see SideReading.
 	CLOSE, ## How much of the way to a target it has covered before its blows, 0..1; see SideMotion.approach.
+	AWAY, ## How far the blade points to us instead of along the picture, in degrees.
+	SWING, ## The arms swing as it goes, free of each other.
 	COUNT,
 }
 
@@ -59,11 +61,11 @@ const NAMES: Dictionary[String, int] = {
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
 	"shake": SHAKE, "feel": FEEL, "ward": WARD,
 	"slung": SLUNG, "sk": SK, "st": ST,
-	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW, "close": CLOSE, "watch": WATCH, "astride": ASTRIDE,
+	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW, "close": CLOSE, "away": AWAY, "watch": WATCH, "astride": ASTRIDE, "swing": SWING,
 }
 ## These jump to the new value instead of blending.
 const STEPPED: Array[int] = [
-	FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, LIPS, BROW, TEAR, PROP, TABLE, LOOSE, OVER, SHIELD, FEEL,
+	FEM, BARE, QUIET, TURNS, SHEATHED, PULL, BOW, GHOST, MOOD, EYES, IN_PLACE, HOLD, JET, LIPS, BROW, TEAR, PROP, TABLE, LOOSE, OVER, SHIELD, FEEL, SWING,
 ]
 const BASE: Dictionary[int, float] = {HY: 50.1, SP: 3.0, KF: 1.0, GRIP: 60.0, SHEATHED: 1.0, FOOT_X: -6.0, FOOT_X_B: 7.0, SA: 180.0, GF: 60.0, SPAN: 30.0}
 

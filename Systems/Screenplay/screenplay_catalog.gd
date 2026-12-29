@@ -16,6 +16,7 @@ const USES: Dictionary[String, String] = {
 	"actions": "steps[].act", "moods": "steps[].mood", "weapons": "cast[].traits", "races": "cast[].traits", "genders": "cast[].traits",
 	"hairs": "cast[].traits; a word follows \"tóc\": \"tóc dài đen\"", "hats": "cast[].traits; a word follows \"mũ\": \"mũ nón lá\"", "builds": "cast[].traits",
 	"accessories": "cast[].traits, a colour may follow: \"khăn quàng cổ xanh\"; one for each of face, hair (pin), ears, neck and back",
+	"visages": "cast[].traits; a face of its own for a leading part",
 	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair); steps[].color of an effect", "spots": "steps[].spot",
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "angles": "steps[].angle of a camera step", "camera_moves": "steps[].move of a camera step", "effects": "steps[].effect",
 	"crowds": "steps[].people, with a crowd; any word of beasts too", "crowd_moves": "steps[].crowd",

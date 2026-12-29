@@ -71,35 +71,40 @@ static func paint_lock(brush: SideBrush, s: SideSubject, head: Transform2D, outl
 
 ## The coat below the sash: one cloth hung between the two strands.
 static func cut_robe(s: SideSubject) -> SideSkirt:
-	const LENGTH: float = 36.0
 	const LEG_WIDTHS := Vector3(5.2, 3.5, 3.0)
 	const RIPPLE: float = 0.15
 	const SEAT := Vector2(9.4, 12.5)
 	const WAIST := Vector2(9.2, -2.5)
 	const HIGH_WAIST := Vector2(6.6, -6.5)
 	const UNDER_THIGH: float = 9.0
+	var body := s.frame.body
+	var full_length := 36.0 * body.cloth
 	var open := absf(s.frame.sine)
 	var face := s.frame.face
 	var share := s.look.costume.get_length() if s.look.costume != null else 1.0
-	var ahead := _lengthen(s.strands[SideStrands.TAIL_F], LENGTH * (share - 1.0))
-	var behind := _lengthen(s.strands[SideStrands.TAIL_B], LENGTH * (share - 1.0))
+	var ahead := _lengthen(s.strands[SideStrands.TAIL_F], full_length * (share - 1.0))
+	var behind := _lengthen(s.strands[SideStrands.TAIL_B], full_length * (share - 1.0))
 	var pelvis := s.at[SideRig.PELVIS]
 	var front := ahead[0] + Vector2((_get_spread(0.0, open) + 1.2) * face, 0.0)
 	var back := behind[0] - Vector2((_get_spread(0.0, open) + 1.2) * face, 0.0)
+	if s.is_lead and not s.is_full:
+		var over := Vector2(open * 2.9 * face, 0.0)
+		front -= over
+		back += over
 	if s.is_full:
 		# Without a sash over its corners a skirt begins within the waist.
 		var corner := WAIST if s.has_sash or not s.has_bare_legs else HIGH_WAIST
-		front = pelvis + Vector2(corner.x * open * face, corner.y)
-		back = pelvis + Vector2(-corner.x * open * face, corner.y)
+		front = pelvis + Vector2(corner.x * open * body.build.z * (0.86 if s.is_lead else 1.0) * face, corner.y)
+		back = pelvis + Vector2(-corner.x * open * body.build.z * (0.86 if s.is_lead else 1.0) * face, corner.y)
 	var skirt := SideSkirt.new(front, back, face)
 	skirt.wave = (ahead[-1].x - ahead[0].x) * RIPPLE
-	skirt.add_sway(_spread_edge(ahead, open, face))
-	skirt.add_sway(_spread_edge(behind, open, -face))
-	var length := LENGTH * maxf(1.0, share)
+	skirt.add_sway(_spread_edge(ahead, open, body.build.z * face))
+	skirt.add_sway(_spread_edge(behind, open, body.build.z * -face))
+	var length := full_length * maxf(1.0, share)
 	if s.is_full:
-		skirt.add_sway(_spread_edge(ahead, open, -face))
-		skirt.add_sway(_spread_edge(behind, open, face))
-		length = minf(LENGTH * maxf(1.0, share), front.distance_to(_spread_edge(ahead, open, face)[-1]) - 0.6)
+		skirt.add_sway(_spread_edge(ahead, open, body.build.z * -face))
+		skirt.add_sway(_spread_edge(behind, open, body.build.z * face))
+		length = minf(full_length * maxf(1.0, share), front.distance_to(_spread_edge(ahead, open, body.build.z * face)[-1]) - 0.6)
 	else:
 		skirt.down = (pelvis - s.at[SideRig.WAIST]).normalized()
 	for side: int in 2:
@@ -113,7 +118,12 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 		# Sitting down, the thighs point away from us: it still covers the seat.
 		skirt.add_sway(PackedVector2Array([pelvis + Vector2(SEAT.x, SEAT.y), pelvis + Vector2(-SEAT.x, SEAT.y)]))
 		length = maxf(length, SEAT.y + 2.5 + UNDER_THIGH * raised)
+	var seat := SideSeated.of(s)
 	skirt.cut(length)
+	if seat != null:
+		skirt.last = seat.lay(skirt.last)
+		skirt.finish()
+		skirt.outline = seat.settle(skirt.outline)
 	if s.look.costume != null and s.look.costume.flare > 0.0:
 		skirt.spread(s.look.costume.flare * (1.0 - raised))
 	return skirt

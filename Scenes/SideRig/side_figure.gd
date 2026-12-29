@@ -100,9 +100,13 @@ func record() -> void:
 	_paint_afterimages()
 	canvas.tolerance = STRAY_PX * pixel
 	motion.fx.paint(canvas, motion, false)
+	# A blade that comes round the far side leaves its trail behind the body.
+	var is_trail_behind := motion.trail.any(func(point: SideMotion.TrailPoint) -> bool: return point.is_far)
+	if is_trail_behind and motion.fx.ink == null:
+		SideTraces.paint_trail(canvas, motion.trail, motion.weapon.trail_color)
 	_painter.paint(motion.frame, motion.strands.points, look, face)
 	SideTraces.paint_rush(canvas, motion.frame, motion.get_seconds())
-	if motion.fx.ink == null:
+	if not is_trail_behind and motion.fx.ink == null:
 		SideTraces.paint_trail(canvas, motion.trail, motion.weapon.trail_color)
 	motion.fx.paint(canvas, motion, true)
 

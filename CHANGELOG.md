@@ -9,6 +9,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
+  a face and hair of their own that stay the same in any clothes: "mày kiếm"
+  (sword-shaped brows, steel-blue eyes, tied black hair with one grey lock)
+  and "mắt phượng" (narrow rising amber eyes, thin brows, a high tail of dark
+  red-brown hair). Any character can have them, in a script
+  or on the page that changes one. New hairstyles: "tóc đuôi phượng" and "tóc
+  sói". They are drawn finer than the others: taller, slimmer bodies, faces of
+  their own from the front, half turned and in profile, hands with fingers, hair in
+  strands, and collars that go round the neck in every costume.
 - Films: a character can be turned to the left or right. "Hướng nhìn" in the
   panel on the right has "Trái", "Phải", "Trước" and "Sau", the tools over the
   picture a button that turns them round, and a script "Lan quay sang trái".
@@ -46,6 +55,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: a scholar with a sword ("kiếm khách") stands lower on guard and draws
+  into the cut, level and straight from the scabbard, with one hand round the
+  waist. His sword is longer, his free hand stays closed and his critical
+  blow is faster and stirs up wind and ink.
 - Films: subtitles are about a fifth smaller, and the speaker's name is right
   above the words.
 - People, animals and props are drawn with very fine outlines, a quarter as
@@ -80,6 +93,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: seen half turned, people no longer jerk when they walk or run. Their
+  feet keep up with the ground, the far arm stays on its side of the body, and
+  the near foot stands a little lower than the far one.
 - Studio: changing a film no longer freezes the app until the scene has been
   performed again. The script and the timeline change at once, the next change
   or play can follow immediately, and the picture catches up, several times

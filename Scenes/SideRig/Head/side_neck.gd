@@ -22,7 +22,7 @@ var _body: Transform2D ## From the neck's end, y down the back.
 
 ## A bald head's nape is seen, so its skull runs into the neck in one line.
 func _init(s: SideSubject, is_bald: bool = false) -> void:
-	_skull = SideSkull.get_skull(s.frame.body.head)
+	_skull = SideSkull.get_skull(s.frame.body.head, s.look.visage)
 	_wide = _skull.neck_width
 	_neck = s.at[SideRig.NECK]
 	_face = s.frame.face

@@ -36,7 +36,7 @@ func step(frame: SideFrame, delta: float) -> void:
 	_place = place
 	_velocity = velocity
 	frame.at[SideRig.HILT] = _along(frame, -5.5, frame.body.wide[SideRig.HILT], -6.0)
-	frame.at[SideRig.SCABBARD_END] = _along(frame, SideRig.SCABBARD, frame.body.wide[SideRig.SCABBARD_END], -8.0)
+	frame.at[SideRig.SCABBARD_END] = _along(frame, SideRig.SCABBARD * frame.get_blade_scale(), frame.body.wide[SideRig.SCABBARD_END], -8.0)
 
 
 func _along(frame: SideFrame, length: float, wide: float, deep: float) -> Vector2:

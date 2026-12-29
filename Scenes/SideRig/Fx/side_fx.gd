@@ -32,6 +32,7 @@ static var _kinds: Dictionary[StringName, Kind] = {
 	&"spikes": Kind.new(42.0, SideStoneFx.paint_spikes), &"pillar": Kind.new(42.0, SideStoneFx.paint_pillar),
 	&"fissure": Kind.new(60.0, SideStoneFx.paint_fissure), &"sand": Kind.new(17.0, SideStoneFx.paint_sand), &"giant": Kind.new(80.0, SideStoneFist.paint),
 	&"tiger": Kind.new(62.0, SideTigerFx.paint_strike), &"tiger_shadow": Kind.new(40.0, SideTigerFx.paint_shadow),
+	&"gale": Kind.new(60.0, SideSwordFx.paint_gale), &"aura": Kind.new(110.0, SideSwordFx.paint_aura), &"shards": Kind.new(34.0, SideSwordFx.paint_shards), &"quake": Kind.new(26.0, SideSwordFx.paint_quake),
 	&"flash": Kind.new(14.0, SideMagicFx.paint_flash), &"charge": Kind.new(60.0, SideMagicFx.paint_charge), &"trace": Kind.new(59.0, SideMagicFx.paint_trace),
 	&"rune": Kind.new(80.0, SideMagicFx.paint_rune), &"slam": Kind.new(34.0, SideMagicFx.paint_slam), &"embers": Kind.new(26.0, SideMagicFx.paint_embers),
 }

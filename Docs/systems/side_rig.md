@@ -78,7 +78,11 @@ rig knows nothing about screenplays; [Stage](stage.md) puts it on stage.
   the table of kinds, painted by `SidePuffFx`, `SideGlintFx`, `SideStoneFx`,
   `SideStoneFist` (both from `SideStone`), `SideMagicFx` (flash, gathering
   light, trace, circle on the ground); `SideInk` keeps the swordsman's
-  great blows in the air as brush strokes.
+  great blows in the air as brush strokes, and `SideSwordFx` has what they
+  stir up: wind, ink on the blade, shards, the ground giving way.
+- Only for a leading part: `SideFineFace` and `SideFineFeatures` (his face),
+  `SideHairComb` (strands), `SideFineHand`, `SideNeckRing` (collars),
+  `SideSplitGown` (two flaps), `SideSeated` (cloth on a seat).
 - Who wears what: `SideLook`, `SidePalette`, `SideFace`.
 
 ## Data
@@ -106,6 +110,11 @@ a headband too (`SideHeadband`).
 | `OLD_MAN` | `ELDER_COAT` (short), `ELDER_LONG_COAT` | `TOPKNOT`, `SHAVED`; a beard unless told otherwise |
 | `OLD_WOMAN` | the same, in her own colours (`SideElderColors`) | `BUN` |
 
+`HERO` and `HEROINE` are the scholar's and the woman's bones for a leading
+part, six heads tall instead of five: who has a visage of his own gets them
+from `SideBodies.get_lead`. They wear the same outfits and costumes and play
+the same clips; see [Leading parts](#leading-parts).
+
 Three more things go with any body, each a table of data drawn by one
 painter, so a new one needs no drawing for each body or view:
 
@@ -128,7 +137,10 @@ painter, so a new one needs no drawing for each body or view:
   or the trousers the wearer's own skin colour. A body's own clothes of the
   same name, the strong man's `BARE_CHEST`, win over the costume.
 - A hairdo (`SideHairdo`: braids, buns, tails, curls): one of the cuts, with
-  knots, ropes and falls at places on the head. Falls that swing are strands.
+  knots, ropes and falls at places on the head. Falls that swing are strands;
+  one of `PLUMES` parts into tapering ones. `SideHairDetail`s are loose locks
+  before the face and fine lines; from above such locks are its `leaves`.
+  `SidePalette.HAIR_ACCENT` is the second colour, of such a lock or of tips.
 - What is worn (`SideAccessory`), one in each place: `face`, `pin`, `ear`,
   `neck`, `back`. `SideAccessoryPainter` draws it by `SideSpots`, which turns a
   place on the head into one in the picture for every view; a cape is `SideCape`'s.
@@ -173,6 +185,12 @@ nose -7.3, mouth -4.9, chin -0.75, ear -13.4 to -7 (head space, before
 meets the head and nothing is inked below it; hair covers the nape down to
 the collar, and a bare skull flows into the neck.
 
+Half turned, the ground is looked down on a little: the near foot stands
+lower in the picture than the far one. A stride then looks shorter, so
+`SideMotion` steps faster by as much, or the feet would slide. While the arms
+swing (`SidePose.SWING`), the far one is painted on one side of the trunk for
+the whole stride instead of jumping as they pass.
+
 Turned three quarters away, the far arm is thinner, shorter and closer to the
 trunk (`SideFrame.far_arm`); a dress paints it through
 `SideSubject.paint_far_arm`.
@@ -195,9 +213,45 @@ is the approved head and must not change. `SideFeatures` draws the numbers.
 - Nothing beside the head: a feeling shows in the face, the rest is the
   stage's effects.
 
-To add one: a line in `FACES`, a voice in `ScreenplayVoices`, words in the
+A person with a face of his own has a `SideVisage` (`SideLook.visage`): the
+set of eyes and brows, bones added to his type's `SideSkull`, the hairdo he
+wears and the colours that go with them, unless the script says others. So he
+is known in any clothes, and by the locks before his face under a hat. Moods
+move it like any face, because it bends the same lines after `SideExpression`
+is read. Without one the head is the approved one, pixel for pixel. A new one
+is an entry in `SideVisage._make_all` and a word in the vocabulary's `visages`.
+
+His `relief` puts soft shade on the planes of the face (`SideRelief`: cheek,
+nose, sockets, lips), under the lid and on the hair's lower back. It is made of
+his own skin and hair colours, so it suits any scene's light. Keep it low (0.4 to
+0.5): the user chose it fainter than faint. His hairdo then brings its own light,
+`SideHairDetail.glow` for a band and thin strands, in place of the cut's shine.
+
+To add a mood: a line in `FACES`, a voice in `ScreenplayVoices`, words in the
 vocabulary, then look at it from the side, three quarters and the front,
 silent and speaking, on a woman, an old man and a child.
+
+### Leading parts
+
+`SideSubject.is_lead` is true for `HERO` and `HEROINE`. What it switches on is
+drawn for them alone; everyone else must stay the approved drawing, pixel for
+pixel, so test for it before changing a shared painter.
+
+- Face: `SideVisage.fine` is a `SideFineFace`, the outlines and features of one
+  person as paths for the front, three quarters and the profile.
+  `SideFineFeatures` paints and bends them by the same `SideExpression`.
+- Clothes: quieter shades (`SidePalette`). A man's gown is no skirt: the two
+  halves crossed on the chest run on under the sash as two flaps, slit before
+  and behind, one round each leg (`SideSplitGown`). A woman's stays closed.
+- Collars: `SideNeckRing` is a level ring round the neck that turns with the
+  view. Bands, laps and turned-down leaves are given by the turn round the
+  neck, a height and a width, so a new collar is right from every side.
+  `SideCostumePainter.make_ring` gives none for other people and from above:
+  `SideTrims` then draws on the cloth as before.
+- Sitting: on a bench the cloth lies on the seat and falls over its edge
+  (`SideSeated`).
+- Moves: `HERO` has a critical of his own (`clip.lead_critical`): sword over his
+  head in both hands, a low leap, the cut running on to the far hip.
 
 ### The weapon standard
 
@@ -303,6 +357,13 @@ holds.
 12. How much of a hand's fingers is seen follows from the view
    (`SideGrip.get_shown`): from the side the back of the hand with only the
    finger ends, from the front all four and the thumb, from behind none.
+
+13. The slender man and the hero draw *into* a cut: the scabbard is levelled at
+   the belt, the sword arm goes round the waist to it (`ACROSS` 1,
+   `SideBody.scabbard_rise`) and the blade sweeps from the scabbard round the far
+   side, so its trail is painted behind the body. Their guard and draw are
+   low, and the free hand is always closed. `SideBody.blade_scale` makes
+   their swords longer; beside a shield a sword stays short.
 
 `Tests/side_combination_test.gd` holds every body with every weapon to this.
 
@@ -539,6 +600,12 @@ as carefully as ever.
 
 ## Known limits
 
+- From above, a face of one's own shows only its colours and hair, and a
+  leading part has the collar and body drawing of everyone else.
+- Someone who turns past about 57 degrees changes from the side drawing to
+  the front one within a frame.
+- The bench and its table are seen from the side only, and so is the cloth of one who sits:
+  from the front it still points aside.
 - From above, worn patches on a poor man's cloth are left out.
 - Fights, bow and roll are drawn from the side only; standing, walking,
   running and small gestures also from front and back.
@@ -561,7 +628,7 @@ as carefully as ever.
   things that lie on the stage, which there are none of yet.
 - A climb is seen from the side or from above; from in front and behind the
   statue somebody sits on is left out.
-- The bench and its table are seen from the side only. An old man's beard is
+- An old man's beard is
   long or not there; the old have no modern clothes or bare chest.
 - Of the old couple's preview, leaves under the broom and words in the air
   are not ported.

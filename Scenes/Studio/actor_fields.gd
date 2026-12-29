@@ -51,6 +51,7 @@ func _add_person_fields() -> void:
 	add_choice("STUDIO_HAT", _with_usual(words.hats), actor.hat_id, func(id: StringName) -> void: actor.hat_id = id)
 	for slot: StringName in ACCESSORIES:
 		_add_accessory(slot)
+	add_choice("STUDIO_VISAGE", _with_usual(words.visages), actor.visage_id, func(id: StringName) -> void: actor.visage_id = id)
 	add_choice("STUDIO_BEARD", [ChoiceSheet.Group.new("", BEARDS)], _get_beard(), _set_beard)
 	add_switch("STUDIO_BEADS", actor.has_beads, func(is_on: bool) -> void: actor.has_beads = is_on)
 	add_color("STUDIO_SKIN", actor.skin_color, func(color: Color) -> void: actor.skin_color = color)

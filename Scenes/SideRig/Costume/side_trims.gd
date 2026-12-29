@@ -13,7 +13,11 @@ const BLACK := Color("2a2433")
 
 
 ## A narrow band standing up round the neck, split in front.
-static func stand_collar(on: SideCostumePainter, cloth: SideClothChart, tone: Color) -> void:
+static func stand_collar(on: SideCostumePainter, cloth: SideClothChart, tone: Color, tall: float = 2.3) -> void:
+	var ring := on.make_ring()
+	if ring != null:
+		on.off_cloth(cloth, _paint_standing.bind(on, ring, tone, tall))
+		return
 	on.band(cloth, -0.09, 0.05, tone, true)
 	on.line(cloth, [Vector2(-0.09, 0.0), Vector2(0.05, 0.0)], SideBrush.INK, 0.9)
 
@@ -34,6 +38,10 @@ static func buttons(on: SideCostumePainter, cloth: SideClothChart, tone: Color, 
 
 ## Two laps crossed on the chest, bordered, skin or a lining between them.
 static func crossed_collar(on: SideCostumePainter, cloth: SideClothChart, tone: Color, width: float = 2.4) -> void:
+	var ring := on.make_ring()
+	if ring != null:
+		on.off_cloth(cloth, _paint_crossed.bind(on, cloth, ring, tone, width))
+		return
 	on.field(cloth, [Vector2(-0.12, -52.0), Vector2(0.3, 2.0), Vector2(-0.12, 52.0)], SideTrims.WHITE)
 	on.field(cloth, [Vector2(-0.14, -36.0), Vector2(0.2, 1.0), Vector2(-0.14, 36.0)], on.color(SidePalette.SKIN))
 	on.border(cloth, [Vector2(-0.04, -56.0), Vector2(0.12, -26.0), Vector2(0.3, 4.0)], tone, width)
@@ -48,6 +56,10 @@ static func nape(on: SideCostumePainter, cloth: SideClothChart, tone: Color, wid
 
 ## Two points of a shirt's collar.
 static func shirt_collar(on: SideCostumePainter, cloth: SideClothChart, tone: Color) -> void:
+	var ring := on.make_ring()
+	if ring != null:
+		on.off_cloth(cloth, _paint_shirts.bind(on, ring, tone))
+		return
 	on.field(cloth, [Vector2(-0.12, -30.0), Vector2(0.09, 0.0), Vector2(-0.12, 30.0)], on.color(SidePalette.SKIN_SHADE))
 	on.band(cloth, -0.12, 0.0, tone)
 	on.field(cloth, [Vector2(-0.12, -26.0), Vector2(-0.12, 26.0), Vector2(0.1, 0.0)], on.color(SidePalette.SKIN_SHADE))
@@ -58,6 +70,10 @@ static func shirt_collar(on: SideCostumePainter, cloth: SideClothChart, tone: Co
 
 ## What shows between lapels: shirt, and a tie unless it is transparent.
 static func lapels(on: SideCostumePainter, cloth: SideClothChart, tone: Color, tie: Color, low: float) -> void:
+	var ring := on.make_ring()
+	if ring != null:
+		on.off_cloth(cloth, _paint_lapels.bind(on, cloth, ring, tone, tie, low))
+		return
 	on.field(cloth, [Vector2(-0.12, -44.0), Vector2(low, 0.0), Vector2(-0.12, 44.0)], WHITE)
 	if tie.a > 0.0:
 		on.field(cloth, [Vector2(0.07, -9.0), Vector2(0.07, 9.0), Vector2(0.14, 5.0), Vector2(low * 0.8, 11.0), Vector2(low + 0.06, 0.0), Vector2(low * 0.8, -11.0), Vector2(0.14, -5.0)], tie, true)
@@ -69,6 +85,10 @@ static func lapels(on: SideCostumePainter, cloth: SideClothChart, tone: Color, t
 
 
 static func round_neck(on: SideCostumePainter, cloth: SideClothChart, tone: Color) -> void:
+	var ring := on.make_ring()
+	if ring != null:
+		on.off_cloth(cloth, _paint_round.bind(on, ring, tone, 1.5))
+		return
 	on.field(cloth, [Vector2(-0.14, -60.0), Vector2(0.03, -34.0), Vector2(0.09, 0.0), Vector2(0.03, 34.0), Vector2(-0.14, 60.0)], on.color(SidePalette.SKIN_SHADE))
 	on.line(cloth, [Vector2(-0.02, -70.0), Vector2(0.05, -34.0), Vector2(0.1, 0.0), Vector2(0.05, 34.0), Vector2(-0.02, 70.0)], tone, 1.7)
 	on.line(cloth, [Vector2(-0.02, 70.0), Vector2(0.03, 180.0), Vector2(-0.02, 290.0)], tone, 1.7)
@@ -155,3 +175,114 @@ static func hood(on: SideCostumePainter, cloth: SideClothChart, tone: Color, dar
 	for way: float in [-1.0, 1.0]:
 		on.field(cloth, [Vector2(-0.12, way * 80.0), Vector2(0.06, way * 66.0), Vector2(0.17, way * 2.0), Vector2(0.04, way * 8.0), Vector2(-0.12, way * 34.0)], tone, true)
 		on.line(cloth, [Vector2(0.14, way * 13.0), Vector2(0.36, way * 14.0)], SideTrims.WHITE, 0.9)
+
+
+## An open coat's bordered edges, from behind the neck down both sides, and the
+## strings of the bodice under it; only for a leading part.
+static func open_edges(on: SideCostumePainter, cloth: SideClothChart, tone: Color, width: float, strings: Color) -> void:
+	var ring := on.make_ring()
+	if ring == null:
+		return
+	on.off_cloth(cloth, func() -> void:
+		ring.paint_behind(tone.lerp(SideBrush.INK, 0.3), 0.9)
+		for is_far: bool in [true, false]:
+			if not is_far:
+				ring.paint_neck()
+			ring.paint_over(cloth.outline, func() -> void:
+				for way: float in [-1.0, 1.0]:
+					if ring.is_far(way) != is_far:
+						continue
+					if ring.is_seen(way * 40.0) and cloth.is_seen(Vector2(0.13, way * 15.0)):
+						on.brush.trim(PackedVector2Array([ring.at(way * 50.0, 0.6), ring.at(way * 40.0, -0.6), cloth.at(Vector2(0.13, way * 15.0))]), strings, 1.2)
+					ring.paint_ribbon(ring.get_lap(way, 64.0, 0.0, _get_seen(cloth, [Vector2(0.14, way * 46.0), Vector2(0.4, way * 41.0), Vector2(1.05, way * 32.0)])), width, tone), is_far))
+
+
+## Coloured tabs on the points of a turned-down collar.
+static func collar_tabs(on: SideCostumePainter, cloth: SideClothChart, tone: Color) -> void:
+	var ring := on.make_ring()
+	if ring == null:
+		return
+	on.off_cloth(cloth, func() -> void:
+		for way: float in [-1.0, 1.0]:
+			if ring.is_seen(way * 24.0):
+				on.brush.fill(PackedVector2Array([ring.at(way * 25.0, -1.3, 1.3), ring.at(way * 40.0, -1.0, 1.34), ring.at(way * 41.0, -2.7, 1.45), ring.at(way * 35.0, -3.5, 1.5)]), tone))
+
+
+# ---- Collars that go round the neck ----
+
+static func _paint_standing(on: SideCostumePainter, ring: SideNeckRing, tone: Color, tall: float) -> void:
+	ring.paint_behind(tone.lerp(SideBrush.INK, 0.25), tall)
+	ring.paint_neck()
+	ring.paint_band(3.0, 357.0, -1.0, tall, tone)
+
+
+static func _paint_round(on: SideCostumePainter, ring: SideNeckRing, tone: Color, width: float) -> void:
+	ring.paint_behind(tone.lerp(on.color(SidePalette.COAT_DARK), 0.5), width * 0.5)
+	ring.paint_neck()
+	for span: Vector2 in ring.get_spans(-180.0, 180.0):
+		ring.paint_ribbon(ring.get_line(span, -0.3, 1.14), width, tone)
+
+
+static func _paint_crossed(on: SideCostumePainter, cloth: SideClothChart, ring: SideNeckRing, tone: Color, width: float) -> void:
+	const HEIGHT: float = 0.3
+	ring.paint_behind(tone.lerp(SideBrush.INK, 0.3), 1.6)
+	ring.paint_over(cloth.outline, func() -> void:
+		ring.paint_opening(66.0, cloth, [Vector2(0.14, 28.0), Vector2(0.32, 0.0)], WHITE)
+		ring.paint_opening(50.0, cloth, [Vector2(0.1, 20.0), Vector2(0.22, 0.0)], on.color(SidePalette.SKIN)), ring.is_far(-1.0))
+	var under := ring.get_lap(-1.0, 64.0, HEIGHT, _get_seen(cloth, [Vector2(0.14, -26.0), Vector2(0.32, 4.0)]))
+	var over := ring.get_lap(1.0, 64.0, HEIGHT, _get_seen(cloth, [Vector2(0.14, 26.0), Vector2(0.32, -4.0), Vector2(0.7, -34.0), Vector2(1.04, -50.0)]))
+	if ring.is_far(-1.0):
+		ring.paint_over(cloth.outline, func() -> void: ring.paint_ribbon(under, width * on.unit, tone), true)
+	ring.paint_neck()
+	ring.paint_over(cloth.outline, func() -> void:
+		if not ring.is_far(-1.0):
+			ring.paint_ribbon(under, width * on.unit, tone)
+		ring.paint_ribbon(over, width * on.unit, tone))
+
+
+static func _paint_shirts(on: SideCostumePainter, ring: SideNeckRing, tone: Color) -> void:
+	ring.paint_behind(on.color(SidePalette.COAT_DARK), 2.2)
+	ring.paint_neck()
+	for way: float in [-1.0, 1.0]:
+		ring.paint_leaf(way, Vector2(0.4, 2.2), [Vector3(4.0, -0.7, 1.08), Vector3(37.0, -4.6, 1.6), Vector3(78.0, -1.7, 1.36), Vector3(180.0, -0.9, 1.22)], tone)
+
+
+static func _paint_lapels(on: SideCostumePainter, cloth: SideClothChart, ring: SideNeckRing, tone: Color, tie: Color, low: float) -> void:
+	var has_tie := tie.a > 0.0
+	ring.paint_behind(on.color(SidePalette.COAT_DARK), 1.8)
+	ring.paint_over(cloth.outline, func() -> void:
+		ring.paint_opening(66.0, cloth, [Vector2(0.1, 50.0), Vector2(0.2, 32.0), Vector2(low, 0.0)], WHITE)
+		if not has_tie and cloth.get_lead(Vector2(0.1, 0.0)) > 0.3:
+			ring.paint_opening(40.0, cloth, [Vector2(0.12, 0.0)], on.color(SidePalette.SKIN)))
+	ring.paint_neck()
+	on.brush.canvas.push_clip(cloth.outline)
+	if has_tie:
+		on.field(cloth, [Vector2(0.05, -9.0), Vector2(0.05, 9.0), Vector2(0.13, 5.0), Vector2(low * 0.8, 11.0), Vector2(low + 0.06, 0.0), Vector2(low * 0.8, -11.0), Vector2(0.13, -5.0)], tie, true)
+	on.brush.canvas.pop_clip(1)
+	for way: float in [-1.0, 1.0]:
+		ring.paint_leaf(way, Vector2(0.5, 2.3), [Vector3(5.0, -0.6, 1.06), Vector3(30.0, -2.9, 1.3), Vector3(78.0, -1.2, 1.2), Vector3(180.0, -0.8, 1.15)], WHITE)
+	ring.paint_over(cloth.outline, func() -> void:
+		for way: float in [-1.0, 1.0]:
+			var is_any_seen := cloth.get_lead(Vector2(0.2, way * 54.0)) > 0.05 or cloth.get_lead(Vector2(0.2, way * 26.0)) > 0.05
+			if is_any_seen:
+				var area := PackedVector2Array([ring.get_edge(way * 66.0, 0.9, 1.14)])
+				for place: Vector2 in [Vector2(0.1, 40.0), Vector2(0.2, 26.0), Vector2(low, 1.0), Vector2(0.25, 60.0), Vector2(0.2, 52.0), Vector2(0.09, 74.0)]:
+					area.append(cloth.at(Vector2(place.x, place.y * way)))
+				area.append(ring.get_edge(way * 92.0, -0.9, 1.3))
+				area.append(ring.get_edge(way * 92.0, 1.0, 1.16))
+				ring.paint_area(area, tone))
+	for way: float in [-1.0, 1.0]:
+		ring.paint_leaf(way, Vector2(1.2, 1.4), [Vector3(66.0, -1.6, 1.3), Vector3(100.0, -1.5, 1.34), Vector3(180.0, -1.0, 1.24)], on.color(SidePalette.COAT))
+
+
+# The seen places and those next to them; there the line leaves the cloth.
+static func _get_seen(cloth: SideClothChart, places: Array[Vector2]) -> PackedVector2Array:
+	const BEYOND: float = 4.0
+	var out := PackedVector2Array()
+	for index: int in places.size():
+		if cloth.is_seen(places[index]) or index < places.size() - 1 and cloth.is_seen(places[index + 1]):
+			out.append(cloth.at(places[index]))
+		elif index > 0 and cloth.is_seen(places[index - 1]):
+			var edge := cloth.at(places[index])
+			out.append(edge + (edge - out[-1]).normalized() * BEYOND)
+	return out

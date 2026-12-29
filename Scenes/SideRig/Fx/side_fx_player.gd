@@ -16,6 +16,8 @@ const GATHER: StringName = &"gravity"
 const TIGER: StringName = &"tiger_shadow"
 const CHARGE: StringName = &"charge"
 const TRACE: StringName = &"trace"
+## Lies along the blade and goes with it.
+const AURA: StringName = &"aura"
 const BLOW: StringName = &"blow"
 ## A fist's effects are this far past the hand.
 const _PAST_HAND: float = 5.0
@@ -107,6 +109,9 @@ func step(trail: Array[SideMotion.TrailPoint], frames: float, travel: float) -> 
 	for index: int in range(_effects.size() - 1, -1, -1):
 		_effects[index].age += frames
 		_follow_light(_effects[index], trail[-1].tip + Vector2(travel, 0.0))
+		if _effects[index].kind == AURA:
+			_effects[index].at = Vector2(travel - _effects[index].travel, 0.0)
+			_effects[index].path = PackedVector2Array([trail[-1].middle, trail[-1].tip])
 		if _effects[index].is_over():
 			_effects.remove_at(index)
 	if ink != null:

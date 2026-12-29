@@ -45,16 +45,18 @@ var jaw_shade_quarter: PackedVector2Array
 var face_front: PackedVector2Array
 var cheek_shade_front: PackedVector2Array
 
-static var _skulls: Dictionary[SideBody.Head, SideSkull] = {}
+static var _skulls: Dictionary[Array, SideSkull] = {}
 
 
-static func get_skull(head: SideBody.Head) -> SideSkull:
-	if not _skulls.has(head):
-		_skulls[head] = _make(head)
-	return _skulls[head]
+## With the bones of `visage`, if it has a face of its own.
+static func get_skull(head: SideBody.Head, visage: SideVisage = null) -> SideSkull:
+	var key := [head, visage]
+	if not _skulls.has(key):
+		_skulls[key] = _make(head, visage)
+	return _skulls[key]
 
 
-static func _make(head: SideBody.Head) -> SideSkull:
+static func _make(head: SideBody.Head, visage: SideVisage) -> SideSkull:
 	var skull := SideSkull.new()
 	match head:
 		SideBody.Head.MAN:
@@ -80,7 +82,9 @@ static func _make(head: SideBody.Head) -> SideSkull:
 		SideBody.Head.OLD_WOMAN:
 			skull._shape(0.0, 0.38, 0.0, 0.3, 0.0)
 			skull._seat(0.95, Vector2(0.0, 0.9), 1.0)
-	skull._bend_all()
+	if visage != null:
+		skull._shape(skull.jaw + visage.jaw, skull.fat, skull.gaunt + visage.gaunt, skull.nose + visage.nose, skull.ridge + visage.ridge)
+	skull._bend_all(visage.fine if visage != null else null)
 	return skull
 
 
@@ -98,7 +102,7 @@ func _seat(head_size: float, on_neck: Vector2, neck_thickness: float) -> void:
 	neck_width = neck_thickness
 
 
-func _bend_all() -> void:
+func _bend_all(fine: SideFineFace) -> void:
 	face_side = _bend(SideHeadLines.FACE_SIDE, bend_side)
 	rim_side = _bend(SideHeadLines.RIM_SIDE, bend_side)
 	jaw_side = _bend(SideHeadLines.JAW_SIDE, bend_side)
@@ -110,6 +114,21 @@ func _bend_all() -> void:
 	jaw_shade_quarter = _bend(SideHeadLines.JAW_SHADE_QUARTER, _bend_quarter)
 	face_front = _bend(SideHeadLines.FACE_FRONT, bend_front)
 	cheek_shade_front = _bend(SideHeadLines.CHEEK_SHADE_FRONT, bend_front)
+	if fine == null:
+		return
+	const END_SIDE := "L9-16.2"
+	const END_QUARTER := "L9.14-16.61"
+	rim_side = _bend(SideFineFace.redraw(SideHeadLines.RIM_SIDE, END_SIDE, fine.profile), bend_side)
+	const JAW_SIDE := "M9.4-.4L9.2 .3L7.6 .6L6 .2Q3.6-.3 1.8-1.4L-.4-3.1Q.2-2.5 1.8-1.8Q3.6-1.1 6-.75L7-1.6Z"
+	const JAW_QUARTER := "M4.4 .2L2.5-.3L.2-1.35L-2.2-3.05L-1.6-2.8L.4-1.8L2.5-1.05L4-.75Z"
+	face_side = _bend(SideFineFace.redraw(SideHeadLines.RIM_SIDE, END_SIDE, fine.profile) + fine.side_jaw, bend_side)
+	jaw_side = _bend(JAW_SIDE, bend_side)
+	jaw_shade_side = PackedVector2Array()
+	rim_quarter = _bend(SideFineFace.redraw(SideHeadLines.RIM_QUARTER, END_QUARTER, fine.far_side), _bend_quarter)
+	face_quarter = _bend(SideFineFace.redraw(SideHeadLines.RIM_QUARTER, END_QUARTER, fine.far_side) + fine.quarter_jaw, _bend_quarter)
+	jaw_quarter = _bend(JAW_QUARTER, _bend_quarter)
+	jaw_shade_quarter = PackedVector2Array()
+	face_front = _bend(fine.get_front(), bend_front)
 
 
 static func _bend(path: String, bend: Callable) -> PackedVector2Array:
@@ -130,7 +149,7 @@ func get_drop(y: float) -> float:
 func get_place(s: SideSubject, turn: float, shift := Vector2.ZERO) -> Transform2D:
 	var neck := s.at[SideRig.NECK] + Vector2(lead * s.frame.cosine, 0.0)
 	var place := Transform2D(0.0, Vector2(s.frame.face, 1.0), 0.0, neck) * Transform2D(turn, Vector2.ZERO)
-	return place * Transform2D(0.0, Vector2(size, size), 0.0, offset + shift)
+	return place * Transform2D(0.0, Vector2(size, size) * s.frame.body.head_size, 0.0, (offset + shift) * s.frame.body.head_size)
 
 
 ## From the profile's space to the half-turned head's.

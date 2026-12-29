@@ -5,8 +5,6 @@ extends RefCounted
 ## where the legs really part. Shoes point at us or show their heels.
 
 const LINE := SideBrush.LINE
-const _TOP: float = 5.8
-const _TAPER: float = 2.5
 
 
 class Leg:
@@ -30,6 +28,8 @@ class Leg:
 	var is_folded: bool
 	## 0 the leg nearer to us, up to 1 the one far behind it.
 	var deep: float
+	var top: float = 5.8
+	var taper: float = 2.5
 
 	func get_shapes() -> Array[PackedVector2Array]:
 		var out: Array[PackedVector2Array] = [thigh, knee_shape, shaft, shoe]
@@ -40,7 +40,7 @@ class Leg:
 	## Middle (x, y) and half width (z) of the thigh at height `y`.
 	func at_height(y: float) -> Vector3:
 		var t := clampf((y - hip.y) / maxf(1.0, knee.y - hip.y), 0.0, 1.0)
-		return Vector3(hip.x + (knee.x - hip.x) * t, y, _TOP - _TAPER * t)
+		return Vector3(hip.x + (knee.x - hip.x) * t, y, top - taper * t)
 
 
 ## The trousers right under the coat, to take its shadow.
@@ -54,12 +54,17 @@ var _left: Leg
 var _right: Leg
 var _top: float ## Where the trousers come out of the coat.
 var _part: float ## Height at which the legs part.
+var _thigh_top: float = 5.8 ## Half a thigh at the hip, and how much less at the knee.
+var _thigh_taper: float = 2.5
 var _way: float ## 1 when the leg behind is on the right.
 
 
 func _init(brush: SideBrush, subject: SideSubject, skirt: PackedVector2Array) -> void:
 	_brush = brush
 	_s = subject
+	if _s.is_lead:
+		_thigh_top = 4.7
+		_thigh_taper = 1.4
 	var gap := _s.depth[SideRig.AN] - _s.depth[SideRig.AN_B]
 	var ahead := SideRig.NEAR if gap > 0.5 else SideRig.FAR
 	_front_leg = _make_leg(ahead, 0.0)
@@ -86,13 +91,15 @@ func _cast_skirt(leg: Leg, skirt: PackedVector2Array, shift: Vector2) -> void:
 # Short trousers under a short skirt, for a leg thrown high.
 func _paint_shorts() -> void:
 	for leg: Leg in [_back_leg, _front_leg]:
-		_brush.fill(SideBrush.limb(leg.hip, leg.hip.lerp(leg.knee, SideLegPainter.SHORTS), _TOP, _TOP - _TAPER * SideLegPainter.SHORTS), _s.colors[SidePalette.SASH_DARK])
+		_brush.fill(SideBrush.limb(leg.hip, leg.hip.lerp(leg.knee, SideLegPainter.SHORTS), _thigh_top, _thigh_top - _thigh_taper * SideLegPainter.SHORTS), _s.colors[SidePalette.SASH_DARK])
 
 
 func _make_leg(side: int, deep: float) -> Leg:
 	var leg := Leg.new()
 	var is_front := _s.is_front
 	leg.deep = deep
+	leg.top = _thigh_top
+	leg.taper = _thigh_taper
 	leg.knee = _s.joint(SideRig.KN, side)
 	leg.hip = _s.joint(SideRig.HIP, side)
 	leg.hip.y += clampf((leg.knee.y - leg.hip.y) * 0.1, 0.0, 2.2)
@@ -107,9 +114,9 @@ func _make_leg(side: int, deep: float) -> Leg:
 	leg.thigh_slope = _s.get_slope(SideRig.HIP, SideRig.KN, side, _s.frame.body.thigh)
 	leg.shin_slope = _s.get_slope(SideRig.KN, SideRig.AN, side, _s.frame.body.shin)
 	leg.is_folded = is_front and _s.get_lead(SideRig.KN, SideRig.AN, side) < -13.0
-	leg.thigh = SideBrush.limb(leg.hip, leg.knee, _TOP, 3.3, 0.1)
-	leg.knee_shape = SideBrush.limb(leg.knee, leg.knee.lerp(leg.ankle, 0.5), 3.25, 2.6, 0.1)
-	leg.shaft = SideBrush.limb(leg.knee, leg.knee.lerp(leg.ankle, 0.97), 3.1, 2.0 if _s.has_bare_legs else 2.9) if _s.has_shoes else _get_shaft(leg)
+	leg.thigh = SideBrush.limb(leg.hip, leg.knee, _thigh_top, 4.2 if _s.is_sturdy else 3.3, 0.1)
+	leg.knee_shape = SideBrush.limb(leg.knee, leg.knee.lerp(leg.ankle, 0.5), 4.15 if _s.is_sturdy else 3.25, 3.4 if _s.is_sturdy else 2.6, 0.1)
+	leg.shaft = SideBrush.limb(leg.knee, leg.knee.lerp(leg.ankle, 0.97), 4.0 if _s.is_sturdy else 3.1, 3.7 if _s.is_sturdy else 2.0 if _s.has_bare_legs else 2.9) if _s.has_shoes else _get_shaft(leg)
 	var crease := PackedVector2Array([Vector2(-1.9, 1.4), Vector2(-0.9, 2.4), Vector2(0.9, 2.5), Vector2(1.8, 1.5)])
 	if not is_front:
 		crease = PackedVector2Array([Vector2(-2.0, 2.2), Vector2(-0.7, 1.6), Vector2(0.7, 1.6), Vector2(2.0, 2.2)])
@@ -119,7 +126,7 @@ func _make_leg(side: int, deep: float) -> Leg:
 
 
 func _shape_shoe(leg: Leg, toe: Vector2, heel: Vector2) -> void:
-	var width := 3.4 if _s.is_front else 3.0
+	var width := (3.4 if _s.is_front else 3.0) * (1.22 if _s.is_sturdy else 1.0)
 	var top := leg.ankle + Vector2(0.0, 0.4)
 	var low := maxf(leg.ankle.y + 2.0, toe.y - 1.1) if _s.is_front else maxf(leg.ankle.y + 1.4, heel.y - 1.6)
 	var length := maxf(low - top.y, 0.001)
@@ -177,7 +184,7 @@ func _add_thigh(leg: Leg) -> void:
 	_brush.fade_piece(leg.hip, leg.knee, _get_cloth_end(leg))
 	if leg == _left:
 		# The right leg's dark side faces the other leg: _shade_inside.
-		_brush.shade_area(SideSubject.form(leg.hip, leg.knee, _TOP, 3.3), _get_shade(leg))
+		_brush.shade_area(SideSubject.form(leg.hip, leg.knee, _thigh_top, 3.3), _get_shade(leg))
 
 
 func _get_shade(leg: Leg) -> Color:
@@ -220,7 +227,7 @@ func _paint_jeans(leg: Leg) -> void:
 
 func _paint_sole(leg: Leg) -> void:
 	if not leg.sole.is_empty():
-		_brush.draw(leg.sole, _tone(leg, SidePalette.SOLE, SidePalette.SOLE_FAR))
+		_brush.draw(leg.sole, _s.colors[SidePalette.SHOE].lightened(0.28) if _s.is_lead and _s.has_shoes else _tone(leg, SidePalette.SOLE, SidePalette.SOLE_FAR))
 
 
 func _paint_boot(leg: Leg) -> void:
@@ -235,13 +242,16 @@ func _paint_boot(leg: Leg) -> void:
 
 
 func _paint_shoe(leg: Leg) -> void:
-	_brush.add(leg.shoe, _tone(leg, SidePalette.SHOE, SidePalette.SHOE_MID, leg.shin_slope * 0.4))
-	_brush.shade_line(leg.shoe_side, 2.2, _tone(leg, SidePalette.SHOE_DARK, SidePalette.SHOE_MID_DARK, leg.shin_slope * 0.4))
+	_brush.add(leg.shoe, _tone(leg, SidePalette.BOOT_LIGHT if _s.is_lead and not _s.has_shoes else SidePalette.SHOE, SidePalette.BOOT_FAR if _s.is_lead and not _s.has_shoes else SidePalette.SHOE_MID, leg.shin_slope * 0.4))
+	_brush.shade_line(leg.shoe_side, 2.2, _tone(leg, SidePalette.BOOT if _s.is_lead and not _s.has_shoes else SidePalette.SHOE_DARK, SidePalette.BOOT_FAR_DARK if _s.is_lead and not _s.has_shoes else SidePalette.SHOE_MID_DARK, leg.shin_slope * 0.4))
 	_brush.flush()
 	if _s.is_plain:
 		return
 	_brush.canvas.push_clip(leg.shoe)
-	_brush.trim(leg.sole_edge, _tone(leg, SidePalette.SOLE, SidePalette.SOLE_FAR), 2.4)
+	if _s.is_lead and _s.has_shoes:
+		_brush.trim(leg.sole_edge, _s.colors[SidePalette.SHOE].lightened(0.28), 1.3)
+	else:
+		_brush.trim(leg.sole_edge, _tone(leg, SidePalette.SOLE, SidePalette.SOLE_FAR), 2.4)
 	_brush.canvas.pop_clip(1)
 
 
