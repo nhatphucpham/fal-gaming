@@ -252,6 +252,10 @@ STUDIO_CLOSE_PANEL,Đóng,Close
 STUDIO_SEARCH,Tìm,Search
 STUDIO_TAB_SCENES,Cảnh mẫu,Ready scenes
 STUDIO_TAB_PLACES,Bối cảnh,Places
+STUDIO_TAB_PROPS,Đồ vật,Props
+STUDIO_PROPS_OWN,Đồ vật bạn thêm,Your props
+STUDIO_PROPS_CARRIED,Cầm được,To carry
+STUDIO_PROPS_PLACED,Đặt trong cảnh,To stand in a scene
 STUDIO_TAB_WORDS,Lời và chữ,Words
 STUDIO_NEW_LINE,Xin chào!,Hello!
 STUDIO_NEW_NARRATION,Chuyện kể rằng.,Once upon a time.
@@ -266,7 +270,7 @@ STUDIO_TURN,Quay lưng hoặc quay lại,Turn around
 STUDIO_ADD_LINE,Thêm lời thoại,Add a line to say
 STUDIO_REMOVE_FROM_SCENE,Bỏ khỏi cảnh này,Remove from this scene
 STUDIO_SPLIT,Cắt đôi tại đầu đọc,Split at the playhead
-STUDIO_PACKS,Đồ vật từ tệp,Props from files
+STUDIO_PACKS,Thêm đồ vật,Add a prop
 STUDIO_PACKS_ABOUT,"Thả tệp .falasset vào cửa sổ này hoặc chọn tệp. Xem xong rồi mới chốt, không cần cài lại app.","Drop a .falasset file onto this window or choose one. You look at it before it is kept."
 STUDIO_PACKS_FILE,Chọn tệp đồ vật,Choose a prop file
 STUDIO_PACKS_COPY_PROBLEMS,Chép danh sách lỗi,Copy the problems

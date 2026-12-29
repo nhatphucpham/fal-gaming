@@ -15,7 +15,8 @@ it on one page and keeps it or says what should change.
   `user://props`, put into `PropCatalog`, `SideHold` and the script's words when
   the app starts.
 - `PackDesk`: dropped and chosen files, one after the other. `PackSheet`: the
-  page to look at one, of `PackCell`s. `PackListSheet`: those kept.
+  page to look at one, of `PackCell`s. `PackListSheet`: those kept, and the way
+  to bring another; "Thêm đồ vật" on the library's tab "Đồ vật" opens it.
 - Depends on: [Props](props.md), [Side rig](side_rig.md), [Studio](studio.md).
 
 ## Behaviour

@@ -26,6 +26,10 @@ plays, writes and hands out films. It performs nothing itself (see
   script, with a picture or an icon), `LibraryCard` shows one. `ScriptPanel`
   is the tab with the script itself. `FilmAdder` writes what was picked into
   the script.
+- The tab "Đồ vật" has every prop: those brought as files first, then what can
+  be carried, then what stands in a place. "Thêm đồ vật" above them opens
+  `PackListSheet`. A prop that was kept is shown there at once, on a wide window
+  also when its file was dropped while another tab was open.
 - `StillPainter` paints the little pictures (`StillPicture`) with a stage of
   its own, one after the other. They are kept as large as they are shown, up
   to `MAX_KEPT_BYTES`, and painted again where they are shown larger. The
