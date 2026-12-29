@@ -19,8 +19,8 @@ const MOST_TRIANGLES: int = 9800
 const SOLDIERS_TRIANGLES: int = 3000 ## More, for a shield and armour under any hat, the one of pearls too; clips that hide hairlines add 1%.
 const LIGHTS_TRIANGLES: int = 1100 ## More, for a flame or a staff and its glow.
 const DRESSED_TRIANGLES: int = 2500 ## More, for a costume and something worn in every place.
-const VISAGE_TRIANGLES: int = 400 ## More, for a face of one's own: finer eyes and brows are up to 360.
-const LAVISH_TRIANGLES: int = 1000 ## More, for a hairdo of many locks and fine strands, a leading character's.
+const VISAGE_TRIANGLES: int = 1150 ## More, for a face of one's own: finer eyes and brows, and shade on the face and along full, curly hair, up to 1100.
+const LAVISH_TRIANGLES: int = 700 ## More, for a hairdo of many locks and fine strands, a leading character's.
 const WREATH_TRIANGLES: int = 2600 ## More, for ten flowers.
 const PIXEL: float = 0.5
 
@@ -378,7 +378,7 @@ func _check_painting(look: SideLook, face: SideFace) -> void:
 			painter.canvas.clear()
 			painter.paint(motion.frame, motion.strands.points, look, face)
 			var count := painter.canvas.get_triangle_count()
-			var what := "%s, outfit %d, hat %d, hair %d, %s, %s" % [_name(look), look.outfit, look.hat, look.hair, look.costume.id if look.costume != null else &"-", clip_id]
+			var what := "%s, outfit %d, hat %d, hair %d %s, %s, %s" % [_name(look), look.outfit, look.hat, look.hair, look.hairdo.id if look.hairdo != null else &"-", look.costume.id if look.costume != null else &"-", clip_id]
 			var most := MOST_TRIANGLES + (SOLDIERS_TRIANGLES if look.has_shield() else 0)
 			most += LIGHTS_TRIANGLES if look.weapon in [SideLook.Weapon.TORCH, SideLook.Weapon.STAFF] else 0
 			most += DRESSED_TRIANGLES if look.costume != null else 0
