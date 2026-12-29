@@ -22,6 +22,8 @@ var is_bald: bool = false
 ## How far what is pinned to it stands off, against smooth hair.
 var bulk: float = 1.0
 var covers_ears: bool = false
+## Its edge fades into the skin instead of casting a hard shadow.
+var is_rooted: bool = false
 ## Every piece is inked first, then all are filled.
 var side: Array[PackedVector2Array] = []
 var quarter: Array[PackedVector2Array] = []
@@ -110,11 +112,13 @@ static func _make(kind: Kind, swung: int) -> SideHairCut:
 			cut.far_quarter = SideOutline.read(SideHairLines.CURTAIN_FAR_QUARTER)
 			cut.nape = SideOutline.read(SideHairLines.FULL_NAPE)
 		Kind.SWOOP:
+			cut.is_rooted = true
 			cut._cut_like_a_man(SideHairLines.SWOOP_SIDE, SideHairLines.SWOOP_FRONT, SideHairLines.MAN_BACK)
-			cut.far_quarter = SideOutline.read(SideHairLines.SWOOP_FAR_QUARTER)
+			cut.quarter = SideOutline.read(SideHairLines.SWOOP_QUARTER)
 		Kind.WOLF:
+			cut.is_rooted = true
 			cut._cut_like_a_man(SideHairLines.WOLF_SIDE, SideHairLines.WOLF_FRONT, SideHairLines.WOLF_BACK)
-			cut.far_quarter = SideOutline.read(SideHairLines.WOLF_FAR_QUARTER)
+			cut.quarter = SideOutline.read(SideHairLines.WOLF_QUARTER)
 		Kind.SIDE_PART:
 			cut._cut_like_a_man(SideHairLines.SIDE_PART_SIDE, SideHairLines.SIDE_PART_FRONT, SideHairLines.MAN_BACK)
 		Kind.PIXIE:
@@ -194,6 +198,7 @@ func _blend(ahead: SideHairCut, share: float) -> SideHairCut:
 	var out := SideHairCut.new()
 	out.is_bald = is_bald
 	out.covers_ears = covers_ears
+	out.is_rooted = is_rooted
 	out.side = _blend_all(side, ahead.side, share)
 	out.quarter = _blend_all(quarter, ahead.quarter, share)
 	out.front = front

@@ -44,6 +44,12 @@ var hand_scale: float = 1.0
 var stature: float = 1.0
 ## The finished figure is shown this large: all measures here are before it.
 var figure_scale: float = 1.0
+## Of its head against the usual one of its type; hair and hats go with it.
+var head_size: float = 1.0
+## Of the usual width of its type at shoulders, waist and hips.
+var build := Vector3.ONE
+## How long skirts and coat tails are cut for its legs.
+var cloth: float = 1.0
 ## How high its chest is when it stands.
 var chest_height: float = 68.3
 ## How thick the head is behind the crown joint: a body lying down rests on
@@ -67,12 +73,17 @@ var hips := Vector2(-1.6, 1.6)
 ## The scabbard's mouth and where the coat tails start (mirrored behind),
 ## from the pelvis.
 var scabbard_at := Vector2(8.0, -2.0)
+## How far the scabbard's mouth comes up to the belt when he levels the
+## scabbard to draw; the sword arm then goes round the waist to it.
+var scabbard_rise := Vector2.ZERO
 var belt := Vector2(4.7, -4.4)
 ## A sword's hilt, and how far ahead of the palm its guard is, held with one
 ## hand and with two.
 var hilt_length: float = 17.0
 var guard_at := Vector2(5.2, 5.2)
 ## Between the middle of the forearm and of a haft passing under it.
+## How long its sword is, against the usual one.
+var blade_scale: float = 1.0
 var haft_clearance: float = 4.5
 ## Points of the head, from the neck: hair at the nape and before the ear,
 ## a knot high at the back, the crown, and where a long beard starts.

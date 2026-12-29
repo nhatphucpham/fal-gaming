@@ -249,3 +249,18 @@ func make_faded(fade: float) -> SidePalette:
 	for id: int in COUNT:
 		out.colors[id] = colors[_PLAIN.get(id, id)].lerp(_MOONLIGHT, fade)
 	return out
+
+
+## Shades of the coat nearer to its own hue, for large quiet areas.
+## `is_man`: quieter still, his sash too.
+func calm_shades(is_man: bool = false) -> void:
+	const TROUSERS: Array[int] = [PANTS, PANTS_DARK, PANTS_FAR, PANTS_FAR_DARK]
+	const SASHES: Array[int] = [SASH, SASH_DARK, SASH_SHADE, SASH_FAR, SASH_FOLD]
+	var share := 0.9 if is_man else 0.55
+	for shade: Vector2 in [Vector2(COAT_DARK, 0.26), Vector2(COAT_FAR, 0.2), Vector2(TAIL_FAR, 0.13)]:
+		colors[int(shade.x)] = colors[int(shade.x)].lerp(colors[COAT].darkened(shade.y), share)
+	if is_man:
+		for place: int in TROUSERS:
+			colors[place] = colors[place].lerp(colors[COAT_DARK], 0.35)
+		for place: int in SASHES:
+			colors[place] = colors[place].lerp(colors[COAT_DARK], 0.3)

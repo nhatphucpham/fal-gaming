@@ -52,9 +52,16 @@ static func paint_fist(brush: SideBrush, s: SideSubject, side: int, is_far: bool
 	var hand := s.joint(SideRig.HA, side)
 	var open := s.v[SidePose.OPEN + side]
 	var skin := _get_skin(s, side, is_far)
+	if _has_fine_hand(s, side):
+		SideFineHand.paint(brush, s, side, skin)
+		return
 	var fingers := hand.lerp(s.joint(SideRig.FI, side), open)
 	brush.draw(SideBrush.limb(hand, fingers, 2.7 - open * 0.4 - 0.35 * s.arm_width, 2.7 - open * 1.2 - 0.2 * s.arm_width), skin)
 	brush.fill(SideBrush.limb(s.joint(SideRig.WR, side), hand, 1.7, 2.0), skin)
+
+
+static func _has_fine_hand(s: SideSubject, side: int) -> bool:
+	return s.is_lead and s.v[SidePose.OPEN + side] > 0.35 and not SidePropHand.is_mine(s, side)
 
 
 static func _has_wide_sleeves(s: SideSubject) -> bool:
@@ -139,7 +146,8 @@ static func _add_fore(brush: SideBrush, s: SideSubject, side: int, is_far: bool)
 	var slim := s.arm_width
 	var elbow := s.joint(SideRig.EL, side)
 	var wrist := s.joint(SideRig.WR, side)
-	brush.add(SideBrush.limb(wrist, s.joint(SideRig.HA, side), 1.9 - 0.2 * slim, 2.3 - 0.2 * slim), _get_skin(s, side, is_far))
+	if not _has_fine_hand(s, side):
+		brush.add(SideBrush.limb(wrist, s.joint(SideRig.HA, side), 1.9 - 0.2 * slim, 2.3 - 0.2 * slim), _get_skin(s, side, is_far))
 	brush.add(SideBrush.limb(elbow, wrist, 3.0 - 0.8 * slim, 2.2 - 0.35 * slim, 0.3), _get_bracer(s, side, is_far))
 	if s.is_full:
 		brush.shade_area(SideSubject.form(elbow, wrist, 2.45, 1.9), _get_leather(s, SidePalette.SASH_SHADE))
@@ -190,7 +198,8 @@ static func _paint_soft(brush: SideBrush, s: SideSubject, side: int, is_far: boo
 	var bend := elbow.lerp(shoulder.lerp(wrist, 0.5), 0.16)
 	var sleeve := SideBrush.band(PackedVector2Array([shoulder, shoulder.lerp(bend, 0.55), bend, bend.lerp(wrist, 0.45), wrist]), _sleeve_width, _sleeve_width)
 	var dark_by := Vector2(-2.4 * s.frame.face, 1.2)
-	brush.add(SideBrush.limb(wrist, s.joint(SideRig.HA, side), 1.7, 2.1), _get_skin(s, side, is_far))
+	if not _has_fine_hand(s, side):
+		brush.add(SideBrush.limb(wrist, s.joint(SideRig.HA, side), 1.7, 2.1), _get_skin(s, side, is_far))
 	brush.add(SideBrush.dot(shoulder, 3.0), coat)
 	brush.add(SideBrush.dot(wrist, 1.85), coat)
 	brush.add(sleeve.get_outline(), coat)

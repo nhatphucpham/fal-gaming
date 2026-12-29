@@ -90,6 +90,16 @@ static func cloud(on: SideCostumePainter, cloth: SideClothChart, at: Vector2, to
 
 ## Close round the neck: white linen, then a bordered band.
 static func round_collar(on: SideCostumePainter, cloth: SideClothChart, tone: Color) -> void:
+	var ring := on.make_ring()
+	if ring != null:
+		on.off_cloth(cloth, func() -> void:
+			ring.paint_behind(SideTrims.WHITE.lerp(SideBrush.INK, 0.25), 1.7)
+			ring.paint_neck()
+			ring.paint_band(3.0, 357.0, -1.0, 1.7, SideTrims.WHITE)
+			for span: Vector2 in ring.get_spans(-180.0, 180.0):
+				ring.paint_ribbon(ring.get_line(span, -1.5, 1.36), 2.2, tone)
+				on.brush.trim(ring.get_line(span, -2.8, 1.5), _GOLD, 0.6))
+		return
 	on.field(cloth, [Vector2(-0.14, -70.0), Vector2(0.0, -70.0), Vector2(0.09, 0.0), Vector2(0.0, 70.0), Vector2(-0.14, 70.0)], SideTrims.WHITE)
 	on.border(cloth, [Vector2(-0.01, -180.0), Vector2(0.0, -90.0), Vector2(0.09, 0.0), Vector2(0.0, 90.0), Vector2(-0.01, 180.0)], tone, 2.6)
 	on.line(cloth, [Vector2(0.03, -180.0), Vector2(0.04, -90.0), Vector2(0.14, 0.0), Vector2(0.04, 90.0), Vector2(0.03, 180.0)], _GOLD, 0.8)

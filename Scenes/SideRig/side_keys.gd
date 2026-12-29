@@ -403,7 +403,11 @@ func _get_anchored(place: Dictionary, trunk: SideRig.Trunk, side: int, pose: Sid
 		"hip":
 			return trunk.pelvis + Vector2(at.x * _body.girth, at.y).rotated(deg_to_rad(pose.v[SidePose.SP]))
 		"knee":
-			return SideRig.leg(pose, _body, trunk.pelvis, side)[1] + at
+			var knee := SideRig.leg(pose, _body, trunk.pelvis, side)[1]
+			if _body.build != Vector3.ONE:
+				# Seated, a leading part rests the hands on the thighs with loose elbows.
+				knee = knee.lerp(trunk.pelvis, 0.42 * smoothstep(42.0, 30.0, pose.v[SidePose.HY]))
+			return knee + at
 	assert(false, "SideRig: no place for a hand is called %s" % name)
 	return trunk.shoulders[side]
 

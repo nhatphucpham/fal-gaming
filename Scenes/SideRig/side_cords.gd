@@ -61,9 +61,20 @@ static var _child_flaps: Dictionary[int, Cord] = {
 static func get_cords(look: SideLook) -> Dictionary[int, Cord]:
 	var out := _get_own_cords(look)
 	if look.hairdo != null and look.hairdo.links > 0 and not SideHat.hides_hair(look.hat):
-		out[SideStrands.HAIR] = Cord.new(look.hairdo.links, look.hairdo.link_length * (CHILDS_HAIR if look.body == SideBodies.Kind.CHILD else 1.0), SideRig.NAPE)
+		out[SideStrands.HAIR] = Cord.new(look.hairdo.links, look.hairdo.link_length * (CHILDS_HAIR if look.body == SideBodies.Kind.CHILD else SideBodies.get_body(look.body).head_size), SideRig.NAPE)
 	if look.accessories.any(func(worn: SideAccessory) -> bool: return worn.is_cape):
 		out[SideStrands.CAPE] = SideCape.get_cord(SideBodies.get_body(look.body))
+	return out
+
+
+# Coat tails for longer legs.
+static func _cut_for(body: SideBody, cords: Dictionary[int, Cord]) -> Dictionary[int, Cord]:
+	if body.cloth == 1.0:
+		return cords
+	var out: Dictionary[int, Cord] = {}
+	for kind: int in cords:
+		out[kind] = Cord.new(cords[kind].count, cords[kind].segment * body.cloth, cords[kind].anchor)
+		out[kind].is_gown = cords[kind].is_gown
 	return out
 
 
@@ -85,14 +96,14 @@ static func _get_own_cords(look: SideLook) -> Dictionary[int, Cord]:
 		out.merge(_beard)
 	match look.outfit:
 		SideLook.Outfit.ROBE, SideLook.Outfit.MODERN:
-			out.merge(_coat_tails)
+			out.merge(_cut_for(body, _coat_tails))
 			if look.costume != null and look.costume.has_wide_sleeves:
 				out.merge(_cuffs)
 		SideLook.Outfit.GOWN:
-			out.merge(_gown_tails)
+			out.merge(_cut_for(body, _gown_tails))
 			out.merge(_cuffs)
 		SideLook.Outfit.TUNIC:
-			out.merge(_gown_tails)
+			out.merge(_cut_for(body, _gown_tails))
 		SideLook.Outfit.RAGS, SideLook.Outfit.HOMESPUN:
 			out.merge(_shirt_hem)
 		SideLook.Outfit.ELDER_COAT:

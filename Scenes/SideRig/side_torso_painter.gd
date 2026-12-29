@@ -57,6 +57,9 @@ func paint(yoke: PackedVector2Array) -> void:
 		_brush.canvas.push_clip(yoke)
 		_brush.fill(SideBrush.shifted(outline, Vector2(-0.7, 3.2)), _s.colors[SidePalette.PANTS_DARK])
 		_brush.canvas.pop_clip(1)
+	if _s.is_lead and _s.is_full:
+		for side: int in 2:
+			_brush.ink(_get_slope(side), SideBrush.LINE * 2.0)
 	_brush.add(outline, _s.colors[SidePalette.COAT])
 	var dark := _s.colors[SidePalette.COAT_DARK]
 	if _s.is_full:
@@ -79,7 +82,8 @@ func paint_front() -> void:
 		if _s.is_front:
 			if _s.frame.body.head == SideBody.Head.WOMAN:
 				_shade_chest()
-			_shade_collar()
+			if not _s.is_lead or _s.look.costume == null:
+				_shade_collar()
 		else:
 			_shade_back()
 	if not _s.is_back and _s.look.costume == null:
@@ -140,7 +144,7 @@ func _get_full_outline() -> PackedVector2Array:
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
 	for row: Vector3 in _get_shape():
-		var half := row.y if _s.is_front else row.z
+		var half := (row.y if _s.is_front else row.z) * _get_build(row.x) * (1.0 - 0.1 * smoothstep(1.5, 1.7, row.x) if _s.is_lead else 1.0)
 		left.append(_on(row.x, -half))
 		right.append(_on(row.x, half))
 	right.reverse()
@@ -150,6 +154,15 @@ func _get_full_outline() -> PackedVector2Array:
 	return out
 
 
+# How wide this body is at a height, against its type.
+func _get_build(height: float) -> float:
+	var build := _s.frame.body.build
+	if _s.is_lead and _s.is_modern and _s.frame.body.head != SideBody.Head.WOMAN:
+		# A shirt hangs straight from a broad chest over the trousers.
+		build = Vector3(build.x * 1.06, 1.16, 1.2)
+	return lerpf(build.x, build.y, smoothstep(0.6, 1.2, height)) if height < 1.3 else lerpf(build.y, build.z, smoothstep(1.4, 1.9, height))
+
+
 func _get_shape() -> Array[Vector3]:
 	if not _s.is_modern:
 		return _COAT_SHAPE
@@ -157,6 +170,8 @@ func _get_shape() -> Array[Vector3]:
 
 
 func _get_side_outline() -> PackedVector2Array:
+	if _s.is_lead and _s.frame.body.head != SideBody.Head.WOMAN:
+		return _get_mans_side_outline()
 	# Drawing a bow opens the chest towards us.
 	var open := clampf((-_s.v[SidePose.TW] - 0.7) / 0.7, 0.0, 1.0) * 2.4
 	return SideBrush.blob(PackedVector2Array([
@@ -165,6 +180,21 @@ func _get_side_outline() -> PackedVector2Array:
 		_get_rim(_neck, _lean, 1.8, 1.0, 3.4), _get_rim(_neck, _lean, 6.0 + open, 3.6, 8.0), _get_rim(_neck, _lean, 7.6 + open * 0.5, 8.8, 7.6),
 		_get_rim(_waist, _tilt, 5.0, -0.5, 6.0), _get_rim(_pelvis, _tilt, 6.0, -4.0, 6.8), _get_rim(_pelvis, _tilt, 6.3, 2.0, 7.2),
 	]))
+
+
+# Deeper in the chest than at the waist, the back softly curved.
+func _get_mans_side_outline() -> PackedVector2Array:
+	var hip := 1.0 if _s.is_modern else 0.0
+	return SideBrush.blob(PackedVector2Array([
+		_get_rim(_pelvis, _tilt, -6.6, 2.0 + hip, 7.6), _get_rim(_pelvis, _tilt, -6.3, -4.0, 7.2), _get_rim(_waist, _tilt, -5.4, 0.0, 6.8),
+		_get_rim(_neck, _lean, -7.2, 9.6, 8.4), _get_rim(_neck, _lean, -6.6, 4.0, 8.4), _get_rim(_neck, _lean, -3.7, 0.6, 3.6),
+		_get_rim(_neck, _lean, 1.8, 1.0, 3.6), _get_rim(_neck, _lean, 6.4, 4.0, 8.4), _get_rim(_neck, _lean, 8.2, 9.6, 8.4),
+		_get_rim(_waist, _tilt, 6.0, -0.5, 6.8), _get_rim(_pelvis, _tilt, 6.2, -4.0, 7.2), _get_rim(_pelvis, _tilt, 6.5, 2.0 + hip, 7.6),
+	]))
+
+
+func _get_slope(side: int) -> PackedVector2Array:
+	return _s.get_shoulder_slope(side, 4.1 - 1.2 * _s.arm_width)
 
 
 # Repaints the upper half of the sleeve over the body's ink and lays one
@@ -182,6 +212,8 @@ func _join_shoulder(side: int) -> void:
 		collar + Vector2(-way * 0.4, -1.3), collar + Vector2(way * 4.0, -0.9), shoulder + Vector2(-way * 1.6, -radius - SideLine.outline(SideBrush.LINE) * 0.7), shoulder + Vector2(way * radius * 0.55, -radius * 0.86),
 	]))
 	slope.append_array([shoulder + Vector2(0.0, 0.5), shoulder + Vector2(-way * 2.5, 3.0), collar + Vector2(way * 1.5, 6.0)])
+	if _s.is_lead:
+		slope = _get_slope(side)
 	_brush.fill(slope, _s.colors[SidePalette.COAT])
 	var half := PackedVector2Array([shoulder - along * 8.0 - out * 8.0, middle - out * 8.0, middle + out * 8.0, shoulder - along * 8.0 + out * 8.0])
 	paint_sleeve_inside(_brush, _s, side, half)

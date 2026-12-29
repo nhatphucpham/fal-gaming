@@ -5,8 +5,11 @@ extends RefCounted
 ## weeping face, a sleeve flung in anger. Keys as in SideKeys; the body's
 ## `manners` put them in place of the common ones.
 
-const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.scholar_stand": 298.0}
+const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.scholar_stand": 298.0, &"clip.lead_stand": 110.0}
 const CLIPS: Dictionary[StringName, Array] = {
+	&"clip.lead_stand": [
+		[14, "io", {"hy": 50.4, "sp": 1, "hd": 0, "fx": -2.4, "gx": 3.2, "hF": Vector2(1.4, 30.9), "hB": "scab"}], [54, "io", {"hy": 50.1, "bd": 1.4, "hd": 1}], [56, "io", {"hy": 50.4, "bd": 0, "hd": 0}],
+	],
 	&"clip.scholar_stand": [
 		[20, "io", {"hy": 50, "sp": 1, "hd": -2, "fx": -3.5, "gx": 4, "hF": Vector2(-8.1, 20.2), "hB": Vector2(7.7, 27.3), "open": 1}],
 		[56, "io", {"hy": 49.6, "bd": 1.4, "hd": -1}], [56, "io", {"hy": 50, "bd": 0, "hd": -3}], [30, "io", {"hd": -9}], [50, "io", {"hd": -8, "bd": 1.2, "hy": 49.7}],

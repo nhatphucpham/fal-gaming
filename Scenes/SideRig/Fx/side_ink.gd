@@ -9,6 +9,7 @@ extends RefCounted
 ## [/codeblock]
 
 const _INK := Color("241c30")
+const _LIGHT := Color("cfe2ff")
 const _PAPER := Color("f6efdf")
 const FADE_FRAMES: float = 16.0
 const DROPS_FRAMES: float = 44.0
@@ -88,6 +89,10 @@ func _paint_stroke(canvas: ShapeCanvas, stroke: Stroke, alpha: float, seed_numbe
 		var along := minf(1.0, 0.01 + 0.95 * index / (tips.size() - 1))
 		inner.append(tips[index].lerp(middles[index], 0.62 * pow(sin(PI * along), 0.7)))
 	canvas.fill_strip(tips, inner, Color(_INK, 0.93 * alpha))
+	var rim := PackedVector2Array()
+	for index: int in tips.size():
+		rim.append(tips[index].lerp(inner[index], 0.13))
+	canvas.fill_strip(tips, rim, Color(_LIGHT, 0.95 * alpha))
 	for hair: int in 4:
 		var start := floori(tips.size() * (0.35 + 0.14 * hair))
 		var line := PackedVector2Array()

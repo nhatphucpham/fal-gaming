@@ -86,6 +86,19 @@ func _join(trunk: SideClothChart, skirt: SideClothChart) -> void:
 		brush.fill(shade, s.colors[SidePalette.COAT_DARK])
 
 
+## Where a leading part's collar goes round the neck; the others have theirs on
+## the cloth, and so has everyone seen from above. While it is painted the
+## cloth's own edge does not cut it: see `off_cloth`.
+func make_ring() -> SideNeckRing:
+	return SideNeckRing.new(brush, s) if s.is_lead and not _is_above else null
+
+
+func off_cloth(cloth: SideClothChart, painted: Callable) -> void:
+	brush.canvas.pop_clip(1)
+	painted.call()
+	brush.canvas.push_clip(cloth.outline)
+
+
 # ---- What details are made of ----
 
 func color(id: int) -> Color:

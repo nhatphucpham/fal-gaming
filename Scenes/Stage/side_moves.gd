@@ -65,7 +65,7 @@ const CALM: Dictionary[StringName, StringName] = {
 ## its way is stretched so that blows land at any distance. In rig units.
 const LUNGES: Dictionary[StringName, Vector2] = {
 	&"clip.cut": Vector2(86.0, 48.0), &"clip.combo": Vector2(86.0, 48.0), &"clip.critical": Vector2(134.0, 0.0),
-	&"clip.blade_cut": Vector2(72.0, 62.0), &"clip.blade_combo": Vector2(74.0, 60.0), &"clip.blade_critical": Vector2(122.0, 0.0),
+	&"clip.blade_cut": Vector2(72.0, 62.0), &"clip.blade_combo": Vector2(74.0, 60.0), &"clip.blade_critical": Vector2(122.0, 0.0), &"clip.lead_critical": Vector2(122.0, 0.0),
 	&"clip.strike": Vector2(60.0, 38.0), &"clip.strikes": Vector2(60.0, 38.0),
 	&"clip.punch": Vector2(60.0, 44.0), &"clip.punches": Vector2(74.0, 44.0), &"clip.fist_critical": Vector2(78.0, 44.0),
 	&"clip.spear_thrust": Vector2(27.0, 124.0), &"clip.spear_thrusts": Vector2(32.0, 124.0), &"clip.spear_critical": Vector2(26.0, 124.0),
@@ -86,7 +86,7 @@ const APPROACHES: Dictionary[StringName, Vector2] = {
 ## a guard, which then lasts.
 const GUARDED: Array[StringName] = [&"clip.shield_parry", &"clip.shield_brace", &"clip.shield_spear_parry", &"clip.shield_spear_brace"]
 ## Clips that go past the target or far from their place, and how far.
-const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
+const FAR: Dictionary[StringName, float] = {&"clip.critical": 216.0, &"clip.blade_critical": 176.0, &"clip.lead_critical": 176.0, &"clip.fist_critical": 268.0, &"clip.roll": 96.0}
 ## Loops an action settles into are shown at least this long.
 const LOOP_SEC: Dictionary[StringName, float] = {
 	&"clip.guard": 1.0, &"clip.blade_guard": 1.0, &"clip.guard_bare": 0.8, &"clip.guard_fists": 0.9, &"clip.spear_guard": 0.9, &"clip.cane_guard": 0.9, &"clip.shield_guard": 0.9, &"clip.shield_spear_guard": 0.9,

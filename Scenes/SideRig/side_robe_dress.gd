@@ -190,7 +190,7 @@ func _paint_arm_behind(side: int) -> void:
 
 # Hands held out before the body shade it, the further out the lower.
 func _cast_on_body(torso: PackedVector2Array, skirt: PackedVector2Array) -> void:
-	if _s.is_plain or _s.has_bare_chest:
+	if _s.is_plain or _s.has_bare_chest or _s.is_lead:
 		return
 	var body: Array[PackedVector2Array] = [torso]
 	if not skirt.is_empty():

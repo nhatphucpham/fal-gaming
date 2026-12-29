@@ -111,6 +111,9 @@ static func paint_clasp(brush: SideBrush, s: SideSubject) -> void:
 static func _paint_fist(brush: SideBrush, s: SideSubject, side: int) -> void:
 	var place := _get_place(s)
 	var wrist := s.joint(SideRig.WR, side)
+	if side == SideRig.NEAR and is_round_waist(s):
+		_paint_turned_fist(brush, s, place, wrist)
+		return
 	var forearm := (wrist - s.joint(SideRig.EL, side)).normalized()
 	var along := forearm.dot(place.x)
 	var across := place.x.cross(forearm)
@@ -131,6 +134,31 @@ static func _paint_fist(brush: SideBrush, s: SideSubject, side: int) -> void:
 		brush.add(SideBrush.limb(place * Vector2(at + finger.x, 0.1), place * ends[-1], 1.15, 1.02), skin)
 	brush.flush()
 	_paint_creases(brush, place, at, ends, shown if side == s.near else -1.0)
+
+
+# The near arm goes round the waist to the scabbard at the far hip.
+static func is_round_waist(s: SideSubject) -> bool:
+	return s.frame.across > 0.5 and not s.is_full and s.frame.body.scabbard_rise != Vector2.ZERO
+
+
+# Reaching round to the far hip the hand turns its back to us: knuckles on
+# top, fingers gone over the far side, the thumb along the hilt to the guard.
+static func _paint_turned_fist(brush: SideBrush, s: SideSubject, place: Transform2D, wrist: Vector2) -> void:
+	const KNUCKLES: Array[Vector2] = [Vector2(2.3, 1.9), Vector2(0.75, 2.3), Vector2(-0.8, 2.15), Vector2(-2.2, 1.6)]
+	var skin := s.colors[SidePalette.SKIN]
+	place.y = place.x.orthogonal()
+	if place.y.y > 0.0:
+		place.y = -place.y
+	for knuckle: Vector2 in KNUCKLES:
+		brush.add(SideBrush.dot(place * knuckle, 1.25), skin)
+	brush.add(SideBrush.limb(place * Vector2(1.9, 0.2), place * Vector2(-1.7, 0.1), 2.5, 2.2), skin)
+	brush.add(SideBrush.limb(wrist, place * Vector2(0.8, -0.1), 2.1, 2.6), skin)
+	brush.add(SideBrush.limb(place * Vector2(0.2, -1.5), place * Vector2(4.4, -0.9), 1.3, 1.0), skin)
+	brush.flush()
+	for index: int in 3:
+		var between := (KNUCKLES[index] + KNUCKLES[index + 1]) / 2.0
+		brush.trim(place * PackedVector2Array([between + Vector2(0.0, 1.3), between + Vector2(0.1, -0.5)]), SideBrush.INK, 0.42)
+	brush.trim(place * PackedVector2Array([Vector2(0.4, -0.5), Vector2(3.4, 0.0)]), SideBrush.INK, 0.42)
 
 
 # Between the fingers, and along the thumb. `shown`: -1 for the far hand.

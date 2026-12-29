@@ -45,7 +45,14 @@ func _paint_near_arm(torso: SideScholarTorso) -> void:
 	var near := SideScholarArm.new(_brush, _s, _s.near, false)
 	_brush.cast([torso.outline, torso.sash], [near.outline], _OVER_BODY, 0.55)
 	SideProps.paint_middle(_brush, _s)
+	# At the far hip the body is before the guard.
+	var is_behind := SideGrip.is_round_waist(_s)
+	if is_behind:
+		_brush.canvas.push_cut(torso.outline)
+		_brush.canvas.push_cut(torso.sash)
 	_paint_sword()
+	if is_behind:
+		_brush.canvas.pop_clip(2)
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)
 	if SideGrip.holds(_s, SideRig.FAR):
@@ -73,11 +80,35 @@ func _paint_below() -> SideGown:
 		first = SideRig.FAR if gap > APART else SideRig.NEAR
 	var deep := clampf((absf(gap) - 3.0) / 26.0, 0.0, 0.8) if s.is_full else 1.0
 	var legs: Array[SideScholarLeg] = [SideScholarLeg.new(_brush, s, first, deep), SideScholarLeg.new(_brush, s, SideRig.FAR - first, 0.0)]
+	if s.is_lead and s.look.costume == null:
+		return _paint_split(legs, deep)
 	var gown := SideGown.new(_brush, s, legs)
 	for leg: SideScholarLeg in legs:
 		leg.paint()
 		_brush.cast(leg.shapes, gown.area, Vector2(0.75, 2.8), 0.65)
 	gown.paint()
+	return gown
+
+
+# Each leg with its own flap over it, the far one first.
+func _paint_split(legs: Array[SideScholarLeg], deep: float) -> SideGown:
+	var gown := SideSplitGown.new(_brush, _s, legs)
+	if _s.is_full:
+		for index: int in 2:
+			legs[index].paint()
+			_brush.cast(legs[index].shapes, gown.area, Vector2(0.75, 2.8), 0.65)
+		var lower := gown.get_lower()
+		gown.paint_flap(lower, 0.0)
+		if not _s.is_back:
+			_brush.cast([gown.area[lower]], [gown.area[1 - lower]], Vector2(1.3, 0.6), 0.5)
+		gown.paint_flap(1 - lower, 0.0)
+		return gown
+	for index: int in 2:
+		legs[index].paint()
+		_brush.cast(legs[index].shapes, [gown.area[index]], Vector2(0.75, 2.8), 0.65)
+		if index == 1:
+			_brush.cast([gown.area[0]], [gown.area[1]], Vector2(1.6, 0.8), 0.5)
+		gown.paint_flap(index, deep if index == 0 else 0.0)
 	return gown
 
 
@@ -130,6 +161,7 @@ func _paint_arms_ahead(arms: Array[SideScholarArm], torso: SideScholarTorso) -> 
 			_brush.cast([torso.outline, torso.sash], [arm.outline], Vector2(1.2, 2.4), 0.5)
 			arm.paint()
 			arm.blend_elbow()
+			arm.shade_whole(torso.outline)
 
 
 func _paint_front_ribbon() -> void:

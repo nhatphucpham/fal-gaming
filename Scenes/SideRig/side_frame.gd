@@ -181,7 +181,7 @@ func _place_trunk() -> void:
 	local[SideRig.NECK] = trunk.neck
 	local[SideRig.MOUTH] = trunk.mouth
 	local[SideRig.HILT] = trunk.hilt
-	local[SideRig.SCABBARD_END] = trunk.mouth + SideRig.dir(trunk.scabbard_angle, SideRig.SCABBARD)
+	local[SideRig.SCABBARD_END] = trunk.mouth + SideRig.dir(trunk.scabbard_angle, SideRig.SCABBARD * get_blade_scale())
 	var tilt := deg_to_rad(pose.v[SidePose.SP])
 	# The coat tails start hidden in the sash.
 	local[SideRig.BELT_F] = trunk.pelvis + body.belt.rotated(tilt)
@@ -244,10 +244,35 @@ func _place_sword() -> void:
 		blade += _pass_haft_under(blade, body.hilt_length - body.guard_at.x, 1.0 - v[SidePose.DUO])
 	var hand := local[SideRig.HA]
 	is_blade_sliding = v[SidePose.PULL] > 0.0
-	local[SideRig.TIP] = trunk.mouth if is_blade_sliding else hand + SideRig.dir(blade, SideRig.BLADE)
-	local[SideRig.MID] = hand + SideRig.dir(blade, 15.0)
+	var length := SideRig.BLADE * get_blade_scale()
+	var seen := _get_seen_blade(blade, length)
+	local[SideRig.TIP] = trunk.mouth if is_blade_sliding else hand + SideRig.dir(blade, length * seen)
+	local[SideRig.MID] = hand + SideRig.dir(blade, 15.0 * seen)
+	if seen < 1.0 and not is_blade_sliding:
+		var way := -1.0 if v[SidePose.AWAY] < 0.0 else 1.0
+		_spread[SideRig.TIP] = way * length * sqrt(1.0 - seen * seen)
+		_spread[SideRig.MID] = way * 15.0 * sqrt(1.0 - seen * seen)
 	if v[SidePose.DUO] > 0.0:
 		_hold_with_both(hand + SideRig.dir(blade + 180.0, PAIR), v[SidePose.DUO])
+
+
+## How long the sword is: beside a shield it is a short one.
+func get_blade_scale() -> float:
+	return 1.0 if pose.v[SidePose.SHIELD] > 0.0 else body.blade_scale
+
+
+# The share of a blade that lies along the picture. A long one is turned out
+# to the side where it would go through the ground.
+func _get_seen_blade(blade: float, length: float) -> float:
+	const MARGIN: float = 1.5
+	const LEAST: float = 0.3
+	var v := pose.v
+	var seen := cos(deg_to_rad(v[SidePose.AWAY]))
+	if get_blade_scale() == 1.0 or v[SidePose.HOLD] > 0.0 or v[SidePose.BARE] > 0.0:
+		return seen
+	var down := SideRig.dir(blade, length).y
+	var room := v[SidePose.Y] - local[SideRig.HA].y - MARGIN
+	return clampf(room / down, LEAST, seen) if down * seen > room else seen
 
 
 # Drops the palm so that the haft clears the forearm; returns how much the
@@ -441,12 +466,28 @@ func _keep_blade_up() -> void:
 	var tilt := rad_to_deg(rotation)
 	var held := SideRig.angle_of(local[SideRig.TIP] - hand)
 	var angle := lerpf(SideRig.wrap(held - tilt), LEVEL, smoothstep(UPRIGHT, TIPPED, absf(SideRig.wrap(tilt))))
-	var lowest := rad_to_deg(acos(clampf((-_project(hand, 0.0).y - MARGIN) / SideRig.BLADE, 0.0, 1.0)))
+	var lowest := rad_to_deg(acos(clampf((-_project(hand, 0.0).y - MARGIN) / (SideRig.BLADE * get_blade_scale()), 0.0, 1.0)))
 	if absf(angle) < lowest:
 		angle = lowest if angle > BEHIND else -lowest
 	var turned := SideRig.wrap(angle + tilt - held)
 	for joint: int in BLADE:
 		local[joint] = hand + (local[joint] - hand).rotated(-deg_to_rad(turned))
+
+
+# Half turned, we look down on the ground a little: the near foot stands lower
+# in the picture than the far one, and a sole hardly slopes.
+func _stand_on_floor() -> void:
+	const FLOOR: float = 0.2
+	const LEVEL_SOLE: float = 0.09
+	const LEG: Dictionary[int, float] = {SideRig.KN: 0.4, SideRig.AN: 1.0, SideRig.TOE: 1.0, SideRig.SOLE: 1.0}
+	var half := absf(2.0 * sine * cosine)
+	if not is_flat or half < 0.001 or pose.v[SidePose.ASTRIDE] > 0.0:
+		return
+	for side: int in 2:
+		var lower := aside[SideRig.AN + side] * cosine * FLOOR * half
+		for joint: int in LEG:
+			at[joint + side].y += lower * LEG[joint]
+		at[SideRig.TOE + side].y -= (local[SideRig.TOE + side].x - local[SideRig.AN + side].x) * sine * LEVEL_SOLE * half
 
 
 func _project_all() -> void:
@@ -459,6 +500,7 @@ func _project_all() -> void:
 		var seen := _project(local[joint], z)
 		at[joint] = Vector2(seen.x, seen.y)
 		depth[joint] = seen.z
+	_stand_on_floor()
 
 
 ## How far the hands that hold a prop are from where they should: more than
@@ -536,8 +578,11 @@ func _draw_in_far_arm() -> void:
 		return
 	var hand := at[SideRig.HA_B]
 	var weight := clampf(inverse_lerp(FROM, FULL, sine * cosine), 0.0, 1.0)
-	weight *= clampf((hand.distance_to(at[SideRig.HA]) - HANDS_APART) / FADE, 0.0, 1.0)
-	weight *= clampf((hand.distance_to(at[SideRig.NECK] - Vector2(0.0, 10.0)) - HEAD_APART) / FADE, 0.0, 1.0)
+	# Swinging arms pass each other twice a stride: the far one stays as it is.
+	var is_swinging := pose.v[SidePose.SWING] > 0.0 and pose.v[SidePose.HOLD] <= 0.0 and pose.v[SidePose.DUO] <= 0.0
+	if not is_swinging:
+		weight *= clampf((hand.distance_to(at[SideRig.HA]) - HANDS_APART) / FADE, 0.0, 1.0)
+		weight *= clampf((hand.distance_to(at[SideRig.NECK] - Vector2(0.0, 10.0)) - HEAD_APART) / FADE, 0.0, 1.0)
 	if weight <= 0.0:
 		return
 	var shoulder := at[SideRig.SH_B]
@@ -573,7 +618,7 @@ func _get_clasped(joint: int) -> float:
 
 # How far the scabbard hand is moved to where the scabbard is.
 func _held_depth(joint: int) -> float:
-	var axis := body.wide[SideRig.MOUTH] + (body.wide[SideRig.SCABBARD_END] - body.wide[SideRig.MOUTH]) * (2.0 + GRIP_BELOW) / SideRig.SCABBARD
+	var axis := body.wide[SideRig.MOUTH] + (body.wide[SideRig.SCABBARD_END] - body.wide[SideRig.MOUTH]) * (2.0 + GRIP_BELOW) / (SideRig.SCABBARD * get_blade_scale())
 	var ahead := 0.0
 	var behind := 0.0
 	match joint:

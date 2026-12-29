@@ -51,7 +51,13 @@ static func get_weapon(actor: ScreenplayActor) -> SideWeapon:
 
 
 static func get_body(actor: ScreenplayActor) -> SideBody:
-	return SideBodies.get_body(_get_wardrobe(actor).body)
+	return SideBodies.get_body(_get_kind(actor, _get_wardrobe(actor)))
+
+
+# Who has a face of his own has a leading part's body too.
+static func _get_kind(actor: ScreenplayActor, wardrobe: SideWardrobe) -> SideBodies.Kind:
+	var visage := SideVisage.find(actor.visage_id)
+	return SideBodies.get_lead(wardrobe.body) if visage != null and visage.fine != null else wardrobe.body
 
 
 static func find_move(action_id: StringName, actor: ScreenplayActor) -> SideMoves.Move:
@@ -61,7 +67,7 @@ static func find_move(action_id: StringName, actor: ScreenplayActor) -> SideMove
 static func make_look(actor: ScreenplayActor) -> SideLook:
 	var wardrobe := _get_wardrobe(actor)
 	var look := _dress(actor, wardrobe)
-	look.body = wardrobe.body
+	look.body = _get_kind(actor, wardrobe)
 	look.is_female = actor.gender == &"gender.female"
 	look.race = RACES[actor.race_id]
 	if look.race != SideLook.Race.HUMAN:
@@ -91,6 +97,8 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 	if actor.eye_color.a > 0.0:
 		look.palette.colors[SidePalette.IRIS] = actor.eye_color
 	look.show_skin()
+	if SideBodies.get_body(look.body).build != Vector3.ONE:
+		look.palette.calm_shades(look.body == SideBodies.Kind.HERO)
 	return look
 
 

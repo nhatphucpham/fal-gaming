@@ -46,6 +46,8 @@ class TrailPoint:
 	var tip: Vector2
 	var middle: Vector2
 	var is_cutting: bool
+	## The blade is on the far side of the body.
+	var is_far: bool = false
 
 
 ## What an afterimage repaints.
@@ -374,7 +376,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 	if absf(view_aim) > FACING_FROM_DEG and (gait == Gait.WALK or gait == Gait.RUN):
 		pose = _next_facing_pose(moved)
 	elif gait == Gait.WALK or gait == Gait.SNEAK:
-		_phase += absf(moved) / get_stride()
+		_phase += absf(moved) / (get_stride() * _get_seen_stride())
 		pose = _manner.make_walk(_phase) if gait == Gait.WALK else _manner.make_sneak(_phase)
 		weapon.mark(pose)
 		if _is_guarded:
@@ -382,19 +384,20 @@ func _next_gait_pose(moved: float) -> SidePose:
 		else:
 			weapon.carry(pose, body, _phase, false, 0.0 if gait == Gait.WALK else 1.0)
 	elif gait == Gait.SKIP:
-		_phase += absf(moved) / get_stride()
+		_phase += absf(moved) / (get_stride() * _get_seen_stride())
 		pose = _manner.make_skip(_phase)
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, 0.0)
 	else:
 		_effort = move_toward(_effort, effort_goal, EFFORT_PER_SEC * STEP_SEC)
-		_phase += absf(moved) / get_stride()
+		_phase += absf(moved) / (get_stride() * _get_seen_stride())
 		var low := 0.0
 		if effort_goal > 0.5 and _gait_time < PUSH_OFF_SEC:
 			low = pow(sin(PI * _gait_time / PUSH_OFF_SEC), 2.0)
 		pose = _manner.make_run(_phase, _effort, low)
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, low)
+	pose.v[SidePose.SWING] = 0.0 if _is_guarded or gait == Gait.SNEAK else 1.0
 	if _gait_time < GAIT_FADE_SEC:
 		pose = _gait_from.blended(pose, smoothstep(0.0, GAIT_FADE_SEC, _gait_time))
 	return pose
@@ -413,6 +416,12 @@ func _next_facing_pose(moved: float) -> SidePose:
 	else:
 		weapon.carry(pose, body, _phase, is_run, 0.0)
 	return pose
+
+
+# Half turned to the camera a stride looks shorter, but the way is as long:
+# the feet go faster, or they would slide.
+func _get_seen_stride() -> float:
+	return cos(deg_to_rad(view_aim)) if absf(view_aim) < FACING_FROM_DEG else 1.0
 
 
 ## How far one whole turn of the feet carries it, in rig units.
@@ -490,13 +499,20 @@ static func _settled(pose: SidePose) -> SidePose:
 
 func _leave_traces() -> void:
 	const AFTER_BLOW_STEPS: int = 5
+	const FAR_TRAIL_DROP: float = 11.0
 	var v := frame.pose.v
 	var point := TrailPoint.new()
 	point.tip = frame.at[SideShaft.get_head(v)]
 	point.middle = frame.at[SideRig.MID]
-	var is_out := (v[SidePose.SHEATHED] <= 0.0 or v[SidePose.HOLD] > 0.0) and v[SidePose.PULL] < 0.5 and v[SidePose.QUIET] <= 0.0
+	var is_out := (v[SidePose.SHEATHED] <= 0.0 or v[SidePose.HOLD] > 0.0) and v[SidePose.PULL] < (1.0 if v[SidePose.AWAY] < 0.0 else 0.5) and v[SidePose.QUIET] <= 0.0
 	_blow_step = _steps if v[SidePose.GHOST] > 0.0 else _blow_step
 	point.is_cutting = is_out and _steps - _blow_step <= AFTER_BLOW_STEPS
+	point.is_far = point.is_cutting and v[SidePose.AWAY] < -1.0
+	if point.is_far:
+		# End on, a blade would leave a line: the crescent hangs below its way.
+		point.middle.y -= sin(deg_to_rad(v[SidePose.AWAY])) * FAR_TRAIL_DROP
+		if not trail.is_empty():
+			trail[-1].is_cutting = true
 	if point.is_cutting:
 		if trail.is_empty() or not trail[-1].is_cutting:
 			swing.clear()

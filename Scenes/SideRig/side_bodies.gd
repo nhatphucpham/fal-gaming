@@ -6,7 +6,7 @@ extends RefCounted
 ## look.body = SideBodies.Kind.FIGHTER
 ## [/codeblock]
 
-enum Kind { WOMAN, FIGHTER, SCHOLAR, CHILD, STOUT, PAUPER, OLD_MAN, OLD_WOMAN }
+enum Kind { WOMAN, FIGHTER, SCHOLAR, CHILD, STOUT, PAUPER, OLD_MAN, OLD_WOMAN, HERO, HEROINE }
 
 static var _bodies: Dictionary[Kind, SideBody] = {}
 
@@ -17,9 +17,16 @@ static func get_body(kind: Kind) -> SideBody:
 			Kind.WOMAN: _make_woman, Kind.FIGHTER: _make_fighter, Kind.SCHOLAR: _make_scholar,
 			Kind.CHILD: SideChild.make_body, Kind.STOUT: _make_stout, Kind.PAUPER: _make_pauper,
 			Kind.OLD_MAN: SideElderBody.make_man, Kind.OLD_WOMAN: SideElderBody.make_woman,
+			Kind.HERO: _make_hero, Kind.HEROINE: _make_heroine,
 		}
 		_bodies[kind] = makers[kind].call()
 	return _bodies[kind]
+
+
+## The body of a leading part in place of the usual one; the same for others.
+static func get_lead(kind: Kind) -> Kind:
+	const LEADS: Dictionary[Kind, Kind] = {Kind.SCHOLAR: Kind.HERO, Kind.WOMAN: Kind.HEROINE}
+	return LEADS.get(kind, kind)
 
 
 static func _make_woman() -> SideBody:
@@ -90,11 +97,13 @@ static func _make_scholar() -> SideBody:
 	body.leg_scale = SIZE
 	body.arm_scale = 1.044
 	body.haft_clearance = 4.1
+	body.blade_scale = 1.3
 	body.shoulders = [Vector4(-0.8, 5.0, -20.0, 20.0), Vector4(1.2, -5.0, -20.0, 20.0)]
 	body.shoulder_drop = 5.4
 	body.slope = Vector2.ZERO
 	body.hips = Vector2(-1.2, 1.2)
 	body.scabbard_at = Vector2(7.0, -4.0)
+	body.scabbard_rise = Vector2(-3.4, -5.6)
 	body.belt = Vector2(5.0, -4.0)
 	body.hilt_length = 17.1
 	body.guard_at = Vector2(7.8, 4.6)
@@ -116,6 +125,66 @@ static func _make_scholar() -> SideBody:
 	body.run.fill(SideBody.NONE)
 	body.show_behind.fill(0.0)
 	return body
+
+
+# The scholar's bones as a grown fighter has them: six heads tall, wide in
+# the shoulder, narrow in the hip.
+static func _make_hero() -> SideBody:
+	var body := _make_scholar()
+	body.abdomen = 13.5
+	body.chest = 21.5
+	body.neck_length = 1.4
+	body.upper_arm = 18.0
+	body.forearm = 16.0
+	body.thigh = 28.0
+	body.shin = 27.6
+	body.ankle = 3.4
+	body.foot = 7.4
+	body.leg_scale = 55.6 / 46.15
+	body.arm_scale = 34.0 / 29.5
+	body.cloth = 1.22
+	body.build = Vector3(1.12, 1.1, 0.96)
+	body.blade_scale = 1.42
+	body.manners[&"clip.stand"] = &"clip.lead_stand"
+	body.manners[&"clip.critical"] = &"clip.lead_critical"
+	body.shoulder_drop = 5.7
+	body.figure_scale = 0.93
+	_shrink_head(body, 0.86)
+	body.depth = SideBody.make_joints({SideRig.SH: 9.4, SideRig.EL: 10.4, SideRig.WR: 10.2, SideRig.HA: 10.0, SideRig.FI: 10.0, SideRig.HIP: 3.8, SideRig.KN: 4.2, SideRig.AN: 4.0, SideRig.TOE: 4.0, SideRig.SOLE: 4.0},
+		{SideRig.TIP: 10.0, SideRig.MID: 10.0, SideRig.BUTT: 10.0, SideRig.MOUTH: -8.6, SideRig.HILT: -8.6, SideRig.SCABBARD_END: -10.6}, 0.0)
+	body.wide = SideBody.make_joints({SideRig.SH: 10.6, SideRig.EL: 12.7, SideRig.WR: 13.4, SideRig.HA: 13.5, SideRig.FI: 13.2, SideRig.HIP: 4.0, SideRig.KN: 5.0, SideRig.AN: 5.4, SideRig.TOE: 5.8, SideRig.SOLE: 5.4},
+		{SideRig.MOUTH: -10.4, SideRig.HILT: -10.0, SideRig.SCABBARD_END: -13.8}, SideBody.NONE)
+	return body
+
+
+# The woman's bones, longer in the leg and slender.
+static func _make_heroine() -> SideBody:
+	var body := _make_woman()
+	body.abdomen = 13.6
+	body.chest = 16.4
+	body.neck_length = 1.2
+	body.upper_arm = 16.6
+	body.forearm = 14.8
+	body.thigh = 27.4
+	body.shin = 26.6
+	body.ankle = 3.4
+	body.foot = 7.0
+	body.leg_scale = 54.0 / 45.5
+	body.arm_scale = 31.4 / 29.5
+	body.cloth = 1.16
+	body.build = Vector3(0.98, 1.08, 0.86)
+	body.shoulder_drop = 3.9
+	body.figure_scale = 0.93
+	_shrink_head(body, 0.85)
+	body.wide = SideBody.make_joints({SideRig.SH: 7.9, SideRig.EL: 11.6, SideRig.WR: 13.0, SideRig.HA: 13.2, SideRig.FI: 13.0, SideRig.HIP: 3.6, SideRig.KN: 4.2, SideRig.AN: 4.4, SideRig.TOE: 4.8, SideRig.SOLE: 4.4},
+		{SideRig.MOUTH: -11.2, SideRig.HILT: -9.9, SideRig.SCABBARD_END: -22.0}, SideBody.NONE)
+	return body
+
+
+static func _shrink_head(body: SideBody, size: float) -> void:
+	body.head_size = size
+	for point: StringName in [&"nape", &"temple", &"knot", &"crown", &"chin", &"lips"]:
+		body.set(point, (body.get(point) as Vector2) * size)
 
 
 # A stout middle-aged man: short legs, the belly well ahead of him, arms

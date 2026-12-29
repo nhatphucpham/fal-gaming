@@ -23,6 +23,8 @@ var has_bare_legs: bool
 var is_short_haired: bool
 var is_hair_up: bool
 ## A woman's long hair, tied, comes out below an iron helmet.
+var is_sturdy: bool = false ## A leading man: stronger legs, bigger feet.
+var is_lead: bool = false ## A leading part: cut finer than the rest.
 var has_low_tail: bool
 ## No sword on it.
 var is_bare: bool
@@ -84,6 +86,8 @@ func _init(shown: SideFrame, strand_points: Array[PackedVector2Array], worn: Sid
 	has_bare_legs = costume != null and costume.has_bare_legs
 	is_short_haired = worn.hair == SideLook.Hair.SHORT or worn.hair == SideLook.Hair.CROPPED
 	is_hair_up = worn.hair in [SideLook.Hair.BUN, SideLook.Hair.TOPKNOT, SideLook.Hair.SHAVED, SideLook.Hair.BUNS, SideLook.Hair.TUFT] or SideHat.hides_hair(worn.hat)
+	is_lead = shown.body.build != Vector3.ONE
+	is_sturdy = shown.body.build.x > 1.0
 	has_low_tail = worn.hat == SideLook.Hat.IRON and worn.hair == SideLook.Hair.LONG and shown.body.head == SideBody.Head.WOMAN
 	is_bare = v[SidePose.BARE] > 0.0
 	has_light = SideShaft.has_light(v)
@@ -145,6 +149,19 @@ func get_lead(from: int, to: int, side: int) -> float:
 ## A bone leaning away from us faces the ground and is darker, 0..1.
 func get_slope(from: int, to: int, side: int, length: float) -> float:
 	return clampf(-get_lead(from, to, side) / length, 0.0, 1.0)
+
+
+## The slope from the collar to the round of the shoulder, seen from front or
+## back, in one line. `radius`: of the sleeve there.
+func get_shoulder_slope(side: int, radius: float) -> PackedVector2Array:
+	const COLLAR := Vector2(3.0, -0.7)
+	const WITHIN := Vector2(1.5, 5.0)
+	var neck := at[SideRig.NECK]
+	var shoulder := joint(SideRig.SH, side)
+	var way := 1.0 if shoulder.x >= neck.x else -1.0
+	var hull := SideBrush.dot(shoulder, radius)
+	hull.append_array([neck + COLLAR * Vector2(way, 1.0), neck + WITHIN * Vector2(way, 1.0)])
+	return Geometry2D.convex_hull(hull).slice(1)
 
 
 ## The dark side of a bone seen from front or back: the light stands above

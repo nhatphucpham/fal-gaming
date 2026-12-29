@@ -16,15 +16,8 @@ const _CHEEK: Dictionary[SideHead.View, String] = {
 }
 ## The hollow of the other cheek, much fainter.
 const _HOLLOW := "M8.6-9Q7-7.6 5.2-5.9Q5.4-4.6 4.8-3.2L8.6-4Z"
-const _NOSE: Dictionary[SideHead.View, String] = {
-	SideHead.View.SIDE: "M11.8-8.1Q10.6-8.1 9.9-8.6Q8.9-8.6 8.8-7.5Q9.6-7 10.3-7.1Z",
-	SideHead.View.QUARTER: "M6-13.2Q6.3-11.2 5.9-9.6Q4.9-8.6 5-7.5Q5.8-7 6.3-7.3Q6.1-9 6.7-10.4Q6.5-12 6.6-13.4Z",
-	SideHead.View.FRONT: "M-1-13.2Q-.8-11.2-1.1-9.6Q-1.9-8.7-1.8-7.6Q-1-7-.4-7.3Q-.8-9-.4-10.8Q-.3-12.2-.5-13.4Z",
-}
-## Cast on the upper lip, and the dip under the lower one.
+## Cast on the upper lip.
 const _UNDER_NOSE := "M-1.5-7.4Q0-6.8 1-7.2Q.3-6.1-.9-6.1Z"
-const _UNDER_LIP := "M-1.4-3.4Q0-2.9 1.4-3.4Q.7-2.4 0-2.4Q-.7-2.4-1.4-3.4Z"
-const _SIDE_LIP := "M10.2-4Q9.2-3.9 8.4-3.3Q9-2.6 9.4-2.5Z"
 ## Between brow and lid, deepest beside the nose.
 const _SOCKET := "M1-13.8Q3-14.6 5-14.4Q6.6-14 7.4-12.6Q5.6-13.6 4.2-13.4Q2.4-12.9 1.8-10.9Q1.1-12.2 1-13.8Z"
 const _SIDE_SOCKET := "M9.4-14Q7.4-14.8 5-13.8Q7-13.6 8-12.6Q8.6-11.9 9-10.8Q9.4-12.2 9.4-14Z"
@@ -33,7 +26,6 @@ const _BRIDGE: Dictionary[SideHead.View, String] = {
 }
 
 var _brush: SideBrush
-var _skin: Color
 var _dark: Color
 var _light: Color
 var _depth: float
@@ -46,38 +38,31 @@ func _init(brush: SideBrush, colors: PackedColorArray, depth: float) -> void:
 	_depth = depth
 
 
-## Inside the face's outline, under eyes, nose and mouth.
+## Inside the face's outline, under eyes, nose and mouth, all of it soft.
 func paint(view: SideHead.View, skull: SideSkull) -> void:
-	const CHEEK: float = 0.42
-	const SOCKET: float = 0.4
-	const NOSE: float = 0.5
-	const LIP: float = 0.5
-	_fill(_CHEEK[view], skull, view, CHEEK)
-	_fill(_NOSE[view], skull, view, NOSE)
+	const CHEEK: float = 0.85
+	const SOCKET: float = 0.35
+	const LIP: float = 0.8
 	match view:
 		SideHead.View.SIDE:
-			_fill(_SIDE_SOCKET, skull, view, SOCKET)
-			_fill(_SIDE_LIP, skull, view, LIP)
+			_fade(_read(_CHEEK[view], skull, view), Vector2(-1.0, -2.0), Vector2(5.6, -6.6), CHEEK)
+			_fade(_read(_SIDE_SOCKET, skull, view), Vector2(7.0, -13.6), Vector2(9.4, -12.6), SOCKET)
 		SideHead.View.QUARTER:
-			_place(_SOCKET, Transform2D(0.0, Vector2(-0.92, 1.0), 0.0, Vector2(6.4, 0.0)), SOCKET)
-			_place(_SOCKET, Transform2D(0.0, Vector2(0.42, 1.0), 0.0, Vector2(6.3, 0.0)), SOCKET)
-			_place(_UNDER_NOSE, Transform2D(0.0, Vector2(0.9, 1.0), 0.0, Vector2(6.0, 0.0)), LIP)
-			_place(_UNDER_LIP, Transform2D(0.0, Vector2(0.9, 1.0), 0.0, Vector2(6.0, 0.0)), LIP)
+			_fade(_read(_CHEEK[view], skull, view), Vector2(-3.6, -3.0), Vector2(2.6, -6.4), CHEEK)
+			for side: float in [-0.92, 0.42]:
+				_fade(Transform2D(0.0, Vector2(side, 1.0), 0.0, Vector2(6.35, 0.0)) * SideOutline.read_shape(_SOCKET), Vector2(6.35 + side * 5.0, -13.4), Vector2(6.35 + side * 1.1, -12.6), SOCKET)
+			_fade(Transform2D(0.0, Vector2(0.9, 1.0), 0.0, Vector2(6.0, 0.0)) * SideOutline.read_shape(_UNDER_NOSE), Vector2(6.0, -7.2), Vector2(6.0, -6.0), LIP)
 		_:
-			_fill(_HOLLOW, skull, view, CHEEK * 0.6)
-			_place(_SOCKET, Transform2D(), SOCKET)
-			_place(_SOCKET, Transform2D(0.0, Vector2(-1.0, 1.0), 0.0, Vector2.ZERO), SOCKET)
-			_place(_UNDER_NOSE, Transform2D(), LIP)
-			_place(_UNDER_LIP, Transform2D(), LIP)
+			_fade(_read(_CHEEK[view], skull, view), Vector2(-8.6, -5.6), Vector2(-3.4, -7.0), CHEEK)
+			_fade(_read(_HOLLOW, skull, view), Vector2(8.4, -5.0), Vector2(4.8, -6.0), CHEEK * 0.6)
+			for side: float in [-1.0, 1.0]:
+				_fade(Transform2D(0.0, Vector2(side, 1.0), 0.0, Vector2.ZERO) * SideOutline.read_shape(_SOCKET), Vector2(side * 5.0, -13.4), Vector2(side * 1.1, -12.6), SOCKET)
+			_fade(SideOutline.read_shape(_UNDER_NOSE), Vector2(0.0, -7.2), Vector2(0.0, -6.0), LIP)
 	_brush.trim(_read(_BRIDGE[view], skull, view), Color(_light, minf(0.9 * _depth, 1.0)), 0.75)
 
 
-func _fill(path: String, skull: SideSkull, view: SideHead.View, share: float) -> void:
-	_brush.fill(_read(path, skull, view), Color(_dark, minf(share * _depth, 1.0)))
-
-
-func _place(path: String, place: Transform2D, share: float) -> void:
-	_brush.fill(place * SideOutline.read_shape(path), Color(_dark, minf(share * _depth, 1.0)))
+func _fade(points: PackedVector2Array, from: Vector2, to: Vector2, share: float) -> void:
+	_brush.fill_faded(points, from, to, Color(_dark, minf(share * _depth, 1.0)), Color(_dark, 0.0))
 
 
 static func _read(path: String, skull: SideSkull, view: SideHead.View) -> PackedVector2Array:
