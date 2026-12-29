@@ -94,6 +94,20 @@ its own for a chat that takes one text), `catalog.json`,
 `screenplay.schema.json` and `templates/*.json`. It is made from the engine each time,
 never stored, so it cannot be out of date.
 
+## The web page
+
+<https://nhatphucpham.github.io/fal-gaming/> is the guide as a page, enough to
+give an agent as a link, and beside it the kit's files: `agent_guide.md`,
+`catalog.json`, `screenplay.schema.json`, `templates/*.json` and the `.zip`.
+The page is plain HTML, so an agent that only fetches it reads every word.
+`Tools/export_agent_kit.gd` writes the files, `Tools/make_guide_site.py` the page;
+CI does both on every run and publishes from `master`, so the page knows what
+that engine knows ([Build](../build.md#guide-site)).
+
+The studio itself was at this address before. A browser that kept it finds
+another version in `version.txt`, drops its caches and loads the guide. Scripts
+saved in that browser stay in its storage, but nothing shows them any more.
+
 ## MCP
 
 Runs on a computer with this repository, Python 3.9+, Godot 4.7 and a project
@@ -165,12 +179,13 @@ without marks, digits, `_` and `-`, so that it stays in the studio's folder.
 mistakes and their places, templates played to the end, catalog, kit, pages.
 `Tests/mcp_server_test.py`: the server with a real engine, both protocol eras,
 every tool; with `--films`, also a film and a cancelled one, which CI does on
-Windows. Not run by `Tools/build_and_test`, only by CI or by hand.
+Windows. `Tools/make_guide_site.py` stops when its page lacks a word or a
+linked file. Not run by `Tools/build_and_test`, only by CI or by hand.
 
 ## Known limits
 
-- MCP works only on the computer that has the project, not from a phone or the
-  web build; there the kit and "Nhập JSON" do the work.
+- MCP works only on the computer that has the project, not from a phone;
+  there the kit or the web page and "Nhập JSON" do the work.
 - An MCP call starts Godot, about a second each on a fast computer.
 - Filming needs a screen to draw on: a small minimized window is open
   meanwhile. When the client closes the server, a film begun goes on to its end.
