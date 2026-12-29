@@ -9,6 +9,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: your own music and sounds. "Thêm nhạc, âm thanh" above the sounds of
+  the library, or MP3, OGG and WAV files dropped on the window: give each a name
+  and say whether it is music, a background sound or a short one. It is then in
+  the library, in scripts ("Nhạc: đàn tranh") and in exported films, as loud as
+  the app's own.
+- Films: "Âm thanh nền", the sound of a place that goes on beside the music:
+  rain, a storm, wind, a stream, the sea, night, a forest, a market, fire, a
+  battle. In the library, the timeline, scripts ("Âm thanh nền: mưa, nhỏ") and
+  JSON (`"ambience"`).
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
@@ -107,6 +116,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Music goes on where it was after a pause or a jump in a film, where it used to
+  start over.
 - Props seen from the front: a scroll or a bunch of moxa that is handed over
   stands in the fist and no longer floats across the chest, the tray, the bowl
   of rice and the book are held by real hands, a folded coat lies on the palms,

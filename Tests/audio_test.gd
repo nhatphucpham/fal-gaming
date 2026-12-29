@@ -1,7 +1,8 @@
 extends SceneTree
 
 # Headless test of the Audio service (the autoload, reached through Sound):
-# every id of the bank has a stream (55 effects, 4 looping music tracks),
+# every id of the bank has a stream (55 effects, 4 looping music
+# tracks, 10 sounds of places),
 # an unknown id warns once and plays nothing, the 40 ms cooldown and the
 # four-voice limit hold, nothing plays before the web unlock, and mute is
 # saved to the settings file and read back. Settings go to
@@ -10,6 +11,7 @@ extends SceneTree
 const TEST_SETTINGS_PATH: String = "user://settings_test.json"
 const EFFECT_COUNT: int = 55
 const MUSIC_COUNT: int = 4
+const AMBIENCE_COUNT: int = 10
 
 
 class WarningCounter extends Logger:
@@ -54,7 +56,7 @@ func _run() -> bool:
 	_audio.set_muted(false)
 	# Headless has no sound device; the test drives the players anyway.
 	_audio.is_silent = false
-	var checks: Array[Callable] = [_check_bank, _check_unknown_id, _check_limits, _check_unlock, _check_mute_saved]
+	var checks: Array[Callable] = [_check_bank, _check_unknown_id, _check_limits, _check_unlock, _check_loops, _check_mute_saved]
 	for check: Callable in checks:
 		if not await check.call():
 			push_error("Audio test failed in %s" % check.get_method())
@@ -70,6 +72,7 @@ func _check_bank() -> bool:
 		return false
 	var effects := 0
 	var music := 0
+	var ambiences := 0
 	for sound: SoundData in bank.sounds:
 		if sound.is_music:
 			music += 1
@@ -77,10 +80,16 @@ func _check_bank() -> bool:
 			if wav == null or wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 				push_error("Music %s should be a looping WAV" % sound.id)
 				return false
+		elif sound.id.begins_with("amb_"):
+			ambiences += 1
+			var ogg := sound.stream as AudioStreamOggVorbis
+			if ogg == null or not ogg.loop or ogg.get_length() < 10.0:
+				push_error("%s should be a long looping Vorbis file" % sound.id)
+				return false
 		else:
 			effects += 1
-	if effects != EFFECT_COUNT or music != MUSIC_COUNT:
-		push_error("Expected %d effects and %d music loops, got %d and %d" % [EFFECT_COUNT, MUSIC_COUNT, effects, music])
+	if effects != EFFECT_COUNT or music != MUSIC_COUNT or ambiences != AMBIENCE_COUNT:
+		push_error("Got %d effects, %d music loops and %d sounds of places" % [effects, music, ambiences])
 		return false
 	return true
 
@@ -147,6 +156,43 @@ func _check_unlock() -> bool:
 	Sound.play(&"coin")
 	if not _audio.is_unlocked or _audio.count_voices(&"coin") != 1:
 		push_error("The unlock should let sounds play")
+		return false
+	return true
+
+
+# Music and the sound of a place play side by side, each from where it is asked
+# to; one that gives way fades, and a mute does not lose the place.
+func _check_loops() -> bool:
+	var music := _audio._loops[AudioService.MUSIC_BUS]
+	var place := _audio._loops[AudioService.AMBIENCE_BUS]
+	Sound.play_loop(AudioService.AMBIENCE_BUS, &"amb_rain", 0.0, 1000.0, 1.0, 1.0)
+	if not music.is_playing() or not place.is_playing() or _audio.get_loop_id(AudioService.AMBIENCE_BUS) != &"amb_rain":
+		push_error("Two loops should play at once")
+		return false
+	var length := _audio._find(&"amb_rain").stream.get_length()
+	if absf(place._playing.get_playback_position() - fposmod(1000.0, length)) > 0.5 or place._playing.volume_db > -50.0:
+		push_error("A loop should begin where it is after 1000 s, and softly")
+		return false
+	place._process(1.1)
+	Sound.play_loop(AudioService.AMBIENCE_BUS, &"amb_wind", 0.0, 0.0, 1.0)
+	place._process(0.5)
+	if not place._leaving.playing or place._leaving.volume_db > -3.0 or place._playing.volume_db != 0.0:
+		push_error("The loop before should fade under the next")
+		return false
+	place._process(0.6)
+	if place._leaving.playing or place.is_processing():
+		push_error("A faded loop should stop, and with it the work")
+		return false
+	Sound.play_loop(AudioService.AMBIENCE_BUS, &"amb_wind", 0.0, 9.0)
+	_audio.set_muted(true)
+	_audio._asked[AudioService.AMBIENCE_BUS].from_sec = 9.0
+	_audio.set_muted(false)
+	if not place.is_playing() or place._playing.get_playback_position() < 8.9:
+		push_error("After a mute a loop should be where it would have been")
+		return false
+	Sound.play_loop(AudioService.AMBIENCE_BUS, &"")
+	if place.is_playing() or not music.is_playing():
+		push_error("Ending one loop should leave the other")
 		return false
 	return true
 

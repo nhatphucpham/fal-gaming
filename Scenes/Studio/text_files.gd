@@ -55,6 +55,12 @@ static func open(parent: Node, take: Callable, patterns: PackedStringArray = PAT
 	_show_dialog(parent, FileDialog.FILE_MODE_OPEN_FILE, "", patterns, func(path: String) -> void: take.call(FileAccess.get_file_as_string(path)))
 
 
+## Asks for any number of files and calls `take` with their paths, for what is
+## no text. Not in the browser.
+static func open_paths(parent: Node, take: Callable, patterns: PackedStringArray) -> void:
+	_show_dialog(parent, FileDialog.FILE_MODE_OPEN_FILES, "", patterns, take)
+
+
 ## Hands `bytes` over as a file; `done` is called with true once it is
 ## written, with false when the disk refuses.
 static func save(parent: Node, file_name: String, bytes: PackedByteArray, done: Callable) -> void:
@@ -82,6 +88,9 @@ static func _show_dialog(parent: Node, mode: FileDialog.FileMode, file_name: Str
 	dialog.current_file = file_name
 	dialog.file_selected.connect(func(path: String) -> void:
 		take.call(path)
+		dialog.queue_free())
+	dialog.files_selected.connect(func(paths: PackedStringArray) -> void:
+		take.call(paths)
 		dialog.queue_free())
 	dialog.canceled.connect(dialog.queue_free)
 	parent.add_child(dialog)

@@ -62,7 +62,7 @@ such as `scenes[0].steps[2]`.
 | `say` | `who` (required), `mood`, `voice` | A character speaks |
 | `act` | `who` (required), `mood`, `target`, `spot`, `x`, `seconds`, `skill`, `element`, `prop` | A character does something, with the face of `mood`. `"act": "tỏ vẻ"` with a `mood` changes only the face, without a word |
 | `narrate` | `mood`, `voice` | The narrator speaks |
-| `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
+| `music`, `ambience`, `sound` | `level` | Background music, the sound of the place (rain, wind, a market) that plays beside it, and a short sound. The first two repeat, through scenes too, until `tắt` or another one. `level.soft` under talk |
 | `prop` | `way`, `target`, `hold`, `on`, `spot`, `x`, `color` | A thing is put down, handed over or taken away: see "Props" |
 | `camera` | `target`, `prop`, `angle`, `move`, `seconds`, `cut`, `zoom`, `shift` | How the scene is filmed: see "The camera" |
 | `effect` | `target`, `color`, `spot`, `seconds` | A visual effect |

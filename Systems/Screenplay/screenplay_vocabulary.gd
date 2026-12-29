@@ -66,6 +66,8 @@ const WORD_ENDS: String = " ,.:;()!?"
 @export var elements: Dictionary[String, StringName] = {}
 @export var sounds: Dictionary[String, StringName] = {}
 @export var musics: Dictionary[String, StringName] = {}
+## What a place sounds like all the time.
+@export var ambiences: Dictionary[String, StringName] = {}
 @export var ratios: Dictionary[String, StringName] = {}
 ## How fast a film is acted.
 @export var paces: Dictionary[String, StringName] = {}
@@ -101,7 +103,7 @@ class Index:
 			longest = maxi(longest, maxi(phrase.length(), plain.length()))
 
 
-## How often props have come and gone.
+## How often words of the user's own have come and gone.
 var revision: int = 0
 
 var _indices: Array[Index] = []
@@ -126,20 +128,28 @@ func get_crowds() -> Dictionary[String, StringName]:
 	return _all_crowds
 
 
-## Words for a prop that is not one of the app's own.
-func add_prop(id: StringName, names: PackedStringArray) -> void:
+## Words in one of the tables for something that is not the app's own.
+func add_words(table: Dictionary[String, StringName], id: StringName, names: PackedStringArray) -> void:
 	for name: String in names:
-		props[name] = id
+		table[name] = id
 	_indices.clear()
 	revision += 1
+
+
+func remove_words(table: Dictionary[String, StringName], id: StringName) -> void:
+	for name: String in table.keys():
+		if table[name] == id:
+			table.erase(name)
+	_indices.clear()
+	revision += 1
+
+
+func add_prop(id: StringName, names: PackedStringArray) -> void:
+	add_words(props, id, names)
 
 
 func remove_prop(id: StringName) -> void:
-	for name: String in props.keys():
-		if props[name] == id:
-			props.erase(name)
-	_indices.clear()
-	revision += 1
+	remove_words(props, id)
 
 
 ## `text` lower-cased with its Vietnamese marks removed.
