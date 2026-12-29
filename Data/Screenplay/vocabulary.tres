@@ -1900,10 +1900,14 @@ voices = Dictionary[String, StringName]({
 "Ông Cụ": &"gender.male"
 })
 intros = Dictionary[String, StringName]({
+"chung": &"intro.falevon",
+"falevon": &"intro.falevon",
 "người nhà thứ mười chương 1": &"intro.tenth_house_1",
 "bình lưu ly vỡ": &"intro.tenth_house_1"
 })
 outros = Dictionary[String, StringName]({
+"chung": &"outro.falevon",
+"falevon": &"outro.falevon",
 "người nhà thứ mười chương 1": &"outro.tenth_house_1",
 "bình lưu ly vỡ": &"outro.tenth_house_1"
 })

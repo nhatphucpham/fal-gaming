@@ -508,7 +508,7 @@ func _show_clip() -> bool:
 	if _clip.id != clip_id:
 		_end_line()
 		_audio.stop()
-		_clip.open(clip_id)
+		_clip.open(clip_id, _play.ratio_id)
 		_audio.speak(StageClip.load_sound(clip_id))
 	_clip.show_at(time - timeline.get_clip_start(time))
 	return true
