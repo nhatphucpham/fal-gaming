@@ -231,4 +231,3 @@ func _get_leaf_spans(way: float, from: float, to: float) -> Array[Vector2]:
 	for span: Vector2 in get_spans(-to, -from):
 		out.append(Vector2(-span.y, -span.x))
 	return out
-

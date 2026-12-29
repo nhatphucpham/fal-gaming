@@ -210,4 +210,3 @@ static func _make_phoenix(out: SideVisage) -> void:
 	fine.lip_low = "M-1.45-4.85Q-1-4.2-.5-4.05Q0-3.97 .5-4.05Q1-4.2 1.45-4.85"
 	fine.lip_strength = 0.6
 	out.fine = fine
-
