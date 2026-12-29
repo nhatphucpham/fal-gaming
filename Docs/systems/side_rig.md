@@ -593,6 +593,11 @@ triangles for a few frames; the swordsman's costs what his other cuts do.
 Seen from above, a stage of four with a rider costs as much as from the side
 (2.4 to 2.8 ms a step against 2.3).
 
+On its way to a later moment (`SideMotion.is_hurried`) a motion goes in long
+steps, solves the skeleton only when somebody asks for its `frame`, and leaves
+out hair, cloth and traces. Seated, climbing or with an effect under way it goes
+as carefully as ever.
+
 ## Known limits
 
 - From above, a face of one's own shows only its colours and hair, and a

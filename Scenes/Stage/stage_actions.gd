@@ -24,6 +24,9 @@ const STRUCK: Array[StringName] = [
 	&"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded",
 ]
 
+## Turns to the left (-1) or right (1) of the picture.
+const SIDES: Dictionary[StringName, float] = {&"act.turn_left": -1.0, &"act.turn_right": 1.0}
+
 const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.stand": {"seconds": 0.0},
 	&"act.enter": {"seconds": 0.15, "move": Move.ENTER},
@@ -91,6 +94,8 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.turn_back": {"seconds": 0.4},
 	&"act.turn_front": {"seconds": 0.4},
 	&"act.face_us": {"seconds": 0.4},
+	&"act.turn_left": {"seconds": 0.4},
+	&"act.turn_right": {"seconds": 0.4},
 	&"act.look": {"seconds": 0.4},
 	&"act.shy": {"seconds": 0.8},
 	&"act.face": {"seconds": 1.1},

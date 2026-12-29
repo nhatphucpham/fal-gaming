@@ -279,6 +279,7 @@ film starts with its first scene and ends with its last.
 | `play()`, `pause()`, `rewind()` | methods | |
 | `seek_scene(line_number)` | method | To the start of the scene that line of the script is in, stopped |
 | `seek(to: float)` | method | To any moment, stopped: performs its scene that far without a sound |
+| `start_seek(to, goes_on := false)`, `go_on_seeking(budget_msec) -> bool`, `is_seeking()`, `get_goal_time()` | methods | The same a little at a time, for a caller with frames to draw. All but the last 2 s (`SEEK_CARE_SEC`) are hurried (`StagePuppet.set_hurried`): people, places and the camera are as in a careful performance, hair and cloth settle in those last seconds |
 | `find_actor_at(point)`, `has_actor(name)`, `get_actor_x(name)`, `get_ground_x(point)`, `get_ground_point(x)`, `hold_actor(name, x)` | methods | For a hand on the picture: who is there, where the ground is, and holding somebody at a place while stopped |
 | `is_seen_along()`, `show_side()`, `get_eyes_point(name)` | methods | Whether it is seen from before or behind, where nobody can be dragged; back to the side; where someone's eyes are in the picture |
 | `show_poster()` | method | A still with the cast and the title; `rewind()` before playing |

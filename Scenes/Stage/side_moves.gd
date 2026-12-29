@@ -35,6 +35,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.rage": &"clip.rage", &"act.tremble": &"clip.tremble", &"act.think": &"clip.think", &"act.jump": &"clip.jump",
 	&"act.read": &"clip.read", &"act.read_letter": &"clip.read_letter", &"act.write": &"clip.write", &"act.fan": &"clip.fan", &"act.drink": &"clip.drink", &"act.recite": &"clip.recite",
 	&"act.shy": &"clip.shy", &"act.look": &"clip.look", &"act.turn_back": &"clip.turn_back", &"act.turn_front": &"clip.turn_side", &"act.face_us": &"clip.turn_us",
+	&"act.turn_left": &"clip.turn_side", &"act.turn_right": &"clip.turn_side",
 	&"act.wave": &"clip.child_wave", &"act.clap": &"clip.child_clap", &"act.hop": &"clip.child_hop", &"act.spin": &"clip.child_spin",
 	&"act.sulk": &"clip.child_sulk", &"act.trip": &"clip.child_trip", &"act.hide": &"clip.child_hide", &"act.draw": &"clip.child_draw",
 	&"act.pinwheel": &"clip.child_pinwheel",

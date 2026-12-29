@@ -21,6 +21,10 @@ const FOLDS: Dictionary[String, String] = {
 ## Combining marks of decomposed text (typed on some keyboards).
 const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0x306, 0x31B]
 
+const MOST_MARKS: int = 3
+## What may follow a phrase in a line.
+const WORD_ENDS: String = " ,.:;()!?"
+
 @export var commands: Dictionary[String, StringName] = {}
 @export var actions: Dictionary[String, StringName] = {}
 @export var moods: Dictionary[String, StringName] = {}
@@ -78,6 +82,26 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 ## Small words skipped between an action and what it acts on.
 @export var fillers: Array[String] = []
 
+
+## A table made ready to be looked through: a script asks thousands of times.
+class Index:
+	extends RefCounted
+	var table: Dictionary
+	## Each phrase folded, with the first one that folds to it.
+	var folded: Dictionary[String, String] = {}
+	## Letters of the longest phrase, as written and folded.
+	var longest: int = 0
+
+	func _init(of_table: Dictionary) -> void:
+		table = of_table
+		for phrase: String in table:
+			var plain := ScreenplayVocabulary.fold(phrase)
+			if not folded.has(plain):
+				folded[plain] = phrase
+			longest = maxi(longest, maxi(phrase.length(), plain.length()))
+
+
+var _indices: Array[Index] = []
 ## `crowds` with the animals added.
 var _all_crowds: Dictionary[String, StringName] = {}
 
@@ -103,12 +127,14 @@ func get_crowds() -> Dictionary[String, StringName]:
 func add_prop(id: StringName, names: PackedStringArray) -> void:
 	for name: String in names:
 		props[name] = id
+	_indices.clear()
 
 
 func remove_prop(id: StringName) -> void:
 	for name: String in props.keys():
 		if props[name] == id:
 			props.erase(name)
+	_indices.clear()
 
 
 ## `text` lower-cased with its Vietnamese marks removed.
@@ -130,11 +156,8 @@ func find(table: Dictionary, text: String) -> Variant:
 	var wanted := text.strip_edges().to_lower()
 	if table.has(wanted):
 		return table[wanted]
-	var folded := fold(wanted)
-	for phrase: String in table:
-		if fold(phrase) == folded:
-			return table[phrase]
-	return null
+	var phrase: String = _get_index(table).folded.get(fold(wanted), "")
+	return table[phrase] if phrase != "" else null
 
 
 ## The longest phrase of `table` that `text` starts with, as whole words:
@@ -142,16 +165,29 @@ func find(table: Dictionary, text: String) -> Variant:
 ## folded ones ("đá" is not read as "da").
 func match_start(table: Dictionary, text: String) -> Dictionary:
 	var source := text.strip_edges()
-	for is_folding: bool in [false, true]:
-		var best := ""
-		var subject := fold(source) if is_folding else source.to_lower()
-		for phrase: String in table:
-			var wanted := fold(phrase) if is_folding else phrase
-			if wanted.length() > best.length() and starts_with_words(subject, wanted):
-				best = phrase
-		if best != "":
-			return {"phrase": best, "id": table[best], "rest": _drop_words(source, best)}
-	return {}
+	var index := _get_index(table)
+	var best := _find_start(table, source.to_lower(), index.longest)
+	if best == "":
+		# As much as matters: a letter may bring several marks along.
+		var head := source.left((index.longest + 1) * (MOST_MARKS + 1))
+		best = index.folded.get(_find_start(index.folded, fold(head), index.longest), "")
+	return {"phrase": best, "id": table[best], "rest": _drop_words(source, best)} if best != "" else {}
+
+
+# The longest key of `phrases` that `subject` starts with, as whole words.
+static func _find_start(phrases: Dictionary, subject: String, longest: int) -> String:
+	for length: int in range(mini(subject.length(), longest), 0, -1):
+		if (length == subject.length() or WORD_ENDS.contains(subject[length])) and phrases.has(subject.left(length)):
+			return subject.left(length)
+	return ""
+
+
+func _get_index(table: Dictionary) -> Index:
+	for index: Index in _indices:
+		if is_same(index.table, table):
+			return index
+	_indices.append(Index.new(table))
+	return _indices[-1]
 
 
 ## The phrase of `table` closest to `text`, for "did you mean", or "".
@@ -182,7 +218,7 @@ static func first_phrases(table: Dictionary) -> Array[String]:
 static func starts_with_words(subject: String, words: String) -> bool:
 	if words == "" or not subject.begins_with(words):
 		return false
-	return subject.length() == words.length() or " ,.:;()!?".contains(subject[words.length()])
+	return subject.length() == words.length() or WORD_ENDS.contains(subject[words.length()])
 
 
 # `source` after its first words, as many as `phrase` has.

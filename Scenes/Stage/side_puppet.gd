@@ -107,6 +107,10 @@ func take_motion(motion: SideMotion) -> void:
 	_is_dirty = true
 
 
+func set_hurried(is_on: bool) -> void:
+	figure.motion.is_hurried = is_on
+
+
 func get_far(cue: ScreenplayCue) -> float:
 	if not SideMoves.has_move(cue.id):
 		return 0.0
@@ -188,6 +192,19 @@ func carry(carried: SideCarried) -> void:
 
 func is_turned_away() -> bool:
 	return figure.motion.is_turned_away()
+
+
+func get_turn() -> Turn:
+	match figure.motion.clip_id:
+		&"clip.turn_us":
+			return Turn.TO_US
+		&"clip.turn_back":
+			return Turn.AWAY
+		&"clip.turn_side":
+			return Turn.ASIDE
+	if not figure.motion.is_facing():
+		return Turn.ASIDE
+	return Turn.TO_US if figure.motion.get_own_aim() > 0.0 else Turn.AWAY
 
 
 func get_carried_place() -> Transform2D:

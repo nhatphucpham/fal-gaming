@@ -8,6 +8,9 @@ extends Node2D
 ## var puppet := StagePuppet.make(actor, clock)
 ## [/codeblock]
 
+## Sideways, or as the script had it turn from there.
+enum Turn { ASIDE, TO_US, AWAY }
+
 const FIGURE_SHADER: Shader = preload("res://Scenes/Stage/figure.gdshader")
 const STONE_SEC: float = 0.4
 const BIG_SCALE: float = 1.24
@@ -141,6 +144,12 @@ func take_motion(_motion: SideMotion) -> void:
 	pass
 
 
+## On its way to a later moment, with nobody looking: see
+## SideMotion.is_hurried.
+func set_hurried(_is_on: bool) -> void:
+	pass
+
+
 func get_rider_motion() -> SideMotion:
 	return null
 
@@ -180,6 +189,11 @@ func get_step_sec() -> float:
 
 func set_mood(_mood_id: StringName) -> void:
 	pass
+
+
+## How the script had it turn. Animals and riders are only seen from the side.
+func get_turn() -> Turn:
+	return Turn.ASIDE
 
 
 ## 0 shut to 3 wide open.

@@ -18,6 +18,7 @@ var _failures: int = 0
 func _initialize() -> void:
 	await process_frame
 	_test_parser()
+	_test_jump()
 	_test_problems()
 	_test_timeline()
 	_test_pace()
@@ -27,6 +28,7 @@ func _initialize() -> void:
 	_test_effects()
 	_test_mood_effects()
 	_test_faces()
+	_test_turns()
 	_test_blow_effects()
 	_test_vocabulary()
 	_test_own_places()
@@ -36,6 +38,37 @@ func _initialize() -> void:
 	await _test_studio()
 	print("screenplay_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
 	quit(1 if _failures > 0 else 0)
+
+
+# A jump leaves out most of the way, and must end as if it had not.
+func _test_jump() -> void:
+	const MOMENTS: Array[float] = [8.0, 29.0, 47.0]
+	var text := FileAccess.get_file_as_string("res://Screenplays/ke_giu_cua_ai.txt")
+	var stages: Array[StageView] = []
+	for index: int in 2:
+		var stage := StageView.new()
+		stage.size = Vector2(360, 640)
+		root.add_child(stage)
+		stage.open(ScreenplayParser.parse(text))
+		stages.append(stage)
+	for moment: float in MOMENTS:
+		stages[0].seek(moment)
+		stages[1].seek_scene(stages[1]._find_scene_line(moment))
+		while moment - stages[1].time >= 0.001:
+			stages[1].advance(minf(StageView.SEEK_STEP_SEC, moment - stages[1].time))
+		_check(not stages[0]._cast.is_empty() and stages[0]._cast.keys() == stages[1]._cast.keys(), "the same people at %s" % moment)
+		for actor_name: String in stages[0]._cast:
+			var jumped := (stages[0]._cast[actor_name].puppet as SidePuppet).figure.motion
+			var walked := (stages[1]._cast[actor_name].puppet as SidePuppet).figure.motion
+			var farthest := absf(stages[0].get_actor_x(actor_name) - stages[1].get_actor_x(actor_name))
+			for joint: int in walked.frame.at.size():
+				farthest = maxf(farthest, jumped.frame.at[joint].distance_to(walked.frame.at[joint]))
+			for strand: int in walked.strands.points.size():
+				for link: int in walked.strands.points[strand].size():
+					farthest = maxf(farthest, jumped.strands.points[strand][link].distance_to(walked.strands.points[strand][link]))
+			_check(jumped.clip_id == walked.clip_id and not jumped.is_hurried and farthest < 0.1, "%s is the same after a jump to %s: %f off" % [actor_name, moment, farthest])
+	for stage: StageView in stages:
+		stage.queue_free()
 
 
 func _check(condition: bool, what: String) -> void:
@@ -415,6 +448,36 @@ func _test_faces() -> void:
 	var expected: Array[StringName] = [&"mood.neutral", &"mood.doubt", &"mood.hate", &"mood.worry", &"mood.angry", &"mood.worry"]
 	_check(seen == expected, "a blow gives the face back: %s" % [seen])
 	stage.queue_free()
+
+
+func _test_turns() -> void:
+	const LEFT := &"act.turn_left"
+	const RIGHT := &"act.turn_right"
+	const KEPT: String = "Lan đứng sẵn chỗ -40\nHùng đứng sẵn chỗ 40\n"
+	# What happens, and how Lan is turned at the end.
+	var cases: Array[Array] = [
+		[KEPT + "Lan quay sang trái", LEFT], [KEPT + "Lan xoay trái\nLan quay sang phải", RIGHT],
+		[KEPT + "Lan quay sang trái\nHùng: Quay lại đây nghe ta nói.", LEFT], [KEPT + "Lan quay sang trái\nLan cười\nHùng: Này!", LEFT],
+		[KEPT + "Lan đi tới chỗ -10\n+ Lan quay sang trái", LEFT], [KEPT + "Lan quay sang trái\nLan đi tới chỗ -10", RIGHT],
+		[KEPT + "Lan quay sang trái\nLan nhìn Hùng", RIGHT], [KEPT + "Lan quay ra trước\nLan quay sang trái", LEFT],
+		[KEPT + "Lan quay sang trái\nLan quay lưng", &"act.turn_back"], [KEPT + "Lan quay sang trái\nLan quay lưng\nLan quay lại", LEFT],
+		[KEPT + "Lan ngồi\nLan quay sang trái", LEFT],
+	]
+	for case: Array in cases:
+		var play := ScreenplayParser.parse(CAST + case[0] + "\nChờ: 2")
+		_check(play.is_valid(), "turns read: %s" % ", ".join(play.problems))
+		var stage := StageView.new()
+		stage.size = Vector2(360, 640)
+		root.add_child(stage)
+		stage.set_process(false)
+		stage.open(play)
+		stage.play()
+		while stage.time < stage.timeline.total_seconds - 1.0:
+			stage.advance(STEP_SEC)
+		_check(stage.get_actor_turn("Lan") == case[1], "%s: %s" % [case[0], stage.get_actor_turn("Lan")])
+		if String(case[0]).contains("ngồi"):
+			_check((stage._find_actor("Lan").puppet as SidePuppet)._posture != SideMotion.Posture.STANDING, "she keeps her seat")
+		stage.free()
 
 
 # Every word a writer can use must have something behind it.

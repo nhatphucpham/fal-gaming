@@ -18,6 +18,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   sói". They are drawn finer than the others: taller, slimmer bodies, faces of
   their own from the front, half turned and in profile, hands with fingers, hair in
   strands, and collars that go round the neck in every costume.
+- Films: a character can be turned to the left or right. "Hướng nhìn" in the
+  panel on the right has "Trái", "Phải", "Trước" and "Sau", the tools over the
+  picture a button that turns them round, and a script "Lan quay sang trái".
+  They stay so, whoever speaks, until they go somewhere or turn to somebody.
 - Films: an intro and an outro. A JSON script with `"intro"` and `"outro"` (a name,
   or `true`), or a script with "Mở đầu:" and "Kết:", plays a finished video with
   its voice before the first scene and after the last, in the studio and in the
@@ -88,6 +92,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: seen half turned, people no longer jerk when they walk or run. Their
   feet keep up with the ground, the far arm stays on its side of the body, and
   the near foot stands a little lower than the far one.
+- Studio: changing a film no longer freezes the app until the scene has been
+  performed again. The script and the timeline change at once, the next change
+  or play can follow immediately, and the picture catches up, several times
+  sooner than before in a long scene.
 - Films made with the app's window minimized no longer flash one wrong picture at
   every camera cut, with people and props out of place.
 - Films: what a character changes from their back to their arms no longer flies
