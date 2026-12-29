@@ -42,10 +42,6 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
-- The web page <https://nhatphucpham.github.io/fal-gaming/> is now the guide to
-  writing screenplays as JSON, with every word the studio knows and the
-  templates: give its link to an AI, then paste the answer into "Nhập JSON". The
-  studio no longer runs there; use the Windows app.
 - Films: subtitles are about a fifth smaller, and the speaker's name is right
   above the words.
 - People, animals and props are drawn with very fine outlines, a quarter as
@@ -68,6 +64,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   it is a little higher in the picture.
 - "quỳ" and "quỳ xuống" go down on both knees, with a calm face. For one knee,
   as before, write "quỳ một gối" or "khuỵu một gối".
+- The web page <https://nhatphucpham.github.io/fal-gaming/> is now the guide to
+  writing screenplays as JSON, with every word the studio knows and the
+  templates: give its link to an AI, then paste the answer into "Nhập JSON". The
+  studio no longer runs there; use the Windows app.
 
 ### Removed
 
