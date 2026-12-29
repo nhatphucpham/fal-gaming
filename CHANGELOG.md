@@ -13,6 +13,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   the ground all over the place and drag down the crowd one by one, before a
   hollow old tree with a red cloth round it; "Hiệu ứng: rễ quấn chết ở Lan"
   kills one character. The tree is in the prop store too: "Đạo cụ: Ông Rỗng".
+- An intro and an outro for every film: `"intro": "chung", "outro": "chung"`
+  in JSON, "Mở đầu: chung" and "Kết: chung" in a script, or "chung" on the
+  film's page. They name no story and no chapter, and there is one for each
+  shape of film: wide, tall and square. `true` now means these; for those of
+  "Người Nhà Thứ Mười", chapter 1, give the name. Not in the web and Android
+  versions.
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
