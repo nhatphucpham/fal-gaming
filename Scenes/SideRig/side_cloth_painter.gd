@@ -124,6 +124,8 @@ static func cut_robe(s: SideSubject) -> SideSkirt:
 		skirt.last = seat.lay(skirt.last)
 		skirt.finish()
 		skirt.outline = seat.settle(skirt.outline)
+	elif not s.has_bare_legs:
+		skirt.outline = SideSeated.cover(s, skirt.outline)
 	if s.look.costume != null and s.look.costume.flare > 0.0:
 		skirt.spread(s.look.costume.flare * (1.0 - raised))
 	return skirt

@@ -97,7 +97,9 @@ static func trunk(pose: SidePose, body: SideBody) -> Trunk:
 		var at := body.shoulders[side]
 		out.shoulders[side] = out.nape + front * clampf(at.x + v[SidePose.TW] * at.y, at.z, at.w) + down
 	out.scabbard_angle = -64.0 - spine * 0.35 + v[SidePose.SC]
-	out.mouth = out.pelvis + Vector2(0.0, body.scabbard_at.y) + Vector2(body.scabbard_at.x, 0.0).rotated(deg_to_rad(spine)) + dir(out.scabbard_angle, v[SidePose.SB])
-	out.mouth += body.scabbard_rise * clampf(-v[SidePose.SC] / LEVEL, 0.0, 1.0)
+	# On the ground beside who lies on the back, not in the air over the hip.
+	var hung := 1.0 - smoothstep(60.0, 85.0, -spine)
+	out.mouth = out.pelvis + Vector2(0.0, body.scabbard_at.y * hung) + Vector2(body.scabbard_at.x, 0.0).rotated(deg_to_rad(spine)) + dir(out.scabbard_angle, v[SidePose.SB])
+	out.mouth += body.scabbard_rise * hung * clampf(-v[SidePose.SC] / LEVEL, 0.0, 1.0)
 	out.hilt = out.mouth + dir(out.scabbard_angle + 180.0, 5.5)
 	return out

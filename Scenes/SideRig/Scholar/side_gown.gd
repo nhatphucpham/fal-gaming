@@ -44,6 +44,9 @@ func _init(brush: SideBrush, subject: SideSubject, legs: Array[SideScholarLeg]) 
 	if _seat != null:
 		area = [_seat.settle(area[0])]
 		_pieces = area
+	elif SideSeated.get_crouch(_s) > 0.0:
+		area = [SideSeated.cover(_s, area[0])]
+		_pieces = area
 
 
 # Strands to edges: wider apart towards the hem, more so seen from the front.

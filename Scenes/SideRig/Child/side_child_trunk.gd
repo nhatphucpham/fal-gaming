@@ -102,9 +102,9 @@ func paint_collar() -> void:
 	_brush.canvas.pop_clip(1)
 
 
-func paint_costume() -> void:
+func paint_costume(with_skirt: bool = true) -> void:
 	if _s.look.costume != null:
-		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8), SideClothChart.on_skirt(_s, skirt, _front, _behind))
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8), SideClothChart.on_skirt(_s, skirt, _front, _behind) if with_skirt else null)
 
 
 func paint_sash() -> void:
@@ -164,6 +164,8 @@ func _close_skirt(fronts: PackedVector2Array, backs: PackedVector2Array) -> void
 	const LENGTH: float = 18.5
 	const WAIST: float = 4.8
 	const BLOWN: float = 0.05
+	const HIPS: float = 0.75
+	const BEHIND: float = 9.0
 	var is_blown := _s.v[SidePose.FLARE] > BLOWN
 	var out := Vector2(WAIST * _wide * _s.frame.face, 0.0)
 	var pelvis := Vector2(_s.at[SideRig.PELVIS].x, 0.0)
@@ -173,6 +175,11 @@ func _close_skirt(fronts: PackedVector2Array, backs: PackedVector2Array) -> void
 	_closed.ease_width = 0.9
 	_closed.can_sit = not _s.is_full and not is_blown
 	_closed.down = Vector2.ZERO if _s.is_full else Vector2.DOWN
+	var crouch := SideSeated.get_crouch(_s)
+	if crouch > 0.0:
+		# No train: it lies on the calves.
+		for index: int in backs.size():
+			backs[index].x = lerpf(backs[index].x, _s.frame.face * maxf(backs[index].x * _s.frame.face, pelvis.x * _s.frame.face - BEHIND), crouch)
 	_closed.add_sway(fronts.slice(1))
 	_closed.add_sway(backs.slice(1))
 	for side: int in 2:
@@ -181,7 +188,7 @@ func _close_skirt(fronts: PackedVector2Array, backs: PackedVector2Array) -> void
 	_closed.cut(minf(length, front.distance_to(fronts[-1]) - 0.4) if _s.is_full and not is_blown else length)
 	_front = _closed.first
 	_behind = _closed.last
-	skirt = _closed.outline
+	skirt = SideSeated.cover(_s, _closed.outline, HIPS)
 
 
 static func _shorten(edge: PackedVector2Array, share: float) -> PackedVector2Array:

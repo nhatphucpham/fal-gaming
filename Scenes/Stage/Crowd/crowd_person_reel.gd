@@ -37,7 +37,7 @@ func _init(look: SideLook, clip_id: StringName, gait: SideMotion.Gait, pixels: f
 	var frames := SideClips.get_loop_frames(clip_id)
 	seconds = (frames if frames > 0.0 else SideClips.get_frames(clip_id)) / SideMotion.CLIP_FPS
 	_count = maxi(roundi(seconds * CLIP_RATE), 1)
-	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id))
+	motion.play(clip_id, SideMoves.keeps_facing(clip_id, motion.get_own_aim()))
 
 
 func _notification(what: int) -> void:

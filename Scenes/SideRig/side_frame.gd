@@ -15,6 +15,9 @@ enum View { SIDE, FRONT, BACK }
 const PAIR: float = 5.4
 ## How far below the scabbard's mouth the hand holds it, seen from behind.
 const GRIP_BELOW: float = 6.0
+## Seen from the front, how much lower in the picture a thing is for every
+## unit it is nearer: we look down on the ground a little.
+const GROUND_RISE: float = 0.2
 const CUT_VIEW_COS: float = 0.55
 const QUARTER_FROM_COS: float = 0.42
 const QUARTER_TO_COS: float = 0.88
@@ -90,6 +93,10 @@ var uncrossed := PackedVector3Array()
 var held: SideHeld
 ## The blade is on its way in or out of the scabbard: its tip is at the mouth.
 var is_blade_sliding: bool = false
+## Hands of a pose seen from the front, or null.
+var front: SideFront
+## How much lower the ground under it is seen: it has come towards us.
+var ground_y: float = 0.0
 var _hip := Vector2.ZERO
 var _spin := Vector2(1.0, 0.0)
 var _root := Vector2.ZERO
@@ -114,6 +121,9 @@ func _init(solved_pose: SidePose, of_body: SideBody, carried: SideCarried = null
 	_place_head()
 	_find_view()
 	_adjust_for_view()
+	_rest_knees()
+	if is_flat and sine > 0.0:
+		front = SideFront.new(self)
 	_reach_across()
 	if carried != null:
 		_hold(carried)
@@ -172,7 +182,7 @@ func _project(point: Vector2, z: float) -> Vector3:
 	var off := point - _hip
 	var x := _hip.x + off.x * _spin.x - off.y * _spin.y
 	var y := _hip.y + off.x * _spin.y + off.y * _spin.x
-	return Vector3(_root.x + x * cosine - z * sine, y + x * sine * 0.2 - v[SidePose.Y] + _root.y, x * sine + z * cosine)
+	return Vector3(_root.x + x * cosine - z * sine, y + x * sine * GROUND_RISE - v[SidePose.Y] + _root.y, x * sine + z * cosine)
 
 
 func _place_trunk() -> void:
@@ -330,7 +340,8 @@ func _find_view() -> void:
 	is_quarter = is_flat and sine > 0.4 and absf(cosine) > QUARTER_FROM_COS and absf(cosine) < QUARTER_TO_COS
 	_root = Vector2(v[SidePose.X], 0.0)
 	if is_flat:
-		_root = Vector2(v[SidePose.X] * cos(deg_to_rad(aim)), 0.0 if v[SidePose.IN_PLACE] > 0.0 else v[SidePose.X] * sin(deg_to_rad(aim)) * 0.2)
+		_root = Vector2(v[SidePose.X] * cos(deg_to_rad(aim)), 0.0 if v[SidePose.IN_PLACE] > 0.0 else v[SidePose.X] * sin(deg_to_rad(aim)) * GROUND_RISE)
+	ground_y = _root.y
 	view = View.SIDE if absf(cosine) > CUT_VIEW_COS else (View.BACK if sine < 0.0 else View.FRONT)
 	head_facing = deg_to_rad(trunk.head_lean * absf(cosine) + v[SidePose.ROT] + v[SidePose.TILT] * sine)
 
@@ -440,6 +451,16 @@ func _with_aside(joint: int) -> Vector3:
 	return Vector3(local[joint].x, local[joint].y, _get_aside(joint))
 
 
+# Clips let the far knee sink into the ground behind the near one, where it
+# shows below a short coat or a turned body.
+func _rest_knees() -> void:
+	const ABOVE: float = 3.0
+	if rotation != 0.0 or pose.v[SidePose.Y] != 0.0:
+		return
+	for knee: int in [SideRig.KN, SideRig.KN_B]:
+		local[knee].y = minf(local[knee].y, -ABOVE)
+
+
 # A body that tips over swings its feet through the ground: it is lifted by
 # as much. A little below the line is right, the near foot stands there.
 func _stay_above_ground() -> void:
@@ -523,7 +544,7 @@ func _get_aside(joint: int) -> float:
 		z += (CLASP[joint] - z) * duo
 	if is_flat and body.wide[joint] != SideBody.NONE:
 		z += (_wide_of(joint) - body.depth[joint]) * absf(sine) * (1.0 - _get_clasped(joint))
-		if body.tuck[joint] != 0.0:
+		if body.tuck[joint] != 0.0 and front == null:
 			z -= body.tuck[joint] * (sine if sine > 0.0 else -0.55 * sine) * clampf((v[SidePose.L + (joint - SideRig.SH) % 2] - 30.0) / 60.0, 0.0, 1.0)
 	if grab > 0.0:
 		z += _held_depth(joint) * grab * absf(sine)
@@ -596,6 +617,14 @@ func _draw_in_far_arm() -> void:
 
 
 func _wide_of(joint: int) -> float:
+	if front != null and joint >= SideRig.EL and joint < SideRig.HIP:
+		var side := (joint - SideRig.SH) % 2
+		return front.get_aside(joint - side, side, _get_open_wide(joint))
+	return _get_open_wide(joint)
+
+
+# With the arms open.
+func _get_open_wide(joint: int) -> float:
 	var v := pose.v
 	var gait := v[SidePose.FEM]
 	if gait > 0.0:

@@ -69,8 +69,8 @@ func paint(lap: PackedVector2Array) -> void:
 	_brush.canvas.pop_clip(1)
 
 
-func paint_costume(torso: PackedVector2Array) -> void:
-	if _s.has_bare_chest:
+func paint_costume(torso: PackedVector2Array, with_skirt: bool = true) -> void:
+	if _s.look.costume != null and (_s.has_bare_chest or not with_skirt):
 		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8))
 	elif _s.look.costume != null:
 		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8), SideClothChart.on_skirt(_s, outline, _dark, _light))

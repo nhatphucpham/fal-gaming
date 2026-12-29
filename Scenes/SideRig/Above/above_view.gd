@@ -18,6 +18,10 @@ const RING_SIDES: int = 18
 var pitch: float
 ## Towards the eye.
 var out: Vector3
+## How far up the picture everything is moved.
+var lift: float = 0.0
+## From the eye to the feet; the nearer, the smaller is what lies behind.
+var distance: float = DISTANCE
 
 var _sine: float
 var _cosine: float
@@ -37,11 +41,11 @@ func get_depth(point: Vector3) -> float:
 
 ## How much larger than at the feet a thing at `point` looks.
 func get_size(point: Vector3) -> float:
-	return DISTANCE / (DISTANCE - point.dot(out))
+	return distance / (distance - point.dot(out))
 
 
 func project(point: Vector3) -> Vector2:
-	return Vector2(point.x, point.z * _sine - point.y * _cosine) * get_size(point)
+	return Vector2(point.x, point.z * _sine - point.y * _cosine) * get_size(point) - Vector2(0.0, lift)
 
 
 func project_all(points: PackedVector3Array) -> PackedVector2Array:
