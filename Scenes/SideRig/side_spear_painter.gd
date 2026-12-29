@@ -34,20 +34,23 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 
 
 static func paint_at(brush: SideBrush, butt: Vector2, tip: Vector2, colors: PackedColorArray, sway: float = 0.0) -> void:
+	# Pointing at us its head is seen as shortened as the shaft.
+	const WHOLE: float = 75.0
 	var length := maxf(butt.distance_to(tip), 24.0)
+	var seen := minf(1.0, length / WHOLE)
 	var turn := (tip - butt).angle()
 	var place := Transform2D(turn, butt)
-	brush.add(SideBrush.limb(place * Vector2(1.0, 0.0), place * Vector2(length - 17.0, 0.0), 1.35, 1.25), colors[SidePalette.WOOD] if brush.is_plain else _SHAFT)
+	brush.add(SideBrush.limb(place * Vector2(1.0, 0.0), place * Vector2(length - 17.0 * seen, 0.0), 1.35, 1.25), colors[SidePalette.WOOD] if brush.is_plain else _SHAFT)
 	brush.add(place * PackedVector2Array([Vector2(-2.4, 0.0), Vector2(0.0, -1.8), Vector2(5.0, -1.7), Vector2(5.0, 1.7), Vector2(0.0, 1.8)]), colors[SidePalette.WOOD] if brush.is_plain else _CAP)
-	brush.add(_get_tassel(place * Vector2(length - 21.5, 0.0), sway), colors[SidePalette.RIBBON])
-	brush.add(place * PackedVector2Array([Vector2(length - 18.0, -1.5), Vector2(length - 14.5, -3.5), Vector2(length - 9.0, -2.7), Vector2(length, 0.0), Vector2(length - 9.0, 2.7), Vector2(length - 14.5, 3.5), Vector2(length - 18.0, 1.5)]), colors[SidePalette.STEEL])
-	brush.add(place * PackedVector2Array([Vector2(length - 21.0, -1.9), Vector2(length - 17.4, -1.7), Vector2(length - 17.4, 1.7), Vector2(length - 21.0, 1.9)]), colors[SidePalette.GOLD])
+	brush.add(_get_tassel(place * Vector2(length - 21.5 * seen, 0.0), sway), colors[SidePalette.RIBBON])
+	brush.add(place * PackedVector2Array([Vector2(length - 18.0 * seen, -1.5), Vector2(length - 14.5 * seen, -3.5), Vector2(length - 9.0 * seen, -2.7), Vector2(length, 0.0), Vector2(length - 9.0 * seen, 2.7), Vector2(length - 14.5 * seen, 3.5), Vector2(length - 18.0 * seen, 1.5)]), colors[SidePalette.STEEL])
+	brush.add(place * PackedVector2Array([Vector2(length - 21.0 * seen, -1.9), Vector2(length - 17.4 * seen, -1.7), Vector2(length - 17.4 * seen, 1.7), Vector2(length - 21.0 * seen, 1.9)]), colors[SidePalette.GOLD])
 	brush.flush()
 	if brush.is_plain:
 		return
 	var low := 1.0 if cos(turn) >= 0.0 else -1.0
-	brush.fill(place * PackedVector2Array([Vector2(length - 18.0, 0.0), Vector2(length, 0.0), Vector2(length - 9.0, 2.7 * low), Vector2(length - 14.5, 3.5 * low), Vector2(length - 18.0, 1.5 * low)]), _LIGHT)
-	brush.trim(place * PackedVector2Array([Vector2(6.0, 0.7 * low), Vector2(length - 22.0, 0.7 * low)]), _GROOVE, 0.9)
+	brush.fill(place * PackedVector2Array([Vector2(length - 18.0 * seen, 0.0), Vector2(length, 0.0), Vector2(length - 9.0 * seen, 2.7 * low), Vector2(length - 14.5 * seen, 3.5 * low), Vector2(length - 18.0 * seen, 1.5 * low)]), _LIGHT)
+	brush.trim(place * PackedVector2Array([Vector2(6.0, 0.7 * low), Vector2(length - 22.0 * seen, 0.7 * low)]), _GROOVE, 0.9)
 
 
 # Hangs straight down, leaning back by `sway` radians.

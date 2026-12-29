@@ -9,7 +9,7 @@ const LOOP_FRAMES: Dictionary[StringName, float] = {
 	&"clip.wounded": 104.0, &"clip.collapse": 120.0, &"clip.grieve": 144.0, &"clip.clutch_head": 112.0, &"clip.wail": 132.0,
 }
 ## A hand goes to the hurt: the far one, when the near one holds a weapon.
-const _TO_THE_HURT: Array[StringName] = [&"clip.hit_face", &"clip.gasp", &"clip.wounded"]
+const _TO_THE_HURT: Array[StringName] = [&"clip.hit_face", &"clip.gasp", &"clip.wounded", &"clip.thirsty", &"clip.faint"]
 ## The far hand shows only this far before the face, from the top of the neck.
 const _FAR_ON_FACE: float = 11.2
 ## Turned over by more than this, the figure lies on its back.

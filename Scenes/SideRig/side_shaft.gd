@@ -53,6 +53,15 @@ static func place(frame: SideFrame) -> void:
 		SideCane.place(frame)
 
 
+## Writes `butt` and `tip`, points of the figure's flat space, `aside` towards
+## the near side, into the frame.
+static func set_ends(frame: SideFrame, butt: Vector2, tip: Vector2, aside: float) -> void:
+	frame.lone_shaft[0] = Vector3(butt.x, butt.y, aside)
+	frame.lone_shaft[1] = Vector3(tip.x, tip.y, aside)
+	frame.at[SideRig.BUTT] = frame.project(butt, aside)
+	frame.at[SideRig.TIP] = frame.project(tip, aside)
+
+
 ## How far it reaches back past the near hand, as far as the elbow.
 static func get_behind(v: PackedFloat32Array, body: SideBody) -> float:
 	if _is_held_by_butt(v):

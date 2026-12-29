@@ -46,6 +46,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		_let_far_hand_hang(held)
 	var arm := _LEVEL if _LEVEL_CLIPS.has(clip_id) else rest
 	(held[0][2] as Dictionary).merge({"hold": _kind, "two": 0, "open": 0, "gF": GRIP, "aF": [arm.x, arm.y, 1], "oF": ELBOW_OUT, "qF": WRIST_IN, "sa": arm.z}, true)
+	SideFrailClips.lay_light(clip_id, held)
 	return held
 
 

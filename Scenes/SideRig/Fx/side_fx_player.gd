@@ -63,7 +63,10 @@ func start(cues: Array[SideKeys.Cue], frame: SideFrame, travel: float, reach: fl
 
 func _add(kind: StringName, cue: SideKeys.Cue, frame: SideFrame, travel: float, reach: float) -> void:
 	var x := frame.at[SideRig.TIP].x if cue.is_thrown else cue.body_x * reach
-	var fx := SideFx.new(kind, Vector2(x, 0.0) + cue.offset)
+	# Dust lies on the ground around the body: seen from the front, before or
+	# behind it.
+	var offset := cue.offset * Vector2(frame.cosine, 1.0) if kind == &"dust" else cue.offset
+	var fx := SideFx.new(kind, Vector2(x, 0.0) + offset)
 	fx.travel = travel
 	fx.towards = cue.towards
 	fx.size = cue.size

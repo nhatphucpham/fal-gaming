@@ -23,6 +23,8 @@ const _LEVEL_HAND := Vector2(-7, 29)
 const STOOD_AWAY: Dictionary = {"hold": 1, "two": 0, "loose": 1, "kx": -19, "ky": 0, "sa": 180}
 ## On the ground beside who lies there, the point past the head.
 const LAID: Dictionary = {"sa": 180}
+## Slipped out of the hand it lies along its owner, the butt at the feet.
+const _DROPPED_ANGLE: float = SideRestClips.LAID_BACK
 
 
 func _init() -> void:
@@ -56,7 +58,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		fields["hF"] = _LEVEL_HAND if is_level else _BESIDE_HAND
 		held.append(changed)
 	(held[0][2] as Dictionary).merge(_LEVEL if is_level else _BESIDE, true)
-	return held
+	return SideFrailClips.drop_shaft(clip_id, held, keys, _DROPPED_ANGLE)
 
 
 func carry(pose: SidePose, _body: SideBody, phase: float, is_running: bool, _low: float) -> void:
@@ -136,6 +138,5 @@ static func _stand_alone(frame: SideFrame) -> void:
 	var aside := (maxf(frame.body.wide[SideRig.EL], frame.body.depth[SideRig.EL]) + BESIDE) * frame.sine
 	var foot := Vector2(v[SidePose.KX], -v[SidePose.KY]) * frame.body.leg_scale
 	var length := SHORT_LENGTH if v[SidePose.SHIELD] > 0.0 else LENGTH
-	frame.at[SideRig.BUTT] = frame.project(foot, aside)
-	frame.at[SideRig.TIP] = frame.project(foot + SideRig.dir(v[SidePose.SA], length), aside)
+	SideShaft.set_ends(frame, foot, foot + SideRig.dir(v[SidePose.SA], length), aside)
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)

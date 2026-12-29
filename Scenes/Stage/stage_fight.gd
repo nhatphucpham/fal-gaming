@@ -29,7 +29,7 @@ const GUARDS: Array[StringName] = [&"act.block", &"act.parry", &"act.brace"]
 const EVASIONS: Dictionary[StringName, float] = {&"act.dodge": 0.12, &"act.roll": 0.35}
 const GUARD_LEAD_SEC: float = 0.3
 ## Ways to go down that belong to the blow before them.
-const FALLS: Array[StringName] = [&"act.fall", &"act.faint", &"act.kneel", &"act.kneel_both", &"act.collapse"]
+const FALLS: Array[StringName] = [&"act.fall", &"act.die", &"act.faint", &"act.kneel", &"act.kneel_both", &"act.collapse"]
 ## May come between two blows without ending the fight.
 const BRIDGES: Array[StringName] = [&"act.rage", &"act.gather", &"act.jump"]
 const BRIDGE_KINDS: Array[StringName] = [ScreenplayCue.EFFECT, ScreenplayCue.SOUND, ScreenplayCue.MUSIC, ScreenplayCue.AMBIENCE, ScreenplayCue.CAMERA]

@@ -8,6 +8,7 @@ extends StagePuppet
 
 ## Where a rider's chest is above the ground, in rig units.
 const RIDER_CHEST: float = 108.0
+const FALLS: Array[StringName] = [&"act.fall", &"act.faint", &"act.die"]
 
 var figure: CreatureFigure
 
@@ -47,12 +48,12 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 
 func perform(cue: ScreenplayCue, _distance: float) -> void:
 	_pending_id = &""
-	if cue.id == &"act.fall" or cue.id == &"act.faint":
+	if FALLS.has(cue.id):
 		set_stone(false)
 	elif _is_helpless() and cue.id != &"act.rise":
 		return
 	if figure.rider != null:
-		figure.rider.set_slumped(cue.id == &"act.fall" or cue.id == &"act.faint")
+		figure.rider.set_slumped(FALLS.has(cue.id))
 	if cue.id == &"act.hit":
 		take_hit()
 		return

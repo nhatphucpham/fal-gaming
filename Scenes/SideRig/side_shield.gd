@@ -18,7 +18,7 @@ const _SPEAR_KNEELING: Dictionary = {"hF": Vector3(-1.0, 16.3, 4.8), "sa": 130, 
 const _SPEAR_LEVEL: Dictionary = {"hF": Vector3(-6.7, 27.8, 4.0), "sa": 94, "gF": 45}
 ## Clips that end with the near hand on the ground: from when it is put there
 ## or the hip is this low both go there, weapon and shield laid flat.
-const _GROUND_CLIPS: Array[StringName] = [&"clip.plead", &"clip.faint", &"clip.wail", &"clip.lie", &"clip.lying"]
+const _GROUND_CLIPS: Array[StringName] = [&"clip.plead", &"clip.faint", &"clip.faint_lying", &"clip.die", &"clip.wail", &"clip.lie", &"clip.lying"]
 const _LOW_HIP: float = 12.0
 const _LAID: Dictionary = {"sk": 0, "st": 84}
 const _SPEAR_LAID: Dictionary = {"sa": 94, "gF": 45}
@@ -113,7 +113,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		_strip(key, is_low)
 		if is_low and not was_low:
 			(key[2] as Dictionary).merge(_LAID, true)
-			if _has_spear:
+			if _has_spear and not SideFrailClips.drops_shaft(clip_id):
 				(key[2] as Dictionary).merge(_SPEAR_LAID, true)
 		if is_low and not _has_spear:
 			_set_option(key, "blade", _LAID_BLADE)
@@ -131,7 +131,8 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	first.merge(_get_held(clip_id), true)
 	if not _has_spear:
 		_set_option(out[0], "blade", _KNEELING_BLADE if is_kneeling else _REST_BLADE)
-	return out
+		return out
+	return SideFrailClips.drop_shaft(clip_id, out, keys, SideRestClips.LAID_BACK)
 
 
 static func _is_on_ground(fields: Dictionary) -> bool:

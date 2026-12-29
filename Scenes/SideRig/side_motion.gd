@@ -193,6 +193,7 @@ func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.
 		_put_away = null
 	assert(SideClips.has_clip(own_id), "SideRig: there is no clip %s" % own_id)
 	var keys := SidePainClips.start_low(own_id, clip_id, SideClips.get_keys(own_id, is_drawn))
+	keys = SideFrailClips.start_low(own_id, clip_id, keys)
 	if stays_in_hand:
 		keys = SideClips.keep_in_hand(own_id, keys)
 	elif first != null and id == weapon.get_clip(&"act.block", body) and first.v[SidePose.Y] < ON_GROUND:

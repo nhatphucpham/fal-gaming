@@ -16,7 +16,7 @@ const DRESSES: Dictionary[SideBodies.Kind, SideLook.Outfit] = {
 	SideBodies.Kind.WOMAN: SideLook.Outfit.ROBE, SideBodies.Kind.FIGHTER: SideLook.Outfit.BARE_CHEST, SideBodies.Kind.SCHOLAR: SideLook.Outfit.GOWN,
 	SideBodies.Kind.STOUT: SideLook.Outfit.APRON, SideBodies.Kind.PAUPER: SideLook.Outfit.RAGS, SideBodies.Kind.OLD_MAN: SideLook.Outfit.ELDER_COAT,
 }
-const LYING: Array[StringName] = [&"act.lie", &"act.fall", &"act.faint"]
+const LYING: Array[StringName] = [&"act.lie", &"act.faint", &"act.die", &"act.fall"]
 
 var _failures: int = 0
 
@@ -93,7 +93,7 @@ func _test_end_on(body_kind: SideBodies.Kind) -> void:
 	const BELOW: float = 14.0
 	var who: String = SideBodies.Kind.find_key(body_kind)
 	var is_harmless := SideBodies.get_body(body_kind).is_harmless
-	for action_id: StringName in [&"act.plead"] + (LYING.slice(0, 1) if is_harmless else LYING):
+	for action_id: StringName in [&"act.plead"] + (LYING.slice(0, 3) if is_harmless else LYING):
 		for view_aim: float in [FRONT_DEG, -FRONT_DEG]:
 			var figure := _play_figure(_make_look(body_kind), action_id, 0.62 if action_id == &"act.plead" else 1.0, view_aim)
 			_check(figure.is_seen_from_above(), "%s in %s is seen level with the ground from %.0f" % [who, action_id, view_aim])

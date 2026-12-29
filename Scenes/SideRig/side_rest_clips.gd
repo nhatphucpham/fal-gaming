@@ -13,6 +13,9 @@ const _BUSY_ELSEWHERE: Array[StringName] = [&"clip.eat", &"clip.drink", &"clip.e
 ## Out of the elbows' way, on the edge of the table.
 const _ON_TABLE_NEAR := Vector2(24.0, -40.0)
 const _ON_TABLE_FAR := Vector2(27.0, -40.5)
+## A shaft measured from its butt lies along who is down, the point past the
+## head. At 270 it would count as -90 for the next clip, a whole turn away.
+const LAID_BACK: float = 269.0
 const _AT_TABLE: Dictionary = {"hx": -4.0, "hy": 29.8, "fx": 17.0, "fy": 0, "gx": 22.0, "gy": 0, "table": 5}
 
 const _SIT_DOWN: Array = [
@@ -107,7 +110,7 @@ static func lay_beside(clip_id: StringName, held: Dictionary) -> Dictionary:
 	const TIP := Vector2(34.0, 1.5)
 	if not is_lying_down(clip_id):
 		return held
-	return held.merged({"kx": TIP.x, "ky": TIP.y, "sa": 90 if held["sa"] < 90 else 270}, true)
+	return held.merged({"kx": TIP.x, "ky": TIP.y, "sa": 90 if held["sa"] < 90 else LAID_BACK}, true)
 
 
 ## Both hands are busy, whatever weapon it has: that is put aside.

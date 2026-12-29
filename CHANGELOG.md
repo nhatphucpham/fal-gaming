@@ -9,6 +9,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: people die, faint, are thirsty and are hungry, each in a way of their own,
+  whatever their body and weapon. "Lan chết" (also "chết gục", "tắt thở", "qua
+  đời", "hy sinh"): staggers, sinks down, falls on the back, and the hand reaches
+  up once more. "Lan xỉu" ("ngất", "bất tỉnh"): turns dizzy and falls face down, still
+  breathing. "Lan khát" ("khát nước", "khô cổ"): pants, wipes the brow, holds the
+  throat and asks for water. "Lan đói" ("đói bụng"): rubs a belly that cramps.
 - Films: blows can be seen on a face. 14 marks: a lump on the brow or the head,
   a swollen cheek, a black eye, a bruise, the print of a hand, a split lip, a
   bleeding nose or head, a cut, a scrape, two scars and a plaster. In a script
@@ -98,6 +104,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: "chết" is no longer the quick fall of a fight, which "ngã" and "gục ngã"
+  still are.
 - Films: "hồi ức" (a memory) is drawn anew. Warm, faded colours in which people
   stay easy to tell apart, soft light at the rim instead of a white ring, drifting dust
   instead of square specks and scratches. It comes and goes through a wash of
@@ -152,6 +160,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: a spear, cane or staff on the ground beside someone who lies down is seen
+  in its whole length from the front and from behind.
 - Films: who sits down uses the table and the stool that stand there. A second
   table no longer appears in the first, none is added when somebody sits down
   again, two people share one, and coins, a coat or a lamp stay on it. A table

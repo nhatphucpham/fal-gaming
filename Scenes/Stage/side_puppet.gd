@@ -20,7 +20,7 @@ const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm, but in a film on all.
 const CALM_STEPS: int = 2
 ## Lying on the ground, and sitting on the heels.
-const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back"]
+const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.faint_lying", &"clip.die", &"clip.knocked_back"]
 const LOW_CLIPS: Array[StringName] = [&"clip.huddle", &"clip.collapse", &"clip.wail"]
 const GET_UP: StringName = &"clip.get_up"
 
@@ -67,7 +67,7 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 func perform(cue: ScreenplayCue, distance: float) -> void:
 	_pending.clip_id = &""
 	_has_target = distance >= 0.0
-	if cue.id == &"act.fall":
+	if cue.id == &"act.fall" or cue.id == &"act.die":
 		set_stone(false)
 	elif _is_helpless() and cue.id != &"act.rise":
 		return

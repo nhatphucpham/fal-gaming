@@ -9,8 +9,9 @@ extends RefCounted
 
 ## PAIN: a blow lands, teeth clenched. ACHE: it goes on hurting. SHOCK: eyes
 ## wide, pupils small. NUMB: staring at nothing. GRIEF: weeping. WAIL:
-## crying out loud.
-enum Kind { NONE, PAIN, ACHE, SHOCK, NUMB, GRIEF, WAIL }
+## crying out loud. DIZZY: the eyes swim upwards. PARCHED: heavy lids, dry
+## mouth open. LIFELESS: out of one's senses, or dead.
+enum Kind { NONE, PAIN, ACHE, SHOCK, NUMB, GRIEF, WAIL, DIZZY, PARCHED, LIFELESS }
 
 const MOODS: Dictionary[StringName, Kind] = {&"mood.shock": Kind.SHOCK, &"mood.grief": Kind.GRIEF}
 ## What the mood below has no say in.
@@ -86,6 +87,28 @@ static func lay_over(out: SideExpression, s: SideSubject) -> void:
 			out.wide = 0.3
 			out.gape = 1.25
 			mouth = SideExpression.Mouth.WAIL
+		Kind.DIZZY:
+			out.openness = 0.5
+			out.slant = -0.4
+			out.iris = 0.9
+			out.gaze = Vector2(0.2, -1.0)
+			out.frown = -1.4
+			out.lift = 1.0
+			mouth = SideExpression.Mouth.WAVE
+		Kind.PARCHED:
+			out.openness = 0.5
+			out.slant = -0.6
+			out.squint = 0.3
+			out.frown = -1.5
+			out.crease = 0.4
+			out.fold = 0.5
+			out.gape = 0.7
+			mouth = SideExpression.Mouth.ROUND
+		Kind.LIFELESS:
+			out.eye = SideExpression.Eye.SHUT
+			out.frown = -0.3
+			out.lift = 0.2
+			out.bend = -0.3
 	if s.face.is_speaking:
 		mouth = SideExpression.Mouth.REST
 	out.mouth = SideExpression.Mouth.SPEAK if out.voice > 0.0 else mouth
