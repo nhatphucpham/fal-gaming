@@ -30,6 +30,13 @@ class Grade:
 	## A second one over it.
 	var edge := Color.TRANSPARENT
 	var edge_from: float = 0.5
+	## Above 0 the picture is a memory, by a shader of its own, and the rest
+	## counts for nothing. `veil` 1: all light, as it comes and goes; `time`
+	## and `shift` move its light and grain.
+	var memory: float = 0.0
+	var veil: float = 0.0
+	var time: float = 0.0
+	var shift: float = 0.0
 
 
 	## Only `part` (0..1) of it.
@@ -40,10 +47,11 @@ class Grade:
 		lift = Color.BLACK.lerp(lift, part)
 		rim.a *= part
 		edge.a *= part
+		memory *= part
 
 
 	func is_seen() -> bool:
-		return grey > 0.0 or negative > 0.0 or rim.a > 0.0 or lift != Color.BLACK or tint != Color.WHITE
+		return memory > 0.0 or grey > 0.0 or negative > 0.0 or rim.a > 0.0 or lift != Color.BLACK or tint != Color.WHITE
 
 
 func speed_lines_over(pen: FxPen, p: FxShot) -> void:
@@ -129,24 +137,34 @@ func whip_pan_over(pen: FxPen, p: FxShot) -> void:
 		pen.rect(Rect2(p.frame.position.x, y, p.frame.size.x, tall + 0.6), Color(color, clampf(strength * 1.1 - 0.4, 0.0, 1.0)))
 
 
-## Dust and scratches of an old film; the faded colours are the grade.
+## Dust in the light of a memory, near ones out of focus; the light itself is
+## the grade.
 func memory_over(pen: FxPen, p: FxShot) -> void:
-	const DIRT := Color(0.24, 0.14, 0.08, 0.55)
-	var beat := floorf(p.time * 14.0)
-	for index: int in 7:
-		if FxPen.rnd(beat + index * 9) > 0.5:
-			pen.rect(Rect2(p.frame.position + p.frame.size * Vector2(FxPen.rnd(beat * 3.0 + index), FxPen.rnd(beat * 5.0 + index)), Vector2(0.7 + FxPen.rnd(beat + index), 0.7 + FxPen.rnd(index))), DIRT)
-	if FxPen.rnd(beat) > 0.55:
-		pen.rect(Rect2(p.frame.position.x + p.frame.size.x * FxPen.rnd(floorf(beat / 5.0)), p.frame.position.y, 0.35, p.frame.size.y), DIRT)
+	const MOTE := Color("ffe9bd")
+	const NEAR: int = 7
+	const PER_AREA: float = 1.0 / 2200.0
+	for index: int in NEAR + roundi(p.frame.get_area() * PER_AREA):
+		var is_near := index < NEAR
+		var turn := p.time * (0.035 + 0.04 * FxPen.rnd(index + 5)) + FxPen.rnd(index + 60)
+		var s := fposmod(turn, 1.0)
+		var lap := floorf(turn) * 13.0
+		var spot := p.frame.position + p.frame.size * Vector2(FxPen.rnd(index * 3 + lap), 1.05 - (0.35 + 0.5 * FxPen.rnd(index + 8 + lap)) * s - 0.6 * FxPen.rnd(index + 21 + lap))
+		spot.x += 7.0 * sin(p.time * (0.25 + 0.3 * FxPen.rnd(index + 2)) + index)
+		var shine := FxPen.swell(s) * (0.7 + 0.3 * sin(p.time * 1.4 + index * 2.3))
+		if is_near:
+			pen.haze(spot, 4.0 + 5.0 * FxPen.rnd(index + 12), MOTE, 0.2 * shine)
+		else:
+			pen.haze(spot, 0.8 + 0.9 * FxPen.rnd(index + 12), MOTE, 0.85 * shine)
 
 
-func memory_grade(_p: FxShot) -> Grade:
+## Comes and goes through a wash of light.
+func memory_grade(p: FxShot) -> Grade:
+	const VEIL_SEC: float = 1.3
 	var grade := Grade.new()
-	grade.grey = 0.8
-	grade.tint = Color(0.81, 0.764, 0.658)
-	grade.lift = Color(0.159, 0.113, 0.071)
-	grade.rim = Color("fff3d8", 0.95)
-	grade.rim_from = 0.45
+	grade.memory = 1.0
+	grade.veil = pow(1.0 - FxPen.part(minf(p.time, p.seconds - p.time), 0.0, VEIL_SEC), 2.0)
+	grade.time = p.time
+	grade.shift = FxPen.rnd(1.0) * 40.0
 	return grade
 
 

@@ -186,6 +186,14 @@ the studio or filmed to an MP4. It decides nothing about a story.
   (`StageActor.show_hurt`). A shout, a whisper, a laugh and a panic calm down
   when the line ends. `act.face` changes the face and nothing else; the body
   goes on with what it does and the camera comes closer.
+- "hồi ức" is not a tint but a picture of its own (`memory.gdshader`, which
+  `StageFrameFx` puts in place of `grade.gdshader`): the colours of an old
+  photograph with a little of each coat's own left, lights that glow, a rim
+  out of focus that dissolves into light, faint grain. It comes and goes
+  through a wash of light (`FxFrame.memory_grade`, `veil`). The middle, where
+  faces are, stays sharp. It reads blurred copies of the picture, which cost
+  graphics time only while it plays. Keep the grain faint: at twice the
+  strength the same film came out twice as large.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
 - A layer of the backdrop is painted once for a place and an hour, into one mesh

@@ -57,6 +57,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: "hồi ức" (a memory) is drawn anew. Warm, faded colours in which people
+  stay easy to tell apart, soft light at the rim instead of a white ring, drifting dust
+  instead of square specks and scratches. It comes and goes through a wash of
+  light.
 - Exported films keep the same quality in busy scenes (fights, rain, fire) as in
   still ones, and colours no longer sit half a pixel off their outlines.
 - Exported films move evenly: about once a second a character used to stand still
