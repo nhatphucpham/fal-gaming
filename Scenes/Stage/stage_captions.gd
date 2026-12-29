@@ -10,8 +10,12 @@ const MIN_SENTENCE: int = 14
 const MIN_CLAUSE: int = 24
 ## A card stands above the faces, from here down.
 const CARD_TOP: float = 0.1
-const TEXT_SIZE: float = 0.042
-const NAME_SIZE: float = 0.032
+const TEXT_SIZE: float = 0.033
+const NAME_SIZE: float = 0.026
+## From one line of words to the next, in type sizes.
+const LINE: float = 1.4
+## How far the name reaches into the empty top of the words' first line.
+const NAME_DROP: float = 0.12
 const CARD_SIZE: float = 0.085
 const MARGIN: float = 0.07
 const OUTLINE: float = 0.28
@@ -42,6 +46,9 @@ func _init() -> void:
 		label.add_theme_color_override(&"font_outline_color", Color("14101a"))
 		label.visible = false
 		add_child(label)
+	# The first line stays right under the name, however many there are.
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_card.add_theme_color_override(&"font_color", Palette.GOLD)
 	resized.connect(_lay_out)
 
@@ -155,13 +162,16 @@ func _lay_out() -> void:
 		label.add_theme_constant_override(&"outline_size", roundi(font_size * OUTLINE))
 	var is_tall := size.y > size.x
 	var center := size.y * (TALL_Y if is_tall else WIDE_Y)
-	var half := unit * TEXT_SIZE * 1.6
+	# A narrow frame mostly has two lines, a wide one a single line.
+	var line := unit * TEXT_SIZE * LINE
+	var top := center - line * (1.0 if is_tall else 0.5)
+	var name_height := unit * NAME_SIZE * LINE
 	var left := size.x * MARGIN
 	var wide := size.x - left * 2.0
-	_text.position = Vector2(left, center - half)
-	_give_size(_text, Vector2(wide, half * 2.0))
-	_name.position = Vector2(left, center - half - unit * NAME_SIZE * 1.5)
-	_give_size(_name, Vector2(wide, unit * NAME_SIZE * 1.6))
+	_text.position = Vector2(left, top)
+	_give_size(_text, Vector2(wide, line * 2.0))
+	_name.position = Vector2(left, top + unit * TEXT_SIZE * NAME_DROP - name_height)
+	_give_size(_name, Vector2(wide, name_height))
 	_card.position = Vector2(left, size.y * CARD_TOP)
 	_give_size(_card, Vector2(wide, size.y * 0.26))
 
