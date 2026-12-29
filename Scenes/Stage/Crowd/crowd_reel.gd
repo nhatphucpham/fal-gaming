@@ -40,9 +40,17 @@ func get_clip_frame(time: float) -> int:
 
 func get_mesh(frame: int) -> ArrayMesh:
 	while _meshes.size() <= frame:
-		_meshes.append(_film())
-		_move_on()
+		film_next()
 	return _meshes[frame]
+
+
+func count_filmed() -> int:
+	return _meshes.size()
+
+
+func film_next() -> void:
+	_meshes.append(_film())
+	_move_on()
 
 
 func _film() -> ArrayMesh:

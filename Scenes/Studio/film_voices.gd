@@ -35,6 +35,8 @@ var _asked_again: Dictionary[String, bool] = {}
 ## before. Without a `service` they are silent.
 func follow(play: Screenplay, service: VoiceService) -> void:
 	var before := _streams
+	# Looked for on the device already; get_line() looks again.
+	var missing := _states
 	clear()
 	_service = service
 	for cue: ScreenplayCue in play.get_spoken_cues():
@@ -47,7 +49,7 @@ func follow(play: Screenplay, service: VoiceService) -> void:
 		if service == null:
 			continue
 		var stream: AudioStream = before.get(key)
-		if stream == null:
+		if stream == null and not missing.has(key):
 			stream = service.get_kept_line(cue.text, cue.voice, cue.voice_style)
 		if stream != null:
 			_streams[key] = stream
@@ -64,7 +66,7 @@ func follow(play: Screenplay, service: VoiceService) -> void:
 func clear() -> void:
 	_keys.clear()
 	_cues.clear()
-	_states.clear()
+	_states = {}
 	_streams = {}
 	_queue.clear()
 	_asked_again.clear()

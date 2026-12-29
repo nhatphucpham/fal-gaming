@@ -101,6 +101,9 @@ class Index:
 			longest = maxi(longest, maxi(phrase.length(), plain.length()))
 
 
+## How often props have come and gone.
+var revision: int = 0
+
 var _indices: Array[Index] = []
 ## `crowds` with the animals added.
 var _all_crowds: Dictionary[String, StringName] = {}
@@ -128,6 +131,7 @@ func add_prop(id: StringName, names: PackedStringArray) -> void:
 	for name: String in names:
 		props[name] = id
 	_indices.clear()
+	revision += 1
 
 
 func remove_prop(id: StringName) -> void:
@@ -135,6 +139,7 @@ func remove_prop(id: StringName) -> void:
 		if props[name] == id:
 			props.erase(name)
 	_indices.clear()
+	revision += 1
 
 
 ## `text` lower-cased with its Vietnamese marks removed.

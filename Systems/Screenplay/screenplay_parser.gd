@@ -38,6 +38,8 @@ var _line: int = 0
 var _is_with_previous: bool = false
 var _delay: float = 0.0
 var _commands: Dictionary[StringName, Callable] = {}
+## Whether a line introduces a character, of lines asked about before.
+static var _cast_lines: Dictionary[String, bool] = {}
 static var _delay_pattern := RegEx.create_from_string("^\\+\\d+(?:[.,]\\d+)?(?= )")
 var _seconds_pattern := RegEx.create_from_string("(?:trong |suốt )?(\\d+(?:[.,]\\d+)?) ?(?:giây|s)\\b")
 var _color_pattern := RegEx.create_from_string("(?:^| )màu ")
@@ -67,6 +69,7 @@ func _parse(source: String) -> Screenplay:
 	var lines := source.replace("\r", "").replace("：", ":").split("\n")
 	# The cast first, so an actor may be used above its "Nhân vật" line.
 	var others: Dictionary[int, String] = {}
+	var cast_lines: PackedStringArray = []
 	for index: int in lines.size():
 		_line = index + 1
 		var text := lines[index].replace("\u00a0", " ").strip_edges()
@@ -74,11 +77,13 @@ func _parse(source: String) -> Screenplay:
 			continue
 		if _is_cast_line(text):
 			_read_actor(text)
+			cast_lines.append(text)
 		else:
 			others[_line] = text
+	var memory := ScreenplayLineMemory.open(cast_lines, _words)
 	for number: int in others:
 		_line = number
-		_read_line(others[number])
+		_recall_line(others[number], memory)
 	if _play.cues.is_empty() and _play.problems.is_empty():
 		_play.problems.append("Kịch bản chưa có dòng nào để diễn.")
 		_play.problem_lines.append(0)
@@ -86,7 +91,29 @@ func _parse(source: String) -> Screenplay:
 
 
 func _is_cast_line(text: String) -> bool:
-	return text.contains(":") and _words.match_start(_words.commands, text).get("id", &"") == &"command.actor"
+	if not text.contains(":"):
+		return false
+	if not _cast_lines.has(text):
+		if _cast_lines.size() >= ScreenplayLineMemory.MAX_LINES:
+			_cast_lines.clear()
+		_cast_lines[text] = _words.match_start(_words.commands, text).get("id", &"") == &"command.actor"
+	return _cast_lines[text]
+
+
+# Reads a line unless it is known what it says. While somebody rides, what
+# people can do depends on the lines before.
+func _recall_line(raw: String, memory: ScreenplayLineMemory) -> void:
+	var is_plain := _mounts.is_empty()
+	var known := memory.recall(raw) if is_plain else null
+	if known != null:
+		known.line_number = _line
+		_add(known)
+		return
+	var cue_count := _play.cues.size()
+	var problem_count := _play.problems.size()
+	_read_line(raw)
+	if is_plain and _mounts.is_empty() and _play.cues.size() == cue_count + 1 and _play.problems.size() == problem_count:
+		memory.keep(raw, _play.cues[-1])
 
 
 func _read_line(raw: String) -> void:

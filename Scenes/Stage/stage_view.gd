@@ -78,6 +78,8 @@ var _step_start: float = 0.0
 var _is_performing: bool = false
 ## Where start_seek() is still going; NAN for nowhere.
 var _seek_to: float = NAN
+## Still far from there: what is only seen is left as it is.
+var _is_hurrying: bool = false
 ## The fight that is on, or was the last.
 var _fight: StageFight
 
@@ -312,15 +314,18 @@ func go_on_seeking(budget_msec: float) -> bool:
 		audio.is_silent = true
 	_audio.is_jumping = true
 	while time < to and to - time >= 0.001 and Time.get_ticks_msec() < until:
+		_is_hurrying = to - time > SEEK_CARE_SEC
 		for actor: StageActor in _cast.values():
-			actor.puppet.set_hurried(to - time > SEEK_CARE_SEC)
+			actor.puppet.set_hurried(_is_hurrying)
 		advance(minf(SEEK_STEP_SEC, to - time))
+	_is_hurrying = false
 	_audio.is_jumping = false
 	_audio.hold_voice_at(time - _line_start)
 	if audio != null:
 		audio.is_silent = was_silent
 	pause()
-	if to - time < 0.001:
+	# Many people filmed at once, when they are painted, would be a long frame.
+	if to - time < 0.001 and (is_inf(budget_msec) or _crowd.film_shown(until)):
 		_seek_to = NAN
 	return not is_seeking()
 
@@ -427,6 +432,14 @@ func hold_actor(actor_name: String, x: float) -> void:
 	_cast[actor_name].place(x, _cast[actor_name].facing)
 
 
+## While nobody sees the stage: whatever moves at every step is not painted.
+## The places are, which is only when they change and takes long.
+func rest_painting(is_on: bool) -> void:
+	_troupe.visible = not is_on
+	for row: Node2D in _crowd.rows:
+		row.visible = not is_on
+
+
 func _process(delta: float) -> void:
 	if is_playing:
 		advance(delta)
@@ -457,9 +470,13 @@ func advance(delta: float) -> void:
 		_skill_fx.visible = _skill_fx.time < _skill_fx.get_end_time()
 	_shots.aim(_get_troupe())
 	_camera.advance(delta)
-	_show_world()
-	_backdrop.drift(time)
-	_weather.advance(time)
+	if _is_hurrying:
+		_world.transform = _camera.get_transform()
+		_show_troupe()
+	else:
+		_show_world()
+		_backdrop.drift(time)
+		_weather.advance(time)
 	_screen_fx.advance(delta)
 	_captions.advance(delta)
 	_audio.advance(delta)

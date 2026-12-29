@@ -199,7 +199,7 @@ func _test_hands() -> void:
 	_send_motion(from, from + Vector2(80, 0))
 	_send_button(from + Vector2(80, 0), false)
 	_check(studio.source == text and not stage.is_playing, "a scene changed under the hand changes nothing in the script")
-	studio.stage.seek(stage.timeline.total_seconds)
+	studio.look_at_time(stage.timeline.total_seconds)
 	studio.put_actor("Lan", 60.0)
 	_check(stage.time < stage.timeline.total_seconds - StageView.END_FADE_SEC and stage.get_actor_x("Lan") == 60.0, "moved at the end, the film is not dark")
 	studio.open_file(studio.file_name)

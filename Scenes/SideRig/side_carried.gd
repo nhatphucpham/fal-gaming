@@ -126,6 +126,11 @@ func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float)
 			v[SidePose.TWO] = lerpf(v[SidePose.TWO], 0.0, weight)
 
 
+## Whether the next lay() is the first that lets go of it.
+func is_about_to_fall(shown: SidePose, clip_id: StringName) -> bool:
+	return _fallen <= 0.0 and _is_solved() and LET_GO.has(clip_id) and _is_down(shown.v, clip_id)
+
+
 # In the arms: the far one is enough for a while.
 func _stays_with_far_hand() -> bool:
 	return hold_id == PropCatalog.HUG and (not _is_solved() or SideHold.get_hold(id, SideHold.CARRIED).hands[SideRig.FAR] != null)
