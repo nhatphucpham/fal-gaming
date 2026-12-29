@@ -122,7 +122,7 @@ func show_step(source: String, number: int) -> void:
 	_begin(tr(StepForm.TITLES[cue.kind]), _make_step_key(number, line))
 	var is_action := cue.kind == ScreenplayCue.ACT and draft.play.cast.has(cue.actor)
 	_actor_rows.visible = false
-	_add_step_fields(cue, number, line, draft.play.cast, not is_action)
+	var fields := _add_step_fields(cue, number, line, draft.play, not is_action)
 	if is_action:
 		var grid := ActionGrid.new()
 		_rows.add_child(grid)
@@ -132,6 +132,8 @@ func show_step(source: String, number: int) -> void:
 			cue.mood_id = action.mood_id if action.id == &"act.face" else cue.mood_id
 			cue.skill_id = action.skill_id
 			cue.element_id = action.element_id
+			# What it needs besides is chosen with it.
+			fields.fill()
 			line_written.emit(number, ScreenplayWriter.write_cue(cue, line)))
 
 
@@ -145,7 +147,7 @@ func show_scene(source: String, number: int, title: String, cast: Array[Screenpl
 	_actor_rows.visible = false
 	var draft := ScreenplayDraft.new(source)
 	if number >= 0:
-		_add_step_fields(draft.get_cue(number), number, line, draft.play.cast)
+		_add_step_fields(draft.get_cue(number), number, line, draft.play)
 	_add_ratios(ratio_id)
 	if cast.is_empty():
 		return
@@ -199,18 +201,41 @@ func _add_actor_rows() -> void:
 	_actions.picked.connect(action_picked.emit)
 
 
-func _add_step_fields(cue: ScreenplayCue, number: int, line: String, cast: Dictionary[String, ScreenplayActor], has_action_field: bool = true) -> void:
-	var fields := StepFields.new(cue, cast)
+func _add_step_fields(cue: ScreenplayCue, number: int, line: String, play: Screenplay, has_action_field: bool = true) -> StepFields:
+	var fields := StepFields.new(cue, play.cast)
 	fields.is_narrow = true
 	fields.has_action_field = has_action_field
+	_guess(play, cue, fields)
 	fields.page_requested.connect(page_requested.emit)
 	fields.changed.connect(_write.bind(number, cue, line))
 	_rows.add_child(fields)
 	fields.fill()
+	return fields
 
 
-# What is written here is shown here already: whoever is choosing keeps the
-# same rows under the hand.
+# Who had the step's prop last in its scene, else whoever did something last,
+# and the prop it used last.
+static func _guess(play: Screenplay, step: ScreenplayCue, fields: StepFields) -> void:
+	var holder := ""
+	for cue: ScreenplayCue in play.cues:
+		if cue.line_number >= step.line_number:
+			break
+		if cue.kind == ScreenplayCue.SCENE:
+			holder = ""
+			fields.likely_actor = ""
+			fields.likely_prop = &""
+		elif cue.kind == ScreenplayCue.PROP:
+			fields.likely_prop = cue.id
+			if cue.id == step.id:
+				holder = cue.target
+		elif cue.actor != "" and not play.cast[cue.actor].is_beast():
+			fields.likely_actor = cue.actor
+	if holder != "":
+		fields.likely_actor = holder
+
+
+# The fields show what was chosen themselves: the panel is not built anew for
+# it, which would take a text being written from under the hand.
 func _write(number: int, cue: ScreenplayCue, line: String) -> void:
 	var text := ScreenplayWriter.write_cue(cue, line)
 	if _key.begins_with("step"):

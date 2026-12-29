@@ -21,6 +21,16 @@ Chờ: 2
 var _failures: int = 0
 
 
+# The choices instead of buttons for them.
+class EveryChoice extends StepFields:
+	var choices: Array[Callable] = []
+
+	func add_choice(_label: String, groups: Array[ChoiceSheet.Group], _value: Variant, apply: Callable) -> void:
+		for group: ChoiceSheet.Group in groups:
+			for phrase: String in group.choices:
+				choices.append(apply.bind(group.choices[phrase]))
+
+
 func _initialize() -> void:
 	await process_frame
 	(root.get_node(^"Voice") as VoiceService).enabled = false
@@ -33,6 +43,7 @@ func _initialize() -> void:
 	await _test_library(studio)
 	await _test_actor(studio)
 	await _test_step(studio)
+	await _test_choices(studio)
 	await _test_script(studio)
 	await _test_scene(studio)
 	await _test_home(studio)
@@ -184,6 +195,73 @@ func _test_step(studio: StudioScreen) -> void:
 	_check(studio.source.count("Lan (buồn): ") == 3, "copied")
 	studio._remove_chosen()
 	_check(studio.source.count("Lan (buồn): ") == 2, "removed")
+
+
+# Real taps on the choices of a step: each is written and lit.
+func _test_choices(studio: StudioScreen) -> void:
+	await _show(studio, CAST + "Cảnh: làng quê\nLan đứng sẵn bên trái\nHùng đứng sẵn bên phải\nĐạo cụ: bát lá giã\nChờ: 2")
+	studio._show_step(_find_cue(studio, ScreenplayCue.PROP))
+	studio._timeline.choose_line(6)
+	studio._show_chosen()
+	await process_frame
+	await process_frame
+	for step: Array in [
+		["cất", "cất bát lá giã", ["cất", StudioChoices.NONE]],
+		["dùng", "dùng bát lá giã ở Hùng", ["dùng", "Hùng"]],
+		["Lan", "dùng bát lá giã ở Lan", ["dùng", "Lan"]],
+		["thôi dùng", "thôi dùng bát lá giã ở Lan", ["thôi dùng", "Lan"]],
+		[StudioChoices.NONE, "bát lá giã", [tr("STUDIO_PROP_PUT"), StudioChoices.NONE]],
+	]:
+		await _tap_choice(studio, step[0])
+		_check(studio.source.split("\n")[5] == "Đạo cụ: %s" % step[1], "%s is written: %s" % [step[0], studio.source.split("\n")[5]])
+		var lit := _list_chips(studio).filter(func(chip: PressButton) -> bool: return chip.theme_type_variation == &"ChosenChip").map(func(chip: PressButton) -> String: return chip.text)
+		_check(lit.slice(0, 2) == step[2], "and lit: %s" % [lit])
+	studio._write_line(5, "Đạo cụ: cây đại")
+	await process_frame
+	await process_frame
+	_check(not _list_chips(studio).any(func(chip: PressButton) -> bool: return chip.text == "dùng"), "what nobody can carry is not used")
+	_test_every_choice()
+
+
+# Whatever is chosen first, the step can be performed.
+func _test_every_choice() -> void:
+	const PEOPLE: String = "Nhân vật Lan: nữ, kiếm\nNhân vật Bé: bé trai\nNhân vật Vện: chó\nCảnh: làng quê\nLan đứng sẵn\nBé đứng sẵn\nVện đứng sẵn\nĐạo cụ: bát lá giã\n"
+	for line: String in ["Lan: Chào", "Lan chém Bé", "Lan cười Vện", "Vện chạy", "Máy quay: cận Lan", "Máy quay: cận Lan, lướt tới", "Hiệu ứng: sét", "Hiệu ứng: sét ở Vện", "Đám đông: đi lại", "Đạo cụ: bát lá giã", "Âm thanh: gió", "Nhạc: nhẹ nhàng", "Chờ: 2"]:
+		var number := (PEOPLE + line).count("\n")
+		var index := 0
+		while true:
+			var draft := ScreenplayDraft.new(PEOPLE + line)
+			var fields := EveryChoice.new(draft.get_cue(number), draft.play.cast)
+			fields.fill()
+			if index >= fields.choices.size():
+				_check(index > 0, "%s has choices" % line)
+				fields.free()
+				break
+			fields.choices[index].call()
+			fields.fill()
+			var written := ScreenplayWriter.write_cue(fields.cue, line)
+			var play := ScreenplayParser.parse(PEOPLE + written)
+			_check(play.is_valid(), "%s became %s: %s" % [line, written, play.problems])
+			fields.free()
+			index += 1
+
+
+func _list_chips(studio: StudioScreen) -> Array[Node]:
+	return studio._inspector._rows.find_children("*", "PressButton", true, false)
+
+
+func _tap_choice(studio: StudioScreen, text: String) -> void:
+	var chip: PressButton = _list_chips(studio).filter(func(each: PressButton) -> bool: return each.text == text)[0]
+	studio._inspector._scroll.ensure_control_visible(chip)
+	await process_frame
+	for is_down: bool in [true, false]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = is_down
+		press.position = chip.get_global_rect().get_center()
+		root.push_input(press)
+	await process_frame
+	await process_frame
 
 
 func _test_script(studio: StudioScreen) -> void:

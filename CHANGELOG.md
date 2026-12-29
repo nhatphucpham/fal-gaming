@@ -64,6 +64,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - The glow round the sun and the moon is smooth, without rings.
 - Films made with `Tools/render_screenplay.py` have the right colours in players
   that take every HD film to be BT.709.
+- Films: a character who vanishes ("biến mất", "tan biến", "dịch chuyển", "tan
+  thành tro", "hóa tro") does so without a sound. The picture is the same.
 - Studio: after a change, or a jump to another moment, the picture is there
   three to four times as fast, and the app no longer stands still for up to
   half a second just before. Dragging along the ruler is as much smoother.
@@ -105,6 +107,16 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Studio: in the panel on the right, the choice tapped is lit at once and a
+  list closes once something is picked from it. Before, the old choice stayed
+  lit as if the tap had done nothing.
+- Studio: "dùng" and "thôi dùng" of a prop work with nobody chosen under "Ai
+  cầm": whoever had the prop last is chosen, or somebody of the scene. Before,
+  the step was refused.
+- Studio: a step that needs a second choice is no longer refused before it can
+  be made. "cận đạo cụ" takes the prop used last in the scene, an effect on
+  somebody who did something last, and an action that does not suit the
+  character chosen under "Ai" gives way to one that does.
 - Films: seen half turned, people no longer jerk when they walk or run. Their
   feet keep up with the ground, the far arm stays on its side of the body, and
   the near foot stands a little lower than the far one.
