@@ -28,7 +28,7 @@ scripts.
 {
 	"format": "falemag.screenplay", "version": 1,
 	"title": "Kẻ giữ cửa ải", "frame": "dọc", "subtitles": true,
-	"intro": "Người Nhà Thứ Mười chương 1", "outro": true,
+	"intro": "chung", "outro": true,
 	"cast": [
 		{"name": "Lan", "traits": ["nữ", "kiếm", "tóc dài đen"], "voice": "Mai Anh trầm"}
 	],
@@ -55,8 +55,8 @@ Values are words of the vocabulary or their ids (`"act": "act.attack"`).
 
 `intro` and `outro` play a finished video before the first scene and after the
 last (`Mở đầu:` and `Kết:` of the text form). `intro.falevon` and
-`outro.falevon` ("chung") fit every film. `true` is the first of its kind,
-those of "Người Nhà Thứ Mười", chapter 1; left out or `false` there is none.
+`outro.falevon` ("chung") fit every film, and `true` means them: it
+is the first of its kind in the vocabulary. Left out or `false` there is none.
 
 `"x": 25` on an `act` is the text form's `chỗ 25`, where the studio writes a
 dragged character; `spot` beside it is the side they come in from.

@@ -53,7 +53,7 @@ func _check_json() -> void:
 	_check(not film.has("intro") and not film.has("outro"), "nothing is said of what is not there")
 	film.merge({"intro": true, "outro": false})
 	var short := ScreenplayJsonReader.read_data(film)
-	_check(short.problems.is_empty() and short.screenplay.intro_id == INTRO and short.screenplay.outro_id == &"", "true is the first there is, false none")
+	_check(short.problems.is_empty() and short.screenplay.intro_id == &"intro.falevon" and short.screenplay.outro_id == &"", "true is the one for every film, false none")
 	film["intro"] = "gì đó"
 	film["outro"] = 3
 	var wrong := ScreenplayJsonReader.read_data(film).problems
