@@ -143,6 +143,19 @@ func stand(point: Vector2, z: float) -> Vector3:
 	return Vector3(_root.x + x * cosine - z * sine, pose.v[SidePose.Y] - y - _root.y, x * sine + z * cosine)
 
 
+## From the figure's flat space to the ground it stands on, which stays when
+## the figure lies down or is thrown; y down in both.
+func to_ground(point: Vector3) -> Vector3:
+	var at_hip := (Vector2(point.x, point.y) - _hip).rotated(rotation) + _hip
+	return Vector3(at_hip.x + pose.v[SidePose.X], at_hip.y - pose.v[SidePose.Y], point.z)
+
+
+## The other way round.
+func from_ground(point: Vector3) -> Vector3:
+	var at_hip := (Vector2(point.x - pose.v[SidePose.X], point.y + pose.v[SidePose.Y]) - _hip).rotated(-rotation) + _hip
+	return Vector3(at_hip.x, at_hip.y, point.z)
+
+
 func side_of(joint: int, side: int) -> Vector2:
 	return at[joint + side]
 
@@ -374,15 +387,28 @@ func _hold(carried: SideCarried) -> void:
 	if held == null:
 		return
 	for side: int in 2:
+		if held.hands[side] != null:
+			held.hands[side].weight *= carried.get_weight(side)
+	held.come_within_reach(PackedVector3Array([_with_aside(SideRig.SH), _with_aside(SideRig.SH_B)]), body)
+	# It goes with the hands that have it most.
+	var with_it := Vector3.ZERO
+	var grip := 0.0
+	for side: int in 2:
 		if held.hands[side] == null:
 			continue
-		held.hands[side].weight *= carried.get_weight(side)
 		var arm := held.reach(_with_aside(SideRig.SH + side), side, body)
 		for index: int in SideHeld.ARM.size():
 			var joint := SideHeld.ARM[index] + side
 			var place := _with_aside(joint).lerp(arm[index], held.hands[side].weight)
 			local[joint] = Vector2(place.x, place.y)
 			_crossed[joint] = place.z
+			if SideHeld.ARM[index] == SideRig.HA:
+				var hold := maxf(pow(held.hands[side].weight, 4.0), 0.0001)
+				with_it += (place - arm[index]) * hold
+				grip += hold
+	if grip > 0.0 and not carried.is_loose():
+		held.shift(with_it / grip)
+		carried.remember(self)
 
 
 func _with_aside(joint: int) -> Vector3:

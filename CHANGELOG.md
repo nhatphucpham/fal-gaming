@@ -9,6 +9,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: a character can hold out, play or hold up what they have, and lower
+  it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
+  "Đạo cụ: thu về cuộn giấy ở Lan".
 - 23 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",
   "áo tứ thân", "áo nhật bình", "áo tràng"), of the court and of martial arts
   ("hán phục", "long bào", "quan phục", "võ phục đai đen", "đồ dạ hành") and of
@@ -34,8 +37,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   thick as before, close up as well as from afar. Shoulders, sleeves and round
   things are smoother in close-ups, the hems of old people's sleeves lie on the
   sleeve, and a little girl's ribbon hangs from her bun when she is half turned.
-- A woman's side lock hangs beside her face again instead of floating above her
-  head.
+- Films: each of the thirteen props that can be held has its own way of being
+  held, with real hands round it, from every side and from above. Whoever has
+  a weapon or a cane holds it in the other hand. Whoever points or wipes their
+  tears does so with a free hand, and who falls drops what they had.
 - "mũ vương miện" is of gold with pearls, whatever the clothes are.
 - Women's skirts seen from behind cover the seat when the woman sits.
 - Films: an angry character goes red in the face, with one or two small veins,

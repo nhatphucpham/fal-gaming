@@ -590,6 +590,8 @@ func _find_prop_problem(cue: ScreenplayCue, phrase: String) -> String:
 	if (cue.way_id == PropKeeper.OPEN or cue.way_id == PropKeeper.SHUT) and PropCatalog.get_row(cue.id).open_seconds <= 0.0:
 		return "\"%s\" không mở ra đóng vào được." % phrase
 	if cue.target == "":
+		if cue.way_id == ScreenplayCue.USE_PROP or cue.way_id == ScreenplayCue.REST_PROP:
+			return "ai đang cầm \"%s\"? Ví dụ \"Đạo cụ: đưa ra %s ở Lan\"." % [phrase, phrase]
 		return "ai cầm \"%s\"? Ví dụ \"Đạo cụ: %s ở Lan\"." % [phrase, phrase] if cue.hold_id != &"" else ""
 	var actor := _mounts.get_actor(cue.target)
 	if actor.is_beast() or actor.is_mounted():

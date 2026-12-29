@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_test_painting()
 	_test_look()
 	_test_modern_cast()
+	_test_nothing_floats()
 	_test_puppet_states()
 	_test_interruptions()
 	_test_pain()
@@ -388,6 +389,20 @@ func _test_modern_cast() -> void:
 			if na.dress_id == &"build.modern":
 				var is_modern := SideCasting.make_look(na).is_modern()
 				_check(play.is_valid() == is_modern, "%s in modern clothes with \"%s\": %s" % [gender, more, play.problems])
+
+
+# Whoever stands there has nothing drawn far above their head.
+func _test_nothing_floats() -> void:
+	const HIGHEST: float = -125.0
+	for person: String in ["nữ", "nữ, áo đỏ", "nam, tay không", "bé gái", "bà lão", "nam, mập", "nam, ăn mày"]:
+		var play := ScreenplayParser.parse("Nhân vật Na: %s\nCảnh: làng quê\nNa: Chào.\n" % person)
+		var figure := SideFigure.new(SideCasting.make_look(play.cast["Na"]))
+		figure.record()
+		var highest := 0.0
+		for point: Vector2 in figure._painter.canvas.get_points():
+			highest = minf(highest, point.y)
+		_check(highest > HIGHEST, "%s is drawn up to %.0f" % [person, highest])
+		figure.free()
 
 
 # What stays as it is while the script goes on: a fall, a kneel, stone and
