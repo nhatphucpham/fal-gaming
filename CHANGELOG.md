@@ -13,6 +13,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   ("Có bản 0.4.0") opens a page with what is new, and "Cập nhật ngay" downloads it, closes
   the app, installs it and opens it again. "Cài đặt" shows the version and can look
   for a newer one at once. The first version with this still has to be installed by hand.
+- An intro and an outro for every film: `"intro": "chung", "outro": "chung"`
+  in JSON, "Mở đầu: chung" and "Kết: chung" in a script, or "chung" on the
+  film's page. They name no story and no chapter, and there is one for each
+  shape of film: wide, tall and square. `true` now means these; for those of
+  "Người Nhà Thứ Mười", chapter 1, give the name. Not in the web and Android
+  versions.
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
