@@ -57,6 +57,7 @@ func _ready() -> void:
 	add_child(ground)
 	add_child(_stills)
 	get_window().files_dropped.connect(_packs.take_files)
+	get_window().files_dropped.connect(_take_sounds)
 	_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
 	add_child(_desk)
 	_set_up_panels()
@@ -218,8 +219,8 @@ func cancel_step() -> void:
 ## Makes a step last until `end`.
 func resize_step(cue: ScreenplayCue, end: float) -> void:
 	_cut(func(draft: ScreenplayDraft) -> int:
-		if cue.kind == ScreenplayCue.MUSIC:
-			return FilmCutter.end_music(draft, stage.timeline, cue, end)
+		if cue.is_loop():
+			return FilmCutter.end_loop(draft, stage.timeline, cue, end)
 		return FilmCutter.resize(draft, cue, end - cue.start))
 
 
@@ -656,11 +657,11 @@ func _open_import() -> void:
 	_lay_over(sheet)
 
 
-# The open film may use the prop that came or went. It is shown where it now
-# is, also when its file was dropped while another tab was open.
-func _on_props_changed() -> void:
+# The open film may use the prop or sound that came or went. It is shown where
+# it now is, also when its file was dropped while another tab was open.
+func _on_own_changed(tab: StringName) -> void:
 	if size.x > size.y:
-		_open_tab(LibraryShelves.PROPS)
+		_open_tab(tab)
 	else:
 		_fill_library()
 	_open_source(source)
@@ -682,6 +683,24 @@ func _open_export() -> void:
 func _lay_over(sheet: StudioSheet) -> void:
 	_pause()
 	add_child(sheet)
+
+
+func _open_sounds(paths: PackedStringArray = []) -> void:
+	var sheet := SoundSheet.new(paths)
+	sheet.changed.connect(_on_own_changed.bind(LibraryShelves.SOUNDS))
+	_lay_over(sheet)
+
+
+# Of files dropped onto the window, those with sound.
+func _take_sounds(paths: PackedStringArray) -> void:
+	var sounds := PackedStringArray(Array(paths).filter(OwnSounds.is_sound_file))
+	if sounds.is_empty():
+		return
+	for child: Node in get_children():
+		if child is SoundSheet and not child.is_queued_for_deletion():
+			(child as SoundSheet).take(sounds)
+			return
+	_open_sounds(sounds)
 
 
 func _has_open_page() -> bool:
@@ -865,7 +884,7 @@ func _connect_changing() -> void:
 	_library.drag_cancelled.connect(func() -> void:
 		cancel_step()
 		_hands.cancel())
-	_packs.changed.connect(_on_props_changed)
+	_packs.changed.connect(_on_own_changed.bind(LibraryShelves.PROPS))
 	_packs.said.connect(_say)
 	_library.script_panel.line_picked.connect(_go_to_line)
 	_inspector.close_pressed.connect(_toggle_inspector)
@@ -906,9 +925,10 @@ func _open_tab(tab: StringName) -> void:
 			tools = [[&"edit", "STUDIO_WRITE_SCRIPT", edit], [&"import", "STUDIO_IMPORT", _open_import], [&"agent", "STUDIO_AGENT", _open_agent_export]]
 	for tool: Array in tools:
 		_library.tools.add_child(StudioKit.make_icon_button(tool[0], tool[1], tool[2], 52.0))
-	# A browser keeps no props from files.
-	if tab == LibraryShelves.PROPS and not OS.has_feature("web"):
-		var add_button := StudioKit.make_icon_text_button(&"add", "STUDIO_PACKS", _packs.open_list)
+	# A browser keeps nothing from files.
+	var ways_in: Dictionary[StringName, Array] = {LibraryShelves.PROPS: ["STUDIO_PACKS", _packs.open_list], LibraryShelves.SOUNDS: ["STUDIO_SOUNDS", _open_sounds]}
+	if ways_in.has(tab) and not OS.has_feature("web"):
+		var add_button := StudioKit.make_icon_text_button(&"add", ways_in[tab][0], ways_in[tab][1])
 		add_button.theme_type_variation = &"PrimaryButton"
 		_library.lead.add_child(add_button)
 	_library.lead.visible = _library.lead.get_child_count() > 0

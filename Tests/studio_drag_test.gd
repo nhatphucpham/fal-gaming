@@ -224,7 +224,7 @@ func _test_moments(studio: StudioScreen) -> void:
 	studio.put_actor("Lan", -90.0)
 	studio._settle()
 	_check(studio._outline.find_at(studio.stage.time) == 0 and studio.stage.get_actor_x("Lan") == -90.0, "a shorter walk stays in its scene")
-	_check(studio.stage._audio._music_id == &"music_tense", "with the music from before the first scene")
+	_check(studio.stage._audio.get_loop_id(AudioService.MUSIC_BUS) == &"music_tense", "with the music from before the first scene")
 	studio.step_scene(1)
 	studio.undo()
 	_check(studio._outline.find_at(studio.stage.time) == 1, "undo stays in the scene shown, though the one before is longer again")

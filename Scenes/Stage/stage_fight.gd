@@ -32,7 +32,7 @@ const GUARD_LEAD_SEC: float = 0.3
 const FALLS: Array[StringName] = [&"act.fall", &"act.faint", &"act.kneel", &"act.kneel_both", &"act.collapse"]
 ## May come between two blows without ending the fight.
 const BRIDGES: Array[StringName] = [&"act.rage", &"act.gather", &"act.jump"]
-const BRIDGE_KINDS: Array[StringName] = [ScreenplayCue.EFFECT, ScreenplayCue.SOUND, ScreenplayCue.MUSIC, ScreenplayCue.CAMERA]
+const BRIDGE_KINDS: Array[StringName] = [ScreenplayCue.EFFECT, ScreenplayCue.SOUND, ScreenplayCue.MUSIC, ScreenplayCue.AMBIENCE, ScreenplayCue.CAMERA]
 ## Struck so hard that nothing else can be done meanwhile.
 const HELPLESS: Array[StringName] = [&"act.knocked_back", &"act.wounded"]
 

@@ -215,30 +215,30 @@ static func resize(draft: ScreenplayDraft, cue: ScreenplayCue, seconds: float) -
 	return now
 
 
-## Ends a piece of music at `time`, with "Nhạc: tắt" or by moving the one that
-## is there. Another piece ends it at the latest. Returns the music's line, or
-## -1 when nothing changed.
-static func end_music(draft: ScreenplayDraft, plan: StageTimeline, music: ScreenplayCue, time: float) -> int:
+## Ends music or the sound of a place at `time`, with "Nhạc: tắt" or by moving
+## the one that is there. The next of its kind ends it at the latest. Returns
+## the loop's line, or -1 when nothing changed.
+static func end_loop(draft: ScreenplayDraft, plan: StageTimeline, loop: ScreenplayCue, time: float) -> int:
 	var next: ScreenplayCue
-	for cue: ScreenplayCue in plan.cues.slice(plan.cues.find(music) + 1):
-		if cue.kind == ScreenplayCue.MUSIC:
+	for cue: ScreenplayCue in plan.cues.slice(plan.cues.find(loop) + 1):
+		if cue.kind == loop.kind:
 			next = cue
 			break
-	time = maxf(time, music.start + MIN_SEC)
+	time = maxf(time, loop.start + MIN_SEC)
 	var is_off := next != null and next.id == &""
 	if next != null and not is_off and time >= next.start - MIN_SEC:
 		return -1
 	if is_off:
 		if time >= plan.story_end - StageTimeline.END_SEC:
-			return remove(draft, plan, next, music.line_number - 1)
-		return move(draft, plan, next, find_drop(plan, next, time, 0.0), music.line_number - 1)
+			return remove(draft, plan, next, loop.line_number - 1)
+		return move(draft, plan, next, find_drop(plan, next, time, 0.0), loop.line_number - 1)
 	if time >= plan.story_end - StageTimeline.END_SEC:
 		return -1
 	var off := ScreenplayCue.new()
-	off.kind = ScreenplayCue.MUSIC
+	off.kind = loop.kind
 	# Nowhere yet.
 	off.start = -INF
-	return _write_together(draft, find_drop(plan, off, time, 0.0), [off], [], {}, music.line_number - 1, "Nhạc: tắt")
+	return _write_together(draft, find_drop(plan, off, time, 0.0), [off], [], {}, loop.line_number - 1, "%s: tắt" % ScreenplayWriter.LEADS[loop.kind])
 
 
 ## Takes a step out; what came with it stays. Returns where the line
