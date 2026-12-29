@@ -60,6 +60,9 @@ static func paint_plumeria(brush: SideBrush, look: PropLook) -> void:
 ## A goat lying on a plinth, both of one stone and mossy with age.
 static func paint_goat(brush: SideBrush, look: PropLook) -> void:
 	var stone := look.get_color(_STONE)
+	if look.eye != null:
+		PropAlong.paint_goat(brush, look.eye, stone)
+		return
 	paint_plinth(brush, look)
 	var back := Vector2(0, -25)
 	brush.add(_moved([Vector2(-16, 0.4), Vector2(-20.6, -4), Vector2(-20, -11), Vector2(-13, -15.4), Vector2(-2, -15.8), Vector2(8, -16.6), Vector2(13, -22), Vector2(18, -25), Vector2(22, -21), Vector2(21.4, -12), Vector2(20, -3), Vector2(15, 0.4)], back), stone)
@@ -99,17 +102,14 @@ static func paint_plinth(brush: SideBrush, look: PropLook) -> void:
 static func paint_altar(brush: SideBrush, look: PropLook) -> void:
 	const TOP: float = -54.0
 	var lacquer := look.get_color(_LACQUER)
+	if look.eye != null:
+		PropAlong.paint_altar(brush, look.eye, lacquer, _GOLD, _paint_altar_front.bind(brush, lacquer), func(x: float) -> void: _paint_candle(brush, look, Vector2.ZERO, signf(x)), _paint_censer.bind(brush, look, Vector2.ZERO))
+		return
 	for x: float in [-52.0, 44.0]:
 		brush.add(_box(x, TOP + 5, 8, -TOP - 5), lacquer.darkened(0.2))
-	brush.add(_box(-46, TOP + 5, 92, 36), lacquer.darkened(0.08))
 	brush.add(_box(-49, -8, 98, 5), lacquer.darkened(0.25))
 	brush.flush()
-	for panel: float in [-30.0, 0.0, 30.0]:
-		brush.trim(PackedVector2Array([Vector2(panel - 13, TOP + 11), Vector2(panel + 13, TOP + 11), Vector2(panel + 13, TOP + 36), Vector2(panel - 13, TOP + 36), Vector2(panel - 13, TOP + 11)]), _GOLD, 1.0)
-		var middle := Vector2(panel, TOP + 23.5)
-		for petal: int in 8:
-			brush.fill(SideBrush.ellipse(middle + Vector2.from_angle(TAU * petal / 8.0) * 5.4, Vector2(3.2, 1.5), TAU * petal / 8.0), _GOLD.darkened(0.1 * (petal % 2)))
-		brush.fill(SideBrush.dot(middle, 2.4), _GOLD.lightened(0.2))
+	_paint_altar_front(brush, lacquer)
 	brush.draw(PackedVector2Array([Vector2(-62, TOP), Vector2(62, TOP), Vector2(57, TOP + 6), Vector2(-57, TOP + 6)]), lacquer.lightened(0.08))
 	brush.trim(PackedVector2Array([Vector2(-59, TOP + 3), Vector2(59, TOP + 3)]), _GOLD, 1.2)
 	for index: int in 15:
@@ -120,11 +120,29 @@ static func paint_altar(brush: SideBrush, look: PropLook) -> void:
 	_paint_censer(brush, look, Vector2(0, TOP))
 
 
+static func _paint_altar_front(brush: SideBrush, lacquer: Color) -> void:
+	const TOP: float = -54.0
+	brush.draw(_box(-46, TOP + 5, 92, 36), lacquer.darkened(0.08))
+	for panel: float in [-30.0, 0.0, 30.0]:
+		brush.trim(PackedVector2Array([Vector2(panel - 13, TOP + 11), Vector2(panel + 13, TOP + 11), Vector2(panel + 13, TOP + 36), Vector2(panel - 13, TOP + 36), Vector2(panel - 13, TOP + 11)]), _GOLD, 1.0)
+		var middle := Vector2(panel, TOP + 23.5)
+		for petal: int in 8:
+			brush.fill(SideBrush.ellipse(middle + Vector2.from_angle(TAU * petal / 8.0) * 5.4, Vector2(3.2, 1.5), TAU * petal / 8.0), _GOLD.darkened(0.1 * (petal % 2)))
+		brush.fill(SideBrush.dot(middle, 2.4), _GOLD.lightened(0.2))
+
+
 ## A back door in its wall, barred outside: dust lies on the lock.
 static func paint_door(brush: SideBrush, look: PropLook) -> void:
+	var timber := look.get_color(_TIMBER)
+	if look.eye != null:
+		PropAlong.paint_door(brush, look.eye, _WALL, _paint_door_front.bind(brush, timber))
+	else:
+		_paint_door_front(brush, timber)
+
+
+static func _paint_door_front(brush: SideBrush, timber: Color) -> void:
 	const HALF: float = 118.0
 	const HIGH: float = 142.0
-	var timber := look.get_color(_TIMBER)
 	var wall := _WALL
 	brush.draw(_box(-HALF, -HIGH, HALF * 2.0, HIGH + 1.0), wall)
 	brush.fill(_box(-HALF, -26, HALF * 2.0, 27), wall.darkened(0.22))

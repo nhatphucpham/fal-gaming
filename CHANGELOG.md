@@ -63,6 +63,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: a character can hold out, play or hold up what they have, and lower
   it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
   "Đạo cụ: thu về cuộn giấy ở Lan".
+- Films: people lie down on their back: "Lan nằm ngửa" (also "nằm", "nằm xuống",
+  "nằm nghỉ"), and stay so until they get up. Only animals could before.
 - 23 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",
   "áo tứ thân", "áo nhật bình", "áo tràng"), of the court and of martial arts
   ("hán phục", "long bào", "quan phục", "võ phục đai đen", "đồ dạ hành") and of
@@ -134,6 +136,28 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: who sits down uses the table and the stool that stand there. A second
+  table no longer appears in the first, none is added when somebody sits down
+  again, two people share one, and coins, a coat or a lamp stay on it. A table
+  and a stool are brought only where there are none.
+- Films: things nobody holds look right from the front and from behind. What is
+  farther away is hidden by the people before it, tables, mats, coats and
+  footprints run into the picture, and trees, altars, statues, doors, walls and
+  cellars, which used to vanish, stand beside the way with a front and a back.
+- Films: a thing put at the edge of a table no longer hangs over it.
+- Films: actions look right when filmed from the front. Hands come to the
+  face, the chest and each other instead of hanging beside the body; people
+  who sit, kneel, crouch or beg have thighs, knees and feet; who falls,
+  faints, bows to the ground, wails or crouches is seen from a little above,
+  so that back, hips and knees show; heads nod, shake and bow; a writer's desk
+  and a tea table stand before whoever uses them; a drawn sword and a bow no
+  longer vanish.
+- Films: gowns and skirts cover the seat of whoever sits, begs or crouches;
+  a scholar's ended at the belt. A knee no longer goes through the ground.
+- Films: somebody who has turned to us keeps facing us while they laugh, cry,
+  sit, eat, read or make another gesture, and no longer turns sideways first.
+  Fights, climbs and gestures made to somebody else still go sideways. On the
+  page of characters more actions can be seen from the front.
 - Music goes on where it was after a pause or a jump in a film, where it used to
   start over.
 - Props seen from the front: a scroll or a bunch of moxa that is handed over

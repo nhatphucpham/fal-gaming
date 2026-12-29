@@ -17,7 +17,7 @@ static func paint_shade(canvas: ShapeCanvas, frame: SideFrame, color: Color) -> 
 	var v := frame.pose.v
 	var turned := absf(frame.sine) if frame.is_flat else 0.0
 	var size := clampf(1.0 - v[SidePose.Y] / 110.0, 0.35, 1.0)
-	var body := Vector2(frame.at[SideRig.PELVIS].x - 3.0 * turned, 1.6)
+	var body := Vector2(frame.at[SideRig.PELVIS].x - 3.0 * turned, 1.6 + frame.ground_y)
 	size *= frame.body.stature
 	if frame.body.build != Vector3.ONE and turned < 0.75:
 		# Whoever sits has it from the seat to the feet.
@@ -30,7 +30,7 @@ static func paint_shade(canvas: ShapeCanvas, frame: SideFrame, color: Color) -> 
 		var ankle := frame.local[SideRig.AN + side]
 		var lift := maxf(0.0, -ankle.y - frame.body.ankle + v[SidePose.Y])
 		var near := clampf(1.0 - lift / 34.0, 0.3, 1.0)
-		var at := Vector2(frame.at[SideRig.AN + side].x - 1.6 - lift * 0.22, 0.6)
+		var at := Vector2(frame.at[SideRig.AN + side].x - 1.6 - lift * 0.22, 0.6 + frame.ground_y)
 		canvas.fill(SideBrush.ellipse(at, Vector2(6.6, 2.3) * near * frame.body.stature), Color(color, color.a * turned * near))
 
 

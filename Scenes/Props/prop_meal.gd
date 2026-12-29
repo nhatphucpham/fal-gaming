@@ -12,7 +12,7 @@ static func paint_table(brush: SideBrush, look: PropLook) -> void:
 
 
 static func paint_stool(brush: SideBrush, look: PropLook) -> void:
-	SideBoard.paint_bare_stool(brush, _get_view(look), 0.0)
+	SideBoard.paint_bare_stool(brush, _get_view(look), 0.0, SideBoard.STOOL_HEIGHT + look.raised)
 
 
 ## A round lacquer tray with three dishes.
@@ -60,5 +60,9 @@ static func _paint_full_bowl(brush: SideBrush, look: PropLook, at: Vector2, radi
 
 static func _get_view(look: PropLook) -> SideBoard.View:
 	var view := SideBoard.View.new()
-	view.nearer = look.lying
+	view.spot = look.see
+	if look.eye != null:
+		# What is nearer to us lies back along the way it looks.
+		view.sine = -look.eye.way
+		view.cosine = 0.0
 	return view

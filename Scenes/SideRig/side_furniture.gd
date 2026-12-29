@@ -29,15 +29,49 @@ static func paint_table(brush: SideBrush, s: SideSubject) -> void:
 		_paint_board(brush, Vector2(34.0, 70.0), -31.0, Vector2(5.0, 4.0))
 		_paint_tea(brush, -31.0)
 	else:
-		_paint_board(brush, Vector2(14.0, 60.0), -38.0, Vector2(9.0, 6.0))
-		_paint_paper(brush, v)
+		if s.seat != null:
+			brush.canvas.transform = before
+			s.seat.paint_table.call(brush)
+			_set_up(brush, s)
+		else:
+			_paint_board(brush, Vector2(14.0, 60.0), -38.0, Vector2(9.0, 6.0))
+		_paint_paper(brush, v, SideWriting.DESK)
 		_paint_ink(brush, v[SidePose.PROP] == SideProps.Held.BRUSH)
+	brush.canvas.transform = before
+
+
+## Seen along the way the figure looks: a table with room before it, what is
+## on it turned to who sits there.
+static func paint_end_on(brush: SideBrush, s: SideSubject) -> void:
+	const PAPER_X: float = 34.0
+	const PAPER := Vector2(0.62, 0.9)
+	const INK := Vector3(30.0, SideBoard.HEIGHT, -15.0)
+	const INK_FOOT := Vector2(50.0, -41.0)
+	const FIRE_X: float = 66.0
+	var view := SideBoard.View.of(s)
+	var before := brush.canvas.transform
+	if s.v[SidePose.TABLE] == SideProps.Table.BRAZIER:
+		_set_up(brush, s)
+		var way := view.see(Vector3(FIRE_X, 0.0, 0.0)) / view.size
+		brush.canvas.transform = brush.canvas.transform.translated_local(way - Vector2(FIRE_X, 0.0))
+		_paint_brazier(brush, s)
+		brush.canvas.transform = before
+		return
+	SideBoard.paint_table(brush, s)
+	if s.v[SidePose.TABLE] != SideProps.Table.DESK:
+		return
+	var middle := view.see(Vector3(PAPER_X, SideBoard.HEIGHT, 0.0))
+	var right := view.see(Vector3(PAPER_X, SideBoard.HEIGHT, 1.0)) - middle
+	var ahead := view.see(Vector3(PAPER_X + 1.0, SideBoard.HEIGHT, 0.0)) - middle
+	_paint_paper(brush, s.v, Transform2D(right * PAPER.x, -ahead * PAPER.y, middle))
+	brush.canvas.transform = before * Transform2D(Vector2(view.size, 0.0), Vector2(0.0, view.size * view.up), view.see(INK)).translated_local(-INK_FOOT)
+	_paint_ink(brush, s.v[SidePose.PROP] == SideProps.Held.BRUSH)
 	brush.canvas.transform = before
 
 
 static func paint_stool(brush: SideBrush, s: SideSubject) -> void:
 	var before := _set_up(brush, s)
-	brush.canvas.transform = brush.canvas.transform.translated_local(Vector2(_STOOL_X, 0.0))
+	brush.canvas.transform = brush.canvas.transform.translated_local(Vector2(_STOOL_X * absf(s.frame.cosine), 0.0))
 	for side: float in [-1.0, 1.0]:
 		brush.draw(PackedVector2Array([Vector2(9 * side, -22), Vector2(10.4 * side, 2), Vector2(7.4 * side, 2), Vector2(5.4 * side, -22)]), _FRAME, _LINE)
 	brush.draw(_box(-9, -10, 18, 2.6), _FRAME, _LINE)
@@ -81,11 +115,11 @@ static func _paint_tea(brush: SideBrush, y: float) -> void:
 	brush.trim(ShapeCanvas.smooth([Vector2(46.6, -39), Vector2(52, -38), Vector2(57.4, -39)], 8), _BLUE, 1.0)
 
 
-static func _paint_paper(brush: SideBrush, v: PackedFloat32Array) -> void:
+static func _paint_paper(brush: SideBrush, v: PackedFloat32Array, place: Transform2D) -> void:
 	if v[SidePose.PROP] == SideProps.Held.SHEET:
 		return
-	brush.draw(SideWriting.DESK * PackedVector2Array([Vector2(-20, -11), Vector2(20, -11), Vector2(20, 11.4), Vector2(-20, 11.4)]), Color("fffaf0"), 1.8)
-	SideWriting.paint(brush, SideWriting.DESK, v[SidePose.WORD])
+	brush.draw(place * PackedVector2Array([Vector2(-20, -11), Vector2(20, -11), Vector2(20, 11.4), Vector2(-20, 11.4)]), Color("fffaf0"), 1.8)
+	SideWriting.paint(brush, place, v[SidePose.WORD])
 
 
 static func _paint_brazier(brush: SideBrush, s: SideSubject) -> void:

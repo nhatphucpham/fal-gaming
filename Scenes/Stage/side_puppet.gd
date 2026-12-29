@@ -13,7 +13,7 @@ const DOWN_LOW: float = 42.0
 const SITTING_LOW: float = 23.0
 ## By posture.
 const LOW: Dictionary[SideMotion.Posture, float] = {
-	SideMotion.Posture.KNEELING: 14.0, SideMotion.Posture.SEATED: 13.0, SideMotion.Posture.AT_TABLE: 12.0, SideMotion.Posture.ON_KNEES: 14.5, SideMotion.Posture.PERCHED: 5.0,
+	SideMotion.Posture.KNEELING: 14.0, SideMotion.Posture.SEATED: 13.0, SideMotion.Posture.AT_TABLE: 12.0, SideMotion.Posture.ON_KNEES: 14.5, SideMotion.Posture.PERCHED: 5.0, SideMotion.Posture.LYING: DOWN_LOW,
 }
 ## Where the crown of the reference's head is, in rig units.
 const CROWN_Y: float = -97.0
@@ -39,6 +39,7 @@ var _is_fighting: bool = false
 var _has_guard: bool = false
 ## What it does once it gets where it is going.
 var _pending := SideMoves.Move.new()
+var _has_target: bool = false
 var _reach: float = 1.0
 var _approach: float = 0.0
 var _is_dirty: bool = true
@@ -65,6 +66,7 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 
 func perform(cue: ScreenplayCue, distance: float) -> void:
 	_pending.clip_id = &""
+	_has_target = distance >= 0.0
 	if cue.id == &"act.fall":
 		set_stone(false)
 	elif _is_helpless() and cue.id != &"act.rise":
@@ -86,6 +88,8 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	elif cue.id == &"act.rise" and _rest_id == &"clip.drink":
 		move.clip_id = GET_UP
 	else:
+		if cue.seat_way != 0.0:
+			_sit_at(cue, move)
 		move.clip_id = SideGestures.get_instead(move.clip_id, _posture)
 	_posture = SideGestures.get_posture(move.clip_id, _posture)
 	_rest_id = _get_rest(move.clip_id)
@@ -96,6 +100,16 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 		_pending = move
 	else:
 		_play(move.clip_id)
+
+
+# At a table one sits on a stool, whatever the action would bring along.
+func _sit_at(cue: ScreenplayCue, move: SideMoves.Move) -> void:
+	if is_nan(cue.table_x):
+		return
+	if cue.id == &"act.sit":
+		move.clip_id = &"clip.sit_table"
+	elif cue.id == &"act.drink":
+		_posture = SideMotion.Posture.AT_TABLE
 
 
 ## Goes on with the motion of a rider who has got down.
@@ -190,6 +204,23 @@ func carry(carried: SideCarried) -> void:
 	_is_dirty = true
 
 
+func take_seat(seat: SidePlace) -> void:
+	figure.take_seat(seat)
+	_is_dirty = true
+
+
+func is_at_table() -> bool:
+	return _posture == SideMotion.Posture.AT_TABLE and figure.seat != null and figure.seat.has_table
+
+
+func get_share_at_table() -> float:
+	return figure.seat.get_lift_share(figure.motion.frame.pose.v) if figure.seat != null and figure.seat.has_table else 0.0
+
+
+func touch() -> void:
+	_is_dirty = true
+
+
 func is_turned_away() -> bool:
 	return figure.motion.is_turned_away()
 
@@ -209,7 +240,7 @@ func get_turn() -> Turn:
 
 func get_carried_place() -> Transform2D:
 	var frame := figure.motion.frame
-	if pitch <= 0.0:
+	if not figure.is_seen_from_above():
 		return figure.transform * _carried.get_place(frame, frame.project)
 	return figure.transform * _carried.get_place(frame, func(point: Vector2, z: float = 0.0) -> Vector2: return figure.see_aside(point, z))
 
@@ -297,7 +328,7 @@ func get_eyes() -> Vector2:
 	const EYES_UP: float = 0.96
 	const EYES_AHEAD: float = 4.4
 	var frame := figure.motion.frame
-	if pitch > 0.0:
+	if figure.is_seen_from_above():
 		return figure.transform * figure.see(frame.local[SideRig.NECK].lerp(frame.local[SideRig.CROWN], EYES_UP) + Vector2(EYES_AHEAD, 0.0))
 	var ahead := EYES_AHEAD * maxf(0.0, frame.cosine) if frame.is_flat else EYES_AHEAD * frame.face
 	return figure.transform * (frame.at[SideRig.NECK].lerp(frame.at[SideRig.CROWN], EYES_UP) + Vector2(ahead, 0.0))
@@ -331,8 +362,8 @@ func get_coat_color() -> Color:
 
 func get_head_span() -> Vector2:
 	var frame := figure.motion.frame
-	var crown := figure.see(frame.local[SideRig.CROWN]).y if pitch > 0.0 else frame.at[SideRig.CROWN].y
-	var neck := figure.see(frame.local[SideRig.NECK]).y if pitch > 0.0 else frame.at[SideRig.NECK].y
+	var crown := figure.see(frame.local[SideRig.CROWN]).y if figure.is_seen_from_above() else frame.at[SideRig.CROWN].y
+	var neck := figure.see(frame.local[SideRig.NECK]).y if figure.is_seen_from_above() else frame.at[SideRig.NECK].y
 	return Vector2(neck, neck - crown) * UNIT * body_scale
 
 
@@ -367,10 +398,10 @@ func get_launch() -> Vector2:
 # shorter: this is the one that is seen where the joint is.
 func _get_place(joint: int) -> Vector2:
 	var frame := figure.motion.frame
-	if pitch <= 0.0:
+	if not figure.is_seen_from_above():
 		return figure.transform * frame.at[joint]
 	var seen := figure.transform * figure.see(frame.local[joint])
-	return Vector2(seen.x, seen.y / cos(deg_to_rad(pitch)))
+	return Vector2(seen.x, seen.y / cos(deg_to_rad(figure.pitch)))
 
 
 func get_palm() -> Vector2:
@@ -411,7 +442,7 @@ func _play(clip_id: StringName) -> void:
 	_climb(clip_id)
 	# It goes down on its knee by itself.
 	var posture := SideMotion.Posture.STANDING if clip_id == &"clip.wounded" else _posture
-	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), posture)
+	motion.play(clip_id, SideMoves.keeps_facing(clip_id, motion.get_own_aim(), _has_target), posture)
 	_is_dirty = true
 
 
@@ -433,7 +464,7 @@ func _show_pit() -> void:
 	if climb != null and _climbed.climbed_id != &"" and PropCatalog.get_row(_climbed.climbed_id).climb_id == StageClimbs.DOWN:
 		var middle := climb.middle - climb.place.x
 		# From above, the figure's own height comes on top.
-		var rim := figure.see(Vector2(middle, climb.place.y - climb.height)).y if pitch > 0.0 else -climb.height
+		var rim := figure.see(Vector2(middle, climb.place.y - climb.height)).y if figure.is_seen_from_above() else -climb.height
 		# Deep down nothing of it is before the frame either.
 		var deep := clampf(remap(climb.place.y, -16.0, -30.0, 0.0, FRAME), 0.0, FRAME)
 		show_pit(figure, Vector4(middle - climb.half - deep, middle + climb.half + deep, rim, 6.0))
@@ -505,4 +536,5 @@ func _paint() -> void:
 
 func _lay_figure() -> void:
 	figure.scale = Vector2(get_shown_facing(), 1.0) * UNIT * body_scale
+	figure.position.y = -figure.get_lift() * cos(deg_to_rad(pitch)) * UNIT * body_scale
 	_painted_x = _x + _own_way

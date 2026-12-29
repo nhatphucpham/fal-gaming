@@ -121,6 +121,16 @@ func _finish_waist(gown: SideGown, torso: SideScholarTorso) -> void:
 	gown.paint_jade()
 
 
+func _finish_lap(lap: SideLap, torso: SideScholarTorso) -> void:
+	if _s.look.costume != null:
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso.outline, 1.7), null)
+	lap.paint(SideLap.Place.UNDER_SASH)
+	if _s.has_sash and not lap.hides_sash():
+		torso.paint_sash()
+	lap.paint(SideLap.Place.OVER_SASH)
+	SideArmorPainter.paint_chest(_brush, _s, torso.outline)
+
+
 func _paint_full() -> void:
 	var s := _s
 	var arms: Array[SideScholarArm] = [SideScholarArm.new(_brush, s, SideRig.FAR, false, SideScholarArm.Part.FORE), SideScholarArm.new(_brush, s, SideRig.NEAR, false, SideScholarArm.Part.FORE)]
@@ -134,10 +144,18 @@ func _paint_full() -> void:
 		SideGearPainter.paint_scabbard_end(_brush, s)
 		SideHeads.paint_loose_hair(_brush, s)
 		_paint_front_ribbon()
-	var gown := _paint_below()
+	var lap := SideLap.of(_brush, s)
+	var gown: SideGown = null
+	if lap == null:
+		gown = _paint_below()
+	else:
+		lap.paint(SideLap.Place.BEHIND)
 	var torso := SideScholarTorso.new(_brush, s)
 	torso.paint(arms)
-	_finish_waist(gown, torso)
+	if lap == null:
+		_finish_waist(gown, torso)
+	else:
+		_finish_lap(lap, torso)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
 	else:

@@ -12,6 +12,8 @@ extends Node2D
 const FADE_SEC: float = 0.6
 ## From the blow until it has slid to a stop, as clip.knocked_back has it.
 const THROWN_SEC: float = 0.62
+## No farther than this somebody steps back from a table without turning.
+const BACK_STEP: float = 18.0
 ## Where a chest is when nobody is there to ask.
 const CHEST_Y: float = -34.0
 ## Actions that bring their own face; the others keep the last mood.
@@ -102,7 +104,7 @@ func face(direction: float) -> void:
 
 
 func face_toward(x: float) -> void:
-	if absf(x - position.x) > 1.0:
+	if absf(x - position.x) > 1.0 and not puppet.is_at_table():
 		face(x - position.x)
 
 
@@ -114,6 +116,8 @@ func glance_toward(x: float) -> void:
 
 ## Turns as the script says; whoever is on the way does so on arriving.
 func turn_to(direction: float) -> void:
+	if puppet.is_at_table():
+		return
 	if not is_moving():
 		face(direction)
 	_told_facing = direction
@@ -151,6 +155,12 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 		face_toward(cue.climbed_x)
 	elif absf(cue.to_x - cue.from_x) > 0.5:
 		glide(cue.to_x, cue.seconds)
+	if cue.seat_way != 0.0:
+		if not is_moving() or absf(cue.to_x - cue.from_x) < BACK_STEP:
+			face(cue.seat_way)
+		_told_facing = cue.seat_way
+	elif cue.id == &"act.rise":
+		_told_facing = 0.0
 	puppet.perform(cue, distance)
 	if cue.id == &"act.appear" or StageActions.get_move(cue.id) == StageActions.Move.ENTER:
 		puppet.set_gone(0.0)
@@ -388,7 +398,9 @@ func advance(delta: float) -> void:
 		if _move_time >= _move_seconds and not (_is_travelling and _goes_on):
 			puppet.stop_moving()
 			if _told_facing != 0.0:
-				turn_to(_told_facing)
+				var told := _told_facing
+				face(told)
+				_told_facing = told
 	_let_face_pass(delta)
 	puppet.fades.advance(delta)
 	puppet.advance(delta, position.x)

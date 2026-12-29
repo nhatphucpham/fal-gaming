@@ -167,7 +167,9 @@ func _turn_cast() -> void:
 
 ## How far aside of the stage's line someone is seen.
 func get_lane(actor: StageActor) -> float:
-	return _lanes.get(actor, 0.0) if lens.is_along() else 0.0
+	# At a table they stay by it, looking past each other.
+	const AT_TABLE: float = 0.7
+	return _lanes.get(actor, 0.0) * lerpf(1.0, AT_TABLE, actor.puppet.get_share_at_table()) if lens.is_along() else 0.0
 
 
 ## Stands between the camera and whom a close shot is about, or behind it.
@@ -176,6 +178,11 @@ func is_in_the_way(actor: StageActor) -> bool:
 		return false
 	var size := lens.get_size(actor.position.x)
 	return size <= 0.0 or (_kind != Kind.WIDE and not _cast.has(actor) and size > NEAREST_OTHER)
+
+
+## The same for a thing at `x`: a wide shot shows what is before them.
+func hides(x: float) -> bool:
+	return lens.is_along() and _kind != Kind.WIDE and _kind != Kind.PROP and lens.get_size(x) > NEAREST_OTHER
 
 
 # From the side, without a move or anything else a cue has added.

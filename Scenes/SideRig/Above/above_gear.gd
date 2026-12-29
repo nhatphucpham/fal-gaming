@@ -84,11 +84,17 @@ func has_furniture() -> bool:
 
 ## What it sits on; it is painted before the figure.
 func paint_seat() -> void:
+	if _s.seat != null:
+		return
 	match int(_s.v[SidePose.TABLE]):
 		SideProps.Table.TEA, SideProps.Table.BOARD:
 			_paint_table(Vector2(-15.0, 9.0), 9.0, 26.0, _SEAT, _WOOD)
 		SideProps.Table.BENCH:
-			_paint_table(Vector2(-32.0, 10.0), 10.0, 21.6, _BAMBOO, SideStoutTones.deepen(_BAMBOO, 0.3), 9)
+			paint_bench()
+
+
+func paint_bench(half: float = 10.0) -> void:
+	_paint_table(Vector2(-32.0, 10.0), half, 21.6, _BAMBOO, SideStoutTones.deepen(_BAMBOO, 0.3), 9)
 
 
 func get_table_depth() -> float:
@@ -102,16 +108,16 @@ func paint_table() -> void:
 			_paint_table(Vector2(32.0, 68.0), 15.0, 31.0, _TOP, _WOOD)
 			_paint_pot(Vector3(50.0, 31.0, -2.0), _CHINA)
 		SideProps.Table.BENCH:
-			if _s.v[SidePose.SET] > 1.02:
+			if _s.v[SidePose.SET] > 1.02 and _s.seat == null:
 				_paint_table(Vector2(26.0, 58.0), 12.0, 24.6, _TOP, _WOOD)
 				_paint_pot(Vector3(45.0, 24.6, -2.0), _CLAY)
 				if int(_s.v[SidePose.PROP]) != SideProps.Held.CUP:
 					_paint_cup(Vector3(33.0, 24.6, 4.0))
 		SideProps.Table.DESK:
-			_paint_table(Vector2(14.0, 60.0), 17.0, 38.0, _TOP, _WOOD)
+			_paint_board(17.0)
 			_paint_desk_top()
 		SideProps.Table.BOARD:
-			_paint_table(Vector2(14.0, 60.0), 23.0, 38.0, _TOP, _WOOD)
+			_paint_board(23.0)
 			if int(_s.v[SidePose.PROP]) == SideProps.Held.CUP:
 				_paint_pot(Vector3(46.0, 38.0, -2.0), _CHINA)
 			elif _s.v[SidePose.SET] > 1.02:
@@ -119,6 +125,13 @@ func paint_table() -> void:
 					_paint_dish(Vector3(dish[0], 38.0, dish[1]), dish[2], dish[3])
 		SideProps.Table.BRAZIER:
 			_paint_brazier()
+
+
+func _paint_board(half: float) -> void:
+	if _s.seat != null:
+		_s.seat.paint_table.call(_brush)
+	else:
+		_paint_table(Vector2(14.0, 60.0), half, 38.0, _TOP, _WOOD)
 
 
 # In the reference's units: x ahead, y up, z to the near side.
