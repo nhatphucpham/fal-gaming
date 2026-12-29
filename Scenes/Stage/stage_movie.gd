@@ -3,7 +3,8 @@ extends Control
 ## Movie Maker mode with this scene, it plays the script given on the
 ## command line once, filling the frame, and quits. With `--list-voices
 ## <file>` it instead writes the frame size and the voice requests of the
-## script as JSON and quits. `--oversampling <times>` (1 or 2) draws that
+## script as JSON and quits; with `--studio-voices` too, those of ElevenLabs
+## voices as they are, not their stand-ins. `--oversampling <times>` (1 or 2) draws that
 ## many times larger and shrinks, for smooth outlines. Voices come from the
 ## bundled lines and the voice cache only; nothing is fetched here.
 ## [codeblock]
@@ -11,6 +12,7 @@ extends Control
 ## [/codeblock]
 
 const LIST_FLAG: String = "--list-voices"
+const STUDIO_FLAG: String = "--studio-voices"
 const OVERSAMPLING_FLAG: String = "--oversampling"
 
 @onready var _voice: VoiceService = get_node("/root/Voice")
@@ -29,7 +31,7 @@ func _ready() -> void:
 		_give_up("Stage: cannot film %s" % arguments[0])
 		return
 	if arguments.size() >= 3 and arguments[1] == LIST_FLAG:
-		_write_list(screenplay, arguments[2])
+		_write_list(screenplay, arguments[2], arguments.has(STUDIO_FLAG))
 		get_tree().quit()
 		return
 	var times := StagePicture.SHARPNESS
@@ -64,7 +66,7 @@ func _film(screenplay: Screenplay, oversampling: float) -> void:
 	get_tree().quit()
 
 
-func _write_list(screenplay: Screenplay, path: String) -> void:
+func _write_list(screenplay: Screenplay, path: String, buys: bool) -> void:
 	var frame := screenplay.get_frame_size()
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
@@ -73,7 +75,7 @@ func _write_list(screenplay: Screenplay, path: String) -> void:
 	file.store_string(JSON.stringify({
 		"width": frame.x, "height": frame.y, "title": screenplay.title, "cache_dir": ProjectSettings.globalize_path(_voice.cache_dir),
 		"bundled_dir": ProjectSettings.globalize_path(VoiceService.BUNDLED_DIR), "sample_rate": _voice.sample_rate, "base_url": _voice.base_url,
-		"voices": ScreenplayCasting.list_requests(screenplay, _voice),
+		"voices": ScreenplayCasting.list_requests(screenplay, _voice, buys),
 	}))
 
 

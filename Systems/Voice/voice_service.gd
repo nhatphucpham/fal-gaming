@@ -34,12 +34,24 @@ const NO_WAIT_HEADER := "X-VieNeu-No-Wait: 1"
 ## longest wait whatever the header says.
 const BUSY_RETRY_DEFAULT := 2.0
 const BUSY_RETRY_MAX := 30.0
+## Lets a request use the ElevenLabs voices (the "-emotions" ones), which cost
+## credits. The key comes from this environment variable alone: it is never
+## saved, shown or logged, and no web build has it.
+const STUDIO_HEADER := "X-VieNeu-Studio: "
+const STUDIO_KEY_VARIABLE := "VIENEU_STUDIO_KEY"
+## The service has every such part read before it answers.
+const STUDIO_TIMEOUT := 180.0
+## Why an ElevenLabs line was not read. After any but the first nothing more
+## is bought until [method resume_buying]: asking again may cost again.
+const STUDIO_ERRORS: Array[String] = ["not_bought", "no_studio_key", "studio_unauthorized", "studio_limit", "studio_failed", "studio_off", "studio_lost", "cancelled"]
 
 @export var enabled := true
 @export var base_url := "https://tts.falevon.com"
 ## Sent as "Authorization: Bearer <key>". Never commit a key: set it in
 ## user://voice.cfg or the FALEMAG_TTS_KEY environment variable.
 var api_key := ""
+## See [constant STUDIO_KEY_VARIABLE].
+var studio_key := ""
 ## Server preset voice used when a line names none; empty = server default
 ## ([constant SERVER_DEFAULT_VOICE]).
 @export var default_voice := ""
@@ -65,6 +77,12 @@ var _retry_at_ms := 0
 var _online_since_ms := 0
 var _backoff := 0.0
 var _auth_failed := false
+## Why nothing more is bought, one of [constant STUDIO_ERRORS], and what the
+## service said about it.
+var _studio_problem := ""
+var _studio_message := ""
+## One ElevenLabs line at a time, so that a refusal stops all the others.
+var _is_buying := false
 var _cache_write_warned := false
 var _request_warned := false
 ## True while leaving the tree, so lines asked for during exit resolve at once.
@@ -102,16 +120,20 @@ func _exit_tree() -> void:
 				child.request_completed.disconnect(connection["callable"])
 			child.queue_free()
 	_active = 0
+	_is_buying = false
 	for line: VoiceLine in lines:
 		line._resolve(null, "disabled")
 
 
 ## Reads user://voice.cfg (section [voice]) and the FALEMAG_TTS_URL /
-## FALEMAG_TTS_KEY environment variables, which win. Clears a refused key and
+## FALEMAG_TTS_KEY environment variables, which win, and the key for the
+## ElevenLabs voices ([constant STUDIO_KEY_VARIABLE]). Clears a refused key and
 ## lets the next line try at once after an outage.
 func load_config(path := CONFIG_PATH) -> void:
 	_auth_failed = false
 	_retry_at_ms = 0
+	resume_buying()
+	studio_key = _space.sub(OS.get_environment(STUDIO_KEY_VARIABLE), "", true)
 	var cfg := ConfigFile.new()
 	if cfg.load(path) == OK:
 		enabled = _config_value(cfg, path, "enabled", enabled)
@@ -157,9 +179,65 @@ func is_online() -> bool:
 
 ## Returns a [VoiceLine] for [param text], spoken in [param style] (null is
 ## the default). It is already done when the line is cached, or when no voice
-## can be had right now. Inline tags in the text are sent as they are.
+## can be had right now. Inline tags in the text are sent as they are. A line
+## in an ElevenLabs voice is only looked for, never bought: "not_bought".
 func get_line(text: String, voice := "", style: VoiceStyle = null) -> VoiceLine:
 	return _request(text, voice, style, false)
+
+
+## The same for a line in an ElevenLabs voice, which costs credits: only after
+## the person said so. These come after all others, one at a time.
+func buy_line(text: String, voice := "", style: VoiceStyle = null) -> VoiceLine:
+	return _request(text, voice, style, true, true)
+
+
+## Lets lines be bought again after a refusal, when the person asks for it.
+func resume_buying() -> void:
+	_studio_problem = ""
+	_studio_message = ""
+
+
+## Drops the ElevenLabs lines not asked for yet; one on its way is kept when
+## it comes, for it is paid.
+func cancel_buying() -> void:
+	_studio_problem = "cancelled"
+	_fail_queue("cancelled", true)
+
+
+## Why no ElevenLabs line can be bought now; empty when one can.
+func get_studio_problem() -> String:
+	if studio_key == "":
+		return "no_studio_key"
+	return _studio_problem
+
+
+## What the service said when it refused to read an ElevenLabs line.
+func get_studio_message() -> String:
+	return _studio_message
+
+
+## How much of the month's ElevenLabs characters is used: {"characters",
+## "limit"}; empty when the service does not say. Costs nothing.
+func fetch_studio_usage() -> Dictionary[String, int]:
+	var usage: Dictionary[String, int] = {}
+	if _unavailable_reason() != "" or studio_key == "":
+		return usage
+	var http := HTTPRequest.new()
+	http.timeout = request_timeout
+	add_child(http)
+	if http.request(base_url.trim_suffix("/") + "/v1/elevenlabs/usage", _make_headers(true)) == OK:
+		var answer: Array = await http.request_completed
+		var said: Variant = JSON.parse_string((answer[3] as PackedByteArray).get_string_from_utf8()) if answer[1] == 200 else null
+		if said is Dictionary and said.get("characters") is float and said.get("limit") is float:
+			usage = {"characters": int(said["characters"]), "limit": int(said["limit"])}
+	http.queue_free()
+	return usage
+
+
+## Whether a line is bundled or cached.
+func is_kept(text: String, voice := "", style: VoiceStyle = null) -> bool:
+	var key := cache_key(text, voice, style)
+	return ResourceLoader.exists("%s/%s.wav" % [BUNDLED_DIR, key]) or FileAccess.file_exists("%s/%s.wav" % [cache_dir, key])
 
 
 ## The audio of a line that is bundled or cached; null for any other, which is
@@ -236,7 +314,8 @@ func clear_cache() -> void:
 
 # --- requests ---------------------------------------------------------------
 
-func _request(text: String, voice: String, style: VoiceStyle, background: bool) -> VoiceLine:
+func _request(text: String, voice: String, style: VoiceStyle, background: bool,
+		buys := false) -> VoiceLine:
 	var line := VoiceLine.new()
 	line.text = normalize(text)
 	line.voice = voice if voice != "" else default_voice
@@ -251,13 +330,17 @@ func _request(text: String, voice: String, style: VoiceStyle, background: bool) 
 	if cached != null:
 		line._resolve(cached, "")
 		return line
+	line.is_studio = VoiceTags.is_studio_line(line.text, line.voice)
+	if line.is_studio and not buys:
+		line._resolve(null, "not_bought")
+		return line
 	if _pending.has(line.key):
 		var existing: VoiceLine = _pending[line.key]
 		if not background and existing.prefetch:
 			_promote(existing)
 			_pump()
 		return existing
-	var reason := _unavailable_reason()
+	var reason := _find_reason(line)
 	if reason != "":
 		line._resolve(null, reason)
 		return line
@@ -301,14 +384,22 @@ func _unavailable_reason() -> String:
 	return ""
 
 
+## Why [param line] cannot be asked for now; an ElevenLabs line has more
+## reasons than the others.
+func _find_reason(line: VoiceLine) -> String:
+	var reason := _unavailable_reason()
+	return get_studio_problem() if reason == "" and line.is_studio else reason
+
+
 ## Starts queued lines while slots are free, skipping prefetches that wait out
-## a 429. Rescans from the front after each start: a failed start may change
+## a 429 and ElevenLabs lines while one is being read. Rescans from the front
+## after each start: a failed start may change
 ## the queue.
 func _pump() -> void:
 	var index := 0
 	while _active < max_parallel and index < _queue.size():
 		var line := _queue[index]
-		if line._busy_wait:
+		if line._busy_wait or (line.is_studio and _is_buying):
 			index += 1
 			continue
 		_queue.remove_at(index)
@@ -318,18 +409,18 @@ func _pump() -> void:
 
 func _start(line: VoiceLine) -> void:
 	var http := HTTPRequest.new()
-	http.timeout = request_timeout
+	http.timeout = STUDIO_TIMEOUT if line.is_studio else request_timeout
 	# A threaded request reads a blocking socket, and cancelling it (timeout,
 	# shutdown) waits on the main thread until the server closes. Polled
 	# requests never block a frame.
 	http.use_threads = false
 	add_child(http)
 	_active += 1
+	_is_buying = _is_buying or line.is_studio
 	var started_ms := Time.get_ticks_msec()
 	var is_no_wait := line.prefetch
 	http.request_completed.connect(_on_completed.bind(http, line, started_ms, is_no_wait))
-	var headers := PackedStringArray(["Content-Type: application/json",
-			"Authorization: Bearer " + api_key])
+	var headers := _make_headers(line.is_studio)
 	if is_no_wait:
 		headers.append(NO_WAIT_HEADER)
 	var err := http.request(base_url.trim_suffix("/") + "/v1/audio/speech", headers,
@@ -340,6 +431,14 @@ func _start(line: VoiceLine) -> void:
 			push_warning("Voice: cannot start a request to %s: error %d" % [base_url, err])
 		_on_completed(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(),
 				PackedByteArray(), http, line, started_ms, is_no_wait)
+
+
+## The studio key goes only where it is needed.
+func _make_headers(is_studio: bool) -> PackedStringArray:
+	var headers := PackedStringArray(["Content-Type: application/json", "Authorization: Bearer " + api_key])
+	if is_studio:
+		headers.append(STUDIO_HEADER + studio_key)
+	return headers
 
 
 ## The JSON body of the request for [param line]: style fields only when not
@@ -365,7 +464,11 @@ func _on_completed(result: int, code: int, headers: PackedStringArray,
 	http.queue_free()
 	_active -= 1
 	_pending.erase(line.key)
-	if result == HTTPRequest.RESULT_TIMEOUT:
+	if line.is_studio:
+		_is_buying = false
+	if line.is_studio and _is_studio_refusal(result, code):
+		_stop_buying(result, code, body, line)
+	elif result == HTTPRequest.RESULT_TIMEOUT:
 		# A long line or a busy server is slow, not gone: fail this line only.
 		line._resolve(null, "timeout")
 	elif result != HTTPRequest.RESULT_SUCCESS or code == 502 or code == 503 or code == 504:
@@ -374,6 +477,33 @@ func _on_completed(result: int, code: int, headers: PackedStringArray,
 	else:
 		_on_answered(code, headers, body, line, is_no_wait)
 	_pump()
+
+
+## Whether an ElevenLabs line failed in a way that the next would too, or that
+## may have cost credits. A wrong name (400) or a busy service (429) is not one.
+static func _is_studio_refusal(result: int, code: int) -> bool:
+	return result != HTTPRequest.RESULT_SUCCESS or not code in [200, 400, 429]
+
+
+## Nothing is asked for again by itself. The other voices go on: what is
+## wrong here need not be wrong for them.
+func _stop_buying(result: int, code: int, body: PackedByteArray, line: VoiceLine) -> void:
+	_studio_problem = "studio_failed"
+	if result != HTTPRequest.RESULT_SUCCESS or code == 504:
+		_studio_problem = "studio_lost"
+	elif code == 401 or code == 403:
+		_studio_problem = "studio_unauthorized"
+	elif code == 402:
+		_studio_problem = "studio_limit"
+	elif code == 503:
+		_studio_problem = "studio_off"
+	var said: Variant = JSON.parse_string(body.get_string_from_utf8()) if not body.is_empty() else null
+	if said is Dictionary and said.get("error") is Dictionary:
+		_studio_message = str(said["error"].get("message", "")).left(300)
+	push_warning("Voice: no more ElevenLabs lines are bought: %s (HTTP %d)" % [_studio_problem, code])
+	var problem := _studio_problem
+	_fail_queue(problem, true)
+	line._resolve(null, problem)
 
 
 ## Any answer other than 502/503/504, even an error, proves the service is
@@ -385,7 +515,7 @@ func _on_answered(code: int, headers: PackedStringArray, body: PackedByteArray,
 	var is_busy := code == 429 and is_no_wait
 	# A busy line is put back only while voice is still available: a 401, a
 	# cleared key or enabled = false since the request began ends it here.
-	var busy_reason := _unavailable_reason() if is_busy else ""
+	var busy_reason := _find_reason(line) if is_busy else ""
 	if busy_reason != "":
 		line._resolve(null, busy_reason)
 	elif not (is_busy and _requeue_busy(line, headers)):
@@ -420,7 +550,7 @@ func _end_busy_wait(line: VoiceLine) -> void:
 	if not line._busy_wait:
 		return
 	line._busy_wait = false
-	var reason := _unavailable_reason()
+	var reason := _find_reason(line)
 	if reason != "":
 		_queue.erase(line)
 		if _pending.get(line.key) == line:
@@ -510,9 +640,9 @@ func _emit_online_changed(online: bool) -> void:
 	online_changed.emit(online)
 
 
-func _fail_queue(reason: String) -> void:
-	var dropped := _queue.duplicate()
-	_queue.clear()
+func _fail_queue(reason: String, is_studio_only := false) -> void:
+	var dropped := _queue.filter(func(line: VoiceLine) -> bool: return line.is_studio or not is_studio_only)
+	_queue = _queue.filter(func(line: VoiceLine) -> bool: return not line in dropped)
 	for line: VoiceLine in dropped:
 		_pending.erase(line.key)
 		line._resolve(null, reason)

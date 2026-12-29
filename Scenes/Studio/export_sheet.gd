@@ -2,7 +2,8 @@ class_name ExportSheet
 extends StudioSheet
 ## The page that turns the open screenplay into a video file: how sharp and smooth,
 ## then the filming with its picture and progress, then the film to open,
-## save or share. The work is FilmExport's.
+## save or share. The work is FilmExport's. Lines in ElevenLabs voices cost
+## credits: here, and nowhere else in the studio, the person has them bought.
 ## [codeblock]
 ## add_child(ExportSheet.new(screenplay))
 ## [/codeblock]
@@ -18,10 +19,18 @@ const FIRST_GUESS_SHARE: float = 0.04
 var film: FilmExport
 var short_side: int = DEFAULT_SHORT_SIDE
 var fps: int = FilmExport.FPS
+## The film gets its ElevenLabs voices instead of their stand-ins.
+var buys_voices: bool = false
+## Some were asked for here, so the studio's own film may have them too.
+var has_bought: bool = false
 
 var _screenplay: Screenplay
 var _voices: Dictionary[ScreenplayCue, AudioStream] = {}
 var _started_msec: int = 0
+## The ElevenLabs lines still to be bought, and how much of the month is used.
+var _unbought: Array[VoiceRequest] = []
+var _usage: Dictionary[String, int] = {}
+var _is_choosing: bool = false
 var _status: Label
 var _bar: ProgressBar
 
@@ -38,16 +47,26 @@ func _ready() -> void:
 		_show_words("STUDIO_EXPORT_NONE")
 		return
 	_show_choices()
+	var service := _find_service()
+	if not _unbought.is_empty() and service.get_studio_problem() != "no_studio_key":
+		_usage = await service.fetch_studio_usage()
+		if is_inside_tree() and _is_choosing:
+			_show_choices()
+
+
+func _exit_tree() -> void:
+	_stop_buying()
 
 
 # --- The page, step by step ---
 
 func _show_choices() -> void:
 	_empty_page()
+	_is_choosing = true
 	var chips: Array[Control] = []
 	for side: int in SHORT_SIDES:
 		if side <= MAX_WEB_SIDE or not OS.has_feature("web"):
-			chips.append(StudioKit.make_chip(tr(SHORT_SIDES[side]), side == short_side, _choose.bind(side, fps), 0.0))
+			chips.append(StudioKit.make_chip(tr(SHORT_SIDES[side]), side == short_side, _choose.bind(side, fps, buys_voices), 0.0))
 	body.add_child(StudioKit.make_label("STUDIO_EXPORT_QUALITY"))
 	var sides := StudioKit.make_flow()
 	for chip: Control in chips:
@@ -56,13 +75,14 @@ func _show_choices() -> void:
 	if not OS.has_feature("web"):
 		var rates: Array[Control] = []
 		for rate: int in FilmExport.RATES:
-			rates.append(StudioKit.make_chip(tr("STUDIO_EXPORT_RATE_FORMAT") % rate, rate == fps, _choose.bind(short_side, rate), 0.0))
+			rates.append(StudioKit.make_chip(tr("STUDIO_EXPORT_RATE_FORMAT") % rate, rate == fps, _choose.bind(short_side, rate, buys_voices), 0.0))
 		body.add_child(StudioKit.make_label("STUDIO_EXPORT_SMOOTHNESS"))
 		body.add_child(StudioKit.make_row(rates))
 	var size_px := FilmExport.get_film_size(_screenplay, short_side)
 	body.add_child(StudioKit.make_label(tr("STUDIO_EXPORT_ABOUT_FORMAT") % [size_px.x, size_px.y, fps], &"DimLabel", true))
 	if short_side > DEFAULT_SHORT_SIDE or fps > FilmExport.FPS:
 		body.add_child(StudioKit.make_label(tr("STUDIO_EXPORT_SLOWER"), &"DimLabel", true))
+	_add_voice_choice()
 	body.add_child(StudioKit.make_label("STUDIO_EXPORT_STAY_WEB" if OS.has_feature("web") else "STUDIO_EXPORT_STAY"))
 	var button := StudioKit.make_icon_text_button(&"film", "STUDIO_EXPORT_START", start)
 	button.theme_type_variation = &"PrimaryButton"
@@ -70,9 +90,34 @@ func _show_choices() -> void:
 	foot.add_child(button)
 
 
-func _choose(side: int, rate: int) -> void:
+# Only for a film with ElevenLabs lines nobody has bought yet.
+func _add_voice_choice() -> void:
+	var service := _find_service()
+	_unbought = []
+	if service != null:
+		_unbought = ScreenplayCasting.list_unbought(_screenplay, service)
+	if _unbought.is_empty():
+		return
+	body.add_child(StudioKit.make_label("STUDIO_ELEVENLABS"))
+	if service.get_studio_problem() == "no_studio_key":
+		buys_voices = false
+		body.add_child(StudioKit.make_label(tr("STUDIO_ELEVENLABS_NO_KEY"), &"DimLabel", true))
+		return
+	body.add_child(StudioKit.make_row([
+		StudioKit.make_chip(tr("STUDIO_ELEVENLABS_DRAFT"), not buys_voices, _choose.bind(short_side, fps, false), 0.0),
+		StudioKit.make_chip(tr("STUDIO_ELEVENLABS_BUY"), buys_voices, _choose.bind(short_side, fps, true), 0.0),
+	]))
+	var count := ScreenplayCasting.count_characters(_unbought)
+	body.add_child(StudioKit.make_label(tr("STUDIO_ELEVENLABS_COST_FORMAT") % [_unbought.size(), count], &"DimLabel", true))
+	if not _usage.is_empty():
+		var is_too_much: bool = _usage["characters"] + count > _usage["limit"]
+		body.add_child(StudioKit.make_label(tr("STUDIO_ELEVENLABS_USED_FORMAT") % [_usage["characters"], _usage["limit"]], &"ProblemLabel" if is_too_much else &"DimLabel", true))
+
+
+func _choose(side: int, rate: int, buys: bool) -> void:
 	short_side = side
 	fps = rate
+	buys_voices = buys
 	_show_choices()
 
 
@@ -80,11 +125,15 @@ func _choose(side: int, rate: int) -> void:
 func start() -> void:
 	_show_filming()
 	var begun := film
-	var service: VoiceService = get_node_or_null(^"/root/Voice")
+	var service := _find_service()
 	if service != null:
-		_voices = await ScreenplayCasting.gather(_screenplay, service, _on_voices_progressed)
+		has_bought = has_bought or buys_voices
+		_voices = await ScreenplayCasting.gather(_screenplay, service, _on_voices_progressed, buys_voices)
 	# The person may have left, given up or begun again meanwhile.
 	if not is_inside_tree() or film == null or film != begun:
+		return
+	if buys_voices and not ScreenplayCasting.list_unbought(_screenplay, service).is_empty():
+		_show_unbought(SettingsSheet.describe_studio_problem(service))
 		return
 	_started_msec = Time.get_ticks_msec()
 	var picture := body.get_child(0) as TextureRect
@@ -153,8 +202,18 @@ func _show_failed(reason: String) -> void:
 	foot.add_child(StudioKit.make_button("STUDIO_EXPORT_AGAIN", _show_choices))
 
 
+# Not filmed with voices missing. What is bought by now is kept, and only the
+# person may have the rest asked for again.
+func _show_unbought(reason: String) -> void:
+	_drop_film()
+	_show_words("STUDIO_ELEVENLABS_STOPPED")
+	body.add_child(StudioKit.make_label(reason, &"DimLabel", true))
+	foot.add_child(StudioKit.make_button("STUDIO_EXPORT_AGAIN", _show_choices))
+
+
 func _give_up() -> void:
 	_drop_film()
+	_stop_buying()
 	_show_choices()
 
 
@@ -163,7 +222,18 @@ func _show_words(text: String) -> void:
 	body.add_child(StudioKit.make_label(text, &"Label"))
 
 
+func _stop_buying() -> void:
+	var service := _find_service()
+	if service != null and has_bought:
+		service.cancel_buying()
+
+
+func _find_service() -> VoiceService:
+	return get_node_or_null(^"/root/Voice")
+
+
 func _empty_page() -> void:
+	_is_choosing = false
 	StudioKit.empty(body)
 	StudioKit.empty(foot)
 

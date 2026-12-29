@@ -15,10 +15,13 @@ var key := ""
 var stream: AudioStreamWAV
 var done := false
 ## Empty on success; otherwise "offline", "timeout", "disabled", "no_key",
-## "unauthorized", "empty" or "http_<code>" (see Docs/systems/voice.md).
+## "unauthorized", "empty", "http_<code>" or, of an ElevenLabs line, one of
+## [constant VoiceService.STUDIO_ERRORS] (see Docs/systems/voice.md).
 var error := ""
 ## True while the line only waits in the background prefetch queue.
 var prefetch := false
+## Read by an ElevenLabs voice, which costs credits.
+var is_studio := false
 ## Times a prefetch was answered "busy" (429) and put back in the queue.
 var busy_retries := 0
 ## True while a prefetch put back after a 429 waits out its Retry-After.

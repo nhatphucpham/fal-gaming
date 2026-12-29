@@ -682,7 +682,11 @@ func _open_export() -> void:
 		# Not while the stage here is still at work.
 		_settle()
 		# Read anew: the stage here goes on planning its own as voices come.
-		_lay_over(ExportSheet.new(ScreenplayParser.parse(source)))
+		var sheet := ExportSheet.new(ScreenplayParser.parse(source))
+		sheet.closed.connect(func() -> void:
+			if sheet.has_bought:
+				_open_source(source))
+		_lay_over(sheet)
 
 
 func _lay_over(sheet: StudioSheet) -> void:

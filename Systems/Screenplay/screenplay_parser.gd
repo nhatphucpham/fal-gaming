@@ -206,6 +206,7 @@ func _read_speech(actor_name: String, rest: String) -> void:
 	_read_manner(cue, bracket_of(rest.left(colon)), tones)
 	cue.text = rest.substr(colon + 1).strip_edges()
 	cue.voice_style = ScreenplayVoices.make_style(cue.mood_id, tones)
+	cue.voice_tones = ",".join(tones)
 	if cue.text == "":
 		_problem("%s chưa có lời thoại." % actor_name)
 		return
@@ -683,6 +684,7 @@ func _read_narration(text: String, options: String) -> void:
 	var tones: Array[StringName] = []
 	_read_manner(cue, options, tones)
 	cue.voice_style = ScreenplayVoices.make_style(cue.mood_id, tones)
+	cue.voice_tones = ",".join(tones)
 	cue.text = text
 	_add(cue)
 

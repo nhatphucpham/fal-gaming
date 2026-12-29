@@ -52,6 +52,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   its voice before the first scene and after the last, in the studio and in the
   exported film. They are chosen on the film's page too. The first two are for
   "Người Nhà Thứ Mười", chapter 1. Not in the web and Android versions.
+- Five voices of ElevenLabs, which act: "Thảo Vy-emotions" (a woman of 25, southern),
+  "Thu Hà-emotions" (a woman of 48, northern), "Bà Thơm-emotions" (an old woman,
+  northern), "Gia Huy-emotions" (a man of 32, northern) and "Ông Tư-emotions"
+  (an old man, southern). They whisper, cry or shout as the line's mood says.
+  They cost credits, so other voices read their lines until the words are final:
+  then choose "Đọc thật" in "Xuất phim", which says how many characters it takes
+  and how many the month has left. A line read once is kept. This needs the
+  environment variable `VIENEU_STUDIO_KEY` on the computer.
 - The library has a tab "Đồ vật" with every prop, which were at the end of
   "Hiệu ứng" before: those you added first, then what can be carried, then
   what stands in a place. "Thêm đồ vật" on top takes a prop from a file and

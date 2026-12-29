@@ -21,7 +21,7 @@ const BUSY_ERRORS: Array[String] = ["timeout", "http_429", "http_500"]
 var _service: VoiceService
 ## Lines that sound the same share a key, and with it a voice.
 var _keys: Dictionary[ScreenplayCue, String] = {}
-var _cues: Dictionary[String, ScreenplayCue] = {}
+var _requests: Dictionary[String, VoiceRequest] = {}
 var _states: Dictionary[String, State] = {}
 var _streams: Dictionary[String, AudioStream] = {}
 ## Still to be asked for, in the order of the script.
@@ -40,17 +40,18 @@ func follow(play: Screenplay, service: VoiceService) -> void:
 	clear()
 	_service = service
 	for cue: ScreenplayCue in play.get_spoken_cues():
-		var key := service.cache_key(cue.text, cue.voice, cue.voice_style) if service != null else ""
+		var request := ScreenplayCasting.pick_request(cue, service) if service != null else null
+		var key := service.cache_key(request.text, request.voice, request.style) if service != null else ""
 		_keys[cue] = key
-		if _cues.has(key):
+		if _requests.has(key):
 			continue
-		_cues[key] = cue
+		_requests[key] = request
 		_states[key] = State.SILENT
 		if service == null:
 			continue
 		var stream: AudioStream = before.get(key)
 		if stream == null and not missing.has(key):
-			stream = service.get_kept_line(cue.text, cue.voice, cue.voice_style)
+			stream = service.get_kept_line(request.text, request.voice, request.style)
 		if stream != null:
 			_streams[key] = stream
 			_states[key] = State.READY
@@ -65,7 +66,7 @@ func follow(play: Screenplay, service: VoiceService) -> void:
 ## No film: nothing more is asked for.
 func clear() -> void:
 	_keys.clear()
-	_cues.clear()
+	_requests.clear()
 	_states = {}
 	_streams = {}
 	_queue.clear()
@@ -101,8 +102,8 @@ func is_making() -> bool:
 func _ask() -> void:
 	while not _queue.is_empty() and _asked.size() < maxi(1, _service.max_parallel):
 		var key: String = _queue.pop_front()
-		var cue := _cues[key]
-		var line := _service.get_line(cue.text, cue.voice, cue.voice_style)
+		var request := _requests[key]
+		var line := _service.get_line(request.text, request.voice, request.style)
 		if line.done:
 			_settle(key, line)
 			continue
