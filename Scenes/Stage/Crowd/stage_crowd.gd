@@ -155,6 +155,18 @@ func advance(time: float) -> void:
 			walker.show_at(time)
 
 
+## Films everyone as they are now, until the clock says `until_msec`, one
+## frame at least; returns whether nothing is left to film.
+func film_shown(until_msec: float) -> bool:
+	for troop: Troop in _troops:
+		for walker: CrowdWalker in troop.walkers:
+			while not walker.is_filmed():
+				walker.film_next()
+				if Time.get_ticks_msec() >= until_msec:
+					return false
+	return true
+
+
 ## The air between the eye and each lane under `light`; a plain ground, to
 ## cut figures out of, `has_air` not.
 func show_light(light: StageLight, has_air: bool) -> void:

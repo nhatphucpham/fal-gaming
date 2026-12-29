@@ -115,10 +115,11 @@ func show_place(x: float) -> void:
 ## `line`: the step's own line; `number` is its place from 0.
 func show_step(source: String, number: int) -> void:
 	var line := source.split("\n")[number]
+	if _key == _make_step_key(number, line):
+		return
 	var draft := ScreenplayDraft.new(source)
 	var cue := draft.get_cue(number)
-	if not _begin(tr(StepForm.TITLES[cue.kind]), _make_step_key(number, line)):
-		return
+	_begin(tr(StepForm.TITLES[cue.kind]), _make_step_key(number, line))
 	var is_action := cue.kind == ScreenplayCue.ACT and draft.play.cast.has(cue.actor)
 	_actor_rows.visible = false
 	_add_step_fields(cue, number, line, draft.play.cast, not is_action)

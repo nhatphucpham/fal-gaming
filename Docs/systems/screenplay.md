@@ -17,7 +17,10 @@ knows words and voices, not pictures: the performance is
   `ScreenplayCasting` gathers the spoken lines from the `Voice` service;
   `ScreenplayShelf` lists, reads and saves scripts; `ScreenplayWriter` turns a
   cue or a character back into its line, and `ScreenplayDraft` changes a script
-  by scenes and steps.
+  by scenes and steps. `ScreenplayLineMemory` keeps what lines were read as,
+  under one cast and vocabulary, since the studio reads the whole script again at
+  every change: a line that is one cue is not read twice, except while somebody
+  rides, when it depends on the lines before.
 - Pages: `Scenes/Studio/` (see [Studio](studio.md)). `ScreenplayBuilder`
   writes a script by choosing, `StepForm`, `ActorForm` and `FilmForm` are its forms,
   `ChoiceSheet` one choice, `ScreenplayEditor` the keyboard.
@@ -136,7 +139,8 @@ hides the sample of the same name.
 - An action, effect, place, weather or mood: the phrase and an id in
   `vocabulary.tres`, and what it looks like in the stage's table
   (see [Stage](stage.md)). `Tests/screenplay_test.gd` fails when an id has
-  nothing behind it.
+  nothing behind it. Whatever makes a line depend on lines before it, other
+  than the cast, must keep it out of the memory (`ScreenplayParser._recall_line`).
 - A new action also goes into a group of `StudioChoices.ACTION_GROUPS`, an
   effect into one of `EFFECT_GROUPS`, so that the form offers it (`Tests/screenplay_draft_test.gd` fails until it does).
 - A command: an id in `commands` and a handler in `ScreenplayParser._commands`.

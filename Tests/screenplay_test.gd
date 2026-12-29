@@ -18,7 +18,9 @@ var _failures: int = 0
 func _initialize() -> void:
 	await process_frame
 	_test_parser()
+	_test_memory()
 	_test_jump()
+	_test_unseen()
 	_test_problems()
 	_test_timeline()
 	_test_pace()
@@ -38,6 +40,73 @@ func _initialize() -> void:
 	await _test_studio()
 	print("screenplay_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
 	quit(1 if _failures > 0 else 0)
+
+
+# A line read before is not read again, and must say the same, also among
+# other lines than then.
+func _test_memory() -> void:
+	const RIDERS: String = "Nhân vật Lan: nữ, kiếm\nNhân vật Hùng: nam, thương\nNhân vật Ngựa: con ngựa\nCảnh: đồng cỏ, ngày\nLan vái chào\n%sLan chém Hùng\nLan vái chào\nHùng: Hay lắm!\n"
+	var texts: Array[String] = [RIDERS % "", RIDERS % "Lan cưỡi Ngựa\n", RIDERS % ""]
+	for path: String in DirAccess.get_files_at("res://Screenplays"):
+		if path.ends_with(".txt"):
+			var text := FileAccess.get_file_as_string("res://Screenplays/" + path)
+			texts.append(text)
+			var lines := text.split("\n")
+			lines.reverse()
+			texts.append("\n".join(lines))
+	for text: String in texts:
+		var recalled := ScreenplayParser.parse(text)
+		var again := ScreenplayParser.parse(text)
+		ScreenplayLineMemory.forget()
+		var fresh := ScreenplayParser.parse(text)
+		var told := _tell_cues(fresh)
+		_check(_tell_cues(recalled) == told and _tell_cues(again) == told and again.problems == fresh.problems, "remembered lines say the same: %s" % text.left(60))
+	# A new word makes another line of the same letters.
+	var asked := CAST + "Đạo cụ: quả thử nghiệm ở Lan\n"
+	var words := ScreenplayVocabulary.load_default()
+	_check(not ScreenplayParser.parse(asked).is_valid(), "nobody knows this prop")
+	words.add_prop(&"prop.lute", ["quả thử nghiệm"])
+	_check(ScreenplayParser.parse(asked).is_valid(), "now it is known")
+	words.props.erase("quả thử nghiệm")
+	words.revision += 1
+	words._indices.clear()
+	_check(not ScreenplayParser.parse(asked).is_valid(), "and forgotten")
+
+
+func _tell_cues(play: Screenplay) -> Array[String]:
+	var told: Array[String] = []
+	for cue: ScreenplayCue in play.cues:
+		var fields: Array = []
+		for property: Dictionary in cue.get_property_list():
+			if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				var value: Variant = cue.get(property["name"])
+				fields.append("%s=%s" % [property["name"], value.key_text() if value is VoiceStyle else value])
+		told.append(",".join(fields))
+	return told
+
+
+# On its way to a moment the stage paints nobody, and it is there only once
+# the people of the street can be painted at once.
+func _test_unseen() -> void:
+	var stage := StageView.new()
+	var picture := StagePicture.new(stage)
+	picture.size = Vector2(360, 640)
+	root.add_child(picture)
+	stage.open(ScreenplayParser.parse(CAST + "Đám đông: 6 người đi lại\nLan vái chào\nHùng cười\nChờ 3 giây\n"))
+	picture.hold(true)
+	_check(not stage._troupe.visible and not stage._crowd.rows[0].visible and stage.visible, "a picture that is held paints nobody")
+	stage.start_seek(2.0)
+	var turns := 0
+	while not stage.go_on_seeking(1.0) and turns < 2000:
+		turns += 1
+	var walkers: Array[Node] = []
+	for row: Node2D in stage._crowd.rows:
+		walkers.append_array(row.get_children())
+	_check(absf(stage.time - 2.0) < 0.01 and walkers.size() == 6, "it arrives: %s, %d in the street" % [stage.time, walkers.size()])
+	_check(walkers.all(func(walker: CrowdWalker) -> bool: return walker.is_filmed()), "with everyone filmed")
+	picture.hold(false)
+	_check(stage._troupe.visible and stage._crowd.rows[0].visible, "and paints them again")
+	picture.queue_free()
 
 
 # A jump leaves out most of the way, and must end as if it had not.

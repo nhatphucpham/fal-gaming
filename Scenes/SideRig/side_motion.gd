@@ -329,6 +329,9 @@ func _tick(moved: float, count: int = 1) -> void:
 	_going = move_toward(_going, float(gait != Gait.NONE), delta / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	if carried != null:
+		if _unsolved != null and carried.is_about_to_fall(shown, clip_id):
+			# It remembers how it was held.
+			_solve()
 		carried.lay(shown, clip_id, gait == Gait.NONE and is_acting(), delta)
 		if count == 1:
 			carried.swing(frame, _seen_travel, delta)
@@ -345,9 +348,6 @@ func _tick(moved: float, count: int = 1) -> void:
 	_shown_approach = approach
 	if count > 1:
 		_unsolved = shown
-		if carried != null:
-			# It remembers how it was held.
-			_solve()
 		strands.clock += delta
 		_steps += count
 		_play_fx(delta)

@@ -64,6 +64,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - The glow round the sun and the moon is smooth, without rings.
 - Films made with `Tools/render_screenplay.py` have the right colours in players
   that take every HD film to be BT.709.
+- Studio: after a change, or a jump to another moment, the picture is there
+  three to four times as fast, and the app no longer stands still for up to
+  half a second just before. Dragging along the ruler is as much smoother.
 - Films: a scholar with a sword ("kiếm khách") stands lower on guard and draws
   into the cut, level and straight from the scabbard, with one hand round the
   waist. His sword is longer, his free hand stays closed and his critical

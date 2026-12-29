@@ -28,6 +28,11 @@ func open_scene() -> void:
 	_horses.clear()
 
 
+## Nobody has got on a horse or down in this scene.
+func is_empty() -> bool:
+	return _now.is_empty() and _horses.is_empty()
+
+
 ## As it is now; null for nobody.
 func get_actor(actor_name: String) -> ScreenplayActor:
 	return _now.get(actor_name, _cast.get(actor_name))
