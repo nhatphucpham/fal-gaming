@@ -11,8 +11,6 @@ extends RefCounted
 
 ## The joints a hand's goal decides.
 const ARM: Array[int] = [SideRig.EL, SideRig.WR, SideRig.HA, SideRig.FI]
-## Half of a box's top, across and along.
-const BOX_HALF := Vector2(12.4, 8.4)
 
 
 class Hand:
@@ -415,6 +413,14 @@ static func _see(project: Callable, point: Vector3) -> Vector2:
 	return project.call(Vector2(point.x, point.y), point.z)
 
 
+## Whether it hides what is at that point from who looks down on it.
+func is_over(point: Vector3, view: Vector3) -> bool:
+	if hold.shape != SideHold.Shape.BOX:
+		return get_depth(point, view) <= 0.0
+	var off := point - origin
+	return Vector3(off.x, -off.y, off.z).dot(out) * signf(out.dot(view)) <= 0.0
+
+
 ## How far a point is towards us from the thing itself, not from its middle.
 func get_depth(point: Vector3, view: Vector3) -> float:
 	var off := point - origin - _step(Vector3(hold.pivot.x, hold.pivot.y, 0.0))
@@ -424,7 +430,7 @@ func get_depth(point: Vector3, view: Vector3) -> float:
 			off -= right * off.dot(right)
 		SideHold.Shape.BOX:
 			# What comes out from under it is before its sides.
-			var is_beside := absf(off.dot(right)) > BOX_HALF.x or absf(off.dot(up)) > BOX_HALF.y
+			var is_beside := absf(off.dot(right)) > hold.half.x or absf(off.dot(up)) > hold.half.y
 			return absf(off.dot(out)) if is_beside else off.dot(out)
 		SideHold.Shape.PLATE:
 			return off.dot(out) * (1.0 if out.dot(view) >= 0.0 else -1.0)

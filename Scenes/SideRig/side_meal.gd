@@ -6,10 +6,10 @@ extends RefCounted
 ## SideMeal.paint(brush, subject)
 ## [/codeblock]
 
-const _CHINA := Color("eaf6f0")
+const CHINA := Color("eaf6f0")
 const _CHINA_DARK := Color("a9cfc4")
-const _BLUE := Color("4c8fb4")
-const _RICE := Color("fffaf0")
+const BLUE := Color("4c8fb4")
+const RICE := Color("fffaf0")
 const _RICE_DARK := Color("d9cdb8")
 const _BAMBOO := Color("c98d4e")
 const _LINE: float = 2.2
@@ -41,8 +41,8 @@ static func paint_dishes(brush: SideBrush, size: float, up: float, see: Callable
 		var rim := middle - Vector2(0.0, HIGH * big)
 		var heap := PackedVector2Array([rim + Vector2(-radius * 0.86, 0.0), rim + Vector2(-radius * 0.45, -2.6 * big), rim + Vector2(radius * 0.1, -3.4 * big), rim + Vector2(radius * 0.55, -2.2 * big), rim + Vector2(radius * 0.86, 0.0)])
 		brush.draw(ShapeCanvas.smooth(heap, 6), DISHES[index][3], _LINE)
-		brush.draw(ShapeCanvas.smooth(PackedVector2Array([rim + Vector2(-radius, 0.0), rim + Vector2(radius, 0.0), middle + Vector2(radius * 0.5, 0.0), middle + Vector2(-radius * 0.5, 0.0)]), 1), _CHINA, _LINE)
-		brush.trim(PackedVector2Array([rim + Vector2(-radius * 0.8, 1.1 * big), rim + Vector2(radius * 0.8, 1.1 * big)]), _BLUE, 0.7)
+		brush.draw(ShapeCanvas.smooth(PackedVector2Array([rim + Vector2(-radius, 0.0), rim + Vector2(radius, 0.0), middle + Vector2(radius * 0.5, 0.0), middle + Vector2(-radius * 0.5, 0.0)]), 1), CHINA, _LINE)
+		brush.trim(PackedVector2Array([rim + Vector2(-radius * 0.8, 1.1 * big), rim + Vector2(radius * 0.8, 1.1 * big)]), BLUE, 0.7)
 
 
 ## The bowl and the chopsticks, whose tips are in it.
@@ -67,16 +67,16 @@ static func _get_bowl(s: SideSubject) -> Transform2D:
 ## paints what is behind its near rim, over the rice.
 static func paint_rice(brush: SideBrush, place: Transform2D, paint_inside := Callable()) -> void:
 	const BOWL_LINE: float = 1.7
-	brush.draw(place * ShapeCanvas.smooth([Vector2(-4.4, -2.2), Vector2(-2.8, -4.6), Vector2(0.4, -5.4), Vector2(3.2, -4.4), Vector2(4.4, -2.2)], 8), _RICE, BOWL_LINE)
+	brush.draw(place * ShapeCanvas.smooth([Vector2(-4.4, -2.2), Vector2(-2.8, -4.6), Vector2(0.4, -5.4), Vector2(3.2, -4.4), Vector2(4.4, -2.2)], 8), RICE, BOWL_LINE)
 	brush.trim(place * PackedVector2Array([Vector2(-1.6, -3.6), Vector2(-0.6, -3.9)]), _RICE_DARK, 0.7)
 	brush.trim(place * PackedVector2Array([Vector2(1.2, -3.3), Vector2(2.2, -3.0)]), _RICE_DARK, 0.7)
 	if paint_inside.is_valid():
 		paint_inside.call()
 	var bowl := place * ShapeCanvas.smooth([Vector2(-5.4, -2.4), Vector2(-4.2, 1.2), Vector2(-2.0, 3.2), Vector2(2.0, 3.2), Vector2(4.2, 1.2), Vector2(5.4, -2.4)], 8)
-	brush.add(bowl, _CHINA)
+	brush.add(bowl, CHINA)
 	brush.shade_area(place * PackedVector2Array([Vector2(-6, -3), Vector2(-3, -3), Vector2(-1.4, 1.6), Vector2(2, 4), Vector2(-6, 4)]), _CHINA_DARK)
 	brush.flush(BOWL_LINE)
-	brush.trim(place * PackedVector2Array([Vector2(-4.6, -0.9), Vector2(4.6, -0.9)]), _BLUE, 0.8)
+	brush.trim(place * PackedVector2Array([Vector2(-4.6, -0.9), Vector2(4.6, -0.9)]), BLUE, 0.8)
 
 
 ## From the near palm to get_tip; thick in the hand and thin at the tips.

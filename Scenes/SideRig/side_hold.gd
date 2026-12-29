@@ -67,6 +67,8 @@ var hands: Array[Hand] = [null, null]
 var is_on_arms: bool = false
 ## Hangs from the hand and swings.
 var is_hanging: bool = false
+## Of a box: half of its top, across and along.
+var half := Vector2(12.4, 8.4)
 ## Its drawing shows by itself how much of its length is seen.
 var has_ends: bool = false
 
@@ -117,6 +119,11 @@ func hanging() -> SideHold:
 
 func with_ends() -> SideHold:
 	has_ends = true
+	return self
+
+
+func sized(across: float, along_it: float) -> SideHold:
+	half = Vector2(across, along_it)
 	return self
 
 
@@ -173,6 +180,7 @@ static func _make() -> Dictionary[StringName, Array]:
 	const ACROSS := Vector3(0.16, 0.0, -0.987)
 	var wide := Vector3(-0.2, -0.75, 1.0)
 	var far_elbow := Vector3(-0.3, -1.0, 0.5)
+	var low := Vector3(0.1, -1.0, 0.0)
 	return {
 		# Its round body rests on the near hand, the far one has the neck.
 		&"prop.lute": [
@@ -196,9 +204,9 @@ static func _make() -> Dictionary[StringName, Array]:
 		&"prop.wrapped_lute": [
 			SideHold.new(Shape.PLATE, Vector3(13, -12, 1), Vector2(0, -22),
 				_hand(Kind.CUP, Vector3(6, -4, 0), Vector3(0.9, 0.15, -0.4), UP, 2.0),
-				_hand(Kind.CUP, Vector3(0, -45, 0), Vector3(1, 0, 0), OUT, 4.0).own().bent(wide)).along(Vector3(0.62, 0.76, -0.2)).turned(Vector3(0.36, 0.72, -0.6)).faced(58, 14),
+				_hand(Kind.CUP, Vector3(0, -45, 0), Vector3(1, 0, 0), OUT, 4.0).own().bent(low)).along(Vector3(0.62, 0.76, -0.2)).turned(Vector3(0.36, 0.72, -0.6)).faced(58, 14).on_arms(),
 			SideHold.new(Shape.PLATE, Vector3(21, -4, 0), Vector2(0, -26),
-				_hand(Kind.CUP, Vector3(9, -15, 0), LOW_NEAR, UP, 1.5),
+				_hand(Kind.CUP, Vector3(7.6, -16, 0), LOW_NEAR, UP, 0.8),
 				_hand(Kind.CUP, Vector3(5.5, -46, 0), LOW_FAR, UP, 1.5)).along(Vector3(0.72, 0.12, -0.68)).turned(Vector3(0.3, 0.12, -0.94)).faced(50, 10).on_arms(),
 		],
 		# Rolled up under the arm; given lying on both hands.
@@ -212,12 +220,12 @@ static func _make() -> Dictionary[StringName, Array]:
 		],
 		# Glass: one hand under its foot, the other round its neck.
 		&"prop.glass_vase": [
-			SideHold.new(Shape.ROUND, Vector3(15, -15, 0), Vector2.ZERO,
+			SideHold.new(Shape.ROUND, Vector3(15, -18, 0), Vector2.ZERO,
 				_hand(Kind.FLAT, Vector3(-0.5, 0, 0), Vector3(0.95, 0.0, -0.3), UP, 1.1),
-				_hand(Kind.CUP, Vector3(-0.5, -20.5, 0), Vector3(0.95, 0.2, -0.1), OUT, 2.8).bent(wide)),
-			SideHold.new(Shape.ROUND, Vector3(24, -9, 0), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(-0.5, -20.5, 0), Vector3(0.95, 0.2, -0.1), OUT, 2.8).bent(wide)).on_arms(),
+			SideHold.new(Shape.ROUND, Vector3(24, -13, 0), Vector2.ZERO,
 				_hand(Kind.FLAT, Vector3(-0.5, 0, 0), Vector3(0.95, 0.0, -0.3), UP, 1.1),
-				_hand(Kind.CUP, Vector3(-0.5, -20.5, 0), Vector3(0.95, 0.2, -0.1), OUT, 2.8).bent(wide)),
+				_hand(Kind.CUP, Vector3(-0.5, -20.5, 0), Vector3(0.95, 0.2, -0.1), OUT, 2.8).bent(wide)).on_arms(),
 		],
 		# In the hollow of both hands, nothing is closed on it.
 		&"prop.glass_shards": [
@@ -249,7 +257,7 @@ static func _make() -> Dictionary[StringName, Array]:
 			SideHold.new(Shape.ROD, Vector3(15, -7, 5), Vector2(0, -3.7),
 				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.95, -0.3, 0.0), Vector3(0, 0, -1), 3.6), null).along(Vector3(0.3, 0.95, -0.08)).with_ends(),
 			SideHold.new(Shape.ROD, Vector3(25, -1, 3), Vector2(0, -3.7),
-				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.92, 0.0, -0.4), UP, 3.4), null).along(Vector3(0.82, 0.12, -0.56)).with_ends(),
+				_hand(Kind.CUP, Vector3(-3, -3.7, 0), Vector3(0.95, -0.3, 0.0), Vector3(0, 0, -1), 3.6), null).along(Vector3(0.7, 0.7, -0.1)).with_ends(),
 		],
 		# The knot between thumb and finger, the strings hang free.
 		&"prop.coins": [
@@ -262,17 +270,17 @@ static func _make() -> Dictionary[StringName, Array]:
 		&"prop.brocade_coat": [
 			SideHold.new(Shape.BOX, Vector3(14, -10, 0), Vector2.ZERO,
 				_hand(Kind.FLAT, Vector3(-8, 1, 5.4), Vector3(0.95, -0.1, -0.3), Vector3(0, -1, 0), 1.0).bent(Vector3(-0.8, -0.6, 0.9)),
-				_hand(Kind.FLAT, Vector3(4, 5.5, 0), Vector3(0.9, 0.0, 0.4), UP, 1.0)).along(Vector3(-1.0, 0.05, 0.0)),
+				_hand(Kind.FLAT, Vector3(4, 5.5, 0), Vector3(0.9, 0.0, 0.4), UP, 1.0)).along(Vector3(-1.0, 0.05, 0.0)).on_arms(),
 			SideHold.new(Shape.BOX, Vector3(20.5, -3, 0), Vector2.ZERO,
-				_hand(Kind.FLAT, Vector3(-7.0, 3, -1.6), LOW_NEAR, UP, 1.5).bent(Vector3(-0.2, -1.0, 0.2)),
-				_hand(Kind.FLAT, Vector3(7.0, 3, -1.6), LOW_FAR, UP, 1.5).bent(Vector3(-0.2, -1.0, 0.2))).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
+				_hand(Kind.FLAT, Vector3(-7.0, 3, 0), LOW_NEAR, UP, 1.0).bent(Vector3(-0.2, -1.0, 0.2)),
+				_hand(Kind.FLAT, Vector3(7.0, 3, 0), LOW_FAR, UP, 1.0).bent(Vector3(-0.2, -1.0, 0.2))).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
 		],
 		# In one fist like a staff of office; its free end to whom it is given.
 		&"prop.scroll": [
 			SideHold.new(Shape.ROD, Vector3(16, -6, 5), Vector2(-3, -3),
 				_hand(Kind.FIST, Vector3(-3, -3, 0), Vector3(0.85, -0.5, 0.0), Vector3(0, 0, -1), 2.5), null).along(Vector3(0.5, 0.85, -0.12)).with_ends(),
-			SideHold.new(Shape.ROD, Vector3(23, 1, 5), Vector2(-5.5, -3),
-				_hand(Kind.FIST, Vector3(-5.5, -3, 0), Vector3(0.8, -0.6, 0.0), Vector3(0, 0, -1), 2.5), null).along(Vector3(0.96, 0.24, -0.16)).with_ends(),
+			SideHold.new(Shape.ROD, Vector3(23, 1, 5), Vector2(-4, -3),
+				_hand(Kind.FIST, Vector3(-4, -3, 0), Vector3(0.9, -0.44, 0.0), Vector3(0, 0, -1), 2.5), null).along(Vector3(0.74, 0.66, -0.1)).with_ends(),
 		],
 		# By its upper rod, so the sheet hangs: at the side like a bag, or
 		# from both ends of the rod with its writing to whom it is shown.
@@ -282,6 +290,27 @@ static func _make() -> Dictionary[StringName, Array]:
 			SideHold.new(Shape.PLATE, Vector3(22, 6, 0), Vector2(0, -23.4),
 				_hand(Kind.FIST, Vector3(-7.4, -23.4, 0), Vector3(0.95, 0.1, -0.2), Vector3(0, -1, 0), 1.6),
 				_hand(Kind.FIST, Vector3(7.4, -23.4, 0), Vector3(0.95, 0.1, 0.2), Vector3(0, -1, 0), 1.6)).along(Vector3(0.05, 0.99, 0.0)).faced(20, 20).on_arms(),
+		],
+		# Level, both hands under its rim.
+		&"prop.meal": [
+			SideHold.new(Shape.BOX, Vector3(25, -11, 0), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(-14.5, -3, 0), Vector3(0.8, 0.0, -0.6), UP, 1.0),
+				_hand(Kind.CUP, Vector3(14.5, -3, 0), Vector3(0.8, 0.0, 0.6), UP, 1.0)).along(Vector3(-1.0, 0.0, 0.0)).sized(16, 16).on_arms(),
+			SideHold.new(Shape.BOX, Vector3(30, -6, 0), Vector2.ZERO,
+				_hand(Kind.CUP, Vector3(-14.5, -3, 0), Vector3(0.8, 0.0, -0.6), UP, 1.0),
+				_hand(Kind.CUP, Vector3(14.5, -3, 0), Vector3(0.8, 0.0, 0.6), UP, 1.0)).along(Vector3(-1.0, 0.0, 0.0)).sized(16, 16).on_arms(),
+		],
+		# Its foot in the hollow of one hand.
+		&"prop.rice_bowl": [
+			SideHold.new(Shape.ROUND, Vector3(17, -8, 5), Vector2.ZERO, _hand(Kind.CUP, Vector3(-0.5, -0.6, 0), Vector3(0.95, 0.0, -0.3), UP, 1.0), null).on_arms(),
+			SideHold.new(Shape.ROUND, Vector3(25, -1, 4), Vector2.ZERO, _hand(Kind.CUP, Vector3(-0.5, -0.6, 0), Vector3(0.95, 0.0, -0.3), UP, 1.0), null).on_arms(),
+		],
+		# Shut, against the heart under one hand; given flat on the palm.
+		&"prop.book": [
+			SideHold.new(Shape.BOX, Vector3(9.5, -9, 1), Vector2.ZERO,
+				_hand(Kind.FLAT, Vector3(-1, 2, 4.2), Vector3(0.0, 0.3, -0.95), Vector3(-1, 0, 0), 0.8).bent(Vector3(-0.3, -0.9, 0.8)), null).along(Vector3(-0.14, 0.98, 0.0)).sized(7.6, 10.2),
+			SideHold.new(Shape.BOX, Vector3(23, -3, 4), Vector2.ZERO,
+				_hand(Kind.FLAT, Vector3(0, 2, 0), LOW_NEAR, UP, 1.0).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)).sized(7.6, 10.2).on_arms(),
 		],
 	}
 
@@ -307,7 +336,7 @@ static func _make_for_children() -> Dictionary[StringName, Array]:
 		&"prop.wrapped_lute": [
 			SideHold.new(Shape.PLATE, Vector3(13, -12, 1), Vector2(0, -22),
 				_hand(Kind.FLAT, Vector3(-3, -18, 0), AHEAD, INWARDS, 2.0).own().bent(elbow),
-				_hand(Kind.CUP, Vector3(0, -42, 0), Vector3(1, 0, 0), OUT, 4.0).own().bent(wide)).along(Vector3(0.62, 0.76, -0.2)).turned(Vector3(0.36, 0.72, -0.6)).faced(58, 14),
+				_hand(Kind.CUP, Vector3(0, -42, 0), Vector3(1, 0, 0), OUT, 4.0).own().bent(low)).along(Vector3(0.62, 0.76, -0.2)).turned(Vector3(0.36, 0.72, -0.6)).faced(58, 14),
 			_get_holds()[&"prop.wrapped_lute"][USED],
 		],
 		&"prop.glass_vase": [
@@ -324,8 +353,8 @@ static func _make_for_the_stout() -> Dictionary[StringName, Array]:
 	var round_neck := _hand(Kind.CUP, Vector3(-0.5, -20.5, 0), Vector3(0.95, 0.2, -0.1), Vector3(0, 0, 1), 2.8).bent(Vector3(-0.2, -0.75, 1.0))
 	return {
 		&"prop.glass_vase": [
-			SideHold.new(Shape.ROUND, Vector3(17, -17, 0), Vector2.ZERO, under, round_neck),
-			SideHold.new(Shape.ROUND, Vector3(23, -14, 0), Vector2.ZERO, under, round_neck),
+			SideHold.new(Shape.ROUND, Vector3(17, -17, 0), Vector2.ZERO, under, round_neck).on_arms(),
+			SideHold.new(Shape.ROUND, Vector3(23, -14, 0), Vector2.ZERO, under, round_neck).on_arms(),
 		],
 	}
 
@@ -381,8 +410,13 @@ static func _make_spare() -> Dictionary[StringName, Array]:
 		],
 		# On one palm, up to the elbow.
 		&"prop.brocade_coat": [
-			SideHold.new(Shape.BOX, Vector3(14, -10, 6), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 3.5, -0.8), LOW, UP, 1.5).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)),
-			SideHold.new(Shape.BOX, Vector3(21, -3, 4), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 3.5, -0.8), LOW, UP, 1.5).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
+			SideHold.new(Shape.BOX, Vector3(14, -10, 6), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 3.5, 0), LOW, UP, 1.0).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
+			SideHold.new(Shape.BOX, Vector3(21, -3, 4), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, 3.5, 0), LOW, UP, 1.0).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)).on_arms(),
+		],
+		# On one palm under its middle.
+		&"prop.meal": [
+			SideHold.new(Shape.BOX, Vector3(24, -8, 8), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, -2, 0), LOW, UP, 1.0).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)).sized(16, 16).on_arms(),
+			SideHold.new(Shape.BOX, Vector3(27, -3, 7), Vector2.ZERO, _hand(Kind.FLAT, Vector3(0, -2, 0), LOW, UP, 1.0).bent(Vector3(-0.4, -1.0, 0.3)), null).along(Vector3(-1.0, 0.0, 0.0)).sized(16, 16).on_arms(),
 		],
 		# In whichever hand, its writing is on the near side.
 		&"prop.sealed_letter": [

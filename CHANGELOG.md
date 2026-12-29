@@ -107,6 +107,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Props seen from the front: a scroll or a bunch of moxa that is handed over
+  stands in the fist and no longer floats across the chest, the tray, the bowl
+  of rice and the book are held by real hands, a folded coat lies on the palms,
+  a vase no longer hides the chin and wide sleeves no longer hide what lies on
+  the arms. From above, the forearms are under what they carry.
 - Studio: in the panel on the right, the choice tapped is lit at once and a
   list closes once something is picked from it. Before, the old choice stayed
   lit as if the tap had done nothing.
