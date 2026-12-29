@@ -15,8 +15,9 @@ const FPS: int = 30
 func _initialize() -> void:
 	await process_frame
 	var ok := true
-	var checks: Array[Callable] = [_check_colours, _check_mix, _check_sound_track, _check_stage_track, _check_names, _check_fades, _check_sizes,
-		_check_file.bind(Vector2i(320, 576), FPS * 2), _check_file.bind(Vector2i(1920, 1080), FPS / 2)]
+	var checks: Array[Callable] = [_check_colours, _check_mix, _check_sound_track, _check_stage_track, _check_names, _check_repaints, _check_fades, _check_sizes,
+		_check_file.bind(Vector2i(320, 576), FPS * 2, FPS), _check_file.bind(Vector2i(1920, 1080), FPS / 2, FPS),
+		_check_file.bind(Vector2i(2160, 3840), 6, FPS), _check_file.bind(Vector2i(3840, 2160), 6, 60)]
 	for check: Callable in checks:
 		if not await check.call():
 			push_error("Film test failed in %s" % check.get_method())
@@ -40,6 +41,12 @@ func _check_colours() -> bool:
 		for plane: int in 3:
 			var got := planes[[0, 8, 10][plane]]
 			ok = _expect(absi(got - expected[color][plane]) <= 1, "%s plane %d is %d, not %d" % [color, plane, got, expected[color][plane]]) and ok
+	# A colour sample lies on the left one of its two columns.
+	var edge := Image.create_empty(4, 2, false, Image.FORMAT_RGBA8)
+	edge.fill(Color.BLACK)
+	edge.fill_rect(Rect2i(2, 0, 2, 2), Color.BLUE)
+	var blues := FilmTools.to_i420(edge.get_data(), 4, 2).slice(8, 10)
+	ok = _expect(absi(blues[0] - 128) <= 1 and absi(blues[1] - 212) <= 1, "blue from the third column on should be 0 and 3/4 in the samples, not %s" % blues) and ok
 	return ok
 
 
@@ -122,6 +129,32 @@ func _check_stage_track() -> bool:
 	return ok
 
 
+# A film paints its characters anew for every picture, at any rate.
+func _check_repaints() -> bool:
+	const SECONDS: int = 4
+	var ok := true
+	for rate: int in FilmExport.RATES:
+		var stage := StageView.new()
+		var screenplay := ScreenplayParser.parse("Tên: Thử\nNhân vật Lan: nữ, kiếm\n\nCảnh: đèo núi, đêm\nLan đứng sẵn bên trái\nChờ: 8")
+		stage.size = Vector2(screenplay.get_frame_size())
+		root.add_child(stage)
+		stage.set_process(false)
+		stage.open(screenplay, {})
+		stage.play()
+		var last := -1.0
+		var painted := 0
+		for picture: int in rate * SECONDS:
+			IdleTicks.film_picture = picture
+			stage.advance(1.0 / rate)
+			IdleTicks.film_picture = -1
+			var figure := stage.find_children("*", "SideFigure", true, false)[0] as SideFigure
+			painted += 1 if figure.face.time != last else 0
+			last = figure.face.time
+		ok = _expect(painted >= rate * SECONDS - 1, "at %d pictures a second only %d of %d were painted" % [rate, painted, rate * SECONDS]) and ok
+		stage.free()
+	return ok
+
+
 func _check_names() -> bool:
 	var ok := _expect(FilmFiles.make_name("Kẻ giữ cửa ải") == "Kẻ giữ cửa ải", "a Vietnamese title should stay as it is")
 	var name := FilmFiles.make_name("a/b:c?\nd. ")
@@ -157,19 +190,19 @@ func _check_sizes() -> bool:
 
 
 # A moving stripe with a tone.
-func _check_file(size: Vector2i, frames: int) -> bool:
+func _check_file(size: Vector2i, frames: int, fps: int) -> bool:
 	var encoder := FilmEncoder.make()
 	if encoder == null:
 		print("Film: no encoder on this machine, file not tried")
 		return _expect(not OS.get_cmdline_user_args().has("--needs-encoder"), "this machine should have an encoder")
 	FilmFiles.folder = FOLDER
-	encoder.start("Thử phim", size, FPS)
+	encoder.start("Thử phim", size, fps)
 	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 	for frame: int in frames:
 		image.fill(Color.DARK_SLATE_BLUE)
 		image.fill_rect(Rect2i(frame * 4, 100, 60, 300), Color.ORANGE)
 		var samples := PackedByteArray()
-		samples.resize(FilmEncoder.SOUND_RATE / FPS * 4)
+		samples.resize(FilmEncoder.SOUND_RATE / fps * 4)
 		for index: int in samples.size() / 2:
 			samples.encode_s16(index * 2, int(6000.0 * sin(index / 2 * TAU / 100.0)))
 		if encoder.problem == "":
@@ -185,7 +218,7 @@ func _check_file(size: Vector2i, frames: int) -> bool:
 	for box: String in ["ftyp", "moov", "avc1", "mp4a"]:
 		ok = _expect(_has(bytes, box), "the file has no '%s'" % box) and ok
 	var again := FilmEncoder.make()
-	again.start("Thử phim", size, FPS)
+	again.start("Thử phim", size, fps)
 	ok = _expect(again.problem == "", "no second film: %s" % again.problem) and ok
 	again.cancel()
 	var files := DirAccess.get_files_at(FOLDER)

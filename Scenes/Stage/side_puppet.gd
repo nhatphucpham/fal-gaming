@@ -17,7 +17,7 @@ const LOW: Dictionary[SideMotion.Posture, float] = {
 }
 ## Where the crown of the reference's head is, in rig units.
 const CROWN_Y: float = -97.0
-## Repaints on one of this many shared steps while calm.
+## Repaints on one of this many shared steps while calm, but in a film on all.
 const CALM_STEPS: int = 2
 ## Lying on the ground, and sitting on the heels.
 const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back"]
@@ -484,7 +484,7 @@ func _refresh_when_due() -> void:
 		return
 	_step += 1
 	var motion := figure.motion
-	var is_still := motion.is_frozen or (not motion.is_acting() and not motion.fx.is_busy() and _step % CALM_STEPS != 0)
+	var is_still := motion.is_frozen or (not motion.is_acting() and not motion.fx.is_busy() and IdleTicks.film_picture < 0 and _step % CALM_STEPS != 0)
 	if is_still and not _is_dirty and not figure.face.is_flowing():
 		return
 	figure.face.is_blinking = _redraws.get_blink() == 1
