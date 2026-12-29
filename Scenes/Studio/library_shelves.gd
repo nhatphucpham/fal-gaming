@@ -191,15 +191,17 @@ static func _list_words() -> Shelf:
 	return shelf
 
 
+## Those the user brought come first.
 static func _list_sounds() -> Array[Shelf]:
 	var words := ScreenplayVocabulary.load_default()
-	var music := Shelf.new("STUDIO_STEP_MUSIC")
-	for phrase: String in ScreenplayVocabulary.first_phrases(words.musics):
-		music.items.append(LibraryItem.make_step(capitalize(phrase), "Nhạc: %s" % phrase, &"music", StudioTheme.SOUND))
-	var sounds := Shelf.new("STUDIO_STEP_SOUND")
-	for phrase: String in ScreenplayVocabulary.first_phrases(words.sounds):
-		sounds.items.append(LibraryItem.make_step(capitalize(phrase), "Âm thanh: %s" % phrase, &"sound", StudioTheme.SOUND))
-	return [music, sounds]
+	var own := Shelf.new("STUDIO_SOUNDS_OWN")
+	var shelves: Array[Shelf] = [own]
+	for row: Array in [["STUDIO_STEP_MUSIC", words.musics, "Nhạc", &"music"], ["STUDIO_STEP_AMBIENCE", words.ambiences, "Âm thanh nền", &"ambience"], ["STUDIO_STEP_SOUND", words.sounds, "Âm thanh", &"sound"]]:
+		var shelf := Shelf.new(row[0])
+		for phrase: String in ScreenplayVocabulary.first_phrases(row[1]):
+			(own if OwnSounds.has(row[1][phrase]) else shelf).items.append(LibraryItem.make_step(capitalize(phrase), "%s: %s" % [row[2], phrase], row[3], StudioTheme.SOUND))
+		shelves.append(shelf)
+	return shelves
 
 
 static func _say(key: String) -> String:

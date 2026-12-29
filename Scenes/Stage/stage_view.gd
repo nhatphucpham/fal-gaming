@@ -14,6 +14,7 @@ extends Control
 signal finished()
 
 const END_FADE_SEC: float = 0.8
+const LOOP_BUSES: Dictionary[StringName, StringName] = {ScreenplayCue.MUSIC: AudioService.MUSIC_BUS, ScreenplayCue.AMBIENCE: AudioService.AMBIENCE_BUS}
 ## The steps a jump into the middle of a scene goes through it by.
 const SEEK_STEP_SEC: float = 0.05
 ## Before the moment a jump ends at, everybody moves as carefully as in the
@@ -172,12 +173,12 @@ func _find_open_cue() -> int:
 func play() -> void:
 	go_on_seeking(INF)
 	_set_playing(timeline != null)
-	_audio.set_paused(false)
+	_audio.set_paused(false, time)
 
 
 func pause() -> void:
 	_set_playing(false)
-	_audio.set_paused(true)
+	_audio.set_paused(true, time)
 
 
 ## A still to look at before playing: the first place, everyone in the cast
@@ -231,30 +232,28 @@ func rewind() -> void:
 
 
 ## Goes to the start of the scene that `line_number` of the script is in,
-## stopped, with the music that plays by then.
+## stopped, with the music and the sound of the place that play by then.
 func seek_scene(line_number: int) -> void:
 	rewind()
-	# The last asked for, and by when the scene begins.
-	var asked: ScreenplayCue
-	var music: ScreenplayCue
+	# Loops asked for since the last scene began.
+	var asked: Array[ScreenplayCue] = []
 	var scenes := 0
 	for index: int in _play.cues.size():
 		var cue := _play.cues[index]
 		if cue.line_number > line_number:
 			break
-		if cue.kind == ScreenplayCue.MUSIC:
-			asked = cue
+		if cue.is_loop():
+			asked.append(cue)
 		elif cue.kind == ScreenplayCue.SCENE:
 			time = cue.start
-			music = asked
+			for loop: ScreenplayCue in asked:
+				_audio.set_loop(LOOP_BUSES[loop.kind], loop.id, loop.level_id, loop.start)
+			asked.clear()
 			_next_cue = index
 			_scene_count = scenes
 			scenes += 1
 	while _next_placement < timeline.placements.size() and timeline.placements[_next_placement].scene <= _scene_count and scenes > 0:
 		_next_placement += 1
-	if music != null:
-		_audio.play_music(music.id, music.level_id)
-		_audio.set_paused(true)
 
 
 ## Goes to any moment, stopped: performs its scene that far without a sound.
@@ -483,6 +482,7 @@ func advance(delta: float) -> void:
 	if not _is_ending and time >= timeline.story_end - END_FADE_SEC:
 		_is_ending = true
 		_screen_fx.fade_to(1.0, END_FADE_SEC * 0.8)
+		_audio.end_loops(time, END_FADE_SEC)
 	_end_when_over()
 
 
@@ -508,7 +508,7 @@ func _show_clip() -> bool:
 	if _clip.id != clip_id:
 		_end_line()
 		_audio.stop()
-		_clip.open(clip_id)
+		_clip.open(clip_id, _play.ratio_id)
 		_audio.speak(StageClip.load_sound(clip_id))
 	_clip.show_at(time - timeline.get_clip_start(time))
 	return true
@@ -610,8 +610,8 @@ func _start_cue(cue: ScreenplayCue) -> void:
 			_start_line(cue, null)
 		ScreenplayCue.ACT when cue.id != &"act.stand":
 			_start_action(cue)
-		ScreenplayCue.MUSIC:
-			_audio.play_music(cue.id, cue.level_id)
+		ScreenplayCue.MUSIC, ScreenplayCue.AMBIENCE:
+			_audio.play_loop(LOOP_BUSES[cue.kind], cue.id, cue.level_id, cue.start)
 		ScreenplayCue.SOUND:
 			_audio.play_sound(cue.id, cue.level_id)
 		ScreenplayCue.CARD:

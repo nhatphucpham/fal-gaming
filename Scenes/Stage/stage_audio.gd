@@ -1,12 +1,16 @@
 class_name StageAudio
 extends Node
-## The sound of the stage: voices on the Voice bus, effects and music
-## through Sound, and the music turned down while someone speaks.
+## The sound of the stage: voices on the Voice bus, effects, music and the
+## sound of the place through Sound, and those two turned down while someone
+## speaks.
 
 const VOICE_BUS: StringName = &"Voice"
-const MUSIC_BUS: StringName = &"Music"
-const DUCK_DB: float = -11.0
-const DUCK_PER_SEC: float = 30.0
+## How far each loop goes down under a voice, and how long that takes.
+const DUCK_DB: Dictionary[StringName, float] = {AudioService.MUSIC_BUS: -11.0, AudioService.AMBIENCE_BUS: -5.0}
+const DUCK_SEC: float = 0.37
+## A script's loops give way to one another this gently. Music begins as it
+## was made to; the sound of a place swells.
+const FADE_SEC: float = 1.2
 ## Whoever vanishes does so without a sound: no fx.dissolve, no fx.ashes here.
 const EFFECT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"fx.lightning": &"thunder", &"fx.fire": &"fire_whoosh", &"fx.explosion": &"boom", &"fx.ice": &"ice_crack", &"fx.sparks": &"clash", &"fx.aura": &"skill_cast",
@@ -33,27 +37,37 @@ var _voice := AudioStreamPlayer.new()
 ## Where the voice goes on once unpaused, after a jump into a line; below 0
 ## it plays from where it is.
 var _voice_from: float = -1.0
-var _music_bus: int = -1
-var _music_db: float = 0.0
+## 1 while everything is turned down.
 var _duck: float = 0.0
-## The music the script asked for last; empty for none.
-var _music_id: StringName = &""
-var _music_level_id: StringName = &"level.normal"
+## The loudness of the buses before.
+var _bus_db: Dictionary[StringName, float] = {}
+## What the script asked for last, by bus.
+var _loops: Dictionary[StringName, Loop] = {}
+
+
+## Music, or the sound of a place.
+class Loop extends RefCounted:
+	## Empty for none.
+	var id: StringName = &""
+	var level_id: StringName = &"level.normal"
+	## The film's time when it began.
+	var since: float = 0.0
+	## Of one that ended: how long it is still heard.
+	var fading_sec: float = 0.0
 
 
 func _ready() -> void:
 	_voice.bus = VOICE_BUS
 	add_child(_voice)
-	_music_bus = AudioServer.get_bus_index(MUSIC_BUS)
-	if _music_bus >= 0:
-		_music_db = AudioServer.get_bus_volume_db(_music_bus)
+	for bus: StringName in DUCK_DB:
+		_bus_db[bus] = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
 
 
 func _exit_tree() -> void:
 	stop()
 	_voice.stream = null
-	if _music_bus >= 0:
-		AudioServer.set_bus_volume_db(_music_bus, _music_db)
+	for bus: StringName in _bus_db:
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), _bus_db[bus])
 
 
 func speak(stream: AudioStream) -> void:
@@ -76,46 +90,86 @@ func is_speaking() -> bool:
 	return Sound.get_film().is_speaking() if Sound.get_film() != null else _voice.playing
 
 
-func play_music(music_id: StringName, level_id: StringName = &"level.normal") -> void:
-	_music_id = music_id
-	_music_level_id = level_id
-	Sound.play_music(music_id, LEVELS_DB[level_id])
+## The loop of `bus` from now on, `now` being the film's time; an empty id
+## ends it. The one before fades for `fade_sec`.
+func play_loop(bus: StringName, id: StringName, level_id: StringName, now: float, fade_sec: float = FADE_SEC) -> void:
+	set_loop(bus, id, level_id, now)
+	_loops[bus].fading_sec = fade_sec
+	Sound.play_loop(bus, id, LEVELS_DB[level_id], now - _loops[bus].since, fade_sec, fade_sec if bus == AudioService.AMBIENCE_BUS else 0.0)
+
+
+## The same before a jump, for set_paused() to begin with.
+func set_loop(bus: StringName, id: StringName, level_id: StringName, now: float) -> void:
+	if not _loops.has(bus):
+		_loops[bus] = Loop.new()
+	var loop := _loops[bus]
+	if loop.id != id:
+		loop.id = id
+		loop.since = now
+	loop.level_id = level_id
+
+
+func get_loop_id(bus: StringName) -> StringName:
+	return _loops[bus].id if _loops.has(bus) else &""
+
+
+## Lets the loops die away with the picture.
+func end_loops(now: float, fade_sec: float) -> void:
+	for bus: StringName in _loops:
+		if _loops[bus].id != &"":
+			play_loop(bus, &"", &"level.normal", now, fade_sec)
 
 
 func play_sound(sound_id: StringName, level_id: StringName) -> void:
 	Sound.play(sound_id, LEVELS_DB[level_id])
 
 
-## Holds the voice and silences the music, which starts over afterwards.
-func set_paused(is_paused: bool) -> void:
+## Holds the voice and silences the loops, which go on afterwards from where
+## they are at `now`, the film's time.
+func set_paused(is_paused: bool, now: float) -> void:
 	_voice.stream_paused = is_paused
 	if not is_paused and _voice_from >= 0.0:
 		_voice.play(_voice_from)
 		_voice_from = -1.0
-	if _music_id != &"":
-		Sound.play_music(&"" if is_paused else _music_id, LEVELS_DB[_music_level_id])
+	for bus: StringName in _loops:
+		var loop := _loops[bus]
+		if loop.id != &"" or is_paused:
+			Sound.play_loop(bus, &"" if is_paused else loop.id, LEVELS_DB[loop.level_id], now - loop.since)
+	_forget_ended(INF if is_paused else 0.0)
 
 
-## Ends the voice and the stage's own music (never another screen's).
+## Ends the voice and the stage's own loops (never another screen's).
 func stop() -> void:
 	_voice_from = -1.0
 	if Sound.get_film() != null:
 		Sound.get_film().speak(null)
 	_voice.stop()
 	_voice.stream_paused = false
-	if _music_id != &"":
-		play_music(&"")
+	for bus: StringName in _loops:
+		Sound.play_loop(bus, &"")
+	_loops.clear()
 
 
 func advance(delta: float) -> void:
-	var to_db := DUCK_DB if is_speaking() else 0.0
-	if _duck == to_db:
+	_forget_ended(delta)
+	var goal := 1.0 if is_speaking() else 0.0
+	if _duck == goal:
 		return
-	_duck = move_toward(_duck, to_db, DUCK_PER_SEC * delta)
-	if Sound.get_film() != null:
-		Sound.get_film().set_duck(_duck)
-	elif _music_bus >= 0:
-		AudioServer.set_bus_volume_db(_music_bus, _music_db + _duck)
+	_duck = move_toward(_duck, goal, delta / DUCK_SEC)
+	for bus: StringName in DUCK_DB:
+		if Sound.get_film() != null:
+			Sound.get_film().set_duck(bus, DUCK_DB[bus] * _duck)
+		else:
+			AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), _bus_db[bus] + DUCK_DB[bus] * _duck)
+
+
+# Once a loop has died away its bus may be another screen's.
+func _forget_ended(delta: float) -> void:
+	for bus: StringName in _loops.keys():
+		if _loops[bus].id == &"":
+			_loops[bus].fading_sec -= delta
+			if _loops[bus].fading_sec <= 0.0:
+				_loops.erase(bus)
 
 
 func play_for_effect(effect_id: StringName) -> void:
