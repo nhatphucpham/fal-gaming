@@ -47,7 +47,10 @@ plays, writes and hands out films. It performs nothing itself (see
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
 - Pages over the desk are `StudioSheet`s: `HomePage` (new films, the ones on
   this device, which can be deleted there), `ScreenplayBuilder` and its forms,
-  `PackSheet` and `PackListSheet` (see [Props from files](prop_packs.md)).
+  `PackSheet` and `PackListSheet` (see [Props from files](prop_packs.md)),
+  `SoundSheet` (the user's music and sounds, see [Audio](audio.md)), which opens
+  from "Thêm nhạc, âm thanh" above the sounds or when sound files are dropped
+  on the window.
 - `CharacterViewer` shows a character and what it can do, changes it and makes
   new ones. `CharacterShelf` keeps the writer's own in `user://characters.txt`,
   one "Nhân vật" line each. `ActionPreview`
@@ -173,7 +176,8 @@ plays, writes and hands out films. It performs nothing itself (see
   forgotten with `cancel_step()`. `text` is a line of a script, `at` a global
   point.
 - The right edge of an action, an effect or a pause gives it a time ("trong 3
-  giây"), that of music ends it ("Nhạc: tắt"). A line lasts as long as its voice.
+  giây"), that of music or of a background sound ends
+  it ("Nhạc: tắt", "Âm thanh nền: tắt"). A line lasts as long as its voice.
 - A scene is dragged between others, with its lines and remarks.
 - Let go well above or below the timeline, a step or scene is taken out.
 - Each of these is one step for undo, saved at once; the film stays at its time
@@ -276,7 +280,7 @@ also in `project.godot`, `export_presets.cfg` and the page of
 | `scene_picked(line_number)` | signal | Of `FilmTimeline` |
 | `StudioScreen.look_at_time(time, is_final)` | method | Any moment; not final while the hand is down |
 | `StudioScreen.move_step(cue, drop)`, `resize_step(cue, end)`, `remove_step(cue)`, `move_scene(line, before)`, `remove_scene(line)` | methods | What the timeline's hands do |
-| `FilmCutter.find_drop(plan, cue, time, snap_sec)`, `move`, `resize`, `end_music`, `remove` | static methods | Where a step would go, and writing it |
+| `FilmCutter.find_drop(plan, cue, time, snap_sec)`, `move`, `resize`, `end_loop`, `remove` | static methods | Where a step would go, and writing it |
 
 ## How to extend
 

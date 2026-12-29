@@ -45,7 +45,8 @@ scripts.
 }
 ```
 
-A step has exactly one of `say`, `act`, `narrate`, `music`, `sound`, `camera`,
+A step has exactly one of `say`, `act`, `narrate`, `music`, `ambience`,
+`sound`, `camera`,
 `effect`, `crowd`, `prop`, `card`, `wait`, `note` (a remark) and `line` (a line of the text form,
 for what JSON has no part for). `ScreenplayJsonReader.STEP_KEYS` lists what
 each may have beside it; the full rules, in English, are in

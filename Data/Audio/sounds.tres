@@ -61,6 +61,16 @@
 [ext_resource type="AudioStream" path="res://Assets/Sfx/duck_quack.wav" id="wav_duck_quack"]
 [ext_resource type="AudioStream" path="res://Assets/Sfx/heron_croak.wav" id="wav_heron_croak"]
 [ext_resource type="AudioStream" path="res://Assets/Sfx/wing_flap.wav" id="wav_wing_flap"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/rain.ogg" id="wav_amb_rain"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/storm.ogg" id="wav_amb_storm"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/wind.ogg" id="wav_amb_wind"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/stream.ogg" id="wav_amb_stream"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/sea.ogg" id="wav_amb_sea"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/night.ogg" id="wav_amb_night"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/forest.ogg" id="wav_amb_forest"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/market.ogg" id="wav_amb_market"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/fire.ogg" id="wav_amb_fire"]
+[ext_resource type="AudioStream" path="res://Assets/Ambience/battle.ogg" id="wav_amb_battle"]
 
 [sub_resource type="Resource" id="sound_coin"]
 script = ExtResource("2_sound")
@@ -475,6 +485,76 @@ stream = ExtResource("wav_wing_flap")
 volume_db = -6.0
 is_music = false
 
+[sub_resource type="Resource" id="sound_amb_rain"]
+script = ExtResource("2_sound")
+id = &"amb_rain"
+stream = ExtResource("wav_amb_rain")
+volume_db = 0.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_storm"]
+script = ExtResource("2_sound")
+id = &"amb_storm"
+stream = ExtResource("wav_amb_storm")
+volume_db = 1.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_wind"]
+script = ExtResource("2_sound")
+id = &"amb_wind"
+stream = ExtResource("wav_amb_wind")
+volume_db = 0.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_stream"]
+script = ExtResource("2_sound")
+id = &"amb_stream"
+stream = ExtResource("wav_amb_stream")
+volume_db = -1.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_sea"]
+script = ExtResource("2_sound")
+id = &"amb_sea"
+stream = ExtResource("wav_amb_sea")
+volume_db = 0.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_night"]
+script = ExtResource("2_sound")
+id = &"amb_night"
+stream = ExtResource("wav_amb_night")
+volume_db = -4.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_forest"]
+script = ExtResource("2_sound")
+id = &"amb_forest"
+stream = ExtResource("wav_amb_forest")
+volume_db = -1.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_market"]
+script = ExtResource("2_sound")
+id = &"amb_market"
+stream = ExtResource("wav_amb_market")
+volume_db = 0.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_fire"]
+script = ExtResource("2_sound")
+id = &"amb_fire"
+stream = ExtResource("wav_amb_fire")
+volume_db = 0.0
+is_music = false
+
+[sub_resource type="Resource" id="sound_amb_battle"]
+script = ExtResource("2_sound")
+id = &"amb_battle"
+stream = ExtResource("wav_amb_battle")
+volume_db = 1.0
+is_music = false
+
 [resource]
 script = ExtResource("1_bank")
-sounds = Array[ExtResource("2_sound")]([SubResource("sound_coin"), SubResource("sound_battle_drum"), SubResource("sound_hit_light"), SubResource("sound_hit_heavy"), SubResource("sound_arrow"), SubResource("sound_spell"), SubResource("sound_skill_cast"), SubResource("sound_block"), SubResource("sound_charge"), SubResource("sound_death"), SubResource("sound_petrify"), SubResource("sound_win"), SubResource("sound_lose"), SubResource("sound_epiphany"), SubResource("sound_site_heal"), SubResource("sound_war_horn"), SubResource("sound_swing"), SubResource("sound_clash"), SubResource("sound_sword_draw"), SubResource("sound_thunder"), SubResource("sound_fire_whoosh"), SubResource("sound_boom"), SubResource("sound_ice_crack"), SubResource("sound_gong"), SubResource("sound_bell"), SubResource("sound_heartbeat"), SubResource("sound_footstep"), SubResource("sound_wind_gust"), SubResource("sound_fire_crackle"), SubResource("sound_earth_rumble"), SubResource("sound_water_roar"), SubResource("sound_wave_wash"), SubResource("sound_wave_crash"), SubResource("sound_music_prep"), SubResource("sound_music_battle"), SubResource("sound_music_sad"), SubResource("sound_music_tense"), SubResource("sound_horse_neigh"), SubResource("sound_horse_snort"), SubResource("sound_cow_moo"), SubResource("sound_buffalo_moo"), SubResource("sound_pig_grunt"), SubResource("sound_pig_squeal"), SubResource("sound_tiger_roar"), SubResource("sound_tiger_snarl"), SubResource("sound_cat_meow"), SubResource("sound_cat_hiss"), SubResource("sound_dog_bark"), SubResource("sound_dog_snarl"), SubResource("sound_dog_whimper"), SubResource("sound_wolf_howl"), SubResource("sound_fox_bark"), SubResource("sound_fox_scream"), SubResource("sound_rooster_crow"), SubResource("sound_hen_cluck"), SubResource("sound_hen_squawk"), SubResource("sound_duck_quack"), SubResource("sound_heron_croak"), SubResource("sound_wing_flap")])
+sounds = Array[ExtResource("2_sound")]([SubResource("sound_coin"), SubResource("sound_battle_drum"), SubResource("sound_hit_light"), SubResource("sound_hit_heavy"), SubResource("sound_arrow"), SubResource("sound_spell"), SubResource("sound_skill_cast"), SubResource("sound_block"), SubResource("sound_charge"), SubResource("sound_death"), SubResource("sound_petrify"), SubResource("sound_win"), SubResource("sound_lose"), SubResource("sound_epiphany"), SubResource("sound_site_heal"), SubResource("sound_war_horn"), SubResource("sound_swing"), SubResource("sound_clash"), SubResource("sound_sword_draw"), SubResource("sound_thunder"), SubResource("sound_fire_whoosh"), SubResource("sound_boom"), SubResource("sound_ice_crack"), SubResource("sound_gong"), SubResource("sound_bell"), SubResource("sound_heartbeat"), SubResource("sound_footstep"), SubResource("sound_wind_gust"), SubResource("sound_fire_crackle"), SubResource("sound_earth_rumble"), SubResource("sound_water_roar"), SubResource("sound_wave_wash"), SubResource("sound_wave_crash"), SubResource("sound_music_prep"), SubResource("sound_music_battle"), SubResource("sound_music_sad"), SubResource("sound_music_tense"), SubResource("sound_horse_neigh"), SubResource("sound_horse_snort"), SubResource("sound_cow_moo"), SubResource("sound_buffalo_moo"), SubResource("sound_pig_grunt"), SubResource("sound_pig_squeal"), SubResource("sound_tiger_roar"), SubResource("sound_tiger_snarl"), SubResource("sound_cat_meow"), SubResource("sound_cat_hiss"), SubResource("sound_dog_bark"), SubResource("sound_dog_snarl"), SubResource("sound_dog_whimper"), SubResource("sound_wolf_howl"), SubResource("sound_fox_bark"), SubResource("sound_fox_scream"), SubResource("sound_rooster_crow"), SubResource("sound_hen_cluck"), SubResource("sound_hen_squawk"), SubResource("sound_duck_quack"), SubResource("sound_heron_croak"), SubResource("sound_wing_flap"), SubResource("sound_amb_rain"), SubResource("sound_amb_storm"), SubResource("sound_amb_wind"), SubResource("sound_amb_stream"), SubResource("sound_amb_sea"), SubResource("sound_amb_night"), SubResource("sound_amb_forest"), SubResource("sound_amb_market"), SubResource("sound_amb_fire"), SubResource("sound_amb_battle")])

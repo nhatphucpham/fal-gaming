@@ -9,7 +9,7 @@ extends RefCounted
 ## [/codeblock]
 
 const WORDS_BY_KIND: Dictionary[StringName, String] = {
-	ScreenplayCue.SAY: "say", ScreenplayCue.NARRATE: "narrate", ScreenplayCue.ACT: "act", ScreenplayCue.MUSIC: "music", ScreenplayCue.SOUND: "sound",
+	ScreenplayCue.SAY: "say", ScreenplayCue.NARRATE: "narrate", ScreenplayCue.ACT: "act", ScreenplayCue.MUSIC: "music", ScreenplayCue.AMBIENCE: "ambience", ScreenplayCue.SOUND: "sound",
 	ScreenplayCue.CAMERA: "camera", ScreenplayCue.EFFECT: "effect", ScreenplayCue.CROWD: "crowd", ScreenplayCue.PROP: "prop", ScreenplayCue.CARD: "card", ScreenplayCue.WAIT: "wait",
 }
 
@@ -164,7 +164,7 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 	if cue.actor != "":
 		step["who"] = cue.actor
 	var tables: Dictionary[StringName, Dictionary] = {
-		ScreenplayCue.ACT: _words.actions, ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots,
+		ScreenplayCue.ACT: _words.actions, ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.AMBIENCE: _words.ambiences, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots,
 		ScreenplayCue.EFFECT: _words.effects, ScreenplayCue.CROWD: _words.crowd_moves, ScreenplayCue.PROP: _words.props,
 	}
 	if cue.kind == ScreenplayCue.WAIT:

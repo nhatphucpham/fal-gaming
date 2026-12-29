@@ -88,8 +88,8 @@ func show_tab(tab: StringName, film: Screenplay) -> void:
 	_scroll.visible = not script_panel.visible
 	_search.visible = LibraryShelves.SEARCHED.has(tab)
 	var is_changed := _describe_own() != _shown_own
-	# A prop just brought is on the first shelf.
-	if is_other or is_changed and tab == LibraryShelves.PROPS:
+	# What was just brought is on the first shelf.
+	if is_other or is_changed and tab in [LibraryShelves.PROPS, LibraryShelves.SOUNDS]:
 		_search.text = ""
 		_scroll.scroll_vertical = 0
 		_fill()
@@ -115,6 +115,10 @@ func _describe_own() -> Array[String]:
 	if _tab == LibraryShelves.PROPS:
 		for pack: PropPack in PropPackShelf.list_packs():
 			described.append(pack.text)
+		return described
+	if _tab == LibraryShelves.SOUNDS:
+		for entry: OwnSounds.Entry in OwnSounds.list_entries():
+			described.append(entry.id)
 		return described
 	if _film != null:
 		for actor: ScreenplayActor in _film.cast.values():

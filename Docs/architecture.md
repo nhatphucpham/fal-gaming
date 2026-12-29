@@ -36,6 +36,7 @@
   in one triangle array), `Palette` and `IdleTicks`, the clock of idle
   animation (see [Performance](systems/performance.md)).
 - `Assets/Sfx/` holds the sounds and 4 music loops as 16-bit mono WAV files,
+  `Assets/Ambience/` the sounds of places as OGG, all
   stored with Git LFS. `Assets/Clips/` holds the
   intros and outros of films. `Assets/Voice/` is for voice lines baked into the build,
   named by `Voice.cache_key()` (those of the sample screenplay and of
