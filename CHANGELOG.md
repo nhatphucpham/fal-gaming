@@ -13,6 +13,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   panel on the right has "Trái", "Phải", "Trước" and "Sau", the tools over the
   picture a button that turns them round, and a script "Lan quay sang trái".
   They stay so, whoever speaks, until they go somewhere or turn to somebody.
+- The library has a tab "Đồ vật" with every prop, which were at the end of
+  "Hiệu ứng" before: those you added first, then what can be carried, then
+  what stands in a place. "Thêm đồ vật" on top takes a prop from a file and
+  lists those you added; a new one is shown there at once.
 - Films: a character can hold out, play or hold up what they have, and lower
   it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
   "Đạo cụ: thu về cuộn giấy ở Lan".
