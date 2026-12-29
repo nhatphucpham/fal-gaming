@@ -134,6 +134,16 @@ STUDIO_PROP_ON,Đặt trên,On top of
 STUDIO_HOW_MANY,Bao nhiêu người,How many
 STUDIO_STEP_SOUND,Âm thanh,Sound
 STUDIO_STEP_MUSIC,Nhạc nền,Music
+STUDIO_STEP_AMBIENCE,Âm thanh nền,Background sound
+STUDIO_SOUNDS,"Thêm nhạc, âm thanh","Add music, sounds"
+STUDIO_SOUNDS_ABOUT,"Thả tệp MP3, OGG hoặc WAV vào cửa sổ này hoặc chọn tệp. Tên ở đây là tên dùng trong kịch bản, ví dụ ""Nhạc: tên bài"". Nhạc nền và âm thanh nền tự lặp lại tới khi tắt hoặc đổi.","Drop MP3, OGG or WAV files onto this window or choose them. A script calls each by the name it has here. Music and background sounds repeat until they are stopped or changed."
+STUDIO_SOUNDS_FILE,Chọn tệp âm thanh,Choose sound files
+STUDIO_SOUNDS_ADD,Thêm vào kho,Add to the library
+STUDIO_SOUNDS_OWN,"Nhạc, âm thanh bạn thêm","Your music, sounds"
+STUDIO_SOUNDS_NAME,Tên dùng trong kịch bản,The name scripts use
+STUDIO_SOUNDS_LEAVE,Bỏ tệp này,Leave this file out
+STUDIO_SOUNDS_LISTEN,Nghe thử,Listen
+STUDIO_SOUNDS_STOP,Dừng nghe,Stop
 STUDIO_STEP_CARD,Chữ trên màn hình,Title card
 STUDIO_STEP_WAIT,Khoảng nghỉ,Pause
 STUDIO_WHO,Ai,Who
@@ -313,3 +323,17 @@ STUDIO_PACK_NOT_KEPT_FORMAT,"Không ghi được ""%s"" vào máy, xem lại ổ
 STUDIO_PACK_ASK_FORMAT,Đồ vật %s (%s) cần sửa: %s,Prop %s (%s) needs changes: %s
 STUDIO_PACK_ASKED_FORMAT,"Đã chép lời dặn về ""%s"", dán vào khung chat để gửi.","Copied your note about ""%s""; paste it in the chat."
 STUDIO_PACK_MISSED_FORMAT,Tay chưa chạm tới món: %s,Hands do not reach it: %s
+STUDIO_VERSION_FORMAT,Phiên bản %s,Version %s
+STUDIO_UPDATE,Cập nhật,Update
+STUDIO_UPDATE_CHECK,Kiểm tra cập nhật,Check for updates
+STUDIO_UPDATE_CHECKING,Đang tìm bản mới...,Looking for a newer version...
+STUDIO_UPDATE_LATEST_FORMAT,"Đang dùng bản mới nhất, %s.","This is the latest version, %s."
+STUDIO_UPDATE_CHECK_FAILED,Chưa kiểm tra được bản mới. Xem lại mạng rồi thử lại.,Could not look for a newer version. Check the network and try again.
+STUDIO_UPDATE_FOUND_FORMAT,Có bản %s,Version %s is here
+STUDIO_UPDATE_ABOUT_FORMAT,"Đang dùng bản %s. Bản mới nặng %d MB.","This is version %s. The new one is a download of %d MB."
+STUDIO_UPDATE_HOW,"Tải xong, app tự đóng để cài rồi mở lại. Kịch bản và cài đặt vẫn còn.","Once downloaded, the app closes, is replaced and opens again. Scripts and settings are kept."
+STUDIO_UPDATE_START,Cập nhật ngay,Update now
+STUDIO_UPDATE_DOWNLOADING_FORMAT,Đang tải %d%%,Downloading %d%%
+STUDIO_UPDATE_INSTALL,Cài và mở lại,Install and open again
+STUDIO_UPDATE_FAILED_FORMAT,"Chưa cập nhật được lên bản %s. Thử lại, hoặc tải bộ cài về tự cài.","Could not update to version %s. Try again, or download the installer yourself."
+STUDIO_UPDATE_PAGE,Mở trang tải,Open the download page

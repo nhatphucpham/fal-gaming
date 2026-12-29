@@ -19,6 +19,7 @@ var _film: FilmExport
 func _initialize() -> void:
 	await process_frame
 	PropPackShelf.load_all()
+	OwnSounds.load_all()
 	var arguments := OS.get_cmdline_user_args()
 	if arguments.size() < 3:
 		_fail("give a screenplay, a folder and the pixels of the shorter side")

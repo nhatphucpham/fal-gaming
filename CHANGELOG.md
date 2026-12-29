@@ -9,16 +9,29 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
-- Films: roots that kill. "Hiệu ứng: rễ cây trồi lên" makes roots break out of
-  the ground all over the place and drag down the crowd one by one, before a
-  hollow old tree with a red cloth round it; "Hiệu ứng: rễ quấn chết ở Lan"
-  kills one character. The tree is in the prop store too: "Đạo cụ: Ông Rỗng".
+- On Windows the studio says when a newer version is out: a yellow button at the top
+  ("Có bản 0.4.0") opens a page with what is new, and "Cập nhật ngay" downloads it, closes
+  the app, installs it and opens it again. "Cài đặt" shows the version and can look
+  for a newer one at once. The first version with this still has to be installed by hand.
+- Films: your own music and sounds. "Thêm nhạc, âm thanh" above the sounds of
+  the library, or MP3, OGG and WAV files dropped on the window: give each a name
+  and say whether it is music, a background sound or a short one. It is then in
+  the library, in scripts ("Nhạc: đàn tranh") and in exported films, as loud as
+  the app's own.
+- Films: "Âm thanh nền", the sound of a place that goes on beside the music:
+  rain, a storm, wind, a stream, the sea, night, a forest, a market, fire, a
+  battle. In the library, the timeline, scripts ("Âm thanh nền: mưa, nhỏ") and
+  JSON (`"ambience"`).
 - An intro and an outro for every film: `"intro": "chung", "outro": "chung"`
   in JSON, "Mở đầu: chung" and "Kết: chung" in a script, or "chung" on the
   film's page. They name no story and no chapter, and there is one for each
   shape of film: wide, tall and square. `true` now means these; for those of
   "Người Nhà Thứ Mười", chapter 1, give the name. Not in the web and Android
   versions.
+- Films: roots that kill. "Hiệu ứng: rễ cây trồi lên" makes roots break out of
+  the ground all over the place and drag down the crowd one by one, before a
+  hollow old tree with a red cloth round it; "Hiệu ứng: rễ quấn chết ở Lan"
+  kills one character. The tree is in the prop store too: "Đạo cụ: Ông Rỗng".
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
@@ -121,6 +134,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Music goes on where it was after a pause or a jump in a film, where it used to
+  start over.
 - Props seen from the front: a scroll or a bunch of moxa that is handed over
   stands in the fist and no longer floats across the chest, the tray, the bowl
   of rice and the book are held by real hands, a folded coat lies on the palms,

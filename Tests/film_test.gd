@@ -87,14 +87,14 @@ func _check_sound_track() -> bool:
 	ok = _expect(track.is_speaking(), "a line should be spoken") and ok
 	track.take(FilmEncoder.SOUND_RATE)
 	ok = _expect(not track.is_speaking(), "and end with its audio") and ok
-	track.play_music(sound, 0.0)
+	track.play_loop(AudioService.MUSIC_BUS, sound, 0.0)
 	track.take(160)
 	var music := _loudness(track.take(160))
-	track.play_music(sound, -6.0)
+	track.play_loop(AudioService.MUSIC_BUS, sound, -6.0)
 	track.take(160)
 	var softer := _loudness(track.take(160))
 	ok = _expect(softer < music * 0.6 and softer > music * 0.4, "the same music should go on at its new level") and ok
-	track.set_duck(-20.0)
+	track.set_duck(AudioService.MUSIC_BUS, -20.0)
 	track.take(160)
 	ok = _expect(_loudness(track.take(160)) < music * 0.2, "music should go down under a voice") and ok
 	return ok

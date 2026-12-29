@@ -11,6 +11,7 @@ extends SceneTree
 
 const RATE: int = 22050
 const OUT_DIR: String = "res://Assets/Sfx/"
+const AMBIENCE_DIR: String = "res://Assets/Ambience/"
 const BANK_PATH: String = "res://Data/Audio/sounds.tres"
 ## Peak level after normalising (about -2 dBFS), so nothing clips.
 const PEAK: float = 0.8
@@ -65,6 +66,11 @@ const RECORDED: Dictionary = {
 	&"dog_bark": -4.0, &"dog_snarl": -4.0, &"dog_whimper": -8.0, &"wolf_howl": -4.0, &"fox_bark": -6.0, &"fox_scream": -5.0,
 	&"rooster_crow": -5.0, &"hen_cluck": -8.0, &"hen_squawk": -6.0, &"duck_quack": -5.0, &"heron_croak": -5.0, &"wing_flap": -6.0,
 }
+## Recorded loop id -> volume_db: what a place sounds like, Vorbis files in
+## AMBIENCE_DIR named without "amb_". Where each is from: Docs/systems/audio.md.
+const AMBIENCES: Dictionary = {
+	&"amb_rain": 0.0, &"amb_storm": 1.0, &"amb_wind": 0.0, &"amb_stream": -1.0, &"amb_sea": 0.0, &"amb_night": -4.0, &"amb_forest": -1.0, &"amb_market": 0.0, &"amb_fire": 0.0, &"amb_battle": 1.0,
+}
 ## Loop id -> [builder, seconds, volume_db]; lengths hold whole cycles of
 ## every drone, so the loop is seamless.
 const MUSIC: Dictionary = {
@@ -98,6 +104,8 @@ func _initialize() -> void:
 			print("%s %d bytes" % [id, bytes])
 	for id: StringName in RECORDED:
 		entries.append([id, false, RECORDED[id]])
+	for id: StringName in AMBIENCES:
+		entries.append([id, false, AMBIENCES[id]])
 	for id: StringName in ALIASES:
 		entries.append([id, false, ALIASES[id][1], ALIASES[id][0]])
 	_write_bank(entries)
@@ -474,7 +482,7 @@ func _write_bank(entries: Array) -> void:
 	lines.append('[ext_resource type="Script" path="res://Systems/Audio/sound_data.gd" id="2_sound"]')
 	for entry: Array in entries:
 		if entry.size() < 4:
-			lines.append('[ext_resource type="AudioStream" path="%s%s.wav" id="wav_%s"]' % [OUT_DIR, entry[0], entry[0]])
+			lines.append('[ext_resource type="AudioStream" path="%s" id="wav_%s"]' % [AMBIENCE_DIR + String(entry[0]).trim_prefix("amb_") + ".ogg" if AMBIENCES.has(entry[0]) else OUT_DIR + String(entry[0]) + ".wav", entry[0]])
 	lines.append("")
 	var refs: PackedStringArray = []
 	for entry: Array in entries:

@@ -150,6 +150,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/disaster_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/prop_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/prop_pack_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/own_sounds_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/film_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/camera_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/clip_test.gd
@@ -180,6 +181,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/perf_budget_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/idle_frames_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/app_lifecycle_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/app_updater_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/mesh_canvas_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --quit-after 60
       # The site is the guide to JSON screenplays, as this engine writes it.
