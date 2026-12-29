@@ -15,6 +15,8 @@ var canvas: ShapeCanvas:
 		brush.canvas = value
 ## A prop it carries, or null; afterimages do without.
 var carried: SideCarried
+## What it sits at that is not its own, or null.
+var seat: SidePlace
 ## Where the whole figure stands on its canvas.
 var base := Transform2D()
 
@@ -29,6 +31,7 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	var subject := SideSubject.new(frame, strands, look, face, look.get_faded(ghost_age) if is_plain else look.palette, is_plain)
 	if not is_plain:
 		subject.carried = carried
+		subject.seat = seat
 		SideLight.paint_glow(canvas, subject)
 	if frame.is_weapon_free:
 		SideSpearPainter.paint(brush, subject)

@@ -107,6 +107,15 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: who sits down uses the table and the stool that stand there. A second
+  table no longer appears in the first, none is added when somebody sits down
+  again, two people share one, and coins, a coat or a lamp stay on it. A table
+  and a stool are brought only where there are none.
+- Films: things nobody holds look right from the front and from behind. What is
+  farther away is hidden by the people before it, tables, mats, coats and
+  footprints run into the picture, and trees, altars, statues, doors, walls and
+  cellars, which used to vanish, stand beside the way with a front and a back.
+- Films: a thing put at the edge of a table no longer hangs over it.
 - Films: actions look right when filmed from the front. Hands come to the
   face, the chest and each other instead of hanging beside the body; people
   who sit, kneel, crouch or beg have thighs, knees and feet; who falls or

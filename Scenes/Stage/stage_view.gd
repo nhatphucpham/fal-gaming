@@ -537,7 +537,7 @@ func _show_world() -> void:
 	_backdrop.follow(_camera, _shots.lens, size)
 	_crowd.follow(_backdrop)
 	_show_troupe()
-	props.follow(_shots.lens)
+	props.follow(_shots, _troupe)
 
 
 func _show_disasters() -> void:
@@ -565,19 +565,12 @@ func _get_cast_light() -> Color:
 	return _backdrop.light.tint if _shade.visible else Color.WHITE
 
 
-# Everyone where the lens sees them; along the stage the nearest are in front.
+# Everyone where the lens sees them; PropKeeper has the nearest in front.
 func _show_troupe() -> void:
 	var lens := _shots.lens
 	for actor: StageActor in _cast.values():
 		actor.show_in(lens, _shots.get_lane(actor))
 		actor.puppet.visible = not _shots.is_in_the_way(actor)
-	if not lens.is_along():
-		return
-	var row := _get_troupe()
-	row.sort_custom(func(a: StageActor, b: StageActor) -> bool: return a.position.x * lens.way > b.position.x * lens.way)
-	for index: int in row.size():
-		if row[index].get_index() != index:
-			_troupe.move_child(row[index], index)
 
 
 func _run_due() -> void:
@@ -651,6 +644,8 @@ func _open_scene(cue: ScreenplayCue) -> void:
 			opening.append(asked)
 		elif asked.brings_prop:
 			props.stand(asked.climbed_id, asked.climbed_x)
+		for thing: Array in asked.brings:
+			props.stand(thing[0], thing[1])
 	_screen_fx.clear()
 	if cue.transition_id == &"transition.flash":
 		_screen_fx.flash()
@@ -797,6 +792,7 @@ func _start_action(cue: ScreenplayCue) -> void:
 	var fight: StageFight = timeline.fights.get(cue)
 	if fight != null:
 		_join_fight(fight, cue, actor)
+	props.serve(cue, actor)
 	actor.perform(cue, target)
 	_audio.play_for_action(cue.id, actor.actor)
 	_plan_voice(cue, actor.actor)

@@ -39,6 +39,9 @@ class View:
 	var nearer: float = 0.2
 	## func(point: Vector2, to the near side: float) -> Vector2
 	var project: Callable = func(point: Vector2, _z: float) -> Vector2: return point
+	## In place of all that, func(point: Vector3) -> Vector2: for a table that
+	## is not the figure's own, or one seen in perspective.
+	var spot: Callable
 
 	static func of(s: SideSubject) -> View:
 		var view := View.new()
@@ -47,10 +50,14 @@ class View:
 		view.sine = s.frame.sine
 		view.cosine = s.frame.cosine
 		view.project = s.project
+		if s.seat != null:
+			view.spot = s.seat.see
 		return view
 
 	## x along the way the figure looks, y up, z to its near side.
 	func see(point: Vector3) -> Vector2:
+		if spot.is_valid():
+			return spot.call(point)
 		var seen: Vector2 = project.call(Vector2(point.x, -point.y * up) * size, point.z * size)
 		return seen + Vector2(0.0, point.z * size * nearer * cosine)
 
@@ -67,7 +74,10 @@ static func is_behind(s: SideSubject) -> bool:
 static func paint_table(brush: SideBrush, s: SideSubject) -> void:
 	var view := View.of(s)
 	var middle := (_ENDS.x + _ENDS.y) / 2.0
-	paint_bare_table(brush, view, middle)
+	if s.seat != null:
+		s.seat.paint_table.call(brush)
+	else:
+		paint_bare_table(brush, view, middle)
 	if s.v[SidePose.PROP] == SideProps.Held.CUP:
 		SideFurniture.paint_pot(brush, Transform2D(Vector2(view.size, 0.0), Vector2(0.0, view.size * view.up), view.see(Vector3(middle + 9.0, HEIGHT, 0.0))))
 	elif s.v[SidePose.SET] > 1.02:
@@ -75,7 +85,8 @@ static func paint_table(brush: SideBrush, s: SideSubject) -> void:
 
 
 static func paint_stool(brush: SideBrush, s: SideSubject) -> void:
-	paint_bare_stool(brush, View.of(s), _STOOL_X)
+	if s.seat == null:
+		paint_bare_stool(brush, View.of(s), _STOOL_X)
 
 
 ## `middle`: where it stands, along the way the figure looks.
@@ -86,11 +97,11 @@ static func paint_bare_table(brush: SideBrush, view: View, middle: float) -> voi
 	_paint_slab(brush, view, middle, half, HEIGHT, _THICK, _TOP, _EDGE)
 
 
-static func paint_bare_stool(brush: SideBrush, view: View, middle: float) -> void:
+static func paint_bare_stool(brush: SideBrush, view: View, middle: float, height: float = STOOL_HEIGHT) -> void:
 	var half := Vector2(_STOOL_HALF, _STOOL_HALF * 0.7)
-	_paint_legs(brush, view, middle, half - Vector2(1.6, 1.2), STOOL_HEIGHT, 1.5)
+	_paint_legs(brush, view, middle, half - Vector2(1.6, 1.2), height, 1.5)
 	_paint_slab(brush, view, middle, half - Vector2(2.0, 1.6), 12.0, 2.6, _FRAME, _FRAME)
-	_paint_slab(brush, view, middle, half, STOOL_HEIGHT, _SEAT_THICK, _SEAT, _SEAT.darkened(0.08))
+	_paint_slab(brush, view, middle, half, height, _SEAT_THICK, _SEAT, _SEAT.darkened(0.08))
 
 
 # Its corners round the middle, the one nearest to us last but one.

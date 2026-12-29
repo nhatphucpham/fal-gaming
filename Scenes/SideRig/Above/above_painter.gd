@@ -24,6 +24,8 @@ const _HELD_OVER: float = 1.0
 
 ## A prop it carries, or null.
 var carried: SideCarried
+## What it sits at that is not its own, or null.
+var seat: SidePlace
 ## Where the whole figure stands on its canvas.
 var base := Transform2D()
 
@@ -47,6 +49,7 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 	subject.eye = Vector3(view.out.x * frame.cosine + view.out.z * frame.sine, view.out.y, view.out.z * frame.cosine - view.out.x * frame.sine)
 	if not is_plain:
 		subject.carried = carried
+		subject.seat = seat
 	var above := AboveSubject.new(view, _brush, subject)
 	if subject.has_shield:
 		_turn_shield(above)

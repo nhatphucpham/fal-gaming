@@ -270,6 +270,17 @@ decodes from the picture before that is whole (every 64th).
 The Android and web presets leave `Assets/Clips/` out, about 42 MB; there a
 film starts with its first scene and ends with its last.
 
+### Sitting down
+
+`StageSeats` plans, with the timeline, who sits where. "ngồi", "ngồi vào bàn",
+"ăn cơm", "uống trà" and "viết chữ" go to the nearest free side of a table that
+stands within reach, "ngồi" to a stool as well, and a stool near by is drawn up.
+Only what is missing for "ngồi vào bàn" and "ăn cơm" is brought; it stands there
+from the scene's first frame and is used again by whoever sits down next. The
+cue says it all (`seat_way`, `table_x`, `stool_x`, `brings`); `PropSeating`
+shows it (see [Props](props.md)). Another action that sits is a row in
+`StageSeats._REACH`.
+
 ## Public API
 
 | Member | Kind | Description |
@@ -341,6 +352,7 @@ picture and sound at its moment, jumps.
 
 `Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)),
 `Tests/disaster_test.gd` (crowds and disasters), `Tests/prop_test.gd`,
+`Tests/seating_test.gd`,
 `Tests/side_rig_test.gd` and `Tests/beast_test.gd`. `Tests/camera_test.gd`:
 every angle with every move, every shot in three frames, long walks, and what a
 blow or a new scene does to an angle.

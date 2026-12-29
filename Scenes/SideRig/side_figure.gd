@@ -30,6 +30,9 @@ var pitch: float = 0.0:
 			pitch = value
 			_view = AboveView.new(value) if value > 0.0 else null
 
+## What it sits at in place of its clips' own furniture, or null.
+var seat: SidePlace
+
 var _painter := SidePainter.new()
 var _above := AbovePainter.new(_painter.brush)
 var _view: AboveView
@@ -52,6 +55,18 @@ func carry(carried: SideCarried) -> void:
 	motion.carried = carried
 	_painter.carried = carried
 	_above.carried = carried
+
+
+## Sits down at a table or on a stool that is there, or null.
+func take_seat(taken: SidePlace) -> void:
+	seat = taken
+	_painter.seat = taken
+	_above.seat = taken
+
+
+## How far off the ground that takes it, in rig units.
+func get_lift() -> float:
+	return seat.get_lift(motion.frame.pose.v) if seat != null and motion.frame != null else 0.0
 
 
 ## Where a point of the figure's flat space is seen from above, for a `pitch`
@@ -95,7 +110,9 @@ func record() -> void:
 	if _view != null:
 		_record_above(canvas, pixel)
 		return
+	canvas.transform = Transform2D(0.0, Vector2(0.0, get_lift()))
 	SideTraces.paint_shade(canvas, motion.frame, SHADE)
+	canvas.transform = Transform2D()
 	canvas.tolerance = AFTERIMAGE_STRAY_PX * pixel
 	_paint_afterimages()
 	canvas.tolerance = STRAY_PX * pixel
@@ -115,7 +132,9 @@ func _record_above(canvas: ShapeCanvas, pixel: float) -> void:
 	var frame := motion.frame
 	# Effects are drawings of a side view; they only lie down a little.
 	var lying := Transform2D(0.0, Vector2(1.0, cos(deg_to_rad(pitch))), 0.0, Vector2.ZERO)
+	canvas.transform = Transform2D(0.0, Vector2(0.0, get_lift() * lying.y.y))
 	SideTraces.paint_shade_above(canvas, frame, SHADE, _view)
+	canvas.transform = Transform2D()
 	canvas.tolerance = AFTERIMAGE_STRAY_PX * pixel
 	_paint_afterimages()
 	canvas.tolerance = STRAY_PX * pixel
