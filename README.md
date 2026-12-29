@@ -3,7 +3,7 @@
 Falemag is a 2D film studio built with Godot 4.7.2 that performs screenplays:
 write a script in plain Vietnamese, or put one together from the library, and
 its characters act, fight and speak it, with effects, sound and voices. The
-studio ("Xưởng phim") runs on Windows, as a web page and on phones, and makes
+studio ("Xưởng phim") runs on Windows and Android, and makes
 video files of the films ("Xuất phim"); `Tools/render_screenplay.py` does so
 on a server. See [Studio](Docs/systems/studio.md) for the app,
 [Screenplay](Docs/systems/screenplay.md) for the format and
@@ -135,10 +135,9 @@ The `Release` workflow turns that export into an installer and publishes it on
 [GitHub Releases](https://github.com/nhatphucpham/fal-gaming/releases); see
 [Build and test](Docs/build.md#windows-release).
 
-The `Web` preset builds the version to try on any phone, including iPhone:
-CI publishes it from `master` to <https://nhatphucpham.github.io/fal-gaming/>,
-stamped with the commit so that a reload fetches the new build
-(`Tools/web_cache_bust.py`).
+The site <https://nhatphucpham.github.io/fal-gaming/> is not the studio but the
+guide to writing its screenplays as JSON, for people and AI agents; CI makes it
+from `master` (`Tools/make_guide_site.py`).
 The `Android` preset exports an arm64 APK. It needs the Android SDK and
 JDK 17 set in **Editor > Editor Settings > Export > Android**; see
 [Build and test](Docs/build.md). The `build` directory is ignored by
