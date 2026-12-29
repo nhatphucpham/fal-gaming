@@ -13,6 +13,8 @@ var jaw: float = 0.0
 var gaunt: float = 0.0
 var nose: float = 0.0
 var ridge: float = 0.0
+## How deep the shade on its planes is (SideRelief): 0 for a flat face, 1 is strong.
+var relief: float = 0.0
 
 ## How far the outer end of the eye is higher than the inner one.
 var eye_tilt: float = 0.0
@@ -100,6 +102,7 @@ static func _make_strategist(out: SideVisage) -> void:
 	out.gaunt = 0.2
 	out.nose = 0.2
 	out.ridge = 0.3
+	out.relief = 0.5
 	out.eye_tilt = 0.25
 	out.eye_length = 1.1
 	out.eye_size = 1.02
@@ -124,6 +127,7 @@ static func _make_strategist(out: SideVisage) -> void:
 static func _make_phoenix(out: SideVisage) -> void:
 	out.nose = -0.25
 	out.gaunt = 0.15
+	out.relief = 0.4
 	out.eye_tilt = 0.5
 	out.eye_length = 1.18
 	out.eye_size = 0.98

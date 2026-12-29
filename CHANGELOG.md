@@ -15,7 +15,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   and "mắt phượng" (narrow rising amber eyes, thin brows, a high tail of dark
   red-brown hair). Any character can have them, in a script
   or on the page that changes one. New hairstyles: "tóc đuôi phượng" and "tóc
-  sói".
+  sói". Their faces have faint shade on nose, cheek and jaw, and their hair fine
+  strands.
 - Films: a character can hold out, play or hold up what they have, and lower
   it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
   "Đạo cụ: thu về cuộn giấy ở Lan".

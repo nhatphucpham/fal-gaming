@@ -214,6 +214,8 @@ func _paint_shine() -> void:
 	if cut.is_bald:
 		_streak("M-5.4-18.6Q-3.6-21-.6-21.2" if is_turned else "M0-20.8Q4-20.8 6-18.8", _s.colors[SidePalette.SKIN_LIGHT], 1.1)
 		return
+	if _get_hairdo().has_own_light():
+		return
 	for path: String in cut.get_shine(view):
 		_streak(path, _s.colors[SidePalette.HAIR_LIGHT], 0.9)
 
@@ -301,6 +303,7 @@ func _paint_turned() -> void:
 	if is_quarter:
 		_ink_jaw(skull.jaw_quarter, face)
 	_paint_tone()
+	_paint_relief()
 	_cast_hair(hair + cut.quarter_locks if is_quarter else hair, Vector2(0.8, 1.0))
 	_paint_cheeks()
 	_paint_flush(face)
@@ -313,6 +316,7 @@ func _paint_turned() -> void:
 	_paint_lower()
 	SideAccessoryPainter.paint_face(_brush, _s, _get_face_lines)
 	_fill_all(hair, false)
+	_shade_hair(hair)
 	_paint_shine()
 	if not cut.covers_ears:
 		features.paint_side_ear(_QUARTER_EAR if is_quarter else 0.0)
@@ -390,6 +394,7 @@ func _paint_front() -> void:
 	_brush.canvas.push_clip(skull.face_front)
 	_brush.fill(skull.cheek_shade_front, _s.colors[SidePalette.SKIN_DARK])
 	_paint_tone()
+	_paint_relief()
 	_cast_hair(cut.front + cut.locks, Vector2(-0.5, 1.0))
 	_paint_cheeks()
 	_paint_flush(skull.face_front)
@@ -409,6 +414,7 @@ func _paint_front() -> void:
 	_paint_lower()
 	SideAccessoryPainter.paint_face(_brush, _s, _get_face_lines)
 	_fill_all(cut.front + cut.locks, false)
+	_shade_hair(cut.front)
 	_paint_shine()
 
 
@@ -426,7 +432,21 @@ func _paint_back() -> void:
 		_brush.canvas.pop_clip(1)
 	else:
 		_fill_all(cut.back, false)
+		_shade_hair(cut.back)
 	_paint_shine()
+
+
+# Its lower back turns away from the light.
+func _shade_hair(hair: Array[PackedVector2Array]) -> void:
+	if features.visage == null or features.visage.relief == 0.0 or cut.is_bald:
+		return
+	for part: PackedVector2Array in hair:
+		_brush.shade_edge(part, Color(SidePalette.INK, 0.3 * features.visage.relief), Vector2(2.6, -2.2))
+
+
+func _paint_relief() -> void:
+	if features.visage != null and features.visage.relief > 0.0 and not _s.is_plain:
+		SideRelief.new(_brush, _s.colors, features.visage.relief).paint(view, skull)
 
 
 func _paint_cheeks() -> void:

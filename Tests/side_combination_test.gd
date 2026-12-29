@@ -20,7 +20,7 @@ const SOLDIERS_TRIANGLES: int = 3000 ## More, for a shield and armour under any 
 const LIGHTS_TRIANGLES: int = 1100 ## More, for a flame or a staff and its glow.
 const DRESSED_TRIANGLES: int = 2500 ## More, for a costume and something worn in every place.
 const VISAGE_TRIANGLES: int = 400 ## More, for a face of one's own: finer eyes and brows are up to 360.
-const LAVISH_TRIANGLES: int = 700 ## More, for a hairdo of many locks, a leading character's.
+const LAVISH_TRIANGLES: int = 1000 ## More, for a hairdo of many locks and fine strands, a leading character's.
 const WREATH_TRIANGLES: int = 2600 ## More, for ten flowers.
 const PIXEL: float = 0.5
 

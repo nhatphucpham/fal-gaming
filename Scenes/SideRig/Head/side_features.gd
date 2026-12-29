@@ -153,6 +153,11 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 	else:
 		_paint_iris(place, iris, size, _s.colors[SidePalette.IRIS])
 		_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 20), _INK)
+	if visage != null and visage.relief > 0.0:
+		# The lid's shadow on the eye.
+		_brush.canvas.push_cut(SideBrush.shifted(white, place.basis_xform(Vector2(0.0, 0.75))))
+		_brush.fill(white, Color(_INK, 0.24 * visage.relief))
+		_brush.canvas.pop_clip(1)
 	if _face.has_wet_eyes:
 		_brush.fill(place * PackedVector2Array([center + Vector2(-4.0, 0.7), center + Vector2(2.4, 0.7), center + Vector2(2.4, 2.4), center + Vector2(-4.0, 2.4)]), Color(SidePalette.TEAR, 0.9))
 	if eyes_id != SideEyes.SOULLESS and visage != null and visage.has_deep_iris:
@@ -166,6 +171,8 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 	_paint_lashes(lids, lid_line, is_side)
 	if visage != null and visage.has_crease and not is_wide:
 		_brush.trim(lids * SideBrush.shifted(lid_line, Vector2(0.0, -1.15)), _shade, 0.5)
+	if visage != null and visage.relief > 0.0 and not is_wide:
+		_brush.trim(lids * SideBrush.shifted(_press_lids(_set_eye(SideOutline.read_shape(_SIDE_LOW_LID if is_side else _LOW_LID), center, nose), center, nose), Vector2(0.0, 0.3)), Color(_shade, minf(visage.relief * 1.2, 1.0)), 0.4)
 	if _face.squint > 0.3:
 		var low := _press_lids(_set_eye(SideOutline.read_shape(_SIDE_LOW_LID if is_side else _LOW_LID), center, nose), center, nose)
 		_brush.trim(lids * SideBrush.shifted(low, Vector2(0.0, 0.75)), Color(_shade, minf(1.0, _face.squint * 1.4)), 0.6)

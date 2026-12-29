@@ -13,6 +13,8 @@ var color: int
 var side: String
 var front: String
 var back: String
+## Of its own for the half-turned head; empty: turned from the others.
+var quarter: String = ""
 ## Turned from the front's path, not the profile's, on a half-turned head:
 ## for what hangs before the face.
 var is_of_front: bool = false
@@ -22,6 +24,8 @@ var is_paired: bool = false
 var tip: int = -1
 ## Not 0: a line this wide instead of a shape.
 var stroke: float = 0.0
+## Below 1 it is light or shade on the hair, without an edge.
+var strength: float = 1.0
 
 static var _read: Dictionary[String, Array] = {}
 
@@ -43,6 +47,11 @@ func before_face() -> SideHairDetail:
 	return self
 
 
+func turned(path: String) -> SideHairDetail:
+	quarter = path
+	return self
+
+
 func fade(slot: int) -> SideHairDetail:
 	tip = slot
 	return self
@@ -53,10 +62,19 @@ func thin(width: float) -> SideHairDetail:
 	return self
 
 
+## Light that lies on the hair.
+func glow(share: float) -> SideHairDetail:
+	strength = share
+	return self
+
+
 func paint(brush: SideBrush, colors: PackedColorArray, view: SideHead.View) -> void:
 	for part: PackedVector2Array in _get_parts(view):
 		if stroke > 0.0:
-			brush.trim(part, colors[color], stroke)
+			brush.trim(part, Color(colors[color], strength), stroke)
+			continue
+		if strength < 1.0:
+			brush.fill(part, Color(colors[color], strength))
 			continue
 		brush.ink(part, EDGE)
 		if tip < 0:
@@ -69,6 +87,8 @@ func _get_parts(view: SideHead.View) -> Array[PackedVector2Array]:
 	var is_quarter := view == SideHead.View.QUARTER
 	var is_front := view == SideHead.View.FRONT or (is_quarter and is_of_front)
 	var path := back if view == SideHead.View.BACK else (front if is_front else side)
+	if is_quarter and quarter != "":
+		return SideOutline.read(quarter)
 	var out: Array[PackedVector2Array] = []
 	if path == "":
 		return out

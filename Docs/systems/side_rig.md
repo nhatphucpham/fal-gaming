@@ -206,6 +206,12 @@ move it like any face, because it bends the same lines after `SideExpression`
 is read. Without one the head is the approved one, pixel for pixel. A new one
 is an entry in `SideVisage._make_all` and a word in the vocabulary's `visages`.
 
+His `relief` puts soft shade on the planes of the face (`SideRelief`: cheek,
+nose, sockets, lips), under the lid and on the hair's lower back. It is made of
+his own skin and hair colours, so it suits any scene's light. Keep it low (0.4 to
+0.5): the user chose it fainter than faint. His hairdo then brings its own light,
+`SideHairDetail.glow` for a band and thin strands, in place of the cut's shine.
+
 To add a mood: a line in `FACES`, a voice in `ScreenplayVoices`, words in the
 vocabulary, then look at it from the side, three quarters and the front,
 silent and speaking, on a woman, an old man and a child.
