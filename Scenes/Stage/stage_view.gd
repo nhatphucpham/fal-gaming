@@ -89,8 +89,9 @@ var _weather := StageWeather.new()
 var _shade := Control.new()
 var _screen_fx := StageScreenFx.new()
 var _captions := StageCaptions.new()
-## The intro and the outro, over all the rest.
-var _clip := StageClip.new()
+## The intro and the outro, over all the rest; made for the first film
+## that has one.
+var _clip: StageClip = null
 var _camera := StageCamera.new()
 var _shots := StageShots.new(_camera)
 var _audio := StageAudio.new()
@@ -108,7 +109,7 @@ func _init() -> void:
 		_world.add_child(child)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.draw.connect(_draw_shade)
-	for layer: Node in [_backdrop, _crowd, _weather.behind, _world, _backdrop.over, _weather, _disasters.over, _shade, _fx.over, _screen_fx, _captions, _clip]:
+	for layer: Node in [_backdrop, _crowd, _weather.behind, _world, _backdrop.over, _weather, _disasters.over, _shade, _fx.over, _screen_fx, _captions]:
 		add_child(layer)
 		if layer is Control:
 			layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -214,7 +215,8 @@ func rewind() -> void:
 	_seek_to = NAN
 	_step_at = 0.0
 	_audio.stop()
-	_clip.close()
+	if _clip != null:
+		_clip.close()
 	_captions.clear()
 	_screen_fx.clear()
 	_camera.set_frame(size)
@@ -463,10 +465,14 @@ func _end_when_over() -> void:
 func _show_clip() -> bool:
 	var clip_id := timeline.find_clip(time)
 	if clip_id == &"":
-		if _clip.id != &"":
+		if _clip != null and _clip.id != &"":
 			_audio.speak(null)
 			_clip.close()
 		return false
+	if _clip == null:
+		_clip = StageClip.new()
+		add_child(_clip)
+		_clip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _clip.id != clip_id:
 		_end_line()
 		_audio.stop()
