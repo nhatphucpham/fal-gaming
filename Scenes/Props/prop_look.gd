@@ -41,6 +41,12 @@ var spread: float = 1.0
 var line: float = 1.0
 ## Sine of how steeply it is looked down on: round things show their inside.
 var tilt: float = 0.0
+## Standing, for a row that is `solid`: the eye that looks along the stage,
+## null from elsewhere; and how much is left of heights, seen from above.
+var eye: PropEye
+var upright: float = 1.0
+## A stool that has to reach higher, by so much.
+var raised: float = 0.0
 
 
 func _init(asked_color := ScreenplayActor.NO_COLOR) -> void:
@@ -60,4 +66,16 @@ func get_flat() -> float:
 ## From a place on the ground, x along the stage and y towards us, to the
 ## picture.
 func lay(points: PackedVector2Array) -> PackedVector2Array:
+	if eye != null:
+		var seen := PackedVector2Array()
+		for point: Vector2 in points:
+			seen.append(eye.see(Vector3(point.x, 0.0, point.y)))
+		return seen
 	return Transform2D(0.0, Vector2(1.0, lying), 0.0, Vector2.ZERO) * points
+
+
+## Where a point of a solid thing is seen: x along the stage, y up, z to us.
+func see(point: Vector3) -> Vector2:
+	if eye != null:
+		return eye.see(point)
+	return Vector2(point.x, point.z * lying - point.y * upright)

@@ -57,6 +57,8 @@ func _init(brush: SideBrush, s: SideSubject) -> void:
 
 ## The bench it sits on, under all of it; wide enough to be seen behind legs.
 static func paint_bench(brush: SideBrush, s: SideSubject) -> void:
+	if s.seat != null:
+		return
 	const HALF: float = 19.0
 	const BESIDE: float = 9.0
 	AboveGear.new(_make_solid(brush, s)).paint_bench(maxf(HALF, s.frame.body.wide[SideRig.EL] + BESIDE))

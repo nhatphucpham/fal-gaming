@@ -29,7 +29,12 @@ static func paint_table(brush: SideBrush, s: SideSubject) -> void:
 		_paint_board(brush, Vector2(34.0, 70.0), -31.0, Vector2(5.0, 4.0))
 		_paint_tea(brush, -31.0)
 	else:
-		_paint_board(brush, Vector2(14.0, 60.0), -38.0, Vector2(9.0, 6.0))
+		if s.seat != null:
+			brush.canvas.transform = before
+			s.seat.paint_table.call(brush)
+			_set_up(brush, s)
+		else:
+			_paint_board(brush, Vector2(14.0, 60.0), -38.0, Vector2(9.0, 6.0))
 		_paint_paper(brush, v, SideWriting.DESK)
 		_paint_ink(brush, v[SidePose.PROP] == SideProps.Held.BRUSH)
 	brush.canvas.transform = before

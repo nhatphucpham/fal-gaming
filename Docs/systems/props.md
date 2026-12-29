@@ -22,6 +22,10 @@ A character's weapon is not a prop: it belongs to the
 - `PropPiece`: one prop on the stage, standing, held or on its way from one to
   the other. `PropGlow`: the light of a lamp. `PropKeeper`: all pieces of the
   scene, behind and in front of the characters.
+- `PropSeating`: who sits at which table or stool of the scene; the figure
+  paints the table and what is on it over itself.
+- `PropEye`: the perspective of a solid prop looked at along the stage;
+  `PropAlong` draws scenery from there (altar, door, wall, statues, cellar).
 - `PropPack`, `PropPackReader`, `PropPackShelf`: props that come as files, see
   [Props from files](prop_packs.md).
 - `Scenes/SideRig/side_carried.gd` (`SideCarried`): the prop a figure holds;
@@ -65,11 +69,20 @@ A character's weapon is not a prop: it belongs to the
   it again (`REST_PROP`). Who does not have it yet gets it first.
 - Opened and shut (`way.open`, `way.shut`): over its row's `open_seconds`, at
   once when the scene begins so. Only props from files open so far.
-- On another prop: at the height of its row's `top`.
+- On another prop: at the height of its row's `top`, and never over its edge.
+- Sat at: see [Stage](stage.md), "Sitting down". A table in use is painted by
+  whoever sits there, between the body and the near arm, together with what is
+  on it (`PropPiece.is_covered`); two at one table paint a half each. It is
+  painted again only when something on it has changed.
 - Order: scenery, then what lies flat, then the rest, all behind the cast;
   what is changing hands is in front.
 - From above (`angle.high`, `angle.top`) flat things show their whole face.
-  Along the road (`angle.front`, `angle.behind`) scenery is left out.
+- Along the stage (`angle.front`, `angle.behind`) every piece stands among the
+  cast, the nearer over the farther (`PropKeeper._sort_by_depth`). Scenery
+  stands beside the way (`PropPiece.get_aside`), a stool where its sitter is.
+  Rows that are `solid()` are drawn anew for the eye there; `across()` is
+  scenery that crosses the way, like a wall. A close shot leaves out what is
+  nearer than whom it is about.
 - Climbed: a row with `climbed(kind, from, to, height)` can be got on, over or
   into (`StageClimbs`); the three numbers are its edge, in rig units, and the
   hands and feet keep to them.
@@ -82,7 +95,7 @@ A character's weapon is not a prop: it belongs to the
 | --- | --- | --- |
 | `PropCatalog.get_row(id) -> Row` | static method | `size`, `hold_id` ("" when it cannot be held), `top`, `is_flat`, `is_set`, glow |
 | `PropKeeper.show_cue(cue, target, origin_x, is_there)` | method | Does what a `PROP` cue says |
-| `PropKeeper.advance(delta, now)`, `follow(lens)`, `clear()` | methods | Each step, each camera move, each scene |
+| `PropKeeper.advance(delta, now)`, `follow(shots, troupe)`, `clear()` | methods | Each step, each camera move, each scene |
 | `PropKeeper.get_view(id, lens) -> Rect2` | method | Where the prop last touched is seen, for a close-up |
 | `StagePuppet.carry(carried)` | method | Null for nothing |
 | `SideCarried.use_goal` | property | 1 to use it, 0 to carry it |
@@ -99,14 +112,15 @@ A prop needed by one film goes into this store, not into that film:
    units: the middle of what it stands on is (0, 0), up is negative, a person
    is 100 tall. Put every outline through `look.lay` when it lies flat.
 2. A row in `PropCatalog`: how it is drawn, its size, and `carried(...)` with
-   the grip, `flat()`, `scenery(top)`, `climbed(...)` or `lit(...)` when they apply.
+   the grip, `flat()`, `solid()`, `scenery(top)`, `across()`, `climbed(...)` or `lit(...)` when they apply.
 3. Its words in `props` of `Data/Screenplay/vocabulary.tres`. The parser, the
    form, the library's shelf, JSON and the agents' guide then know it.
 4. If it can be held, its two holds in `SideHold._make`: think first how a
    person holds the real thing. Two hands: also one for one hand in
    `_make_spare`. Its painter gets `look.tilt` when it is looked down on and
    `look.ways` when it lies aslant; a box says how large it is (`sized`).
-5. A look at it on the stage from the side, from the front and from above, held
+   A `solid()` one gets `look.eye` when the camera looks along the stage.
+5. A look at it on the stage from the side, from the front, from behind and from above, standing there and held
    if it can be, by a slender figure, a wide-sleeved one, a stout one and a child.
 
 ## Tests
@@ -114,14 +128,18 @@ A prop needed by one film goes into this store, not into that film:
 `Tests/prop_test.gd`: every row has a word and a drawing, and
 putting, handing over, using, taking away, scene changes and close-ups, and
 that the hands of a hold are on the prop, with and without a weapon.
+`Tests/seating_test.gd`: one table and one stool each however often somebody
+sits down, what lies on the table, and the order seen along the stage.
 `Tests/screenplay_draft_test.gd` writes and reads every word in every hold.
 
 ## Known limits
 
 - Animals and riders hold nothing.
 - A character holds one prop at a time.
-- Nobody sits down on a prop but a statue they climb: "ngồi vào bàn" and "ăn cơm" bring their own
-  table and stool, so a film needs no `bàn ăn` there.
+- People sit down on a stool, at a table and on a statue they climb, on
+  nothing else.
+- A dish, a sheet or a pot laid out at a table lies over what is in the middle
+  of it already.
 - A prop does nothing by itself: a vase that breaks is a vase taken away and
   shards put down.
 - Props are not dragged on the stage in the studio; their place is a field of

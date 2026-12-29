@@ -22,16 +22,19 @@ static var _name: Array[PackedVector2Array] = [
 ## thread that has gone dull.
 static func paint_coat(brush: SideBrush, look: PropLook) -> void:
 	var cloth := look.get_color(_BROCADE)
-	if look.is_held:
-		_paint_lying_coat(brush, look, cloth)
-		return
-	# The folds under the top one.
-	for layer: int in 3:
-		var y := -0.6 - layer * 1.5
-		brush.draw(SideBrush.limb(Vector2(-11.6 + layer * 0.3, y), Vector2(11.6 - layer * 0.2, y), 1.0, 1.0), cloth.darkened(0.2 - layer * 0.05), 1.8)
-	var top := PackedVector2Array([Vector2(-12.4, -4.6), Vector2(12.4, -4.6), Vector2(11.4, -19.4), Vector2(-11.4, -19.4)])
-	brush.draw(top, cloth, 2.4)
-	_paint_coat_top(brush, look, cloth, top)
+	if not look.is_held:
+		_lay_coat_down(look)
+	_paint_lying_coat(brush, look, cloth)
+
+
+# It lies flat on what it was put on, its collar away from the stage's viewer.
+static func _lay_coat_down(look: PropLook) -> void:
+	const HALF: float = 8.0
+	var middle := look.see(Vector3.ZERO)
+	look.ways[0] = (look.see(Vector3(HALF, 0.0, 0.0)) - look.see(Vector3(-HALF, 0.0, 0.0))) / (2.0 * HALF)
+	look.ways[1] = (look.see(Vector3(0.0, 0.0, -HALF)) - middle) / HALF
+	look.ways[2] = look.see(Vector3(0.0, 1.0, 0.0)) - middle
+	look.nearness = Vector3(0.0, 0.0, 1.0)
 
 
 # Folded flat, in space: its sides show the folds, its top the collar.

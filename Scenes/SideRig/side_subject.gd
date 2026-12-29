@@ -54,6 +54,8 @@ var arm_width: float
 var has_skirt: bool
 ## A prop of the store it carries, or null.
 var carried: SideCarried
+## A seat of the scene it takes in place of its own, or null.
+var seat: SidePlace
 ## Where a point of the figure's flat space is seen: func(point: Vector2,
 ## z: float) -> Vector2. The view from above has its own.
 var project: Callable

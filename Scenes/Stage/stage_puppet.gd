@@ -118,6 +118,26 @@ func carry(_carried: SideCarried) -> void:
 	pass
 
 
+## Sits down at a table or on a stool of the scene, or null; only people do.
+func take_seat(_seat: SidePlace) -> void:
+	pass
+
+
+## Sits at a table that stands there, so it cannot turn round.
+func is_at_table() -> bool:
+	return false
+
+
+## 0 on its feet, 1 once seated at that table.
+func get_share_at_table() -> float:
+	return 0.0
+
+
+## What it paints besides itself has changed.
+func touch() -> void:
+	pass
+
+
 ## With its back to us, so what it holds is behind it.
 func is_turned_away() -> bool:
 	return false
