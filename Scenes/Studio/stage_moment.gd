@@ -49,7 +49,7 @@ static func _find_scene_end(plan: StageTimeline, cue: ScreenplayCue) -> float:
 	for next: ScreenplayCue in plan.cues.slice(plan.cues.find(cue) + 1):
 		if next.kind == ScreenplayCue.SCENE:
 			return maxf(next.start, cue.start + EDGE_SEC)
-	return plan.total_seconds
+	return plan.story_end
 
 
 # Where a line is now. Between the lines that stayed the same, from the end:

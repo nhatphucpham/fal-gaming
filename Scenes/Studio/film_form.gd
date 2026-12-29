@@ -1,7 +1,7 @@
 class_name FilmForm
 extends StudioSheet
-## What is said once for the whole film: title, frame, subtitles
-## and whether moods bring effects.
+## What is said once for the whole film: title, frame, subtitles, whether
+## moods bring effects, and the videos it begins and ends with.
 ## Every change goes straight into the draft.
 
 var draft: ScreenplayDraft
@@ -33,6 +33,17 @@ func _refresh() -> void:
 	body.add_child(StudioKit.make_row(paces))
 	body.add_child(StudioKit.make_switch("STUDIO_SUBTITLES", draft.play.has_subtitles, func(is_on: bool) -> void: _apply(&"command.subtitles", "Phụ đề: %s" % ("bật" if is_on else "tắt"))))
 	body.add_child(StudioKit.make_switch("STUDIO_MOOD_EFFECTS", draft.play.has_mood_effects, func(is_on: bool) -> void: _apply(&"command.mood_effects", "Hiệu ứng cảm xúc: %s" % ("bật" if is_on else "tắt"))))
+	_add_clips("STUDIO_INTRO", words.intros, draft.play.intro_id, &"command.intro", "Mở đầu: %s")
+	_add_clips("STUDIO_OUTRO", words.outros, draft.play.outro_id, &"command.outro", "Kết: %s")
+
+
+func _add_clips(title: String, table: Dictionary[String, StringName], chosen: StringName, command_id: StringName, line: String) -> void:
+	body.add_child(StudioKit.make_label(title))
+	var clips := StudioKit.make_flow()
+	clips.add_child(_make_option(tr("STUDIO_NO_CLIP"), chosen == &"", command_id, line % "không"))
+	for phrase: String in ScreenplayVocabulary.first_phrases(table):
+		clips.add_child(_make_option(phrase, chosen == table[phrase], command_id, line % phrase))
+	body.add_child(clips)
 
 
 func _write_title() -> void:
