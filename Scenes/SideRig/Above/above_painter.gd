@@ -86,7 +86,7 @@ func _paint_parts(above: AboveSubject) -> void:
 	for side: int in 2:
 		if s.v[SidePose.ASTRIDE] <= 0.0 or side == SideRig.NEAR:
 			_add(dress.get_legs_depth(side), dress.paint_leg.bind(side))
-		_add(maxf(dress.get_arm_depth(side), _get_least_depth(above, trunk, side)), dress.paint_arm.bind(side))
+		_add(_get_arm_depth(above, dress, trunk, side), dress.paint_arm.bind(side))
 	_add(dress.get_skirt_depth(), dress.paint_skirt)
 	_add(trunk + TIE, dress.paint_trunk)
 	# Hair lies on the back: over it when that is turned to us.
@@ -113,7 +113,7 @@ func _paint_parts(above: AboveSubject) -> void:
 		_add(trunk + (TIE * 1.5 if is_back_up else -TIE * 2.0), func() -> void: _paint_load(s))
 	_add_hands(above, dress, gear, has_weapon, OVER_SLEEVE)
 	if s.frame.held != null and s.carried != null:
-		_add_held(above, dress, trunk, is_back_up)
+		_add_held(above, dress, trunk)
 	elif s.carried != null:
 		var is_behind := s.carried.is_on_back() != is_back_up
 		_add(trunk - TIE * 3.0 if is_behind else maxf(trunk + 1.0, above.get_depth(SideRig.HA, s.carried.side) + OVER_SLEEVE - 0.1), s.carried.paint.bind(_brush, s))
@@ -126,7 +126,7 @@ func _paint_parts(above: AboveSubject) -> void:
 
 # Over the chest and under the arms that go round it, or over both when it
 # lies on them; from behind the body hides it.
-func _add_held(above: AboveSubject, dress: AboveDress, trunk: float, is_back_up: bool) -> void:
+func _add_held(above: AboveSubject, dress: AboveDress, trunk: float) -> void:
 	const HANDS: float = 30.0
 	var s := above.s
 	var sides: Array = [SideRig.FAR, SideRig.NEAR]
@@ -134,24 +134,52 @@ func _add_held(above: AboveSubject, dress: AboveDress, trunk: float, is_back_up:
 	var paint_prop := func() -> void:
 		is_shown.call(SidePropHand.Part.BEHIND)
 		s.carried.paint(_brush, s)
-	if is_back_up or s.carried.is_behind(s):
+	if _is_from_behind(above) or s.carried.is_behind(s):
 		_add(trunk - HANDS, func() -> void:
 			paint_prop.call()
 			is_shown.call(SidePropHand.Part.AHEAD))
 		return
 	if s.frame.held.hold.is_on_arms:
-		_add(maxf(trunk, maxf(dress.get_arm_depth(SideRig.NEAR), dress.get_arm_depth(SideRig.FAR))) + _HELD_OVER, paint_prop)
+		_add(_get_depth_on_arms(s, dress, trunk), paint_prop)
 	else:
 		_add(trunk + _HELD_OVER, paint_prop)
 	_add(trunk + HANDS, is_shown.bind(SidePropHand.Part.AHEAD))
 
 
-# An arm that holds something before the body is over it.
-func _get_least_depth(above: AboveSubject, trunk: float, side: int) -> float:
+# From the side a figure that leans a little has its back up, but what it holds
+# is still beside it, not behind.
+static func _is_from_behind(above: AboveSubject) -> bool:
+	const TURNED_AWAY: float = -0.2
+	return above.solid.ahead.dot(above.view.out) < TURNED_AWAY
+
+
+# An arm that holds something before the body is over it, unless that lies on
+# the arm.
+func _get_arm_depth(above: AboveSubject, dress: AboveDress, trunk: float, side: int) -> float:
 	var s := above.s
-	if s.carried == null or s.frame.held == null or s.frame.held.hands[side] == null or above.solid.ahead.dot(above.view.out) < 0.0:
-		return -INF
-	return trunk + _HELD_OVER * 2.0
+	var usual := dress.get_arm_depth(side)
+	if s.carried == null or s.frame.held == null or s.frame.held.hands[side] == null or _is_from_behind(above):
+		return usual
+	if not s.frame.held.hold.is_on_arms:
+		return maxf(usual, trunk + _HELD_OVER * 2.0)
+	if _is_under_held(s, side):
+		return maxf(usual, trunk + _HELD_OVER)
+	return maxf(usual, _get_depth_on_arms(s, dress, trunk) + _HELD_OVER)
+
+
+# Of what lies on the arms: over those that are under it.
+func _get_depth_on_arms(s: SideSubject, dress: AboveDress, trunk: float) -> float:
+	var depth := trunk
+	for side: int in 2:
+		if _is_under_held(s, side):
+			depth = maxf(depth, dress.get_arm_depth(side))
+	return depth + _HELD_OVER * 2.0
+
+
+# Whether the prop is between this wrist and us.
+func _is_under_held(s: SideSubject, side: int) -> bool:
+	var wrist := s.frame.local[SideRig.WR + side]
+	return s.frame.held.is_over(Vector3(wrist.x, wrist.y, s.frame.aside[SideRig.WR + side]), s.eye)
 
 
 func _add_hands(above: AboveSubject, dress: AboveDress, gear: AboveGear, has_weapon: bool, over: float) -> void:

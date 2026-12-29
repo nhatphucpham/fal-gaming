@@ -96,6 +96,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Props seen from the front: a scroll or a bunch of moxa that is handed over
+  stands in the fist and no longer floats across the chest, the tray, the bowl
+  of rice and the book are held by real hands, a folded coat lies on the palms,
+  a vase no longer hides the chin and wide sleeves no longer hide what lies on
+  the arms. From above, the forearms are under what they carry.
 - Films: seen half turned, people no longer jerk when they walk or run. Their
   feet keep up with the ground, the far arm stays on its side of the body, and
   the near foot stands a little lower than the far one.

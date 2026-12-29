@@ -202,6 +202,9 @@ static func _write_letter(brush: SideBrush, sheet: PackedVector2Array) -> void:
 ## Shut and lying: sewn at the back, the cover blue with a paper label.
 static func paint_book(brush: SideBrush, look: PropLook) -> void:
 	var cover := look.get_color(_COVER)
+	if look.is_held:
+		_paint_held_book(brush, look, cover)
+		return
 	brush.draw(PackedVector2Array([Vector2(-10, -0.2), Vector2(10, -0.2), Vector2(9.6, -4.2), Vector2(-9.6, -4.2)]), _PAPER, 1.8)
 	for y: float in [-1.4, -2.3, -3.2]:
 		brush.trim(PackedVector2Array([Vector2(-9.2, y), Vector2(9.2, y)]), _PAPER.darkened(0.25), 0.35)
@@ -209,6 +212,59 @@ static func paint_book(brush: SideBrush, look: PropLook) -> void:
 	brush.draw(PackedVector2Array([Vector2(-10.4, -3.8), Vector2(10.4, -3.8), Vector2(8.4, -6.8), Vector2(-8.6, -6.8)]), cover, 1.8)
 	brush.fill(PackedVector2Array([Vector2(0.4, -5.6), Vector2(7.4, -5.6), Vector2(6.8, -6.4), Vector2(0.4, -6.4)]), _PAPER)
 	brush.trim(PackedVector2Array([Vector2(-8.2, -3.9), Vector2(-6.8, -6.7)]), _PAPER, 0.5)
+
+
+# Shut, in space: its boards, the leaves between them and its back.
+static func _paint_held_book(brush: SideBrush, look: PropLook, cover: Color) -> void:
+	const HALF := Vector2(7.6, 10.2)
+	const BOARD: float = 0.8
+	const THICK: float = 4.2
+	const INSET := Vector2(0.5, 0.6)
+	const READABLE: float = 0.25
+	var is_open_side := look.nearness[0] > 0.0
+	var boards: Array[Vector2] = [Vector2(0.0, BOARD), Vector2(THICK - BOARD, THICK)]
+	if look.nearness[2] < 0.0:
+		boards.reverse()
+	brush.draw(_get_slab(look, -HALF, HALF, boards[0]), cover.darkened(0.2), 1.4)
+	var back := _get_slab(look, -HALF, Vector2(-HALF.x + BOARD, HALF.y), Vector2(0.0, THICK))
+	if is_open_side:
+		brush.draw(back, cover.darkened(0.25), 1.2)
+	brush.draw(_get_slab(look, -HALF + INSET, HALF - INSET, Vector2(BOARD, THICK - BOARD)), _PAPER, 1.0)
+	for leaf: int in 3:
+		var high := lerpf(BOARD, THICK - BOARD, (leaf + 1.0) / 4.0)
+		for edge: PackedVector2Array in _get_near_edges(look, HALF - INSET, high):
+			brush.trim(edge, _PAPER.darkened(0.25), 0.3)
+	if not is_open_side:
+		brush.draw(back, cover.darkened(0.25), 1.2)
+	brush.draw(_get_slab(look, -HALF, HALF, boards[1]), cover, 1.4)
+	if look.nearness[2] < READABLE * 0.4:
+		return
+	var face := Transform2D(look.ways[0], -look.ways[1], look.ways[2] * THICK)
+	brush.trim(face * PackedVector2Array([Vector2(-HALF.x + 1.6, -HALF.y), Vector2(-HALF.x + 1.6, HALF.y)]), _PAPER, 0.5)
+	brush.fill(face * PackedVector2Array([Vector2(1.6, -8.2), Vector2(5.4, -8.2), Vector2(5.4, 2.4), Vector2(1.6, 2.4)]), _PAPER)
+	if look.nearness[2] < READABLE:
+		return
+	for letter: int in 3:
+		var y := -6.6 + letter * 3.2
+		for stroke: PackedVector2Array in [PackedVector2Array([Vector2(2.5, y), Vector2(4.5, y)]), PackedVector2Array([Vector2(3.5, y - 0.8), Vector2(3.5, y + 1.2)]), PackedVector2Array([Vector2(2.6, y + 1.2), Vector2(4.4, y + 1.0)])]:
+			brush.trim(face * stroke, _WRITING, 0.4)
+
+
+# What is seen of a level block, y towards its foot, `high` out of its face.
+static func _get_slab(look: PropLook, from: Vector2, to: Vector2, high: Vector2) -> PackedVector2Array:
+	var corners := PackedVector2Array()
+	for out: float in [high.x, high.y]:
+		for corner: Vector2 in [from, Vector2(to.x, from.y), to, Vector2(from.x, to.y)]:
+			corners.append(look.ways[0] * corner.x - look.ways[1] * corner.y + look.ways[2] * out)
+	return Geometry2D.convex_hull(corners)
+
+
+# The edges of a leaf at that height that are turned to us.
+static func _get_near_edges(look: PropLook, half: Vector2, high: float) -> Array[PackedVector2Array]:
+	var face := Transform2D(look.ways[0], -look.ways[1], look.ways[2] * high)
+	var x := half.x * signf(look.nearness[0])
+	var y := -half.y * signf(look.nearness[1])
+	return [face * PackedVector2Array([Vector2(x, -half.y), Vector2(x, half.y)]), face * PackedVector2Array([Vector2(-half.x, y), Vector2(half.x, y)])]
 
 
 # Like SideBrush.blob, for what is seen from very near.

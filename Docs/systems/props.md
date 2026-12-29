@@ -50,6 +50,11 @@ A character's weapon is not a prop: it belongs to the
   above. It comes so near that both hands reach their places on it
   (`SideHeld.come_within_reach`); children and stout people have holds of
   their own for what does not suit them.
+- What lies on the forearms (`SideHold.on_arms`) is drawn over them from the
+  front; from above only over the arms that are under it
+  (`SideHeld.is_over`). What is grasped, like a lute's body, is under them.
+- A thing in one fist is held near its middle and points up as much as ahead:
+  held level it would lie across the chest for who sees it from the front.
 - Who falls, faints, collapses or trips (`SideCarried.LET_GO`) loses it: it
   falls to the ground, lies there while they do and is picked up after.
 - With a weapon or a cane in the near hand the far one takes the prop, in a
@@ -100,8 +105,9 @@ A prop needed by one film goes into this store, not into that film:
 4. If it can be held, its two holds in `SideHold._make`: think first how a
    person holds the real thing. Two hands: also one for one hand in
    `_make_spare`. Its painter gets `look.tilt` when it is looked down on and
-   `look.ways` when it lies aslant.
-5. A look at it on the stage from the side and from above, held if it can be.
+   `look.ways` when it lies aslant; a box says how large it is (`sized`).
+5. A look at it on the stage from the side, from the front and from above, held
+   if it can be, by a slender figure, a wide-sleeved one, a stout one and a child.
 
 ## Tests
 

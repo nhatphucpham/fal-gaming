@@ -115,6 +115,7 @@ func _test_holds() -> void:
 		var play := ScreenplayParser.parse("Nhân vật Na: %s\nCảnh: làng quê\nNa: Chào.\n" % person)
 		for id: StringName in PropCatalog.list_ids():
 			if not SideHold.has(id):
+				_check(PropCatalog.get_row(id).hold_id == &"", "%s has a hold of its own" % id)
 				continue
 			for use: float in [0.0, 1.0]:
 				var motion := SideMotion.new(SideCasting.make_look(play.cast["Na"]))
