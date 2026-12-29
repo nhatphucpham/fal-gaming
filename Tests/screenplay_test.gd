@@ -570,6 +570,8 @@ func _test_vocabulary() -> void:
 	var bank := load(AudioService.BANK_PATH) as SoundBank
 	for sound_id: StringName in words.sounds.values() + words.musics.values() + StageAudio.EFFECT_SOUNDS.values() + StageAudio.ACTION_SOUNDS.values():
 		_check(sound_id == &"" or bank.get_sound(sound_id) != null, "sound %s is in the bank" % sound_id)
+	for cue_id: StringName in [&"act.vanish", &"fx.dissolve", &"fx.ashes"]:
+		_check(not StageAudio.ACTION_SOUNDS.has(cue_id) and not StageAudio.EFFECT_SOUNDS.has(cue_id), "%s is silent" % cue_id)
 
 
 # A place with a script of its own fills every layer and shows from the road.

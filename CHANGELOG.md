@@ -55,6 +55,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: a character who vanishes ("biến mất", "tan biến", "dịch chuyển", "tan
+  thành tro", "hóa tro") does so without a sound. The picture is the same.
 - Studio: after a change, or a jump to another moment, the picture is there
   three to four times as fast, and the app no longer stands still for up to
   half a second just before. Dragging along the ruler is as much smoother.
