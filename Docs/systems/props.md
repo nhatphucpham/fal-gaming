@@ -35,6 +35,8 @@ A character's weapon is not a prop: it belongs to the
 - Put: a prop named without `thêm` moves the nearest one of its kind, gliding
   for `PropKeeper.GLIDE_SEC`; the first time it is simply there. Put before
   anything else in a scene, it is there from the first frame.
+- What changes from the back to the arms of the same person does not glide, and
+  who has their back to us takes things on the side we do not see.
 - Held: `hold.hand` in one hand, `hold.hug` in the arms, `hold.back` over the
   shoulder. The hand that has a weapon keeps it, the prop goes to the other
   one, and so it does while the near hand tells something (points, wipes
