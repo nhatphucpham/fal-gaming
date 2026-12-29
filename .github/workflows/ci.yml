@@ -133,6 +133,8 @@ jobs:
           echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $RUNNER_TEMP/godot.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
       - name: Import and test project
+        # About half an hour; a test that hangs would hold it for six.
+        timeout-minutes: 60
         env:
           FULL: ${{ needs.scope.outputs.full }}
         run: |
@@ -183,6 +185,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/perf_budget_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/idle_frames_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/app_lifecycle_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/app_updater_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/mesh_canvas_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --quit-after 60
       # The site is the guide to JSON screenplays, as this engine writes it.

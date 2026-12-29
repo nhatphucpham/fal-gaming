@@ -323,3 +323,17 @@ STUDIO_PACK_NOT_KEPT_FORMAT,"Không ghi được ""%s"" vào máy, xem lại ổ
 STUDIO_PACK_ASK_FORMAT,Đồ vật %s (%s) cần sửa: %s,Prop %s (%s) needs changes: %s
 STUDIO_PACK_ASKED_FORMAT,"Đã chép lời dặn về ""%s"", dán vào khung chat để gửi.","Copied your note about ""%s""; paste it in the chat."
 STUDIO_PACK_MISSED_FORMAT,Tay chưa chạm tới món: %s,Hands do not reach it: %s
+STUDIO_VERSION_FORMAT,Phiên bản %s,Version %s
+STUDIO_UPDATE,Cập nhật,Update
+STUDIO_UPDATE_CHECK,Kiểm tra cập nhật,Check for updates
+STUDIO_UPDATE_CHECKING,Đang tìm bản mới...,Looking for a newer version...
+STUDIO_UPDATE_LATEST_FORMAT,"Đang dùng bản mới nhất, %s.","This is the latest version, %s."
+STUDIO_UPDATE_CHECK_FAILED,Chưa kiểm tra được bản mới. Xem lại mạng rồi thử lại.,Could not look for a newer version. Check the network and try again.
+STUDIO_UPDATE_FOUND_FORMAT,Có bản %s,Version %s is here
+STUDIO_UPDATE_ABOUT_FORMAT,"Đang dùng bản %s. Bản mới nặng %d MB.","This is version %s. The new one is a download of %d MB."
+STUDIO_UPDATE_HOW,"Tải xong, app tự đóng để cài rồi mở lại. Kịch bản và cài đặt vẫn còn.","Once downloaded, the app closes, is replaced and opens again. Scripts and settings are kept."
+STUDIO_UPDATE_START,Cập nhật ngay,Update now
+STUDIO_UPDATE_DOWNLOADING_FORMAT,Đang tải %d%%,Downloading %d%%
+STUDIO_UPDATE_INSTALL,Cài và mở lại,Install and open again
+STUDIO_UPDATE_FAILED_FORMAT,"Chưa cập nhật được lên bản %s. Thử lại, hoặc tải bộ cài về tự cài.","Could not update to version %s. Try again, or download the installer yourself."
+STUDIO_UPDATE_PAGE,Mở trang tải,Open the download page
