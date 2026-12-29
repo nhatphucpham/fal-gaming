@@ -43,6 +43,7 @@ func hold(is_on: bool) -> void:
 	if is_on == _is_held:
 		return
 	_is_held = is_on
+	stage.rest_painting(is_on)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED if is_on else SubViewport.UPDATE_WHEN_PARENT_VISIBLE
 	if not is_on:
 		_fit()

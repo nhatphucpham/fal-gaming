@@ -55,6 +55,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Studio: after a change, or a jump to another moment, the picture is there
+  three to four times as fast, and the app no longer stands still for up to
+  half a second just before. Dragging along the ruler is as much smoother.
 - Films: a scholar with a sword ("kiếm khách") stands lower on guard and draws
   into the cut, level and straight from the scabbard, with one hand round the
   waist. His sword is longer, his free hand stays closed and his critical

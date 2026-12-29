@@ -235,6 +235,9 @@ func go_to_scene(line_number: int) -> void:
 		stage.pause()
 	_update_playing()
 	_show_time()
+	if not was_playing:
+		# There already, but its people may take a while to paint.
+		look_at_time(stage.time)
 
 
 ## The scene before (-1) or after (1) the one shown. Before the first is its

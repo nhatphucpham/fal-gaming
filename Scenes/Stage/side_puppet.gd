@@ -391,7 +391,12 @@ func advance(delta: float, x: float) -> void:
 	_own_way = (climb.place.x - before) * facing * UNIT * body_scale if climb != null else 0.0
 	if motion.has_ended() and not SideGestures.RESTS.has(motion.clip_id):
 		_play(_rest_id)
-	_refresh_when_due()
+	if motion.is_hurried:
+		# Nobody looks: only where it is painted goes along.
+		_lay_figure()
+		_is_dirty = true
+	else:
+		_refresh_when_due()
 	if motion.is_frozen:
 		_painted_x = x + _own_way
 	_stay_where_painted()
@@ -493,7 +498,11 @@ func _paint() -> void:
 	figure.face.time = _clock.call()
 	if _carried != null:
 		_carried.look.seconds = _clock.call()
-	figure.scale = Vector2(get_shown_facing(), 1.0) * UNIT * body_scale
-	_painted_x = _x + _own_way
+	_lay_figure()
 	_show_pit()
 	figure.refresh()
+
+
+func _lay_figure() -> void:
+	figure.scale = Vector2(get_shown_facing(), 1.0) * UNIT * body_scale
+	_painted_x = _x + _own_way

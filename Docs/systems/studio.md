@@ -130,7 +130,8 @@ plays, writes and hands out films. It performs nothing itself (see
 - The ruler is dragged to look at any moment; a playing film goes on from there.
   Going on within a scene performs only what lies between, going back performs
   the scene again up to there, a little each frame (`StageView.start_seek`,
-  `go_on_seeking`); until then the last picture stays (`StagePicture.hold`).
+  `go_on_seeking`); until then the last picture stays (`StagePicture.hold`) and
+  nobody is painted. A scene gone to is shown the same way.
 - A change of the script (a step added, moved or removed, somebody placed or
   turned, undo, redo) is shown the same way: the script, the timeline and the
   panels change at once, the picture follows. The next change, or play, does

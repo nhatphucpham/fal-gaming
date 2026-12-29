@@ -136,6 +136,15 @@ func show_at(time: float) -> void:
 		queue_redraw()
 
 
+## Whether it can be painted as it is now without filming first.
+func is_filmed() -> bool:
+	return is_away or _reel == null or _frame < 0 or _reel.count_filmed() > _frame
+
+
+func film_next() -> void:
+	_reel.film_next()
+
+
 func _draw() -> void:
 	if _reel != null and _frame >= 0:
 		draw_mesh(_reel.get_mesh(_frame), null, Transform2D(0.0, Vector2(_facing, 1.0) * _get_unit(), 0.0, Vector2(0.0, (-_height - _climb) * StageBrush.get_size_at(position.y))))

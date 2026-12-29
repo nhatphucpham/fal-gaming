@@ -279,7 +279,8 @@ film starts with its first scene and ends with its last.
 | `play()`, `pause()`, `rewind()` | methods | |
 | `seek_scene(line_number)` | method | To the start of the scene that line of the script is in, stopped |
 | `seek(to: float)` | method | To any moment, stopped: performs its scene that far without a sound |
-| `start_seek(to, goes_on := false)`, `go_on_seeking(budget_msec) -> bool`, `is_seeking()`, `get_goal_time()` | methods | The same a little at a time, for a caller with frames to draw. All but the last 2 s (`SEEK_CARE_SEC`) are hurried (`StagePuppet.set_hurried`): people, places and the camera are as in a careful performance, hair and cloth settle in those last seconds |
+| `start_seek(to, goes_on := false)`, `go_on_seeking(budget_msec) -> bool`, `is_seeking()`, `get_goal_time()` | methods | The same a little at a time, for a caller with frames to draw. All but the last 2 s (`SEEK_CARE_SEC`) are hurried (`StagePuppet.set_hurried`): people, places and the camera are as in a careful performance, hair and cloth settle in those last seconds. It is there only when the crowd is filmed too |
+| `rest_painting(is_on)` | method | While nobody sees the stage: the cast and the crowd are not painted, the places are, which is seldom and takes long (`StagePicture.hold`) |
 | `find_actor_at(point)`, `has_actor(name)`, `get_actor_x(name)`, `get_ground_x(point)`, `get_ground_point(x)`, `hold_actor(name, x)` | methods | For a hand on the picture: who is there, where the ground is, and holding somebody at a place while stopped |
 | `is_seen_along()`, `show_side()`, `get_eyes_point(name)` | methods | Whether it is seen from before or behind, where nobody can be dragged; back to the side; where someone's eyes are in the picture |
 | `show_poster()` | method | A still with the cast and the title; `rewind()` before playing |
@@ -349,8 +350,10 @@ blow or a new scene does to an angle.
 - Pausing starts the music over; the voice goes on where it was.
 - Modern clothes are cut for grown women and slender men; the parser says so
   when anyone else is given them (`ScreenplayDresses.find_problem`).
-- The first time a crowd appears or runs, its pictures are filmed: the preview
-  may drop to about 15 frames a second for a second. A film does not show it.
+- The first time a crowd appears or runs while the film plays, its pictures are
+  filmed: the preview may drop to about 15 frames a second for a second. A film
+  does not show it, and on the way to a moment they are filmed a few at a time
+  (`StageCrowd.film_shown`).
 - A disaster changes the houses, not the other scenery: trees, gates and halls
   stay as they are.
 - Crowds are seen from the side only: they are not shown while the camera looks
