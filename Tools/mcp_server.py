@@ -45,7 +45,7 @@ SCREENPLAY = {"type": "object", "description": "The whole screenplay, in the for
 NAME = {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,60}$", "description": "File name without ending: letters without marks, digits, _ and -"}
 # How long check_export waits for the end; clients give up after about a minute.
 EXPORT_WAIT_SEC = 20
-FILM_SIZES = [1080, 720, 360]
+FILM_SIZES = [1080, 2160, 1440, 720, 360]
 
 
 def tool(op, title, description, properties=None, required=(), read_only=True):
@@ -81,7 +81,7 @@ TOOLS = {
         "film", "Export a film as MP4",
         "Starts making the video (MP4 with voices, music and sounds) of a saved screenplay on this computer, and answers at once. It takes about as long "
         "as the film or longer: follow it with check_export. One film at a time. Tall, wide 16:9 or square comes from the screenplay's own frame.",
-        {"name": NAME, "size": {"type": "integer", "enum": FILM_SIZES, "description": "Pixels of the shorter side; 1080 when left out, 360 for a quick look"}},
+        {"name": NAME, "size": {"type": "integer", "enum": FILM_SIZES, "description": "Pixels of the shorter side; 1080 when left out, 2160 is 4K, 360 for a quick look"}},
         ["name"], read_only=False,
     ),
     "check_export": tool(None, "Progress of the export", "How far the film is: waits up to %d seconds for its end, then gives the percentage or the file's path. Call it again until the state is done, failed or cancelled." % EXPORT_WAIT_SEC),

@@ -9,6 +9,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
+  and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
   a face and hair of their own that stay the same in any clothes: "mày kiếm"
   (sword-shaped brows, steel-blue eyes, tied black hair with one grey lock)
@@ -55,6 +57,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Exported films keep the same quality in busy scenes (fights, rain, fire) as in
+  still ones, and colours no longer sit half a pixel off their outlines.
+- Exported films move evenly: about once a second a character used to stand still
+  for one picture.
+- The glow round the sun and the moon is smooth, without rings.
+- Films made with `Tools/render_screenplay.py` have the right colours in players
+  that take every HD film to be BT.709.
 - Films: a scholar with a sword ("kiếm khách") stands lower on guard and draws
   into the cut, level and straight from the scabbard, with one hand round the
   waist. His sword is longer, his free hand stays closed and his critical

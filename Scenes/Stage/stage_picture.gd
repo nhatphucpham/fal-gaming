@@ -11,20 +11,23 @@ extends TextureRect
 ## [/codeblock]
 
 const SHARPNESS: float = 2.0
-## No more than 4K, whatever the screen.
+## No more than 4K on a screen, however large it is.
 const MAX_PIXELS: float = 3840.0 * 2160.0
 
 var stage: StageView
 ## 1 or 2: the filter that scales it down takes in no more than 2 x 2 pixels.
 var sharpness: float
+## Pixels drawn at most, which wins over `sharpness`.
+var most_pixels: float
 
 var _viewport := SubViewport.new()
 var _is_held: bool = false
 
 
-func _init(shown: StageView, times: float = SHARPNESS) -> void:
+func _init(shown: StageView, times: float = SHARPNESS, most: float = MAX_PIXELS) -> void:
 	stage = shown
 	sharpness = times
+	most_pixels = most
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -65,7 +68,7 @@ func _fit() -> void:
 	if _is_held or size.x < 1.0 or size.y < 1.0 or not is_inside_tree():
 		return
 	var shown := size * get_viewport().get_final_transform().get_scale().x
-	var times := minf(sharpness, sqrt(MAX_PIXELS / (shown.x * shown.y)))
+	var times := minf(sharpness, sqrt(most_pixels / (shown.x * shown.y)))
 	_viewport.size = Vector2i((shown * times).round())
 	_viewport.size_2d_override = Vector2i(size)
 	stage.size = size

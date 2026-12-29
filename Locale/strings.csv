@@ -15,8 +15,13 @@ STUDIO_IMPORT,Nhập JSON,Import JSON
 STUDIO_AGENT,Cho agent,For agents
 STUDIO_EXPORT,Xuất phim,Export film
 STUDIO_EXPORT_QUALITY,Độ nét,Sharpness
+STUDIO_EXPORT_4K,Siêu nét (4K),Finest (4K)
+STUDIO_EXPORT_2K,Rất nét (2K),Very sharp (2K)
 STUDIO_EXPORT_SHARP,Nét (1080p),Sharp (1080p)
 STUDIO_EXPORT_LIGHT,Nhẹ (720p),Light (720p)
+STUDIO_EXPORT_SMOOTHNESS,Độ mượt,Smoothness
+STUDIO_EXPORT_RATE_FORMAT,%d hình/giây,%d frames/s
+STUDIO_EXPORT_SLOWER,"Nét hơn hoặc mượt hơn thì quay lâu hơn và tệp nặng hơn.","A sharper or smoother film takes longer to make and is a larger file."
 STUDIO_EXPORT_ABOUT_FORMAT,"%d x %d, %d hình mỗi giây, có cả giọng nói, nhạc và tiếng động.","%d x %d, %d frames a second, with voices, music and sounds."
 STUDIO_EXPORT_STAY,Phim được lưu vào thư mục video của máy.,The film is saved among this computer's videos.
 STUDIO_EXPORT_STAY_WEB,Giữ trang này mở trong lúc quay. Chuyển sang ứng dụng khác thì phim sẽ dừng lại.,Keep this page open while filming. Switching to another app stops the film.

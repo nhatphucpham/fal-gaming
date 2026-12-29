@@ -38,13 +38,18 @@ func _ready() -> void:
 	_film(screenplay, times)
 
 
+# Runs before the stage's own, a child of this one.
+func _process(_delta: float) -> void:
+	IdleTicks.film_picture = Engine.get_process_frames()
+
+
 func _film(screenplay: Screenplay, oversampling: float) -> void:
 	_voice.enabled = false
 	Audio.set_muted(false)
 	get_window().content_scale_size = screenplay.get_frame_size()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var stage := StageView.new()
-	var picture := StagePicture.new(stage, oversampling)
+	var picture := StagePicture.new(stage, oversampling, FilmExport.MAX_DRAWN_PIXELS)
 	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(picture)
 	var voices := await ScreenplayCasting.gather(screenplay, _voice)

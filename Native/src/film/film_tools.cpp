@@ -69,15 +69,18 @@ PackedByteArray FilmTools::to_i420(const PackedByteArray &p_rgba, int p_width, i
 			y_top[column] = luma(top + column * 4);
 			y_bottom[column] = luma(bottom + column * 4);
 		}
-		for (int column = 0; column < p_width / 2; column++) {
-			const uint8_t *a = top + column * 8;
-			const uint8_t *b = bottom + column * 8;
-			// Sums of four pixels, so two more bits to shift away.
-			const int red = a[0] + a[4] + b[0] + b[4];
-			const int green = a[1] + a[5] + b[1] + b[5];
-			const int blue = a[2] + a[6] + b[2] + b[6];
-			*u_plane++ = uint8_t(128 + ((U_R * red + U_G * green + U_B * blue + HALF * 4) >> (SHIFT + 2)));
-			*v_plane++ = uint8_t(128 + ((V_R * red + V_G * green + V_B * blue + HALF * 4) >> (SHIFT + 2)));
+		for (int column = 0; column < p_width; column += 2) {
+			// H.264 players take a colour sample to lie on the left one of its
+			// two columns, so that one counts double beside its neighbours.
+			const int here = column * 4;
+			const int left = column > 0 ? here - 4 : here;
+			int sum[3];
+			for (int part = 0; part < 3; part++) {
+				sum[part] = top[left + part] + 2 * top[here + part] + top[here + 4 + part] + bottom[left + part] + 2 * bottom[here + part] + bottom[here + 4 + part];
+			}
+			// Eight pixels' worth, so three more bits to shift away.
+			*u_plane++ = uint8_t(128 + ((U_R * sum[0] + U_G * sum[1] + U_B * sum[2] + HALF * 8) >> (SHIFT + 3)));
+			*v_plane++ = uint8_t(128 + ((V_R * sum[0] + V_G * sum[1] + V_B * sum[2] + HALF * 8) >> (SHIFT + 3)));
 		}
 	}
 	return planes;

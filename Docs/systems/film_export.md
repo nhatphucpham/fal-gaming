@@ -35,18 +35,32 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 - `FilmExport` opens the screenplay on a `StageView` of its own in a
   `StagePicture`, which draws it twice as large and shrinks it on the
   graphics card for smooth outlines. Only the film's own pixels are read
-  back, since that is the slow part. It moves the stage 1/30 s at a time with
-  `StageView.advance()`. Each step gives one picture and 1600 samples of
-  sound, so a slow device takes longer and makes the same film.
+  back, since that is the slow part. It moves the stage one picture at a time
+  (1/30 s, or 1/60 s when chosen) with `StageView.advance()`. Each step gives
+  one picture and its 1600 or 800 samples of sound, so a slow device takes
+  longer and makes the same film.
+- The page offers 4K, 1440p, 1080p (the default) and 720p, each drawn twice
+  as large: 4K is painted at 7680x4320 (`FilmExport.MAX_DRAWN_PIXELS`), about
+  four times the work of 1080p. In a browser 1080p at 30 pictures a second
+  is the most.
+- The live stage repaints figures, weather and disasters at most 30 times a
+  second (`IdleTicks`). While a film moves its stage, `IdleTicks.film_picture`
+  makes every picture a step of its own, so all of it moves at 60 too and none
+  is left as in the picture before.
 - During a step `AudioService.film` is set, and everything played goes to
   `FilmSound` instead of the speakers: voice, effects and music with the
   levels of their buses, music turned down under a voice, then 4.5 dB louder
   with rounded peaks (about -16 LUFS for the sample). A muted app still
   makes a film with sound. A sound played outside a step, like a button's,
   is not in the film.
-- H.264 at about 12 Mbit/s for 1080p (constant quality with `ffmpeg`), sound
-  at 192 kbit/s.
-- Colours are BT.709, limited range, converted here for every encoder.
+- H.264 of one quality all through, so a busy scene takes more bits and a
+  still one fewer: `WindowsFilmEncoder.QUALITY` on Windows, `-crf 12` with
+  `ffmpeg`. A Windows encoder without that control, and browsers, get a bit
+  rate instead, about 12 Mbit/s for 1080p. Measured on Windows in a night of
+  rain, a crowd and a fight at 1080p: 45 dB PSNR at 25 Mbit/s, against 40 dB
+  at the bit rate alone. Sound is at 192 kbit/s.
+- Colours are BT.709, limited range, converted here for every encoder, each
+  colour sample on the left one of its two columns, where players expect it.
 - The page (`film_page.js`) keeps the film in memory until it is saved, and
   a browser tab in the background stops: the page asks to stay open. It
   holds the screen awake where the browser lets it.
@@ -61,7 +75,7 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 | --- | --- | --- |
 | `FilmExport.is_available()` | static | Whether this device can film |
 | `FilmExport.get_film_size(screenplay, short_side)` | static | The film's pixels |
-| `start(screenplay, voices, short_side)` | method | Films; add the node to the tree first |
+| `start(screenplay, voices, short_side, fps)` | method | Films, at 30 or 60 pictures a second; add the node to the tree first |
 | `cancel()` | method | Stops and removes what was written; so does freeing the node |
 | `get_picture()` | method | The picture being filmed, as a texture |
 | `progressed(share)`, `finished()`, `failed(reason)` | signals | |
@@ -80,7 +94,9 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 
 - Another platform: a `FilmEncoder` of its own, returned by
   `FilmEncoder.make()`. Its steps must not be coroutines (see the class).
-- Another size: `ExportSheet.SHORT_SIDES`. The shape is the screenplay's
+- Another size: `ExportSheet.SHORT_SIDES`, and `FILM_SIZES` in
+  `Tools/mcp_server.py`. Another rate: `FilmExport.RATES`; it must divide
+  48000. The shape is the screenplay's
   own, from its `Khung:` line: `ngang` gives 1920x1080 or 1280x720.
 - Something on the stage that moves by itself must move in `advance()`, not
   in `_process()`, a `Tween` or a `Timer`, which run by the clock on the
@@ -89,7 +105,8 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 ## Tests
 
 `Tests/film_test.gd`: colours, mix, the sample's sound track, names, fades,
-and a two-second film through this machine's encoder. CI runs it on Linux
+and short films through this machine's encoder, up to 4K upright and at 60
+pictures a second. CI runs it on Linux
 and, with the encoder required, on Windows (full runs only, see
 [Build](../build.md#ci)), where it also films the sample
 and keeps the file as the artifact `falemag-windows-film`.
@@ -97,5 +114,5 @@ and keeps the file as the artifact `falemag-windows-film`.
 ## Known limits
 
 - The browsers' part is tried by hand only (CI has none).
-- 30 pictures a second; no choice of folder.
+- No choice of folder.
 - The whole film is in the browser's memory: about 95 MB a minute at 1080p.

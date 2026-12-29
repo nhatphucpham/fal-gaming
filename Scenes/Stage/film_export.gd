@@ -17,6 +17,11 @@ signal finished()
 signal failed(reason: String)
 
 const FPS: int = 30
+## Pictures a second to choose from.
+const RATES: Array[int] = [FPS, 60]
+## Room to draw a 4K film twice as large. No side passes the 8192 pixels a
+## picture may have on old graphics cards.
+const MAX_DRAWN_PIXELS: float = 7680.0 * 4320.0
 ## How often progressed is emitted, in film frames.
 const PROGRESS_FRAMES: int = 6
 
@@ -25,6 +30,7 @@ var stage: StageView
 
 var _viewport: SubViewport
 var _sound: FilmSound
+var _fps: int = FPS
 var _is_running: bool = false
 var _frame_count: int = 0
 var _sample_count: int = 0
@@ -50,10 +56,13 @@ func _exit_tree() -> void:
 		encoder.cancel()
 
 
-## Makes the film; ends with finished or failed, unless cancelled.
-func start(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream], short_side: int) -> void:
+## Makes the film at `fps` pictures a second, one of RATES; ends with
+## finished or failed, unless cancelled.
+func start(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream], short_side: int, fps: int = FPS) -> void:
 	assert(not _is_running, "Film: already filming")
+	assert(fps in RATES, "Film: the sound has no whole number of samples a picture")
 	_is_running = true
+	_fps = fps
 	_old_vsync = DisplayServer.window_get_vsync_mode()
 	var size := get_film_size(screenplay, short_side)
 	encoder = FilmEncoder.make()
@@ -65,7 +74,7 @@ func start(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream
 	if not OS.has_feature("web"):
 		# As fast as the machine can, not as fast as the screen shows.
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	encoder.start(screenplay.title, size, FPS)
+	encoder.start(screenplay.title, size, _fps)
 	if not await _is_ready():
 		return
 	stage.play()
@@ -136,7 +145,7 @@ func _film_frame(size: Vector2i) -> bool:
 	encoder.add_frame(FilmTools.to_i420(picture.get_data(), size.x, size.y))
 	_frame_count += 1
 	# Whole samples that never drift from the pictures.
-	var due := _frame_count * FilmEncoder.SOUND_RATE / FPS
+	var due := _frame_count * FilmEncoder.SOUND_RATE / _fps
 	var samples := _sound.take(due - _sample_count)
 	_sample_count = due
 	if encoder.problem == "":
@@ -149,7 +158,9 @@ func _film_frame(size: Vector2i) -> bool:
 # One film frame of the stage, its sounds caught for the film.
 func _step() -> void:
 	Sound.set_film(_sound)
-	stage.advance(1.0 / FPS)
+	IdleTicks.film_picture = _frame_count
+	stage.advance(1.0 / _fps)
+	IdleTicks.film_picture = -1
 	Sound.set_film(null)
 
 
@@ -168,7 +179,7 @@ func _set_stage(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioS
 	stage = StageView.new()
 	# Drawn larger and shrunk on the graphics card, for smooth outlines: only
 	# the film's own pixels come back from it, which is the slow part.
-	var shown := StagePicture.new(stage)
+	var shown := StagePicture.new(stage, StagePicture.SHARPNESS, MAX_DRAWN_PIXELS)
 	shown.size = Vector2(screenplay.get_frame_size())
 	_viewport.add_child(shown)
 	add_child(_viewport)

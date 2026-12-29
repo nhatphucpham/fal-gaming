@@ -135,7 +135,7 @@ Any other client, such as Claude Desktop (`claude_desktop_config.json`):
 | `check_screenplay` | Problems, or the length and the scenes' starts |
 | `list_screenplays`, `read_screenplay` | The studio's scripts on this computer |
 | `save_screenplay` | Saves a script without problems for the studio to show; an existing one only with `overwrite` |
-| `export_film` | Starts the video of a saved script, `size` 1080 (default), 720 or 360, and answers at once |
+| `export_film` | Starts the video of a saved script, `size` 1080 (default), 2160 (4K), 1440, 720 or 360, and answers at once |
 | `check_export` | Waits up to 20 s for the end, then `state` and `percent`, or the file's `path` |
 | `cancel_export` | Stops the video and removes the unfinished file |
 
