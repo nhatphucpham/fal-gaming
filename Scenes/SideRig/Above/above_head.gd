@@ -83,7 +83,10 @@ func paint() -> void:
 	if not _s.is_plain:
 		_face = SideHeads.make(_brush, _s).expression
 	var hat := AboveHat.new(_a, self)
+	var is_from_chin := is_seen_from_chin()
 	hat.paint_under()
+	if is_from_chin:
+		_paint_back(hat)
 	_paint_hairdo(false)
 	_paint_pins(false)
 	_paint_skin()
@@ -100,7 +103,23 @@ func paint() -> void:
 	_paint_hairdo(true)
 	_paint_pins(true)
 	SideMarkPainter.paint_lumps(_brush, _s, get_spots(), true)
-	hat.paint()
+	if not is_from_chin or hat.has_opening():
+		hat.paint()
+
+
+## Of one who lies with the feet to us: the crown is turned away.
+func is_seen_from_chin() -> bool:
+	const AWAY: float = -0.1
+	return -_place.basis.y.normalized().dot(_view.out) < AWAY
+
+
+# What is on the crown, beyond the face.
+func _paint_back(hat: AboveHat) -> void:
+	if not _is_bald and not SideHat.hides_hair(_s.look.hat):
+		_paint_knots()
+		_brush.draw(ball(HAIR_AT, HAIR), _s.colors[SidePalette.HAIR])
+	if not hat.has_opening():
+		hat.paint()
 
 
 ## A spot round the head: degrees from the nose to the near side, and up.
@@ -380,7 +399,8 @@ func _paint_hair() -> void:
 	if _s.is_plain:
 		return
 	_paint_gloss(half)
-	_paint_knots()
+	if not is_seen_from_chin():
+		_paint_knots()
 
 
 ## A cap of hair or cloth that leaves the face open inside `line`.
@@ -559,8 +579,8 @@ func paint_fall() -> void:
 		var half := 3.6 if is_tail else (6.2 if is_woman else 4.8)
 		var chain := _hang(SideStrands.HAIR, 0.0)
 		_paint_mass(chain, half)
-	if _s.look.body == SideBodies.Kind.OLD_WOMAN:
-		# She ties her knot with a pin.
+	if _s.look.body == SideBodies.Kind.OLD_WOMAN or is_seen_from_chin():
+		# She ties her knot with a pin; and one who lies has them under the head.
 		return
 	for strand: int in [SideStrands.RIBBON_A, SideStrands.RIBBON_B]:
 		if _s.strands[strand].size() > 1 and not _s.is_plain:
@@ -597,12 +617,20 @@ func _paint_hairdo_falls(is_wanted: Callable) -> void:
 
 
 # A chain drawn beside the figure, in space. Seen from before or behind it
-# hangs from the back of the head.
+# hangs from the back of the head, of one who bows down from where that is.
 func _hang(strand: int, aside: float) -> PackedVector3Array:
-	var behind := Vector3(0.0, 0.0, -9.0 * _s.frame.sine)
+	const BOWED := Vector2(6.0, 14.0)
+	const BUN := Vector3(-2.0, -21.0, 8.4)
+	var near := _a.solid.at[SideRig.NECK].z
+	var bowed := 0.0 if is_seen_from_chin() else smoothstep(BOWED.x, BOWED.y, absf(near))
+	var chain := _s.strands[strand]
+	var move := Vector3(0.0, 0.0, near * bowed - 9.0 * _s.frame.sine)
+	if _s.look.hair == SideLook.Hair.BUNS and bowed > 0.0:
+		var bun := _place * Vector3(BUN.x, BUN.y, BUN.z * signf(aside))
+		move = move.lerp(bun - _a.solid.lift(chain[0], aside), bowed)
 	var points := PackedVector3Array()
-	for point: Vector2 in _s.strands[strand]:
-		points.append(_a.solid.lift(point, aside) + behind)
+	for point: Vector2 in chain:
+		points.append(_a.solid.lift(point, aside) + move)
 	return points
 
 

@@ -1,12 +1,12 @@
 class_name SideRestClips
 extends RefCounted
 ## Resting at home, as SideKeys lists for any body: at a table, on both knees,
-## and what is done there or standing: reading a book or a letter, eating rice.
+## lying down, and what is done there or standing: reading a book or a letter, eating rice.
 ## The eyes follow the hands with "watch"; SideReading turns a book to them.
 ## Which of these belong to a posture is SideGestures' table.
 
 const LOOP_FRAMES: Dictionary[StringName, float] = {
-	&"clip.read": 292.0, &"clip.read_letter": 246.0, &"clip.at_table": 100.0, &"clip.eat_table": 216.0, &"clip.dine": 216.0, &"clip.eat_bowl": 200.0, &"clip.table_drink": 328.0,
+	&"clip.read": 292.0, &"clip.read_letter": 246.0, &"clip.at_table": 100.0, &"clip.eat_table": 216.0, &"clip.dine": 216.0, &"clip.eat_bowl": 200.0, &"clip.table_drink": 328.0, &"clip.lying": 140.0,
 }
 ## Clips of other tables that want both hands too.
 const _BUSY_ELSEWHERE: Array[StringName] = [&"clip.eat", &"clip.drink", &"clip.elder_drink", &"clip.child_read"]
@@ -48,6 +48,9 @@ const _STICKS_LOW := Vector2(17, 13)
 const _AHEAD: float = 255.0
 const _RICE: Dictionary = {"prop": 19, "use": 0, "watch": 1, "held": 0.6, "open": 0, "sp": 5, "bd": 1, "hd": 5, "hF": _STICKS_LOW, "hB": _BOWL_LOW}
 
+## Flat on the back, arms at the sides.
+const _ON_BACK: Dictionary = {"x": 0, "y": 0, "hx": -6, "hy": 5.4, "sp": -90, "bd": 0, "hd": -42, "fx": 40, "fy": 3, "fa": -62, "gx": 40, "gy": 3, "ga": -62, "hF": Vector2(31, 1), "hB": Vector2(31, 1), "sc": -55}
+
 static var clips: Dictionary[StringName, Array] = {
 	&"clip.read": [
 		[24, "io", {"held": 0.6, "x": 0, "sp": 2, "bd": 3, "hd": 9, "hx": 0, "hy": 50, "fx": -3.4, "fy": 0, "gx": 3.8, "gy": 0, "prop": 1, "use": 0, "watch": 1, "eyes": 0, "open": 0, "hF": Vector2(20, 10), "hB": Vector2(21.5, 9.5)}],
@@ -83,7 +86,28 @@ static var clips: Dictionary[StringName, Array] = {
 		[18, "io", {"hy": 25.9, "sp": 5, "bd": 1, "hd": 5, "fx": -21.3, "fa": 160, "gx": -18.4, "gy": 0.8, "ga": 160, "hF": Vector2(7.5, 24.5), "hB": Vector2(8.5, 24.5)}],
 		[24, "io", {"sp": 2, "bd": 0, "hd": 2}],
 	],
+	## Sits down on the ground, stretches the legs and leans back.
+	&"clip.lie": [
+		[18, "io", {"x": 0, "y": 0, "hx": -4, "hy": 34, "sp": 26, "bd": 6, "hd": 2, "fx": 3, "fy": 0, "fa": 0, "gx": 8, "gy": 0, "ga": 0, "hF": Vector2(10, 25), "hB": Vector2(12, 25)}],
+		[14, "j", {"hx": -12, "hy": 8, "sp": 14, "bd": 6, "hd": 4, "fx": 16, "gx": 20, "hF": Vector2(-10, 28), "hB": Vector2(-8, 28), "sc": -20}],
+		[22, "io", {"hx": -9, "hy": 6, "sp": -14, "bd": 4, "hd": 2, "fx": 36, "fy": 2, "fa": -50, "gx": 37, "gy": 2, "ga": -50, "hF": Vector2(-14, 27), "hB": Vector2(-12, 27), "sc": -30}],
+		[34, "io", _ON_BACK],
+	],
+	&"clip.lying": [[14, "io", _ON_BACK], [70, "io", {"bd": -1.5}], [70, "io", {"bd": 0}]],
 }
+
+
+static func is_lying_down(clip_id: StringName) -> bool:
+	return clip_id == &"clip.lie" or clip_id == &"clip.lying"
+
+
+## What `held` says of a shaft that stands by itself, but laid on the ground
+## for who lies down beside it.
+static func lay_beside(clip_id: StringName, held: Dictionary) -> Dictionary:
+	const TIP := Vector2(34.0, 1.5)
+	if not is_lying_down(clip_id):
+		return held
+	return held.merged({"kx": TIP.x, "ky": TIP.y, "sa": 90 if held["sa"] < 90 else 270}, true)
 
 
 ## Both hands are busy, whatever weapon it has: that is put aside.

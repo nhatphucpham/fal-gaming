@@ -18,6 +18,8 @@ const _GAP_QUARTER := "M-5.4-6.6L-1-6.6L-1 4L-5.4 4Z"
 const _NAPE_GAP := "M-30-6.8L-3-6.8L-3 9L-30 9Z"
 ## Where the half-turned ear lies from the one in profile.
 const _QUARTER_EAR: float = -3.3
+## Degrees a head is bowed for all of what shows of it from the front.
+const _FULL_BOW: float = 52.0
 ## How hair lies on each head when it is tied; combed back on the others.
 const _TIED: Dictionary[SideBody.Head, SideHairCut.Kind] = {
 	SideBody.Head.WOMAN: SideHairCut.Kind.FRINGE, SideBody.Head.CHILD: SideHairCut.Kind.FRINGE, SideBody.Head.OLD_WOMAN: SideHairCut.Kind.PARTED, SideBody.Head.GAUNT: SideHairCut.Kind.MATTED,
@@ -124,7 +126,7 @@ func paint_falls(is_wanted: Callable) -> void:
 
 func get_place() -> Transform2D:
 	if view == View.FRONT or view == View.BACK:
-		var middle := Vector2(-skull.offset.x, _get_dip())
+		var middle := Vector2(-skull.offset.x, maxf(_get_dip(), _get_bow_dip()))
 		var straight := skull.get_place(_s, _s.frame.head_facing, middle)
 		if features.visage != null and features.visage.fine != null:
 			straight *= Transform2D(0.0, Vector2(features.visage.fine.front_width, 1.0), 0.0, Vector2.ZERO)
@@ -166,6 +168,26 @@ func _take_visage(visage: SideVisage) -> void:
 ## How much lower a nodding head is seen from front or back.
 func _get_dip() -> float:
 	return 0.0
+
+
+## How far the head is bowed to us, 1 at 60 degrees; below 0 it is thrown back.
+func get_bow() -> float:
+	const REST: float = 8.0
+	const MOST: float = 1.6
+	if view == View.BACK or view == View.SIDE:
+		return 0.0
+	var turn := rad_to_deg(_s.frame.head_turn - _s.frame.rotation)
+	return clampf((turn - clampf(turn, -REST, REST)) / _FULL_BOW, -0.5, MOST) * maxf(0.0, _s.frame.sine)
+
+
+# A bowed head comes towards us, and so down before the neck.
+func _get_bow_dip() -> float:
+	const HEIGHT: float = 9.0
+	const AHEAD: float = 2.0
+	if view != View.FRONT:
+		return 0.0
+	var turn := deg_to_rad(maxf(0.0, get_bow()) * _FULL_BOW)
+	return HEIGHT * (1.0 - cos(turn)) + AHEAD * sin(turn)
 
 
 ## Of the hair behind the neck.
@@ -423,11 +445,12 @@ func _paint_front() -> void:
 	if expression.is_crying:
 		features.paint_tear(4.6)
 		features.paint_tear(-4.6)
-	_move(get_place())
 	SideRace.paint_face(self, expression)
 	_paint_lower()
 	SideAccessoryPainter.paint_face(_brush, _s, _get_face_lines)
+	_move(get_place())
 	_fill_all(cut.front + cut.locks, false)
+	_paint_crown()
 	_shade_hair(cut.front)
 	_paint_shine()
 
@@ -516,9 +539,26 @@ func _paint_sores(is_quarter: bool) -> void:
 	_move(get_place())
 
 
-# Looking aside or down moves all features on the face.
+# Of a bowed head we see more of the hair on top, and less of the brow.
+func _paint_crown() -> void:
+	const LOWER: float = 4.6
+	var bow := get_bow()
+	if bow <= 0.0 or cut.is_bald:
+		return
+	_brush.canvas.push_clip(skull.face_front)
+	_move(get_place() * Transform2D(0.0, Vector2(0.0, LOWER * bow)))
+	_fill_all(cut.front, false)
+	_move(get_place())
+	_brush.canvas.pop_clip(1)
+
+
+# Looking aside or down, and turning or bowing the head, moves all features
+# on the face.
 func _shift_features(is_quarter: bool) -> void:
+	const BOWED: float = 3.0
+	const TURNED: float = 2.6
 	var by := expression.shift * Vector2(0.8 if is_quarter else 1.0, 1.0)
+	by += Vector2(-_s.v[SidePose.ASIDE] * TURNED * maxf(0.0, _s.frame.sine), get_bow() * BOWED)
 	if by != Vector2.ZERO:
 		_move(get_place() * Transform2D(0.0, by))
 

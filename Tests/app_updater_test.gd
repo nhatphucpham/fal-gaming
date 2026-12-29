@@ -17,6 +17,7 @@ class Server extends Node:
 	var _listener := TCPServer.new()
 	var _peers: Array[StreamPeerTCP] = []
 	var _held_peers: Array[StreamPeerTCP] = []
+	var _unsent: Dictionary[StreamPeerTCP, PackedByteArray] = {}
 
 	func listen() -> String:
 		for port: int in range(18600, 18700):
@@ -35,10 +36,21 @@ class Server extends Node:
 			var body: PackedByteArray = answers.get(path, PackedByteArray())
 			var length := body.size() * (2 if held.has(path) else 1)
 			peer.put_data(("HTTP/1.1 %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % ["200 OK" if answers.has(path) else "404 Not Found", length]).to_utf8_buffer())
-			peer.put_data(body)
+			_unsent[peer] = body
 			_peers.erase(peer)
 			if held.has(path):
 				_held_peers.append(peer)
+		for peer: StreamPeerTCP in _unsent.keys():
+			_send_some(peer)
+
+	# Only what fits now: the app reads in this same thread, so waiting for it
+	# to take the whole installer would never end.
+	func _send_some(peer: StreamPeerTCP) -> void:
+		peer.poll()
+		var sent := peer.put_partial_data(_unsent[peer]) if peer.get_status() == StreamPeerTCP.STATUS_CONNECTED else [FAILED, 0]
+		_unsent[peer] = _unsent[peer].slice(sent[1])
+		if sent[0] != OK or _unsent[peer].is_empty():
+			_unsent.erase(peer)
 
 
 var _server := Server.new()

@@ -43,6 +43,11 @@ func paint_under() -> void:
 			_paint_feather(PackedVector3Array([Vector3(-4, -27, 2 * side), Vector3(-11, -40, 6 * side), Vector3(-24, -46, 9 * side), Vector3(-36, -40, 11 * side)]))
 
 
+## Hoods and guards go round the face and leave it open.
+func has_opening() -> bool:
+	return _hat in [SideLook.Hat.KERCHIEF, SideLook.Hat.HOOD, SideLook.Hat.IRON]
+
+
 func paint() -> void:
 	if SideTurnedHat.find(_hat) != null:
 		SideTurnedHat.find(_hat).paint(_brush, _s.colors, _head.get_spots(), _s.is_plain)

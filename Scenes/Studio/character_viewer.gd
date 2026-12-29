@@ -159,8 +159,8 @@ func show_cue(new_cue: ScreenplayCue) -> void:
 	_saying = null
 	assert(play.is_valid(), "Studio: cannot show %s: %s" % [cue.id, play.problems])
 	_line.text = preview.write_step(cue)
-	_view.disabled = not preview.can_turn(cue)
-	_view.text = tr(VIEW_NAMES[preview.view if not _view.disabled else ActionPreview.View.SIDE])
+	_view.disabled = not preview.can_turn(cue, ActionPreview.View.FRONT)
+	_view.text = tr(VIEW_NAMES[preview.view if preview.can_turn(cue) else ActionPreview.View.SIDE])
 	_speed.text = "%s×" % str(speed).trim_suffix(".0").replace(".", ",")
 	_partner.modulate.a = 1.0 if preview.has_partner else 0.4
 	_say("")
@@ -440,6 +440,8 @@ func _change_speed() -> void:
 
 func _change_view() -> void:
 	preview.view = ((preview.view + 1) % VIEW_NAMES.size()) as ActionPreview.View
+	if preview.view != ActionPreview.View.SIDE and not preview.can_turn(cue):
+		preview.view = ActionPreview.View.SIDE
 	show_cue(cue)
 
 

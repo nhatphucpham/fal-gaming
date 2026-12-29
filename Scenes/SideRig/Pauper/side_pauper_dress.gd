@@ -87,10 +87,17 @@ func _paint_full() -> void:
 	for arm: SidePauperArm in arms:
 		if arm.get_lead() <= _AHEAD:
 			_paint_hand(arm)
-	hips.paint()
+	var lap := SideLap.of(_brush, s)
+	if lap == null:
+		hips.paint()
 	SideHeads.paint_nape(_brush, s)
 	var trunk := SidePauperTrunk.new(_brush, s)
-	trunk.paint_hem([hips.legs[0].trousers, hips.legs[1].trousers])
+	if lap == null:
+		trunk.paint_hem([hips.legs[0].trousers, hips.legs[1].trousers])
+	else:
+		# The shirt goes on over the lap.
+		lap.paint(SideLap.Place.BEHIND)
+		lap.paint(SideLap.Place.UNDER_SASH)
 	# Sleeves and shirt in one group: a line only around all of it.
 	for arm: SidePauperArm in arms:
 		arm.paint_skin()
@@ -101,7 +108,10 @@ func _paint_full() -> void:
 	for arm: SidePauperArm in arms:
 		arm.finish_sleeve()
 	trunk.paint_details()
-	trunk.paint_belt()
+	if lap == null or not lap.hides_sash():
+		trunk.paint_belt()
+	if lap != null:
+		lap.paint(SideLap.Place.OVER_SASH)
 	SideArmorPainter.paint_chest(_brush, s, trunk.outline)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)

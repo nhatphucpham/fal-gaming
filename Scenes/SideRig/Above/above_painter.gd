@@ -75,6 +75,9 @@ func _paint_parts(above: AboveSubject) -> void:
 	const OVER_SLEEVE: float = 4.0
 	var s := above.s
 	var dress := AboveDress.new(above)
+	# Sat on, a coat covers the thighs all round; not of who lies stretched out.
+	const STRETCHED: float = -40.0
+	dress.has_coat_on_thighs = dress.is_skirted() and s.v[SidePose.HY] <= SideLap.LOW and s.v[SidePose.ASTRIDE] <= 0.0 and s.v[SidePose.SP] > STRETCHED
 	var gear := AboveGear.new(above)
 	var head := AboveHead.new(above)
 	var trunk := dress.get_trunk_depth()
@@ -86,6 +89,8 @@ func _paint_parts(above: AboveSubject) -> void:
 	for side: int in 2:
 		if s.v[SidePose.ASTRIDE] <= 0.0 or side == SideRig.NEAR:
 			_add(dress.get_legs_depth(side), dress.paint_leg.bind(side))
+			if dress.is_skirted() and dress.is_sole_seen(side):
+				_add(dress.get_skirt_depth() + TIE, dress.paint_seen_sole.bind(side))
 		_add(_get_arm_depth(above, dress, trunk, side), dress.paint_arm.bind(side))
 	_add(dress.get_skirt_depth(), dress.paint_skirt)
 	_add(trunk + TIE, dress.paint_trunk)
@@ -93,6 +98,8 @@ func _paint_parts(above: AboveSubject) -> void:
 	var is_back_up := above.solid.ahead.dot(above.view.out) < 0.0
 	var over_trunk := maxf(head.get_depth(), trunk + 1.0) if above.solid.up.dot(above.view.out) > 0.0 else head.get_depth()
 	_add(over_trunk, head.paint)
+	if dress.is_neck_apart():
+		_add(over_trunk - TIE / 4.0, dress.paint_neck)
 	if not s.look.accessories.is_empty():
 		_add(trunk + TIE * 1.8 if is_back_up else UNDER_ALL, SideCape.paint_above.bind(above))
 		_add(over_trunk - TIE, func() -> void: SideAccessoryPainter.paint_neck(_brush, s, above.get_neck_spots()))

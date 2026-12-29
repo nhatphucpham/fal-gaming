@@ -140,14 +140,14 @@ func write_step(cue: ScreenplayCue, is_at_partner: bool = false) -> String:
 	return line
 
 
-## Whether `cue` can be seen from the front and from behind.
-func can_turn(cue: ScreenplayCue) -> bool:
+## Whether `cue` can be seen from the front, or from behind.
+func can_turn(cue: ScreenplayCue, to: View = view) -> bool:
 	# Riders are drawn from one side only.
 	if not _actions.has(TURNS[View.FRONT]) or actor.class_id == &"class.cavalry":
 		return false
 	if cue.kind != ScreenplayCue.ACT or cue.id in [&"act.stand", &"act.face"]:
 		return true
-	return not TURNS.values().has(cue.id) and SideMoves.has_move(cue.id) and SideMoves.FACING_CLIPS.has(SideCasting.find_move(cue.id, actor).clip_id)
+	return not TURNS.values().has(cue.id) and SideMoves.has_move(cue.id) and SideMoves.keeps_facing(SideCasting.find_move(cue.id, actor).clip_id, -90.0 if to == View.BACK else 90.0)
 
 
 # Across the stage and back, or in from a side or out of it.

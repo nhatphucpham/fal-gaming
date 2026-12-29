@@ -20,7 +20,7 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.palm", &"act.chant", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.petrify", &"act.thaw",
 	],
 	"STUDIO_ACTIONS_BODY": [
-		&"act.kneel_both", &"act.kneel", &"act.sit", &"act.sit_table", &"act.huddle", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
+		&"act.kneel_both", &"act.kneel", &"act.sit", &"act.sit_table", &"act.huddle", &"act.lie", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
 		&"act.climb_on", &"act.climb_over", &"act.climb_down", &"act.climb_out", &"act.mount", &"act.dismount",
 	],
 	"STUDIO_ACTIONS_LIFE": [
@@ -28,7 +28,7 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.spin", &"act.hop", &"act.hide", &"act.draw", &"act.pinwheel", &"act.light",
 	],
 	"STUDIO_ACTIONS_BEAST": [
-		&"act.voice", &"act.graze", &"act.lie", &"act.trot", &"act.creep", &"act.pounce", &"act.rear", &"act.fly", &"act.flap",
+		&"act.voice", &"act.graze", &"act.trot", &"act.creep", &"act.pounce", &"act.rear", &"act.fly", &"act.flap",
 	],
 }
 const EFFECT_GROUPS: Dictionary[String, Array] = {

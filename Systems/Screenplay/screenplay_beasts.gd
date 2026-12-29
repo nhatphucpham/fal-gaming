@@ -27,14 +27,14 @@ const OWN: Dictionary[StringName, Array] = {
 	&"rooster": _PECKING, &"hen": _PECKING, &"duck": _FLYING, &"white_duck": _FLYING, &"heron": _FLYING,
 }
 ## Nobody does these on two legs.
-const ANIMAL_ONLY: Array[StringName] = [&"act.voice", &"act.graze", &"act.lie", &"act.creep", &"act.trot", &"act.fly", &"act.flap", &"act.rear", &"act.pounce"]
+const ANIMAL_ONLY: Array[StringName] = [&"act.voice", &"act.graze", &"act.creep", &"act.trot", &"act.fly", &"act.flap", &"act.rear", &"act.pounce"]
 ## What a rider's horse does when the rider is told to.
 const ON_HORSE: Array[StringName] = [&"act.voice", &"act.graze", &"act.trot", &"act.rear"]
 ## Needs both feet on the ground.
 const NOT_ON_HORSE: Array[StringName] = [
 	&"act.roll", &"act.kneel", &"act.sit", &"act.jump", &"act.hop", &"act.spin", &"act.skip", &"act.trip", &"act.hide", &"act.draw", &"act.huddle", &"act.plead",
 	&"act.sweep", &"act.sneak", &"act.slam", &"act.sweep_staff", &"act.brace", &"act.write", &"act.drink", &"act.turn_back", &"act.turn_front", &"act.face_us", &"act.shy", &"act.back_ache", &"act.pinwheel",
-	&"act.knocked_back", &"act.collapse", &"act.wail", &"act.kneel_both", &"act.sit_table", &"act.dine",
+	&"act.knocked_back", &"act.collapse", &"act.wail", &"act.kneel_both", &"act.lie", &"act.sit_table", &"act.dine",
 	&"act.climb_on", &"act.climb_over", &"act.climb_down", &"act.climb_out", &"act.mount",
 ]
 ## Whom one can get on.
