@@ -102,10 +102,10 @@ func _test_writer() -> void:
 		for phrase: String in table[1]:
 			_check_line("%s: %s" % [table[0], phrase])
 			_check_line("%s: %s, to" % [table[0], phrase])
-	for phrase: String in words.effects:
+	for phrase: String in words.get_effects():
 		_check_line("Hiệu ứng: %s ở Lan" % phrase)
 		_check_line("Hiệu ứng: %s màu đỏ ở Lan" % phrase)
-		if not ScreenplayParser.PERSONAL_EFFECTS.has(words.effects[phrase]):
+		if not ScreenplayParser.needs_actor(words.get_effects()[phrase]):
 			_check_line("Hiệu ứng: %s ở góc phải trong 3 giây" % phrase)
 	for phrase: String in words.props:
 		_check_line("Đạo cụ: %s" % phrase)
@@ -163,6 +163,10 @@ func _test_actors() -> void:
 		traits.append_array([phrase, "%s đỏ" % phrase])
 	for phrase: String in words.visages:
 		traits.append(phrase)
+	traits.append("nam, sẹo, bầm mắt, tóc trắng, mắt xanh")
+	for phrase: String in words.marks:
+		if words.marks[phrase] != SideMark.NONE:
+			traits.append(phrase)
 	for phrase: String in words.hairs:
 		traits.append("tóc " + phrase)
 	for line: String in traits:

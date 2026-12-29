@@ -157,7 +157,7 @@ func _write_scene(cue: ScreenplayCue) -> String:
 
 func _write_thing(cue: ScreenplayCue) -> String:
 	var table: Dictionary[String, StringName] = {
-		ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots, ScreenplayCue.EFFECT: _words.effects,
+		ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots, ScreenplayCue.EFFECT: _words.get_effects(),
 	}[cue.kind]
 	var text := _say(table, cue.id)
 	if cue.kind == ScreenplayCue.CAMERA and cue.prop_id != &"":
@@ -226,6 +226,8 @@ func _list_traits(actor: ScreenplayActor) -> Array[String]:
 		traits.append(_say(_words.visages, actor.visage_id))
 	for slot: StringName in actor.accessories:
 		traits.append(_say(_words.accessories, actor.accessories[slot]) + _get_color(actor.accessory_colors.get(slot, ScreenplayActor.NO_COLOR)))
+	for mark_id: StringName in actor.marks:
+		traits.append(_say(_words.marks, mark_id))
 	if actor.has_beard:
 		traits.append(_say(_words.builds, &"build.long_beard" if actor.has_long_beard else &"build.beard"))
 	if actor.has_beads:

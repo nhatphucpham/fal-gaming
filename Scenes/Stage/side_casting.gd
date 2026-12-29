@@ -83,6 +83,7 @@ static func make_look(actor: ScreenplayActor) -> SideLook:
 		var worn := SideAccessory.find(actor.accessories[slot])
 		var tone: Color = actor.accessory_colors.get(slot, ScreenplayActor.NO_COLOR)
 		look.accessories.append(worn.dye(tone) if tone.a > 0.0 else worn)
+	look.marks = SideMark.find_all(actor.marks)
 	_give_visage(look, actor.visage_id)
 	if actor.coat_color.a > 0.0:
 		look.palette.dye_coat(actor.coat_color, look.is_modern())

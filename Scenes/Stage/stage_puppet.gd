@@ -229,6 +229,11 @@ func set_eyes(_eyes_id: StringName) -> void:
 	pass
 
 
+## What blows have left on its face. Animals show none.
+func set_marks(_marks: Array[SideMark]) -> void:
+	pass
+
+
 ## Of its skin, the skin's shade, its hair and its eyes.
 func get_tones() -> PackedColorArray:
 	return PackedColorArray([Color("f7d3b5"), Color("dda383"), Color("2b1f33"), Color("5a3a2a")])

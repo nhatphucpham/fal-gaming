@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_test_palm_and_chant()
 	_test_effects()
 	_test_mood_effects()
+	_test_marks()
 	_test_faces()
 	_test_turns()
 	_test_blow_effects()
@@ -491,6 +492,32 @@ func _test_blow_effects() -> void:
 
 
 # A face changes smoothly without a line, a blow only passes over it.
+# What blows leave on a face is there from the moment it is told of until it
+# is taken off, also in a film opened in the middle.
+func _test_marks() -> void:
+	const FILM: String = "Nhân vật Lan: nữ\nNhân vật Hùng: nam, sẹo\nCảnh: rừng trúc\nLan đứng sẵn\nHùng đứng sẵn\nChờ: 1\nHiệu ứng: bầm mắt ở Lan\nHùng bị u đầu\nLan bị chảy máu mũi.\nChờ: 1\nCảnh: làng quê\nLan đứng sẵn\nHùng đứng sẵn\nChờ: 2\nLan hết vết thương\nChờ: 2\n"
+	var play := ScreenplayParser.parse(FILM)
+	_check(play.is_valid(), "marks read: %s" % ", ".join(play.problems))
+	_check(play.cast["Hùng"].marks == [&"mark.scar"], "one there from the start is a trait")
+	var stage := StageView.new()
+	stage.size = Vector2(360, 640)
+	root.add_child(stage)
+	stage.set_process(false)
+	stage.open(play)
+	var told: Array[ScreenplayCue] = play.cues.filter(func(cue: ScreenplayCue) -> bool: return ScreenplayVocabulary.is_mark(cue.id))
+	_check(told.size() == 4 and told[1].target == "Hùng" and told[1].id == &"mark.lump_head", "\"bị\" is an effect on that one")
+	var second_scene: ScreenplayCue = play.cues.filter(func(cue: ScreenplayCue) -> bool: return cue.kind == ScreenplayCue.SCENE)[-1]
+	for case: Array in [[told[0].start - 0.2, [], []], [told[2].start + 0.2, [&"mark.black_eye", &"mark.nosebleed"], [&"mark.lump_head"]], [second_scene.start + 1.5, [&"mark.black_eye", &"mark.nosebleed"], [&"mark.lump_head"]], [told[3].start + 0.2, [], [&"mark.lump_head"]], [told[0].start + 0.2, [&"mark.black_eye"], []]]:
+		stage.seek(case[0])
+		for index: int in 2:
+			var actor := stage._find_actor(["Lan", "Hùng"][index])
+			var seen: Array = [] if actor == null else (actor.puppet as SidePuppet).figure.face.marks.map(func(mark: SideMark) -> StringName: return mark.id)
+			_check(actor != null and seen == case[index + 1], "at %.1f s %s has %s" % [case[0], ["Lan", "Hùng"][index], seen])
+	stage.queue_free()
+	for wrong: String in ["Hiệu ứng: bầm mắt", "Hiệu ứng: bầm mắt ở Hổ", "Hổ bị bầm mắt", "Lan bị xanh lè"]:
+		_check(not ScreenplayParser.parse(BEASTS + CAST + wrong).is_valid(), "\"%s\" is a problem" % wrong)
+
+
 func _test_faces() -> void:
 	for wrong: String in ["Lan tỏ vẻ", "Lan tỏ vẻ xanh lè", "Lan ngồi (xanh lè)", "Hổ tỏ vẻ buồn"]:
 		_check(not ScreenplayParser.parse(BEASTS + CAST + wrong).is_valid(), "\"%s\" is a problem" % wrong)
@@ -556,6 +583,9 @@ func _test_vocabulary() -> void:
 		_check(StageActions.ACTIONS.has(action_id), "action %s is known to the stage" % action_id)
 	for effect_id: StringName in words.effects.values():
 		_check(StageFx.has_effect(effect_id) or StageDisasters.has(effect_id) or effect_id in [&"fx.flash", &"fx.shake", &"fx.fade_out", &"fx.fade_in", &"fx.blood_moon", &"fx.eyes_normal"], "effect %s has a painter" % effect_id)
+	for phrase: String in words.marks:
+		_check(words.marks[phrase] == SideMark.NONE or SideMark.find(words.marks[phrase]) != null, "mark %s is drawn" % words.marks[phrase])
+		_check(not words.effects.has(phrase), "\"%s\" is either a mark or an effect" % phrase)
 	_check(StageDisasters.table.keys().all(func(id: StringName) -> bool: return words.effects.values().has(id)), "every disaster has a word")
 	for place_id: StringName in words.places.values():
 		_check(StagePlaces.has(place_id), "place %s has painters" % place_id)
@@ -646,11 +676,12 @@ func _test_performance() -> void:
 		if action_id == &"act.face":
 			phrase += " nghi ngờ"
 		lines += "%s %s%s\n" % [doer, phrase, " Hùng" if StageActions.get_move(action_id) == StageActions.Move.STRIKE or action_id == &"act.skill" else ""]
-	for phrase: String in words.effects:
-		if not seen.has(words.effects[phrase]):
-			seen[words.effects[phrase]] = true
+	var effects := words.get_effects()
+	for phrase: String in effects:
+		if not seen.has(effects[phrase]):
+			seen[effects[phrase]] = true
 			lines += "+ Hiệu ứng: %s ở Hùng\n" % phrase
-			if not ScreenplayParser.PERSONAL_EFFECTS.has(words.effects[phrase]):
+			if not ScreenplayParser.needs_actor(effects[phrase]):
 				lines += "+ Hiệu ứng: %s\n" % phrase
 	var play := ScreenplayParser.parse(lines + "Hùng: Xong rồi đó.\n")
 	_check(play.is_valid(), "the long script reads: %s" % ", ".join(play.problems))

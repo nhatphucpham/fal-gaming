@@ -1055,6 +1055,10 @@ func _start_skill(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> 
 func _start_effect(cue: ScreenplayCue) -> void:
 	_audio.play_for_effect(cue.id)
 	var target := _find_actor(cue.target)
+	if ScreenplayVocabulary.is_mark(cue.id):
+		if target != null:
+			_show_marks(cue.target, target)
+		return
 	match cue.id:
 		&"fx.flash":
 			_screen_fx.flash()
@@ -1070,6 +1074,19 @@ func _start_effect(cue: ScreenplayCue) -> void:
 				target.set_mood(&"mood.neutral")
 		_:
 			_play_effect(cue, target)
+
+
+# What the script has done to a face so far. It stays from scene to scene,
+# also when the film is opened in the middle.
+func _show_marks(actor_name: String, actor: StageActor) -> void:
+	var marks: Array[StringName] = []
+	for cue: ScreenplayCue in _play.cues.slice(0, _next_cue):
+		if cue.kind == ScreenplayCue.EFFECT and cue.target == actor_name and ScreenplayVocabulary.is_mark(cue.id):
+			if cue.id == SideMark.NONE:
+				marks.clear()
+			elif not marks.has(cue.id):
+				marks.append(cue.id)
+	actor.puppet.set_marks(SideMark.find_all(marks))
 
 
 # It was planned when the scene opened; now it is heard, seen as a whole
@@ -1149,6 +1166,7 @@ func _add_actor(actor_name: String, performer: ScreenplayActor) -> StageActor:
 	_troupe.add_child(actor)
 	_cast[actor_name] = actor
 	_performers[actor_name] = performer
+	_show_marks(actor_name, actor)
 	return actor
 
 

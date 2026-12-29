@@ -66,6 +66,7 @@ func paint() -> void:
 	_move(place)
 	SideHat.paint_under(self)
 	_paint_pins(false)
+	SideMarkPainter.paint_lumps(_brush, _s, SideSpots.on_head(view), false)
 	if _get_hairdo() != null:
 		_paint_hairdo(false)
 	elif not _hides_top():
@@ -87,6 +88,7 @@ func paint() -> void:
 	elif not _hides_top():
 		_paint_over()
 	_paint_locks()
+	SideMarkPainter.paint_lumps(_brush, _s, SideSpots.on_head(view), true)
 	if not _hides_top():
 		SideRace.paint_top(self)
 	_paint_pins(true)
@@ -314,6 +316,7 @@ func _paint_turned() -> void:
 	_cast_hair(hair + cut.quarter_locks if is_quarter else hair, Vector2(0.8, 1.0))
 	_paint_cheeks()
 	_paint_flush(face)
+	_paint_sores(is_quarter)
 	_brush.canvas.pop_clip(1)
 	if is_quarter:
 		_paint_quarter_face()
@@ -355,6 +358,7 @@ func _paint_side_face(face: PackedVector2Array) -> void:
 	_paint_on_face()
 	if not features.hides_mouth:
 		_paint_mouth(face)
+	SideMarkPainter.paint_on_skin(_brush, _s, _get_face_lines, PackedVector2Array())
 	if expression.is_crying:
 		features.paint_tear(6.8)
 
@@ -367,6 +371,7 @@ func _paint_quarter_face() -> void:
 	_paint_on_face()
 	if not features.hides_mouth:
 		_paint_mouth(PackedVector2Array())
+	SideMarkPainter.paint_on_skin(_brush, _s, _get_face_lines, PackedVector2Array())
 	if expression.is_crying:
 		features.paint_tear(2.2)
 	_move(get_place())
@@ -405,6 +410,7 @@ func _paint_front() -> void:
 	_cast_hair(cut.front + cut.locks, Vector2(-0.5, 1.0))
 	_paint_cheeks()
 	_paint_flush(skull.face_front)
+	_paint_sores(false)
 	_brush.canvas.pop_clip(1)
 	_shift_features(false)
 	features.paint_folds(0.0, 1.0)
@@ -413,6 +419,7 @@ func _paint_front() -> void:
 	_paint_on_face()
 	if not features.hides_mouth:
 		_paint_mouth(PackedVector2Array())
+	SideMarkPainter.paint_on_skin(_brush, _s, _get_face_lines, skull.face_front)
 	if expression.is_crying:
 		features.paint_tear(4.6)
 		features.paint_tear(-4.6)
@@ -499,6 +506,14 @@ func _paint_flush(face: PackedVector2Array) -> void:
 	var depth := features.get_flush_depth()
 	if depth > 0.0:
 		_brush.fill_faded(face, BROW, CHIN, Color(SidePalette.FLUSH, depth), Color(SidePalette.FLUSH, 0.0))
+
+
+# Bruises lie under the features and go where these go.
+func _paint_sores(is_quarter: bool) -> void:
+	if view != View.SIDE:
+		_shift_features(is_quarter)
+	SideMarkPainter.paint_in_skin(_brush, _s, _get_face_lines)
+	_move(get_place())
 
 
 # Looking aside or down moves all features on the face.

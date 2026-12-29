@@ -165,7 +165,7 @@ func _write_step(cue: ScreenplayCue, line: String) -> Dictionary:
 		step["who"] = cue.actor
 	var tables: Dictionary[StringName, Dictionary] = {
 		ScreenplayCue.ACT: _words.actions, ScreenplayCue.MUSIC: _words.musics, ScreenplayCue.SOUND: _words.sounds, ScreenplayCue.CAMERA: _words.shots,
-		ScreenplayCue.EFFECT: _words.effects, ScreenplayCue.CROWD: _words.crowd_moves, ScreenplayCue.PROP: _words.props,
+		ScreenplayCue.EFFECT: _words.get_effects(), ScreenplayCue.CROWD: _words.crowd_moves, ScreenplayCue.PROP: _words.props,
 	}
 	if cue.kind == ScreenplayCue.WAIT:
 		step["wait"] = cue.asked_seconds

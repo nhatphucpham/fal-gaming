@@ -53,6 +53,7 @@ such as `scenes[0].steps[2]`.
   hair comes with the face unless `tóc <style>` names another, so clothes and
   work may change from story to story. Keep each for one character of a film,
   so that people know them by it.
+  `marks` such as `sẹo` or `bầm mắt` are on the face from the first scene.
 - `scenes`: in the order they are shown. Each has a `place`, should have a
   `time`, may have `weather`, `transition` and `name`, and has `steps`.
 - `steps`: happen one after another. Each has exactly one main key:
@@ -175,6 +176,11 @@ belongs to, with a `delay` when it happens in the middle of a long line.
   (`target`) and rides it until `act.dismount`.
 - An effect may have a `color`: a word of `colors` or `#rrggbb`. Changed eyes
   (`fx.eyes_...`) last until `fx.eyes_normal` or the end of the scene.
+- A blow leaves nothing on a face by itself. For a black eye, a lump, a bleeding
+  nose or a cut put an effect of `marks` after it:
+  `{"effect": "mark.black_eye", "target": "Hùng"}`. Marks add up and stay through all
+  later scenes until `mark.none`. They are small: show them with `shot.close` or
+  `shot.face`. Animals have none.
 - A disaster (`fx.house_fire`, `fx.forest_fire`, `fx.tide`, `fx.flood`, `fx.tsunami`,
   `fx.earthquake`, `fx.landslide`) happens to the whole scene: no `target`,
   `spot` is the side it comes from, `seconds` how long until it is at its

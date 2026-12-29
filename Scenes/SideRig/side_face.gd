@@ -29,6 +29,8 @@ var time: float = -1.0
 var flush: float = 0.0
 ## Eyes of SideEyes instead of its own.
 var eyes_id: StringName
+## What blows have left on it, besides those of its look.
+var marks: Array[SideMark] = []
 ## The figure is shown looking left: writing on it is turned back.
 var is_mirrored: bool = false
 

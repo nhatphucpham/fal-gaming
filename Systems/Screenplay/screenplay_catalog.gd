@@ -17,6 +17,7 @@ const USES: Dictionary[String, String] = {
 	"hairs": "cast[].traits; a word follows \"tóc\": \"tóc dài đen\"", "hats": "cast[].traits; a word follows \"mũ\": \"mũ nón lá\"", "builds": "cast[].traits",
 	"accessories": "cast[].traits, a colour may follow: \"khăn quàng cổ xanh\"; one for each of face, hair (pin), ears, neck and back",
 	"visages": "cast[].traits; a face of its own for a leading part",
+	"marks": "steps[].effect with a target: a blow left it on the face, it stays for the rest of the film until \"mark.none\"; cast[].traits: there from the start",
 	"voice_tones": "after a voice's name: \"Mai Anh trầm\"", "colors": "cast[].traits, after what has the colour: \"áo đỏ\" (clothes), \"da ngăm\" (skin), \"mắt xanh\" (eyes), \"tóc đen\" (hair); steps[].color of an effect", "spots": "steps[].spot",
 	"places": "scenes[].place", "times": "scenes[].time", "weathers": "scenes[].weather", "shots": "steps[].camera", "angles": "steps[].angle of a camera step", "camera_moves": "steps[].move of a camera step", "effects": "steps[].effect",
 	"crowds": "steps[].people, with a crowd; any word of beasts too", "crowd_moves": "steps[].crowd",
@@ -53,7 +54,7 @@ static func make_schema() -> Dictionary:
 	var seconds := {"type": "number", "exclusiveMinimum": 0, "maximum": ScreenplayParser.MAX_WAIT_SEC}
 	var values := {
 		"who": who, "target": who, "act": _one_of(words.actions), "skill": _one_of(words.skills), "element": _one_of(words.elements), "spot": _one_of(words.spots), "mood": _one_of(words.moods),
-		"music": _one_of(words.musics), "sound": _one_of(words.sounds), "camera": _one_of(words.shots), "effect": _one_of(words.effects), "level": _one_of(words.levels),
+		"music": _one_of(words.musics), "sound": _one_of(words.sounds), "camera": _one_of(words.shots), "effect": _one_of(words.get_effects()), "level": _one_of(words.levels),
 		"crowd": _one_of(words.crowd_moves), "people": _one_of(words.get_crowds()), "count": {"type": "integer", "minimum": 1, "maximum": ScreenplayParser.MAX_CROWD},
 		"prop": _one_of(words.props), "on": _one_of(words.props), "way": _one_of(words.prop_ways), "hold": _one_of(words.prop_holds),
 		"x": {"type": "number", "minimum": -ScreenplayParser.MAX_PLACE_X, "maximum": ScreenplayParser.MAX_PLACE_X, "description": "Where to stand, 0 is the middle"},
@@ -95,7 +96,7 @@ static func _describe_words(table: String) -> Array[Dictionary]:
 		by_id[id] = {"word": phrase, "also": [], "id": "#" + (id as Color).to_html(false) if id is Color else String(id)}
 		if table == "actions" and ScreenplayParser.VIOLENT_ACTIONS.has(id):
 			by_id[id]["not_for_children"] = true
-		if table == "effects" and ScreenplayParser.PERSONAL_EFFECTS.has(id):
+		if table in ["effects", "marks"] and ScreenplayParser.needs_actor(id):
 			by_id[id]["needs_target"] = true
 		if table == "actions" and ScreenplayBeasts.ANIMAL_ONLY.has(id):
 			by_id[id]["animals_only"] = true

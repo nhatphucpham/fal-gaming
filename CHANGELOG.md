@@ -9,6 +9,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: blows can be seen on a face. 14 marks: a lump on the brow or the head,
+  a swollen cheek, a black eye, a bruise, the print of a hand, a split lip, a
+  bleeding nose or head, a cut, a scrape, two scars and a plaster. In a script
+  "Hùng bị bầm mắt" or "Hiệu ứng: u đầu ở Hùng", in the library under "Vết trên
+  mặt"; they stay for the rest of the film until "Hùng hết vết thương". Someone
+  may also have them from the start: "Nhân vật Hùng: nam, sẹo".
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with

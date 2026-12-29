@@ -33,6 +33,8 @@ var has_beads: bool = false
 ## `back`), and the colours the script gives these.
 var accessories: Dictionary[StringName, StringName] = {}
 var accessory_colors: Dictionary[StringName, Color] = {}
+## What blows have left on its face before the film begins.
+var marks: Array[StringName] = []
 ## An animal instead of a person: an id of ScreenplayBeasts.OWN.
 var beast_id: StringName = &""
 ## The horse it rides.
@@ -84,4 +86,4 @@ func wear(accessory_id: StringName, color: Color = NO_COLOR) -> void:
 ## Every look field as text: the same text looks the same.
 func get_look_key() -> String:
 	return "|".join([gender, race_id, class_id, hair_id, hat_id, hair_color.to_html(), skin_color.to_html(),
-		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard), beast_id, mount_id, visage_id, str(accessories), str(accessory_colors)])
+		coat_color.to_html(), eye_color.to_html(), str(has_beard), str(has_beads), body_id, dress_id, str(has_long_beard), beast_id, mount_id, visage_id, str(accessories), str(accessory_colors), str(marks)])

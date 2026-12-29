@@ -283,6 +283,11 @@ func set_eyes(eyes_id: StringName) -> void:
 	_is_dirty = true
 
 
+func set_marks(marks: Array[SideMark]) -> void:
+	figure.face.marks = marks
+	_is_dirty = true
+
+
 func get_tones() -> PackedColorArray:
 	var colors := figure.look.palette.colors
 	return PackedColorArray([colors[SidePalette.SKIN], colors[SidePalette.SKIN_DARK], colors[SidePalette.HAIR], colors[SidePalette.IRIS]])

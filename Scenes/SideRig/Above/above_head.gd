@@ -87,8 +87,11 @@ func paint() -> void:
 	_paint_hairdo(false)
 	_paint_pins(false)
 	_paint_skin()
+	SideMarkPainter.paint_lumps(_brush, _s, get_spots(), false)
+	SideMarkPainter.paint_in_skin(_brush, _s, _get_face_lines)
 	if not _s.is_plain:
 		_paint_face()
+	SideMarkPainter.paint_on_skin(_brush, _s, _get_face_lines, PackedVector2Array())
 	if _s.look.has_beard or _s.look.has_long_beard:
 		_paint_beard()
 	SideAccessoryPainter.paint_face(_brush, _s, _get_face_lines)
@@ -96,6 +99,7 @@ func paint() -> void:
 		_paint_hair()
 	_paint_hairdo(true)
 	_paint_pins(true)
+	SideMarkPainter.paint_lumps(_brush, _s, get_spots(), true)
 	hat.paint()
 
 
