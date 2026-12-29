@@ -45,8 +45,8 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
   is the most.
 - The live stage repaints figures, weather and disasters at most 30 times a
   second (`IdleTicks`). While a film moves its stage, `IdleTicks.film_picture`
-  makes every picture a step of its own, so all of it moves at 60 too and none
-  is left as in the picture before.
+  makes every picture a step of its own, so they move at 60 too. The clips of
+  the background crowd keep their 12 pictures a second.
 - During a step `AudioService.film` is set, and everything played goes to
   `FilmSound` instead of the speakers: voice, effects and music with the
   levels of their buses, music turned down under a voice, then 4.5 dB louder
