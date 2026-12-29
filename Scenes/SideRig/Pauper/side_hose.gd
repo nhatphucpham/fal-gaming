@@ -9,8 +9,8 @@ extends RefCounted
 ## brush.draw(tube.get_outline(0.0, 1.4, width), color)
 ## [/codeblock]
 
-const _STEPS: int = 12
-const _CAP_STEPS: int = 4
+const _STEPS: int = 16
+const _CAP_STEPS: int = 6
 
 var _start: Vector2
 var _joint: Vector2

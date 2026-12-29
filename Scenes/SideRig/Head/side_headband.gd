@@ -27,5 +27,5 @@ static func paint(head: SideHead) -> void:
 
 static func _paint_band(head: SideHead, path: String, ribbon: Color) -> void:
 	for part: PackedVector2Array in head.turn_path(path):
-		head.put_line(part, SidePalette.INK, 4.6)
+		head.put_ink_around(part, 2.7, 1.9)
 		head.put_line(part, ribbon, 2.7)

@@ -138,7 +138,7 @@ func _paint_layer(brush: SideBrush, colors: PackedColorArray, spots: SideSpots, 
 		if not spots.is_level():
 			edge = _see_ring(spots, layer.rings[-1], layer.arch)
 			edge.append(edge[0])
-		brush.trim(edge, SidePalette.INK, 3.4)
+		brush.line_around(edge, 2.0, 1.4)
 		brush.trim(edge, layer.edging, 2.0)
 
 
@@ -255,7 +255,7 @@ func _paint_straps(brush: SideBrush, colors: PackedColorArray, spots: SideSpots,
 		if (spots.get_way(Vector3(0.5, 0.0, 1.0 * side)) > -0.3) != is_over:
 			continue
 		var line := SideBrush.curve(PackedVector2Array([spots.see.call(Vector3(-1.0, -23.0, 12.0 * side)), spots.see.call(Vector3(0.6, -11.0, 11.4 * side)), spots.see.call(Vector3(3.0, 1.6, 9.6 * side))]))
-		brush.trim(line, SidePalette.INK, 2.4)
+		brush.line_around(line, 1.1, 1.3)
 		brush.trim(line, colors[SidePalette.HAT], 1.1)
 		brush.draw(SideBrush.limb(line[-1], line[-1] + Vector2(0.0, 5.0) * spots.size, 0.8, 1.7), TASSEL, 1.8)
 

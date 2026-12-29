@@ -152,9 +152,10 @@ static func _paint_strokes(canvas: ShapeCanvas, strokes: Array, main: Color, sec
 					shades.append(tint.get_color(main))
 				canvas.fill_gradient(stroke.points, stroke.from, stroke.to, stroke.offsets, shades)
 			Kind.LINE:
-				canvas.stroke(stroke.points, stroke.is_closed, stroke.colors[0].get_color(main), stroke.width)
+				var color: Color = stroke.colors[0].get_color(main)
+				canvas.stroke(stroke.points, stroke.is_closed, color, SideLine.line(color, stroke.width))
 			Kind.INK:
-				canvas.stroke_behind(stroke.points, SideBrush.INK, stroke.width)
+				canvas.stroke_behind(stroke.points, SideBrush.INK, SideLine.outline(stroke.width))
 			Kind.CLIP:
 				canvas.push_clip(stroke.points)
 				clips += 1

@@ -66,7 +66,7 @@ static func paint_surface(pen: BeastPen, surface: Surface, line: float, coat: Bi
 	for point: Vector2 in _FRONT:
 		front.append(surface.at(point))
 	var coverts := _get_spread_coverts(surface, front, 0.34)
-	pen.line(ShapeCanvas.smooth(front, 4), BeastPen.INK, line * 2.0)
+	pen.line_around(ShapeCanvas.smooth(front, 4), 0.0, line * 2.0)
 	if BeastCoat.has(coat.wing_bar):
 		pen.fill(coverts, coat.far_shade if is_far else coat.wing_bar)
 		if BeastCoat.has(coat.wing_bar_edge) and not is_far:
@@ -90,7 +90,7 @@ static func paint_folded(pen: BeastPen, frame: BirdFrame, coat: BirdCoat) -> voi
 	layer.paint(pen, line, coat.wing_light)
 	var top := _on_folded(frame, 0.06, 0.02)
 	var edge := PackedVector2Array([_on_folded(frame, 0.5, -0.08)]) + BeastCurve.quad(_on_folded(frame, 0.5, -0.08), _on_folded(frame, 0.25, -0.1), top)
-	pen.line(edge + BeastCurve.quad(top, _on_folded(frame, -0.1, 0.46), _on_folded(frame, 0.06, 0.92)), BeastPen.INK, line * 2.0)
+	pen.line_around(edge + BeastCurve.quad(top, _on_folded(frame, -0.1, 0.46), _on_folded(frame, 0.06, 0.92)), 0.0, line * 2.0)
 	var low := _get_folded_coverts(frame, 0.62, 6)
 	var middle := _get_folded_coverts(frame, 0.44, 5)
 	if BeastCoat.has(coat.wing_bar):

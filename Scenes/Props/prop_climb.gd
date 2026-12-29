@@ -21,14 +21,14 @@ static func paint_elephant(brush: SideBrush, look: PropLook) -> void:
 	brush.add(_box(-42, -10, 84, 5), stone.lightened(0.04))
 	brush.flush(2.6)
 	# Tail, body, the far tusk, head.
-	brush.trim(_curve([Vector2(-35, -34), Vector2(-40, -28), Vector2(-39, -18)]), SideBrush.INK, 4.6)
+	brush.line_around(_curve([Vector2(-35, -34), Vector2(-40, -28), Vector2(-39, -18)]), 2.4, 2.2)
 	brush.trim(_curve([Vector2(-35, -34), Vector2(-40, -28), Vector2(-39, -18)]), stone.darkened(0.1), 2.4)
 	brush.add(_blob([Vector2(-34, -10), Vector2(-38, -20), Vector2(-36, -36), Vector2(-27, -43), Vector2(-12, -44.4), Vector2(4, -44), Vector2(15, -45), Vector2(22, -38), Vector2(24, -20), Vector2(20, -10)]), stone)
 	brush.add(_blob([Vector2(13, -44), Vector2(18, -53), Vector2(27, -56), Vector2(36, -51), Vector2(39, -42), Vector2(40, -30), Vector2(38, -20), Vector2(33, -20), Vector2(32, -29), Vector2(27, -30), Vector2(18, -31)]), stone.lightened(0.02))
 	brush.flush(2.6)
 	# The trunk goes down and curls up on the plinth.
 	var trunk := _curve([Vector2(36, -30), Vector2(36.4, -20), Vector2(34, -14.6), Vector2(28.6, -14.4), Vector2(27, -18)])
-	brush.trim(trunk, SideBrush.INK, 9.4)
+	brush.line_around(trunk, 6.8, 2.6)
 	brush.trim(trunk, stone.lightened(0.02), 6.8)
 	for ring: float in [-27.0, -23.4, -19.8]:
 		brush.trim(PackedVector2Array([Vector2(33.6, ring), Vector2(39, ring - 0.6)]), stone.darkened(0.28), 0.8)
@@ -80,7 +80,7 @@ static func paint_cellar(brush: SideBrush, look: PropLook) -> void:
 	var wood := look.get_color(_WOOD)
 	# The lid leans against its prop.
 	var lid := PackedVector2Array([Vector2(21, -9), Vector2(39, -50), Vector2(44, -48), Vector2(27, -7)])
-	brush.trim(PackedVector2Array([Vector2(50, 0), Vector2(38, -36)]), SideBrush.INK, 4.4)
+	brush.line_around(PackedVector2Array([Vector2(50, 0), Vector2(38, -36)]), 2.0, 2.4)
 	brush.trim(PackedVector2Array([Vector2(50, 0), Vector2(38, -36)]), wood.darkened(0.25), 2.0)
 	brush.draw(lid, wood, 2.4)
 	for plank: float in [0.3, 0.68]:
@@ -89,7 +89,7 @@ static func paint_cellar(brush: SideBrush, look: PropLook) -> void:
 	brush.draw(PackedVector2Array([Vector2(-27, -7), Vector2(-22, -12), Vector2(24, -12), Vector2(29, -7)]), _STONE.lightened(0.08), 2.4)
 	brush.fill(PackedVector2Array([Vector2(-22, -7), Vector2(-18.6, -10.6), Vector2(20.6, -10.6), Vector2(24, -7)]), _DARK)
 	for rail: float in [-2.0, 9.0]:
-		brush.trim(PackedVector2Array([Vector2(rail, -7), Vector2(rail + 0.6, -17)]), SideBrush.INK, 4.2)
+		brush.line_around(PackedVector2Array([Vector2(rail, -7), Vector2(rail + 0.6, -17)]), 2.0, 2.2)
 		brush.trim(PackedVector2Array([Vector2(rail, -7), Vector2(rail + 0.6, -16.4)]), wood.lightened(0.1), 2.0)
 	brush.add(_box(-28, -7, 58, 9), _STONE)
 	brush.flush(2.6)

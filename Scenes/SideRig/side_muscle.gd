@@ -44,7 +44,7 @@ static func even_flesh(a: Vector2, b: Vector2, marks: Array, girth: float) -> Pa
 static func hose(a: Vector2, b: Vector2, c: Vector2, widths: Array, soft: float = 0.1, girth: float = 1.0) -> PackedVector2Array:
 	var bend := b.lerp(a.lerp(c, 0.5), soft)
 	var width := func(t: float) -> float: return girth * _get_width(widths, t)
-	var tube := SideBrush.band(PackedVector2Array([a, a.lerp(bend, 0.5), bend, bend.lerp(c, 0.5), c]), width, width).get_outline()
+	var tube := SideBrush.band(PackedVector2Array([a, a.lerp(bend, 0.5), bend, bend.lerp(c, 0.5), c]), width, width, 8).get_outline()
 	# Bent hard the tube crosses itself; limbs inside keep it whole.
 	var at := func(t: float) -> float: return girth * _get_width(widths, t)
 	var parts: Array[PackedVector2Array] = [tube, SideBrush.limb(a, bend, at.call(0.0) * 0.9, at.call(0.5) * 0.9), SideBrush.limb(bend, bend.lerp(c, 0.4), at.call(0.5) * 0.9, at.call(0.7) * 0.8)]

@@ -28,8 +28,8 @@ func _init(brush: SideBrush, subject: SideSubject, legs: Array[SideScholarLeg]) 
 	_s = subject
 	_wide = absf(_s.frame.sine)
 	_lay_edges()
-	_front_line = ShapeCanvas.smooth(_front, 4)
-	_back_line = ShapeCanvas.smooth(_back, 4)
+	_front_line = ShapeCanvas.smooth(_front, 8)
+	_back_line = ShapeCanvas.smooth(_back, 8)
 	var sheet := _front_line.duplicate()
 	sheet.append_array(_get_hem(0.0))
 	var back := _back_line.duplicate()
@@ -119,7 +119,7 @@ func _paint_folds() -> void:
 	var lit := _back_line if is_front_dark else _front_line
 	var shade := dark.duplicate()
 	for index: int in range(dark.size() - 1, -1, -1):
-		shade.append(dark[index].lerp(lit[index], 0.16 + 0.1 * index / dark.size() + 0.05 * sin(index * 0.35)))
+		shade.append(dark[index].lerp(lit[index], 0.16 + 0.1 * index / dark.size() + 0.05 * sin(index * 0.175)))
 	_brush.fill(shade, _s.colors[SidePalette.COAT_DARK])
 	_paint_fold(lit, dark, 0.2, Vector2(0.22, 0.9), _s.colors[SidePalette.COAT_LIGHT], 1.1)
 	_paint_fold(lit, dark, 0.62, Vector2(0.35, 0.96), _s.colors[SidePalette.COAT_DARK], 0.9)
@@ -162,7 +162,7 @@ func paint_jade() -> void:
 	var from := _get_place(0.3)
 	var ring := _get_place(1.5)
 	var tassel := SideBrush.limb(_get_place(2.2), _get_place(3.7), 0.8, 1.6)
-	_brush.line(PackedVector2Array([from, ring]), SideBrush.INK, 2.4)
+	_brush.line_around(PackedVector2Array([from, ring]), 1.1, 1.3)
 	_brush.line(PackedVector2Array([from, ring]), _s.colors[SidePalette.SASH], 1.1)
 	_brush.draw(tassel, _s.colors[SidePalette.SASH])
 	_brush.draw(SideBrush.dot(ring + Vector2(0.0, 1.6), 2.3), _s.colors[SidePalette.JADE])

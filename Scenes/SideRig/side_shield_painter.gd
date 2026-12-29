@@ -106,7 +106,7 @@ static func _paint_inside(brush: SideBrush, shape: SideShieldShape) -> void:
 	brush.line(inner, SideBrush.INK, 0.7, true)
 	for y: float in STRAPS:
 		var strap := PackedVector2Array([shape.at(-9.0, y - 1.0, -0.4), shape.at(9.0, y + 1.0, -0.4)])
-		brush.trim(strap, SideBrush.INK, 3.4)
+		brush.line_around(strap, 1.8, 1.6)
 		brush.trim(strap, _STRAP, 1.8)
 
 
@@ -156,7 +156,7 @@ static func paint_belt(brush: SideBrush, s: SideSubject, torso: PackedVector2Arr
 		path.append(_at_spine(s, point))
 	path = SideBrush.curve(path)
 	brush.canvas.push_clip(torso)
-	brush.trim(path, SideBrush.INK, 4.0)
+	brush.line_around(path, 2.3, 1.7)
 	brush.trim(path, _BELT, 2.3)
 	brush.trim(path, _BELT_LIGHT, 0.6)
 	brush.canvas.pop_clip(1)
@@ -167,7 +167,7 @@ static func _paint_ties(brush: SideBrush, s: SideSubject, shape: SideShieldShape
 	const ENDS: Array[Vector2] = [Vector2(3.5, -9.3), Vector2(18.5, 6.3)]
 	for end: Vector2 in ENDS:
 		var tie := PackedVector2Array([_at_spine(s, Vector3(-3.0, end.x, 4.0)), shape.at(0.0, end.y, 0.0)])
-		brush.trim(tie, SideBrush.INK, 4.0)
+		brush.line_around(tie, 2.3, 1.7)
 		brush.trim(tie, _BELT, 2.3)
 
 

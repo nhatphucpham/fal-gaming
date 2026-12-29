@@ -23,17 +23,17 @@ static func paint(pen: BeastPen, frame: BirdFrame, leg: BirdFrame.Leg, coat: Bir
 	var foot := Transform2D(leg.turn, leg.toe).scaled_local(Vector2.ONE * kind.toe)
 	var shank := PackedVector2Array([leg.knee, leg.toe])
 	var width := kind.shank_radius * 2.0
-	var ink_width := width + kind.line * 1.7
+	var edge := kind.line * 1.7
 	if kind.is_webbed:
 		var web := foot * _WEB
 		pen.ink(web, kind.line * 0.9)
-		pen.line(shank, BeastPen.INK, ink_width)
+		pen.line_around(shank, width, edge)
 		pen.fill(web, color)
 		for toe: Vector2 in _WEB_TOES:
 			pen.line([foot * Vector2(0.02, -0.06), foot * toe], coat.far if leg.is_far else coat.leg_line, 0.5)
 	else:
 		_paint_toes(pen, foot, color, kind.shank_radius * 1.35, kind.line * 1.5)
-		pen.line(shank, BeastPen.INK, ink_width)
+		pen.line_around(shank, width, edge)
 	pen.line(shank, color, width)
 	pen.dot(leg.knee, kind.shank_radius * 1.3, color)
 	if not leg.is_far:
@@ -47,7 +47,7 @@ static func _paint_toes(pen: BeastPen, foot: Transform2D, color: Color, thicknes
 		var claw := end + Vector2(signf(toe.x) * 0.17, 0.05)
 		var bone := foot * ShapeCanvas.smooth([Vector2.ZERO, end * 0.5 - Vector2(0.0, 0.09), end], 4)
 		pen.line([foot * end, foot * claw], BeastPen.INK, line)
-		pen.line(bone, BeastPen.INK, thickness * toe.z + line)
+		pen.line_around(bone, thickness * toe.z, line)
 		pen.line(bone, color, thickness * toe.z)
 
 

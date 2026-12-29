@@ -117,7 +117,7 @@ static func _paint_grain(brush: SideBrush, face: PackedVector2Array, half: float
 	brush.canvas.push_clip(face)
 	for index: int in 7:
 		var x := (index - 3) * half * 0.28
-		brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(x, low), Vector2(x + 0.9, (low + high) * 0.4), Vector2(x - 0.5, high)]), 5), Color(_FACE.darkened(0.25), 0.4), 0.35)
+		brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(x, low), Vector2(x + 0.9, (low + high) * 0.4), Vector2(x - 0.5, high)]), 8), Color(_FACE.darkened(0.25), 0.4), 0.35)
 	brush.canvas.pop_clip(1)
 
 

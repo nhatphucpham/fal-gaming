@@ -210,8 +210,9 @@ func _paint_trim() -> void:
 		return
 	var width := _width.z
 	var along := (_cuff - elbow).normalized()
-	var at := _cuff + along * (width - 1.0)
+	# From the side the sleeve ends flat, else it is as round as a limb.
+	var at := _cuff + along * (width - 1.0 if sleeve.is_empty() else -0.75)
 	var out := along.orthogonal() * (width + 1.0)
-	_brush.canvas.push_clip(fore)
+	_brush.canvas.push_clip(fore if sleeve.is_empty() else sleeve)
 	_brush.trim(PackedVector2Array([at - out, at + out]), _s.colors[SidePalette.GOLD].lerp(_s.colors[SidePalette.COAT_FAR], _dim * 0.4), 1.5)
 	_brush.canvas.pop_clip(1)

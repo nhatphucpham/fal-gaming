@@ -167,7 +167,7 @@ static func paint_clasp(brush: SideBrush, s: SideSubject, spots: SideSpots) -> v
 	ring.radius = 1.3
 	ring.drop = 3.0
 	var line := _get_ring(spots, ring, measure)
-	brush.trim(line, SidePalette.INK, 4.4)
+	brush.line_around(line, 2.8, 1.6)
 	brush.trim(line, worn.color, 2.8)
 	brush.draw(SideBrush.dot(spots.see.call(_get_front(ring, measure) + Vector3(0.4, 0.0, 0.0)), 1.7), s.colors[SidePalette.GOLD], _WIDTH)
 

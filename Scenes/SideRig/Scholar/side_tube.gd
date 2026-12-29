@@ -8,7 +8,8 @@ extends RefCounted
 ## brush.draw(SideTube.make(shoulder, elbow, wrist, Vector3(3.7, 3.9, 2.9)), coat)
 ## [/codeblock]
 
-const _CURVE: int = 8
+const _CURVE: int = 14
+const _CAP: int = 12
 
 
 static func make(from: Vector2, joint: Vector2, to: Vector2, widths: Vector3, firm: float = 0.0) -> PackedVector2Array:
@@ -49,6 +50,7 @@ static func _cap(from: Vector2, to: Vector2, center: Vector2, outward: Vector2) 
 	var radius := from.distance_to(center)
 	var side := (from - center).normalized() * radius
 	var tip := outward.normalized() * radius
-	for angle: float in [PI * 0.17, PI * 0.33, PI * 0.5, PI * 0.67, PI * 0.83]:
+	for index: int in range(1, _CAP):
+		var angle := PI * index / _CAP
 		out.append(center + side * cos(angle) + tip * sin(angle))
 	return out if to != from else PackedVector2Array()
