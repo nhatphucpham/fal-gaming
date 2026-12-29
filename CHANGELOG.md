@@ -15,8 +15,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   and "mắt phượng" (narrow rising amber eyes, thin brows, a high tail of dark
   red-brown hair). Any character can have them, in a script
   or on the page that changes one. New hairstyles: "tóc đuôi phượng" and "tóc
-  sói". Their faces have faint shade on nose, cheek and jaw, and their hair fine
-  strands.
+  sói". They are drawn finer than the others: taller, slimmer bodies, faces of
+  their own from the front, half turned and in profile, hands with fingers, hair in
+  strands, and collars that go round the neck in every costume.
 - Films: a character can hold out, play or hold up what they have, and lower
   it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
   "Đạo cụ: thu về cuộn giấy ở Lan".
@@ -41,6 +42,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: a scholar with a sword ("kiếm khách") stands lower on guard and draws
+  into the cut, level and straight from the scabbard, with one hand round the
+  waist. His sword is longer, his free hand stays closed and his critical
+  blow is faster and stirs up wind and ink.
 - Films: subtitles are about a fifth smaller, and the speaker's name is right
   above the words.
 - People, animals and props are drawn with very fine outlines, a quarter as
@@ -71,6 +76,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: seen half turned, people no longer jerk when they walk or run. Their
+  feet keep up with the ground, the far arm stays on its side of the body, and
+  the near foot stands a little lower than the far one.
 - Films made with the app's window minimized no longer flash one wrong picture at
   every camera cut, with people and props out of place.
 - Films: what a character changes from their back to their arms no longer flies
