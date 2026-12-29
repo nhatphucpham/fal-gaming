@@ -28,6 +28,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   shape of film: wide, tall and square. `true` now means these; for those of
   "Người Nhà Thứ Mười", chapter 1, give the name. Not in the web and Android
   versions.
+- Films: roots that kill. "Hiệu ứng: rễ cây trồi lên" makes roots break out of
+  the ground all over the place and drag down the crowd one by one, before a
+  hollow old tree with a red cloth round it; "Hiệu ứng: rễ quấn chết ở Lan"
+  kills one character. The tree is in the prop store too: "Đạo cụ: Ông Rỗng".
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
@@ -78,6 +82,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: "hồi ức" (a memory) is drawn anew. Warm, faded colours in which people
+  stay easy to tell apart, soft light at the rim instead of a white ring, drifting dust
+  instead of square specks and scratches. It comes and goes through a wash of
+  light.
 - Exported films keep the same quality in busy scenes (fights, rain, fire) as in
   still ones, and colours no longer sit half a pixel off their outlines.
 - Exported films move evenly: about once a second a character used to stand still

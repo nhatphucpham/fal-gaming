@@ -63,6 +63,13 @@ var _height: float = 0.0
 var _climbs_from: float = INF
 var _climb: float = 0.0
 
+## When the roots take it, and since when they have it.
+var _doom: float = INF
+var _held_since: float = INF
+var _held_sec: float = 0.0
+static var _pen := FxPen.new()
+static var _bark := StageRoots.Bark.new()
+
 
 ## `get_reel`: func(look: CrowdLook, act: CrowdLook.Act) -> CrowdReel.
 func _init(own_look: CrowdLook, lane_y: float, seed: int, get_reel: Callable) -> void:
@@ -83,6 +90,8 @@ func _init(own_look: CrowdLook, lane_y: float, seed: int, get_reel: Callable) ->
 ## From now on does `move_id`. `is_there`: since before the scene began;
 ## else it comes in from a side. `way`: where to run, 0 for any.
 func begin(move_id: StringName, time: float, is_there: bool, way: float = 0.0) -> void:
+	if is_dead():
+		return
 	var is_new := _leg == null or is_away
 	if is_new and move_id in [FLEE, LEAVE] and not is_there:
 		is_away = true
@@ -116,6 +125,14 @@ func begin(move_id: StringName, time: float, is_there: bool, way: float = 0.0) -
 func show_at(time: float) -> void:
 	if is_away or _leg == null:
 		return
+	if time >= _doom:
+		var at := _doom
+		_doom = INF
+		show_at(at)
+		_seize(at)
+	if is_dead():
+		_show_held(time - _held_since)
+		return
 	while not is_away and time >= _leg.start + _leg.seconds:
 		_plan_next(_leg.to, _leg.start + _leg.seconds)
 	if is_away:
@@ -141,13 +158,65 @@ func is_filmed() -> bool:
 	return is_away or _reel == null or _frame < 0 or _reel.count_filmed() > _frame
 
 
+func doom_at(time: float) -> void:
+	if not is_dead():
+		_doom = time
+
+
+## In the grip of the roots, or killed by them.
+func is_dead() -> bool:
+	return _held_since < INF
+
+
 func film_next() -> void:
 	_reel.film_next()
 
 
 func _draw() -> void:
-	if _reel != null and _frame >= 0:
-		draw_mesh(_reel.get_mesh(_frame), null, Transform2D(0.0, Vector2(_facing, 1.0) * _get_unit(), 0.0, Vector2(0.0, (-_height - _climb) * StageBrush.get_size_at(position.y))))
+	if _reel == null or _frame < 0:
+		return
+	var unit := _get_unit()
+	var up := (_height + _climb) * StageBrush.get_size_at(position.y)
+	var own := Transform2D(0.0, Vector2(_facing, 1.0) * unit, 0.0, Vector2(0.0, -up))
+	if not is_dead():
+		draw_mesh(_reel.get_mesh(_frame), null, own)
+		return
+	const LEFT: float = 0.6
+	var home := Transform2D(0.0, Vector2(_facing, 1.0) * unit, 0.0, Vector2.ZERO)
+	_pen.fit(self)
+	_pen.begin(home, 1.0)
+	StageRoots.paint_grip_behind(_pen, _bark, _held_sec, LEFT, _size * 90.0)
+	_pen.canvas.commit(get_canvas_item())
+	draw_mesh(_reel.get_mesh(_frame), null, own)
+	_pen.begin(home, 1.0)
+	StageRoots.paint_grip(_pen, _bark, _held_sec, _size * 90.0, up / unit)
+	_pen.canvas.commit(get_canvas_item())
+
+
+# Whoever is out of sight is not seen again.
+func _seize(time: float) -> void:
+	if is_away or absf(position.x) >= reach:
+		is_away = true
+		visible = false
+		return
+	_held_since = time
+	_climbs_from = INF
+	_frame = -1
+
+
+# Struggles in the air, then falls and lies there. Once nothing moves any
+# more it is not painted again.
+func _show_held(age: float) -> void:
+	const LIFT: float = 17.0
+	const STILL_SEC: float = 5.0
+	var is_falling := age >= StageRoots.KILL_SEC
+	_reel = _get_reel.call(look, CrowdLook.Act.FALL if is_falling else CrowdLook.Act.SHOCK)
+	_frame = _reel.get_last_frame(age - StageRoots.KILL_SEC) if is_falling else _reel.get_clip_frame(age)
+	var raised := smoothstep(0.25, StageRoots.CLOSED_SEC, age) * (1.0 - smoothstep(StageRoots.KILL_SEC, StageRoots.KILL_SEC + 0.25, age))
+	_climb = LIFT * raised * SidePuppet.UNIT * _size
+	if age < STILL_SEC or _held_sec < STILL_SEC:
+		_held_sec = minf(age, STILL_SEC)
+		queue_redraw()
 
 
 # The nearer, the larger.

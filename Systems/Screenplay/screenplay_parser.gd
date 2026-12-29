@@ -22,7 +22,7 @@ const DOWN_WORDS: Array[String] = ["leo xuống", "trèo xuống", "tụt xuốn
 const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.palm", &"act.chant", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
 ## Effects that change a character and are nothing without one.
 const PERSONAL_EFFECTS: Array[StringName] = [
-	&"fx.dissolve", &"fx.ashes", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
+	&"fx.dissolve", &"fx.ashes", &"fx.root_grab", &"fx.eyes_beast", &"fx.eyes_demon", &"fx.eyes_fire", &"fx.eyes_trigrams", &"fx.eyes_blossom", &"fx.eyes_magic", &"fx.eyes_soulless", &"fx.eyes_normal",
 ]
 ## As many as fill the widest frame.
 const MAX_CROWD: int = 40

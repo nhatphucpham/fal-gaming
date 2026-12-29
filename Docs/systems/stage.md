@@ -55,7 +55,8 @@ the studio or filmed to an MP4. It decides nothing about a story.
   `StagePlaces`.
 - `Scenes/Stage/Disaster/`: `StageDisasters` plans what happens to the whole
   place and has one `DisasterPainter` for each kind (`DisasterFire`,
-  `DisasterForestFire`, `DisasterQuake`, `DisasterLandslide`, `DisasterWater`) paint it on every
+  `DisasterForestFire`, `DisasterQuake`, `DisasterRoots`, `DisasterLandslide`,
+  `DisasterWater`) paint it on every
   layer from the hills to the frame. `StageDisaster` is one that is under way,
   `StageHouses` the houses, whole or not.
 - The [Studio](studio.md) plays it on screen.
@@ -186,6 +187,14 @@ the studio or filmed to an MP4. It decides nothing about a story.
   (`StageActor.show_hurt`). A shout, a whisper, a laugh and a panic calm down
   when the line ends. `act.face` changes the face and nothing else; the body
   goes on with what it does and the camera comes closer.
+- "hồi ức" is not a tint but a picture of its own (`memory.gdshader`, which
+  `StageFrameFx` puts in place of `grade.gdshader`): the colours of an old
+  photograph with a little of each coat's own left, lights that glow, a rim
+  out of focus that dissolves into light, faint grain. It comes and goes
+  through a wash of light (`FxFrame.memory_grade`, `veil`). The middle, where
+  faces are, stays sharp. It reads blurred copies of the picture, which cost
+  graphics time only while it plays. Keep the grain faint: at twice the
+  strength the same film came out twice as large.
 - "mực loang" and "lia nhanh" keep the frame covered while a scene that
   follows opens, and draw back over it.
 - A layer of the backdrop is painted once for a place and an hour, into one mesh
@@ -221,6 +230,13 @@ the studio or filmed to an MP4. It decides nothing about a story.
   and stays until the scene ends or "lắng xuống", which leaves the damage. It
   shows the whole place once and makes the crowd run; the cast does only what
   the script says. Animals run off for good, and birds climb as they go.
+- Roots kill. `StageRoots` draws the hollow tree, a root and the grip for all
+  who need them: `DisasterRoots`, the prop, `FxRoots` (one of the cast) and
+  `CrowdWalker` (one of the crowd), so `CLOSED_SEC`, `KILL_SEC` and
+  `LOOSE_SEC` hold for everybody. `StageCrowd.doom` gives each grown walker
+  an hour from its own dice; who is in sight then is held, falls and lies
+  there until the scene ends. An effect with `kills_sec` does the same to a
+  character (`StageView._show_dying`).
 - A forest fire comes from one side through the undergrowth, up the trunks of
   the forest and into its leaves. Elsewhere bushes and grass burn.
 - Water is one surface seen a little from above. Every layer paints the part
