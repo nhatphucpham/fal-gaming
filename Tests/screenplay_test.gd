@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_test_effects()
 	_test_mood_effects()
 	_test_faces()
+	_test_turns()
 	_test_blow_effects()
 	_test_vocabulary()
 	_test_own_places()
@@ -447,6 +448,36 @@ func _test_faces() -> void:
 	var expected: Array[StringName] = [&"mood.neutral", &"mood.doubt", &"mood.hate", &"mood.worry", &"mood.angry", &"mood.worry"]
 	_check(seen == expected, "a blow gives the face back: %s" % [seen])
 	stage.queue_free()
+
+
+func _test_turns() -> void:
+	const LEFT := &"act.turn_left"
+	const RIGHT := &"act.turn_right"
+	const KEPT: String = "Lan đứng sẵn chỗ -40\nHùng đứng sẵn chỗ 40\n"
+	# What happens, and how Lan is turned at the end.
+	var cases: Array[Array] = [
+		[KEPT + "Lan quay sang trái", LEFT], [KEPT + "Lan xoay trái\nLan quay sang phải", RIGHT],
+		[KEPT + "Lan quay sang trái\nHùng: Quay lại đây nghe ta nói.", LEFT], [KEPT + "Lan quay sang trái\nLan cười\nHùng: Này!", LEFT],
+		[KEPT + "Lan đi tới chỗ -10\n+ Lan quay sang trái", LEFT], [KEPT + "Lan quay sang trái\nLan đi tới chỗ -10", RIGHT],
+		[KEPT + "Lan quay sang trái\nLan nhìn Hùng", RIGHT], [KEPT + "Lan quay ra trước\nLan quay sang trái", LEFT],
+		[KEPT + "Lan quay sang trái\nLan quay lưng", &"act.turn_back"], [KEPT + "Lan quay sang trái\nLan quay lưng\nLan quay lại", LEFT],
+		[KEPT + "Lan ngồi\nLan quay sang trái", LEFT],
+	]
+	for case: Array in cases:
+		var play := ScreenplayParser.parse(CAST + case[0] + "\nChờ: 2")
+		_check(play.is_valid(), "turns read: %s" % ", ".join(play.problems))
+		var stage := StageView.new()
+		stage.size = Vector2(360, 640)
+		root.add_child(stage)
+		stage.set_process(false)
+		stage.open(play)
+		stage.play()
+		while stage.time < stage.timeline.total_seconds - 1.0:
+			stage.advance(STEP_SEC)
+		_check(stage.get_actor_turn("Lan") == case[1], "%s: %s" % [case[0], stage.get_actor_turn("Lan")])
+		if String(case[0]).contains("ngồi"):
+			_check((stage._find_actor("Lan").puppet as SidePuppet)._posture != SideMotion.Posture.STANDING, "she keeps her seat")
+		stage.free()
 
 
 # Every word a writer can use must have something behind it.

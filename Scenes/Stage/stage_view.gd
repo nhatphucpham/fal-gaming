@@ -370,6 +370,11 @@ func get_actor_x(actor_name: String) -> float:
 	return _cast[actor_name].position.x
 
 
+## The action that would turn somebody the way they are turned now.
+func get_actor_turn(actor_name: String) -> StringName:
+	return _cast[actor_name].get_turn()
+
+
 ## Where somebody's eyes are on this control.
 func get_eyes_point(actor_name: String) -> Vector2:
 	var actor := _cast[actor_name]
@@ -719,7 +724,7 @@ func _turn_listeners() -> void:
 		if not listener.is_acting():
 			_turning.erase(listener)
 			if not listener.is_moving():
-				listener.face_toward(_speaker.position.x)
+				listener.glance_toward(_speaker.position.x)
 
 
 # Lines are many: a feeling shows once in a scene, and soon after another
@@ -1194,7 +1199,7 @@ func _turn_to_company(actor: StageActor) -> void:
 		if other != actor and (nearest == null or absf(other.get_mark_x() - actor.position.x) < absf(nearest.get_mark_x() - actor.position.x)):
 			nearest = other
 	if nearest != null:
-		actor.face_toward(nearest.get_mark_x())
+		actor.glance_toward(nearest.get_mark_x())
 
 
 func _get_time() -> float:

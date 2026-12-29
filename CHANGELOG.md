@@ -9,6 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: a character can be turned to the left or right. "Hướng nhìn" in the
+  panel on the right has "Trái", "Phải", "Trước" and "Sau", the tools over the
+  picture a button that turns them round, and a script "Lan quay sang trái".
+  They stay so, whoever speaks, until they go somewhere or turn to somebody.
 - Films: an intro and an outro. A JSON script with `"intro"` and `"outro"` (a name,
   or `true`), or a script with "Mở đầu:" and "Kết:", plays a finished video with
   its voice before the first scene and after the last, in the studio and in the

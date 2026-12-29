@@ -14,6 +14,8 @@ signal close_pressed()
 signal line_written(line: int, text: String)
 ## Something the chosen character is to do at the moment shown.
 signal action_picked(action: ScreenplayCue)
+## The way the chosen character is to look, as the action that turns them.
+signal turn_picked(turn_id: StringName)
 signal place_moved(x: float)
 signal place_set(x: float)
 signal look_requested(actor_name: String)
@@ -22,6 +24,9 @@ signal ratio_picked(ratio_id: StringName)
 signal page_requested(page: Control)
 
 const CAST_COLUMNS: int = 3
+const TURNS: Dictionary[StringName, String] = {
+	&"act.turn_left": "STUDIO_TURN_LEFT", &"act.turn_right": "STUDIO_TURN_RIGHT", &"act.face_us": "STUDIO_TURN_FRONT", &"act.turn_back": "STUDIO_TURN_BACK",
+}
 
 var _key: String = ""
 var _title := StudioKit.make_label("", &"TitleLabel", true)
@@ -31,6 +36,7 @@ var _rows := StudioKit.make_rows()
 ## For the shown character; kept, for its pictures.
 var _actor_rows := StudioKit.make_rows()
 var _actions := ActionGrid.new()
+var _turns: Dictionary[StringName, PressButton] = {}
 var _slider := HSlider.new()
 var _spot := StudioKit.make_label("", &"DimLabel", true)
 var _actor_name: String = ""
@@ -83,9 +89,10 @@ func show_nothing() -> void:
 	_actor_rows.visible = false
 
 
-## `present`: what they do at the moment shown, null for standing; `x` is NAN
-## as long as it is not known where they are.
-func show_actor(actor: ScreenplayActor, present: ScreenplayCue, x: float) -> void:
+## `present`: what they do at the moment shown, null for standing. As long as
+## it is not known where they are, `x` is NAN and `turn_id` empty; else that is
+## the action that would turn them as they are.
+func show_actor(actor: ScreenplayActor, present: ScreenplayCue, x: float, turn_id: StringName) -> void:
 	_begin(actor.name, "actor %s" % actor.name)
 	_actor_rows.visible = true
 	if is_nan(x) and _actor_name != actor.name:
@@ -94,6 +101,9 @@ func show_actor(actor: ScreenplayActor, present: ScreenplayCue, x: float) -> voi
 	_actions.show_actor(actor, present)
 	if not is_nan(x):
 		show_place(x)
+	for id: StringName in _turns:
+		_turns[id].theme_type_variation = &"ChosenPart" if id == turn_id else &"PartButton"
+		_turns[id].disabled = not StudioChoices.can_do(actor, id)
 
 
 ## Where the character stands while they are moved.
@@ -162,6 +172,13 @@ func _begin(title: String, key: String) -> bool:
 func _add_actor_rows() -> void:
 	_actor_rows.visible = false
 	_actor_rows.add_child(StudioKit.make_icon_text_button(&"edit", "STUDIO_CHANGE_LOOK", func() -> void: look_requested.emit(_actor_name)))
+	_actor_rows.add_child(StudioKit.make_label("STUDIO_LOOKS_TO"))
+	var turns := StudioKit.make_row([])
+	turns.add_theme_constant_override(&"separation", 6)
+	for id: StringName in TURNS:
+		_turns[id] = StudioKit.make_button(TURNS[id], turn_picked.emit.bind(id))
+		turns.add_child(_turns[id])
+	_actor_rows.add_child(turns)
 	_actor_rows.add_child(_spot)
 	_slider.min_value = -ScreenplayParser.MAX_PLACE_X
 	_slider.max_value = ScreenplayParser.MAX_PLACE_X

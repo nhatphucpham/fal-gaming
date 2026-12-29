@@ -158,22 +158,37 @@ static func find_action(plan: StageTimeline, actor_name: String, time: float) ->
 
 ## Turns a character to the front, to the back and to the side again.
 static func turn_actor(draft: ScreenplayDraft, plan: StageTimeline, actor_name: String, time: float) -> int:
-	var last: ScreenplayCue
-	for cue: ScreenplayCue in plan.cues:
-		if cue.kind == ScreenplayCue.SCENE and cue.start <= time:
-			last = null
-		elif cue.actor == actor_name and TURNS.has(cue.id) and cue.start <= time + TOGETHER_SEC:
-			last = cue
+	var last := _find_turn(plan, actor_name, time)
+	# Left and right are to the side as well.
+	var index := maxi(TURNS.find(last.id), 0) if last != null else 0
+	return turn_actor_to(draft, plan, actor_name, TURNS[(index + 1) % TURNS.size()], time)
+
+
+## Has a character turn as the action `turn_id` does; a turn still going on
+## at `time` becomes that one.
+static func turn_actor_to(draft: ScreenplayDraft, plan: StageTimeline, actor_name: String, turn_id: StringName, time: float) -> int:
+	var last := _find_turn(plan, actor_name, time)
 	var turn := ScreenplayCue.new()
 	turn.kind = ScreenplayCue.ACT
 	turn.actor = actor_name
-	turn.id = TURNS[(TURNS.find(last.id) + 1) % TURNS.size()] if last != null else TURNS[1]
+	turn.id = turn_id
 	if last != null and time < last.get_end():
 		turn.is_with_previous = last.is_with_previous
 		turn.delay = last.delay
 		draft.set_line(last.line_number - 1, ScreenplayWriter.write_cue(turn))
 		return last.line_number - 1
 	return add_step(draft, plan, ScreenplayWriter.write_cue(turn), time)
+
+
+# How the character was last told to turn in the scene of `time`.
+static func _find_turn(plan: StageTimeline, actor_name: String, time: float) -> ScreenplayCue:
+	var last: ScreenplayCue
+	for cue: ScreenplayCue in plan.cues:
+		if cue.kind == ScreenplayCue.SCENE and cue.start <= time:
+			last = null
+		elif cue.actor == actor_name and (TURNS.has(cue.id) or StageActions.SIDES.has(cue.id)) and cue.start <= time + TOGETHER_SEC:
+			last = cue
+	return last
 
 
 static func _needs_target(action: ScreenplayCue) -> bool:

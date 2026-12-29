@@ -149,6 +149,9 @@ belongs to, with a `delay` when it happens in the middle of a long line.
 - `{"camera": "shot.prop", "prop": "..."}` fills the frame with a prop. What
   lies flat on the ground, such as footprints, needs `angle.high` or
   `angle.top` to be seen well.
+- `act.turn_left` and `act.turn_right` make somebody look to that side of the
+  picture. Leave them out where people talk or fight: they turn to each other
+  by themselves.
 
 ## Rules
 

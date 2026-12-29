@@ -126,7 +126,7 @@ func _test_actions(animal_id: StringName) -> void:
 	for action_id: StringName in ScreenplayBeasts.COMMON + ScreenplayBeasts.OWN[animal_id]:
 		_check(StageActions.ACTIONS.has(action_id), "%s is known to the stage" % action_id)
 		var goes := StageActions.get_move(action_id) in [StageActions.Move.GO, StageActions.Move.ENTER, StageActions.Move.EXIT, StageActions.Move.TRAVEL]
-		var is_seen := BeastCasting.find_move(action_id, actor) != null or action_id in [&"act.stand", &"act.look", &"act.appear", &"act.vanish", &"act.petrify", &"act.thaw"]
+		var is_seen := BeastCasting.find_move(action_id, actor) != null or action_id in [&"act.stand", &"act.look", &"act.turn_left", &"act.turn_right", &"act.appear", &"act.vanish", &"act.petrify", &"act.thaw"]
 		_check(goes or is_seen, "%s has a clip for %s" % [animal_id, action_id])
 		if BeastCasting.GAITS.has(action_id):
 			_check(rig.has_gait(BeastCasting.GAITS[action_id]), "%s has a gait for %s" % [animal_id, action_id])
