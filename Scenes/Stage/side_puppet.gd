@@ -352,6 +352,11 @@ func get_eyes() -> Vector2:
 	return figure.transform * (frame.at[SideRig.NECK].lerp(frame.at[SideRig.CROWN], EYES_UP) + Vector2(ahead, 0.0))
 
 
+## Who lies has the head most of a body away from where they stood.
+func get_head_x() -> float:
+	return get_eyes().x * facing if is_down() or _posture == SideMotion.Posture.LYING else 0.0
+
+
 func get_head_size() -> float:
 	const GROWN: float = 11.6
 	return -figure.motion.body.crown.y / GROWN * body_scale

@@ -162,6 +162,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 - Films: a spear, cane or staff on the ground beside someone who lies down is seen
   in its whole length from the front and from behind.
+- Films: close-ups of someone who lies on the ground show their head, no longer the
+  hips, and a shot of several people keeps that head in the picture.
 - Films: who sits down uses the table and the stool that stand there. A second
   table no longer appears in the first, none is added when somebody sits down
   again, two people share one, and coins, a coat or a lamp stay on it. A table

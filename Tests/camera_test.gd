@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_test_words()
 	_test_travel()
 	_test_shots()
+	_test_lying()
 	_test_views()
 	_test_above()
 	_test_hands()
@@ -127,6 +128,17 @@ func _test_shots() -> void:
 				var stage := _play(people.replace("Bé", "Hổ") + "Bé đứng sẵn sát trái\nMáy quay: %s %s\nChờ: 2" % [shot, name], 1.5, size)
 				_check_sight(stage, name, false, "%s of %s in %s" % [shot, name, size])
 				stage.free()
+
+
+# Whoever lies has the head a body's length away from where they stood.
+func _test_lying() -> void:
+	const LAID_SEC: float = 10.0
+	for way: String in ["chết", "xỉu", "nằm ngửa"]:
+		for shot: String in ["", "Máy quay: cận cảnh Hùng\n", "Máy quay: cận mặt Hùng\n"]:
+			var stage := _play("Lan đứng sẵn bên trái\n+ Hùng đứng sẵn bên phải\nHùng %s\nChờ: 1\n%sChờ: 6" % [way, shot], LAID_SEC, Vector2(640, 360))
+			var eyes := stage.get_eyes_point("Hùng")
+			_check(Rect2(Vector2.ZERO, stage.size).grow(-10.0).has_point(eyes), "Hùng %s, %s: the eyes are at %s" % [way, shot, eyes])
+			stage.free()
 
 
 # The eyes are in the frame once the move is over, unless it left for the sky.
