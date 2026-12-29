@@ -56,6 +56,7 @@ func _init() -> void:
 	_traits = ScreenplayTraits.new(_words)
 	_commands = {
 		&"command.title": _read_title, &"command.ratio": _read_ratio, &"command.pace": _read_pace, &"command.subtitles": _read_subtitles, &"command.mood_effects": _read_mood_effects,
+		&"command.intro": _read_intro, &"command.outro": _read_outro,
 		&"command.scene": _read_scene, &"command.music": _read_music, &"command.camera": _read_camera,
 		&"command.effect": _read_effect, &"command.crowd": _read_crowd, &"command.herd": _read_herd, &"command.prop": _read_prop, &"command.sound": _read_sound, &"command.wait": _read_wait,
 		&"command.card": _read_card, &"command.narrate": _read_narration,
@@ -396,6 +397,24 @@ func _read_subtitles(text: String, _options: String) -> void:
 
 func _read_mood_effects(text: String, _options: String) -> void:
 	_play.has_mood_effects = not _is_off(text)
+
+
+func _read_intro(text: String, _options: String) -> void:
+	_play.intro_id = _find_clip(_words.intros, text, "đoạn mở đầu")
+
+
+func _read_outro(text: String, _options: String) -> void:
+	_play.outro_id = _find_clip(_words.outros, text, "đoạn kết")
+
+
+func _find_clip(table: Dictionary, text: String, label: String) -> StringName:
+	if _is_off(text):
+		return &""
+	var clip: Variant = _words.find(table, text)
+	if clip == null:
+		_problem("không có %s \"%s\". Có: %s." % [label, _short(text), ", ".join(ScreenplayVocabulary.first_phrases(table))])
+		return &""
+	return clip
 
 
 static func _is_off(text: String) -> bool:

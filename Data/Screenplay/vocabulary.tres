@@ -13,6 +13,11 @@ commands = Dictionary[String, StringName]({
 "nhịp diễn": &"command.pace",
 "phụ đề": &"command.subtitles",
 "hiệu ứng cảm xúc": &"command.mood_effects",
+"mở đầu": &"command.intro",
+"intro": &"command.intro",
+"kết": &"command.outro",
+"kết phim": &"command.outro",
+"outro": &"command.outro",
 "nhân vật": &"command.actor",
 "cảnh": &"command.scene",
 "bối cảnh": &"command.scene",
@@ -1762,6 +1767,14 @@ voices = Dictionary[String, StringName]({
 "Đức Trí": &"gender.male",
 "Quốc Tuấn": &"gender.male",
 "Ông Cụ": &"gender.male"
+})
+intros = Dictionary[String, StringName]({
+"người nhà thứ mười chương 1": &"intro.tenth_house_1",
+"bình lưu ly vỡ": &"intro.tenth_house_1"
+})
+outros = Dictionary[String, StringName]({
+"người nhà thứ mười chương 1": &"outro.tenth_house_1",
+"bình lưu ly vỡ": &"outro.tenth_house_1"
 })
 paces = Dictionary[String, StringName]({
 "chậm": &"pace.slow",

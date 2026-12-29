@@ -67,6 +67,9 @@ const WORD_ENDS: String = " ,.:;()!?"
 @export var ratios: Dictionary[String, StringName] = {}
 ## How fast a film is acted.
 @export var paces: Dictionary[String, StringName] = {}
+## Finished videos a film may begin and end with.
+@export var intros: Dictionary[String, StringName] = {}
+@export var outros: Dictionary[String, StringName] = {}
 ## How loud a sound or music is.
 @export var levels: Dictionary[String, StringName] = {}
 ## How the film goes over to a new scene.

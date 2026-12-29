@@ -23,6 +23,7 @@ the studio or filmed to an MP4. It decides nothing about a story.
   `StagePlaces` and `StageLight`, `StageWeather`, `StageFx`, `StageFrameFx`,
   `StageScreenFx`, `StageCaptions`, `StageCamera` with `StageShots` (which
   shot to take when the script does not say), `StageAudio`.
+- `StageClip` shows a film's intro and outro, finished videos, over all of it.
 - `StageLens` is from where the stage is seen, `StageCameraMove` how the
   camera moves on a shot. Behind the actors `StageBackdrop` shows the place's
   layers from the side, `StageAvenue` when looking along the road,
@@ -253,6 +254,22 @@ the studio or filmed to an MP4. It decides nothing about a story.
 - Music goes down under a voice (bus `Voice`).
 - A stopped stage redraws nothing and releases the full frame rate.
 
+### Intro and outro
+
+A film may begin and end with a video made elsewhere (`Screenplay.intro_id`,
+`outro_id`). `StageTimeline` puts the whole story after the intro
+(`intro_seconds`) and the outro after the story's fade to black (`story_end`);
+`total_seconds` counts both. While one is shown the stage below stands still.
+Its sound is played as a voice, which is why it is stored 1.5 dB below the
+loudness a film ends up with. In a frame of another shape it has black bars.
+
+`StageClip` steps Godot's own video player by the stage's clock, so a film
+made slowly has each picture once. Godot plays only Ogg Theora, and a jump
+decodes from the picture before that is whole (every 64th).
+
+The Android and web presets leave `Assets/Clips/` out, about 42 MB; there a
+film starts with its first scene and ends with its last.
+
 ## Public API
 
 | Member | Kind | Description |
@@ -289,6 +306,14 @@ graphics card (`StagePicture`), for smooth outlines; `--oversampling 1` is about
 
 ## How to extend
 
+- An intro or outro: a word and an id like `intro.my_story_1` in the
+  vocabulary's `intros` or `outros`, and `Assets/Clips/intro_my_story_1.ogv`
+  and `.ogg`, from an MP4 of 30 pictures a second at -16 LUFS:
+
+  ```bash
+  ffmpeg -i in.mp4 -an -c:v libtheora -q:v 8 -g 64 intro_my_story_1.ogv
+  ffmpeg -i in.mp4 -vn -af volume=-1.5dB -c:a libvorbis -q:a 7 intro_my_story_1.ogg
+  ```
 | New | Where |
 | --- | --- |
 | Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
@@ -309,6 +334,9 @@ graphics card (`StagePicture`), for smooth outlines; `--oversampling 1` is about
 Then add its words to the vocabulary.
 
 ## Tests
+
+`Tests/clip_test.gd`: intro and outro in text, JSON, plan and studio, each
+picture and sound at its moment, jumps.
 
 `Tests/screenplay_test.gd` (see [Screenplay](screenplay.md)),
 `Tests/disaster_test.gd` (crowds and disasters), `Tests/prop_test.gd`,
