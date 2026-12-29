@@ -24,7 +24,8 @@
   [Screenplay](systems/screenplay.md) and, for JSON, templates and the MCP
   server, [Screenplays for agents](systems/screenplay_agents.md)); `Film/` makes
   video files of them (see [Film export](systems/film_export.md)); `Audio/`,
-  `Voice/` and `App/` hold the autoloads below.
+  `Voice/` and `App/` hold the autoloads below; `App/` also has the
+  [App updater](systems/app_updater.md), a node of the studio.
 - `Screenplays/` holds the sample screenplays (`.txt`), `Templates/` whole
   films to start from and `Scenes/` single scenes for the studio's library.
 - `Data/` holds content as typed `.tres` resources: `Data/Screenplay/` (the

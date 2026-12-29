@@ -21,6 +21,8 @@ var _ratio_button: PressButton
 var _undo_button: PressButton
 var _redo_button: PressButton
 var _tune_button: PressButton
+## Seen only while there is a newer version.
+var _update_button: PressButton
 var _status := Label.new()
 var _transport := StudioTransport.new()
 var _timeline := FilmTimeline.new()
@@ -31,6 +33,7 @@ var _library := LibraryPanel.new()
 var _inspector := Inspector.new()
 var _desk := StudioDesk.new()
 var _stills := StillPainter.new()
+var _updater := AppUpdater.new()
 var _packs := PackDesk.new(_lay_over)
 var _is_expanded: bool = false
 ## The status says why lines are silent; a tap on it leads on.
@@ -56,6 +59,8 @@ func _ready() -> void:
 	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(ground)
 	add_child(_stills)
+	_updater.changed.connect(_on_update_changed)
+	add_child(_updater)
 	get_window().files_dropped.connect(_packs.take_files)
 	_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
 	add_child(_desk)
@@ -771,11 +776,22 @@ func _on_status_input(event: InputEvent) -> void:
 
 ## Opens the settings; the film is read again when they gave it voices.
 func open_settings() -> void:
-	var sheet := SettingsSheet.new()
+	var sheet := SettingsSheet.new(_updater.installed_version if _updater.is_supported else "")
+	sheet.update_requested.connect(open_update)
 	sheet.closed.connect(func() -> void:
 		if sheet.has_spoken:
 			_open_source(source))
 	_lay_over(sheet)
+
+
+## Opens the page of the newer version, which asks for one if none is known.
+func open_update() -> void:
+	_lay_over(UpdateSheet.new(_updater))
+
+
+func _on_update_changed() -> void:
+	_update_button.visible = _updater.has_update()
+	_update_button.text = tr("STUDIO_UPDATE_FOUND_FORMAT") % _updater.version
 
 
 func _show_problems() -> void:
@@ -817,12 +833,17 @@ func _make_header() -> HBoxContainer:
 	_redo_button = StudioKit.make_icon_button(&"redo", "STUDIO_REDO", redo)
 	_ratio_button = StudioKit.make_icon_button(&"tall", "STUDIO_CHANGE_RATIO", change_ratio)
 	_tune_button = StudioKit.make_icon_button(&"tune", "STUDIO_PROPERTIES", _toggle_inspector)
+	_update_button = StudioKit.make_icon_text_button(&"import", "STUDIO_UPDATE", open_update)
+	_update_button.theme_type_variation = &"PrimaryButton"
+	_update_button.size_flags_horizontal = Control.SIZE_FILL
+	_update_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_update_button.visible = false
 	var film := StudioKit.make_icon_button(&"film", "STUDIO_EXPORT", _open_export)
 	# The one red light of the studio: this films.
 	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color"]:
 		film.add_theme_color_override(state, StudioTheme.TALLY)
 	var header := StudioKit.make_row([
-		StudioKit.make_icon_button(&"home", "STUDIO_HOME", open_home), _title_button, _undo_button, _redo_button, _ratio_button, _tune_button,
+		StudioKit.make_icon_button(&"home", "STUDIO_HOME", open_home), _title_button, _update_button, _undo_button, _redo_button, _ratio_button, _tune_button,
 		StudioKit.make_icon_button(&"settings", "STUDIO_SETTINGS", open_settings), film,
 	])
 	header.add_theme_constant_override(&"separation", 2)

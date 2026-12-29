@@ -9,6 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- On Windows the studio says when a newer version is out: a yellow button at the top
+  ("Có bản 0.4.0") opens a page with what is new, and "Cập nhật ngay" downloads it, closes
+  the app, installs it and opens it again. "Cài đặt" shows the version and can look
+  for a newer one at once. The first version with this still has to be installed by hand.
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
