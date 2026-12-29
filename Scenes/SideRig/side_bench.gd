@@ -23,6 +23,8 @@ const _CHINA_LINE := Color("4c8fb4")
 
 
 static func paint(brush: SideBrush, s: SideSubject) -> void:
+	if s.seat != null:
+		return
 	var before := brush.canvas.transform
 	var size := s.frame.body.leg_scale / _LEGS
 	var up := s.v[SidePose.SET]
@@ -37,6 +39,11 @@ static func paint(brush: SideBrush, s: SideSubject) -> void:
 ## Where the seat ends under the knees and how high it is, for legs of `leg_scale`.
 static func get_seat(leg_scale: float) -> Vector2:
 	return Vector2(10.0, -21.6) * leg_scale / _LEGS
+
+
+## The same height for furniture of that size, without the sign of the canvas.
+static func get_seat_height(leg_scale: float) -> float:
+	return -get_seat(leg_scale).y
 
 
 static func _box(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:

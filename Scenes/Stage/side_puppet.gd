@@ -88,6 +88,8 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 	elif cue.id == &"act.rise" and _rest_id == &"clip.drink":
 		move.clip_id = GET_UP
 	else:
+		if cue.seat_way != 0.0:
+			_sit_at(cue, move)
 		move.clip_id = SideGestures.get_instead(move.clip_id, _posture)
 	_posture = SideGestures.get_posture(move.clip_id, _posture)
 	_rest_id = _get_rest(move.clip_id)
@@ -98,6 +100,16 @@ func perform(cue: ScreenplayCue, distance: float) -> void:
 		_pending = move
 	else:
 		_play(move.clip_id)
+
+
+# At a table one sits on a stool, whatever the action would bring along.
+func _sit_at(cue: ScreenplayCue, move: SideMoves.Move) -> void:
+	if is_nan(cue.table_x):
+		return
+	if cue.id == &"act.sit":
+		move.clip_id = &"clip.sit_table"
+	elif cue.id == &"act.drink":
+		_posture = SideMotion.Posture.AT_TABLE
 
 
 ## Goes on with the motion of a rider who has got down.
@@ -189,6 +201,23 @@ func release() -> void:
 func carry(carried: SideCarried) -> void:
 	_carried = carried
 	figure.carry(carried)
+	_is_dirty = true
+
+
+func take_seat(seat: SidePlace) -> void:
+	figure.take_seat(seat)
+	_is_dirty = true
+
+
+func is_at_table() -> bool:
+	return _posture == SideMotion.Posture.AT_TABLE and figure.seat != null and figure.seat.has_table
+
+
+func get_share_at_table() -> float:
+	return figure.seat.get_lift_share(figure.motion.frame.pose.v) if figure.seat != null and figure.seat.has_table else 0.0
+
+
+func touch() -> void:
 	_is_dirty = true
 
 
@@ -525,4 +554,5 @@ func _paint() -> void:
 
 func _lay_figure() -> void:
 	figure.scale = Vector2(get_shown_facing(), 1.0) * UNIT * body_scale
+	figure.position.y = -figure.get_lift() * cos(deg_to_rad(pitch)) * UNIT * body_scale
 	_painted_x = _x + _own_way

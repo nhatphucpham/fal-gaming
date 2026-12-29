@@ -408,7 +408,10 @@ Other places for a hand: `{"hip": point}`, `{"knee": point}` and
 arm folded.
 `Table.BENCH` is a bench while `set` goes to 1, and gets a table with a
 teapot as it goes on to 2. `Table.BOARD` is a table with a stool; from 1 to
-2 a meal is laid on it.
+2 a meal is laid on it. On the stage this furniture is that of the scene:
+with a `SidePlace` (`SideFigure.take_seat`) the figure paints the scene's
+table in place of the clip's, leaves out the stool, and is lifted to its
+height. Without one, as on the page of characters, the clip's own is painted.
 
 ### Low down: knees, bench, table
 
@@ -672,8 +675,8 @@ as carefully as ever.
   shown at the end always reads right.
 - The poor man of the reference also carries a sack of rice; that needs
   things that lie on the stage, which there are none of yet.
-- A climb is seen from the side or from above; from in front and behind the
-  statue somebody sits on is left out.
+- A climb itself is seen from the side or from above; who sits on the statue
+  by then can be filmed from in front and behind.
 - An old man's beard is
   long or not there; the old have no modern clothes or bare chest.
 - Of the old couple's preview, leaves under the broom and words in the air

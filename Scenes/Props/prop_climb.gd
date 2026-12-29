@@ -17,6 +17,9 @@ const _IRON := Color("4b4a50")
 ## Lying down with its trunk curled before it, the back worn flat.
 static func paint_elephant(brush: SideBrush, look: PropLook) -> void:
 	var stone := look.get_color(_STONE)
+	if look.eye != null:
+		PropAlong.paint_elephant(brush, look.eye, stone)
+		return
 	brush.add(_box(-46, -6, 92, 7), stone.darkened(0.1))
 	brush.add(_box(-42, -10, 84, 5), stone.lightened(0.04))
 	brush.flush(2.6)
@@ -53,6 +56,9 @@ static func paint_elephant(brush: SideBrush, look: PropLook) -> void:
 static func paint_wall(brush: SideBrush, look: PropLook) -> void:
 	const TOP: float = -76.0
 	var plaster := look.get_color(_PLASTER)
+	if look.eye != null:
+		PropAlong.paint_wall(brush, look.eye, plaster)
+		return
 	brush.add(_box(-10, -6, 20, 8), plaster.darkened(0.3))
 	brush.add(_box(-8, TOP + 8, 16, -TOP - 13), plaster)
 	brush.flush(2.6)
@@ -78,6 +84,9 @@ static func paint_wall(brush: SideBrush, look: PropLook) -> void:
 ## ends over the rim. What goes in is cut off at the near rim.
 static func paint_cellar(brush: SideBrush, look: PropLook) -> void:
 	var wood := look.get_color(_WOOD)
+	if look.eye != null:
+		PropAlong.paint_cellar(brush, look.eye, wood, _IRON)
+		return
 	# The lid leans against its prop.
 	var lid := PackedVector2Array([Vector2(21, -9), Vector2(39, -50), Vector2(44, -48), Vector2(27, -7)])
 	brush.line_around(PackedVector2Array([Vector2(50, 0), Vector2(38, -36)]), 2.0, 2.4)

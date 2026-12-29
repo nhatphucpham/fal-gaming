@@ -71,6 +71,7 @@ var _guards: Dictionary[String, bool] = {}
 var _climbed: Array[Array] = []
 ## Who sits on top of one, by the cue that took them there.
 var _perched: Dictionary[String, ScreenplayCue] = {}
+var _seats := StageSeats.new()
 var _mounts: ScreenplayMounts
 var _nameless: Dictionary[String, ScreenplayActor] = {}
 var _saddled: Dictionary[String, bool] = {}
@@ -220,6 +221,7 @@ func _plan(cue: ScreenplayCue) -> void:
 			_guards.clear()
 			_climbed.clear()
 			_perched.clear()
+			_seats.clear()
 			_mounts.open_scene()
 			_seen.clear()
 			_origin = 0.0
@@ -292,6 +294,8 @@ func _plan_action(cue: ScreenplayCue) -> void:
 				_plan_ride(cue)
 			StageActions.Move.CLIMB:
 				_plan_climb(cue)
+			_ when StageSeats.wants(cue.id):
+				cue.to_x = _seats.plan(cue, cue.from_x, performer, _find_company(cue))
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
 	if move != StageActions.Move.THROWN and move != StageActions.Move.TRAVEL:
 		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
@@ -308,6 +312,8 @@ func _plan_action(cue: ScreenplayCue) -> void:
 		# A step back after the blow, so blades and faces do not overlap.
 		cue.rest_x = _x[cue.target] + signf(cue.to_x - _x[cue.target]) * maxf(_get_talk_gap(cue), absf(cue.to_x - _x[cue.target]))
 	_x[cue.actor] = cue.rest_x
+	if cue.seat_way == 0.0 and (cue.rest_x != cue.from_x or cue.id == &"act.rise" or StageSeats.wants(cue.id)):
+		_seats.leave(cue.actor)
 	_plan_way_down(cue)
 	if cue.id == &"act.dismount":
 		_x[cue.horse_name] = cue.rest_x
@@ -403,11 +409,24 @@ func _plan_way_down(cue: ScreenplayCue) -> void:
 		_perched.erase(cue.actor)
 
 
-# A thing to climb is put somewhere, or taken away.
+# Where the nearest of the others is, or the middle of the stage.
+func _find_company(cue: ScreenplayCue) -> float:
+	if cue.target != "" and cue.target != cue.actor:
+		return _x[cue.target]
+	var nearest := _origin
+	for other: String in _x:
+		if other != cue.actor and (nearest == _origin or absf(_x[other] - cue.from_x) < absf(nearest - cue.from_x)):
+			nearest = _x[other]
+	return nearest
+
+
+# A thing to climb, or to sit at, is put somewhere or taken away.
 func _note_prop(cue: ScreenplayCue) -> void:
+	var x: float = _origin + (cue.asked_x if not is_nan(cue.asked_x) else SPOTS.get(cue.spot_id, 0.0))
+	if cue.target == "" and cue.prop_id == &"":
+		_seats.note_prop(cue, x)
 	if PropCatalog.get_row(cue.id).climb_id == &"":
 		return
-	var x: float = _origin + (cue.asked_x if not is_nan(cue.asked_x) else SPOTS.get(cue.spot_id, 0.0))
 	var nearest: Array = []
 	for thing: Array in _climbed:
 		if thing[0] == cue.id and (nearest.is_empty() or absf(thing[1] - x) < absf(nearest[1] - x)):
