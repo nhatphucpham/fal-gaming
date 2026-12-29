@@ -308,8 +308,9 @@ godot --headless --path . --script res://Tests/voice_test.gd
 
 ## Known limits
 
-- **Not checked against the real service:** ElevenLabs lines, for want of a
-  studio key (2026-12-30).
+- **Checked against the real service (2026-12-30).** An ElevenLabs line of 21
+  characters came back in 3.2 s as 2.2 s of audio, and the month's count rose
+  by 21. The refusals (401, 402, 502) were only tried on a fake server.
 - **Checked against the real service (2026-11-14).** A short line (1 to 2 s
   of audio) comes back in about 2 s; an 18 s paragraph took 11 s, so keep
   lines short or prefetch them. Eight requests at once were all served, the
