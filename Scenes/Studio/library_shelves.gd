@@ -1,12 +1,13 @@
 class_name LibraryShelves
 extends RefCounted
 ## What the library beside the picture offers, by tab: scenes, characters,
-## places, effects, words and sounds, taken from the vocabulary and the
+## places, props, effects, words and sounds, taken from the vocabulary and the
 ## samples, so that whatever the engine learns turns up by itself.
 
 const SCENES: StringName = &"scenes"
 const PEOPLE: StringName = &"people"
 const PLACES: StringName = &"places"
+const PROPS: StringName = &"props"
 const EFFECTS: StringName = &"effects"
 const WORDS: StringName = &"words"
 const SOUNDS: StringName = &"sounds"
@@ -15,11 +16,11 @@ const SCRIPT: StringName = &"script"
 
 ## Tab: [icon, title].
 const TABS: Dictionary[StringName, Array] = {
-	SCENES: [&"template", "STUDIO_TAB_SCENES"], PEOPLE: [&"person", "STUDIO_CAST"], PLACES: [&"place", "STUDIO_TAB_PLACES"], EFFECTS: [&"effect", "STUDIO_STEP_EFFECT"],
-	WORDS: [&"text", "STUDIO_TAB_WORDS"], SOUNDS: [&"sound", "STUDIO_STEP_SOUND"], SCRIPT: [&"script", "STUDIO_EDIT"],
+	SCENES: [&"template", "STUDIO_TAB_SCENES"], PEOPLE: [&"person", "STUDIO_CAST"], PLACES: [&"place", "STUDIO_TAB_PLACES"],
+	PROPS: [&"prop", "STUDIO_TAB_PROPS"], EFFECTS: [&"effect", "STUDIO_STEP_EFFECT"], WORDS: [&"text", "STUDIO_TAB_WORDS"], SOUNDS: [&"sound", "STUDIO_STEP_SOUND"], SCRIPT: [&"script", "STUDIO_EDIT"],
 }
 ## Those worth a search box.
-const SEARCHED: Array[StringName] = [PEOPLE, PLACES, EFFECTS, SOUNDS]
+const SEARCHED: Array[StringName] = [PEOPLE, PLACES, PROPS, EFFECTS, SOUNDS]
 const SCENES_DIR: String = "res://Screenplays/Scenes"
 const WIDE: float = 16.0 / 9.0
 const WHITE_PLACE: String = "Cảnh: phông trắng"
@@ -68,6 +69,8 @@ static func list(tab: StringName, film: Screenplay) -> Array[Shelf]:
 			return _list_people(film)
 		PLACES:
 			return [_list_places()]
+		PROPS:
+			return _list_props()
 		EFFECTS:
 			return _list_effects()
 		WORDS:
@@ -125,7 +128,7 @@ static func _list_effects() -> Array[Shelf]:
 	var words := ScreenplayVocabulary.load_default()
 	var shots := Shelf.new("STUDIO_STEP_CAMERA", WIDE)
 	for phrase: String in ScreenplayVocabulary.first_phrases(words.shots):
-		# Every prop has its own picture further down.
+		# Every prop has its own picture on its own tab.
 		if words.shots[phrase] == StageShots.PROP_SHOT:
 			continue
 		shots.items.append(_picture_step(phrase, "Máy quay: %s%s" % [phrase, " %s" if CLOSE_SHOTS.has(words.shots[phrase]) else ""]))
@@ -138,16 +141,22 @@ static func _list_effects() -> Array[Shelf]:
 			else:
 				shelf.items.append(_picture_step(phrase, "Hiệu ứng: %s%s" % [phrase, " ở %s" if group.title != "STUDIO_EFFECTS_FRAME" else ""]))
 		shelves.append(shelf)
-	shelves.append(_list_props())
 	shelves.append(_list_crowds())
 	return shelves
 
 
-static func _list_props() -> Shelf:
-	var shelf := Shelf.new("STUDIO_STEP_PROP", WIDE)
-	for phrase: String in ScreenplayVocabulary.first_phrases(ScreenplayVocabulary.load_default().props):
+## Those the user brought come first, then what can be held, then what stands
+## in a place.
+static func _list_props() -> Array[Shelf]:
+	var own := Shelf.new("STUDIO_PROPS_OWN", WIDE)
+	var carried := Shelf.new("STUDIO_PROPS_CARRIED", WIDE)
+	var placed := Shelf.new("STUDIO_PROPS_PLACED", WIDE)
+	var words := ScreenplayVocabulary.load_default()
+	for phrase: String in ScreenplayVocabulary.first_phrases(words.props):
+		var row := PropCatalog.get_row(words.props[phrase])
+		var shelf := own if row.pack != null else carried if row.hold_id != &"" else placed
 		shelf.items.append(LibraryItem.make_pictured(LibraryItem.Kind.STEP, capitalize(phrase), "Đạo cụ: %s" % phrase, StillPainter.Order.new(PROP_LOOK % [phrase, phrase], StillPainter.Moment.STEP)))
-	return shelf
+	return [own, carried, placed]
 
 
 static func _list_crowds() -> Shelf:

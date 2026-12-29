@@ -14,6 +14,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   its voice before the first scene and after the last, in the studio and in the
   exported film. They are chosen on the film's page too. The first two are for
   "Người Nhà Thứ Mười", chapter 1. Not in the web and Android versions.
+- The library has a tab "Đồ vật" with every prop, which were at the end of
+  "Hiệu ứng" before: those you added first, then what can be carried, then
+  what stands in a place. "Thêm đồ vật" on top takes a prop from a file and
+  lists those you added; a new one is shown there at once.
 - Films: a character can hold out, play or hold up what they have, and lower
   it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
   "Đạo cụ: thu về cuộn giấy ở Lan".

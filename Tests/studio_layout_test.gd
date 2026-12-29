@@ -28,6 +28,7 @@ func _initialize() -> void:
 	DeskLayout.path = LAYOUT_PATH
 	DirAccess.remove_absolute(LAYOUT_PATH)
 	_test_shelves()
+	_test_props()
 	var studio := await _open(Vector2i(2275, 1280))
 	await _test_library(studio)
 	await _test_actor(studio)
@@ -80,6 +81,15 @@ func _test_shelves() -> void:
 				_check(ScreenplayParser.parse(text).is_valid(), "%s can be performed: %s" % [item.title, line])
 				if item.still != null:
 					_check(ScreenplayParser.parse(item.still.film_text).is_valid(), "%s has a picture" % item.title)
+
+
+# Every prop is on the tab of props once.
+func _test_props() -> void:
+	var titles: Array[String] = []
+	for shelf: LibraryShelves.Shelf in LibraryShelves.list(LibraryShelves.PROPS, null):
+		for item: LibraryItem in shelf.items:
+			titles.append(item.title)
+	_check(titles.size() == PropCatalog.list_ids().size(), "every prop has a card: %d of %d" % [titles.size(), PropCatalog.list_ids().size()])
 
 
 func _test_library(studio: StudioScreen) -> void:
