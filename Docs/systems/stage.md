@@ -318,7 +318,7 @@ graphics card (`StagePicture`), for smooth outlines; `--oversampling 1` is about
 | New | Where |
 | --- | --- |
 | Action | `StageActions.ACTIONS`, a clip in `SideMoves.CLIPS`; for animals see [Beasts](beasts.md) |
-| Effect | a painter in one of the `Fx*` files, its entry in `StageEffects.table`, its sound in `StageAudio.EFFECT_SOUNDS` |
+| Effect | a painter in one of the `Fx*` files, its entry in `StageEffects.table`, its sound in `StageAudio.EFFECT_SOUNDS` (none when it makes a character vanish) |
 | Eyes | `SideEyes.KINDS`, an entry with `eyes_id` in `StageEffects.table` |
 | Crowd | who: a row in `CrowdCasting.KINDS` (people) or `HERDS` (animals; any one animal is there already); what they do: a move in `CrowdWalker` |
 | Disaster | a `DisasterPainter`, its entry in `StageDisasters.table`, a group in `StudioChoices.EFFECT_GROUPS` |

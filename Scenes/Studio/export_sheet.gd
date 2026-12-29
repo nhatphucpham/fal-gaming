@@ -1,6 +1,6 @@
 class_name ExportSheet
 extends StudioSheet
-## The page that turns the open screenplay into a video file: how sharp,
+## The page that turns the open screenplay into a video file: how sharp and smooth,
 ## then the filming with its picture and progress, then the film to open,
 ## save or share. The work is FilmExport's.
 ## [codeblock]
@@ -8,13 +8,17 @@ extends StudioSheet
 ## [/codeblock]
 
 const DEFAULT_SHORT_SIDE: int = 1080
-const SHORT_SIDES: Dictionary[int, String] = {1080: "STUDIO_EXPORT_SHARP", 720: "STUDIO_EXPORT_LIGHT"}
+const SHORT_SIDES: Dictionary[int, String] = {2160: "STUDIO_EXPORT_4K", 1440: "STUDIO_EXPORT_2K", 1080: "STUDIO_EXPORT_SHARP", 720: "STUDIO_EXPORT_LIGHT"}
+## A browser keeps the whole film in memory, so no larger there, and no
+## smoother.
+const MAX_WEB_SIDE: int = 1080
 ## Before this much is filmed, the time left is anyone's guess.
 const FIRST_GUESS_SHARE: float = 0.04
 const BAR_HEIGHT: float = 18.0
 
 var film: FilmExport
 var short_side: int = DEFAULT_SHORT_SIDE
+var fps: int = FilmExport.FPS
 
 var _screenplay: Screenplay
 var _voices: Dictionary[ScreenplayCue, AudioStream] = {}
@@ -43,11 +47,23 @@ func _show_choices() -> void:
 	_empty_page()
 	var chips: Array[Control] = []
 	for side: int in SHORT_SIDES:
-		chips.append(StudioKit.make_chip(tr(SHORT_SIDES[side]), side == short_side, _choose.bind(side), 0.0))
+		if side <= MAX_WEB_SIDE or not OS.has_feature("web"):
+			chips.append(StudioKit.make_chip(tr(SHORT_SIDES[side]), side == short_side, _choose.bind(side, fps), 0.0))
 	body.add_child(StudioKit.make_label("STUDIO_EXPORT_QUALITY"))
-	body.add_child(StudioKit.make_row(chips))
+	var sides := StudioKit.make_flow()
+	for chip: Control in chips:
+		sides.add_child(chip)
+	body.add_child(sides)
+	if not OS.has_feature("web"):
+		var rates: Array[Control] = []
+		for rate: int in FilmExport.RATES:
+			rates.append(StudioKit.make_chip(tr("STUDIO_EXPORT_RATE_FORMAT") % rate, rate == fps, _choose.bind(short_side, rate), 0.0))
+		body.add_child(StudioKit.make_label("STUDIO_EXPORT_SMOOTHNESS"))
+		body.add_child(StudioKit.make_row(rates))
 	var size_px := FilmExport.get_film_size(_screenplay, short_side)
-	body.add_child(StudioKit.make_label(tr("STUDIO_EXPORT_ABOUT_FORMAT") % [size_px.x, size_px.y, FilmExport.FPS], &"DimLabel", true))
+	body.add_child(StudioKit.make_label(tr("STUDIO_EXPORT_ABOUT_FORMAT") % [size_px.x, size_px.y, fps], &"DimLabel", true))
+	if short_side > DEFAULT_SHORT_SIDE or fps > FilmExport.FPS:
+		body.add_child(StudioKit.make_label(tr("STUDIO_EXPORT_SLOWER"), &"DimLabel", true))
 	body.add_child(StudioKit.make_label("STUDIO_EXPORT_STAY_WEB" if OS.has_feature("web") else "STUDIO_EXPORT_STAY"))
 	var button := StudioKit.make_icon_text_button(&"film", "STUDIO_EXPORT_START", start)
 	button.theme_type_variation = &"PrimaryButton"
@@ -55,8 +71,9 @@ func _show_choices() -> void:
 	foot.add_child(button)
 
 
-func _choose(side: int) -> void:
+func _choose(side: int, rate: int) -> void:
 	short_side = side
+	fps = rate
 	_show_choices()
 
 
@@ -72,7 +89,7 @@ func start() -> void:
 		return
 	_started_msec = Time.get_ticks_msec()
 	var picture := body.get_child(0) as TextureRect
-	film.start(_screenplay, _voices, short_side)
+	film.start(_screenplay, _voices, short_side, fps)
 	# An encoder that refuses at once has already led to the failure page.
 	if film != null:
 		picture.texture = film.get_picture()

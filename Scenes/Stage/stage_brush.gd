@@ -128,8 +128,7 @@ func fade(top: float, low: float, from: Color, to: Color) -> void:
 
 ## The sun or moon with a halo.
 func sky_disc() -> void:
-	for ring: int in 16:
-		disc(light.disc_at, light.disc_size * (2.7 - ring * 0.105), Color(light.disc, 0.02))
+	blot(light.disc_at, Vector2.ONE * light.disc_size * 2.75, Color(light.disc, 0.46), true)
 	disc(light.disc_at, light.disc_size, light.disc)
 
 

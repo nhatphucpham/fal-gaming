@@ -36,7 +36,7 @@ func start(title: String, size: Vector2i, fps: int) -> void:
 		return
 	var started := OS.execute_with_pipe(PROGRAM, [
 		"-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", "%dx%d" % [size.x, size.y], "-r", str(fps), "-i", "-",
-		"-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
+		"-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "12", "-aq-mode", "3", "-refs", "4", "-pix_fmt", "yuv420p",
 		"-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", _picture_path])
 	if started.is_empty():
 		problem = "%s did not start" % PROGRAM

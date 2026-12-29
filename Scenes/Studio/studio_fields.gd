@@ -47,12 +47,23 @@ func _add_fields() -> void:
 	pass
 
 
+# A form fills its fields itself. They go first: what no longer fits the
+# choice is let go of while they are built.
+func _fill_changed() -> void:
+	fill()
+	changed.emit()
+
+
 ## A field that opens the choices; `apply` gets the value.
 func add_choice(label: String, groups: Array[ChoiceSheet.Group], value: Variant, apply: Callable) -> void:
 	var choose := func(picked: Variant) -> void:
 		_open_label = ""
 		apply.call(picked)
-		changed.emit()
+		if is_narrow:
+			# Once the choice has finished its own press.
+			_fill_changed.call_deferred()
+		else:
+			changed.emit()
 	if is_narrow and _count(groups) <= FEW:
 		add_child(StudioKit.make_label(label))
 		_add_chips(groups, value, choose)

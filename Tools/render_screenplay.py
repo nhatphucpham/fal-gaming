@@ -119,8 +119,13 @@ def film(args, plan, script, folder):
     print("\n".join(problems))
     if log.returncode != 0 or not os.path.exists(movie):
         sys.exit("Filming failed")
+    # The JPEGs have the colours of old television; players take a film this
+    # large to have those of HD, and would show the reds and greens shifted.
+    colours = "scale=in_color_matrix=bt601:in_range=full:out_color_matrix=bt709:out_range=limited,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709"
     subprocess.run(
-        [args.ffmpeg, "-y", "-loglevel", "error", "-i", movie, "-c:v", "libx264", "-preset", "medium", "-crf", str(args.crf), "-pix_fmt", "yuv420p",
+        [args.ffmpeg, "-y", "-loglevel", "error", "-i", movie, "-vf", colours,
+         "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", str(args.crf), "-aq-mode", "3", "-refs", "4", "-pix_fmt", "yuv420p",
+         "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
          "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", args.output],
         check=True,
     )
@@ -132,7 +137,7 @@ def main():
     parser.add_argument("output", help="the .mp4 to write")
     parser.add_argument("--short-side", type=int, default=1080, help="pixels of the frame's shorter side (default 1080)")
     parser.add_argument("--fps", type=int, default=30)
-    parser.add_argument("--crf", type=int, default=16, help="H.264 quality, lower is better")
+    parser.add_argument("--crf", type=int, default=12, help="H.264 quality, lower is better")
     parser.add_argument("--oversampling", type=int, choices=(1, 2), default=2, help="draw this many times larger, for smooth outlines; 1 for a quick look")
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     parser.add_argument("--ffmpeg", default="ffmpeg")

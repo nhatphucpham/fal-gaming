@@ -13,10 +13,19 @@ const EXACT: StringName = &"exact"
 ## Offered for how much closer, and how far beside, a shot is.
 const ZOOMS: Array[float] = [0.6, 0.8, 1.0, 1.2, 1.5, 2.0]
 const SHIFTS: Array[float] = [-30.0, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0]
+## What is done with a prop only by somebody who has it.
+const IN_HAND: Array[StringName] = [ScreenplayCue.USE_PROP, ScreenplayCue.REST_PROP]
+## Given to who cannot do what the one before did: people the first, animals
+## the second.
+const ANYBODY_DOES: Array[StringName] = [&"act.look", &"act.voice", &"act.stand"]
 
 var cue: ScreenplayCue
 ## False where the actions are shown as pictures instead.
 var has_action_field: bool = true
+## Who and which prop a step is most likely about, where it needs one and none
+## is chosen yet; empty when that is not known.
+var likely_actor: String = ""
+var likely_prop: StringName = &""
 
 var _cast: Dictionary[String, ScreenplayActor]
 
@@ -28,6 +37,7 @@ func _init(edited: ScreenplayCue, cast: Dictionary[String, ScreenplayActor]) -> 
 
 
 func _add_fields() -> void:
+	_complete()
 	match cue.kind:
 		ScreenplayCue.SAY:
 			_add_actor_field()
@@ -67,11 +77,38 @@ func _add_fields() -> void:
 		add_switch("STUDIO_TOGETHER", cue.is_with_previous, func(is_on: bool) -> void: cue.is_with_previous = is_on)
 
 
+# A choice may need a second one, or not go with an earlier one: that is
+# settled here, so no step is refused before its writer gets to the rest.
+func _complete() -> void:
+	match cue.kind:
+		ScreenplayCue.ACT:
+			if _cast.has(cue.actor) and not StudioChoices.can_do(_cast[cue.actor], cue.id):
+				for action_id: StringName in ANYBODY_DOES:
+					if StudioChoices.can_do(_cast[cue.actor], action_id):
+						cue.id = action_id
+						break
+			if cue.id == &"act.mount" and _cast.has(cue.target) and not ScreenplayMounts.is_horse(_cast[cue.target]):
+				cue.target = ""
+		ScreenplayCue.EFFECT:
+			var is_for_people := cue.id.begins_with("fx.eyes_")
+			if ScreenplayParser.PERSONAL_EFFECTS.has(cue.id) and cue.target == "" or is_for_people and _cast.has(cue.target) and _cast[cue.target].is_beast():
+				cue.target = _suggest(_list_people() if is_for_people else _cast.keys())
+		ScreenplayCue.CAMERA:
+			if cue.id == StageShots.PROP_SHOT and cue.prop_id == &"":
+				cue.prop_id = likely_prop if likely_prop != &"" else words.props.values()[0]
+			if ScreenplayCameraWords.PLAIN_SHOTS.has(cue.id):
+				cue.move_id = &""
+
+
+func _suggest(names: Array) -> String:
+	if names.has(likely_actor):
+		return likely_actor
+	return names[0] if not names.is_empty() else ""
+
+
 func _add_camera_fields() -> void:
 	_add_id_field("STUDIO_STEP_CAMERA", StudioChoices.from_table(words.shots))
 	if cue.id == StageShots.PROP_SHOT:
-		if cue.prop_id == &"":
-			cue.prop_id = words.props.values()[0]
 		cue.target = ""
 		add_choice("STUDIO_STEP_PROP", StudioChoices.from_table(words.props), cue.prop_id, func(id: StringName) -> void: cue.prop_id = id)
 	else:
@@ -173,19 +210,30 @@ func _add_crowd_fields() -> void:
 
 func _add_prop_fields() -> void:
 	_add_id_field("STUDIO_STEP_PROP", StudioChoices.from_table(words.props))
+	var row := PropCatalog.get_row(cue.id)
+	var holders: Array[String] = []
+	if row.hold_id != &"":
+		holders = _list_people()
+	var impossible: Array[StringName] = []
+	if row.open_seconds <= 0.0:
+		impossible.append_array([PropKeeper.OPEN, PropKeeper.SHUT])
+	if holders.is_empty():
+		impossible.append_array(IN_HAND)
+	if impossible.has(cue.way_id) or (cue.target == "" and IN_HAND.has(cue.way_id)):
+		cue.way_id = &""
 	var ways: Dictionary[String, Variant] = {tr("STUDIO_PROP_PUT"): &""}
 	ways.merge(StudioChoices.name_ids(words.prop_ways))
-	if PropCatalog.get_row(cue.id).open_seconds <= 0.0:
-		for way: String in ways.keys():
-			if ways[way] == PropKeeper.OPEN or ways[way] == PropKeeper.SHUT:
-				ways.erase(way)
-		if cue.way_id == PropKeeper.OPEN or cue.way_id == PropKeeper.SHUT:
-			cue.way_id = &""
-	add_choice("STUDIO_PROP_WAY", [ChoiceSheet.Group.new("", ways)], cue.way_id, func(id: StringName) -> void: cue.way_id = id)
-	if PropCatalog.get_row(cue.id).hold_id == &"":
+	for way: String in ways.keys():
+		if impossible.has(ways[way]):
+			ways.erase(way)
+	add_choice("STUDIO_PROP_WAY", [ChoiceSheet.Group.new("", ways)], cue.way_id, func(id: StringName) -> void:
+		cue.way_id = id
+		if IN_HAND.has(id) and cue.target == "":
+			cue.target = _suggest(holders))
+	if row.hold_id == &"":
 		cue.target = ""
 	else:
-		_add_target_field("STUDIO_PROP_HOLDER")
+		_add_holder_field(holders)
 	if cue.target != "":
 		cue.spot_id = &""
 		cue.asked_x = NAN
@@ -198,6 +246,25 @@ func _add_prop_fields() -> void:
 		_add_spot_field()
 		add_choice("STUDIO_PROP_ON", StudioChoices.from_optional(words.props, &""), cue.prop_id, func(id: StringName) -> void: cue.prop_id = id)
 	add_color("STUDIO_COLOR", cue.color, func(color: Color) -> void: cue.color = color)
+
+
+func _add_holder_field(holders: Array[String]) -> void:
+	var choices: Dictionary[String, Variant] = {StudioChoices.NONE: ""}
+	for holder: String in holders:
+		choices[holder] = holder
+	add_choice("STUDIO_PROP_HOLDER", [ChoiceSheet.Group.new("", choices)], cue.target, func(target: String) -> void:
+		if target != cue.target:
+			cue.asked_x = NAN
+		cue.target = target)
+
+
+# Neither animals nor who rides one all through the film.
+func _list_people() -> Array[String]:
+	var people: Array[String] = []
+	for actor_name: String in _cast:
+		if not _cast[actor_name].is_beast() and not _cast[actor_name].is_mounted():
+			people.append(actor_name)
+	return people
 
 
 func _add_scene_fields() -> void:
