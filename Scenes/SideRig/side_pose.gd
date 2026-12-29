@@ -37,7 +37,7 @@ enum {
 	WHIRL, SKETCH, FLARE, ## How far a pinwheel has turned and a drawing on the ground has come, see SideToys; the skirt spread by a spin.
 	SHAKE, ## How hard it shivers.
 	FEEL, ## A face of SideFeeling, over the mood.
-	ASTRIDE, ## In the saddle: the far leg is behind the horse. SideSeat sets it.
+	ASTRIDE, ## In the saddle: the far leg is behind the horse or the statue it sits on. SideSeat sets it.
 	WARD, ## How far a dome of light stands before the body, see SideLight.
 	SHIELD, SLUNG, SK, ST, FAN, APART, ## It has a shield; 1 on the back, 0 in the far hand; how far that is turned to us and tilted back; how far a spear leans out, seen from the front; how far the feet stand apart there.
 	ACROSS, ## How far the near arm reaches across the body to the scabbard, 0..1; see SideCross.
@@ -59,7 +59,7 @@ const NAMES: Dictionary[String, int] = {
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
 	"shake": SHAKE, "feel": FEEL, "ward": WARD,
 	"slung": SLUNG, "sk": SK, "st": ST,
-	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW, "close": CLOSE, "watch": WATCH,
+	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW, "close": CLOSE, "watch": WATCH, "astride": ASTRIDE,
 }
 ## These jump to the new value instead of blending.
 const STEPPED: Array[int] = [

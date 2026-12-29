@@ -57,7 +57,7 @@ such as `scenes[0].steps[2]`.
 | Main key | May go with it | Meaning |
 | --- | --- | --- |
 | `say` | `who` (required), `mood`, `voice` | A character speaks |
-| `act` | `who` (required), `mood`, `target`, `spot`, `x`, `seconds`, `skill`, `element` | A character does something, with the face of `mood`. `"act": "tỏ vẻ"` with a `mood` changes only the face, without a word |
+| `act` | `who` (required), `mood`, `target`, `spot`, `x`, `seconds`, `skill`, `element`, `prop` | A character does something, with the face of `mood`. `"act": "tỏ vẻ"` with a `mood` changes only the face, without a word |
 | `narrate` | `mood`, `voice` | The narrator speaks |
 | `music`, `sound` | `level` | Background music (`tắt` stops it), a sound |
 | `prop` | `way`, `target`, `hold`, `on`, `spot`, `x`, `color` | A thing is put down, handed over or taken away: see "Props" |
@@ -155,6 +155,11 @@ belongs to, with a `delay` when it happens in the middle of a long line.
   down from the sky instead, and `skill` may be left out.
 - Force out of the bare palms is `act.palm`, with a `target`. It and a chant
   without a `skill` may have an `element` (`element.fire`...) it is made of.
+- To climb: `act.climb_on` (sits on a statue, `act.rise` gets down),
+  `act.climb_over` (a wall), `act.climb_down` and `act.climb_out` (a cellar).
+  `prop` and `spot` or `x` say which; without a prop there one stands there
+  from the scene's beginning. `act.mount` gets on a horse of the cast
+  (`target`) and rides it until `act.dismount`.
 - An effect may have a `color`: a word of `colors` or `#rrggbb`. Changed eyes
   (`fx.eyes_...`) last until `fx.eyes_normal` or the end of the scene.
 - A disaster (`fx.house_fire`, `fx.forest_fire`, `fx.tide`, `fx.flood`, `fx.tsunami`,

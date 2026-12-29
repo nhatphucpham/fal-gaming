@@ -17,6 +17,8 @@ const MAX_DELAY_SEC: float = 120.0
 ## Who carries no weapon unless the script gives one.
 const UNARMED_BODIES: Array[StringName] = [&"body.fighter", &"body.scholar", &"body.stout", &"body.poor"]
 ## What a child is never told to do.
+## Off whatever one is on, a statue or a horse.
+const DOWN_WORDS: Array[String] = ["leo xuống", "trèo xuống", "tụt xuống"]
 const VIOLENT_ACTIONS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.shoot", &"act.skill", &"act.palm", &"act.chant", &"act.block", &"act.raise", &"act.slam", &"act.sweep_staff", &"act.bash", &"act.stab", &"act.parry", &"act.brace"]
 ## Effects that change a character and are nothing without one.
 const PERSONAL_EFFECTS: Array[StringName] = [
@@ -31,6 +33,7 @@ const MAX_PLACE_X: float = 110.0
 var _words: ScreenplayVocabulary
 var _traits: ScreenplayTraits
 var _play := Screenplay.new()
+var _mounts := ScreenplayMounts.new(_play.cast)
 var _line: int = 0
 var _is_with_previous: bool = false
 var _delay: float = 0.0
@@ -208,8 +211,15 @@ func _read_action(actor_name: String, text: String) -> void:
 	if _play.cast[actor_name].body_id == &"body.child" and VIOLENT_ACTIONS.has(action["id"]):
 		_problem("%s là trẻ con nên không \"%s\". Thử: giận dỗi, chạy ra, chơi trốn tìm, khóc." % [actor_name, action["phrase"]])
 		return
-	action["id"] = ScreenplayBeasts.get_own_action(_play.cast[actor_name], action["id"])
-	var beast_problem := ScreenplayBeasts.find_problem(_play.cast[actor_name], action["id"], action["phrase"])
+	var performer := _mounts.get_actor(actor_name)
+	action["id"] = ScreenplayBeasts.get_own_action(performer, action["id"])
+	if action["id"] == &"act.climb_on" and ScreenplayMounts.is_horse(_play.cast.get(_match_actor(action["rest"]))):
+		action["id"] = &"act.mount"
+	elif performer.is_mounted() and DOWN_WORDS.has(action["phrase"].to_lower()):
+		action["id"] = &"act.dismount"
+	var beast_problem := ScreenplayBeasts.find_problem(performer, action["id"], action["phrase"])
+	if _mounts.find_rider(actor_name) != "":
+		beast_problem = "%s đang được %s cưỡi nên không tự làm gì được." % [actor_name, _mounts.find_rider(actor_name)]
 	if beast_problem != "":
 		_problem(beast_problem)
 		return
@@ -241,6 +251,14 @@ func _read_action(actor_name: String, text: String) -> void:
 			return
 		cue.mood_id = mood["id"]
 		rest = mood["rest"]
+	elif StageClimbs.find(cue.id) != null:
+		var prop := _words.match_start(_words.props, rest)
+		if not prop.is_empty():
+			if PropCatalog.get_row(prop["id"]).climb_id != StageClimbs.find(cue.id).climb_id:
+				_problem("%s không \"%s\" \"%s\" được. Thử: %s." % [actor_name, action["phrase"], prop["phrase"], ", ".join(_name_climbed(cue.id))])
+				return
+			cue.prop_id = prop["id"]
+			rest = prop["rest"]
 	if manner != "" and not _read_face(cue, manner):
 		return
 	rest = _read_place_words(cue, rest)
@@ -249,7 +267,33 @@ func _read_action(actor_name: String, text: String) -> void:
 		return
 	if cue.target == actor_name:
 		cue.target = ""
+	if not _ride(cue):
+		return
 	_add(cue)
+
+
+# Notes who gets on a horse or down; false when it cannot be.
+func _ride(cue: ScreenplayCue) -> bool:
+	if cue.id == &"act.dismount":
+		_mounts.dismount(cue.actor)
+	elif cue.id == &"act.mount":
+		if cue.target != "" and not ScreenplayMounts.is_horse(_play.cast[cue.target]):
+			_problem("%s không phải là ngựa nên %s không cưỡi được." % [cue.target, cue.actor])
+			return false
+		if cue.target != "" and _mounts.find_rider(cue.target) != "":
+			_problem("%s đang có %s cưỡi rồi." % [cue.target, _mounts.find_rider(cue.target)])
+			return false
+		_mounts.mount(cue.actor, cue.target)
+	return true
+
+
+# What there is for an action that climbs.
+func _name_climbed(action_id: StringName) -> Array[String]:
+	var names: Array[String] = []
+	for prop_id: StringName in PropCatalog.list_ids():
+		if PropCatalog.get_row(prop_id).climb_id == StageClimbs.find(action_id).climb_id:
+			names.append(_words.props.find_key(prop_id))
+	return names
 
 
 # "tung hỏa chưởng" is "tung chưởng hỏa".
@@ -357,6 +401,7 @@ static func _is_off(text: String) -> bool:
 
 
 func _read_scene(text: String, options: String) -> void:
+	_mounts.open_scene()
 	var cue := _new_cue(ScreenplayCue.SCENE)
 	cue.text = options.strip_edges()
 	var is_understood := true
@@ -403,7 +448,7 @@ func _read_camera(text: String, _options: String) -> void:
 			_problem("không hiểu \"%s\" của máy quay.%s" % [_short(rest), _hint([_words.shots, _words.angles, _words.camera_moves], rest)])
 			return
 		rest = left
-	var is_animal := cue.target != "" and (_play.cast[cue.target].is_beast() or _play.cast[cue.target].is_mounted())
+	var is_animal := cue.target != "" and (_mounts.get_actor(cue.target).is_beast() or _mounts.get_actor(cue.target).is_mounted())
 	var problem := ScreenplayCameraWords.settle(cue, is_animal)
 	if problem != "":
 		_problem(problem)
@@ -546,7 +591,7 @@ func _find_prop_problem(cue: ScreenplayCue, phrase: String) -> String:
 		return "\"%s\" không mở ra đóng vào được." % phrase
 	if cue.target == "":
 		return "ai cầm \"%s\"? Ví dụ \"Đạo cụ: %s ở Lan\"." % [phrase, phrase] if cue.hold_id != &"" else ""
-	var actor := _play.cast[cue.target]
+	var actor := _mounts.get_actor(cue.target)
 	if actor.is_beast() or actor.is_mounted():
 		return "%s là con vật hoặc đang cưỡi ngựa nên không cầm đạo cụ được." % cue.target
 	if PropCatalog.get_row(cue.id).hold_id == &"":

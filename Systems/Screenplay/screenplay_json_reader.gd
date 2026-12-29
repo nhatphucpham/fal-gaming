@@ -17,7 +17,7 @@ const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
 const STEP_KEYS: Dictionary[String, Array] = {
-	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "element", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
+	"say": ["who", "mood", "voice", "together", "delay"], "act": ["who", "mood", "skill", "element", "prop", "target", "spot", "x", "seconds", "together", "delay"], "narrate": ["mood", "voice", "together", "delay"],
 	"music": ["level", "together", "delay"], "sound": ["level", "together", "delay"], "camera": ["target", "prop", "spot", "angle", "move", "seconds", "cut", "zoom", "shift", "together", "delay"],
 	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "crowd": ["people", "count", "together", "delay"], "prop": ["way", "target", "hold", "on", "color", "spot", "x", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
@@ -155,8 +155,8 @@ func _read_scene(scene: Dictionary, path: String) -> void:
 
 func _read_step(step: Dictionary, path: String) -> void:
 	var kinds := STEP_KEYS.keys().filter(func(key: String) -> bool: return step.has(key))
-	if kinds.has("camera"):
-		# There it says what the camera looks at.
+	if kinds.has("camera") or kinds.has("act"):
+		# There it says what the camera looks at, or what is climbed.
 		kinds.erase("prop")
 	if kinds.size() != 1:
 		_problem(path, "một bước cần đúng một trong các mục: %s." % ", ".join(STEP_KEYS.keys()))
@@ -216,6 +216,8 @@ func _write_action(step: Dictionary, text: String, path: String) -> String:
 		parts.append(_say(_words.skills, _get_text(step, "skill", path)))
 	if step.has("element"):
 		parts.append(_say(_words.elements, _get_text(step, "element", path)))
+	if step.has("prop"):
+		parts.append(_say(_words.props, _get_text(step, "prop", path)))
 	var action: Variant = _words.find(_words.actions, parts[1])
 	var face := ""
 	if step.has("mood"):

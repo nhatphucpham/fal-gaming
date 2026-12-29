@@ -25,6 +25,8 @@ var hands: Vector2
 var holds_reins: Array[bool] = [true, true]
 ## 1 while the rider lies forward on the neck, hurt.
 var slump: float = 0.0
+## 0 while it is still on its way into the saddle, or out of it.
+var share: float = 1.0
 
 var _place := PackedVector2Array()
 var _lean := Vector3.ZERO
@@ -45,7 +47,10 @@ func forget() -> void:
 ## Moves `shown` into the saddle.
 func lay(shown: SidePose, body: SideBody, delta: float) -> void:
 	_follow(delta)
+	if share <= 0.0:
+		return
 	var v := shown.v
+	var before := v.duplicate()
 	for field: int in [SidePose.X, SidePose.Y, SidePose.ROT, SidePose.YAW, SidePose.AIM, SidePose.TURNS, SidePose.HZ, SidePose.SWAY, SidePose.ROLL]:
 		v[field] = 0.0
 	v[SidePose.ASTRIDE] = 1.0
@@ -62,6 +67,9 @@ func lay(shown: SidePose, body: SideBody, delta: float) -> void:
 	if v[SidePose.PLANT] > 0.0 or v[SidePose.LOOSE] > 0.0:
 		_stand_staff(v, body)
 	_lay_hands(shown, body)
+	if share < 1.0:
+		for field: int in v.size():
+			v[field] = lerpf(before[field], v[field], share)
 
 
 # What is leant on the ground on foot is stood in the stirrup.

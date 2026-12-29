@@ -11,6 +11,8 @@ extends RefCounted
 ## [/codeblock]
 
 const _REST: StringName = &"clip.stand"
+## These end on the ground.
+const _LEAVING: Array[StringName] = [&"clip.dismount", &"clip.climb_off"]
 ## Weapons that leave the near hand free while nobody fights.
 const _FREE_HANDED: Array[SideLook.Weapon] = [SideLook.Weapon.NONE, SideLook.Weapon.SWORD]
 
@@ -22,6 +24,8 @@ var _painter := SidePainter.new()
 var _above: AbovePainter
 ## Of the figure beside the horse: children are small.
 var _size: float
+## The clip that takes it into the saddle or out of it.
+var _way_id: StringName = &""
 
 
 func _init(worn: SideLook) -> void:
@@ -29,6 +33,14 @@ func _init(worn: SideLook) -> void:
 	motion = SideMotion.new(worn)
 	motion.seat = SideSeat.new()
 	_size = motion.body.figure_scale
+
+
+## Goes on with the motion of who stood beside the horse until now, who is
+## `size` times as large as a grown figure is beside it.
+func take_motion(other: SideMotion, size: float) -> void:
+	other.seat = motion.seat
+	motion = other
+	_size = size
 
 
 ## Takes the saddle's present place; call it before the motion steps.
@@ -55,17 +67,53 @@ func follow(horse: CreatureMotion) -> void:
 
 
 func step(delta: float) -> void:
+	if _way_id != &"":
+		motion.seat.share = _get_share()
 	motion.step(delta)
 	if motion.has_ended():
 		rest()
 
 
 func play(clip_id: StringName) -> void:
+	if SideClimbClips.WAYS.has(clip_id):
+		_begin_way(clip_id)
 	motion.play(clip_id)
+
+
+## Beside the horse, all of it before it.
+func is_beside() -> bool:
+	return _way_id != &"" and motion.frame.pose.v[SidePose.ASTRIDE] <= 0.0
+
+
+# Between the ground and the saddle.
+func _begin_way(clip_id: StringName) -> void:
+	const HALF: float = 5.0
+	# A seated body's hips above what it sits on.
+	const HIPS_UP: float = 2.5
+	_way_id = clip_id
+	var hips := motion.seat.hips
+	var top := -hips.y - HIPS_UP * motion.body.leg_scale
+	motion.climb = SideClimb.new(hips.x, HALF, top)
+	motion.climb.moves_pose = true
+	if _LEAVING.has(clip_id):
+		motion.climb.place = Vector2(hips.x, top - SideClimbClips.SEAT_LOW * motion.body.leg_scale)
+
+
+# How far it is in the saddle by now.
+func _get_share() -> float:
+	const INTO_FRAMES: float = 20.0
+	var frames := motion.get_frames()
+	if _LEAVING.has(_way_id):
+		return 1.0 - smoothstep(0.0, INTO_FRAMES, frames.x)
+	return 1.0 - smoothstep(0.0, INTO_FRAMES, frames.y)
 
 
 ## Hands back on the reins.
 func rest() -> void:
+	if _way_id != &"" and not _LEAVING.has(_way_id):
+		_way_id = &""
+		motion.climb = null
+		motion.seat.share = 1.0
 	if motion.clip_id != _REST:
 		motion.play(_REST)
 
@@ -114,12 +162,28 @@ func paint(pen: BeastPen, horse: CreatureMotion) -> void:
 	var frame := (horse.rig as BeastRig).frame
 	BeastTack.paint_saddle(pen, frame)
 	var hand := motion.frame.at[SideRig.HA_B] * _size
-	BeastTack.paint_bridle(pen, frame, BeastTack.get_pommel(frame).lerp(hand, motion.seat.get_reins(SideRig.FAR)))
+	var pommel := BeastTack.get_pommel(frame)
+	if is_beside():
+		BeastTack.paint_bridle(pen, frame, pommel)
+		var tread := motion.seat.ankle * _size
+		BeastTack.paint_stirrup(pen, tread.lerp(motion.frame.at[SideRig.AN] * _size, motion.climb.get_hold(2)))
+		return
+	BeastTack.paint_bridle(pen, frame, pommel.lerp(hand, motion.seat.get_reins(SideRig.FAR) * motion.seat.share))
+	_paint_figure(pen)
+	BeastTack.paint_stirrup(pen, motion.frame.at[SideRig.AN] * _size)
+
+
+## Once the horse is painted: whoever is still beside it.
+func paint_beside(pen: BeastPen) -> void:
+	if is_beside():
+		_paint_figure(pen)
+
+
+func _paint_figure(pen: BeastPen) -> void:
 	_painter.canvas = pen.canvas
 	_painter.base = Transform2D(0.0, Vector2(_size, _size), 0.0, Vector2.ZERO)
 	_painter.paint(motion.frame, motion.strands.points, look, face)
 	pen.leave()
-	BeastTack.paint_stirrup(pen, motion.frame.at[SideRig.AN] * _size)
 
 
 ## The same as it is seen from above, saddle and reins apart.
