@@ -3,7 +3,7 @@ extends RefCounted
 ## One look that some of a crowd share, person or animal, and how it does
 ## each thing a crowd may do. CrowdPerson and CrowdAnimal know their figures.
 
-enum Act {STAND, GESTURE, SHOCK, WALK, RUN}
+enum Act {STAND, GESTURE, SHOCK, WALK, RUN, FALL}
 
 ## Tells it from every other look.
 var id: String = ""
@@ -16,6 +16,8 @@ var stop_sec := Vector2(1.2, 4.0)
 var pace_spread: float = 0.15
 ## In the air all the time: it never stops.
 var is_flying: bool = false
+## The roots leave it alone.
+var is_child: bool = false
 
 
 ## `pixels`: how many a rig unit will have.

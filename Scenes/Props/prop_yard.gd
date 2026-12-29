@@ -1,7 +1,7 @@
 class_name PropYard
 extends RefCounted
 ## Paints the large things of the prop store that a yard or a temple is
-## dressed with: a plumeria tree, stone goats on their plinths, an altar, a
+## dressed with: a plumeria tree, a hollow one, stone goats on their plinths, an altar, a
 ## locked back door, and wet footprints on stone.
 
 const _BARK := Color("8d8478")
@@ -55,6 +55,15 @@ static func paint_plumeria(brush: SideBrush, look: PropLook) -> void:
 	# Some have fallen.
 	for fallen: Vector2 in [Vector2(-46, 3), Vector2(-20, 7), Vector2(33, 5), Vector2(58, 1), Vector2(18, 10)]:
 		_paint_flower(brush, fallen, 3.6, fallen.x, 0.5)
+
+
+## Dead at the top and hollow, a red cloth round it: the tree whose roots
+## kill (StageRoots, which has the drawing for both).
+static func paint_hollow_tree(brush: SideBrush, look: PropLook) -> void:
+	const SIZE: float = 1.85
+	var pen := FxPen.new()
+	pen.canvas = brush.canvas
+	StageRoots.paint_tree(pen, StageRoots.Bark.new(), Vector2.ZERO, SIZE, look.seconds, 0.0)
 
 
 ## A goat lying on a plinth, both of one stone and mossy with age.

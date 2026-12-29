@@ -55,7 +55,8 @@ the studio or filmed to an MP4. It decides nothing about a story.
   `StagePlaces`.
 - `Scenes/Stage/Disaster/`: `StageDisasters` plans what happens to the whole
   place and has one `DisasterPainter` for each kind (`DisasterFire`,
-  `DisasterForestFire`, `DisasterQuake`, `DisasterLandslide`, `DisasterWater`) paint it on every
+  `DisasterForestFire`, `DisasterQuake`, `DisasterRoots`, `DisasterLandslide`,
+  `DisasterWater`) paint it on every
   layer from the hills to the frame. `StageDisaster` is one that is under way,
   `StageHouses` the houses, whole or not.
 - The [Studio](studio.md) plays it on screen.
@@ -229,6 +230,13 @@ the studio or filmed to an MP4. It decides nothing about a story.
   and stays until the scene ends or "lắng xuống", which leaves the damage. It
   shows the whole place once and makes the crowd run; the cast does only what
   the script says. Animals run off for good, and birds climb as they go.
+- Roots kill. `StageRoots` draws the hollow tree, a root and the grip for all
+  who need them: `DisasterRoots`, the prop, `FxRoots` (one of the cast) and
+  `CrowdWalker` (one of the crowd), so `CLOSED_SEC`, `KILL_SEC` and
+  `LOOSE_SEC` hold for everybody. `StageCrowd.doom` gives each grown walker
+  an hour from its own dice; who is in sight then is held, falls and lies
+  there until the scene ends. An effect with `kills_sec` does the same to a
+  character (`StageView._show_dying`).
 - A forest fire comes from one side through the undergrowth, up the trunks of
   the forest and into its leaves. Elsewhere bushes and grass burn.
 - Water is one surface seen a little from above. Every layer paints the part

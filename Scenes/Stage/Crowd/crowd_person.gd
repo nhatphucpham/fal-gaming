@@ -10,6 +10,7 @@ var gesture_id: StringName
 func _init(look: SideLook, own_gesture_id: StringName) -> void:
 	worn = look
 	gesture_id = own_gesture_id
+	is_child = look.body == SideBodies.Kind.CHILD
 	id = "person:%d" % look.get_instance_id()
 
 
@@ -23,6 +24,8 @@ func make_reel(act: Act, pixels: float) -> CrowdReel:
 			return CrowdPersonReel.new(worn, _find_clip(gesture_id), SideMotion.Gait.NONE, pixels)
 		Act.SHOCK:
 			return CrowdPersonReel.new(worn, _find_clip(&"act.shock"), SideMotion.Gait.NONE, pixels, &"mood.fear")
+		Act.FALL:
+			return CrowdPersonReel.new(worn, _find_clip(&"act.fall"), SideMotion.Gait.NONE, pixels, &"mood.hurt")
 	return CrowdPersonReel.new(worn, &"clip.stand", SideMotion.Gait.NONE, pixels)
 
 

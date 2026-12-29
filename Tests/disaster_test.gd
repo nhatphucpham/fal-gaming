@@ -23,6 +23,7 @@ func _initialize() -> void:
 	await _test_herds()
 	await _test_same_again()
 	await _test_disasters()
+	await _test_roots()
 	print("disaster_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -241,6 +242,41 @@ func _test_same_again() -> void:
 		farthest = maxf(farthest, absf(played[index] - first[index]))
 	# Cues begin on the step that passes them, so not to the last digit.
 	_check(farthest < 4.0, "played or jumped to: %.2f apart" % farthest)
+	stage.queue_free()
+	await process_frame
+
+
+# The roots kill the grown ones in sight, and somebody of the cast only when
+# told.
+func _test_roots() -> void:
+	const SCENE := "Cảnh: rừng, đêm\n%sBé đứng sẵn bên trái\nĐám đông: 14 dân làng đứng xem\nChờ: 1\nHiệu ứng: rễ cây trồi lên\nChờ: 12\nHiệu ứng: rễ quấn chết ở Bé\nChờ: 3\n"
+	var stage := _open(PEOPLE + SCENE % "")
+	var get_dead := func() -> Array[bool]:
+		var dead: Array[bool] = []
+		for walker: CrowdWalker in stage._crowd._troops[CrowdCasting.Troop.PEOPLE].walkers:
+			dead.append(walker.is_dead())
+		return dead
+	stage.seek(0.9)
+	_check(not get_dead.call().has(true) and not stage._disasters._disasters[0].has_own_tree, "all live, and a tree stands there")
+	stage.seek(5.0)
+	var some: Array[bool] = get_dead.call()
+	_check(some.has(true) and some.has(false), "they die one after another")
+	stage.seek(11.0)
+	for walker: CrowdWalker in stage._crowd._troops[CrowdCasting.Troop.PEOPLE].walkers:
+		_check(walker.is_away or walker.is_dead() != walker.look.is_child, "in the end all grown ones in sight are dead")
+	_check(get_dead.call().has(true), "and some were in sight")
+	stage.seek(5.0)
+	_check(get_dead.call() == some, "the same ones at the same moment")
+	var actor: StageActor = stage._cast.values()[0]
+	_check(not actor.is_down(), "the cast lives")
+	stage.seek(stage.timeline.total_seconds - 0.1)
+	actor = stage._cast.values()[0]
+	_check(actor.is_down(), "until the roots are told to take one")
+	stage.queue_free()
+	await process_frame
+	stage = _open(PEOPLE + SCENE % "Đạo cụ: Ông Rỗng ở giữa\n")
+	stage.seek(3.0)
+	_check(stage._disasters._disasters[0].has_own_tree, "one tree is enough")
 	stage.queue_free()
 	await process_frame
 

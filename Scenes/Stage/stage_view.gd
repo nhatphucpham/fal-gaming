@@ -1079,8 +1079,26 @@ func _start_disaster(cue: ScreenplayCue) -> void:
 		_later.append([cue.start + sound[0], _audio.play_sound.bind(sound[1], sound[2])])
 	if cue.id == StageDisasters.CALM:
 		return
+	var doom_sec := StageDisasters.get_doom_sec(cue)
 	_crowd.scare(time, StageDisasters.get_side(cue) if cue.spot_id != &"" else 0.0, StageDisasters.makes_leave(cue.id))
+	if doom_sec > 0.0:
+		_crowd.doom(time, doom_sec)
 	_shots.show_place(_get_troupe())
+
+
+# What an effect makes somebody do.
+func _show_dying(actor: StageActor, action_id: StringName) -> void:
+	if not is_instance_valid(actor) or actor.is_down():
+		return
+	var cue := ScreenplayCue.new()
+	cue.kind = ScreenplayCue.ACT
+	cue.id = action_id
+	cue.from_x = actor.position.x
+	cue.to_x = cue.from_x
+	actor.perform(cue, null)
+	if action_id == &"act.fall":
+		_audio.play_for_action(action_id, actor.actor)
+		actor.set_mood(&"mood.hurt")
 
 
 # One that has a painter, with the shakes, the flash and the shot it asks for.
@@ -1104,6 +1122,9 @@ func _play_effect(cue: ScreenplayCue, target: StageActor) -> void:
 		var far := shot.place.x + (shot.side * shot.reach * StageFx.UNIT * shot.size if effect.travels else 0.0)
 		var involved: Array[StageActor] = [target]
 		_shots.follow_action(involved if target != null else _get_troupe(), far)
+	if target != null and effect.kills_sec > 0.0:
+		_later.append([cue.start + effect.seizes_sec / shot.pace, _show_dying.bind(target, &"act.shock")])
+		_later.append([cue.start + effect.kills_sec / shot.pace, _show_dying.bind(target, &"act.fall")])
 	if effect.eyes_id != &"":
 		_change_eyes(cue, target, shot)
 	elif target != null and effect.mood != &"":
