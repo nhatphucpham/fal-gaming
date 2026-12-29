@@ -9,6 +9,14 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: blows can be seen on a face. 14 marks: a lump on the brow or the head,
+  a swollen cheek, a black eye, a bruise, the print of a hand, a split lip, a
+  bleeding nose or head, a cut, a scrape, two scars and a plaster. In a script
+  "Hùng bị bầm mắt" or "Hiệu ứng: u đầu ở Hùng", in the library under "Vết trên
+  mặt"; they stay for the rest of the film until "Hùng hết vết thương". Someone
+  may also have them from the start: "Nhân vật Hùng: nam, sẹo".
+  Growths too: "bướu sau tai", "bướu thái dương", "bướu thái dương trái", which
+  drop to the ground with "Hùng rụng bướu" and leave red, creased skin.
 - On Windows the studio says when a newer version is out: a yellow button at the top
   ("Có bản 0.4.0") opens a page with what is new, and "Cập nhật ngay" downloads it, closes
   the app, installs it and opens it again. "Cài đặt" shows the version and can look

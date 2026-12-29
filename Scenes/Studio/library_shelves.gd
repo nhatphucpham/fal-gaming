@@ -27,6 +27,7 @@ const WHITE_PLACE: String = "Cảnh: phông trắng"
 ## Who shows the effects and the shots.
 const MODEL: String = "Liễu Mi"
 const MODEL_SCRIPT: String = "Khung: ngang\nNhân vật Liễu Mi: nữ, kiếm, tóc dài đen, áo đỏ\nNhân vật Văn An: nam, thư sinh, khăn nho\nCảnh: đèo núi, đêm\nLiễu Mi đứng sẵn chỗ -20\n+ Văn An đứng sẵn chỗ 45\nChờ: 0.8\n%s\nChờ: 2"
+const FACE_SCRIPT: String = "Khung: ngang\nNhân vật Văn An: nam, áo xanh\nCảnh: rừng trúc\nVăn An đứng sẵn giữa\nVăn An quay ra trước\nMáy quay: cận mặt Văn An\nChờ: 1\nHiệu ứng: %s ở Văn An\nChờ: 2"
 ## Where a disaster is shown, by its effect; the others in OPEN_PLACE.
 const DISASTER_PLACES: Dictionary[StringName, String] = {&"fx.forest_fire": FOREST}
 const FOREST: String = "Cảnh: rừng già, ngày"
@@ -138,6 +139,8 @@ static func _list_effects() -> Array[Shelf]:
 		for phrase: String in group.choices:
 			if group.title == "STUDIO_EFFECTS_DISASTER":
 				shelf.items.append(_picture_disaster(phrase, group.choices[phrase]))
+			elif group.title == "STUDIO_EFFECTS_MARKS":
+				shelf.items.append(_picture_mark(phrase))
 			else:
 				shelf.items.append(_picture_step(phrase, "Hiệu ứng: %s%s" % [phrase, " ở %s" if group.title != "STUDIO_EFFECTS_FRAME" else ""]))
 		shelves.append(shelf)
@@ -174,6 +177,11 @@ static func _picture_disaster(phrase: String, id: StringName) -> LibraryItem:
 	var place: String = DISASTER_PLACES.get(id, OPEN_PLACE)
 	var shown := line + SLOW_LOOK if SLOW_DISASTERS.has(id) else line
 	return LibraryItem.make_pictured(LibraryItem.Kind.STEP, capitalize(phrase), line, StillPainter.Order.new("Khung: ngang\n%s\n%s\nChờ: 2" % [place, shown], StillPainter.Moment.STEP))
+
+
+# On a face alone: on somebody standing far off it would be a dot.
+static func _picture_mark(phrase: String) -> LibraryItem:
+	return LibraryItem.make_pictured(LibraryItem.Kind.STEP, capitalize(phrase), "Hiệu ứng: %s ở %%s" % phrase, StillPainter.Order.new(FACE_SCRIPT % phrase, StillPainter.Moment.STEP))
 
 
 static func _picture_step(phrase: String, line: String) -> LibraryItem:

@@ -52,6 +52,7 @@ func _add_person_fields() -> void:
 	for slot: StringName in ACCESSORIES:
 		_add_accessory(slot)
 	add_choice("STUDIO_VISAGE", _with_usual(words.visages), actor.visage_id, func(id: StringName) -> void: actor.visage_id = id)
+	_add_marks()
 	add_choice("STUDIO_BEARD", [ChoiceSheet.Group.new("", BEARDS)], _get_beard(), _set_beard)
 	add_switch("STUDIO_BEADS", actor.has_beads, func(is_on: bool) -> void: actor.has_beads = is_on)
 	add_color("STUDIO_SKIN", actor.skin_color, func(color: Color) -> void: actor.skin_color = color)
@@ -101,6 +102,23 @@ func _add_accessory(slot: StringName) -> void:
 			actor.wear(id))
 	if worn != NO_ID:
 		add_color("STUDIO_WORN_COLOR", actor.accessory_colors.get(slot, ScreenplayActor.NO_COLOR), func(color: Color) -> void: actor.wear(worn, color))
+
+
+# One field for each mark on the face, and an empty one for another.
+func _add_marks() -> void:
+	var choices := words.marks.duplicate()
+	for phrase: String in words.marks:
+		if words.marks[phrase] in ScreenplayVocabulary.MARK_CHANGES:
+			choices.erase(phrase)
+	for index: int in actor.marks.size() + 1:
+		add_choice("STUDIO_MARK" if index == 0 else "%s %d" % [tr("STUDIO_MARK"), index + 1], StudioChoices.from_optional(choices, NO_ID), actor.marks[index] if index < actor.marks.size() else NO_ID, _set_mark.bind(index))
+
+
+func _set_mark(mark_id: StringName, index: int) -> void:
+	if index < actor.marks.size():
+		actor.marks.remove_at(index)
+	if mark_id != NO_ID and not actor.marks.has(mark_id):
+		actor.marks.insert(index, mark_id)
 
 
 func _set_mount(mount_id: StringName) -> void:

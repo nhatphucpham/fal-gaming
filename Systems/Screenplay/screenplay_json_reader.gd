@@ -22,7 +22,7 @@ const STEP_KEYS: Dictionary[String, Array] = {
 	"effect": ["target", "color", "spot", "seconds", "together", "delay"], "crowd": ["people", "count", "together", "delay"], "prop": ["way", "target", "hold", "on", "color", "spot", "x", "together", "delay"], "card": ["together", "delay"], "wait": ["together", "delay"], "note": [], "line": [],
 }
 ## The tables a trait may name by id, with the word it then needs before it.
-const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "accessories": "", "visages": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
+const TRAIT_TABLES: Dictionary[String, String] = {"genders": "", "races": "", "weapons": "", "builds": "", "accessories": "", "marks": "", "visages": "", "beasts": "", "hairs": "tóc ", "hats": "mũ "}
 
 
 ## What came of reading: the text, empty when there was nothing to make it
@@ -216,7 +216,7 @@ func _write_step(kind: String, step: Dictionary, path: String) -> String:
 		"camera":
 			return "Máy quay: " + _say(_words.shots, text) + (" " + _say(_words.props, _get_text(step, "prop", path)) if step.has("prop") else "") + _get_aim(step, " ", path) + _get_filming(step, path)
 		"effect":
-			return "Hiệu ứng: " + _say(_words.effects, text) + _get_color(step, path) + _get_aim(step, " ở ", path)
+			return "Hiệu ứng: " + _say(_words.get_effects(), text) + _get_color(step, path) + _get_aim(step, " ở ", path)
 		"crowd":
 			return "Đám đông: " + _get_crowd(step, path) + _say(_words.crowd_moves, text)
 		"prop":

@@ -144,6 +144,16 @@ painter, so a new one needs no drawing for each body or view:
 - What is worn (`SideAccessory`), one in each place: `face`, `pin`, `ear`,
   `neck`, `back`. `SideAccessoryPainter` draws it by `SideSpots`, which turns a
   place on the head into one in the picture for every view; a cape is `SideCape`'s.
+- What blows leave on a face (`SideMark`): lumps, a swollen cheek, bruises,
+  blood, cuts, scars, a plaster, any number of them. `SideLook.marks` are there
+  for good, `SideFace.marks` for as long as the film says. Each has its lines
+  once from the front and once from the side, and `SideMarkPainter` bends them
+  onto every head: stains under the eyes and mouth, blood and cuts over them
+  and under the hair, lumps through the hair and under a hat. A lump stands on
+  a place of `SideSpots`, so it turns with the head. All lie on the side that is
+  near when the figure looks right; seen from its other side they are mirrored
+  with it, except one `is_on_left`, which keeps to its owner's left. A growth is
+  a lump with `growth_colors` and a mark that it `leaves` when it drops off.
 
 All but the child take every weapon: `NONE`, `SWORD`, `SPEAR`, `CANE`,
 `BROOM`, `BOW`, `STAFF` (a mage's), `TORCH`, `WAND` and the four with a shield
@@ -550,6 +560,7 @@ nothing hides a corner: give outlines enough points (`SideBrush.curve`,
 | A costume | an entry in `SideCostumes.make_all`, a word in the vocabulary's `builds`, a place in the lists of `ScreenplayDresses` |
 | A hairdo | an entry in `SideHairdo._make_all`, a word in `hairs` |
 | Something worn | an entry in `SideAccessory._make_all`, a word in `accessories` |
+| A mark on the face | an entry in `SideMark._make_all`, a word in `marks`, a place in `StudioChoices.EFFECT_GROUPS` |
 | A hat drawn for all views at once | an entry in `SideLook.Hat` and `SideTurnedHat._make_all`, its word in `SideCasting.HATS` |
 | Hair | an entry in `SideLook.Hair`, a `SideHairCut.Kind` with its lines and the head's `_CUTS`, its loose strands in `SideCords`, its word in a `SideWardrobe` |
 | A head | a `SideHead` in `Head/`, a `SideBody.Head` entry and its line in `SideHeads` |

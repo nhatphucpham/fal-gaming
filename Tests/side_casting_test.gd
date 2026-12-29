@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_test_bare_skin()
 	_test_emperor()
 	_test_worn_things()
+	_test_marks()
 	if _failures == 0:
 		print("side_casting_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -343,3 +344,43 @@ func _test_worn_things() -> void:
 		_check(look.palette.colors[SidePalette.HAIR] == words.colors["đỏ"] and look.palette.colors[SidePalette.HAIR_ACCENT] == look.visage.hair_accent, "\"%s\" keeps its second hair colour" % word)
 	var both: ScreenplayActor = ScreenplayParser.parse("Nhân vật Na: nữ, kính cận, kính râm, khăn quàng cổ đỏ, hoa tai\nCảnh: rừng trúc\nNa: Chào.\n").cast["Na"]
 	_check(both.accessories.size() == 3 and both.accessories[&"face"] == &"face.sunglasses", "one thing in each place, the last one said")
+
+
+# Every mark of a blow has a word, is seen on every body from the front, half
+# turned and from the side, and leaves a face without one as it was.
+func _test_marks() -> void:
+	const MOST_TRIANGLES: int = 950
+	var words := ScreenplayVocabulary.load_default()
+	_check(SideMark.find(SideMark.NONE) == null and ScreenplayVocabulary.MARK_CHANGES.all(func(id: StringName) -> bool: return words.marks.values().has(id)), "there are words to take them off")
+	for word: String in words.marks:
+		if not words.marks[word] in ScreenplayVocabulary.MARK_CHANGES:
+			var play := ScreenplayParser.parse("Nhân vật Na: nữ, %s, mắt xanh\nCảnh: rừng trúc\nNa: Chào.\n" % word)
+			_check(play.is_valid() and SideCasting.make_look(play.cast["Na"]).marks == [SideMark.find(words.marks[word])], "\"%s\" is on her face: %s" % [word, play.problems])
+	for mark_id: StringName in SideMark.get_ids():
+		_check(words.marks.values().has(mark_id), "%s has a word" % mark_id)
+	for wardrobe: SideWardrobe in SideWardrobe.get_wardrobes():
+		var body_kind := wardrobe.body
+		var look := SideLook.new(wardrobe.dresses.values()[0], SideLook.Weapon.NONE)
+		look.body = body_kind
+		var motion := SideMotion.new(look)
+		motion.step(0.2)
+		for aim: float in [0.0, 45.0, 90.0]:
+			var pose := motion.frame.pose.copy()
+			pose.v[SidePose.AIM] = aim
+			motion.frame = SideFrame.new(pose, motion.body)
+			var plain := _paint(motion, look, [])
+			for mark_id: StringName in SideMark.get_ids():
+				var more := _paint(motion, look, [SideMark.find(mark_id)]) - plain
+				# A left one is behind a head that looks right, sore skin behind an ear.
+				var is_hidden := SideMark.find(mark_id).is_on_left and aim < 90.0 or mark_id == &"mark.bare_ear" and aim == 90.0
+				_check((more > 0 or is_hidden) and more < MOST_TRIANGLES, "%s on %s at %d degrees is %d triangles" % [mark_id, SideBodies.Kind.find_key(body_kind), aim, more])
+			_check(_paint(motion, look, []) == plain, "and is gone again")
+
+
+# How many triangles that takes.
+func _paint(motion: SideMotion, look: SideLook, marks: Array[SideMark]) -> int:
+	var face := SideFace.new()
+	face.marks = marks
+	var painter := SidePainter.new()
+	painter.paint(motion.frame, motion.strands.points, look, face)
+	return painter.canvas.get_triangle_count()

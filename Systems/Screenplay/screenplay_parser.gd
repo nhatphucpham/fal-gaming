@@ -53,6 +53,16 @@ static func parse(source: String) -> Screenplay:
 	return parser._parse(source)
 
 
+## Whether an effect changes a character and is nothing without one.
+static func needs_actor(effect_id: StringName) -> bool:
+	return PERSONAL_EFFECTS.has(effect_id) or ScreenplayVocabulary.is_mark(effect_id)
+
+
+## Whether it is about a face that animals do not have.
+static func is_for_people(effect_id: StringName) -> bool:
+	return effect_id.begins_with("fx.eyes_") or ScreenplayVocabulary.is_mark(effect_id)
+
+
 func _init() -> void:
 	_words = ScreenplayVocabulary.load_default()
 	_traits = ScreenplayTraits.new(_words)
@@ -236,6 +246,8 @@ func _read_action(actor_name: String, text: String) -> void:
 		text = text.left(text.find("(")).strip_edges()
 	text = _put_element_last(text)
 	var action := _words.match_start(_words.actions, text)
+	if action.is_empty() and _read_mark(actor_name, text):
+		return
 	if action.is_empty():
 		_problem("%s không biết làm \"%s\".%s" % [actor_name, _short(text), _hint([_words.actions], text)])
 		return
@@ -301,6 +313,22 @@ func _read_action(actor_name: String, text: String) -> void:
 	if not _ride(cue):
 		return
 	_add(cue)
+
+
+# "Lan bị bầm mắt" is "Hiệu ứng: bầm mắt ở Lan"; false when it is no mark.
+func _read_mark(actor_name: String, text: String) -> bool:
+	const LEADS: Array[String] = ["bị ", "nổi ", "có "]
+	var said := text
+	for lead: String in LEADS:
+		if said.to_lower().begins_with(lead):
+			said = said.substr(lead.length())
+			break
+	var seconds := ScreenplayCue.new()
+	var mark := _words.match_start(_words.marks, said)
+	if mark.is_empty() or _take_seconds(seconds, mark["rest"]).trim_suffix(".").strip_edges() != "":
+		return false
+	_read_effect("%s ở %s" % [said.trim_suffix("."), actor_name], "")
+	return true
 
 
 # Notes who gets on a horse or down; false when it cannot be.
@@ -517,17 +545,17 @@ func _read_effect(text: String, _options: String) -> void:
 		return
 	if color != null:
 		text = text.left(color.get_start()) + " " + found["rest"]
-	var cue := _add_found(ScreenplayCue.EFFECT, _words.effects, text, "hiệu ứng")
+	var cue := _add_found(ScreenplayCue.EFFECT, _words.get_effects(), text, "hiệu ứng")
 	if cue == null:
 		return
 	if color != null:
 		cue.color = found["id"]
-	if cue.target == "" and PERSONAL_EFFECTS.has(cue.id):
+	if cue.target == "" and needs_actor(cue.id):
 		_play.cues.erase(cue)
-		_problem("hiệu ứng này cần tên nhân vật, ví dụ \"Hiệu ứng: %s ở Liễu Mi\"." % _words.effects.find_key(cue.id))
-	elif cue.id.begins_with("fx.eyes_") and _play.cast[cue.target].is_beast():
+		_problem("hiệu ứng này cần tên nhân vật, ví dụ \"Hiệu ứng: %s ở Liễu Mi\"." % _words.get_effects().find_key(cue.id))
+	elif is_for_people(cue.id) and cue.target != "" and _play.cast[cue.target].is_beast():
 		_play.cues.erase(cue)
-		_problem("%s là con vật nên không đổi mắt được." % cue.target)
+		_problem("%s là con vật nên %s." % [cue.target, "mặt không hiện vết thương được" if ScreenplayVocabulary.is_mark(cue.id) else "không đổi mắt được"])
 	elif cue.id in [&"fx.sword_wave", &"fx.palm"] and cue.target != "" and _play.cast[cue.target].body_id != &"body.child" and not _play.cast[cue.target].is_beast():
 		# It comes out of a sword being drawn, or out of a palm.
 		cue.kind = ScreenplayCue.ACT

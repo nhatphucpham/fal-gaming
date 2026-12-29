@@ -241,6 +241,13 @@ func set_eyes(eyes_id: StringName) -> void:
 		_is_dirty = true
 
 
+func set_marks(marks: Array[SideMark]) -> void:
+	if figure.rider != null:
+		figure.rider.look.marks = []
+		figure.rider.face.marks = marks
+		_is_dirty = true
+
+
 func get_tones() -> PackedColorArray:
 	if figure.rider == null:
 		return super()

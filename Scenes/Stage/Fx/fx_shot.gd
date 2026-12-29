@@ -43,6 +43,8 @@ var swing: BladeSwing
 var cloth: Color = Color("8a6455")
 ## Which of its forms it takes; neighbours of a kind differ.
 var variant: int = 0
+## The growth that drops off a head.
+var mark: SideMark
 ## Of FxElement, what force is made of; empty for bare force.
 var element_id: StringName = &""
 ## Came by itself with a feeling: small, and no comic signs.

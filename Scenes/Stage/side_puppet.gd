@@ -314,6 +314,24 @@ func set_eyes(eyes_id: StringName) -> void:
 	_is_dirty = true
 
 
+func set_marks(marks: Array[SideMark]) -> void:
+	# All it has, those of its look too: a growth may drop off.
+	figure.look.marks = []
+	figure.face.marks = marks
+	_is_dirty = true
+
+
+func get_lump_place(mark: SideMark) -> Vector2:
+	const EYES := Vector3(4.4, -10.8, 0.0)
+	var frame := figure.motion.frame
+	var view := SideHead.View.QUARTER if frame.is_quarter else SideHead.View.SIDE
+	if frame.view != SideFrame.View.SIDE:
+		view = SideHead.View.FRONT if frame.view == SideFrame.View.FRONT else SideHead.View.BACK
+	var spots := SideSpots.on_head(view)
+	var off: Vector2 = spots.see.call(mark.get_lump_at(figure.scale.x < 0.0)) - spots.see.call(EYES)
+	return get_eyes() + figure.transform.basis_xform(off)
+
+
 func get_tones() -> PackedColorArray:
 	var colors := figure.look.palette.colors
 	return PackedColorArray([colors[SidePalette.SKIN], colors[SidePalette.SKIN_DARK], colors[SidePalette.HAIR], colors[SidePalette.IRIS]])

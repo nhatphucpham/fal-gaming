@@ -171,6 +171,12 @@ the studio or filmed to an MP4. It decides nothing about a story.
 - Changed eyes (`SideEyes`) stay until "mắt thường" or the next scene; the
   camera looks into them. Only the iris changes: nothing shines or burns
   around an eye. Animals keep their own.
+- Marks of blows (`mark.*`, see `SideMark`) are cues like effects but nothing
+  that plays: `StageView` gives the puppet all that the script has told of
+  up to that line (`_show_marks`), also when it comes on in a later scene or the
+  film is opened in the middle. They need a character and bring no mood.
+  `mark.shed` turns growths into the skin under them, and each falls as an
+  `fx.falling_growth` (`FxGrowth`) that lies there until the scene ends.
 - An effect on a character brings a face (`StageEffect.mood`): a blow hurts,
   hearts make happy, a demon's eyes smirk, also in the close-up. It stays
   until the next line, action or effect with a face of its own. The other way

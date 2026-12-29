@@ -41,6 +41,9 @@ const WORD_ENDS: String = " ,.:;()!?"
 @export var accessories: Dictionary[String, StringName] = {}
 ## Faces of one's own: eyes, brows and marks that tell a leading part.
 @export var visages: Dictionary[String, StringName] = {}
+## What blows leave on a face: from the start as a trait, in the middle of
+## a film as an effect.
+@export var marks: Dictionary[String, StringName] = {}
 @export var builds: Dictionary[String, StringName] = {}
 @export var voice_tones: Dictionary[String, StringName] = {}
 @export var colors: Dictionary[String, Color] = {}
@@ -109,6 +112,8 @@ var revision: int = 0
 var _indices: Array[Index] = []
 ## `crowds` with the animals added.
 var _all_crowds: Dictionary[String, StringName] = {}
+## `effects` with the marks added.
+var _all_effects: Dictionary[String, StringName] = {}
 
 static var _default: ScreenplayVocabulary
 static var _fold_map: Dictionary[int, String] = {}
@@ -126,6 +131,22 @@ func get_crowds() -> Dictionary[String, StringName]:
 	if _all_crowds.is_empty():
 		_all_crowds.assign(crowds.merged(beasts))
 	return _all_crowds
+
+
+## Effects, and what blows leave on a face.
+func get_effects() -> Dictionary[String, StringName]:
+	if _all_effects.is_empty():
+		_all_effects.assign(effects.merged(marks))
+	return _all_effects
+
+
+## Not marks: they take them off, or let growths drop.
+const MARK_CHANGES: Array[StringName] = [&"mark.none", &"mark.shed"]
+
+
+## Whether an effect is such a mark, or changes them.
+static func is_mark(effect_id: StringName) -> bool:
+	return effect_id.begins_with("mark.")
 
 
 ## Words in one of the tables for something that is not the app's own.

@@ -30,6 +30,8 @@ const LINE_PAUSE_SEC: float = 0.35
 const SCENE_SEC: float = 0.7
 const CARD_SEC: float = 2.4
 const EFFECT_SEC: float = 0.7
+## A mark on a face is simply there.
+const MARK_SEC: float = 0.3
 const END_SEC: float = 1.2
 
 
@@ -233,7 +235,7 @@ func _plan(cue: ScreenplayCue) -> void:
 			cue.seconds = StageDisasters.get_cue_sec(cue.id, asked)
 		ScreenplayCue.EFFECT:
 			_ensure_target(cue)
-			cue.seconds = asked if asked > 0.0 else StageEffects.get_cue_sec(cue.id, EFFECT_SEC)
+			cue.seconds = asked if asked > 0.0 else StageEffects.get_cue_sec(cue.id, MARK_SEC if ScreenplayVocabulary.is_mark(cue.id) else EFFECT_SEC)
 		ScreenplayCue.CAMERA:
 			_ensure_target(cue)
 			cue.seconds = maxf(asked, 0.0)

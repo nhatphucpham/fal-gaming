@@ -65,6 +65,8 @@ var has_long_beard: bool = false
 var has_beads: bool = false
 ## At most one in each SideAccessory.Place.
 var accessories: Array[SideAccessory] = []
+## What blows have left on its face for good.
+var marks: Array[SideMark] = []
 ## Plates over chest and shoulders, on any clothes but modern ones.
 var has_armor: bool = false
 var palette: SidePalette

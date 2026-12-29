@@ -25,8 +25,6 @@ const HOLD_SEC: float = 1.4
 ## What must have happened before some actions.
 const BEFORE: Dictionary[StringName, StringName] = {&"act.rise": &"act.fall", &"act.thaw": &"act.petrify"}
 const TURNS: Dictionary[View, StringName] = {View.FRONT: &"act.face_us", View.BACK: &"act.turn_back"}
-## Animals keep their eyes.
-const EYES_PREFIX: String = "fx.eyes_"
 ## Not strikes, but nothing to see without an opponent.
 const DUELS: Array[StringName] = [&"act.skill", &"act.block", &"act.sword_wave", &"act.palm", &"act.chant"]
 const COMING: Array[StringName] = [&"act.appear", &"act.climb_out"]
@@ -94,7 +92,7 @@ func list_groups() -> Array[Group]:
 		for phrase: String in choices.choices:
 			var cue := _make_cue(ScreenplayCue.EFFECT, choices.choices[phrase])
 			cue.target = actor.name
-			if not (actor.is_beast() and cue.id.begins_with(EYES_PREFIX)):
+			if not (actor.is_beast() and ScreenplayParser.is_for_people(cue.id)):
 				group.cues[phrase] = cue
 		groups.append(group)
 	return groups.filter(func(group: Group) -> bool: return not group.cues.is_empty())

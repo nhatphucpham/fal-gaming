@@ -93,8 +93,8 @@ func _complete() -> void:
 			if cue.id == &"act.mount" and _cast.has(cue.target) and not ScreenplayMounts.is_horse(_cast[cue.target]):
 				cue.target = ""
 		ScreenplayCue.EFFECT:
-			var is_for_people := cue.id.begins_with("fx.eyes_")
-			if ScreenplayParser.PERSONAL_EFFECTS.has(cue.id) and cue.target == "" or is_for_people and _cast.has(cue.target) and _cast[cue.target].is_beast():
+			var is_for_people := ScreenplayParser.is_for_people(cue.id)
+			if ScreenplayParser.needs_actor(cue.id) and cue.target == "" or is_for_people and _cast.has(cue.target) and _cast[cue.target].is_beast():
 				cue.target = _suggest(_list_people() if is_for_people else _cast.keys())
 		ScreenplayCue.CAMERA:
 			if cue.id == StageShots.PROP_SHOT and cue.prop_id == &"":

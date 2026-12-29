@@ -21,6 +21,12 @@ func read(actor: ScreenplayActor, text: String) -> bool:
 	if plain.begins_with("giọng "):
 		read_voice(text.substr(6).strip_edges(), func(voice: String) -> void: actor.voice = voice, actor.voice_tones)
 		return true
+	# Before hair and eyes: "đầu chảy máu", "mắt bầm".
+	var mark: Variant = _words.find(_words.marks, text)
+	if mark != null and not mark in ScreenplayVocabulary.MARK_CHANGES:
+		if not actor.marks.has(mark):
+			actor.marks.append(mark)
+		return true
 	# "Đầu trọc" says it of the head, everything else of the hair.
 	if plain.begins_with("tóc ") or plain.begins_with("đầu "):
 		return _read_hair(actor, text.substr(4))
