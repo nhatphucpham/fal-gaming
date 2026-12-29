@@ -29,7 +29,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.bash": &"", &"act.stab": &"", &"act.parry": &"", &"act.brace": &"",
 	&"act.palm": &"clip.palm", &"act.chant": &"clip.chant",
 	&"act.shoot": &"clip.shoot", &"act.roll": &"clip.roll",
-	&"act.hit": &"clip.hit", &"act.fall": &"clip.fall", &"act.rise": &"clip.rise", &"act.kneel": &"clip.kneel", &"act.kneel_both": &"clip.kneel_both", &"act.lie": &"clip.lie", &"act.gather": &"clip.gather",
+	&"act.hit": &"clip.hit", &"act.fall": &"clip.fall", &"act.die": &"clip.die", &"act.rise": &"clip.rise", &"act.kneel": &"clip.kneel", &"act.kneel_both": &"clip.kneel_both", &"act.lie": &"clip.lie", &"act.gather": &"clip.gather",
 	&"act.bow": &"clip.bow", &"act.nod": &"clip.nod", &"act.shake_head": &"clip.shake_head", &"act.point": &"clip.point",
 	&"act.cheer": &"clip.cheer", &"act.laugh": &"clip.laugh", &"act.cry": &"clip.cry",
 	&"act.rage": &"clip.rage", &"act.tremble": &"clip.tremble", &"act.think": &"clip.think", &"act.jump": &"clip.jump",
@@ -39,7 +39,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.wave": &"clip.child_wave", &"act.clap": &"clip.child_clap", &"act.hop": &"clip.child_hop", &"act.spin": &"clip.child_spin",
 	&"act.sulk": &"clip.child_sulk", &"act.trip": &"clip.child_trip", &"act.hide": &"clip.child_hide", &"act.draw": &"clip.child_draw",
 	&"act.pinwheel": &"clip.child_pinwheel",
-	&"act.hungry": &"clip.hungry", &"act.cough": &"clip.cough", &"act.shiver": &"clip.shiver", &"act.beg": &"clip.beg", &"act.eat": &"clip.eat", &"act.dine": &"clip.dine",
+	&"act.hungry": &"clip.hungry", &"act.thirsty": &"clip.thirsty", &"act.cough": &"clip.cough", &"act.shiver": &"clip.shiver", &"act.beg": &"clip.beg", &"act.eat": &"clip.eat", &"act.dine": &"clip.dine",
 	&"act.huddle": &"clip.huddle", &"act.plead": &"clip.plead", &"act.faint": &"clip.faint", &"act.thank": &"clip.thank",
 	&"act.sit": &"clip.sit", &"act.sit_table": &"clip.sit_table", &"act.tell": &"clip.tell", &"act.chew": &"clip.chew", &"act.thread": &"clip.thread",
 	&"act.back_ache": &"clip.pound_back", &"act.call": &"clip.call", &"act.pray": &"clip.pray",
@@ -95,14 +95,15 @@ const LOOP_SEC: Dictionary[StringName, float] = {
 	&"clip.read": 3.4, &"clip.read_letter": 3.6, &"clip.dine": 6.6, &"clip.fan": 3.0, &"clip.drink": 4.6, &"clip.recite": 3.6,
 	&"clip.child_read": 3.4, &"clip.child_fan": 3.0, &"clip.huddle": 3.0,
 	&"clip.wounded": 2.6, &"clip.collapse": 3.2, &"clip.grieve": 2.4, &"clip.clutch_head": 2.4, &"clip.wail": 4.4,
+	&"clip.hungry": 4.0, &"clip.thirsty": 5.0, &"clip.faint": 3.6,
 }
 ## Loops that go on, whatever is said meanwhile, until the next action.
-const LASTING: Array[StringName] = [&"clip.read", &"clip.read_letter", &"clip.fan", &"clip.drink", &"clip.recite", &"clip.child_read", &"clip.child_fan", &"clip.huddle", &"clip.collapse", &"clip.grieve", &"clip.clutch_head", &"clip.wail"]
+const LASTING: Array[StringName] = [&"clip.read", &"clip.read_letter", &"clip.fan", &"clip.drink", &"clip.recite", &"clip.child_read", &"clip.child_fan", &"clip.huddle", &"clip.collapse", &"clip.grieve", &"clip.clutch_head", &"clip.wail", &"clip.hungry", &"clip.thirsty"]
 ## Of these, the ones that go on low down as well: with a book, at a meal.
 const LASTING_LOW: Array[StringName] = [&"clip.read", &"clip.child_read", &"clip.read_letter", &"clip.dine", &"clip.eat_table", &"clip.eat_bowl", &"clip.table_drink"]
 ## How long some clips' last pose is held before the next cue.
 const HOLD_SEC: Dictionary[StringName, float] = {
-	&"clip.fall": 0.6, &"clip.faint": 0.4, &"clip.kneel": 0.5, &"clip.kneel_both": 0.4, &"clip.sit_table": 0.3, &"clip.lie": 0.4, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3, &"clip.sit": 0.3, &"clip.knocked_back": 0.4,
+	&"clip.fall": 0.6, &"clip.die": 0.6, &"clip.kneel": 0.5, &"clip.kneel_both": 0.4, &"clip.sit_table": 0.3, &"clip.lie": 0.4, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3, &"clip.sit": 0.3, &"clip.knocked_back": 0.4,
 }
 ## Clips that look right turned to us or from us; others turn sideways first,
 ## see `keeps_facing`.
@@ -116,7 +117,7 @@ const FACING_CLIPS: Array[StringName] = [
 ## turn sideways. Fights and climbs go along the picture.
 const TO_US_CLIPS: Array[StringName] = [
 	&"clip.cheer", &"clip.laugh", &"clip.cry", &"clip.rage", &"clip.tremble", &"clip.cower", &"clip.think", &"clip.jump", &"clip.kneel", &"clip.kneel_both", &"clip.rise", &"clip.point", &"clip.call", &"clip.scold",
-	&"clip.fall", &"clip.faint", &"clip.wounded", &"clip.collapse", &"clip.huddle", &"clip.plead", &"clip.wail", &"clip.thank", &"clip.beg", &"clip.hungry", &"clip.cough", &"clip.shiver", &"clip.shock", &"clip.gasp", &"clip.grieve", &"clip.clutch_head",
+	&"clip.fall", &"clip.die", &"clip.faint", &"clip.faint_lying", &"clip.wounded", &"clip.collapse", &"clip.huddle", &"clip.plead", &"clip.wail", &"clip.thank", &"clip.beg", &"clip.hungry", &"clip.thirsty", &"clip.cough", &"clip.shiver", &"clip.shock", &"clip.gasp", &"clip.grieve", &"clip.clutch_head",
 	&"clip.lie", &"clip.lying", &"clip.sit", &"clip.seated", &"clip.get_up", &"clip.sit_table", &"clip.at_table", &"clip.leave_table", &"clip.eat", &"clip.eat_bowl", &"clip.eat_table", &"clip.dine", &"clip.table_drink", &"clip.drink",
 	&"clip.tell", &"clip.chew", &"clip.thread", &"clip.stroke_beard", &"clip.pound_back", &"clip.sweep", &"clip.read", &"clip.read_letter", &"clip.write", &"clip.recite",
 	&"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think", &"clip.scholar_rage", &"clip.elder_laugh", &"clip.elder_cry", &"clip.elder_cough", &"clip.elder_drink",

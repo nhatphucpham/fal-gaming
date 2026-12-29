@@ -19,11 +19,19 @@ const _SLICES: Array[Vector4] = [
 ]
 ## Bent deeper than this the sash follows less, and the hem hangs down.
 const _STEEP_DEG: float = 12.0
+## Bent this deep the body lies on its belly, and all of it lies level.
+const _PRONE_DEG := Vector2(60.0, 80.0)
+## The ground then presses the belly flat, and the back rises instead.
+const _PRESSED: float = 11.5
+const _PRESSED_UP: float = 0.3
+## Turned over this far, as seen, the trunk's own sides are its edges.
+const _TURNED_DEG := Vector2(35.0, 70.0)
 
 ## The slices at each ring, worked out once.
 static var _girths := PackedVector3Array()
 
-## Along the shoulders as seen: to the right of the upright body.
+## Across the trunk as seen: to the right of the upright body, down for who
+## lies on the belly with the head to the right.
 var right: Vector2
 
 var _middles := PackedVector2Array()
@@ -35,14 +43,19 @@ func _init(frame: SideFrame) -> void:
 	if _girths.is_empty():
 		for index: int in RINGS + 1:
 			_girths.append(_get_girth(_get_t(index)))
-	right = Vector2.RIGHT.rotated(frame.rotation * frame.face)
 	var trunk := frame.trunk
+	right = _get_right(frame)
 	var spine := frame.pose.v[SidePose.SP]
+	var prone := smoothstep(_PRONE_DEG.x, _PRONE_DEG.y, spine)
 	var tilt := _STEEP_DEG + (spine - _STEEP_DEG) * 0.4 if spine > _STEEP_DEG else spine
 	var hang := tilt * _STEEP_DEG / spine if spine > _STEEP_DEG else tilt
+	tilt = lerpf(tilt, spine, prone)
+	hang = lerpf(hang, spine, prone)
 	for index: int in RINGS + 1:
 		var t := _get_t(index)
 		var girth := _girths[index]
+		var pressed := maxf(0.0, girth.x - _PRESSED) * prone
+		girth += Vector3(-pressed, pressed * _PRESSED_UP, 0.0)
 		var fat := exp(-pow((t - 1.4) / 0.55, 2.0))
 		var ahead := SideRig.dir(90.0 - lerpf(trunk.lean, tilt, smoothstep(0.55, 1.45, t)), 1.0)
 		var middle := trunk.neck.lerp(trunk.waist, t) if t < 1.0 else trunk.waist.lerp(trunk.pelvis, minf(t - 1.0, 1.0))
@@ -52,7 +65,7 @@ func _init(frame: SideFrame) -> void:
 		if t > 2.0:
 			var length := (t - 2.0) * _HEM_LENGTH
 			front += SideRig.dir(frame.hem.x - hang * (1.0 - clampf(frame.hem.x / 40.0, 0.0, 1.0)), length)
-			back += SideRig.dir(-frame.hem.y - hang, length)
+			back += SideRig.dir(-frame.hem.y * (1.0 - prone) - hang, length)
 			side += frame.hem.z * (t - 2.0)
 		var center := frame.project((front + back) / 2.0, side)
 		_middles.append(center)
@@ -162,6 +175,13 @@ func wrap(start: float, end: float, from: Callable, to: Callable) -> Array[Packe
 			points.append(_place(_get_ring(rows[0].x), lerpf(rows[0].z, rows[0].y, float(index) / EDGE_STEPS)))
 		out.append(points)
 	return out
+
+
+static func _get_right(frame: SideFrame) -> Vector2:
+	var upright := Vector2.RIGHT.rotated(frame.rotation * frame.face)
+	var top := frame.project(frame.trunk.neck, 0.0)
+	var turn := upright.angle_to((top - frame.project(frame.trunk.pelvis, 0.0)).orthogonal() * -1.0)
+	return upright.rotated(turn * smoothstep(deg_to_rad(_TURNED_DEG.x), deg_to_rad(_TURNED_DEG.y), absf(turn)))
 
 
 static func _get_t(ring: int) -> float:

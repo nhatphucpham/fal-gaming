@@ -10,7 +10,7 @@ const _BY_MOOD: Dictionary[StringName, StringName] = {
 }
 ## Only actions that are nothing but a feeling; a blow has effects enough.
 const _BY_ACTION: Dictionary[StringName, StringName] = {
-	&"act.rage": &"fx.anger", &"act.sulk": &"fx.anger", &"act.scold": &"fx.anger", &"act.tremble": &"fx.sweat", &"act.shy": &"fx.hearts",
+	&"act.rage": &"fx.anger", &"act.sulk": &"fx.anger", &"act.scold": &"fx.anger", &"act.tremble": &"fx.sweat", &"act.thirsty": &"fx.sweat", &"act.shy": &"fx.hearts",
 	&"act.cry": &"fx.gloom", &"act.shock": &"fx.startle", &"act.gasp": &"fx.startle", &"act.grieve": &"fx.gloom", &"act.wail": &"fx.gloom",
 }
 

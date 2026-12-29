@@ -61,7 +61,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	var own := keys.duplicate(true)
 	SidePainClips.change_hands(clip_id, own)
 	SidePainClips.lay_down(clip_id, own, _LAID)
-	return _hold_through(own, _CARRIED if _CARRYING_CLIPS.has(clip_id) else _STANDING)
+	return SideFrailClips.drop_shaft(clip_id, _hold_through(own, _CARRIED if _CARRYING_CLIPS.has(clip_id) else _STANDING), keys)
 
 
 # A foot walks and the cane steps with the far one; hurrying it is carried.
@@ -154,9 +154,8 @@ static func place(frame: SideFrame) -> void:
 	var depth := frame.body.depth[SideRig.HA]
 	if frame.is_flat and frame.body.wide[SideRig.HA] != SideBody.NONE:
 		depth = lerpf(depth, frame.body.wide[SideRig.HA], absf(frame.sine))
-	frame.at[SideRig.TIP] = frame.project(tip, depth)
-	frame.at[SideRig.BUTT] = frame.project(tip - way * length, depth)
-	if frame.is_flat and (v[SidePose.TWO] > 0.0 or int(v[SidePose.HOLD]) == SideShaft.STAFF):
+	SideShaft.set_ends(frame, tip - way * length, tip, depth)
+	if v[SidePose.LOOSE] <= 0.0 and frame.is_flat and (v[SidePose.TWO] > 0.0 or int(v[SidePose.HOLD]) == SideShaft.STAFF):
 		_bring_to_hand(frame, hand, frame.project(hand, depth).x, way)
 	frame.at[SideRig.MID] = frame.at[SideRig.TIP].lerp(frame.at[SideRig.BUTT], 0.3)
 

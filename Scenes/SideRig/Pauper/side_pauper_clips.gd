@@ -1,6 +1,6 @@
 class_name SidePauperClips
 extends RefCounted
-## What hunger, cold and need look like, as SideKeys lists for any body: "shake"
+## What cold and need look like, as SideKeys lists for any body: "shake"
 ## is how hard one shivers, "prop" what the near hand holds (SideProps).
 ## Chest bends are written for a straight back; a body's `stoop` adds its own.
 ## Numbers come from Tư Còm's reference (Docs/systems/side_rig.md).
@@ -11,17 +11,6 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[14, "io", {"hx": 0, "hy": 49.5, "fx": -2.9, "gx": 3.9, "sp": 4, "bd": 3, "hd": 3, "hF": Vector2(2.4, 31), "hB": Vector2(2.4, 31)}], [38, "io", {"hy": 49.7, "bd": 0.5, "hd": 2}],
 		[44, "io", {"hy": 49.1, "bd": 4.6, "hd": 5}], [34, "io", {"bd": -1, "hd": -7}], [40, "l", {"bd": 0}], [20, "io", {"bd": -2.4, "hd": -8}], [30, "io", {"hy": 48.7, "bd": 6.4, "hd": 9}],
 		[34, "io", {"hy": 49.5, "bd": 3, "hd": 3}],
-	],
-	&"clip.hungry": [
-		[14, "io", {"hx": 0, "hy": 49.5, "fx": -2.9, "gx": 3.9, "sp": 4, "bd": 3, "hd": 3, "hF": Vector2(2.4, 31), "hB": Vector2(2.4, 31)}], [16, "l", {}],
-		[24, "io", {"bd": 8, "hd": 12, "hF": Vector2(0.8, 15), "hB": Vector2(1.6, 15.7)}], [16, "l", {}],
-		[7, "o", {"hy": 47.1, "sp": 13, "bd": 14, "hd": 13, "eyes": 1, "shake": 1, "hF": Vector2(-2.3, 14.9), "hB": Vector2(-1.7, 15.7)}], [44, "l", {"bd": 16}],
-		[26, "io", {"hy": 48.9, "sp": 7, "bd": 8, "hd": 2, "eyes": 0, "shake": 0, "hF": Vector2(0.8, 15), "hB": Vector2(1.6, 15.7)}], [18, "l", {}],
-		[16, "io", {"hx": -1.9, "sp": -3, "bd": 4, "hd": -10, "eyes": 1}], [12, "io", {"hx": -3.9, "gx": -4.8, "gy": 2.3}], [9, "j", {"gx": -8.7, "gy": 0}],
-		[20, "io", {"hx": -2.5, "hy": 47.5, "sp": 11, "bd": 9, "hd": 7}], [18, "io", {"hx": -4.5, "sp": 4, "hd": 0}], [16, "io", {"hx": -4.8, "fx": -5.8, "fy": 1.7}],
-		[10, "io", {"fx": -4.8, "fy": 0}], [24, "io", {"bd": 0, "hd": -3}], [28, "io", {"hy": 47.9, "bd": 10, "hd": 11}], [30, "l", {}], [16, "io", {"eyes": 0}],
-		[14, "io", {"hx": -1.9, "gx": 0, "gy": 1.9}], [12, "io", {"hx": 0, "gx": 3.9, "gy": 0}],
-		[22, "io", {"hy": 49.5, "fx": -2.9, "bd": 3, "hd": 3, "hF": Vector2(2.4, 31), "hB": Vector2(2.4, 31)}], [14, "l", {}],
 	],
 	&"clip.cough": [
 		[14, "io", {"hx": 0, "hy": 49.5, "fx": -2.9, "gx": 3.9, "sp": 4, "bd": 3, "hd": 3, "hF": Vector2(2.4, 31), "hB": Vector2(2.4, 31)}], [12, "l", {}], [10, "io", {"bd": -2, "hd": -4}],
@@ -117,16 +106,6 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[16, "io", {"shake": 1.2}], [30, "l", {}], [18, "io", {"hd": 4, "eyes": 0, "shake": 0.6, "hF": Vector2(16, -13.9), "hB": Vector2(20.9, -10.6)}], [44, "l", {}],
 		[14, "io", {"bd": 11, "hd": 8, "eyes": 1, "shake": 0, "hF": Vector2(16.1, -13.9), "hB": Vector2(20.9, -10.4)}], [40, "l", {}],
 		[30, "io", {"hx": -10.6, "hy": 47.5, "sp": 10, "bd": 7, "hd": 2, "eyes": 0, "hF": Vector2(9.2, 14.8), "hB": Vector2(10.1, 15.7)}], [40, "l", {}],
-	],
-	&"clip.faint": [
-		[14, "io", {"hx": 0, "hy": 49.5, "fx": -2.9, "gx": 3.9, "sp": 4, "bd": 3, "hd": 3, "hF": Vector2(2.4, 31), "hB": Vector2(2.4, 31)}], [12, "l", {}],
-		[18, "io", {"hx": -1.5, "sp": -2, "bd": 1, "hd": -5, "eyes": 1, "hF": Vector2(11.8, -16.9)}],
-		[18, "io", {"hx": 1.5, "sp": 10, "hd": 6, "hF": Vector2(15.9, -12.9), "hB": Vector2(7.4, 25.8)}], [18, "io", {"hx": -1.9, "sp": -4, "hd": -7, "hF": Vector2(11, -17.4)}],
-		[14, "io", {"hx": 1, "sp": 6, "hF": Vector2(3.7, 25.8), "hB": Vector2(5.5, 25.8)}],
-		[12, "j", {"hx": 2.9, "hy": 30, "fx": -19.4, "fy": 1.9, "gx": -16.5, "gy": 1.9, "sp": 12, "bd": 7, "hd": 14, "fa": 70, "ga": 70}],
-		[6, "o", {"hx": 1, "hy": 25.9, "fx": -21.3, "fy": 0.8, "gx": -18.4, "gy": 0.8, "fa": 160, "ga": 160}], [22, "io", {"sp": 2, "bd": 11, "hd": 16}],
-		[16, "j", {"hx": -7.7, "hy": 6.2, "fx": -53.2, "fy": 1.5, "gx": -51.3, "gy": 1.5, "sp": 83, "bd": -1, "hd": 30, "fa": 112, "ga": 112, "hF": Vector2(27.6, 5), "hB": Vector2(30.4, 4.1)}],
-		[6, "o", {"bd": -3, "hd": 34, "hF": Vector2(27.7, 5.4), "hB": Vector2(30.4, 4.5)}], [70, "l", {}],
 	],
 	&"clip.thank": [
 		[14, "io", {"hx": 0, "hy": 49.5, "fx": -2.9, "gx": 3.9, "sp": 4, "bd": 3, "hd": 3, "hF": Vector2(2.4, 31), "hB": Vector2(2.4, 31)}], [12, "l", {}],

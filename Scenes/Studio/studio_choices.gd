@@ -13,14 +13,14 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.turn_left", &"act.turn_right", &"act.turn_back", &"act.turn_front", &"act.face_us",
 	],
 	"STUDIO_ACTIONS_FEEL": [
-		&"act.face", &"act.laugh", &"act.cry", &"act.cheer", &"act.clap", &"act.rage", &"act.tremble", &"act.think", &"act.shy", &"act.sulk", &"act.hungry", &"act.shiver", &"act.cough", &"act.back_ache",
+		&"act.face", &"act.laugh", &"act.cry", &"act.cheer", &"act.clap", &"act.rage", &"act.tremble", &"act.think", &"act.shy", &"act.sulk", &"act.hungry", &"act.thirsty", &"act.shiver", &"act.cough", &"act.back_ache",
 		&"act.shock", &"act.gasp", &"act.grieve", &"act.clutch_head", &"act.collapse", &"act.wail",
 	],
 	"STUDIO_ACTIONS_FIGHT": [
 		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.palm", &"act.chant", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.petrify", &"act.thaw",
 	],
 	"STUDIO_ACTIONS_BODY": [
-		&"act.kneel_both", &"act.kneel", &"act.sit", &"act.sit_table", &"act.huddle", &"act.lie", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.trip",
+		&"act.kneel_both", &"act.kneel", &"act.sit", &"act.sit_table", &"act.huddle", &"act.lie", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.die", &"act.trip",
 		&"act.climb_on", &"act.climb_over", &"act.climb_down", &"act.climb_out", &"act.mount", &"act.dismount",
 	],
 	"STUDIO_ACTIONS_LIFE": [

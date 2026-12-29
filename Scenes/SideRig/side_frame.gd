@@ -80,6 +80,9 @@ var light := SideLight.State.new()
 
 ## The weapon was thrown: its joints are where it flies or sticks.
 var is_weapon_free: bool = false
+## Butt and tip of a shaft that is in no hand, in the figure's flat space, z
+## to the near side; see `stand`.
+var lone_shaft: PackedVector3Array = [Vector3.ZERO, Vector3.ZERO]
 
 ## How much nearer to its own side an arm's joint is spread, by joint.
 var _spread: Dictionary[int, float] = {}

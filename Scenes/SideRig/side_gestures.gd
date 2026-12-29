@@ -135,17 +135,17 @@ const CLIPS: Dictionary[StringName, Array] = {
 	&"clip.turn_side": [[17, "io", {"aim": 0, "turns": 1, "hz": 0}], [1, "l", {"turns": 0}]],
 }
 ## The figure stays in the last pose of these.
-const RESTS: Array[StringName] = [&"clip.kneel", &"clip.kneel_both", &"clip.fall", &"clip.faint", &"clip.gather", &"clip.knocked_back"]
+const RESTS: Array[StringName] = [&"clip.kneel", &"clip.kneel_both", &"clip.fall", &"clip.die", &"clip.gather", &"clip.knocked_back"]
 ## Gestures that can be made on one's knees.
 const KNEELING: Array[StringName] = [
 	&"clip.kneel", &"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.raise", &"clip.cheer",
-	&"clip.laugh", &"clip.cry", &"clip.rage", &"clip.tremble", &"clip.think", &"clip.look",
+	&"clip.laugh", &"clip.cry", &"clip.rage", &"clip.tremble", &"clip.think", &"clip.look", &"clip.hungry", &"clip.thirsty",
 	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think", &"clip.scholar_rage",
 ]
 ## Gestures that can be made on a bench, besides SideLifeClips.SEATED.
 const SEATED: Array[StringName] = [
 	&"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.laugh", &"clip.cry", &"clip.think", &"clip.look",
-	&"clip.elder_laugh", &"clip.elder_cry", &"clip.cough", &"clip.elder_cough", &"clip.stroke_beard", &"clip.scold",
+	&"clip.elder_laugh", &"clip.elder_cry", &"clip.cough", &"clip.elder_cough", &"clip.stroke_beard", &"clip.scold", &"clip.hungry", &"clip.thirsty",
 	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think",
 ]
 ## Gestures that can be made astride a statue: children sit there.
@@ -185,7 +185,7 @@ const _LOW: Dictionary[SideMotion.Posture, Dictionary] = {
 	# For a gesture it sits up on the ground.
 	SideMotion.Posture.LYING: {
 		"pose": {"y": 0, "hy": 6, "hx": -9, "fx": 36, "fy": 2, "fa": -50, "gx": 37, "gy": 2, "ga": -50},
-		"own": [&"clip.lie", &"clip.lying"], "gestures": SEATED, "rest": &"clip.lying", "up": &"clip.rise", "instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl"},
+		"own": [&"clip.lie", &"clip.lying"], "gestures": SEATED, "rest": &"clip.lying", "up": &"clip.rise", "instead": {&"clip.faint": &"clip.faint_lying", &"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl"},
 	},
 }
 

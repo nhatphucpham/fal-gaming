@@ -10,7 +10,7 @@ extends RefCounted
 ## Whatever goes on legs or wings.
 const COMMON: Array[StringName] = [
 	&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.exit", &"act.run_out", &"act.vanish", &"act.walk", &"act.run", &"act.dash", &"act.travel", &"act.travel_run",
-	&"act.attack", &"act.critical", &"act.skill", &"act.hit", &"act.fall", &"act.faint", &"act.rise", &"act.look", &"act.turn_left", &"act.turn_right", &"act.voice", &"act.call", &"act.rage",
+	&"act.attack", &"act.critical", &"act.skill", &"act.hit", &"act.fall", &"act.faint", &"act.die", &"act.rise", &"act.look", &"act.turn_left", &"act.turn_right", &"act.voice", &"act.call", &"act.rage",
 	&"act.petrify", &"act.thaw",
 ]
 const _GRAZING: Array[StringName] = [&"act.graze", &"act.eat", &"act.lie", &"act.trot"]

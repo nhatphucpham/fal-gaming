@@ -18,7 +18,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 	&"act.critical": [CreatureMoves.POUNCE, CreatureMoves.CHARGE, CreatureMoves.REAR, CreatureMoves.FLAP], &"act.pounce": [CreatureMoves.POUNCE],
 	&"act.voice": [CreatureMoves.CALL], &"act.call": [CreatureMoves.CALL], &"act.rage": [CreatureMoves.CALL], &"act.skill": [CreatureMoves.CALL],
 	&"act.graze": [CreatureMoves.GRAZE], &"act.eat": [CreatureMoves.GRAZE], &"act.lie": [CreatureMoves.LIE], &"act.sit": [CreatureMoves.SIT],
-	&"act.rear": [CreatureMoves.REAR], &"act.flap": [CreatureMoves.FLAP], &"act.hit": [CreatureMoves.HIT], &"act.fall": [CreatureMoves.FALL], &"act.faint": [CreatureMoves.FALL],
+	&"act.rear": [CreatureMoves.REAR], &"act.flap": [CreatureMoves.FLAP], &"act.hit": [CreatureMoves.HIT], &"act.fall": [CreatureMoves.FALL], &"act.faint": [CreatureMoves.FALL], &"act.die": [CreatureMoves.FALL],
 	&"act.rise": [CreatureMoves.STAND],
 }
 ## Actions with a gait of their own; others walk, or run when they are fast.
@@ -28,7 +28,7 @@ const SHOWN_SEC: Dictionary[StringName, float] = {CreatureMoves.STAND: 0.9, Crea
 ## Bare fists do not reach down from a horse: it strikes itself.
 const _BLOWS: Array[StringName] = [&"act.attack", &"act.combo", &"act.critical"]
 ## Whoever falls from the saddle goes down with the horse.
-const _TOGETHER: Array[StringName] = [&"act.fall", &"act.faint", &"act.rise"]
+const _TOGETHER: Array[StringName] = [&"act.fall", &"act.faint", &"act.die", &"act.rise"]
 ## A hen would need ages to walk on stage: a longer way it trots or runs.
 const _LONGEST_WALK_SEC: float = 6.0
 ## From the middle of who is bitten to the mouth, in stage units: about half

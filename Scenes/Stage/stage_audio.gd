@@ -23,7 +23,7 @@ const EFFECT_SOUNDS: Dictionary[StringName, StringName] = {
 }
 ## No act.vanish either, for the same reason.
 const ACTION_SOUNDS: Dictionary[StringName, StringName] = {
-	&"act.fall": &"death", &"act.petrify": &"petrify", &"act.thaw": &"ice_crack", &"act.gather": &"skill_cast", &"act.palm": &"skill_cast", &"act.chant": &"epiphany", &"act.rage": &"skill_cast",
+	&"act.fall": &"death", &"act.die": &"death", &"act.petrify": &"petrify", &"act.thaw": &"ice_crack", &"act.gather": &"skill_cast", &"act.palm": &"skill_cast", &"act.chant": &"epiphany", &"act.rage": &"skill_cast",
 	&"act.raise": &"sword_draw", &"act.sword_wave": &"sword_draw", &"act.block": &"sword_draw", &"act.parry": &"sword_draw", &"act.hit": &"hit_heavy", &"act.hit_face": &"hit_heavy", &"act.hit_belly": &"hit_heavy", &"act.hit_back": &"hit_heavy", &"act.knocked_back": &"hit_heavy", &"act.dodge": &"swing", &"act.jump": &"swing", &"act.appear": &"spell",
 }
 

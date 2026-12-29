@@ -59,10 +59,10 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		if fields.has("hold"):
 			is_held = fields["hold"] == SideShaft.CANE
 			fields["hold"] = SideShaft.STAFF if is_held else fields["hold"]
-		if not is_held or not fields.has("gF"):
+		if not is_held or not (fields.has("gF") or fields.get("sa") == SideFrailClips.DROPPED["sa"]):
 			continue
 		var is_standing: bool = fields.get("plant", 0) == 1 or fields.get("loose", 0) == 1
-		if is_standing and SideRestClips.is_lying_down(clip_id):
+		if is_standing and (SideRestClips.is_lying_down(clip_id) or fields["sa"] == SideFrailClips.DROPPED["sa"]):
 			fields["ky"] = 3.0
 			continue
 		fields["gF"] = GRIP_ALONE if is_standing else _GRIP_CARRIED

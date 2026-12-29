@@ -35,7 +35,7 @@ const _HURT: int = 2
 const _BY_ACTION: Dictionary[StringName, int] = {
 	&"act.voice": _CALL, &"act.call": _CALL, &"act.rage": _CALL, &"act.skill": _CALL, &"act.rear": _CALL,
 	&"act.attack": _STRIKE, &"act.combo": _STRIKE, &"act.critical": _STRIKE, &"act.pounce": _STRIKE,
-	&"act.hit": _HURT, &"act.fall": _HURT, &"act.faint": _HURT,
+	&"act.hit": _HURT, &"act.fall": _HURT, &"act.faint": _HURT, &"act.die": _HURT,
 }
 const _WINGS: Array[StringName] = [&"act.flap", &"act.fly"]
 

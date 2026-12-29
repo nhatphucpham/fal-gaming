@@ -31,6 +31,9 @@ const NEAREST_OTHER: float = 1.15
 ## Seen along the stage, those who stand in a line step this far aside.
 const LANE: float = 25.0
 
+## A head further from the feet than this has a place of its own in the shot.
+const HEAD_BESIDE: float = 20.0
+
 ## In a shot of a head alone the frame is some four heads tall, room for
 ## hair and shoulders.
 const HEAD_TALL: float = 12.0
@@ -324,6 +327,9 @@ func aim(everyone: Array[StageActor] = []) -> void:
 			var extra := (actor.puppet.get_extra_length() + _room) * size
 			var x := _get_x(actor)
 			spots.append_array([x - extra, x + extra] as Array[float])
+			var head := actor.puppet.get_head_x()
+			if absf(head) > extra + HEAD_BESIDE:
+				spots.append(x + _get_ahead(actor) * head)
 			tall = maxf(tall, FIGURE_TALL * actor.get_scale_factor() * size)
 	if not spots.is_empty() and not is_nan(_far_x):
 		spots.append(_far_x)

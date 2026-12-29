@@ -32,6 +32,9 @@ const SCENE_FADE_SEC: float = 0.7
 const DODGE_ROOM: float = 30.0
 ## When a staff hits the ground in `act.slam`.
 const SLAM_SEC: float = 0.78
+## When whoever falls, or dies, comes down on the ground.
+const FALL_SEC: float = 0.6
+const DIE_SEC: float = 2.23
 ## The arms are out this long after a skill is let go.
 const RELEASE_SEC: float = 0.1
 ## The skills' drawings are made for board figures; on the
@@ -832,8 +835,9 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_later.append([cue.start + 0.4 / speed, func() -> void:
 			_fx.play(&"fx.kicked_dust", actor.position, actor.get_scale_factor(), actor.position + Vector2(actor.facing, 0))
 			_camera.shake(0.55)])
-	elif cue.id == &"act.fall":
-		_later.append([cue.start + 0.6 / speed, func() -> void:
+	elif cue.id == &"act.fall" or cue.id == &"act.die":
+		var is_slow := cue.id == &"act.die" and not StageActions.is_animals(cue.id, actor.actor)
+		_later.append([cue.start + (DIE_SEC if is_slow else FALL_SEC) / speed, func() -> void:
 			_fx.play(&"fx.dust", actor.position)
 			_camera.shake(0.4)])
 	elif StageActions.STRUCK.has(cue.id) and not timeline.answers.has(cue):

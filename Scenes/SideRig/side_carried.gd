@@ -17,7 +17,7 @@ const HAND_ARM := Vector2(12.0, 74.0)
 const HUG_ARMS: Array[Vector2] = [Vector2(-6.0, 88.0), Vector2(24.0, 104.0)]
 ## Clips in which somebody goes down: what is in their hands falls to the
 ## ground once they do, and is picked up after it.
-const LET_GO: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back", &"clip.collapse", &"clip.child_trip", &"clip.lie", &"clip.lying"]
+const LET_GO: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.faint_lying", &"clip.die", &"clip.knocked_back", &"clip.collapse", &"clip.child_trip", &"clip.lie", &"clip.lying"]
 ## Clips that need no hand: whoever has a thing in their hands holds on to it.
 const HOLD_ON: Array[StringName] = [
 	&"clip.nod", &"clip.look", &"clip.shake_head", &"clip.turn_us", &"clip.turn_side", &"clip.turn_back",
@@ -82,7 +82,7 @@ func is_behind(s: SideSubject) -> bool:
 func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float) -> void:
 	var v := shown.v
 	var has_weapon := v[SidePose.SHEATHED] <= 0.0 or (v[SidePose.HOLD] > 0.0 and v[SidePose.LOOSE] <= 0.0)
-	var is_telling := is_gesturing and not HOLD_ON.has(clip_id) and (not LET_GO.has(clip_id) or clip_id == &"clip.faint")
+	var is_telling := is_gesturing and not HOLD_ON.has(clip_id) and (not LET_GO.has(clip_id) or clip_id in [&"clip.faint", &"clip.die"])
 	var is_loose := _is_solved() and LET_GO.has(clip_id) and _is_down(v, clip_id)
 	_fallen = move_toward(_fallen, float(is_loose), delta * (FALL_PER_SEC if is_loose else FREE_PER_SEC))
 	# A book or a bowl of rice takes the other hand as well.

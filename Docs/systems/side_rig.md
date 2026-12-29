@@ -340,8 +340,8 @@ the clip: `SideMoves.get_approach` gives what is left of it, and the pose
 field `close` (0..1) says how much of it is behind us; the figure leaps it
 low before the blow and hops back after.
 
-Everyday clips (`SidePauperClips`: hunger, cough, cold, begging, eating,
-sitting, pleading, fainting, thanks) are for every body too. Two pose fields
+Everyday clips (`SidePauperClips`: cough, cold, begging, eating,
+sitting, pleading, thanks) are for every body too. Two pose fields
 serve them: `shake`, how hard one shivers, and `prop`, what the near hand
 holds.
 
@@ -515,6 +515,25 @@ faces while someone speaks.
 - Children are never struck: `SideMoves.CALM` gives them shock, a stumble or
   sinking to the knees instead.
 
+### Hunger, thirst, fainting and dying
+
+`SideFrailClips` has these once for all bodies, children too. The faces are
+`SideFeeling`'s dizzy, parched and lifeless.
+
+- Hunger and thirst go on until something else happens, also while speaking,
+  and are done sitting or kneeling as well.
+- `act.faint` ends face down and still breathes; `act.die` ends on the back
+  and does not move again. `act.fall` stays the quick fall of a fight.
+- Whoever is down already goes on from there (`start_low`). From lying,
+  fainting is a clip of its own (`clip.faint_lying`).
+- A spear, cane, broom or staff slips out of the hand and lies along its
+  owner (`drop_shaft`); a sword stays in its scabbard, a torch lies by the hand
+  that still has it (`lay_light`). A shaft measured from its butt lies at
+  `SideRestClips.LAID_BACK`.
+- From above, or lying end on, a shaft in no hand is placed by
+  `SideFrame.lone_shaft`, not by the hand.
+- Animals lie down for `act.die` as they do for `act.fall`.
+
 ## Public API
 
 | Member | Kind | Description |
@@ -611,6 +630,11 @@ faces the eyes and eyes that look at it, chopsticks that come to the lips
 and never stand in the rice, folded arms,
 hands that are free for both, loops without a jump of the furniture,
 postures that last and the words for all of it.
+
+`Tests/side_frail_test.gd`: who has died is still and who has fainted breathes,
+shafts that end on the ground, nobody who lies stands up first, a stout trunk
+that stays whole lying down, hunger and thirst that go on, and the words for
+all four.
 
 `Tests/side_front_test.gd`: for every body seen from the front, hands at the
 face and in each other, heads above the ground, lying across the

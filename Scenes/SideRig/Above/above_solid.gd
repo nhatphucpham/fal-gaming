@@ -35,7 +35,10 @@ func _init(of_frame: SideFrame) -> void:
 	if frame.across > 0.0:
 		_reach_across()
 	if frame.pose.v[SidePose.HOLD] > 0.0:
-		_place_shaft()
+		if frame.pose.v[SidePose.LOOSE] > 0.0:
+			_place_lone_shaft()
+		else:
+			_place_shaft()
 	side = Vector3(-frame.sine, 0.0, frame.cosine)
 	up = (at[SideRig.NECK] - at[SideRig.PELVIS]).normalized()
 	ahead = up.cross(side).normalized()
@@ -133,6 +136,16 @@ func _place_shaft() -> void:
 		var from := frame.at[joint] - frame.at[SideRig.HA]
 		var along := from.length() * signf(from.dot(frame.at[SideRig.TIP] - frame.at[SideRig.BUTT]))
 		at[joint] = Vector3(near.x + from.x, near.y - from.y, near.z + along * lean)
+
+
+# In no hand it is a thing of its own, clear of the body.
+func _place_lone_shaft() -> void:
+	const CLEAR: float = 18.0
+	var ends := frame.lone_shaft
+	var aside := lerpf(CLEAR, ends[0].z, absf(frame.sine))
+	at[SideRig.BUTT] = frame.stand(Vector2(ends[0].x, ends[0].y), aside)
+	at[SideRig.TIP] = frame.stand(Vector2(ends[1].x, ends[1].y), aside)
+	at[SideRig.MID] = at[SideRig.TIP].lerp(at[SideRig.BUTT], 0.3)
 
 
 func _place_head() -> void:

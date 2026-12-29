@@ -20,7 +20,7 @@ const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm, but in a film on all.
 const CALM_STEPS: int = 2
 ## Lying on the ground, and sitting on the heels.
-const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back"]
+const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.faint_lying", &"clip.die", &"clip.knocked_back"]
 const LOW_CLIPS: Array[StringName] = [&"clip.huddle", &"clip.collapse", &"clip.wail"]
 const GET_UP: StringName = &"clip.get_up"
 
@@ -67,7 +67,7 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 func perform(cue: ScreenplayCue, distance: float) -> void:
 	_pending.clip_id = &""
 	_has_target = distance >= 0.0
-	if cue.id == &"act.fall":
+	if cue.id == &"act.fall" or cue.id == &"act.die":
 		set_stone(false)
 	elif _is_helpless() and cue.id != &"act.rise":
 		return
@@ -350,6 +350,11 @@ func get_eyes() -> Vector2:
 		return figure.transform * figure.see(frame.local[SideRig.NECK].lerp(frame.local[SideRig.CROWN], EYES_UP) + Vector2(EYES_AHEAD, 0.0))
 	var ahead := EYES_AHEAD * maxf(0.0, frame.cosine) if frame.is_flat else EYES_AHEAD * frame.face
 	return figure.transform * (frame.at[SideRig.NECK].lerp(frame.at[SideRig.CROWN], EYES_UP) + Vector2(ahead, 0.0))
+
+
+## Who lies has the head most of a body away from where they stood.
+func get_head_x() -> float:
+	return get_eyes().x * facing if is_down() or _posture == SideMotion.Posture.LYING else 0.0
 
 
 func get_head_size() -> float:
