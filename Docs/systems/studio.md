@@ -107,6 +107,9 @@ plays, writes and hands out films. It performs nothing itself (see
 - A prop held out or lowered again needs a holder: with none chosen it is
   whoever had it last in the scene, else who did something last. Animals and
   riders are not offered.
+- A choice that needs another one brings it along (`StepFields._complete()`):
+  a shot of a prop, an effect on somebody, an action the new character can do.
+  Every choice must leave a step the parser takes.
 - A line tapped in the script panel is chosen and shown; what the last change
   wrote is lit. A line that cannot be performed says why and is mended by a tap.
 - Dots on a panel drag it: the tabs to any side (top or bottom on a tall

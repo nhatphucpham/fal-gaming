@@ -21,6 +21,16 @@ Chờ: 2
 var _failures: int = 0
 
 
+# The choices instead of buttons for them.
+class EveryChoice extends StepFields:
+	var choices: Array[Callable] = []
+
+	func add_choice(_label: String, groups: Array[ChoiceSheet.Group], _value: Variant, apply: Callable) -> void:
+		for group: ChoiceSheet.Group in groups:
+			for phrase: String in group.choices:
+				choices.append(apply.bind(group.choices[phrase]))
+
+
 func _initialize() -> void:
 	await process_frame
 	(root.get_node(^"Voice") as VoiceService).enabled = false
@@ -210,6 +220,30 @@ func _test_choices(studio: StudioScreen) -> void:
 	await process_frame
 	await process_frame
 	_check(not _list_chips(studio).any(func(chip: PressButton) -> bool: return chip.text == "dùng"), "what nobody can carry is not used")
+	_test_every_choice()
+
+
+# Whatever is chosen first, the step can be performed.
+func _test_every_choice() -> void:
+	const PEOPLE: String = "Nhân vật Lan: nữ, kiếm\nNhân vật Bé: bé trai\nNhân vật Vện: chó\nCảnh: làng quê\nLan đứng sẵn\nBé đứng sẵn\nVện đứng sẵn\nĐạo cụ: bát lá giã\n"
+	for line: String in ["Lan: Chào", "Lan chém Bé", "Lan cười Vện", "Vện chạy", "Máy quay: cận Lan", "Máy quay: cận Lan, lướt tới", "Hiệu ứng: sét", "Hiệu ứng: sét ở Vện", "Đám đông: đi lại", "Đạo cụ: bát lá giã", "Âm thanh: gió", "Nhạc: nhẹ nhàng", "Chờ: 2"]:
+		var number := (PEOPLE + line).count("\n")
+		var index := 0
+		while true:
+			var draft := ScreenplayDraft.new(PEOPLE + line)
+			var fields := EveryChoice.new(draft.get_cue(number), draft.play.cast)
+			fields.fill()
+			if index >= fields.choices.size():
+				_check(index > 0, "%s has choices" % line)
+				fields.free()
+				break
+			fields.choices[index].call()
+			fields.fill()
+			var written := ScreenplayWriter.write_cue(fields.cue, line)
+			var play := ScreenplayParser.parse(PEOPLE + written)
+			_check(play.is_valid(), "%s became %s: %s" % [line, written, play.problems])
+			fields.free()
+			index += 1
 
 
 func _list_chips(studio: StudioScreen) -> Array[Node]:

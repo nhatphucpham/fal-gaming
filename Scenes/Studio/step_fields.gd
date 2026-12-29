@@ -15,12 +15,17 @@ const ZOOMS: Array[float] = [0.6, 0.8, 1.0, 1.2, 1.5, 2.0]
 const SHIFTS: Array[float] = [-30.0, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0]
 ## What is done with a prop only by somebody who has it.
 const IN_HAND: Array[StringName] = [ScreenplayCue.USE_PROP, ScreenplayCue.REST_PROP]
+## Given to who cannot do what the one before did: people the first, animals
+## the second.
+const ANYBODY_DOES: Array[StringName] = [&"act.look", &"act.voice", &"act.stand"]
 
 var cue: ScreenplayCue
 ## False where the actions are shown as pictures instead.
 var has_action_field: bool = true
-## Who most likely has the prop in hand, "" when that is not known.
-var likely_holder: String = ""
+## Who and which prop a step is most likely about, where it needs one and none
+## is chosen yet; empty when that is not known.
+var likely_actor: String = ""
+var likely_prop: StringName = &""
 
 var _cast: Dictionary[String, ScreenplayActor]
 
@@ -32,6 +37,7 @@ func _init(edited: ScreenplayCue, cast: Dictionary[String, ScreenplayActor]) -> 
 
 
 func _add_fields() -> void:
+	_complete()
 	match cue.kind:
 		ScreenplayCue.SAY:
 			_add_actor_field()
@@ -71,11 +77,38 @@ func _add_fields() -> void:
 		add_switch("STUDIO_TOGETHER", cue.is_with_previous, func(is_on: bool) -> void: cue.is_with_previous = is_on)
 
 
+# A choice may need a second one, or not go with an earlier one: that is
+# settled here, so no step is refused before its writer gets to the rest.
+func _complete() -> void:
+	match cue.kind:
+		ScreenplayCue.ACT:
+			if _cast.has(cue.actor) and not StudioChoices.can_do(_cast[cue.actor], cue.id):
+				for action_id: StringName in ANYBODY_DOES:
+					if StudioChoices.can_do(_cast[cue.actor], action_id):
+						cue.id = action_id
+						break
+			if cue.id == &"act.mount" and _cast.has(cue.target) and not ScreenplayMounts.is_horse(_cast[cue.target]):
+				cue.target = ""
+		ScreenplayCue.EFFECT:
+			var is_for_people := cue.id.begins_with("fx.eyes_")
+			if ScreenplayParser.PERSONAL_EFFECTS.has(cue.id) and cue.target == "" or is_for_people and _cast.has(cue.target) and _cast[cue.target].is_beast():
+				cue.target = _suggest(_list_people() if is_for_people else _cast.keys())
+		ScreenplayCue.CAMERA:
+			if cue.id == StageShots.PROP_SHOT and cue.prop_id == &"":
+				cue.prop_id = likely_prop if likely_prop != &"" else words.props.values()[0]
+			if ScreenplayCameraWords.PLAIN_SHOTS.has(cue.id):
+				cue.move_id = &""
+
+
+func _suggest(names: Array) -> String:
+	if names.has(likely_actor):
+		return likely_actor
+	return names[0] if not names.is_empty() else ""
+
+
 func _add_camera_fields() -> void:
 	_add_id_field("STUDIO_STEP_CAMERA", StudioChoices.from_table(words.shots))
 	if cue.id == StageShots.PROP_SHOT:
-		if cue.prop_id == &"":
-			cue.prop_id = words.props.values()[0]
 		cue.target = ""
 		add_choice("STUDIO_STEP_PROP", StudioChoices.from_table(words.props), cue.prop_id, func(id: StringName) -> void: cue.prop_id = id)
 	else:
@@ -180,7 +213,7 @@ func _add_prop_fields() -> void:
 	var row := PropCatalog.get_row(cue.id)
 	var holders: Array[String] = []
 	if row.hold_id != &"":
-		holders = _list_holders()
+		holders = _list_people()
 	var impossible: Array[StringName] = []
 	if row.open_seconds <= 0.0:
 		impossible.append_array([PropKeeper.OPEN, PropKeeper.SHUT])
@@ -196,7 +229,7 @@ func _add_prop_fields() -> void:
 	add_choice("STUDIO_PROP_WAY", [ChoiceSheet.Group.new("", ways)], cue.way_id, func(id: StringName) -> void:
 		cue.way_id = id
 		if IN_HAND.has(id) and cue.target == "":
-			cue.target = likely_holder if holders.has(likely_holder) else holders[0])
+			cue.target = _suggest(holders))
 	if row.hold_id == &"":
 		cue.target = ""
 	else:
@@ -225,12 +258,13 @@ func _add_holder_field(holders: Array[String]) -> void:
 		cue.target = target)
 
 
-func _list_holders() -> Array[String]:
-	var holders: Array[String] = []
+# Neither animals nor who rides one all through the film.
+func _list_people() -> Array[String]:
+	var people: Array[String] = []
 	for actor_name: String in _cast:
 		if not _cast[actor_name].is_beast() and not _cast[actor_name].is_mounted():
-			holders.append(actor_name)
-	return holders
+			people.append(actor_name)
+	return people
 
 
 func _add_scene_fields() -> void:
