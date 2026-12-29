@@ -111,16 +111,26 @@ func _paint_full() -> void:
 		SideGearPainter.paint_scabbard_end(_brush, s)
 	for side: int in [SideRig.FAR, SideRig.NEAR]:
 		_paint_arm_behind(side)
-	var robe := SideClothPainter.cut_robe(s) if s.has_skirt else null
+	var lap := SideLap.of(_brush, s)
+	var robe := SideClothPainter.cut_robe(s) if s.has_skirt and lap == null else null
 	var skirt := robe.outline if robe != null else PackedVector2Array()
-	var hips := SideHipPainter.new(_brush, s, skirt)
+	var yoke := PackedVector2Array()
+	if lap == null:
+		yoke = SideHipPainter.new(_brush, s, skirt).yoke
+	else:
+		lap.paint(SideLap.Place.BEHIND)
 	var torso := SideTorsoPainter.new(_brush, s)
-	torso.paint(hips.yoke)
+	torso.paint(yoke)
 	if robe != null:
 		SideClothPainter.paint_robe(_brush, s, robe)
 	torso.paint_front()
 	torso.paint_costume(robe)
-	torso.paint_sash()
+	if lap != null:
+		lap.paint(SideLap.Place.UNDER_SASH)
+	if lap == null or not lap.hides_sash():
+		torso.paint_sash()
+	if lap != null:
+		lap.paint(SideLap.Place.OVER_SASH)
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	_cast_on_body(torso.outline, skirt)
 	if s.is_front:
@@ -165,7 +175,10 @@ func _is_ahead(side: int) -> bool:
 
 # A hand held before the face is drawn over the head.
 func _is_raised(side: int) -> bool:
-	return _s.is_front and _s.joint(SideRig.HA, side).y < _s.at[SideRig.NECK].y + 4.0 and _s.v[SidePose.IN + side] > 0.0
+	if not _s.is_front:
+		return false
+	var is_met := _s.joint(SideRig.HA, side).y < _s.at[SideRig.NECK].y + 4.0 and _s.v[SidePose.IN + side] > 0.0
+	return is_met or _s.is_before_face(side)
 
 
 func _paint_fore(side: int) -> void:

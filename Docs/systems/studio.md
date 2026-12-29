@@ -229,8 +229,8 @@ plays, writes and hands out films. It performs nothing itself (see
   voices come from the [Voice](voice.md) service. While one is fetched the
   character already moves, then begins again with the voice.
 - Speeds 1, 1/2 and 1/4. Actions the rig draws from more sides
-  (`SideMoves.FACING_CLIPS`) can be seen from the front and from behind; for
-  the others the button is dimmed.
+  (`SideMoves.keeps_facing`) can be seen from the front, some from behind too;
+  for the others the button is dimmed.
 - Fights are against a sparring partner, who can be sent away. Under the
   picture stands the line to write in a script.
 - Samples: the known characters, then one for every body, weapon, people,

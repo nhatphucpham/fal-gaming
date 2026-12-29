@@ -76,6 +76,8 @@ class Cue:
 
 
 var total_frames: float = 0.0
+## Its spin only turns the figure to us, as a child does to wave.
+var is_turn_to_us: bool = false
 
 var _keys: Array[KeyPose] = []
 var _cues: Array[Cue] = []
@@ -107,9 +109,12 @@ func _init(clip: Array, body: SideBody, weapon: SideWeapon, first: SidePose = nu
 		raw.v[SidePose.AIM] = first.v[SidePose.AIM]
 		raw.v[SidePose.TURNS] = first.v[SidePose.TURNS]
 	var last := _first
+	var most_yaw: float = 0.0
 	for entry: Array in clip:
 		last = _add_key(entry, raw, last)
+		most_yaw = maxf(most_yaw, absf(raw.v[SidePose.YAW]))
 		_add_cues(_keys[-1])
+	is_turn_to_us = is_equal_approx(most_yaw, 90.0)
 
 
 ## The frame on which the key at `index` begins.

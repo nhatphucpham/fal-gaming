@@ -420,6 +420,28 @@ edge whoever climbs. Weapons are put away; a spear or cane stays in the near
 hand, and the other one climbs. A new climb is a clip with its way and a row in
 `StageClimbs`.
 
+### From the front
+
+A clip is written from the side: it says how far ahead and how high a hand
+is, not how far to the side. When the view turns to the front (`is_full`):
+
+- `SideFront` places the hands sideways from where they are: at the face, on
+  the chest, in each other, on the thighs, stretched up beside the head.
+  Clips made for the front (`inF`, `inB`) say it themselves and are left
+  alone, and so are a shield bearer and two hands on a shaft.
+- `SideLap` paints legs and coat of whoever is low (hip under `_LOW`) as
+  solids, with the painters of the view from above, and their bench.
+- `SideMotion._turn_in_view` lays a body that goes down across the picture:
+  end on, nothing of it could be told.
+- `SideHead.get_bow` lowers the features and the hair of a bowed head, and
+  the pose's `aside` moves them as it is shaken.
+- `SideFurniture.paint_end_on` puts desk, tea table and brazier before the
+  figure; `SideDress._paint_drawn_weapon` paints a sword or a bow in the hand.
+
+`SideMoves.keeps_facing` says whether somebody who has turned to us stays so
+for a clip. A new gesture that looks right from the front is a row in
+`TO_US_CLIPS`, and in `AIMED_CLIPS` too if it is made to somebody.
+
 ### Reading
 
 A book or a letter lies in both hands and `SideReading.get_page` turns it:
@@ -568,6 +590,10 @@ and never stand in the rice, folded arms,
 hands that are free for both, loops without a jump of the furniture,
 postures that last and the words for all of it.
 
+`Tests/side_front_test.gd`: for every body seen from the front, hands at the
+face and in each other, heads above the ground, lying across the picture, a
+sword and a bow that are seen, and who stays facing us.
+
 `Tests/climb_test.gd`: for every body, hands that keep to the edge of things
 of several sizes, a way without a jump, the words and what they refuse, props
 that stand apart, and one who gets on a horse and down again.
@@ -604,11 +630,11 @@ as carefully as ever.
   leading part has the collar and body drawing of everyone else.
 - Someone who turns past about 57 degrees changes from the side drawing to
   the front one within a frame.
-- The bench and its table are seen from the side only, and so is the cloth of one who sits:
-  from the front it still points aside.
+- From behind, hands before the body are held out beside it, and who is low
+  has the legs of someone standing.
 - From above, worn patches on a poor man's cloth are left out.
-- Fights, bow and roll are drawn from the side only; standing, walking,
-  running and small gestures also from front and back.
+- Fights and the roll are made for the side; a camera in front sees them come
+  towards it, a blade that points at it as a stub.
 - A figure that fades in shows its overlapping pieces.
 - Strong, stout and poor women share the woman's slender body; a poor one
   only has worn cloth. Modern clothes are cut for grown women and slender

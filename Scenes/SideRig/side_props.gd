@@ -58,6 +58,8 @@ static func _paint_furniture_behind(brush: SideBrush, s: SideSubject) -> void:
 	if s.v[SidePose.TABLE] == Table.BENCH:
 		if not s.is_full:
 			SideBench.paint(brush, s)
+		else:
+			SideLap.paint_bench(brush, s)
 		return
 	if s.v[SidePose.TABLE] == Table.BOARD:
 		if SideBoard.is_behind(s):
@@ -66,7 +68,11 @@ static func _paint_furniture_behind(brush: SideBrush, s: SideSubject) -> void:
 		return
 	if s.v[SidePose.TABLE] == Table.TEA:
 		SideFurniture.paint_stool(brush, s)
-	if s.is_full or s.is_back:
+	if s.is_full and s.is_front:
+		return # It stands before the figure: paint_front.
+	if s.is_full:
+		SideFurniture.paint_end_on(brush, s)
+	elif s.is_back:
 		SideFurniture.paint_table(brush, s)
 
 
@@ -104,8 +110,8 @@ static func _paint_carried(brush: SideBrush, s: SideSubject) -> void:
 static func paint_front(brush: SideBrush, s: SideSubject) -> void:
 	if s.is_plain:
 		return
-	if s.is_full and s.is_front and _has_table(s) and s.v[SidePose.TABLE] == Table.BOARD:
-		SideBoard.paint_table(brush, s)
+	if s.is_full and s.is_front and _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:
+		SideFurniture.paint_end_on(brush, s)
 	if s.frame.held != null:
 		if s.is_above or s.carried.is_behind(s):
 			pass # AbovePainter has painted it among the arms, or paint_behind.

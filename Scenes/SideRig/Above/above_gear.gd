@@ -88,7 +88,11 @@ func paint_seat() -> void:
 		SideProps.Table.TEA, SideProps.Table.BOARD:
 			_paint_table(Vector2(-15.0, 9.0), 9.0, 26.0, _SEAT, _WOOD)
 		SideProps.Table.BENCH:
-			_paint_table(Vector2(-32.0, 10.0), 10.0, 21.6, _BAMBOO, SideStoutTones.deepen(_BAMBOO, 0.3), 9)
+			paint_bench()
+
+
+func paint_bench(half: float = 10.0) -> void:
+	_paint_table(Vector2(-32.0, 10.0), half, 21.6, _BAMBOO, SideStoutTones.deepen(_BAMBOO, 0.3), 9)
 
 
 func get_table_depth() -> float:

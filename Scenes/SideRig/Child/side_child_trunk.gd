@@ -102,9 +102,9 @@ func paint_collar() -> void:
 	_brush.canvas.pop_clip(1)
 
 
-func paint_costume() -> void:
+func paint_costume(with_skirt: bool = true) -> void:
 	if _s.look.costume != null:
-		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8), SideClothChart.on_skirt(_s, skirt, _front, _behind))
+		SideCostumePainter.paint(_brush, _s, SideClothChart.on_trunk(_s, torso, 1.8), SideClothChart.on_skirt(_s, skirt, _front, _behind) if with_skirt else null)
 
 
 func paint_sash() -> void:

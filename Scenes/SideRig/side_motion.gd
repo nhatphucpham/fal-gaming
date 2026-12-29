@@ -248,7 +248,7 @@ func get_own_aim() -> float:
 
 
 func is_turned_away() -> bool:
-	return _pose.v[SidePose.AIM] + view_aim < -45.0
+	return _get_seen_aim(_pose.v[SidePose.AIM]) < -45.0
 
 
 func is_sword_out() -> bool:
@@ -325,7 +325,7 @@ func _tick(moved: float, count: int = 1) -> void:
 		# What it holds on to does not turn with it.
 		shown.v[SidePose.AIM] = 0.0
 		shown.v[SidePose.YAW] = 0.0
-	shown.v[SidePose.AIM] += view_aim
+	_turn_in_view(shown)
 	_going = move_toward(_going, float(gait != Gait.NONE), delta / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	if carried != null:
@@ -382,7 +382,7 @@ func _settle_in_view() -> void:
 		_tick(0.0)
 		return
 	var shown := _pose.copy()
-	shown.v[SidePose.AIM] += view_aim
+	_turn_in_view(shown)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	var seen := SideFrame.new(shown, body)
 	strands.forget_travel()
@@ -392,6 +392,32 @@ func _settle_in_view() -> void:
 	afterimages.clear()
 	if not is_frozen:
 		_tick(0.0)
+
+
+# Who turns to us or away does so wherever the camera stands: seen from before
+# already, there is nothing left to turn.
+func _get_seen_aim(own: float) -> float:
+	return own + view_aim * (1.0 - minf(absf(own) / 90.0, 1.0))
+
+
+# Seen from before or behind, a body that goes down turns across the picture:
+# end on, nothing of it could be told.
+func _turn_in_view(shown: SidePose) -> void:
+	const LYING := Vector2(20.0, 65.0)
+	const FACE_DOWN := Vector2(67.0, 80.0)
+	const ACROSS_DEG: float = 24.0
+	var v := shown.v
+	if _keys != null and _keys.is_turn_to_us and (view_aim != 0.0 or v[SidePose.AIM] != 0.0):
+		v[SidePose.AIM] += v[SidePose.YAW] * (1.0 - minf(absf(v[SidePose.AIM]) / 90.0, 1.0))
+		v[SidePose.YAW] = 0.0
+	var aim := _get_seen_aim(v[SidePose.AIM])
+	if absf(aim) > ACROSS_DEG:
+		var lying := smoothstep(LYING.x, LYING.y, absf(SideRig.wrap(v[SidePose.ROT])))
+		lying = maxf(lying, smoothstep(FACE_DOWN.x, FACE_DOWN.y, v[SidePose.SP]))
+		aim = lerpf(aim, ACROSS_DEG * signf(aim), lying)
+		# It stays where it stood: its way was towards us.
+		v[SidePose.X] *= 1.0 - lying * absf(sin(deg_to_rad(_get_seen_aim(v[SidePose.AIM]))))
+	v[SidePose.AIM] = aim
 
 
 # A low leap to the target and, after the blows, back.

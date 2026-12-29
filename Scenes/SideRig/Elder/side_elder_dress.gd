@@ -73,8 +73,12 @@ func _paint_full() -> void:
 		if arm.is_behind():
 			arm.paint_fore()
 	var flaps := SideElderFlaps.new(_brush, s, _body)
-	_paint_legs(flaps)
-	flaps.paint(PackedVector2Array())
+	var lap := SideLap.of(_brush, s)
+	if lap == null:
+		_paint_legs(flaps)
+		flaps.paint(PackedVector2Array())
+	else:
+		lap.paint(SideLap.Place.BEHIND)
 	var torso := SideElderTorso.new(_brush, s, _body)
 	# The neck juts ahead, so from behind the back hides some of the head.
 	if s.is_back:
@@ -82,8 +86,13 @@ func _paint_full() -> void:
 	SideHeads.paint_nape(_brush, s)
 	torso.paint_full(arms)
 	torso.paint_collar(PackedVector2Array())
-	flaps.paint_costume(torso.outline)
-	torso.paint_sash()
+	flaps.paint_costume(torso.outline, lap == null)
+	if lap != null:
+		lap.paint(SideLap.Place.UNDER_SASH)
+	if lap == null or not lap.hides_sash():
+		torso.paint_sash()
+	if lap != null:
+		lap.paint(SideLap.Place.OVER_SASH)
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)

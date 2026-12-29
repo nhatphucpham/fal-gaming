@@ -38,6 +38,9 @@ const _LINE: float = SideBrush.LINE * 2.0
 ## The skirt stands this far off the leg.
 const _LOOSE: float = 2.6
 
+## No trousers show beside the skirt, as when it is sat on.
+var has_coat_on_thighs: bool = false
+
 var _a: AboveSubject
 var _cut: Dictionary
 var _costume: SideCostume
@@ -103,7 +106,13 @@ func _on_leg(side: int, share: float) -> Vector3:
 	return knee.lerp(_a.joint(SideRig.AN, side), share * 2.0 - 1.0)
 
 
-func paint_leg(side: int) -> void:
+## Its coat goes down over the thighs.
+func is_skirted() -> bool:
+	return _is_skirted
+
+
+## `is_foot_last`: the shin stands behind its foot, seen from the front.
+func paint_leg(side: int, is_foot_last: bool = false) -> void:
 	var a := _a
 	var view := a.view
 	var radii := a.shape.leg
@@ -112,7 +121,8 @@ func paint_leg(side: int) -> void:
 	var hip := a.joint(SideRig.HIP, side)
 	var knee := a.joint(SideRig.KN, side)
 	var ankle := a.joint(SideRig.AN, side)
-	_paint_foot(side, is_far)
+	if not is_foot_last:
+		_paint_foot(side, is_far)
 	var end: float = _cut.trousers
 	var low := knee.lerp(ankle, end * 2.0 - 1.0) if end > 0.5 else knee
 	var feet: Feet = _cut.feet
@@ -125,10 +135,12 @@ func paint_leg(side: int) -> void:
 			a.brush.add(view.limb(knee.lerp(ankle, 0.66), ankle, radii.z * 1.05, radii.z), a.color(SidePalette.WRAP))
 	a.brush.flush(_LINE)
 	var wide := 1.35 if feet == Feet.WRAPPED else 1.0
-	a.brush.add(view.limb(hip, knee, radii.x, radii.y * wide), pants)
+	a.brush.add(view.limb(hip, knee, radii.x, radii.y * wide), a.color(SidePalette.COAT) if has_coat_on_thighs else pants)
 	a.brush.add(view.limb(knee, low, radii.y * wide, lerpf(radii.y, radii.z * 1.15, end) * wide), pants)
 	a.brush.shade_under(view.project(knee), view.project(low), radii.y, a.color(SidePalette.PANTS_DARK), 1.0)
 	a.brush.flush(_LINE)
+	if is_foot_last:
+		_paint_foot(side, is_far)
 
 
 func _paint_foot(side: int, is_far: bool) -> void:

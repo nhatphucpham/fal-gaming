@@ -95,11 +95,20 @@ func _paint_full() -> void:
 	for arm: SideBrawlerArm in arms:
 		_paint_arm_behind(arm)
 	var torso := SideBrawlerTorso.new(_brush, s)
-	SideBrawlerHips.new(_brush, s, torso).paint()
+	var lap := SideLap.of(_brush, s)
+	if lap == null:
+		SideBrawlerHips.new(_brush, s, torso).paint()
+	else:
+		lap.paint(SideLap.Place.BEHIND)
 	torso.paint(arms)
-	if s.is_front:
-		SideClothPainter.paint_sash_end(_brush, s)
-	torso.paint_sash()
+	if lap != null:
+		lap.paint(SideLap.Place.UNDER_SASH)
+	if lap == null or not lap.hides_sash():
+		if s.is_front:
+			SideClothPainter.paint_sash_end(_brush, s)
+		torso.paint_sash()
+	if lap != null:
+		lap.paint(SideLap.Place.OVER_SASH)
 	SideArmorPainter.paint_chest(_brush, s, torso.outline)
 	if s.is_front:
 		SideGearPainter.paint_front_hilt(_brush, s)
@@ -109,9 +118,12 @@ func _paint_full() -> void:
 		SideProps.paint_before_arms(_brush, s)
 		_paint_upright_spear()
 	for arm: SideBrawlerArm in arms:
-		if _is_ahead(arm):
+		if _is_ahead(arm) and not s.is_before_face(arm.side):
 			_paint_arm_ahead(arm, torso)
 	SideHeads.paint(_brush, s)
+	for arm: SideBrawlerArm in arms:
+		if _is_ahead(arm) and s.is_before_face(arm.side):
+			_paint_arm_ahead(arm, torso)
 	if s.is_back:
 		SideHeads.paint_hairdo_fall(_brush, s)
 		SideClothPainter.paint_headband(_brush, s)
@@ -146,7 +158,7 @@ func _paint_arm_ahead(arm: SideBrawlerArm, torso: SideBrawlerTorso) -> void:
 		return
 	var out := _s.depth[SideRig.WR + arm.side] - _s.depth[SideRig.NECK]
 	_brush.cast([torso.outline, torso.sash], [arm.get_fore()], Vector2(3.0 + clampf(out * 0.25, 0.0, 3.0), 2.4), clampf(out / FAR_OUT, 0.0, 1.0))
-	if arm.wrist.y - arm.elbow.y <= _RAISED:
+	if arm.wrist.y - arm.elbow.y <= _RAISED or _s.is_before_face(arm.side):
 		_brush.cast([arm.get_upper()], [arm.get_fore()], Vector2(1.6, 1.8), 1.0)
 		arm.paint_fore()
 		return

@@ -98,6 +98,17 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: actions look right when filmed from the front. Hands come to the
+  face, the chest and each other instead of hanging beside the body; people
+  who sit, kneel, crouch or beg have thighs, knees and feet; who falls or
+  faints lies across the picture; heads nod, shake and bow; a writer's desk
+  and a tea table stand before whoever uses them; a drawn sword and a bow no
+  longer vanish.
+- Films: somebody who has turned to us keeps facing us while they laugh, cry,
+  sit, eat, read or make another gesture, and no longer turns sideways first.
+  Fights, climbs and gestures made to somebody else still go sideways. On the
+  page of characters more actions can be seen from the front.
+
 - Studio: in the panel on the right, the choice tapped is lit at once and a
   list closes once something is picked from it. Before, the old choice stayed
   lit as if the tap had done nothing.

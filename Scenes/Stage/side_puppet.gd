@@ -39,6 +39,7 @@ var _is_fighting: bool = false
 var _has_guard: bool = false
 ## What it does once it gets where it is going.
 var _pending := SideMoves.Move.new()
+var _has_target: bool = false
 var _reach: float = 1.0
 var _approach: float = 0.0
 var _is_dirty: bool = true
@@ -65,6 +66,7 @@ func _init(actor: ScreenplayActor, clock: Callable, own_scale: float) -> void:
 
 func perform(cue: ScreenplayCue, distance: float) -> void:
 	_pending.clip_id = &""
+	_has_target = distance >= 0.0
 	if cue.id == &"act.fall":
 		set_stone(false)
 	elif _is_helpless() and cue.id != &"act.rise":
@@ -411,7 +413,7 @@ func _play(clip_id: StringName) -> void:
 	_climb(clip_id)
 	# It goes down on its knee by itself.
 	var posture := SideMotion.Posture.STANDING if clip_id == &"clip.wounded" else _posture
-	motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id), posture)
+	motion.play(clip_id, SideMoves.keeps_facing(clip_id, motion.get_own_aim(), _has_target), posture)
 	_is_dirty = true
 
 

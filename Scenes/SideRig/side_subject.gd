@@ -137,13 +137,21 @@ func paint_far_arm(brush: SideBrush, paint: Callable) -> void:
 	brush.canvas.transform = brush.place
 
 
+## Seen from the front with that hand at the face: it lies over the head.
+func is_before_face(side: int) -> bool:
+	return is_front and frame.front != null and frame.front.get_over_face(side) > 0.3
+
+
 func joint(first: int, side: int) -> Vector2:
 	return at[first + side]
 
 
-## How far the limb's end reaches towards us from its start.
+## How far the limb's end reaches towards us from its start. A forearm that
+## goes up to the face always comes before the body.
 func get_lead(from: int, to: int, side: int) -> float:
-	return depth[to + side] - depth[from + side]
+	const TO_FACE: float = 12.0
+	var lead := depth[to + side] - depth[from + side]
+	return maxf(lead, TO_FACE) if (to == SideRig.HA or to == SideRig.WR) and is_before_face(side) else lead
 
 
 ## A bone leaning away from us faces the ground and is darker, 0..1.
