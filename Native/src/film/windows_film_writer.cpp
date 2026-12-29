@@ -33,6 +33,7 @@ constexpr LONGLONG TICKS_PER_SEC = 10000000;
 struct MediaFoundation {
 	decltype(&::MFStartup) startup = nullptr;
 	decltype(&::MFShutdown) shutdown = nullptr;
+	decltype(&::MFCreateAttributes) create_attributes = nullptr;
 	decltype(&::MFCreateMediaType) create_media_type = nullptr;
 	decltype(&::MFCreateMemoryBuffer) create_memory_buffer = nullptr;
 	decltype(&::MFCreateSample) create_sample = nullptr;
@@ -42,7 +43,7 @@ struct MediaFoundation {
 	MediaFoundation() {
 		const HMODULE platform = LoadLibraryExW(L"mfplat.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
 		const HMODULE read_write = LoadLibraryExW(L"mfreadwrite.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
-		is_complete = find(platform, "MFStartup", startup) && find(platform, "MFShutdown", shutdown) && find(platform, "MFCreateMediaType", create_media_type) && find(platform, "MFCreateMemoryBuffer", create_memory_buffer) && find(platform, "MFCreateSample", create_sample) && find(read_write, "MFCreateSinkWriterFromURL", create_sink_writer);
+		is_complete = find(platform, "MFStartup", startup) && find(platform, "MFShutdown", shutdown) && find(platform, "MFCreateAttributes", create_attributes) && find(platform, "MFCreateMediaType", create_media_type) && find(platform, "MFCreateMemoryBuffer", create_memory_buffer) && find(platform, "MFCreateSample", create_sample) && find(read_write, "MFCreateSinkWriterFromURL", create_sink_writer);
 	}
 
 	template <typename T>
@@ -106,12 +107,12 @@ struct WindowsFilmWriter::Session {
 		}
 	}
 
-	String add_video_stream(int p_width, int p_height, int p_bits_per_sec);
+	String add_video_stream(int p_width, int p_height, int p_bits_per_sec, int p_quality);
 	String add_sound_stream();
 	String write(DWORD p_stream, const PackedByteArray &p_bytes, LONGLONG p_start, LONGLONG p_end);
 };
 
-String WindowsFilmWriter::Session::add_video_stream(int p_width, int p_height, int p_bits_per_sec) {
+String WindowsFilmWriter::Session::add_video_stream(int p_width, int p_height, int p_bits_per_sec, int p_quality) {
 	Held<IMFMediaType> encoded;
 	Held<IMFMediaType> raw;
 	for (Held<IMFMediaType> *type : { &encoded, &raw }) {
@@ -138,6 +139,23 @@ String WindowsFilmWriter::Session::add_video_stream(int p_width, int p_height, i
 	HRESULT result = writer->AddStream(encoded.get(), &video_stream);
 	if (FAILED(result)) {
 		return describe("H.264 stream refused", result);
+	}
+	if (p_quality > 0) {
+		// As good all through, however many bits a busy scene takes.
+		Held<IMFAttributes> wishes;
+		result = MediaFoundation::get().create_attributes(wishes.receive(), 3);
+		if (FAILED(result)) {
+			return describe("out of memory", result);
+		}
+		wishes->SetUINT32(CODECAPI_AVEncCommonRateControlMode, eAVEncCommonRateControlMode_Quality);
+		wishes->SetUINT32(CODECAPI_AVEncCommonQuality, UINT32(p_quality));
+		// Its most careful work. Asking for CABAC on top of this made files no
+		// player could read.
+		wishes->SetUINT32(CODECAPI_AVEncCommonQualityVsSpeed, 100);
+		if (SUCCEEDED(writer->SetInputMediaType(video_stream, raw.get(), wishes.get()))) {
+			return String();
+		}
+		// An encoder without that control gets the bit rate alone.
 	}
 	result = writer->SetInputMediaType(video_stream, raw.get(), nullptr);
 	return FAILED(result) ? describe("no H.264 encoder for this size", result) : String();
@@ -202,7 +220,7 @@ bool WindowsFilmWriter::is_available() {
 	return MediaFoundation::get().is_complete;
 }
 
-String WindowsFilmWriter::open(const String &p_path, int p_width, int p_height, int p_fps, int p_sound_rate, int p_video_bits_per_sec) {
+String WindowsFilmWriter::open(const String &p_path, int p_width, int p_height, int p_fps, int p_sound_rate, int p_video_bits_per_sec, int p_video_quality) {
 	ERR_FAIL_COND_V_MSG(session != nullptr, "already open", "Film: this writer already has a film");
 	ERR_FAIL_COND_V_MSG(p_width <= 0 || p_height <= 0 || p_width % 2 != 0 || p_height % 2 != 0 || p_fps <= 0 || p_sound_rate <= 0, "bad size", vformat("Film: cannot write %dx%d at %d fps", p_width, p_height, p_fps));
 	const MediaFoundation &functions = MediaFoundation::get();
@@ -222,7 +240,7 @@ String WindowsFilmWriter::open(const String &p_path, int p_width, int p_height, 
 	if (FAILED(result)) {
 		return describe("cannot write the file", result);
 	}
-	String problem = made->add_video_stream(p_width, p_height, p_video_bits_per_sec);
+	String problem = made->add_video_stream(p_width, p_height, p_video_bits_per_sec, p_video_quality);
 	if (problem.is_empty()) {
 		problem = made->add_sound_stream();
 	}
@@ -271,7 +289,7 @@ bool WindowsFilmWriter::is_available() {
 	return false;
 }
 
-String WindowsFilmWriter::open(const String &, int, int, int, int, int) {
+String WindowsFilmWriter::open(const String &, int, int, int, int, int, int) {
 	return "only on Windows";
 }
 
@@ -294,7 +312,7 @@ WindowsFilmWriter::~WindowsFilmWriter() = default;
 
 void WindowsFilmWriter::_bind_methods() {
 	ClassDB::bind_static_method("WindowsFilmWriter", D_METHOD("is_available"), &WindowsFilmWriter::is_available);
-	ClassDB::bind_method(D_METHOD("open", "path", "width", "height", "fps", "sound_rate", "video_bits_per_sec"), &WindowsFilmWriter::open);
+	ClassDB::bind_method(D_METHOD("open", "path", "width", "height", "fps", "sound_rate", "video_bits_per_sec", "video_quality"), &WindowsFilmWriter::open);
 	ClassDB::bind_method(D_METHOD("add_frame", "i420"), &WindowsFilmWriter::add_frame);
 	ClassDB::bind_method(D_METHOD("add_sound", "samples"), &WindowsFilmWriter::add_sound);
 	ClassDB::bind_method(D_METHOD("close"), &WindowsFilmWriter::close);

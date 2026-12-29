@@ -7,6 +7,8 @@ extends SideDress
 ## before it passes the upper arm.
 const _FORE_BEHIND: float = -4.0
 const _FORE_AHEAD: float = 3.0
+## How much of the near sleeve has no line, from the shoulder down.
+const _BARE_LENGTH: float = 8.5
 
 
 func _paint_side() -> void:
@@ -61,14 +63,17 @@ func _paint_sword_arm() -> void:
 
 
 func _paint_near_arm(torso: PackedVector2Array) -> void:
+	var is_blended := _s.is_side and not _s.is_plain
+	if is_blended:
+		_shade_shoulder(torso)
 	SideProps.paint_middle(_brush, _s)
 	_paint_sword()
 	if SideGrip.holds(_s, _s.far):
 		SideGrip.paint_fist(_brush, _s, _s.far)
 	if _s.v[SidePose.BOW] > 0.0:
 		SideGearPainter.paint_string(_brush, _s)
-	if _s.is_side and not _s.is_plain:
-		_blend_shoulder(torso)
+	if is_blended:
+		_bare_shoulder(torso)
 	SideArmPainter.paint(_brush, _s, _s.near, false)
 	_brush.bare_areas.clear()
 	_paint_hand(_s.near)
@@ -82,11 +87,9 @@ func _paint_hand(side: int) -> void:
 		SideArmPainter.paint_fist(_brush, _s, side, false)
 
 
-# The shoulder is one with the body: a soft shade in place of ink, and the
-# sleeve's line grows from nothing at the armpit.
-func _blend_shoulder(torso: PackedVector2Array) -> void:
-	const BARE_LENGTH: float = 8.5
-	const GROWTH: float = 5.0
+# The shoulder is one with the body: a soft shade in place of ink. It is on
+# the coat, so whatever is held before the chest covers it.
+func _shade_shoulder(torso: PackedVector2Array) -> void:
 	var shoulder := _s.joint(SideRig.SH, _s.near)
 	var elbow := _s.joint(SideRig.EL, _s.near)
 	var place := Transform2D((elbow - shoulder).angle(), shoulder)
@@ -94,11 +97,18 @@ func _blend_shoulder(torso: PackedVector2Array) -> void:
 	var arm := SideBrush.limb(shoulder, elbow, 3.0, 2.2)
 	_brush.canvas.push_clip(torso)
 	for pass_width: Vector2 in [Vector2(5.4, 0.45), Vector2(3.4, 1.0)]:
-		_brush.canvas.stroke_gradient(arm, true, pass_width.x, place * Vector2(-1.5, 0.0), place * Vector2(BARE_LENGTH + 5.0, 0.0), [0.0, 0.55, 1.0], [Color(dark, 0.0), Color(dark, 0.95 * pass_width.y), Color(dark, 0.0)])
+		_brush.canvas.stroke_gradient(arm, true, pass_width.x, place * Vector2(-1.5, 0.0), place * Vector2(_BARE_LENGTH + 5.0, 0.0), [0.0, 0.55, 1.0], [Color(dark, 0.0), Color(dark, 0.95 * pass_width.y), Color(dark, 0.0)])
 	_brush.canvas.pop_clip(1)
+
+
+# The sleeve's line grows from nothing at the armpit.
+func _bare_shoulder(torso: PackedVector2Array) -> void:
+	const GROWTH: float = 5.0
+	var shoulder := _s.joint(SideRig.SH, _s.near)
+	var place := Transform2D((_s.joint(SideRig.EL, _s.near) - shoulder).angle(), shoulder)
 	_brush.bare_areas = [torso, SideBrush.dot(_s.at[SideRig.NECK], 5.4)]
-	_brush.bare_from = place * Vector2(BARE_LENGTH - GROWTH, 0.0)
-	_brush.bare_to = place * Vector2(BARE_LENGTH, 0.0)
+	_brush.bare_from = place * Vector2(_BARE_LENGTH - GROWTH, 0.0)
+	_brush.bare_to = place * Vector2(_BARE_LENGTH, 0.0)
 
 
 func _paint_full() -> void:

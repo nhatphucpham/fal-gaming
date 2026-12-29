@@ -9,6 +9,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
+  and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
   a face and hair of their own that stay the same in any clothes: "mày kiếm"
   (sword-shaped brows, steel-blue eyes, tied black hair with one grey lock)
@@ -55,6 +57,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Exported films keep the same quality in busy scenes (fights, rain, fire) as in
+  still ones, and colours no longer sit half a pixel off their outlines.
+- Exported films move evenly: about once a second a character used to stand still
+  for one picture.
+- The glow round the sun and the moon is smooth, without rings.
+- Films made with `Tools/render_screenplay.py` have the right colours in players
+  that take every HD film to be BT.709.
 - Films: a character who vanishes ("biến mất", "tan biến", "dịch chuyển", "tan
   thành tro", "hóa tro") does so without a sound. The picture is the same.
 - Studio: after a change, or a jump to another moment, the picture is there
@@ -108,7 +117,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   sit, eat, read or make another gesture, and no longer turns sideways first.
   Fights, climbs and gestures made to somebody else still go sideways. On the
   page of characters more actions can be seen from the front.
-
+- Props seen from the front: a scroll or a bunch of moxa that is handed over
+  stands in the fist and no longer floats across the chest, the tray, the bowl
+  of rice and the book are held by real hands, a folded coat lies on the palms,
+  a vase no longer hides the chin and wide sleeves no longer hide what lies on
+  the arms. From above, the forearms are under what they carry.
 - Studio: in the panel on the right, the choice tapped is lit at once and a
   list closes once something is picked from it. Before, the old choice stayed
   lit as if the tap had done nothing.

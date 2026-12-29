@@ -14,6 +14,10 @@ extends RefCounted
 ## Steps a second: the most distinct frames redraws use.
 const STEPS_PER_SEC: float = 30.0
 
+## The picture being filmed, while a film moves its stage; -1 otherwise. Each
+## one is a step of its own, so nothing on it stays as in the one before.
+static var film_picture: int = -1
+
 static var _cached_frame: int = -1
 static var _cached_seconds: float = 0.0
 
@@ -36,4 +40,6 @@ static func current_step() -> int:
 
 ## The shared step at `seconds` of real time.
 static func step_at(seconds: float) -> int:
+	if film_picture >= 0:
+		return film_picture
 	return floori(seconds * STEPS_PER_SEC)
