@@ -20,11 +20,13 @@ const GHOST_LIFT: float = 26.0
 
 ## Tools of the tab, right of its title.
 var tools := StudioKit.make_row([])
+## A button with words above the shelves, for what the tab is also there for.
+var lead := StudioKit.make_rows()
 var script_panel := ScriptPanel.new()
 
 var _tab: StringName = &""
 ## What the shown shelves were made from.
-var _shown_cast: Array[String] = []
+var _shown_own: Array[String] = []
 var _film: Screenplay
 var _title := StudioKit.make_label("", &"TitleLabel")
 var _search := LineEdit.new()
@@ -55,6 +57,7 @@ func _init() -> void:
 	_search.custom_minimum_size.y = 52.0
 	_search.text_changed.connect(func(_text: String) -> void: _filter())
 	page.add_child(_search)
+	page.add_child(lead)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.scroll_deadzone = 12
@@ -84,11 +87,13 @@ func show_tab(tab: StringName, film: Screenplay) -> void:
 	script_panel.visible = tab == LibraryShelves.SCRIPT
 	_scroll.visible = not script_panel.visible
 	_search.visible = LibraryShelves.SEARCHED.has(tab)
-	if is_other:
+	var is_changed := _describe_own() != _shown_own
+	# A prop just brought is on the first shelf.
+	if is_other or is_changed and tab == LibraryShelves.PROPS:
 		_search.text = ""
 		_scroll.scroll_vertical = 0
 		_fill()
-	elif tab == LibraryShelves.PEOPLE and _describe_cast() != _shown_cast:
+	elif is_changed and tab == LibraryShelves.PEOPLE:
 		_fill()
 
 
@@ -104,8 +109,13 @@ func cancel() -> void:
 	_drop_ghost()
 
 
-func _describe_cast() -> Array[String]:
+# What the user can add to or change on the open tab.
+func _describe_own() -> Array[String]:
 	var described: Array[String] = []
+	if _tab == LibraryShelves.PROPS:
+		for pack: PropPack in PropPackShelf.list_packs():
+			described.append(pack.text)
+		return described
 	if _film != null:
 		for actor: ScreenplayActor in _film.cast.values():
 			described.append(ScreenplayWriter.write_actor(actor))
@@ -117,7 +127,7 @@ func _fill() -> void:
 	StudioKit.empty(_rows)
 	_cards.clear()
 	_sections.clear()
-	_shown_cast = _describe_cast()
+	_shown_own = _describe_own()
 	for shelf: LibraryShelves.Shelf in LibraryShelves.list(_tab, _film):
 		var heading := StudioKit.make_label(shelf.title)
 		heading.visible = shelf.title != ""

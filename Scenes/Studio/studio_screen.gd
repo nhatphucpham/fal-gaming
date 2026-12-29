@@ -630,9 +630,13 @@ func _open_import() -> void:
 	_lay_over(sheet)
 
 
-# The open film may use the prop that came or went.
+# The open film may use the prop that came or went. It is shown where it now
+# is, also when its file was dropped while another tab was open.
 func _on_props_changed() -> void:
-	_fill_library()
+	if size.x > size.y:
+		_open_tab(LibraryShelves.PROPS)
+	else:
+		_fill_library()
 	_open_source(source)
 
 
@@ -860,18 +864,23 @@ func _open_tab(tab: StringName) -> void:
 	_rail.tab = tab
 	_desk.is_library_open = tab != &""
 	StudioKit.empty(_library.tools)
+	StudioKit.empty(_library.lead)
 	var tools: Array[Array] = []
 	match tab:
 		LibraryShelves.PEOPLE:
 			tools = [[&"add_person", "STUDIO_NEW_CHARACTER", open_viewer]]
 		LibraryShelves.SCENES:
 			tools = [[&"add_scene", "STUDIO_ADD_SCENE", add_scene]]
-		LibraryShelves.EFFECTS when not OS.has_feature("web"):
-			tools = [[&"import", "STUDIO_PACKS", _packs.open_list]]
 		LibraryShelves.SCRIPT:
 			tools = [[&"edit", "STUDIO_WRITE_SCRIPT", edit], [&"import", "STUDIO_IMPORT", _open_import], [&"agent", "STUDIO_AGENT", _open_agent_export]]
 	for tool: Array in tools:
 		_library.tools.add_child(StudioKit.make_icon_button(tool[0], tool[1], tool[2], 52.0))
+	# A browser keeps no props from files.
+	if tab == LibraryShelves.PROPS and not OS.has_feature("web"):
+		var add_button := StudioKit.make_icon_text_button(&"add", "STUDIO_PACKS", _packs.open_list)
+		add_button.theme_type_variation = &"PrimaryButton"
+		_library.lead.add_child(add_button)
+	_library.lead.visible = _library.lead.get_child_count() > 0
 	_arrange()
 	_fill_library()
 
