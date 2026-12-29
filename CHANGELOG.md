@@ -61,6 +61,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films made with the app's window minimized no longer flash one wrong picture at
+  every camera cut, with people and props out of place.
+- Films: what a character changes from their back to their arms no longer flies
+  past them, who walks in has their prop from the first step on, and a lute on
+  the back leans away from the head instead of going through it. Who has turned
+  their back to us prays so, and takes things from an altar in front of them.
 - A woman's side lock hangs beside her face again instead of floating above her
   head.
 - The web page no longer goes back to an older version for a while when two

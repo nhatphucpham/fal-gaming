@@ -121,6 +121,9 @@ func _film_frame(size: Vector2i) -> bool:
 		await RenderingServer.frame_post_draw
 	else:
 		# Minimized: the app draws nothing by itself, the film goes on.
+		# What the step changed is painted anew only at the end of the app's
+		# frame: drawn sooner, a cut shows the old pictures from the new place.
+		await get_tree().process_frame
 		RenderingServer.force_draw(false)
 	if not _is_running:
 		return false

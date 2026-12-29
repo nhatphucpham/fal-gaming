@@ -140,6 +140,9 @@ belongs to, with a `delay` when it happens in the middle of a long line.
 - A new scene begins without props: put them again.
 - A prop given to someone who comes in goes `together` with their `act.enter`,
   after it.
+- To pray at an altar or take something from it, stand at its `x`, then
+  `act.turn_back`: they face the altar until they walk or `act.turn_front`.
+  Put a large thing from the back down before praying, or it hides them.
 - `{"camera": "shot.prop", "prop": "..."}` fills the frame with a prop. What
   lies flat on the ground, such as footprints, needs `angle.high` or
   `angle.top` to be seen well.
