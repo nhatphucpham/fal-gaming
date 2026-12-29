@@ -407,7 +407,7 @@ func _show_chosen() -> void:
 
 func _fill_inspector(cue: ScreenplayCue) -> void:
 	if _actor != "":
-		_inspector.show_actor(screenplay.cast[_actor], FilmAdder.find_action(stage.timeline, _actor, stage.time), stage.get_actor_x(_actor))
+		_inspector.show_actor(screenplay.cast[_actor], FilmAdder.find_action(stage.timeline, _actor, stage.time), stage.get_actor_x(_actor), stage.get_actor_turn(_actor))
 		return
 	if cue != null:
 		_inspector.show_step(source, cue.line_number - 1)
@@ -423,11 +423,14 @@ func _fill_inspector(cue: ScreenplayCue) -> void:
 
 func _list_actor_tools() -> Array[Array]:
 	var actor := screenplay.cast[_actor]
-	var can_turn := StudioChoices.find_phrase(StudioChoices.get_actions(ScreenplayVocabulary.load_default(), actor), &"act.turn_back") != ""
-	var tools: Array[Array] = [
-		[&"turn", "STUDIO_TURN", _turn_actor, can_turn], [&"talk", "STUDIO_ADD_LINE", _add_line, true], [&"person", "STUDIO_CHANGE_LOOK", func() -> void: open_viewer(_actor), true],
+	var tools: Array[Array] = [[&"turn", "STUDIO_FLIP", _flip_actor, StudioChoices.can_do(actor, &"act.turn_left")]]
+	if not _desk.is_inspector_open:
+		# It has every way to turn; the picture beside it is narrow.
+		tools.append([&"turn_round", "STUDIO_TURN", _turn_actor, StudioChoices.can_do(actor, &"act.turn_back")])
+	tools.append_array([
+		[&"talk", "STUDIO_ADD_LINE", _add_line, true], [&"person", "STUDIO_CHANGE_LOOK", func() -> void: open_viewer(_actor), true],
 		[&"remove", "STUDIO_REMOVE_FROM_SCENE", _remove_chosen, true],
-	]
+	])
 	return tools + _list_tune()
 
 
@@ -448,6 +451,16 @@ func _list_tune() -> Array[Array]:
 
 func _turn_actor() -> void:
 	_cut_for_actor(func(draft: ScreenplayDraft) -> int: return FilmAdder.turn_actor(draft, stage.timeline, _actor, stage.time))
+
+
+# To the other side of the picture.
+func _flip_actor() -> void:
+	_turn_actor_to(&"act.turn_left" if stage.get_actor_turn(_actor) == &"act.turn_right" else &"act.turn_right")
+
+
+func _turn_actor_to(turn_id: StringName) -> void:
+	if turn_id != stage.get_actor_turn(_actor):
+		_cut_for_actor(func(draft: ScreenplayDraft) -> int: return FilmAdder.turn_actor_to(draft, stage.timeline, _actor, turn_id, stage.time))
 
 
 func _set_action(action: ScreenplayCue) -> void:
@@ -842,6 +855,7 @@ func _connect_changing() -> void:
 	_inspector.close_pressed.connect(_toggle_inspector)
 	_inspector.line_written.connect(_write_line)
 	_inspector.action_picked.connect(_set_action)
+	_inspector.turn_picked.connect(_turn_actor_to)
 	_inspector.place_moved.connect(func(x: float) -> void:
 		stage.hold_actor(_actor, x)
 		_board.redraw_mark())

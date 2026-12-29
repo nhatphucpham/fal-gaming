@@ -5,8 +5,8 @@ extends RefCounted
 ## next, and a tally red for filming only. Tracks of the timeline have a
 ## colour each. Flat shapes, no outlines.
 ## Buttons: the default, `PrimaryButton`, `QuietButton` (no ground until
-## touched), `PlayButton`,
-## `ChipButton`, `ChosenChip`, `FieldButton` and `StepButton`;
+## touched), `PlayButton`, `ChipButton`, `ChosenChip`, `PartButton` and
+## `ChosenPart` (a few in one row), `FieldButton` and `StepButton`;
 ## labels: `TitleLabel`, `DimLabel`, `ProblemLabel`.
 
 const GROUND := Color("e8eff0")
@@ -61,6 +61,8 @@ static func create() -> Theme:
 	_add_button(&"ChipButton", RAISED, TEXT, 38, 24)
 	_add_button(&"ChosenChip", LAMP, ON_LAMP, 38, 24)
 	_theme.set_font(&"font", &"ChosenChip", BOLD)
+	_add_button(&"PartButton", RAISED, TEXT, RADIUS, 6)
+	_add_button(&"ChosenPart", LAMP, ON_LAMP, RADIUS, 6)
 	_add_switch()
 	_add_scroll_bars()
 	_add_text_box()

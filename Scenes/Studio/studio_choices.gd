@@ -10,7 +10,7 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 	],
 	"STUDIO_ACTIONS_MEET": [
 		&"act.look", &"act.bow", &"act.nod", &"act.shake_head", &"act.point", &"act.wave", &"act.thank", &"act.call", &"act.scold", &"act.beg", &"act.plead", &"act.tell",
-		&"act.turn_back", &"act.turn_front", &"act.face_us",
+		&"act.turn_left", &"act.turn_right", &"act.turn_back", &"act.turn_front", &"act.face_us",
 	],
 	"STUDIO_ACTIONS_FEEL": [
 		&"act.face", &"act.laugh", &"act.cry", &"act.cheer", &"act.clap", &"act.rage", &"act.tremble", &"act.think", &"act.shy", &"act.sulk", &"act.hungry", &"act.shiver", &"act.cough", &"act.back_ache",
@@ -71,7 +71,7 @@ static func get_actions(words: ScreenplayVocabulary, actor: ScreenplayActor) -> 
 	for title: String in ACTION_GROUPS:
 		var choices: Dictionary[String, Variant] = {}
 		for action_id: StringName in ACTION_GROUPS[title]:
-			if _can_do(actor, action_id):
+			if can_do(actor, action_id):
 				choices[words.actions.find_key(action_id)] = action_id
 		if not choices.is_empty():
 			groups.append(ChoiceSheet.Group.new(title, choices))
@@ -88,7 +88,8 @@ static func get_effects(words: ScreenplayVocabulary) -> Array[ChoiceSheet.Group]
 	return groups
 
 
-static func _can_do(actor: ScreenplayActor, action_id: StringName) -> bool:
+## Whether `actor` can be told to do it; null is nobody in particular.
+static func can_do(actor: ScreenplayActor, action_id: StringName) -> bool:
 	if actor == null:
 		return true
 	if actor.body_id == &"body.child" and ScreenplayParser.VIOLENT_ACTIONS.has(action_id):
