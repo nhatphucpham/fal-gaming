@@ -14,7 +14,6 @@ const SHORT_SIDES: Dictionary[int, String] = {2160: "STUDIO_EXPORT_4K", 1440: "S
 const MAX_WEB_SIDE: int = 1080
 ## Before this much is filmed, the time left is anyone's guess.
 const FIRST_GUESS_SHARE: float = 0.04
-const BAR_HEIGHT: float = 18.0
 
 var film: FilmExport
 var short_side: int = DEFAULT_SHORT_SIDE
@@ -110,13 +109,7 @@ func _show_filming() -> void:
 	_status = StudioKit.make_label(tr("STUDIO_LOADING"), &"Label", true)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.add_child(_status)
-	_bar = ProgressBar.new()
-	_bar.max_value = 1.0
-	_bar.step = 0.001
-	_bar.show_percentage = false
-	_bar.custom_minimum_size.y = BAR_HEIGHT
-	_bar.add_theme_stylebox_override(&"background", StudioTheme.make_box(StudioTheme.PANEL, 9))
-	_bar.add_theme_stylebox_override(&"fill", StudioTheme.make_box(StudioTheme.TALLY, 9))
+	_bar = StudioKit.make_bar(StudioTheme.TALLY)
 	foot.add_child(_bar)
 	foot.add_child(StudioKit.make_button("STUDIO_EXPORT_CANCEL", _give_up))
 
