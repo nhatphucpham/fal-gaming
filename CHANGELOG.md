@@ -162,6 +162,7 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 - Films: a spear, cane or staff on the ground beside someone who lies down is seen
   in its whole length from the front and from behind.
+- Films: who lies down with a shield no longer puts the arm and the weapon into the ground.
 - Films: the body of a stout man no longer splits when he lies on the ground, and
   his belly is pressed flat when he lies on it.
 - Films: close-ups of someone who lies on the ground show their head, no longer the

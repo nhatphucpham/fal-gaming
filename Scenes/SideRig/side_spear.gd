@@ -106,6 +106,8 @@ static func hold(pose: SidePose, trunk: SideRig.Trunk, body: SideBody) -> float:
 ## goes into the ground: the shaft slides up through the hand.
 static func place(frame: SideFrame) -> void:
 	const NEARER: float = 8.0
+	const LAID_NEARER: float = 11.0
+	const LEVEL := Vector2(0.94, 0.97)
 	var v := frame.pose.v
 	if v[SidePose.LOOSE] > 0.0:
 		_stand_alone(frame)
@@ -123,6 +125,8 @@ static func place(frame: SideFrame) -> void:
 	var hand_y := frame.at[SideRig.HA].y
 	# Half turned, beside a shield it stands nearer to us than the feet.
 	var ground := NEARER * absf(2.0 * frame.sine * frame.cosine) if v[SidePose.SHIELD] > 0.0 else 0.0
+	# Laid down in the hand it is on the ground before its owner.
+	ground = maxf(ground, LAID_NEARER * smoothstep(LEVEL.x, LEVEL.y, absf(sin(deg_to_rad(v[SidePose.SA])))))
 	if butt.y > ground and hand_y < 0.0:
 		held *= (hand_y - ground) / (hand_y - butt.y)
 	frame.at[SideRig.BUTT] = at.call(-held) + open

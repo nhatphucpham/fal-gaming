@@ -107,6 +107,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	if is_kneeling and not is_slung:
 		return SideShieldClips.CLIPS[&"clip.shield_spear_kneel" if _has_spear else &"clip.shield_kneel"]
 	var is_low := false
+	var starts_low := _GROUND_CLIPS.has(clip_id) and _is_on_ground(first)
 	for key: Array in out:
 		var was_low := is_low
 		is_low = is_low or _GROUND_CLIPS.has(clip_id) and _is_on_ground(key[2])
@@ -126,11 +127,14 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 	if is_rest:
 		first.merge({"aB": [-3, 6], "oB": 2, "qB": 5, "openB": 0.6}, true)
 	first["slung"] = 1 if is_slung else 0
-	if not is_slung:
+	if not is_slung and not starts_low:
 		first.merge(_CARRIED, true)
-	first.merge(_get_held(clip_id), true)
+	# On the ground already the arms lie as the clip says.
+	if not starts_low:
+		first.merge(_get_held(clip_id), true)
 	if not _has_spear:
-		_set_option(out[0], "blade", _KNEELING_BLADE if is_kneeling else _REST_BLADE)
+		if not starts_low:
+			_set_option(out[0], "blade", _KNEELING_BLADE if is_kneeling else _REST_BLADE)
 		return out
 	return SideFrailClips.drop_shaft(clip_id, out, keys, SideRestClips.LAID_BACK)
 

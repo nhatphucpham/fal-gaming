@@ -15,6 +15,8 @@ const _FEW_WEAPONS: Array[SideLook.Weapon] = [SideLook.Weapon.NONE, SideLook.Wea
 const LOWEST_HIP: float = 12.0
 ## The ends of a shaft on the ground are this near to it.
 const ON_GROUND: float = 7.0
+## No elbow or hand goes further than this into it.
+const IN_GROUND: float = 8.0
 
 var _failures: int = 0
 
@@ -80,6 +82,8 @@ func _test_down(look: SideLook, action_id: StringName, posture: SideMotion.Postu
 		_check(v[SidePose.LOOSE] > 0.0, "%s still holds the shaft" % who)
 		for end: int in [SideRig.BUTT, SideRig.TIP]:
 			_check(absf(motion.frame.at[end].y) < ON_GROUND, "%s: an end of the shaft is %.1f off the ground" % [who, -motion.frame.at[end].y])
+	for joint: int in [SideRig.EL, SideRig.WR, SideRig.EL_B, SideRig.WR_B]:
+		_check(motion.frame.at[joint].y < IN_GROUND, "%s: an arm is %.1f in the ground" % [who, motion.frame.at[joint].y])
 	var chest := v[SidePose.BD]
 	var most := 0.0
 	for _step: int in int(BREATH_SEC / SideMotion.STEP_SEC):
