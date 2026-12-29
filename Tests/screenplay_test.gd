@@ -478,10 +478,24 @@ func _test_shelf() -> void:
 	ScreenplayShelf.user_dir = usual
 
 
+# In every shape of the frame the speaker's name is right above the words.
+func _test_name_place() -> void:
+	for shape: Vector2 in [Vector2(1280, 720), Vector2(720, 1280), Vector2(720, 720)]:
+		var captions := StageCaptions.new()
+		root.add_child(captions)
+		captions.size = shape
+		captions.show_line("Đứng lại!", "Lan", Color.WHITE, 1.0)
+		var gap := captions._text.position.y - captions._name.position.y - captions._name.size.y
+		var type_size := captions._text.get_theme_font_size(&"font_size")
+		_check(absf(gap) < type_size * 0.3 and captions._text.vertical_alignment == VERTICAL_ALIGNMENT_TOP, "the name is close to the words at %s: %.1f" % [shape, gap])
+		captions.free()
+
+
 # Plays every action and effect once, stepping by hand.
 func _test_performance() -> void:
 	var pieces := StageCaptions.split_pieces("Có những cánh cổng mở ra không phải vì phản bội, mà vì không còn cách nào khác.")
 	_check(pieces == PackedStringArray(["Có những cánh cổng mở ra", "không phải vì phản bội,", "mà vì không còn cách nào khác."]), "captions break where a reader would: %s" % [pieces])
+	_test_name_place()
 	var lines := BEASTS + CAST
 	var words := ScreenplayVocabulary.load_default()
 	var seen: Dictionary[StringName, bool] = {}

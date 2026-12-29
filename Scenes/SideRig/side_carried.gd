@@ -203,6 +203,9 @@ func get_place(frame: SideFrame, project: Callable) -> Transform2D:
 	const BEFORE_BELLY: float = 15.0
 	const BEHIND_BACK: float = 13.0
 	const BACK_TURN: float = 14.0
+	const BACK_LEAN: float = 16.0
+	const BACK_NARROW: float = 0.7
+	const HALF_TURNED: float = 0.72
 	if frame.held != null:
 		return frame.held.get_place(project)
 	var trunk := frame.trunk
@@ -216,7 +219,10 @@ func get_place(frame: SideFrame, project: Callable) -> Transform2D:
 			turn += trunk.lean * 0.6
 		PropCatalog.BACK:
 			at = project.call(middle - ahead * BEHIND_BACK, 0.0)
-			turn = BACK_TURN + trunk.lean
+			# From the side it leans away from the head and shows its narrow side.
+			turn = lerpf(-BACK_LEAN, BACK_TURN, smoothstep(HALF_TURNED, 1.0, absf(frame.sine))) + trunk.lean
+			var narrow := lerpf(BACK_NARROW, 1.0, absf(frame.sine))
+			return Transform2D(deg_to_rad(turn) + frame.rotation, at).scaled_local(Vector2(narrow, 1.0)).translated_local(-row.grip)
 		_:
 			at = frame.at[SideRig.HA + side] if project == frame.project else project.call(frame.local[SideRig.HA + side], frame.aside[SideRig.HA + side])
 	return Transform2D(deg_to_rad(turn) + frame.rotation, at).translated_local(-row.grip)

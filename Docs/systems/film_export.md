@@ -52,6 +52,8 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
   holds the screen awake where the browser lets it.
 - On Windows the film is `<name>.part.mp4` until it is done; cancelling
   removes it. Vsync is off meanwhile, and a minimized app goes on filming.
+  There it waits for the repaint before each picture; drawn sooner, a cut shows
+  the old pictures from the new place.
 
 ## Public API
 

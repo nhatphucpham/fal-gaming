@@ -598,14 +598,14 @@ func _get_cues_of_scene(heading: ScreenplayCue) -> Array[ScreenplayCue]:
 
 
 # Asked for before anything has happened in its scene: people are there
-# already when it opens.
+# already when it opens. Not a prop for somebody who only comes in then.
 func _is_opening(cue: ScreenplayCue) -> bool:
-	var index := _play.cues.find(cue)
-	for before: ScreenplayCue in _play.cues.slice(0, index + 1):
-		if before.kind == ScreenplayCue.SCENE and cue.start - before.get_end() > 0.01:
-			continue
+	for index: int in range(_play.cues.find(cue), -1, -1):
+		var before := _play.cues[index]
 		if before.kind == ScreenplayCue.SCENE:
-			return true
+			return cue.start - before.get_end() <= 0.01
+		if cue.kind == ScreenplayCue.PROP and cue.target != "" and before.kind == ScreenplayCue.ACT and before.actor == cue.target and before.id != &"act.stand":
+			return false
 	return false
 
 

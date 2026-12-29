@@ -214,6 +214,10 @@ func is_facing() -> bool:
 	return absf(_pose.v[SidePose.AIM]) > 45.0
 
 
+func is_turned_away() -> bool:
+	return _pose.v[SidePose.AIM] + view_aim < -45.0
+
+
 func is_sword_out() -> bool:
 	return weapon.is_worn and _pose.v[SidePose.SHEATHED] <= 0.0 or (_put_away != null and _put_away_frame < _put_away.total_frames - 1.0)
 

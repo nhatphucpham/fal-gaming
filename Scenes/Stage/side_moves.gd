@@ -108,6 +108,7 @@ const FACING_CLIPS: Array[StringName] = [
 	&"clip.stand_facing", &"clip.shy", &"clip.nod", &"clip.shake_head", &"clip.bow", &"clip.scholar_bow", &"clip.look",
 	&"clip.turn_back", &"clip.turn_us", &"clip.turn_side", &"clip.shield_guard", &"clip.shield_spear_guard",
 	&"clip.child_stand_facing", &"clip.child_bow", &"clip.child_wave", &"clip.child_spin",
+	&"clip.pray",
 ]
 
 

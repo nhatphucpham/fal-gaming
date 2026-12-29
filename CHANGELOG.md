@@ -41,6 +41,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films: subtitles are about a fifth smaller, and the speaker's name is right
+  above the words.
 - People, animals and props are drawn with very fine outlines, a quarter as
   thick as before, close up as well as from afar. Shoulders, sleeves and round
   things are smoother in close-ups, the hems of old people's sleeves lie on the
@@ -69,6 +71,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films made with the app's window minimized no longer flash one wrong picture at
+  every camera cut, with people and props out of place.
+- Films: what a character changes from their back to their arms no longer flies
+  past them, who walks in has their prop from the first step on, and a lute on
+  the back leans away from the head instead of going through it. Who has turned
+  their back to us prays so, and takes things from an altar in front of them.
 - A woman's side lock hangs beside her face again instead of floating above her
   head.
 - The web page no longer goes back to an older version for a while when two
