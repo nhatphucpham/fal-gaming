@@ -31,7 +31,7 @@ class Eye:
 
 
 ## Hip height, of a pose as clips count it, below which one is down.
-const _LOW: float = 37.0
+const LOW: float = 37.0
 
 static var _eye := Eye.new()
 
@@ -43,7 +43,7 @@ var _above: AboveSubject
 
 ## Null for all who stand, walk or leap, and for every other view.
 static func of(brush: SideBrush, s: SideSubject) -> SideLap:
-	if not s.is_full or not s.is_front or s.v[SidePose.HY] > _LOW or s.v[SidePose.ASTRIDE] > 0.0:
+	if not s.is_full or not s.is_front or s.v[SidePose.HY] > LOW or s.v[SidePose.ASTRIDE] > 0.0:
 		return null
 	return SideLap.new(brush, s)
 

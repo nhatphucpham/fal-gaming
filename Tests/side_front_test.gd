@@ -1,8 +1,9 @@
 extends SceneTree
 ## Actions of the side-view rig filmed from the front: for every body, hands
-## come to the face and to each other, heads stay above the ground, who falls
-## lies across the picture, and a drawn sword and a bow are painted. Who has
-## turned to us stays so for a gesture, not for a fight.
+## come to the face and to each other, heads stay above the ground, who lies or
+## folds up is looked down on until the body shows behind the head, and a drawn
+## sword and a bow are painted. Who has turned to us stays so for a gesture,
+## not for a fight.
 ## Run: godot --headless --path . --script res://Tests/side_front_test.gd
 
 const FRONT_DEG: float = 90.0
@@ -15,7 +16,7 @@ const DRESSES: Dictionary[SideBodies.Kind, SideLook.Outfit] = {
 	SideBodies.Kind.WOMAN: SideLook.Outfit.ROBE, SideBodies.Kind.FIGHTER: SideLook.Outfit.BARE_CHEST, SideBodies.Kind.SCHOLAR: SideLook.Outfit.GOWN,
 	SideBodies.Kind.STOUT: SideLook.Outfit.APRON, SideBodies.Kind.PAUPER: SideLook.Outfit.RAGS, SideBodies.Kind.OLD_MAN: SideLook.Outfit.ELDER_COAT,
 }
-const LYING: Array[StringName] = [&"act.fall", &"act.faint"]
+const LYING: Array[StringName] = [&"act.lie", &"act.fall", &"act.faint"]
 
 var _failures: int = 0
 
@@ -73,7 +74,6 @@ func _test_hands(body_kind: SideBodies.Kind) -> void:
 
 
 func _test_low(body_kind: SideBodies.Kind) -> void:
-	const LONGER: float = 1.5
 	var who: String = SideBodies.Kind.find_key(body_kind)
 	for action_id: StringName in LOW:
 		for share: float in [0.5, 1.0]:
@@ -83,23 +83,40 @@ func _test_low(body_kind: SideBodies.Kind) -> void:
 			var painter := SidePainter.new()
 			painter.paint(motion.frame, motion.strands.points, look, SideFace.new())
 			_check(painter.canvas.get_triangle_count() > 0, "%s in %s is not painted" % [who, action_id])
-	_test_folded(body_kind)
-	if SideBodies.get_body(body_kind).is_harmless:
-		return
-	for action_id: StringName in LYING:
-		var at := _play(_make_look(body_kind), action_id, 1.0).frame.at
-		var along := (at[SideRig.CROWN] - at[SideRig.AN]).abs()
-		_check(along.x > along.y * LONGER, "%s in %s lies end on: %s" % [who, action_id, along])
+	_test_end_on(body_kind)
 
 
-# Bowed down to the ground, the hips show beside the head, not behind it.
-func _test_folded(body_kind: SideBodies.Kind) -> void:
-	const BESIDE: float = 9.0
-	for view_aim: float in [FRONT_DEG, -FRONT_DEG]:
-		var motion := _play(_make_look(body_kind), &"act.plead", 0.62, view_aim)
-		var at := motion.frame.at
-		var apart := at[SideRig.CROWN].x - at[SideRig.PELVIS].x
-		_check(apart > BESIDE, "%s begs end on, seen from %.0f: hips %.1f from the head" % [SideBodies.Kind.find_key(body_kind), view_aim, apart])
+# Level with the ground there would be nothing but a head or two soles: head,
+# hips and feet have to be apart in the picture, and all of it near its place.
+func _test_end_on(body_kind: SideBodies.Kind) -> void:
+	const APART: float = 7.0
+	const BELOW: float = 14.0
+	var who: String = SideBodies.Kind.find_key(body_kind)
+	var is_harmless := SideBodies.get_body(body_kind).is_harmless
+	for action_id: StringName in [&"act.plead"] + (LYING.slice(0, 1) if is_harmless else LYING):
+		for view_aim: float in [FRONT_DEG, -FRONT_DEG]:
+			var figure := _play_figure(_make_look(body_kind), action_id, 0.62 if action_id == &"act.plead" else 1.0, view_aim)
+			_check(figure.is_seen_from_above(), "%s in %s is seen level with the ground from %.0f" % [who, action_id, view_aim])
+			var local := figure.motion.frame.local
+			var head := figure.see(local[SideRig.CROWN])
+			var hips := figure.see(local[SideRig.PELVIS])
+			_check(absf(head.y - hips.y) > APART, "%s in %s from %.0f: hips %.1f from the head" % [who, action_id, view_aim, head.y - hips.y])
+			_check(maxf(head.y, figure.see(local[SideRig.SOLE]).y) < BELOW, "%s in %s from %.0f sinks into the ground" % [who, action_id, view_aim])
+			figure.free()
+	var aside := _play_figure(_make_look(body_kind), &"act.plead", 0.62, 0.0)
+	_check(not aside.is_seen_from_above(), "%s begging is looked down on from the side" % who)
+	aside.free()
+
+
+static func _play_figure(look: SideLook, action_id: StringName, share: float, view_aim: float) -> SideFigure:
+	var figure := SideFigure.new(look)
+	var motion := figure.motion
+	motion.view_aim = view_aim
+	var clip_id := SideMoves.find(action_id, motion.weapon, motion.body).clip_id
+	motion.play(clip_id)
+	for _step: int in int(SideClips.get_frames(clip_id) / SideMotion.CLIP_FPS / SideMotion.STEP_SEC * share):
+		motion.step(SideMotion.STEP_SEC)
+	return figure
 
 
 # The approved drawings from the side know nothing of the front's rules.

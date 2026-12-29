@@ -182,6 +182,11 @@ const _LOW: Dictionary[SideMotion.Posture, Dictionary] = {
 		"pose": SideClimbClips.PERCHED, "own": [&"clip.climb_on", &"clip.perched"], "gestures": PERCHED, "rest": &"clip.perched", "up": &"clip.climb_off",
 		"instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl", &"clip.sit": &"clip.perched", &"clip.child_wave": &"clip.perched_wave"},
 	},
+	# For a gesture it sits up on the ground.
+	SideMotion.Posture.LYING: {
+		"pose": {"y": 0, "hy": 6, "hx": -9, "fx": 36, "fy": 2, "fa": -50, "gx": 37, "gy": 2, "ga": -50},
+		"own": [&"clip.lie", &"clip.lying"], "gestures": SEATED, "rest": &"clip.lying", "up": &"clip.rise", "instead": {&"clip.eat": &"clip.eat_bowl", &"clip.dine": &"clip.eat_bowl"},
+	},
 }
 
 

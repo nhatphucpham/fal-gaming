@@ -17,7 +17,7 @@ const HAND_ARM := Vector2(12.0, 74.0)
 const HUG_ARMS: Array[Vector2] = [Vector2(-6.0, 88.0), Vector2(24.0, 104.0)]
 ## Clips in which somebody goes down: what is in their hands falls to the
 ## ground once they do, and is picked up after it.
-const LET_GO: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back", &"clip.collapse", &"clip.child_trip"]
+const LET_GO: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.knocked_back", &"clip.collapse", &"clip.child_trip", &"clip.lie", &"clip.lying"]
 ## Clips that need no hand: whoever has a thing in their hands holds on to it.
 const HOLD_ON: Array[StringName] = [
 	&"clip.nod", &"clip.look", &"clip.shake_head", &"clip.turn_us", &"clip.turn_side", &"clip.turn_back",

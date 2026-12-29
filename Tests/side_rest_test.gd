@@ -8,10 +8,11 @@ extends SceneTree
 const READS: Array[StringName] = [&"act.read", &"act.read_letter"]
 const LOW: Dictionary[StringName, SideMotion.Posture] = {
 	&"act.kneel": SideMotion.Posture.KNEELING, &"act.kneel_both": SideMotion.Posture.ON_KNEES,
-	&"act.sit": SideMotion.Posture.SEATED, &"act.sit_table": SideMotion.Posture.AT_TABLE,
+	&"act.sit": SideMotion.Posture.SEATED, &"act.sit_table": SideMotion.Posture.AT_TABLE, &"act.lie": SideMotion.Posture.LYING,
 }
 const WORDS: Dictionary[String, StringName] = {
 	"quỳ": &"act.kneel_both", "quỳ gối": &"act.kneel_both", "quỳ một gối": &"act.kneel", "ngồi": &"act.sit", "ngồi vào bàn": &"act.sit_table",
+	"nằm": &"act.lie", "nằm ngửa": &"act.lie", "nằm ngửa ra": &"act.lie",
 	"đọc sách": &"act.read", "đọc giấy": &"act.read_letter", "đọc thư": &"act.read_letter", "ăn": &"act.eat", "ăn cơm": &"act.dine",
 }
 

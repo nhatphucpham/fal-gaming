@@ -29,7 +29,7 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.bash": &"", &"act.stab": &"", &"act.parry": &"", &"act.brace": &"",
 	&"act.palm": &"clip.palm", &"act.chant": &"clip.chant",
 	&"act.shoot": &"clip.shoot", &"act.roll": &"clip.roll",
-	&"act.hit": &"clip.hit", &"act.fall": &"clip.fall", &"act.rise": &"clip.rise", &"act.kneel": &"clip.kneel", &"act.kneel_both": &"clip.kneel_both", &"act.gather": &"clip.gather",
+	&"act.hit": &"clip.hit", &"act.fall": &"clip.fall", &"act.rise": &"clip.rise", &"act.kneel": &"clip.kneel", &"act.kneel_both": &"clip.kneel_both", &"act.lie": &"clip.lie", &"act.gather": &"clip.gather",
 	&"act.bow": &"clip.bow", &"act.nod": &"clip.nod", &"act.shake_head": &"clip.shake_head", &"act.point": &"clip.point",
 	&"act.cheer": &"clip.cheer", &"act.laugh": &"clip.laugh", &"act.cry": &"clip.cry",
 	&"act.rage": &"clip.rage", &"act.tremble": &"clip.tremble", &"act.think": &"clip.think", &"act.jump": &"clip.jump",
@@ -102,7 +102,7 @@ const LASTING: Array[StringName] = [&"clip.read", &"clip.read_letter", &"clip.fa
 const LASTING_LOW: Array[StringName] = [&"clip.read", &"clip.child_read", &"clip.read_letter", &"clip.dine", &"clip.eat_table", &"clip.eat_bowl", &"clip.table_drink"]
 ## How long some clips' last pose is held before the next cue.
 const HOLD_SEC: Dictionary[StringName, float] = {
-	&"clip.fall": 0.6, &"clip.faint": 0.4, &"clip.kneel": 0.5, &"clip.kneel_both": 0.4, &"clip.sit_table": 0.3, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3, &"clip.sit": 0.3, &"clip.knocked_back": 0.4,
+	&"clip.fall": 0.6, &"clip.faint": 0.4, &"clip.kneel": 0.5, &"clip.kneel_both": 0.4, &"clip.sit_table": 0.3, &"clip.lie": 0.4, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3, &"clip.sit": 0.3, &"clip.knocked_back": 0.4,
 }
 ## Clips that look right turned to us or from us; others turn sideways first,
 ## see `keeps_facing`.
@@ -117,7 +117,7 @@ const FACING_CLIPS: Array[StringName] = [
 const TO_US_CLIPS: Array[StringName] = [
 	&"clip.cheer", &"clip.laugh", &"clip.cry", &"clip.rage", &"clip.tremble", &"clip.cower", &"clip.think", &"clip.jump", &"clip.kneel", &"clip.kneel_both", &"clip.rise", &"clip.point", &"clip.call", &"clip.scold",
 	&"clip.fall", &"clip.faint", &"clip.wounded", &"clip.collapse", &"clip.huddle", &"clip.plead", &"clip.wail", &"clip.thank", &"clip.beg", &"clip.hungry", &"clip.cough", &"clip.shiver", &"clip.shock", &"clip.gasp", &"clip.grieve", &"clip.clutch_head",
-	&"clip.sit", &"clip.seated", &"clip.get_up", &"clip.sit_table", &"clip.at_table", &"clip.leave_table", &"clip.eat", &"clip.eat_bowl", &"clip.eat_table", &"clip.dine", &"clip.table_drink", &"clip.drink",
+	&"clip.lie", &"clip.lying", &"clip.sit", &"clip.seated", &"clip.get_up", &"clip.sit_table", &"clip.at_table", &"clip.leave_table", &"clip.eat", &"clip.eat_bowl", &"clip.eat_table", &"clip.dine", &"clip.table_drink", &"clip.drink",
 	&"clip.tell", &"clip.chew", &"clip.thread", &"clip.stroke_beard", &"clip.pound_back", &"clip.sweep", &"clip.read", &"clip.read_letter", &"clip.write", &"clip.recite",
 	&"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think", &"clip.scholar_rage", &"clip.elder_laugh", &"clip.elder_cry", &"clip.elder_cough", &"clip.elder_drink",
 	&"clip.stout_laugh", &"clip.stout_rage", &"clip.stout_cheer", &"clip.child_clap", &"clip.child_cheer", &"clip.child_laugh", &"clip.child_cry", &"clip.child_hop", &"clip.child_jump", &"clip.child_sulk",
