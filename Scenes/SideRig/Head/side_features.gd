@@ -275,7 +275,7 @@ func _paint_liner(place: Transform2D, lid: PackedVector2Array, is_side: bool) ->
 
 func _paint_iris(place: Transform2D, at: Vector2, size: Vector2, color: Color) -> void:
 	if visage == null or not visage.has_deep_iris:
-		_brush.fill(place * SideBrush.ellipse(at, size, 0.0, 22), color)
+		_brush.fill(place * SideBrush.ellipse(at, size), color)
 		return
 	_brush.fill(place * SideBrush.ellipse(at, size * 1.08, 0.0, 22), color.lerp(_INK, 0.6))
 	_brush.fill(place * SideBrush.ellipse(at, size * 0.9, 0.0, 22), color)
