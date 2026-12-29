@@ -1776,6 +1776,9 @@ voices = Dictionary[String, StringName]({
 "Kim Thanh": &"gender.female",
 "Bé Gái": &"gender.female",
 "Bà Cụ": &"gender.female",
+"Thảo Vy-emotions": &"gender.female",
+"Thu Hà-emotions": &"gender.female",
+"Bà Thơm-emotions": &"gender.female",
 "Hải Đăng": &"gender.male",
 "Thiện Minh": &"gender.male",
 "Thái Sơn": &"gender.male",
@@ -1788,7 +1791,9 @@ voices = Dictionary[String, StringName]({
 "Minh Triết": &"gender.male",
 "Đức Trí": &"gender.male",
 "Quốc Tuấn": &"gender.male",
-"Ông Cụ": &"gender.male"
+"Ông Cụ": &"gender.male",
+"Gia Huy-emotions": &"gender.male",
+"Ông Tư-emotions": &"gender.male"
 })
 intros = Dictionary[String, StringName]({
 "người nhà thứ mười chương 1": &"intro.tenth_house_1",

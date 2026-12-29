@@ -144,8 +144,9 @@ hides the sample of the same name.
 - A new action also goes into a group of `StudioChoices.ACTION_GROUPS`, an
   effect into one of `EFFECT_GROUPS`, so that the form offers it (`Tests/screenplay_draft_test.gd` fails until it does).
 - A command: an id in `commands` and a handler in `ScreenplayParser._commands`.
-- A voice of the service: its name in `voices`. Any other name may be written by
-  hand.
+- A voice of the service: its name in `voices`, exactly as `GET /v1/voices`
+  gives it, ending included (`Thảo Vy-emotions`): the service refuses a line in
+  a voice it does not know. Any other name may be written by hand.
 - Baked voices of a sample (needed on the web, which cannot reach the
   service): copy the line's file from `user://voice_cache/` to
   `Assets/Voice/` and import it with `compress/mode=0`, so that the mouth

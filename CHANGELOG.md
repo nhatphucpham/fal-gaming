@@ -9,6 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Five voices to choose from: "Thảo Vy-emotions" (a woman of 25, southern),
+  "Thu Hà-emotions" (a woman of 48, northern), "Bà Thơm-emotions" (an old woman,
+  northern), "Gia Huy-emotions" (a man of 32, northern) and "Ông Tư-emotions"
+  (an old man, southern).
 - "Xuất phim" can make films in 4K and 2K, drawn as finely as the smaller ones,
   and at 60 frames a second, for smoother fights. On a computer only.
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
