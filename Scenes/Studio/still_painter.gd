@@ -206,7 +206,7 @@ func _find_moment(moment: Moment) -> float:
 			_alone = cue.actor if cue.kind == ScreenplayCue.ACT and cue.target == "" else ""
 			found = cue.start + (cue.impacts[0] if not cue.impacts.is_empty() else cue.seconds * 0.5)
 			if cue.kind == ScreenplayCue.CAMERA:
-				found = minf(cue.start + SHOT_SEC, _stage.timeline.total_seconds)
+				found = minf(cue.start + SHOT_SEC, _stage.timeline.story_end)
 	return found
 
 

@@ -65,6 +65,9 @@ const COMBINING_MARKS: Array[int] = [0x300, 0x301, 0x303, 0x309, 0x323, 0x302, 0
 @export var ratios: Dictionary[String, StringName] = {}
 ## How fast a film is acted.
 @export var paces: Dictionary[String, StringName] = {}
+## Finished videos a film may begin and end with.
+@export var intros: Dictionary[String, StringName] = {}
+@export var outros: Dictionary[String, StringName] = {}
 ## How loud a sound or music is.
 @export var levels: Dictionary[String, StringName] = {}
 ## How the film goes over to a new scene.

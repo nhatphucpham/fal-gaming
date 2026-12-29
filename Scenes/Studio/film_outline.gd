@@ -31,7 +31,7 @@ func _init(plan: StageTimeline) -> void:
 		else:
 			scene.name = TranslationServer.translate(&"STUDIO_BEFORE_SCENES")
 		scenes.append(scene)
-	_close_last(plan.total_seconds)
+	_close_last(plan.story_end)
 
 
 ## Which scene plays at `time`; -1 in an empty film.

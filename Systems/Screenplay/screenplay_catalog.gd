@@ -22,7 +22,7 @@ const USES: Dictionary[String, String] = {
 	"crowds": "steps[].people, with a crowd; any word of beasts too", "crowd_moves": "steps[].crowd",
 	"props": "steps[].prop, a thing put on the stage or carried; steps[].on, what it is put on; steps[].prop of a camera step with \"shot.prop\"",
 	"prop_ways": "steps[].way of a prop step; none: the prop is put there, or moves there if it is on the stage; way.use and way.rest need a target", "prop_holds": "steps[].hold of a prop step with a target",
-	"skills": "steps[].skill, with act \"act.skill\" or \"act.chant\"", "elements": "steps[].element, what the force of act \"act.palm\" or \"act.chant\" is made of; not together with a skill", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "levels": "steps[].level",
+	"skills": "steps[].skill, with act \"act.skill\" or \"act.chant\"", "elements": "steps[].element, what the force of act \"act.palm\" or \"act.chant\" is made of; not together with a skill", "sounds": "steps[].sound", "musics": "steps[].music", "ratios": "frame", "paces": "pace", "intros": "intro", "outros": "outro", "levels": "steps[].level",
 	"transitions": "scenes[].transition", "beasts": "cast[].traits, alone: the character is an animal", "mounts": "cast[].traits of a rider, by the Vietnamese word only", "voices": "cast[].voice, steps[].voice",
 }
 
@@ -76,7 +76,7 @@ static func make_schema() -> Dictionary:
 	var actor := {"name": {"type": "string", "minLength": 1}, "traits": {"type": "array", "items": {"type": "string"}}, "voice": _make_voice()}
 	var film := {
 		"$schema": {"type": "string"}, "format": {"const": ScreenplayJsonReader.FORMAT}, "version": {"const": ScreenplayJsonReader.VERSION}, "title": {"type": "string"}, "frame": _one_of(words.ratios), "pace": _one_of(words.paces),
-		"subtitles": {"type": "boolean"}, "mood_effects": {"type": "boolean"}, "note": {"type": "string"}, "cast": {"type": "array", "items": _make_object(actor, ["name", "traits"])},
+		"subtitles": {"type": "boolean"}, "mood_effects": {"type": "boolean"}, "intro": _make_clip(words.intros), "outro": _make_clip(words.outros), "note": {"type": "string"}, "cast": {"type": "array", "items": _make_object(actor, ["name", "traits"])},
 		"scenes": {"type": "array", "minItems": 1, "items": _make_object(scene, ["steps"])},
 	}
 	var schema := _make_object(film, ["format", "version", "title", "cast", "scenes"])
@@ -124,6 +124,10 @@ static func _one_of(table: Dictionary) -> Dictionary:
 		if id != &"" and not allowed.has(String(id)):
 			allowed.append(String(id))
 	return {"enum": allowed}
+
+
+static func _make_clip(table: Dictionary) -> Dictionary:
+	return {"anyOf": [_one_of(table), {"type": "boolean"}], "description": "A finished video that comes with the engine; true for the first of them, false for none"}
 
 
 static func _make_voice() -> Dictionary:

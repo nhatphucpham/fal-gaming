@@ -63,7 +63,7 @@ static func get_party(plan: StageTimeline, cue: ScreenplayCue) -> Array[Screenpl
 static func find_drop(plan: StageTimeline, cue: ScreenplayCue, time: float, snap_sec: float) -> Drop:
 	var party := get_party(plan, cue)
 	var drop := Drop.new()
-	drop.time = clampf(time, 0.0, plan.total_seconds)
+	drop.time = clampf(time, plan.intro_seconds, plan.story_end)
 	var at: Group
 	var next: Group
 	var before_own: Group
@@ -229,10 +229,10 @@ static func end_music(draft: ScreenplayDraft, plan: StageTimeline, music: Screen
 	if next != null and not is_off and time >= next.start - MIN_SEC:
 		return -1
 	if is_off:
-		if time >= plan.total_seconds - StageTimeline.END_SEC:
+		if time >= plan.story_end - StageTimeline.END_SEC:
 			return remove(draft, plan, next, music.line_number - 1)
 		return move(draft, plan, next, find_drop(plan, next, time, 0.0), music.line_number - 1)
-	if time >= plan.total_seconds - StageTimeline.END_SEC:
+	if time >= plan.story_end - StageTimeline.END_SEC:
 		return -1
 	var off := ScreenplayCue.new()
 	off.kind = ScreenplayCue.MUSIC

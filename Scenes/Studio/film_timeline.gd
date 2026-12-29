@@ -367,6 +367,15 @@ func _get_scene_rect(index: int) -> Rect2:
 	return Rect2(scene.start * _px_per_sec, RULER_HEIGHT, maxf(MIN_BLOCK_PX, (scene.end - scene.start) * _px_per_sec - 3.0), SCENE_HEIGHT * _height_scale)
 
 
+# The intro and the outro, beside the scenes: name to place.
+func _get_clip_rects() -> Dictionary[String, Rect2]:
+	var rects: Dictionary[String, Rect2] = {}
+	for clip: Array in [["STUDIO_INTRO", 0.0, _plan.intro_seconds], ["STUDIO_OUTRO", _plan.story_end, _plan.total_seconds]]:
+		if clip[2] > clip[1]:
+			rects[clip[0]] = Rect2(clip[1] * _px_per_sec, RULER_HEIGHT, maxf(MIN_BLOCK_PX, (clip[2] - clip[1]) * _px_per_sec - 3.0), SCENE_HEIGHT * _height_scale)
+	return rects
+
+
 func _get_mark_step() -> int:
 	for step: int in MARK_STEPS:
 		if step * _px_per_sec >= MIN_MARK_PX:
@@ -447,7 +456,7 @@ func _press(at: Vector2) -> void:
 		time_picked.emit(clampf(time, 0.0, _plan.total_seconds), false)
 		return
 	if at.y < _get_track_y(0) - GAP / 2.0:
-		_held_scene = _outline.find_at(time)
+		_held_scene = _outline.find_at(time) if _plan.find_clip(time) == &"" else -1
 		_hold = Hold.SCENE if _can_move_scene(_held_scene) else Hold.VIEW
 		return
 	_held_block = _blocks.find_at(at, _chosen)
@@ -463,6 +472,8 @@ func _tap(at: Vector2) -> void:
 		return
 	if at.y < RULER_HEIGHT:
 		time_picked.emit(time, true)
+	elif at.y < _get_track_y(0) - GAP / 2.0 and _plan.find_clip(time) != &"":
+		time_picked.emit(_plan.get_clip_start(time), true)
 	elif at.y < _get_track_y(0) - GAP / 2.0:
 		var index := _outline.find_at(time)
 		if index >= 0:
@@ -686,6 +697,8 @@ func _draw_strip() -> void:
 		return
 	for index: int in _outline.scenes.size():
 		mesh.draw_rect(_get_scene_rect(index), StudioTheme.LAMP if index == _current else StudioTheme.RAISED)
+	for rect: Rect2 in _get_clip_rects().values():
+		mesh.draw_rect(rect, StudioTheme.PICTURE)
 	for block: TimelineBlocks.Block in _blocks.all:
 		mesh.draw_rect(block.rect, _get_color(block.cue))
 		if _get_voice_state(block.cue) == FilmVoices.State.MAKING:
@@ -724,6 +737,9 @@ func _write_names(step: int) -> void:
 			_strip.draw_string(font, at, FilmOutline.as_clock(second), HORIZONTAL_ALIGNMENT_LEFT, -1, RULER_FONT_SIZE, StudioTheme.TEXT_DIM)
 	for index: int in _outline.scenes.size():
 		_write_in(_get_scene_rect(index).grow_individual(-10, 0, -6, 0), _outline.scenes[index].name, SCENE_FONT_SIZE, StudioTheme.ON_LAMP if index == _current else StudioTheme.TEXT)
+	var clips := _get_clip_rects()
+	for title: String in clips:
+		_write_in(clips[title].grow_individual(-10, 0, -6, 0), tr(title), SCENE_FONT_SIZE, StudioTheme.TEXT)
 	for block: TimelineBlocks.Block in _blocks.all:
 		if block.rect.size.x >= MIN_LABEL_PX and block.rect.size.y >= BLOCK_FONT_SIZE:
 			var label := block.label if _get_voice_state(block.cue) != FilmVoices.State.MAKING else tr("STUDIO_VOICING_LINE")
@@ -768,7 +784,7 @@ func _draw_marks() -> void:
 			_draw_ghost(rect)
 			var is_last := _drop_scene >= _outline.scenes.size()
 			if not _is_out:
-				_draw_gap(_plan.total_seconds if is_last else _outline.scenes[_drop_scene].start)
+				_draw_gap(_plan.story_end if is_last else _outline.scenes[_drop_scene].start)
 
 
 # The step and what comes along, where they would be.

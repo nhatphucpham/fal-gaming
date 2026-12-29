@@ -12,7 +12,7 @@ extends RefCounted
 
 const FORMAT: String = "falemag.screenplay"
 const VERSION: int = 1
-const FILM_KEYS: Array[String] = ["$schema", "format", "version", "title", "frame", "pace", "subtitles", "mood_effects", "note", "cast", "scenes"]
+const FILM_KEYS: Array[String] = ["$schema", "format", "version", "title", "frame", "pace", "subtitles", "mood_effects", "intro", "outro", "note", "cast", "scenes"]
 const ACTOR_KEYS: Array[String] = ["name", "traits", "voice"]
 const SCENE_KEYS: Array[String] = ["name", "place", "time", "weather", "transition", "note", "steps"]
 ## What a step may be, by the key that says so, with its other keys.
@@ -96,6 +96,8 @@ func _read_film(data: Variant) -> Reading:
 		_add("pace", "Nhịp: " + _say(_words.paces, _get_text(film, "pace", "")))
 	_read_switch(film, "subtitles", "Phụ đề")
 	_read_switch(film, "mood_effects", "Hiệu ứng cảm xúc")
+	_read_clip(film, "intro", "Mở đầu", _words.intros)
+	_read_clip(film, "outro", "Kết", _words.outros)
 	_each(film, "cast", "", _read_actor)
 	_each(film, "scenes", "", _read_scene)
 	_reading.text = "\n".join(_lines) + "\n"
@@ -117,6 +119,18 @@ func _read_switch(film: Dictionary, key: String, command: String) -> void:
 		_problem(key, "phải là true hoặc false.")
 	elif not is_on:
 		_add(key, command + ": tắt")
+
+
+# Its name; true for the first there is, false for none.
+func _read_clip(film: Dictionary, key: String, command: String, table: Dictionary) -> void:
+	var clip: Variant = film.get(key, false)
+	if clip is bool:
+		if clip:
+			_add(key, "%s: %s" % [command, table.keys()[0]])
+	elif clip is String:
+		_add(key, "%s: %s" % [command, _say(table, _get_text(film, key, ""))])
+	else:
+		_problem(key, "phải là tên một đoạn phim có sẵn, hoặc true, false.")
 
 
 # --- Parts ---
