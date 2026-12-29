@@ -212,6 +212,11 @@ func is_facing() -> bool:
 	return absf(_pose.v[SidePose.AIM]) > 45.0
 
 
+## How far it is turned by itself, wherever it is seen from.
+func get_own_aim() -> float:
+	return _pose.v[SidePose.AIM]
+
+
 func is_turned_away() -> bool:
 	return _pose.v[SidePose.AIM] + view_aim < -45.0
 

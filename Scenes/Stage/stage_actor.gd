@@ -61,6 +61,9 @@ var _came_on: bool = false
 var _seen_beside := Vector2.ZERO
 ## Of heights on the stage as they are seen.
 var _seen_tall: float = 1.0
+## The way the script had it turn, 0 for none: it looks there whoever speaks
+## or stands near, until it goes or turns to somebody.
+var _told_facing: float = 0.0
 var _is_speaking: bool = false
 ## The face it goes back to when a passing one has passed.
 var _kept_mood: StringName = &"mood.neutral"
@@ -93,6 +96,7 @@ func place(x: float, direction: float) -> void:
 
 
 func face(direction: float) -> void:
+	_told_facing = 0.0
 	facing = 1.0 if direction >= 0.0 else -1.0
 	puppet.facing = facing
 
@@ -102,8 +106,34 @@ func face_toward(x: float) -> void:
 		face(x - position.x)
 
 
+## Looks at what goes on at `x`, unless the script had it turn elsewhere.
+func glance_toward(x: float) -> void:
+	if _told_facing == 0.0:
+		face_toward(x)
+
+
+## Turns as the script says; whoever is on the way does so on arriving.
+func turn_to(direction: float) -> void:
+	if not is_moving():
+		face(direction)
+	_told_facing = direction
+
+
+## The action that would turn it the way it is turned now.
+func get_turn() -> StringName:
+	match puppet.get_turn():
+		StagePuppet.Turn.TO_US:
+			return &"act.face_us"
+		StagePuppet.Turn.AWAY:
+			return &"act.turn_back"
+	return StageActions.SIDES.find_key(facing)
+
+
 ## Starts the action of a cue; `target` may be null.
 func perform(cue: ScreenplayCue, target: StageActor) -> void:
+	if StageActions.SIDES.has(cue.id):
+		_turn_aside(cue)
+		return
 	_cue = cue
 	var distance := -1.0
 	if target != null and target != self:
@@ -143,6 +173,16 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 			set_mood(mood_id)
 	elif SETTLED.has(cue.id) and _passing_sec > 0.0:
 		set_mood(_kept_mood)
+
+
+# Goes on with what it does, a book or a seat, looking the other way.
+func _turn_aside(cue: ScreenplayCue) -> void:
+	turn_to(StageActions.SIDES[cue.id])
+	if puppet.get_turn() != StagePuppet.Turn.ASIDE:
+		_cue = cue
+		puppet.perform(cue, -1.0)
+	if cue.mood_id != &"mood.neutral":
+		set_mood(cue.mood_id)
 
 
 ## A walk that goes on in the next cue is as far as that one is old, so no
@@ -347,6 +387,8 @@ func advance(delta: float) -> void:
 		position.x = lerpf(_move_from, _move_to, way)
 		if _move_time >= _move_seconds and not (_is_travelling and _goes_on):
 			puppet.stop_moving()
+			if _told_facing != 0.0:
+				turn_to(_told_facing)
 	_let_face_pass(delta)
 	puppet.fades.advance(delta)
 	puppet.advance(delta, position.x)

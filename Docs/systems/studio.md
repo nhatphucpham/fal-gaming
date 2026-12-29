@@ -30,7 +30,7 @@ plays, writes and hands out films. It performs nothing itself (see
   its own, one after the other. They are kept as large as they are shown, up
   to `MAX_KEPT_BYTES`, and painted again where they are shown larger. The
   stage is put away when nothing is left to paint or a film plays.
-- `Inspector` shows the chosen character (`ActionGrid`, the place), step
+- `Inspector` shows the chosen character (`ActionGrid`, the way they look, the place), step
   (`StepFields`) or, with nothing chosen, the scene. The same `StudioFields`
   stand on a page of their own as a `StudioForm`.
 - `StagePicture` shows a stage with smooth edges. `StageHands` lies over it and
@@ -90,6 +90,11 @@ plays, writes and hands out films. It performs nothing itself (see
   this one. A step can be dragged onto the timeline or, when it is about
   somebody, onto that character; one that needs somebody and was dropped
   nowhere goes to the chosen one, or to one who is there.
+- "Hướng nhìn" in the inspector turns the chosen character left, right, to the
+  front or the back from the moment shown on; the way they are turned is lit.
+  Over the picture one tool changes left and right, another, while
+  the inspector is closed, goes through front, back and side. A turn still going on is changed, not followed by another.
+  Animals and riders have left and right only.
 - An action picked in the inspector takes the place of what the character does
   at that moment, or is a new step.
 - A field of the inspector is written at once, a text once it is left.

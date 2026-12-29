@@ -190,6 +190,19 @@ func is_turned_away() -> bool:
 	return figure.motion.is_turned_away()
 
 
+func get_turn() -> Turn:
+	match figure.motion.clip_id:
+		&"clip.turn_us":
+			return Turn.TO_US
+		&"clip.turn_back":
+			return Turn.AWAY
+		&"clip.turn_side":
+			return Turn.ASIDE
+	if not figure.motion.is_facing():
+		return Turn.ASIDE
+	return Turn.TO_US if figure.motion.get_own_aim() > 0.0 else Turn.AWAY
+
+
 func get_carried_place() -> Transform2D:
 	var frame := figure.motion.frame
 	if pitch <= 0.0:

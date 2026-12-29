@@ -9,6 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: a character can be turned to the left or right. "Hướng nhìn" in the
+  panel on the right has "Trái", "Phải", "Trước" and "Sau", the tools over the
+  picture a button that turns them round, and a script "Lan quay sang trái".
+  They stay so, whoever speaks, until they go somewhere or turn to somebody.
 - Films: a character can hold out, play or hold up what they have, and lower
   it again: "Đạo cụ: đưa ra cuộn giấy ở Lan", "Đạo cụ: gảy cây đàn ở Hùng",
   "Đạo cụ: thu về cuộn giấy ở Lan".

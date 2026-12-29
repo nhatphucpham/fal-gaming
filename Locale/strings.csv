@@ -262,7 +262,13 @@ STUDIO_PICTURE_LARGER,Phóng to khung hình,Larger picture
 STUDIO_SPOT_FORMAT,chỗ %d,spot %d
 STUDIO_STANDS_FORMAT,Chỗ đứng: %d,Standing at: %d
 STUDIO_IN_THIS_SCENE,Trong cảnh này,In this scene
-STUDIO_TURN,Quay lưng hoặc quay lại,Turn around
+STUDIO_TURN,Quay ra trước hoặc quay lưng,Turn to the front or back
+STUDIO_FLIP,Xoay trái phải,Turn left or right
+STUDIO_LOOKS_TO,Hướng nhìn,Looks to
+STUDIO_TURN_LEFT,Trái,Left
+STUDIO_TURN_RIGHT,Phải,Right
+STUDIO_TURN_FRONT,Trước,Front
+STUDIO_TURN_BACK,Sau,Back
 STUDIO_ADD_LINE,Thêm lời thoại,Add a line to say
 STUDIO_REMOVE_FROM_SCENE,Bỏ khỏi cảnh này,Remove from this scene
 STUDIO_SPLIT,Cắt đôi tại đầu đọc,Split at the playhead
