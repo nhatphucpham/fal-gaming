@@ -212,10 +212,26 @@ func _test_studio() -> void:
 	sheet.keep_pack()
 	await process_frame
 	_check(PropPackShelf.has(ID) and ScreenplayVocabulary.load_default().props.has("hộp thử"), "one that is kept is in the store")
+	_check(studio._rail.tab == LibraryShelves.PROPS and _find_card(studio, "Hộp thử") != null, "and is shown on the tab of props")
+	studio._library.lead.get_child(0).pressed.emit()
+	await process_frame
+	list = _find_sheet(studio) as PackListSheet
+	_check(list != null, "the button above the props leads to the page that takes files")
+	list._remove(PropPackShelf.list_packs()[0])
+	_check(_find_card(studio, "Hộp thử") == null and _find_card(studio, "Bàn ăn") != null, "one taken out is gone from the tab, the app's own stay")
+	list.close()
+	studio._open_tab(LibraryShelves.EFFECTS)
+	_check(not studio._library.lead.visible, "other tabs have no such button")
 	studio.free()
-	PropPackShelf.remove(ID)
 	DirAccess.remove_absolute(good)
 	DirAccess.remove_absolute(bad)
+
+
+func _find_card(studio: StudioScreen, title: String) -> LibraryCard:
+	for item: LibraryItem in studio._library._cards:
+		if item.title == title:
+			return studio._library._cards[item]
+	return null
 
 
 func _find_sheet(studio: StudioScreen) -> StudioSheet:
