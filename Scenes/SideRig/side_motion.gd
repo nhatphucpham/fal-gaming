@@ -12,9 +12,9 @@ extends RefCounted
 ## [/codeblock]
 
 enum Gait { NONE, WALK, RUN, SKIP, SNEAK }
-## Gestures can be made on one knee, on a bench, at a table, on both knees or
-## astride a statue; see SideGestures.
-enum Posture { STANDING, KNEELING, SEATED, AT_TABLE, ON_KNEES, PERCHED }
+## Gestures can be made on one knee, on a bench, at a table, on both knees,
+## astride a statue or lying down; see SideGestures.
+enum Posture { STANDING, KNEELING, SEATED, AT_TABLE, ON_KNEES, PERCHED, LYING }
 
 const STEPS_PER_SEC: float = 120.0
 const STEP_SEC: float = 1.0 / STEPS_PER_SEC
@@ -22,7 +22,7 @@ const CLIP_FPS: float = 60.0
 ## Footfalls are never heard further apart than this.
 const LONGEST_STEP_SEC: float = 0.5
 const GAIT_FADE_SEC: float = 0.2
-const ASKEW_FADE_SEC: float = 0.4
+const LOWER_FADE_SEC: float = 0.4
 const EFFORT_PER_SEC: float = 2.6
 ## Turned this far, a gait is drawn for the front or the back.
 const FACING_FROM_DEG: float = 60.0
@@ -138,8 +138,8 @@ var _gait_from: SidePose
 var _gait_time: float = 0.0
 var _phase: float = 0.0
 var _going: float = 0.0 ## 1 on the way, 0 in a clip, eased between them.
-## 1 turned half aside to be seen folding up, 0 not, eased between them.
-var _askew: float = 0.0
+## 1 folded up on the ground, 0 not, eased between them.
+var _folded: float = 0.0
 var _is_guarded: bool = false ## The walk came out of a guard.
 var _effort: float = 0.0
 var _put_away: SideKeys
@@ -328,7 +328,7 @@ func _tick(moved: float, count: int = 1) -> void:
 		# What it holds on to does not turn with it.
 		shown.v[SidePose.AIM] = 0.0
 		shown.v[SidePose.YAW] = 0.0
-	_askew = move_toward(_askew, float(gait == Gait.NONE and _keys.folds_up), delta / ASKEW_FADE_SEC)
+	_folded = move_toward(_folded, float(_is_folding(shown)), delta / LOWER_FADE_SEC)
 	_turn_in_view(shown)
 	_going = move_toward(_going, float(gait != Gait.NONE), delta / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
@@ -404,28 +404,51 @@ func _get_seen_aim(own: float) -> float:
 	return own + view_aim * (1.0 - minf(absf(own) / 90.0, 1.0))
 
 
-# Seen from before or behind, a body that goes down turns across the picture,
-# and one that folds up half across: end on, nothing of it could be told but
-# a head on the ground.
+## How steeply one who lies or folds up near the ground has to be looked down
+## on, in degrees, where that is seen end on: level with the ground nothing of
+## it could be told but a head or two soles. 0: from the side, or not down.
+func get_low_pitch() -> float:
+	const LYING := Vector2(0.4, 0.5)
+	const FOLDED := Vector2(0.8, 0.88)
+	const LYING_DEG: float = 27.0
+	# Over a big belly one has to look to see a face.
+	const BELLY_DEG: float = 10.0
+	const FOLDED_DEG: float = 28.0
+	# With the back over the head.
+	const BOWED_DEG: float = 16.0
+	const BOWED := Vector2(40.0, 72.0)
+	var end_on := absf(frame.sine)
+	return maxf(get_lying() * smoothstep(LYING.x, LYING.y, end_on) * (LYING_DEG + BELLY_DEG * float(body.has_belly)), smoothstep(0.0, 1.0, _folded) * smoothstep(FOLDED.x, FOLDED.y, end_on) * (FOLDED_DEG + BOWED_DEG * smoothstep(BOWED.x, BOWED.y, frame.pose.v[SidePose.SP])))
+
+
+## How flat it lies: 0..1.
+func get_lying() -> float:
+	# Bowed over its own knees it is not stretched out.
+	var is_bowed := frame.pose.v[SidePose.SP] > 0.0
+	return _get_lying(frame.pose) * (1.0 - smoothstep(0.0, 1.0, _folded) * float(is_bowed))
+
+
+# On its back or its face.
+static func _get_lying(shown: SidePose) -> float:
+	const FALLEN := Vector2(20.0, 65.0)
+	const STRETCHED := Vector2(60.0, 80.0)
+	return maxf(smoothstep(FALLEN.x, FALLEN.y, absf(SideRig.wrap(shown.v[SidePose.ROT]))), smoothstep(STRETCHED.x, STRETCHED.y, absf(shown.v[SidePose.SP])))
+
+
+# From the moment the hip is low, so that nothing changes while it stands.
+func _is_folding(shown: SidePose) -> bool:
+	const LOW: float = 36.0
+	return gait == Gait.NONE and _keys.folds_up and shown.v[SidePose.HY] < LOW
+
+
 func _turn_in_view(shown: SidePose) -> void:
-	const LYING := Vector2(20.0, 65.0)
-	const FACE_DOWN := Vector2(67.0, 80.0)
-	const ACROSS_DEG: float = 24.0
-	const HALF_ACROSS_DEG: float = 45.0
 	var v := shown.v
 	if _keys != null and _keys.is_turn_to_us and (view_aim != 0.0 or v[SidePose.AIM] != 0.0):
 		v[SidePose.AIM] += v[SidePose.YAW] * (1.0 - minf(absf(v[SidePose.AIM]) / 90.0, 1.0))
 		v[SidePose.YAW] = 0.0
-	var aim := _get_seen_aim(v[SidePose.AIM])
-	if absf(aim) > HALF_ACROSS_DEG:
-		aim = lerpf(aim, HALF_ACROSS_DEG * signf(aim), smoothstep(0.0, 1.0, _askew))
-	if absf(aim) > ACROSS_DEG:
-		var lying := smoothstep(LYING.x, LYING.y, absf(SideRig.wrap(v[SidePose.ROT])))
-		lying = maxf(lying, smoothstep(FACE_DOWN.x, FACE_DOWN.y, v[SidePose.SP]))
-		aim = lerpf(aim, ACROSS_DEG * signf(aim), lying)
-		# It stays where it stood: its way was towards us.
-		v[SidePose.X] *= 1.0 - lying * absf(sin(deg_to_rad(_get_seen_aim(v[SidePose.AIM]))))
-	v[SidePose.AIM] = aim
+	v[SidePose.AIM] = _get_seen_aim(v[SidePose.AIM])
+	# Who falls towards us or away stays where they stood.
+	v[SidePose.X] *= 1.0 - _get_lying(shown) * absf(sin(deg_to_rad(v[SidePose.AIM])))
 
 
 # A low leap to the target and, after the blows, back.

@@ -451,11 +451,11 @@ func _with_aside(joint: int) -> Vector3:
 	return Vector3(local[joint].x, local[joint].y, _get_aside(joint))
 
 
-# Clips let the far knee sink into the ground behind the near one; turned, it
-# is seen.
+# Clips let the far knee sink into the ground behind the near one, where it
+# shows below a short coat or a turned body.
 func _rest_knees() -> void:
 	const ABOVE: float = 3.0
-	if not is_flat or rotation != 0.0 or pose.v[SidePose.Y] != 0.0:
+	if rotation != 0.0 or pose.v[SidePose.Y] != 0.0:
 		return
 	for knee: int in [SideRig.KN, SideRig.KN_B]:
 		local[knee].y = minf(local[knee].y, -ABOVE)

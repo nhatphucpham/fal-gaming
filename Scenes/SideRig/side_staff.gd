@@ -62,6 +62,9 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		if not is_held or not fields.has("gF"):
 			continue
 		var is_standing: bool = fields.get("plant", 0) == 1 or fields.get("loose", 0) == 1
+		if is_standing and SideRestClips.is_lying_down(clip_id):
+			fields["ky"] = 3.0
+			continue
 		fields["gF"] = GRIP_ALONE if is_standing else _GRIP_CARRIED
 		fields["sa"] = 2.0 if is_standing else (LEVEL if LEVEL_CLIPS.has(clip_id) else CARRIED)
 	return out

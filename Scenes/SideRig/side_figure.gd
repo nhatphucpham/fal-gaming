@@ -28,13 +28,14 @@ var pitch: float = 0.0:
 	set(value):
 		if value != pitch:
 			pitch = value
-			_view = AboveView.new(value) if value > 0.0 else null
+			_view = null
 
 ## What it sits at in place of its clips' own furniture, or null.
 var seat: SidePlace
 
 var _painter := SidePainter.new()
 var _above := AbovePainter.new(_painter.brush)
+## Null until it is asked for.
 var _view: AboveView
 ## How many pixels a unit has where it will be shown; 0 to ask the screen.
 var _asked_pixels: float = 0.0
@@ -69,15 +70,47 @@ func get_lift() -> float:
 	return seat.get_lift(motion.frame.pose.v) if seat != null and motion.frame != null else 0.0
 
 
-## Where a point of the figure's flat space is seen from above, for a `pitch`
-## above 0.
+## Whether it is AbovePainter's drawing: from a height, or because it is down on
+## the ground and seen end on.
+func is_seen_from_above() -> bool:
+	return get_seen_pitch() > 0.0
+
+
+## In degrees, `pitch` or how steeply one who is down has to be looked at.
+func get_seen_pitch() -> float:
+	return maxf(pitch, motion.get_low_pitch())
+
+
+# One who lies with the feet to us keeps to its place on the ground: the way
+# down the picture is most of a body long.
+func _get_view() -> AboveView:
+	const BELOW: float = 9.0
+	const NEAR: float = 210.0
+	const HEAD: float = 9.0
+	var seen := get_seen_pitch()
+	if _view == null or _view.pitch != seen:
+		_view = AboveView.new(seen)
+	_view.lift = 0.0
+	_view.distance = AboveView.DISTANCE
+	if seen > pitch:
+		# From close by, or a body end on looks as if it stood.
+		_view.distance = lerpf(AboveView.DISTANCE, NEAR, motion.get_lying())
+		var lowest := _view.project(motion.frame.stand(motion.frame.local[SideRig.CROWN], 0.0)).y + HEAD
+		for joint: int in [SideRig.SOLE, SideRig.SOLE_B, SideRig.KN, SideRig.KN_B, SideRig.HA, SideRig.HA_B]:
+			lowest = maxf(lowest, _view.project(motion.frame.stand(motion.frame.local[joint], 0.0)).y)
+		_view.lift = maxf(lowest - BELOW, 0.0)
+	return _view
+
+
+## Where a point of the figure's flat space is seen from above, where it
+## `is_seen_from_above`.
 func see(point: Vector2) -> Vector2:
 	return see_aside(point, 0.0)
 
 
 ## The same, `z` to its near side.
 func see_aside(point: Vector2, z: float) -> Vector2:
-	return _view.project(motion.frame.stand(point, z))
+	return _get_view().project(motion.frame.stand(point, z))
 
 
 func get_triangle_count() -> int:
@@ -107,7 +140,8 @@ func record() -> void:
 	canvas.feather = FEATHER_PX * pixel
 	SideLine.set_pixel(pixel)
 	canvas.transform = Transform2D()
-	if _view != null:
+	if is_seen_from_above():
+		_get_view()
 		_record_above(canvas, pixel)
 		return
 	canvas.transform = Transform2D(0.0, Vector2(0.0, get_lift()))
@@ -131,7 +165,7 @@ func record() -> void:
 func _record_above(canvas: ShapeCanvas, pixel: float) -> void:
 	var frame := motion.frame
 	# Effects are drawings of a side view; they only lie down a little.
-	var lying := Transform2D(0.0, Vector2(1.0, cos(deg_to_rad(pitch))), 0.0, Vector2.ZERO)
+	var lying := Transform2D(0.0, Vector2(1.0, cos(deg_to_rad(_view.pitch))), 0.0, Vector2.ZERO)
 	canvas.transform = Transform2D(0.0, Vector2(0.0, get_lift() * lying.y.y))
 	SideTraces.paint_shade_above(canvas, frame, SHADE, _view)
 	canvas.transform = Transform2D()
@@ -155,7 +189,7 @@ func _paint_afterimages() -> void:
 	for index: int in count:
 		var image := motion.afterimages[index]
 		var age := count - 1 - index + (0 if is_leaving else SideMotion.AFTERIMAGES - count)
-		if _view != null:
+		if is_seen_from_above():
 			_above.paint(image.frame, image.points, look, face, _view, age, image.travel - motion.travel)
 		else:
 			_painter.paint(image.frame, image.points, look, face, age, image.travel - motion.travel)

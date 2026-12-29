@@ -18,7 +18,7 @@ const _SPEAR_KNEELING: Dictionary = {"hF": Vector3(-1.0, 16.3, 4.8), "sa": 130, 
 const _SPEAR_LEVEL: Dictionary = {"hF": Vector3(-6.7, 27.8, 4.0), "sa": 94, "gF": 45}
 ## Clips that end with the near hand on the ground: from when it is put there
 ## or the hip is this low both go there, weapon and shield laid flat.
-const _GROUND_CLIPS: Array[StringName] = [&"clip.plead", &"clip.faint", &"clip.wail"]
+const _GROUND_CLIPS: Array[StringName] = [&"clip.plead", &"clip.faint", &"clip.wail", &"clip.lie", &"clip.lying"]
 const _LOW_HIP: float = 12.0
 const _LAID: Dictionary = {"sk": 0, "st": 84}
 const _SPEAR_LAID: Dictionary = {"sa": 94, "gF": 45}
@@ -90,7 +90,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		# Both hands are the bow's.
 		first.merge({"slung": 1, "hold": 0, "sheathed": 1}, true)
 		return out
-	if SideRestClips.needs_hands(clip_id):
+	if SideRestClips.needs_hands(clip_id) and not _GROUND_CLIPS.has(clip_id):
 		first.merge({"slung": 1, "sheathed": 1}, true)
 		if _has_spear:
 			first.merge(SideSpear.STOOD_AWAY, true)

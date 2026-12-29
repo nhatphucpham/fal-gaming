@@ -40,7 +40,7 @@ func adapt(clip_id: StringName, keys: Array) -> Array:
 		return keys
 	if SideRestClips.needs_hands(clip_id):
 		var free := keys.duplicate(true)
-		(free[0][2] as Dictionary).merge(STOOD_AWAY, true)
+		(free[0][2] as Dictionary).merge(SideRestClips.lay_beside(clip_id, STOOD_AWAY), true)
 		return free
 	var is_level := LEVEL_CLIPS.has(clip_id)
 	var held: Array = []

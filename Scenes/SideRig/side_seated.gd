@@ -48,6 +48,38 @@ static func of(s: SideSubject) -> SideSeated:
 	return seat if seat.share > 0.0 else null
 
 
+## How far the thighs of one seen from the side carry the seat: 1 on a bench,
+## on the heels or cowering, 0 on foot, on upright knees, astride or lying.
+static func get_crouch(s: SideSubject) -> float:
+	const ON_KNEES: float = 24.0
+	const ON_HEELS: float = 15.0
+	if s.is_full or s.frame.rotation != 0.0 or s.v[SidePose.ASTRIDE] > 0.0:
+		return 0.0
+	return maxf(clampf(s.v[SidePose.SET], 0.0, 1.0), 1.0 - smoothstep(ON_HEELS, ON_KNEES, s.v[SidePose.HY]))
+
+
+## The same cloth, gone round the buttocks of one who crouches: it hangs
+## from the thighs and would leave a gap below the sash behind. `size` is that
+## of the hips.
+static func cover(s: SideSubject, cloth: PackedVector2Array, size: float = 1.0) -> PackedVector2Array:
+	const BEHIND := Vector2(2.2, 1.6)
+	const ROUND := Vector2(7.2, 5.4)
+	const FLOOR: float = 1.0
+	var crouch := get_crouch(s)
+	if crouch <= 0.0:
+		return cloth
+	var width := size * lerpf(0.5, 1.0, crouch)
+	var seat := PackedVector2Array()
+	for side: int in 2:
+		var hip := s.joint(SideRig.HIP, side)
+		seat.append_array(SideBrush.limb(hip + Vector2(-BEHIND.x * s.frame.face, BEHIND.y) * crouch * size, hip.lerp(s.joint(SideRig.KN, side), 0.6), ROUND.x * width, ROUND.y * width))
+	for index: int in seat.size():
+		seat[index].y = minf(seat[index].y, FLOOR)
+	seat = Geometry2D.convex_hull(seat)
+	seat.remove_at(seat.size() - 1)
+	return get_largest(SideBrush.join([cloth, seat]))
+
+
 ## The back edge of the cloth: round the buttocks, along the seat, down.
 func lay(back: PackedVector2Array) -> PackedVector2Array:
 	const BEHIND: float = 8.4
@@ -71,11 +103,12 @@ func settle(cloth: PackedVector2Array) -> PackedVector2Array:
 	var pieces: Array[PackedVector2Array] = [cloth, SideBrush.limb(under, _pelvis.lerp(_knee, 0.55), lerpf(5.4, _BUTTOCK, share), 4.4)]
 	if share > 0.6:
 		pieces.append(PackedVector2Array([under, _pelvis.lerp(_knee, 0.8), Vector2(edge + 1.0, top + 3.0), Vector2(under.x - 3.4, top)]))
-	var whole := _get_largest(SideBrush.join(pieces))
-	return _get_largest(Geometry2D.clip_polygons(whole, seat))
+	var whole := get_largest(SideBrush.join(pieces))
+	return get_largest(Geometry2D.clip_polygons(whole, seat))
 
 
-static func _get_largest(shapes: Array[PackedVector2Array]) -> PackedVector2Array:
+## The part of `shapes` with the most area.
+static func get_largest(shapes: Array[PackedVector2Array]) -> PackedVector2Array:
 	var best := PackedVector2Array()
 	var most := 0.0
 	for shape: PackedVector2Array in shapes:
