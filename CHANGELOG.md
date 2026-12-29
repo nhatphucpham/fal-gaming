@@ -96,6 +96,12 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Studio: in the panel on the right, the choice tapped is lit at once and a
+  list closes once something is picked from it. Before, the old choice stayed
+  lit as if the tap had done nothing.
+- Studio: "dùng" and "thôi dùng" of a prop work with nobody chosen under "Ai
+  cầm": whoever had the prop last is chosen, or somebody of the scene. Before,
+  the step was refused.
 - Films: seen half turned, people no longer jerk when they walk or run. Their
   feet keep up with the ground, the far arm stays on its side of the body, and
   the near foot stands a little lower than the far one.

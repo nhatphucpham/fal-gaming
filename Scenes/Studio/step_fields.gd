@@ -13,10 +13,14 @@ const EXACT: StringName = &"exact"
 ## Offered for how much closer, and how far beside, a shot is.
 const ZOOMS: Array[float] = [0.6, 0.8, 1.0, 1.2, 1.5, 2.0]
 const SHIFTS: Array[float] = [-30.0, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0]
+## What is done with a prop only by somebody who has it.
+const IN_HAND: Array[StringName] = [ScreenplayCue.USE_PROP, ScreenplayCue.REST_PROP]
 
 var cue: ScreenplayCue
 ## False where the actions are shown as pictures instead.
 var has_action_field: bool = true
+## Who most likely has the prop in hand, "" when that is not known.
+var likely_holder: String = ""
 
 var _cast: Dictionary[String, ScreenplayActor]
 
@@ -173,19 +177,30 @@ func _add_crowd_fields() -> void:
 
 func _add_prop_fields() -> void:
 	_add_id_field("STUDIO_STEP_PROP", StudioChoices.from_table(words.props))
+	var row := PropCatalog.get_row(cue.id)
+	var holders: Array[String] = []
+	if row.hold_id != &"":
+		holders = _list_holders()
+	var impossible: Array[StringName] = []
+	if row.open_seconds <= 0.0:
+		impossible.append_array([PropKeeper.OPEN, PropKeeper.SHUT])
+	if holders.is_empty():
+		impossible.append_array(IN_HAND)
+	if impossible.has(cue.way_id) or (cue.target == "" and IN_HAND.has(cue.way_id)):
+		cue.way_id = &""
 	var ways: Dictionary[String, Variant] = {tr("STUDIO_PROP_PUT"): &""}
 	ways.merge(StudioChoices.name_ids(words.prop_ways))
-	if PropCatalog.get_row(cue.id).open_seconds <= 0.0:
-		for way: String in ways.keys():
-			if ways[way] == PropKeeper.OPEN or ways[way] == PropKeeper.SHUT:
-				ways.erase(way)
-		if cue.way_id == PropKeeper.OPEN or cue.way_id == PropKeeper.SHUT:
-			cue.way_id = &""
-	add_choice("STUDIO_PROP_WAY", [ChoiceSheet.Group.new("", ways)], cue.way_id, func(id: StringName) -> void: cue.way_id = id)
-	if PropCatalog.get_row(cue.id).hold_id == &"":
+	for way: String in ways.keys():
+		if impossible.has(ways[way]):
+			ways.erase(way)
+	add_choice("STUDIO_PROP_WAY", [ChoiceSheet.Group.new("", ways)], cue.way_id, func(id: StringName) -> void:
+		cue.way_id = id
+		if IN_HAND.has(id) and cue.target == "":
+			cue.target = likely_holder if holders.has(likely_holder) else holders[0])
+	if row.hold_id == &"":
 		cue.target = ""
 	else:
-		_add_target_field("STUDIO_PROP_HOLDER")
+		_add_holder_field(holders)
 	if cue.target != "":
 		cue.spot_id = &""
 		cue.asked_x = NAN
@@ -198,6 +213,24 @@ func _add_prop_fields() -> void:
 		_add_spot_field()
 		add_choice("STUDIO_PROP_ON", StudioChoices.from_optional(words.props, &""), cue.prop_id, func(id: StringName) -> void: cue.prop_id = id)
 	add_color("STUDIO_COLOR", cue.color, func(color: Color) -> void: cue.color = color)
+
+
+func _add_holder_field(holders: Array[String]) -> void:
+	var choices: Dictionary[String, Variant] = {StudioChoices.NONE: ""}
+	for holder: String in holders:
+		choices[holder] = holder
+	add_choice("STUDIO_PROP_HOLDER", [ChoiceSheet.Group.new("", choices)], cue.target, func(target: String) -> void:
+		if target != cue.target:
+			cue.asked_x = NAN
+		cue.target = target)
+
+
+func _list_holders() -> Array[String]:
+	var holders: Array[String] = []
+	for actor_name: String in _cast:
+		if not _cast[actor_name].is_beast() and not _cast[actor_name].is_mounted():
+			holders.append(actor_name)
+	return holders
 
 
 func _add_scene_fields() -> void:

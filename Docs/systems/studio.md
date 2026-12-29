@@ -101,7 +101,12 @@ plays, writes and hands out films. It performs nothing itself (see
   Animals and riders have left and right only.
 - An action picked in the inspector takes the place of what the character does
   at that moment, or is a new step.
-- A field of the inspector is written at once, a text once it is left.
+- A field of the inspector is written at once, a text once it is left. After a
+  choice the fields are filled again first (`StudioFields`), so what is lit and
+  offered fits it and what no longer fits is not written.
+- A prop held out or lowered again needs a holder: with none chosen it is
+  whoever had it last in the scene, else who did something last. Animals and
+  riders are not offered.
 - A line tapped in the script panel is chosen and shown; what the last change
   wrote is lit. A line that cannot be performed says why and is mended by a tap.
 - Dots on a panel drag it: the tabs to any side (top or bottom on a tall

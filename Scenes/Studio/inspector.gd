@@ -122,7 +122,7 @@ func show_step(source: String, number: int) -> void:
 	_begin(tr(StepForm.TITLES[cue.kind]), _make_step_key(number, line))
 	var is_action := cue.kind == ScreenplayCue.ACT and draft.play.cast.has(cue.actor)
 	_actor_rows.visible = false
-	_add_step_fields(cue, number, line, draft.play.cast, not is_action)
+	_add_step_fields(cue, number, line, draft.play.cast, not is_action, _find_holder(draft.play, cue))
 	if is_action:
 		var grid := ActionGrid.new()
 		_rows.add_child(grid)
@@ -199,18 +199,36 @@ func _add_actor_rows() -> void:
 	_actions.picked.connect(action_picked.emit)
 
 
-func _add_step_fields(cue: ScreenplayCue, number: int, line: String, cast: Dictionary[String, ScreenplayActor], has_action_field: bool = true) -> void:
+func _add_step_fields(cue: ScreenplayCue, number: int, line: String, cast: Dictionary[String, ScreenplayActor], has_action_field: bool = true, likely_holder: String = "") -> void:
 	var fields := StepFields.new(cue, cast)
 	fields.is_narrow = true
 	fields.has_action_field = has_action_field
+	fields.likely_holder = likely_holder
 	fields.page_requested.connect(page_requested.emit)
 	fields.changed.connect(_write.bind(number, cue, line))
 	_rows.add_child(fields)
 	fields.fill()
 
 
-# What is written here is shown here already: whoever is choosing keeps the
-# same rows under the hand.
+# Who had the step's prop last in its scene, else whoever did something last.
+static func _find_holder(play: Screenplay, step: ScreenplayCue) -> String:
+	var holder := ""
+	var latest := ""
+	for cue: ScreenplayCue in play.cues:
+		if cue.line_number >= step.line_number:
+			break
+		if cue.kind == ScreenplayCue.SCENE:
+			holder = ""
+			latest = ""
+		elif cue.kind == ScreenplayCue.PROP and cue.id == step.id:
+			holder = cue.target
+		elif cue.actor != "" and not play.cast[cue.actor].is_beast():
+			latest = cue.actor
+	return holder if holder != "" else latest
+
+
+# The fields show what was chosen themselves: the panel is not built anew for
+# it, which would take a text being written from under the hand.
 func _write(number: int, cue: ScreenplayCue, line: String) -> void:
 	var text := ScreenplayWriter.write_cue(cue, line)
 	if _key.begins_with("step"):
