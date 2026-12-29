@@ -57,7 +57,7 @@ func _join(trunk: SideClothChart, skirt: SideClothChart) -> void:
 	const FROM: float = 0.8
 	const TO: float = 0.16
 	const LOWEST: float = 0.6
-	const INSIDE: float = 0.8
+	var inside := SideLine.outline(0.8)
 	var top := trunk.get_level(FROM)
 	var waist := trunk.get_level(0.97)
 	# The end of the trunk hangs a little over the skirt.
@@ -71,11 +71,11 @@ func _join(trunk: SideClothChart, skirt: SideClothChart) -> void:
 	var left := PackedVector2Array([top[0], waist[0], low[0]])
 	var right := PackedVector2Array([top[-1], waist[-1], low[-1]])
 	for index: int in 3:
-		var inwards := (right[index] - left[index]).normalized() * INSIDE
+		var inwards := (right[index] - left[index]).normalized() * inside
 		left[index] += inwards
 		right[index] -= inwards
-	left = ShapeCanvas.smooth(left, 4)
-	right = ShapeCanvas.smooth(right, 4)
+	left = ShapeCanvas.smooth(left, 8)
+	right = ShapeCanvas.smooth(right, 8)
 	var shade := left.duplicate()
 	for index: int in range(left.size() - 1, -1, -1):
 		shade.append(left[index].lerp(right[index], 0.2))
@@ -94,12 +94,16 @@ func color(id: int) -> Color:
 
 func line(cloth: SideClothChart, places: Array[Vector2], tone: Color, width: float) -> void:
 	for run: PackedVector2Array in cloth.trace(places):
-		brush.trim(run, tone, width * unit)
+		if tone == SideBrush.INK:
+			brush.seam(run, width * unit)
+		else:
+			brush.trim(run, tone, width * unit)
 
 
 ## A line with ink on both sides.
 func border(cloth: SideClothChart, places: Array[Vector2], tone: Color, width: float) -> void:
-	line(cloth, places, SideBrush.INK, width + 1.3 / unit)
+	for run: PackedVector2Array in cloth.trace(places):
+		brush.line_around(run, width * unit, 1.3)
 	line(cloth, places, tone, width)
 
 
@@ -110,7 +114,7 @@ func field(cloth: SideClothChart, corners: Array[Vector2], tone: Color, is_inked
 	brush.fill(area, tone)
 	if is_inked:
 		area.append(area[0])
-		brush.trim(area, SideBrush.INK, 1.0)
+		brush.seam(area, 1.0)
 
 
 ## All round, between two heights.
@@ -118,7 +122,7 @@ func band(cloth: SideClothChart, from: float, to: float, tone: Color, is_inked: 
 	brush.fill(cloth.get_band(from, to), tone)
 	if is_inked:
 		for down: float in [from, to]:
-			brush.trim(cloth.get_level(down), SideBrush.INK, 1.0)
+			brush.seam(cloth.get_level(down), 1.0)
 
 
 ## Everything from this height down.

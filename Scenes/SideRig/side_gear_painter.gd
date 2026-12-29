@@ -63,7 +63,7 @@ static func paint_bow(brush: SideBrush, s: SideSubject) -> void:
 	var tips := _get_bow_tips(s)
 	var path := _bezier(tips[0], tips[0] + Vector2(face * 9.0, 6.0), grip + Vector2(face * 3.0, -12.0), grip)
 	path.append_array(_bezier(grip, grip + Vector2(face * 3.0, 12.0), tips[1] + Vector2(face * 9.0, -6.0), tips[1]))
-	brush.line(path, SideBrush.INK, 5.4)
+	brush.line_around(path, 2.7, 2.7)
 	brush.line(path, s.colors[SidePalette.WOOD] if s.is_plain else _BOW_WOOD, 2.7)
 
 
@@ -83,7 +83,7 @@ static func paint_string(brush: SideBrush, s: SideSubject) -> void:
 static func paint_arrow(brush: SideBrush, from: Vector2, to: Vector2) -> void:
 	var place := Transform2D((to - from).angle(), Vector2.ZERO)
 	var line := PackedVector2Array([from, to])
-	brush.line(line, SideBrush.INK, 3.0)
+	brush.line_around(line, 1.3, 1.7)
 	brush.line(line, _SHAFT, 1.3)
 	var head := SideBrush.shifted(place * PackedVector2Array([Vector2(5.0, 0.0), Vector2(-1.0, -2.4), Vector2(-1.0, 2.4)]), to)
 	brush.ink(head, 1.6)

@@ -152,14 +152,14 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 		_paint_strange_iris(place * Transform2D(0.0, size, 0.0, iris))
 	else:
 		_paint_iris(place, iris, size, _s.colors[SidePalette.IRIS])
-		_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 10), _INK)
+		_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 20), _INK)
 	if _face.has_wet_eyes:
 		_brush.fill(place * PackedVector2Array([center + Vector2(-4.0, 0.7), center + Vector2(2.4, 0.7), center + Vector2(2.4, 2.4), center + Vector2(-4.0, 2.4)]), Color(SidePalette.TEAR, 0.9))
 	if eyes_id != SideEyes.SOULLESS and visage != null and visage.has_deep_iris:
 		_brush.fill(place * SideBrush.ellipse(iris * 2.0 - glint + Vector2(0.0, 0.1), Vector2(0.2, 0.22), 0.0, 6), Color(Color.WHITE, 0.85))
 	_brush.canvas.pop_clip(1)
 	if eyes_id != SideEyes.SOULLESS:
-		_brush.fill(place * SideBrush.ellipse(glint, Vector2(0.38, 0.45), 0.0, 8), Color.WHITE)
+		_brush.fill(place * SideBrush.ellipse(glint, Vector2(0.38, 0.45), 0.0, 14), Color.WHITE)
 	var lid_line := _press_lids(_set_eye(SideOutline.read_shape(lid), center, nose), center, nose)
 	_paint_liner(lids, lid_line, is_side)
 	_brush.trim(lids * lid_line, _INK, 1.0)
@@ -241,7 +241,7 @@ func _paint_brow(points: PackedVector2Array, place: Transform2D) -> void:
 		return
 	var brow := place * points
 	if has_brow_edge:
-		_brush.trim(brow, _INK, brow_width + 1.3)
+		_brush.line_around(brow, brow_width, 1.3)
 	_brush.trim(brow, brow_color, brow_width)
 
 
@@ -275,11 +275,11 @@ func _paint_liner(place: Transform2D, lid: PackedVector2Array, is_side: bool) ->
 
 func _paint_iris(place: Transform2D, at: Vector2, size: Vector2, color: Color) -> void:
 	if visage == null or not visage.has_deep_iris:
-		_brush.fill(place * SideBrush.ellipse(at, size, 0.0, 14), color)
+		_brush.fill(place * SideBrush.ellipse(at, size, 0.0, 22), color)
 		return
-	_brush.fill(place * SideBrush.ellipse(at, size * 1.08, 0.0, 16), color.lerp(_INK, 0.6))
-	_brush.fill(place * SideBrush.ellipse(at, size * 0.9, 0.0, 16), color)
-	_brush.fill(place * SideBrush.ellipse(at + Vector2(0.0, size.y * 0.42), size * Vector2(0.62, 0.42), 0.0, 12), color.lerp(Color("fff3cf"), 0.5))
+	_brush.fill(place * SideBrush.ellipse(at, size * 1.08, 0.0, 22), color.lerp(_INK, 0.6))
+	_brush.fill(place * SideBrush.ellipse(at, size * 0.9, 0.0, 22), color)
+	_brush.fill(place * SideBrush.ellipse(at + Vector2(0.0, size.y * 0.42), size * Vector2(0.62, 0.42), 0.0, 18), color.lerp(Color("fff3cf"), 0.5))
 
 
 # Fanned out from the outer end of the lid, the outermost longest.

@@ -27,6 +27,7 @@ var _failures: int = 0
 
 func _initialize() -> void:
 	_test_canvas()
+	_test_line()
 	_test_reference()
 	_test_every_clip()
 	_test_reach()
@@ -86,6 +87,22 @@ static func _get_area(canvas: ShapeCanvas) -> float:
 		var a := points[indices[corner]]
 		area += absf((points[indices[corner + 1]] - a).cross(points[indices[corner + 2]] - a)) / 2.0
 	return area
+
+
+# Fine lines close by, never lost far away, and ink under a coloured line
+# always shows beside it.
+func _test_line() -> void:
+	const FAR_PIXEL: float = 5.0
+	SideLine.set_pixel(0.01)
+	_check(is_equal_approx(SideLine.outline(3.0), 3.0 * SideLine.WEIGHT), "an outline close by is a quarter as wide")
+	_check(SideLine.line(SidePalette.INK, 1.0) > SideLine.WEIGHT and SideLine.line(SidePalette.INK, 1.0) < 1.0, "a line of the face thins less")
+	_check(SideLine.line(Color.RED, 2.0) == 2.0, "a coloured band stays as wide")
+	_check(SideLine.around(2.0, 1.5) > 2.0, "ink shows beside the colour on it")
+	for pixel: float in [0.05, 0.2, 0.5]:
+		SideLine.set_pixel(pixel)
+		_check(SideLine.outline(SideLine.FULL) >= minf(SideLine.FULL, SideLine.LEAST_PX * pixel) - 0.001, "an outline is seen when a pixel is %s units" % pixel)
+	SideLine.set_pixel(FAR_PIXEL)
+	_check(is_equal_approx(SideLine.outline(3.0), 3.0), "a line never grows past the one asked for")
 
 
 func _test_reference() -> void:

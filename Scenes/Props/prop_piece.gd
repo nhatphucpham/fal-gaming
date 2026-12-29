@@ -129,6 +129,7 @@ func _draw() -> void:
 	var canvas := _brush.canvas
 	canvas.clear()
 	canvas.feather = pixel
+	SideLine.set_pixel(pixel)
 	canvas.tolerance = STRAY_PX * pixel
 	canvas.transform = Transform2D()
 	row.paint.call(_brush, look)

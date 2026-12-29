@@ -91,7 +91,7 @@ static func _paint_hilt_at(brush: SideBrush, s: SideSubject, place: Transform2D,
 		if is_held and x > last - _PALM and x < _PALM:
 			continue # Fists cover it.
 		brush.trim(place * PackedVector2Array([Vector2(x - 0.5, -1.2), Vector2(x + 0.5, 1.2)]), gold, 0.45)
-	brush.draw(SideBrush.dot(end, 1.7, 12), gold)
+	brush.draw(SideBrush.dot(end, 1.7), gold)
 	brush.draw(SideBrush.limb(place * Vector2(guard, -3.1), place * Vector2(guard, 3.1), 0.9, 0.9), gold)
 
 

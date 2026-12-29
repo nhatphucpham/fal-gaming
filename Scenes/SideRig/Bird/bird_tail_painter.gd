@@ -62,5 +62,5 @@ static func _paint_curl(pen: BeastPen, frame: BirdFrame, coat: BirdCoat, shift: 
 		var angle := 0.5 + index * 0.86 + sway * 0.05
 		points.append(root + Vector2(-0.9 + cos(angle) * (1.0 - index * 0.08), -0.5 + sin(angle) * 0.9) * radius - Vector2(0.0, index * 0.12))
 	var curl := ShapeCanvas.smooth(points, 4)
-	pen.line(curl, BeastPen.INK, WIDTH + frame.kind.line * 1.4)
+	pen.line_around(curl, WIDTH, frame.kind.line * 1.4)
 	pen.line(curl, coat.tail_curl, WIDTH)

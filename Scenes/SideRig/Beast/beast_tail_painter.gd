@@ -115,7 +115,7 @@ static func _paint_curl(pen: BeastPen, frame: BeastFrame, coat: BeastCoat, clock
 		if index > 0:
 			control = points[-1] * 2.0 - control
 		points.append_array(BeastCurve.quad(points[-1], control, from + CURL[index]))
-	pen.line(points, BeastPen.INK, THICK + frame.kind.line * 2.0)
+	pen.line_around(points, THICK, frame.kind.line * 2.0)
 	pen.line(points, coat.base, THICK)
 
 

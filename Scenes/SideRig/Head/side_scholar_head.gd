@@ -46,7 +46,7 @@ func _paint_knot() -> void:
 	_put_shape(SideBrush.ellipse(at, Vector2(4.1, 3.7)), _s.colors[SidePalette.HAIR])
 	_brush.trim(PackedVector2Array([at + Vector2(-2.0, -0.8), at + Vector2(0.0, -1.9), at + Vector2(2.2, -1.4)]), _s.colors[SidePalette.HAIR_LIGHT], 0.9)
 	var pin := PackedVector2Array([at + Vector2(-7.6, 1.4), at + Vector2(7.4, -0.4)])
-	_brush.trim(pin, SidePalette.INK, 3.0)
+	_brush.line_around(pin, 1.4, 1.6)
 	_brush.trim(pin, gold, 1.4)
 	_put_shape(SideBrush.shifted(SideOutline.read_shape("M-3.6 4.6L-4 1.4Q0 2.8 4 1.4L3.6 4.6Q0 5.6-3.6 4.6Z"), at), gold)
 
@@ -57,7 +57,7 @@ func _paint_tail_root() -> void:
 	_put_shape(SideBrush.ellipse(at, Vector2(3.4, 3.2) if is_turned else Vector2(3.2, 3.0)), _s.colors[SidePalette.HAIR])
 	var tie := SideBrush.shifted(SideOutline.read_shape("M-3 1Q0 2.2 3 1" if is_turned else "M-2.6-1.8Q-.2 0-2.4 2.4"), at)
 	if not is_turned:
-		_brush.trim(tie, SidePalette.INK, 3.6)
+		_brush.line_around(tie, 2.0, 1.6)
 	_brush.trim(tie, _s.colors[SidePalette.RIBBON], 2.0)
 
 

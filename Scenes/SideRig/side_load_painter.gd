@@ -81,5 +81,5 @@ static func _paint_slung_bow(brush: SideBrush, s: SideSubject) -> void:
 	var end: Vector2 = s.project.call(trunk.pelvis + Vector2(-9.0, 9.0).rotated(back), 9.0)
 	var path := SideBrush.curve(PackedVector2Array([top, top.lerp(middle, 0.55), middle, end.lerp(middle, 0.55), end]))
 	brush.line(PackedVector2Array([top, end]), _FLETCHING, 0.7)
-	brush.line(path, SideBrush.INK, 5.0)
+	brush.line_around(path, 2.4, 2.6)
 	brush.line(path, s.colors[SidePalette.WOOD] if s.is_plain else _BOW_WOOD, 2.4)

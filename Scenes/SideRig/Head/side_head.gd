@@ -292,14 +292,14 @@ func _paint_turned() -> void:
 	_ink_turned(is_quarter, hair)
 	if not is_quarter:
 		_brush.fill(skull.base_side, skin)
-		_brush.fill(skull.jaw_side, SidePalette.INK)
+		_ink_jaw(skull.jaw_side, face)
 	_brush.fill(face, skin)
 	if is_quarter:
-		_brush.fill(skull.jaw_quarter, SidePalette.INK)
+		_ink_jaw(skull.jaw_quarter, face)
 	_brush.canvas.push_clip(face)
 	_brush.fill(skull.jaw_shade_quarter if is_quarter else skull.jaw_shade_side, _s.colors[SidePalette.SKIN_DARK])
 	if is_quarter:
-		_brush.fill(skull.jaw_quarter, SidePalette.INK)
+		_ink_jaw(skull.jaw_quarter, face)
 	_paint_tone()
 	_cast_hair(hair + cut.quarter_locks if is_quarter else hair, Vector2(0.8, 1.0))
 	_paint_cheeks()
@@ -325,8 +325,16 @@ func _ink_turned(is_quarter: bool, hair: Array[PackedVector2Array]) -> void:
 	canvas.push_cut(SideOutline.read_shape(_NAPE_GAP if cut.is_bald else (_GAP_QUARTER if is_quarter else _GAP_SIDE)))
 	for part: PackedVector2Array in hair:
 		_brush.ink(part, OUTLINE)
-	_brush.line(skull.rim_quarter if is_quarter else skull.rim_side, SidePalette.INK, SideBrush.LINE * 1.6)
+	_brush.line_around(skull.rim_quarter if is_quarter else skull.rim_side, 0.0, SideBrush.LINE * 1.6)
 	canvas.pop_clip(1)
+
+
+# The jaw's line is an outline of its own that runs out towards the ear; of
+# it shows what lies as near to the face as a line is wide.
+func _ink_jaw(jaw: PackedVector2Array, face: PackedVector2Array) -> void:
+	_brush.canvas.push_clip(jaw)
+	_brush.ink(face, OUTLINE)
+	_brush.canvas.pop_clip(1)
 
 
 func _paint_side_face(face: PackedVector2Array) -> void:
@@ -532,6 +540,11 @@ func put_line(points: PackedVector2Array, color: Color, width: float) -> void:
 	_brush.trim(points, color, width)
 
 
+## Ink under a line of `put_line`, see `SideBrush.line_around`.
+func put_ink_around(points: PackedVector2Array, core: float, edge: float) -> void:
+	_brush.line_around(points, core, edge)
+
+
 func paint_turned_hat(is_over: bool) -> void:
 	var hat := SideTurnedHat.find(get_hat())
 	if hat == null:
@@ -558,7 +571,7 @@ func get_color(slot: int) -> Color:
 ## A hairpin: gold with a dark edge.
 func _paint_pin(path: String) -> void:
 	for part: PackedVector2Array in SideOutline.read(path):
-		_brush.trim(part, SidePalette.INK, 3.0)
+		_brush.line_around(part, 1.3, 1.7)
 		_brush.trim(part, _s.colors[SidePalette.GOLD], 1.3)
 
 

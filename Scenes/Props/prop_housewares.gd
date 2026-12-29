@@ -85,8 +85,8 @@ static func paint_vase(brush: SideBrush, look: PropLook) -> void:
 	brush.fill(SideBrush.ellipse(Vector2(-4.6, -11), Vector2(2.2, 7.0), 0.12), Color(glass.darkened(0.35), 0.45))
 	brush.fill(SideBrush.ellipse(Vector2(3.6, -13), Vector2(1.3, 4.6), -0.2), Color(1, 1, 1, 0.72))
 	brush.fill(SideBrush.dot(Vector2(4.2, -6.4), 0.9), Color(1, 1, 1, 0.6))
-	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(-7.4, -15.2), Vector2(0, -13.6), Vector2(7.4, -15.2)]), 5), _GILT, 0.8)
-	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(-8, -7.6), Vector2(-4, -5.0), Vector2(0, -7.0), Vector2(4, -5.0), Vector2(8, -7.6)]), 5), Color(_GILT, 0.8), 0.6)
+	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(-7.4, -15.2), Vector2(0, -13.6), Vector2(7.4, -15.2)]), 8), _GILT, 0.8)
+	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(-8, -7.6), Vector2(-4, -5.0), Vector2(0, -7.0), Vector2(4, -5.0), Vector2(8, -7.6)]), 8), Color(_GILT, 0.8), 0.6)
 	brush.canvas.pop_clip(1)
 	brush.draw(SideBrush.limb(Vector2(-3.6, -0.6), Vector2(3.6, -0.6), 0.9, 0.9), _GILT, 1.6)
 	brush.draw(SideBrush.limb(Vector2(-4.2, -28.2), Vector2(4.2, -28.2), 0.8, 0.8), _GILT, 1.6)
@@ -171,7 +171,7 @@ static func paint_lamp(brush: SideBrush, look: PropLook) -> void:
 		_paint_lamp_from_above(brush, look, brass)
 		return
 	var handle := ShapeCanvas.smooth(PackedVector2Array([Vector2(-6.4, -8), Vector2(-7.4, -17), Vector2(-3.4, -24), Vector2(0, -25.6), Vector2(3.4, -24), Vector2(7.4, -17), Vector2(6.4, -8)]), 6)
-	brush.line(handle, SideBrush.INK, 2.4)
+	brush.line_around(handle, 1.1, 1.3)
 	brush.trim(handle, brass.lightened(0.2), 1.1)
 	brush.add(PackedVector2Array([Vector2(-5.4, 0), Vector2(5.4, 0), Vector2(3.0, -2.4), Vector2(-3.0, -2.4)]), brass.darkened(0.15))
 	brush.add(PackedVector2Array([Vector2(-1.5, -2), Vector2(1.5, -2), Vector2(1.7, -6), Vector2(-1.7, -6)]), brass)
@@ -192,7 +192,7 @@ static func _paint_lamp_from_above(brush: SideBrush, look: PropLook, brass: Colo
 	brush.fill(SideBrush.ellipse(dish + Vector2(-1.4, -1.2 * look.tilt), Vector2(2.6, 1.6 * look.tilt)), Color(Color("ffdf8f"), 0.5))
 	_paint_flame(brush, look, Vector2(0.2, -10.4 * flat))
 	var handle := Transform2D(0.0, Vector2(1.0, flat), 0.0, Vector2.ZERO) * ShapeCanvas.smooth(PackedVector2Array([Vector2(-6.4, -8), Vector2(-7.4, -17), Vector2(-3.4, -24), Vector2(0, -25.6), Vector2(3.4, -24), Vector2(7.4, -17), Vector2(6.4, -8)]), 6)
-	brush.line(handle, SideBrush.INK, 2.4)
+	brush.line_around(handle, 1.1, 1.3)
 	brush.trim(handle, brass.lightened(0.2), 1.1)
 
 
@@ -253,7 +253,7 @@ static func paint_moxa(brush: SideBrush, look: PropLook) -> void:
 		brush.fill(SideBrush.dot(to + Vector2(0.4, 0), 0.8, 8), herb.darkened(0.3))
 	for x: float in [-3.2, 3.2]:
 		brush.draw(SideBrush.limb(Vector2(x, -0.4), Vector2(x + 0.3, -7.2), 0.8, 0.8), _HEMP, 1.2)
-	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(3.4, -7.2), Vector2(5.4, -9.4), Vector2(7.0, -7.8)]), 5), _HEMP, 0.8)
+	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(3.4, -7.2), Vector2(5.4, -9.4), Vector2(7.0, -7.8)]), 8), _HEMP, 0.8)
 
 
 # From any side: the rolls lie round each other, and the end that points to
@@ -282,7 +282,7 @@ static func _paint_held_moxa(brush: SideBrush, look: PropLook, herb: Color) -> v
 		for step: int in 9:
 			var angle := -PI / 2.0 + PI * step / 8.0
 			band.append(Vector2(x * seen + cos(angle) * 3.4 * look.end, MIDDLE + sin(angle) * 3.7))
-		brush.trim(band, SideBrush.INK, 2.4)
+		brush.line_around(band, 1.4, 1.0)
 		brush.trim(band, _HEMP, 1.4)
 	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(3.4 * seen, -7.4), Vector2(5.4 * seen, -9.4), Vector2(7.0 * seen, -7.8)]), 5), _HEMP, 0.8)
 

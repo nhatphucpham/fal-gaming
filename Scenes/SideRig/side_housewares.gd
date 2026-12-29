@@ -30,7 +30,7 @@ static func paint_incense(brush: SideBrush, place: Transform2D, _use: float) -> 
 	var face := signf(place.determinant())
 	for row: float in [-0.9, 0.0, 0.9]:
 		var stick := PackedVector2Array([hand + Vector2(row * 0.4, 0.0), hand + Vector2((2.4 + row * 1.3) * face, -16.0)])
-		brush.line(stick, SideBrush.INK, 1.7)
+		brush.line_around(stick, 0.8, 0.9)
 		brush.line(stick, _INCENSE, 0.8)
 		brush.fill(SideBrush.dot(stick[1], 0.9), _EMBER)
 
@@ -51,7 +51,7 @@ static func paint_needle(brush: SideBrush, s: SideSubject) -> void:
 	var near := s.at[SideRig.HA] + Vector2(2.2 * face, -1.6)
 	var far := s.at[SideRig.HA_B] + Vector2(2.4 * face, -1.6)
 	var needle := PackedVector2Array([far + Vector2(0.0, 1.0), far + Vector2(0.0, -5.4)])
-	brush.line(needle, SideBrush.INK, 1.7)
+	brush.line_around(needle, 0.9, 0.8)
 	brush.line(needle, _NEEDLE, 0.9)
 	var end := near + Vector2(2.6 * face, -3.0)
 	brush.trim(PackedVector2Array([end.lerp(far + Vector2(0.0, -4.6), s.v[SidePose.USE]), near]), _THREAD, 0.9)

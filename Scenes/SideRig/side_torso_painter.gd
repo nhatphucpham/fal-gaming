@@ -144,9 +144,9 @@ func _get_full_outline() -> PackedVector2Array:
 		left.append(_on(row.x, -half))
 		right.append(_on(row.x, half))
 	right.reverse()
-	var out := ShapeCanvas.smooth(left, 4)
-	out.append_array(ShapeCanvas.smooth(PackedVector2Array([left[-1], _on(2.27, -5.0), _on(2.29, 0.0), _on(2.27, 5.0), right[0]]), 4))
-	out.append_array(ShapeCanvas.smooth(right, 4))
+	var out := ShapeCanvas.smooth(left, 8)
+	out.append_array(ShapeCanvas.smooth(PackedVector2Array([left[-1], _on(2.27, -5.0), _on(2.29, 0.0), _on(2.27, 5.0), right[0]]), 8))
+	out.append_array(ShapeCanvas.smooth(right, 8))
 	return out
 
 
@@ -179,7 +179,7 @@ func _join_shoulder(side: int) -> void:
 	var collar := _at(_neck, _lean, 0.0, 0.0)
 	var way := 1.0 if shoulder.x >= _s.at[SideRig.NECK].x else -1.0
 	var slope := SideBrush.curve(PackedVector2Array([
-		collar + Vector2(-way * 0.4, -1.3), collar + Vector2(way * 4.0, -0.9), shoulder + Vector2(-way * 1.6, -radius - SideBrush.LINE * 0.7), shoulder + Vector2(way * radius * 0.55, -radius * 0.86),
+		collar + Vector2(-way * 0.4, -1.3), collar + Vector2(way * 4.0, -0.9), shoulder + Vector2(-way * 1.6, -radius - SideLine.outline(SideBrush.LINE) * 0.7), shoulder + Vector2(way * radius * 0.55, -radius * 0.86),
 	]))
 	slope.append_array([shoulder + Vector2(0.0, 0.5), shoulder + Vector2(-way * 2.5, 3.0), collar + Vector2(way * 1.5, 6.0)])
 	_brush.fill(slope, _s.colors[SidePalette.COAT])
@@ -256,7 +256,7 @@ func _paint_opening() -> void:
 
 func _paint_collar(line: PackedVector2Array) -> void:
 	var width := 1.6 if _s.is_modern else 1.9
-	_brush.trim(line, SideBrush.INK, width + 1.5)
+	_brush.line_around(line, width, 1.5)
 	_brush.trim(line, _s.colors[SidePalette.GOLD], width)
 
 
@@ -298,7 +298,7 @@ func _paint_full_sash() -> void:
 	if _s.is_plain:
 		return
 	canvas.push_clip(sash)
-	canvas.stroke(outline, true, SideBrush.INK, 0.7)
+	canvas.stroke(outline, true, SideBrush.INK, SideLine.outline(0.7))
 	canvas.pop_clip(1)
 	if _s.is_front:
 		_brush.draw(SideBrush.dot(_on(1.78, 0.0), 1.5), _s.colors[SidePalette.GOLD])

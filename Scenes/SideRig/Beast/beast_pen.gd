@@ -32,7 +32,7 @@ func fill(points: PackedVector2Array, color: Color) -> void:
 
 
 func ink(points: PackedVector2Array, line: float) -> void:
-	canvas.stroke_behind(points, INK, line * 2.0)
+	canvas.stroke_behind(points, INK, SideLine.outline(line * 2.0))
 
 
 func shape(points: PackedVector2Array, color: Color, line: float) -> void:
@@ -42,12 +42,17 @@ func shape(points: PackedVector2Array, color: Color, line: float) -> void:
 
 ## An open line of this width.
 func line(points: PackedVector2Array, color: Color, width: float) -> void:
-	canvas.stroke(points, false, color, width)
+	canvas.stroke(points, false, color, SideLine.line(color, width))
+
+
+## Ink under a coloured line `core` wide, `edge` wider in all.
+func line_around(points: PackedVector2Array, core: float, edge: float) -> void:
+	canvas.stroke(points, false, INK, SideLine.around(core, edge))
 
 
 ## The same all the way round.
 func outline(points: PackedVector2Array, color: Color, width: float) -> void:
-	canvas.stroke(points, true, color, width)
+	canvas.stroke(points, true, color, SideLine.line(color, width))
 
 
 ## What follows shows only inside `points`.

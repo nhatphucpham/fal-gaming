@@ -68,7 +68,7 @@ func _get_shade() -> PackedVector2Array:
 		Vector2(0.05, 0.0), Vector2(0.3, 0.02 if _s.is_side else 0.13), Vector2(0.7, 0.13), Vector2(1.1, 0.15), Vector2(1.45, 0.2),
 		Vector2(1.75, 0.32), Vector2(1.95, 0.5), Vector2(2.2, 0.24), Vector2(2.6, 0.2), Vector2(3.0, 0.24),
 	]
-	var points := ShapeCanvas.smooth(shape.across_all(marks), 3)
+	var points := ShapeCanvas.smooth(shape.across_all(marks), 6)
 	for t: float in [3.0, 2.0, 1.0, 0.0]:
 		points.append(shape.across(t, 0.0) - shape.right * OUTSIDE)
 	points[-4] -= shape.right.orthogonal() * 6.0
@@ -77,16 +77,20 @@ func _get_shade() -> PackedVector2Array:
 
 # Right under the belly.
 func _get_under() -> PackedVector2Array:
-	return shape.around(1.98, 1.0) + ShapeCanvas.smooth(shape.across_all([Vector2(1.86, 0.0), Vector2(1.72, 0.2), Vector2(1.8, 0.5), Vector2(1.86, 0.8), Vector2(1.8, 1.02)]), 3)
+	return shape.around(1.98, 1.0) + ShapeCanvas.smooth(shape.across_all([Vector2(1.86, 0.0), Vector2(1.72, 0.2), Vector2(1.8, 0.5), Vector2(1.86, 0.8), Vector2(1.8, 1.02)]), 6)
 
 
 ## Marks (t, degrees) made by func(share: float) -> Vector2, share 0..1.
 func _trace(steps: int, mark: Callable, color: Color, width: float) -> void:
+	for run: PackedVector2Array in _get_traces(steps, mark):
+		_brush.trim(run, color, width)
+
+
+func _get_traces(steps: int, mark: Callable) -> Array[PackedVector2Array]:
 	var marks := PackedVector2Array()
 	for index: int in steps + 1:
 		marks.append(mark.call(float(index) / steps))
-	for run: PackedVector2Array in shape.trace(marks):
-		_brush.trim(run, color, width)
+	return shape.trace(marks)
 
 
 # Bare skin between two crossed laps with their borders.
@@ -145,7 +149,8 @@ func _paint_apron() -> void:
 	var half := func(t: float) -> float: return 27.0 + 37.0 * pow(clampf((t - 0.42) / 0.9, 0.0, 1.0), 0.7)
 	for way: float in [-1.0, 1.0]:
 		var strap := func(k: float) -> Vector2: return Vector2(0.44 - 0.42 * k, way * (26.0 + 22.0 * k))
-		_trace(6, strap, SideBrush.INK, 3.0)
+		for run: PackedVector2Array in _get_traces(6, strap):
+			_brush.line_around(run, 1.7, 1.3)
 		_trace(6, strap, _tones.over, 1.7)
 	_lay(shape.wrap(0.42, 2.82, func(t: float) -> float: return -half.call(t), half), 2.0)
 	_trace(10, func(k: float) -> Vector2: return Vector2(2.7, -60.0 + 120.0 * k), _s.colors[SidePalette.SASH], 1.2)
@@ -272,7 +277,7 @@ func _paint_bow(knot: Vector2, dark: Color) -> void:
 func _paint_pendant() -> void:
 	var jade := shape.at(2.55, 24.0)
 	var cord := PackedVector2Array([shape.at(2.12, 24.0), jade, jade + Vector2(0.0, 6.0)])
-	_brush.line(cord, SideBrush.INK, 2.2)
+	_brush.line_around(cord, 1.0, 1.2)
 	_brush.line(cord, _CORD, 1.0)
 	_brush.draw(SideBrush.dot(jade, 2.1), _JADE)
 

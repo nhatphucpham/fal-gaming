@@ -437,6 +437,27 @@ faces while someone speaks.
 | `SideFigure.make_mesh(pixels)` | method | The figure as it stands now, as such a mesh; `pixels` a rig unit will have |
 | `ShapeCanvas.fill/stroke/push_clip/push_cut/commit` | methods | Shapes with soft edges in one draw call; `tolerance` and `feather` in the caller's units |
 
+## How thick the lines are
+
+`SideLine` alone decides it, for people, animals and props. Painters go on
+giving the widths of the first drawings (an outline is `SideBrush.LINE * 2`,
+half of it under the fill) and the brushes, `SideBrush` and `BeastPen`, draw
+them finer:
+
+| Line | Drawn |
+| --- | --- |
+| Outline (`ink`, `flush`, `draw`) | A quarter as wide (`WEIGHT`), never finer than `LEAST_PX` pixels of the picture, so that small and far figures keep it |
+| Ink under a coloured line | `line_around(points, core, edge)`: the colour's `core` stays, only the `edge` beside it thins |
+| A fine line of its own: lids, mouth, folds | Half as wide, or faces would fade |
+| An ink seam inside the clothes (`seam`) | As fine as the outline shows |
+| A coloured band | As given |
+
+What starts a drawing (`SideFigure`, `CreatureFigure`, `PropPiece`) first
+calls `SideLine.set_pixel` with the size of a pixel in its own units. A line
+drawn straight on the canvas asks `SideLine.outline`. With lines this fine
+nothing hides a corner: give outlines enough points (`SideBrush.curve`,
+`limb`, `dot`); `tolerance` drops those too small to see.
+
 ## How to extend
 
 | New | Where |

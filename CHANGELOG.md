@@ -40,6 +40,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- People, animals and props are drawn with very fine outlines, a quarter as
+  thick as before, close up as well as from afar. Shoulders, sleeves and round
+  things are smoother in close-ups, the hems of old people's sleeves lie on the
+  sleeve, and a little girl's ribbon hangs from her bun when she is half turned.
 - Films: each of the thirteen props that can be held has its own way of being
   held, with real hands round it, from every side and from above. Whoever has
   a weapon or a cane holds it in the other hand. Whoever points or wipes their

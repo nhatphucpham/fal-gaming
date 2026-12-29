@@ -18,7 +18,9 @@ static func paint_ribbon(brush: SideBrush, s: SideSubject, strand: int) -> void:
 	if get_cut(s.look.hair) != SideLook.Hair.BUNS:
 		return
 	var width := func(t: float) -> float: return 0.6 + 0.8 * t
-	brush.draw(SideBrush.band(s.strands[strand], width, width).get_outline(), s.colors[SidePalette.RIBBON], SideChildDress.LINE)
+	# Half turned, the bun it is tied to stands further ahead.
+	var line := SideBrush.shifted(s.strands[strand], Vector2(3.2 * s.frame.face if s.is_quarter and strand == SideStrands.RIBBON_A else 0.0, 0.0))
+	brush.draw(SideBrush.band(line, width, width).get_outline(), s.colors[SidePalette.RIBBON], SideChildDress.LINE)
 
 
 ## The hair that falls on the neck.

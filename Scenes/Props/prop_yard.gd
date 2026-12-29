@@ -69,15 +69,15 @@ static func paint_goat(brush: SideBrush, look: PropLook) -> void:
 	brush.add(_moved([Vector2(-19, -9.4), Vector2(-23.4, -12.4), Vector2(-22, -14.6), Vector2(-17, -13)], back), stone)
 	brush.flush(2.6)
 	# Horn, ear, beard and eye.
-	var horn := ShapeCanvas.smooth(PackedVector2Array([Vector2(19, -30), Vector2(17.4, -35.4), Vector2(11.6, -36), Vector2(9.4, -31.6)]), 5)
-	brush.line(Transform2D(0.0, back) * horn, SideBrush.INK, 4.4)
+	var horn := ShapeCanvas.smooth(PackedVector2Array([Vector2(19, -30), Vector2(17.4, -35.4), Vector2(11.6, -36), Vector2(9.4, -31.6)]), 8)
+	brush.line_around(Transform2D(0.0, back) * horn, 2.4, 2.0)
 	brush.trim(Transform2D(0.0, back) * horn, stone.darkened(0.12), 2.4)
 	brush.draw(_moved([Vector2(17.4, -28.4), Vector2(11.6, -26.4), Vector2(12.6, -23.8), Vector2(18, -25.6)], back), stone.darkened(0.06), 1.8)
 	brush.draw(_moved([Vector2(25, -21.4), Vector2(24.4, -15.6), Vector2(22.6, -21)], back), stone.darkened(0.1), 1.6)
 	brush.trim(PackedVector2Array([back + Vector2(21.6, -27.2), back + Vector2(23.8, -27.0)]), stone.darkened(0.55), 1.0)
 	brush.trim(PackedVector2Array([back + Vector2(26, -22.8), back + Vector2(28.4, -23.2)]), stone.darkened(0.45), 0.6)
 	for shade: Array in [[Vector2(-15, -3), Vector2(4, -3)], [Vector2(9, -13), Vector2(14, -8)]]:
-		brush.trim(ShapeCanvas.smooth(PackedVector2Array([back + shade[0], back + (shade[0] + shade[1]) / 2.0 + Vector2(0, 1.6), back + shade[1]]), 5), stone.darkened(0.25), 1.0)
+		brush.trim(ShapeCanvas.smooth(PackedVector2Array([back + shade[0], back + (shade[0] + shade[1]) / 2.0 + Vector2(0, 1.6), back + shade[1]]), 8), stone.darkened(0.25), 1.0)
 	for patch: Array in [[Vector2(-11, -15.6), Vector2(8.4, 2.2)], [Vector2(5, -16.4), Vector2(4.6, 1.6)], [Vector2(18.6, -30.6), Vector2(2.8, 1.2)], [Vector2(-15.4, -7.4), Vector2(3.0, 2.0)]]:
 		_paint_moss(brush, back + patch[0], patch[1])
 
@@ -90,7 +90,7 @@ static func paint_plinth(brush: SideBrush, look: PropLook) -> void:
 	brush.flush(2.6)
 	brush.fill(_box(-20, -19.4, 40, 2.4), stone.darkened(0.28))
 	brush.trim(PackedVector2Array([Vector2(-16, -15), Vector2(16, -15), Vector2(16, -7.6), Vector2(-16, -7.6), Vector2(-16, -15)]), stone.darkened(0.2), 0.8)
-	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(8, -25), Vector2(10, -20), Vector2(8.4, -14), Vector2(11, -10)]), 5), stone.darkened(0.4), 0.7)
+	brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(8, -25), Vector2(10, -20), Vector2(8.4, -14), Vector2(11, -10)]), 8), stone.darkened(0.4), 0.7)
 	for patch: Array in [[Vector2(-17, -24.4), Vector2(6, 1.5)], [Vector2(12, -4.2), Vector2(9, 1.6)], [Vector2(-21, -3), Vector2(3.4, 2.2)]]:
 		_paint_moss(brush, patch[0], patch[1])
 
@@ -150,7 +150,7 @@ static func paint_door(brush: SideBrush, look: PropLook) -> void:
 		for plank: int in 4:
 			var x := from + (plank + 1) * 8.0
 			brush.trim(PackedVector2Array([Vector2(x, -122), Vector2(x, -7)]), timber.darkened(0.3), 0.7)
-			brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(x - 4, -116), Vector2(x - 3.2, -70), Vector2(x - 4.6, -14)]), 5), timber.darkened(0.12), 0.45)
+			brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(x - 4, -116), Vector2(x - 3.2, -70), Vector2(x - 4.6, -14)]), 8), timber.darkened(0.12), 0.45)
 		for y: float in [-108.0, -22.0]:
 			brush.draw(_box(from + 1.6, y, 36.6, 5), timber.darkened(0.14), 1.4)
 			for nail: int in 3:
@@ -200,7 +200,7 @@ static func _paint_lock(brush: SideBrush, timber: Color) -> void:
 	for x: float in [-19.0, 19.0]:
 		brush.draw(_box(x - 3, -72, 6, 13), _IRON, 1.6)
 	var shackle := ShapeCanvas.smooth(PackedVector2Array([Vector2(-4.4, -58), Vector2(-4.4, -66), Vector2(0, -70.4), Vector2(4.4, -66), Vector2(4.4, -58)]), 6)
-	brush.line(shackle, SideBrush.INK, 3.6)
+	brush.line_around(shackle, 1.9, 1.7)
 	brush.trim(shackle, _IRON.lightened(0.15), 1.9)
 	var body := _box(-8, -60, 16, 12.6)
 	brush.draw(body, _BRONZE, 2.2)
@@ -250,7 +250,7 @@ static func _paint_leaves(brush: SideBrush, at: Vector2, size: float, color: Col
 		var tip := at + way * long + Vector2(0, 4.0 * size)
 		var aside := way.orthogonal() * 4.6 * size
 		var middle := at.lerp(tip, 0.55)
-		var shape := ShapeCanvas.smooth(PackedVector2Array([at, middle + aside, tip]), 5) + ShapeCanvas.smooth(PackedVector2Array([tip, middle - aside, at]), 5)
+		var shape := ShapeCanvas.smooth(PackedVector2Array([at, middle + aside, tip]), 8) + ShapeCanvas.smooth(PackedVector2Array([tip, middle - aside, at]), 8)
 		brush.draw(shape, color.lightened(0.07 * (index % 3)), 2.0)
 		brush.trim(PackedVector2Array([at, tip]), color.lightened(0.3), 0.6)
 
