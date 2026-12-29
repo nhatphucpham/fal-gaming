@@ -79,8 +79,8 @@ static func paint_grip_behind(pen: FxPen, bark: Bark, age: float, stays: float, 
 		paint_root(pen, bark, Vector2(root.x, 0), root.y, 7.0 - index, grown, root.z, age, seed + index * 5.0)
 
 
-## What of it is before them: coils that draw tight, up to `reach` of the
-## body.
+## What of it is before them: coils that draw tight. `lifted`: how far off the
+## ground the body is.
 static func paint_grip(pen: FxPen, bark: Bark, age: float, seed: float, lifted: float = 0.0) -> void:
 	const HEIGHTS: Array[float] = [17.0, 33.0, 48.0, 62.0]
 	var hold := 1.0 - smoothstep(KILL_SEC + 0.1, LOOSE_SEC, age)
