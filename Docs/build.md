@@ -93,10 +93,10 @@ succeeds. CI avoids it by writing
 `res://falemag.gdextension` to `.godot/extension_list.cfg` before importing.
 
 A full CI run (see [CI](#ci)) builds debug and release libraries for Linux x86_64, Windows x86_64,
-Android arm64 and arm32, and the web (wasm32 without threads), and uploads
+and Android arm64 and arm32, and uploads
 them as workflow artifacts. It then runs the import and the
-tests with the Linux library, and checks that the Android and Web
-exports contain theirs.
+tests with the Linux library, and checks that the Android
+export contains its own.
 After the tests it runs the performance probe twice, headless and under a
 virtual display (`xvfb-run`, Mesa's software OpenGL), each time with
 `--budget=Docs/perf_budget.json`, and writes the per-scene table to the job
@@ -127,8 +127,8 @@ What each number means, the budget and its rules are in
 A pull request gets a short run: the Linux library, the import, the tests and
 the performance probe. `side_combination_test.gd`, by far the slowest test,
 tries only one body there (`BODIES` in the `godot` job). The full run adds the other
-bodies, the Windows, Android and web libraries, the film on Windows and the
-exports. It runs on `master`, on a pull request that touches C++, the export
+bodies, the Windows and Android libraries, the film on Windows and the
+Android export. It runs on `master`, on a pull request that touches C++, the export
 presets or the film export (`FULL_PATHS` in the `scope` job), and by hand on
 any branch: **Actions > CI > Run workflow**. So a mistake in another body can
 show up only after the merge: look at the run on `master`, or run
@@ -259,8 +259,7 @@ without a Gradle build. In CI the `android` job downloads the
 
 ## Web
 
-The `Web` preset is the quickest way to try the app on a phone, including
-iPhone, where APKs do not install. Choices:
+The `Web` preset runs the studio in a browser. Choices:
 
 - **No threads** (`variant/thread_support=false`). The page runs without the
   `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers, so it
@@ -268,32 +267,35 @@ iPhone, where APKs do not install. Choices:
   crackle under load than a threaded build.
 - **GDExtension support** (`variant/extensions_support=true`). Needed for the
   C++ code. The engine is about 10.6 MB gzipped instead of 10.1 MB. The C++
-  library is built with `platform=web threads=no` to match, and the CI `web`
-  job downloads it from the `native` job before exporting.
+  library must be built with `platform=web threads=no` to match, before exporting.
 - ETC2/ASTC and S3TC/BPTC textures are both exported, so phones and desktops
   each get a compressed format.
 - It is a progressive web app: on iPhone, **Share > Add to Home Screen**
   opens it full screen in portrait (`progressive_web_app/orientation`).
 
-A full CI run exports a release build and uploads it as the `falemag-web`
-artifact. On pushes to `master` the `pages` job publishes it to
-<https://nhatphucpham.github.io/fal-gaming/>. This needs **Settings > Pages >
-Source: GitHub Actions** turned on once in the repository.
-
-Before uploading, CI runs `Tools/web_cache_bust.py build/web "$GITHUB_SHA"`
-so that a reload fetches the new build instead of a cached one: the page
-loads `index.js?v=<sha>`, the engine fetches the wasm and pck files with
-`?v=<sha>` while online, the page compares itself with `version.txt` and
-clears the service worker and its caches once if they differ, and no-cache
-meta tags ask the browser to revalidate `index.html`. The tool and the CI
-step after it fail the job if Godot's exported page no longer looks as
-expected, rather than publishing a build that would stay cached.
+CI neither builds nor publishes it: the site has the guide instead (see
+[Guide site](#guide-site)), so check this preset by hand before relying on it.
 
 To try a build locally, export it and serve the folder over HTTP (opening
 `index.html` from disk does not work):
 
 ```sh
 "$GODOT" --headless --path . --export-release "Web" build/web/index.html
-python3 Tools/web_cache_bust.py build/web "$(git rev-parse --short HEAD)"
 python3 -m http.server --directory build/web 8000
+```
+
+## Guide site
+
+<https://nhatphucpham.github.io/fal-gaming/> shows the guide to JSON
+screenplays and the agent kit's files (see
+[Screenplays for agents](systems/screenplay_agents.md#the-web-page)). Every CI
+run makes it in the `godot` job and uploads it as `falemag-guide-site`; on
+pushes to `master` the `pages` job publishes it. This needs
+**Settings > Pages > Source: GitHub Actions** turned on once in the
+repository. To make it here, in a new or empty folder:
+
+```sh
+python3 -m pip install markdown==3.11.5
+python3 Tools/make_guide_site.py --godot "$GODOT" build/site local
+python3 -m http.server --directory build/site 8000
 ```

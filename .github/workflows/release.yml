@@ -165,6 +165,6 @@ jobs:
           2. Bộ cài chưa có chữ ký số nên Windows có thể hiện "Windows protected your PC". Bấm **More info**, rồi **Run anyway**.
           3. Có bản cũ thì cứ cài đè, kịch bản và cài đặt vẫn còn.
 
-          Không cần quyền quản trị. Điện thoại dùng bản web: https://nhatphucpham.github.io/fal-gaming/
+          Không cần quyền quản trị. Hướng dẫn viết kịch bản JSON (đưa link cho AI): https://nhatphucpham.github.io/fal-gaming/
           EOF
           gh release create "v$VERSION" installer/* --target "$GITHUB_SHA" --title "Falemag $VERSION" --notes-file notes.md --generate-notes
