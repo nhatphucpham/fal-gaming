@@ -110,7 +110,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: actions look right when filmed from the front. Hands come to the
   face, the chest and each other instead of hanging beside the body; people
   who sit, kneel, crouch or beg have thighs, knees and feet; who falls or
-  faints lies across the picture; heads nod, shake and bow; a writer's desk
+  faints lies across the picture, and who bows to the ground, wails or
+  crouches turns half aside, so that back and knees are seen; heads nod, shake and bow; a writer's desk
   and a tea table stand before whoever uses them; a drawn sword and a bow no
   longer vanish.
 - Films: somebody who has turned to us keeps facing us while they laugh, cry,
