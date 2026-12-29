@@ -56,3 +56,11 @@ Name: "{autodesktop}\Falemag"; Filename: "{app}\Falemag.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Falemag.exe"; Description: "{cm:LaunchProgram,Falemag}"; Flags: nowait postinstall skipifsilent
+; An update from within the app (Systems/App/app_updater.gd) opens it again.
+Filename: "{app}\Falemag.exe"; Flags: nowait; Check: IsRelaunchWanted
+
+[Code]
+function IsRelaunchWanted: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;

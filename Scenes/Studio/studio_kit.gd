@@ -6,6 +6,7 @@ extends RefCounted
 
 const ROW_HEIGHT: float = 64.0
 const GAP: int = 10
+const BAR_HEIGHT: float = 18.0
 const KIND_COLORS: Dictionary[StringName, Color] = {
 	ScreenplayCue.SAY: StudioTheme.VOICE, ScreenplayCue.NARRATE: StudioTheme.VOICE, ScreenplayCue.ACT: StudioTheme.ACTING, ScreenplayCue.CROWD: StudioTheme.ACTING, ScreenplayCue.PROP: StudioTheme.ACTING, ScreenplayCue.CAMERA: StudioTheme.PICTURE,
 	ScreenplayCue.EFFECT: StudioTheme.PICTURE, ScreenplayCue.CARD: StudioTheme.PICTURE, ScreenplayCue.SOUND: StudioTheme.SOUND, ScreenplayCue.MUSIC: StudioTheme.SOUND, ScreenplayCue.AMBIENCE: StudioTheme.SOUND,
@@ -135,6 +136,18 @@ static func make_label(text: String, style: StringName = &"DimLabel", is_script_
 	if is_script_text:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	return label
+
+
+## How far something is, from 0 to 1.
+static func make_bar(color: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.max_value = 1.0
+	bar.step = 0.001
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = BAR_HEIGHT
+	bar.add_theme_stylebox_override(&"background", StudioTheme.make_box(StudioTheme.PANEL, 9))
+	bar.add_theme_stylebox_override(&"fill", StudioTheme.make_box(color, 9))
+	return bar
 
 
 static func make_row(children: Array[Control]) -> HBoxContainer:

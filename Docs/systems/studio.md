@@ -58,6 +58,9 @@ plays, writes and hands out films. It performs nothing itself (see
   `CharacterCard` offers the characters by their looks (only the cards in
   sight have a figure), `CharacterSamples`
   (`Data/Screenplay/samples.tres`) says who there is.
+- `UpdateSheet` is the page of a newer version, opened from the header's yellow
+  button (seen only while there is one) or the settings; see
+  [App updater](app_updater.md).
 - `StudioTheme` (colours, fonts, control styles), `StudioIcons` (SVG paths) and
   `StudioKit` (buttons, chips, switches, rows).
 - `BootScreen` is the project's main scene. It loads what is heavy step by
