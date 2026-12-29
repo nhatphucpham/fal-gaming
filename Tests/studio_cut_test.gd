@@ -306,7 +306,7 @@ func _test_hands() -> void:
 	var grip := hello.rect.position + Vector2(4, 8)
 	await _drag(_to_window(studio, grip), _to_window(studio, grip + Vector2((plan.cues[3].get_end() - 0.3 - hello.cue.start) * timeline._px_per_sec, 0)))
 	_check(studio.source.find("Ai đứng") > studio.source.find("bạn cũ"), "a line dragged past the next one: %s" % studio.source)
-	_check(timeline.get_chosen() != null and timeline.get_chosen().text.contains("Ai đứng") and absf(studio.stage.time - time) < 0.1, "it stays chosen and the film where it was")
+	_check(timeline.get_chosen() != null and timeline.get_chosen().text.contains("Ai đứng") and absf(studio.get_moment() - time) < 0.1, "it stays chosen and the film where it was")
 	_check(ScreenplayShelf.read(studio.file_name) == studio.source, "and is saved")
 	studio.undo()
 	_check(studio.source == FILM, "undo takes it back")
