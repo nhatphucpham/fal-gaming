@@ -17,6 +17,9 @@ var title: String = ""
 var ratio_id: StringName = &"ratio.tall"
 var pace_id: StringName = &"pace.normal"
 var has_subtitles: bool = true
+## Finished videos before the first scene and after the last; empty for none.
+var intro_id: StringName = &""
+var outro_id: StringName = &""
 ## Moods and feelings bring their effects by themselves.
 var has_mood_effects: bool = true
 var cast: Dictionary[String, ScreenplayActor] = {}

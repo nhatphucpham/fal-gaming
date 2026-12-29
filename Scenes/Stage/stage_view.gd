@@ -89,6 +89,8 @@ var _weather := StageWeather.new()
 var _shade := Control.new()
 var _screen_fx := StageScreenFx.new()
 var _captions := StageCaptions.new()
+## The intro and the outro, over all the rest.
+var _clip := StageClip.new()
 var _camera := StageCamera.new()
 var _shots := StageShots.new(_camera)
 var _audio := StageAudio.new()
@@ -106,7 +108,7 @@ func _init() -> void:
 		_world.add_child(child)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.draw.connect(_draw_shade)
-	for layer: Node in [_backdrop, _crowd, _weather.behind, _world, _backdrop.over, _weather, _disasters.over, _shade, _fx.over, _screen_fx, _captions]:
+	for layer: Node in [_backdrop, _crowd, _weather.behind, _world, _backdrop.over, _weather, _disasters.over, _shade, _fx.over, _screen_fx, _captions, _clip]:
 		add_child(layer)
 		if layer is Control:
 			layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -212,6 +214,7 @@ func rewind() -> void:
 	_seek_to = NAN
 	_step_at = 0.0
 	_audio.stop()
+	_clip.close()
 	_captions.clear()
 	_screen_fx.clear()
 	_camera.set_frame(size)
@@ -259,13 +262,28 @@ func seek(to: float, goes_on: bool = false) -> void:
 ## The same bit by bit, so that nothing has to wait for a long scene: call
 ## go_on_seeking() until it returns true.
 func start_seek(to: float, goes_on: bool = false) -> void:
+	if timeline.find_clip(to) != &"":
+		_jump_into_clip(to)
+		return
 	var line := _find_scene_line(to)
 	if not (goes_on and _is_performing and time <= to and _get_scene_line() == line):
 		seek_scene(line)
 		_audio.speak(null)
+		# What comes before the first scene is after the intro.
+		time = maxf(time, timeline.intro_seconds)
 	pause()
 	# Short of the end, which is dark.
-	_seek_to = minf(to, timeline.total_seconds - END_FADE_SEC - SEEK_STEP_SEC)
+	_seek_to = minf(to, timeline.story_end - END_FADE_SEC - SEEK_STEP_SEC)
+
+
+func _jump_into_clip(to: float) -> void:
+	rewind()
+	time = to
+	if to >= timeline.story_end:
+		_next_cue = _play.cues.size()
+	_show_clip()
+	_audio.hold_voice_at(to - timeline.get_clip_start(to))
+	pause()
 
 
 func is_seeking() -> bool:
@@ -402,6 +420,10 @@ func advance(delta: float) -> void:
 	_is_performing = true
 	time += delta
 	_step_start = time - delta
+	if _show_clip():
+		_audio.advance(delta)
+		_end_when_over()
+		return
 	_run_due()
 	for actor: StageActor in _cast.values():
 		actor.advance(delta)
@@ -424,13 +446,34 @@ func advance(delta: float) -> void:
 	_screen_fx.advance(delta)
 	_captions.advance(delta)
 	_audio.advance(delta)
-	if not _is_ending and time >= timeline.total_seconds - END_FADE_SEC:
+	if not _is_ending and time >= timeline.story_end - END_FADE_SEC:
 		_is_ending = true
 		_screen_fx.fade_to(1.0, END_FADE_SEC * 0.8)
+	_end_when_over()
+
+
+func _end_when_over() -> void:
 	if time >= timeline.total_seconds:
 		_set_playing(false)
 		_audio.stop()
 		finished.emit()
+
+
+# The intro or the outro at this moment; false while the story is told.
+func _show_clip() -> bool:
+	var clip_id := timeline.find_clip(time)
+	if clip_id == &"":
+		if _clip.id != &"":
+			_audio.speak(null)
+			_clip.close()
+		return false
+	if _clip.id != clip_id:
+		_end_line()
+		_audio.stop()
+		_clip.open(clip_id)
+		_audio.speak(StageClip.load_sound(clip_id))
+	_clip.show_at(time - timeline.get_clip_start(time))
+	return true
 
 
 # A stopped stage stands still: the actors' own animation too, so nothing
@@ -541,7 +584,7 @@ func _start_cue(cue: ScreenplayCue) -> void:
 			_start_effect(cue)
 		ScreenplayCue.CROWD:
 			if not _is_opening(cue):
-				_crowd.show_cue(cue, time, cue.start <= 0.01)
+				_crowd.show_cue(cue, time, cue.start <= timeline.intro_seconds + 0.01)
 		ScreenplayCue.PROP:
 			if not _is_opening(cue):
 				props.show_cue(cue, _find_actor(cue.target), cue.origin_x, false)
