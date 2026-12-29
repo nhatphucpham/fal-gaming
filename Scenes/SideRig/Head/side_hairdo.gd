@@ -112,10 +112,8 @@ var ropes: Array[Rope] = []
 var falls: Array[Fall] = []
 ## Laid over the cut, the first lowest.
 var details: Array[SideHairDetail] = []
-## What of the details is seen from above: locks, and a streak over the crown
-## in SidePalette.HAIR_ACCENT (its way as AboveHead.on_ball has it).
+## The locks among them as seen from above.
 var leaves: Array[Leaf] = []
-var streak := PackedVector2Array()
 ## Of the cord that all falls hang on: links, and how long each is.
 var links: int = 0
 var link_length: float = 0.0
@@ -246,7 +244,7 @@ static func _paint_plumes(brush: SideBrush, colors: PackedColorArray, line: Pack
 			var streak := PackedVector2Array()
 			for index: int in range(band.spine.size() / 8, band.spine.size() * 2 / 3):
 				streak.append(band.spine[index].lerp(band.left[index] if share > 0.0 else band.right[index], absf(share)))
-			brush.trim(streak, Color(colors[SidePalette.HAIR_LIGHT if plume.color == SidePalette.HAIR else SidePalette.STEEL_DARK], 0.8), 0.6)
+			brush.trim(streak, Color(colors[SidePalette.HAIR_LIGHT], 0.8), 0.6)
 	if fall.half > 0.0:
 		_paint_tie(brush, colors[fall.tie], line[0], line[1], fall.half)
 
@@ -394,8 +392,8 @@ static func _make_palace(out: SideHairdo) -> void:
 	out.knots = [Knot.new(Vector3(-4.6, -25.6, 0.0), 4.4, SidePalette.GOLD, Vector3(0.6, 4.2, 0.0)), Knot.new(Vector3(-13.0, -7.0, 0.0), 4.0, SidePalette.GOLD, Vector3(3.0, -0.6, 0.0))]
 
 
-# A high tail of long plumes that glow at their ends, a braid round the head
-# and three feathers of hair swept back over each ear like a wing.
+# A high tail of long plumes, lighter at their ends, a braid round the head
+# and a loose lock on either side of the face.
 static func _make_phoenix(out: SideHairdo) -> void:
 	const HAIR := SidePalette.HAIR
 	const GLOW := SidePalette.HAIR_ACCENT
@@ -416,26 +414,17 @@ static func _make_phoenix(out: SideHairdo) -> void:
 	]
 	out._let_fall(11, 5.2, [tail])
 	out.details = [
-		SideHairDetail.new(HAIR, "M-1.6-9.4Q-6-8-9.6-8.6Q-13.6-9-17.4-6.4Q-14.6-4.4-10.4-4.8Q-5-5.4-1.6-9.4Z", "M-8-9.6Q-11-9.4-14.4-6.2Q-11.4-5.4-9-6.6Q-7.8-7.6-8-9.6Z", "M-7-9.6Q-10.6-9.4-14.4-6.2Q-10.4-4.6-7-6.6Z").fade(GLOW).pair(),
-		SideHairDetail.new(HAIR, "M1-13Q-4-12.8-8.4-12.8Q-13.6-13-18.6-12Q-14.6-8.6-9.6-8.8Q-3.6-9-1-10.4Z", "M-8-13.4Q-11.6-13.4-15.8-11.8Q-12.4-9-9.2-9.4Q-7.8-10.6-8-13.4Z", "M-7-13.4Q-11.6-13.6-15.8-11.8Q-11.4-8.2-7-9.4Z").fade(GLOW).pair(),
-		SideHairDetail.new(HAIR, "M4-17Q-2-17.6-7-17.4Q-13-17.2-18.6-19Q-15.4-13.4-9-13Q-2.6-12.6 1.4-13.4Z", "M-6.8-17.6Q-10.8-17.6-16-18.6Q-13.2-13.4-9.4-13Q-7.8-13.4-6.8-17.6Z", "M-6-17.8Q-10.8-17.6-16-18.6Q-12.4-12.8-7-13Z").fade(GLOW).pair(),
-		SideHairDetail.new(SidePalette.HAIR_LIGHT, "M1-15.4Q-5-15.6-12-15.4M-1.6-11.4Q-6-11-12.4-10.8M-4.6-7.6Q-9-6.8-13-6.6", "M-8.6-15.6L-12.4-15.8M-8.8-11.6L-12.2-11.2", "M-7-15.6L-12.4-15.8M-7-11.6L-12.2-11.2").thin(0.55).pair(),
 		SideHairDetail.new(HAIR, "M4.6-17.2Q2-14 2.2-10Q2.7-6 1.8-2.6Q1.2 .4 2.8 3Q-.4 1.4-.7-2Q-.7-5.4 .3-8.6Q.6-13.4 4.6-17.2Z", "M-5.6-17.6Q-8-14-7.4-9.8Q-6.8-6-7.4-2.6Q-7.8 .4-6.4 3Q-9.2 1.4-9.4-2Q-9.6-5.4-9-8.8Q-9.2-14-5.6-17.6Z").fade(GLOW).before_face().pair(),
 	]
 	for side: float in [-1.0, 1.0]:
-		out.leaves.append_array([
-			Leaf.new(Vector3(-6.0, -8.0, side * 9.6), Vector3(-14.4, -6.2, side * 14.4), 1.7, HAIR, GLOW),
-			Leaf.new(Vector3(-5.0, -11.4, side * 10.0), Vector3(-15.0, -11.8, side * 15.8), 2.1, HAIR, GLOW),
-			Leaf.new(Vector3(-4.6, -13.8, side * 9.8), Vector3(-17.0, -12.6, side * 14.4), 2.2, HAIR, GLOW),
-			Leaf.new(Vector3(4.6, -17.0, side * 6.6), Vector3(3.0, 2.6, side * 7.6), 1.6, HAIR, GLOW),
-		])
+		out.leaves.append(Leaf.new(Vector3(4.6, -17.0, side * 6.6), Vector3(3.0, 2.6, side * 7.6), 1.6, HAIR, GLOW))
 
 
-# Tufts tied up on the crown with a cord, a mane below them, and one side
-# gone white from the parting to the ends.
+# Tufts tied up on the crown with a cord, a mane below them, and one loose
+# lock of another colour before the face.
 static func _make_wolf(out: SideHairdo) -> void:
 	const HAIR := SidePalette.HAIR
-	const WHITE := SidePalette.HAIR_ACCENT
+	const GREY := SidePalette.HAIR_ACCENT
 	const ROOT := Vector3(-8.8, -23.4, 0.0)
 	# Which way each tuft points, how long it is.
 	const TUFTS: Array[Vector3] = [Vector3(-10.6, -0.2, 0.0), Vector3(-4.2, -9.4, -1.2), Vector3(-11.8, -4.6, -1.8), Vector3(-9.0, -8.2, 0.6)]
@@ -445,14 +434,11 @@ static func _make_wolf(out: SideHairdo) -> void:
 	var mane := Fall.new(Fall.Kind.PLUMES, Vector3(-9.0, -3.4, 0.0), 0.0)
 	mane.plumes = [
 		Plume.new(5.2, 0.66, 2.4, 1.8), Plume.new(-4.8, 0.7, 2.4, -1.6), Plume.new(2.4, 0.9, 2.7, -1.2),
-		Plume.new(-2.4, 1.0, 2.7, 1.4), Plume.new(0.4, 0.82, 1.9, -1.8, WHITE, WHITE),
+		Plume.new(-2.4, 1.0, 2.7, 1.4), Plume.new(0.4, 0.82, 1.9, -1.8),
 	]
 	out._let_fall(9, 4.4, [mane])
 	out.details = [
-		SideHairDetail.new(WHITE, "M7.4-18Q6-21.4 2.4-23.2Q-2.4-25-8-22.8Q-12.4-20.4-13-14.6Q-10.8-19.4-6.6-20.9Q-1.6-22.4 1.6-20.6Q4-19.4 5-17.4Z", "M-2.7-19.6Q-2.8-23-1-25.6Q-4-25.6-5.8-24Q-8.6-21.4-8.8-16Q-7.4-18-5.6-18.6Q-4-18.8-2.7-19.6Z", "M-3-25.8Q-7.6-23-8-14Q-7.8-6-6-1Q-5.4-7-5.4-13Q-5-20.6-3-25.8Z").flat(),
-		SideHairDetail.new(SidePalette.STEEL_DARK, "M5.4-19.4Q2.6-22-2-22.5Q-7-22.6-10.6-19", "M-3.8-20Q-4.2-22.8-3-24.6M-5.6-20Q-7-19-7.8-17.6", "M-4.6-22Q-6.8-17-6.6-8").thin(0.5),
 		SideHairDetail.new(SidePalette.HAIR_LIGHT, "M-9-17.4Q-10.8-14-10.6-10.4M-11.8-8Q-12.8-4.8-12.4-2.4M-8.8-9Q-9.8-4-8.8-.6M-6.6-4.6Q-7.2-1.6-6.4 .8M3.6-24Q6.4-23.4 7.6-20.8", "M1.4-24.6Q4.6-24 6-19.8M2-22Q3.4-19.6 3.8-17.6M7.4-20.6Q9.4-17 8.9-12M9.4-10Q9.6-7 8.8-4", "M1-24Q6-23 7.4-16M3.6-14Q4.6-8 3.8-2M0-20Q.6-10 0-3M7.8-12Q8.6-7 8-3").thin(0.6),
-		SideHairDetail.new(WHITE, "M5.6-18.6Q2-17 1.2-13Q.7-9.4 1.8-6.4Q2.6-3.2 .9 1Q4-2.4 3.6-6.6Q2.6-10 3-12.8Q3.6-16.4 5.6-18.6Z", "M-3.6-20Q-7.4-17.6-8.4-13.4Q-9-9.6-8.2-6.6Q-7.4-3.4-8.6 .8Q-5.6-2.6-5.9-6.6Q-6.8-10-6.4-12.8Q-5.8-16.8-3.6-20Z").before_face(),
+		SideHairDetail.new(GREY, "M5.6-18.6Q2-17 1.2-13Q.7-9.4 1.8-6.4Q2.6-3.2 .9 1Q4-2.4 3.6-6.6Q2.6-10 3-12.8Q3.6-16.4 5.6-18.6Z", "M-3.6-20Q-7.4-17.6-8.4-13.4Q-9-9.6-8.2-6.6Q-7.4-3.4-8.6 .8Q-5.6-2.6-5.9-6.6Q-6.8-10-6.4-12.8Q-5.8-16.8-3.6-20Z").before_face(),
 	]
-	out.leaves = [Leaf.new(Vector3(5.4, -17.6, 6.0), Vector3(3.0, 1.0, 8.4), 1.7, WHITE, WHITE)]
-	out.streak = PackedVector2Array([Vector2(26, 26), Vector2(34, 46), Vector2(60, 62), Vector2(130, 62), Vector2(158, 36)])
+	out.leaves = [Leaf.new(Vector3(5.4, -17.6, 6.0), Vector3(3.0, 1.0, 8.4), 1.7, GREY, GREY)]

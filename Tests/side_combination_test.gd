@@ -19,8 +19,8 @@ const MOST_TRIANGLES: int = 9500
 const SOLDIERS_TRIANGLES: int = 2900 ## More, for a shield and armour; clips that hide hairlines add 1%.
 const LIGHTS_TRIANGLES: int = 1100 ## More, for a flame or a staff and its glow.
 const DRESSED_TRIANGLES: int = 2500 ## More, for a costume and something worn in every place.
-const VISAGE_TRIANGLES: int = 550 ## More, for a face of one's own: a scar, lashes and a painted brow are up to 520.
-const LAVISH_TRIANGLES: int = 1400 ## More, for a hairdo of many locks, a leading character's.
+const VISAGE_TRIANGLES: int = 400 ## More, for a face of one's own: finer eyes and brows are up to 360.
+const LAVISH_TRIANGLES: int = 700 ## More, for a hairdo of many locks, a leading character's.
 const WREATH_TRIANGLES: int = 2600 ## More, for ten flowers.
 const PIXEL: float = 0.5
 

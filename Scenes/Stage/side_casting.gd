@@ -104,6 +104,8 @@ static func _give_visage(look: SideLook, visage_id: StringName) -> void:
 		look.palette.tint_skin(look.visage.skin)
 	if look.visage.hair.a > 0.0:
 		look.palette.dye_hair(look.visage.hair)
+	if look.visage.ribbon.a > 0.0:
+		look.palette.colors[SidePalette.RIBBON] = look.visage.ribbon
 	if look.visage.iris.a > 0.0:
 		look.palette.colors[SidePalette.IRIS] = look.visage.iris
 

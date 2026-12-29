@@ -44,9 +44,9 @@ such as `scenes[0].steps[2]`.
   `đầm ngắn` for grown women, `ở trần` for grown men. What is worn is in
   `accessories`, a colour may follow (`khăn quàng cổ xanh`): one thing each on
   the face, in the hair, on the ears, round the neck and on the back.
-  `visages` give one person a face of their own: `mày kiếm` (thick brows, a scar,
-  one pale eye, a wild mane with a white streak) or `mắt phượng` (long rising
-  eyes, a flame on the brow, a mole, hair like feathers with ember tips). The
+  `visages` give one person a face of their own: `mày kiếm` (sword-shaped
+  brows, steel-blue eyes, tied black hair with one grey lock) or `mắt phượng`
+  (narrow rising amber eyes, thin brows, a high tail of dark red-brown hair). The
   hair comes with the face unless `tóc <style>` names another, so clothes and
   work may change from story to story. Keep each for one character of a film,
   so that people know them by it.

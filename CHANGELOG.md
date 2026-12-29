@@ -11,9 +11,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 - Two leading characters among the samples, Hoài Nhân and Lạc Duyên, each with
   a face and hair of their own that stay the same in any clothes: "mày kiếm"
-  (sword-shaped brows, a scar, one pale eye, a wild mane with a white streak)
-  and "mắt phượng" (long rising eyes lined in red, a flame on the brow, a mole,
-  hair like feathers with ember tips). Any character can have them, in a script
+  (sword-shaped brows, steel-blue eyes, tied black hair with one grey lock)
+  and "mắt phượng" (narrow rising amber eyes, thin brows, a high tail of dark
+  red-brown hair). Any character can have them, in a script
   or on the page that changes one. New hairstyles: "tóc đuôi phượng" and "tóc
   sói".
 - 23 costumes for characters: Vietnamese ("áo dài truyền thống", "áo bà ba",

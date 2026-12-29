@@ -1,6 +1,6 @@
 class_name SideHairDetail
 extends RefCounted
-## One lock, feather or fine line laid over a hairdo's cut, drawn for each
+## One lock or a set of fine lines laid over a hairdo's cut, drawn for each
 ## view. It may turn to another colour towards its end, or be only a stroke.
 ## [codeblock]
 ## SideHairDetail.new(SidePalette.HAIR_ACCENT, side_path, front_path, back_path)
@@ -22,8 +22,6 @@ var is_paired: bool = false
 var tip: int = -1
 ## Not 0: a line this wide instead of a shape.
 var stroke: float = 0.0
-## A shape without an edge of ink.
-var is_flat: bool = false
 
 static var _read: Dictionary[String, Array] = {}
 
@@ -55,18 +53,12 @@ func thin(width: float) -> SideHairDetail:
 	return self
 
 
-func flat() -> SideHairDetail:
-	is_flat = true
-	return self
-
-
 func paint(brush: SideBrush, colors: PackedColorArray, view: SideHead.View) -> void:
 	for part: PackedVector2Array in _get_parts(view):
 		if stroke > 0.0:
 			brush.trim(part, colors[color], stroke)
 			continue
-		if not is_flat:
-			brush.ink(part, EDGE)
+		brush.ink(part, EDGE)
 		if tip < 0:
 			brush.fill(part, colors[color])
 		else:

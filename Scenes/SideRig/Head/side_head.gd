@@ -333,8 +333,6 @@ func _paint_side_face(face: PackedVector2Array) -> void:
 	features.paint_side_nose()
 	features.paint_side_folds()
 	features.paint_side_eye()
-	features.paint_marks(Transform2D(), true)
-	features.paint_brow_mark(Transform2D(0.0, Vector2(0.4, 1.0), 0.0, Vector2(9.0, 0.0)))
 	_paint_on_face()
 	if not features.hides_mouth:
 		_paint_mouth(face)
@@ -347,8 +345,6 @@ func _paint_quarter_face() -> void:
 	features.paint_folds(6.0, 0.8)
 	features.paint_eyes(true)
 	features.paint_quarter_nose()
-	features.paint_marks(Transform2D(0.0, Vector2(-0.92, 1.0), 0.0, Vector2(6.4, 0.0)), false)
-	features.paint_brow_mark(Transform2D(0.0, Vector2(0.75, 1.0), 0.0, Vector2(6.3, 0.0)))
 	_paint_on_face()
 	if not features.hides_mouth:
 		_paint_mouth(PackedVector2Array())
@@ -394,8 +390,6 @@ func _paint_front() -> void:
 	features.paint_folds(0.0, 1.0)
 	features.paint_eyes(false)
 	features.paint_front_nose()
-	features.paint_marks(Transform2D(0.0, Vector2(-0.87, 1.0), 0.0, Vector2.ZERO), false)
-	features.paint_brow_mark(Transform2D())
 	_paint_on_face()
 	if not features.hides_mouth:
 		_paint_mouth(PackedVector2Array())

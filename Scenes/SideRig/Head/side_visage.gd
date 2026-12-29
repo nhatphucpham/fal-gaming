@@ -1,14 +1,12 @@
 class_name SideVisage
 extends RefCounted
 ## What makes one person's face his own, whatever his type of head: the set
-## of his eyes and brows, his bones, a scar, a mole, and the hair he
-## is known by. Moods move it like any other face. A new one is an entry in `_make_all` and one word
+## of his eyes and brows, his bones, and the hair he is known by. Moods move
+## it like any other face. A new one is an entry in `_make_all` and one word
 ## in the vocabulary.
 ## [codeblock]
 ## look.visage = SideVisage.find(&"visage.strategist")
 ## [/codeblock]
-## Marks are on the near side and, like clothes and hair, turn over with a
-## figure that faces left.
 
 ## Added to the numbers of its type's SideSkull.
 var jaw: float = 0.0
@@ -44,28 +42,18 @@ var calm_bend: float = 1.0
 var cheek := Color.TRANSPARENT
 ## When the script names none.
 var iris := Color.TRANSPARENT
-## The near eye's, when the two are not alike.
-var near_iris := Color.TRANSPARENT
 ## Light caught in the lower half of the iris, and a dark rim round it.
 var has_deep_iris: bool = false
 ## Single lashes at the outer end of the upper lid.
 var lashes: int = 0
-## Paint on the lid, up to the crease.
-var lid_shade := Color.TRANSPARENT
-## The bone under the eye shows.
-var has_fine_bones: bool = false
-## A flame of three petals between the brows; clear for none.
-var brow_mark := Color.TRANSPARENT
 var skin := Color.TRANSPARENT
 var hair := Color.TRANSPARENT
 
-## From the near brow down over the cheek.
-var has_brow_scar: bool = false
-## Under the near eye.
-var has_mole: bool = false
 ## Worn when the script names no other, and the second colour in it.
 var hairdo: StringName = &""
 var hair_accent := Color.TRANSPARENT
+## What it is tied with.
+var ribbon := Color.TRANSPARENT
 
 static var _all: Dictionary[StringName, SideVisage] = {}
 
@@ -106,8 +94,7 @@ static func _add(visage_id: StringName) -> SideVisage:
 	return out
 
 
-# Calm, half-closed eyes under heavy sword-shaped brows; a blade once
-# went through one of them: that eye is pale, the hair above it white.
+# Calm steel-blue eyes under sword-shaped brows, and one grey lock.
 static func _make_strategist(out: SideVisage) -> void:
 	out.jaw = 0.1
 	out.gaunt = 0.2
@@ -115,49 +102,44 @@ static func _make_strategist(out: SideVisage) -> void:
 	out.ridge = 0.3
 	out.eye_tilt = 0.25
 	out.eye_length = 1.1
-	out.eye_size = 1.06
-	out.openness = 0.82
-	out.brow = Vector3(0.5, 0.88, 0.1)
-	out.brow_tilt = 0.75
-	out.brow_drop = 0.55
-	out.calm_bend = 0.4
-	out.cheek = Color(SidePalette.BLUSH, 0.06)
-	out.iris = Color("3f7f9c")
-	out.near_iris = Color("b9cdd6")
+	out.eye_size = 1.02
+	out.openness = 0.84
 	out.has_deep_iris = true
 	out.has_crease = true
-	out.lashes = 1
-	out.has_fine_bones = true
+	out.brow = Vector3(0.42, 0.74, 0.1)
+	out.brow_tilt = 0.55
+	out.brow_drop = 0.55
+	out.brow_color = Color("1d1b20")
+	out.calm_bend = 0.4
+	out.cheek = Color(SidePalette.BLUSH, 0.06)
+	out.iris = Color("46606e")
 	out.skin = Color("f6cca6")
-	out.has_brow_scar = true
-	out.hair = Color("2b2733")
+	out.hair = Color("26242b")
 	out.hairdo = &"hair.wolf"
-	out.hair_accent = Color("f0edf4")
+	out.hair_accent = Color("8f909b")
+	out.ribbon = Color("4d5a66")
 
 
-# Long eyes that rise to the temples, drawn out in red; thin high brows, a
-# flame between them and a mole that looks like a tear.
+# Narrow amber eyes that rise to the temples, under thin brows.
 static func _make_phoenix(out: SideVisage) -> void:
 	out.nose = -0.25
 	out.gaunt = 0.15
-	out.eye_tilt = 0.75
+	out.eye_tilt = 0.5
 	out.eye_length = 1.18
-	out.eye_size = 1.06
-	out.openness = 0.94
-	out.has_crease = true
-	out.liner = Color("d8343c")
-	out.brow = Vector3(0.28, 0.5, 0.1)
-	out.brow_tilt = 0.9
-	out.brow_color = Color("4a2230")
-	out.lip_color = Color("c23a44")
-	out.calm_bend = 0.7
-	out.iris = Color("c9851a")
+	out.eye_size = 0.98
+	out.openness = 0.72
 	out.has_deep_iris = true
-	out.lashes = 3
-	out.lid_shade = Color("e88a72", 0.55)
-	out.brow_mark = Color("d8343c")
+	out.has_crease = true
+	out.liner = Color("3a2229")
+	out.lashes = 2
+	out.brow = Vector3(0.18, 0.34, 0.08)
+	out.brow_tilt = 0.6
+	out.brow_color = Color("3b2322")
+	out.lip_color = Color("b4605c")
+	out.calm_bend = 0.7
+	out.iris = Color("7d5426")
 	out.skin = Color("fbdcc4")
-	out.hair = Color("4a2233")
-	out.has_mole = true
+	out.hair = Color("4a2c2b")
 	out.hairdo = &"hair.phoenix"
-	out.hair_accent = Color("f0702c")
+	out.hair_accent = Color("7c4a3c")
+	out.ribbon = Color("96564a")

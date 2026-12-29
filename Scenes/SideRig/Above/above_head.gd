@@ -376,7 +376,6 @@ func _paint_hair() -> void:
 	if _s.is_plain:
 		return
 	_paint_gloss(half)
-	_paint_streak(half)
 	_paint_knots()
 
 
@@ -476,19 +475,6 @@ func _paint_gloss(half: Vector3) -> void:
 	if _s.frame.body.head == SideBody.Head.WOMAN and _s.look.hair != SideLook.Hair.BUN and _hairdo == null:
 		var parting := PackedVector3Array([on_ball(Vector2(-4, 44)), on_ball(Vector2(-4, 70)), on_ball(Vector2(180, 80))])
 		_brush.trim(wrap_round(parting, HAIR_AT, half), _s.colors[SidePalette.HAIR].lerp(SidePalette.INK, 0.5), 1.0)
-
-
-func _paint_streak(half: Vector3) -> void:
-	if _hairdo == null or _hairdo.streak.is_empty():
-		return
-	var spots := PackedVector3Array()
-	for turn: Vector2 in _hairdo.streak:
-		spots.append(on_ball(turn))
-	var line := wrap_round(spots, HAIR_AT, half)
-	if line.is_empty():
-		return
-	var wide := func(t: float) -> float: return 1.7 * (1.0 - 0.8 * t * t)
-	_brush.fill(SideBrush.band(line, wide, wide).get_outline(), _s.colors[SidePalette.HAIR_ACCENT])
 
 
 func _has_covering_hat() -> bool:

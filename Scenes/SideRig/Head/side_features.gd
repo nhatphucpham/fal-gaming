@@ -29,9 +29,6 @@ const _SHUT_EYES: Dictionary[SideExpression.Eye, Array] = {
 	SideExpression.Eye.LINE: ["M2.4-11.1L6.7-10.9", "M4.8-11L8.5-11.1"],
 }
 const _MOUTH_Y: float = -4.9
-## Two cuts that end in points, over and under the eye.
-const _SCAR := "M6.1-18Q6-15.4 5-13.2Q5.1-15.6 6.1-18ZM4.8-9.2Q5-7 3.7-4.6Q3.7-7 4.8-9.2Z"
-const _FLAME := "M0-19.6Q1-18 .6-16.6Q.3-16 0-15.8Q-.3-16-.6-16.6Q-1-18 0-19.6ZM1.1-17.9Q2.1-17 1.5-15.9Q1-15.4 .5-15.5Q1.2-16.4 1.1-17.9ZM-1.1-17.9Q-2.1-17-1.5-15.9Q-1-15.4-.5-15.5Q-1.2-16.4-1.1-17.9Z"
 ## Clenched and bared teeth, and a lip drawn up over them.
 const _BARED: Dictionary[SideExpression.Mouth, String] = {
 	SideExpression.Mouth.TEETH: "M-2-5.5Q0-6 2-5.5L1.7-3.7Q0-3.3-1.7-3.7Z",
@@ -154,17 +151,16 @@ func _paint_open_eye(place: Transform2D, path: String, lid: String, center: Vect
 	if eyes_id != &"":
 		_paint_strange_iris(place * Transform2D(0.0, size, 0.0, iris))
 	else:
-		_paint_iris(place, iris, size, _get_iris_color(is_side or side < 0.0))
+		_paint_iris(place, iris, size, _s.colors[SidePalette.IRIS])
 		_brush.fill(place * SideBrush.ellipse(pupil, size * Vector2(0.56, 0.63), 0.0, 10), _INK)
 	if _face.has_wet_eyes:
 		_brush.fill(place * PackedVector2Array([center + Vector2(-4.0, 0.7), center + Vector2(2.4, 0.7), center + Vector2(2.4, 2.4), center + Vector2(-4.0, 2.4)]), Color(SidePalette.TEAR, 0.9))
+	if eyes_id != SideEyes.SOULLESS and visage != null and visage.has_deep_iris:
+		_brush.fill(place * SideBrush.ellipse(iris * 2.0 - glint + Vector2(0.0, 0.1), Vector2(0.2, 0.22), 0.0, 6), Color(Color.WHITE, 0.85))
 	_brush.canvas.pop_clip(1)
 	if eyes_id != SideEyes.SOULLESS:
 		_brush.fill(place * SideBrush.ellipse(glint, Vector2(0.38, 0.45), 0.0, 8), Color.WHITE)
-		if visage != null and visage.has_deep_iris:
-			_brush.fill(place * SideBrush.ellipse(iris * 2.0 - glint + Vector2(0.0, 0.1), Vector2(0.2, 0.22), 0.0, 6), Color(Color.WHITE, 0.85))
 	var lid_line := _press_lids(_set_eye(SideOutline.read_shape(lid), center, nose), center, nose)
-	_paint_lid_shade(lids, lid_line)
 	_paint_liner(lids, lid_line, is_side)
 	_brush.trim(lids * lid_line, _INK, 1.0)
 	_paint_lashes(lids, lid_line, is_side)
@@ -277,12 +273,6 @@ func _paint_liner(place: Transform2D, lid: PackedVector2Array, is_side: bool) ->
 	_brush.fill(place * PackedVector2Array([corner + back * 0.7 + Vector2(0.0, -0.7), corner + Vector2(way * 2.2, -2.7), corner + Vector2(way * 0.2, 0.7)]), visage.liner)
 
 
-func _get_iris_color(is_near: bool) -> Color:
-	if visage != null and is_near and visage.near_iris.a > 0.0 and _s.colors[SidePalette.IRIS].is_equal_approx(visage.iris):
-		return visage.near_iris
-	return _s.colors[SidePalette.IRIS]
-
-
 func _paint_iris(place: Transform2D, at: Vector2, size: Vector2, color: Color) -> void:
 	if visage == null or not visage.has_deep_iris:
 		_brush.fill(place * SideBrush.ellipse(at, size, 0.0, 14), color)
@@ -290,14 +280,6 @@ func _paint_iris(place: Transform2D, at: Vector2, size: Vector2, color: Color) -
 	_brush.fill(place * SideBrush.ellipse(at, size * 1.08, 0.0, 16), color.lerp(_INK, 0.6))
 	_brush.fill(place * SideBrush.ellipse(at, size * 0.9, 0.0, 16), color)
 	_brush.fill(place * SideBrush.ellipse(at + Vector2(0.0, size.y * 0.42), size * Vector2(0.62, 0.42), 0.0, 12), color.lerp(Color("fff3cf"), 0.5))
-
-
-func _paint_lid_shade(place: Transform2D, lid: PackedVector2Array) -> void:
-	if visage == null or visage.lid_shade.a == 0.0:
-		return
-	var upper := SideBrush.shifted(lid, Vector2(0.0, -1.25))
-	upper.reverse()
-	_brush.fill(place * (lid + upper), visage.lid_shade)
 
 
 # Fanned out from the outer end of the lid, the outermost longest.
@@ -314,31 +296,6 @@ func _paint_lashes(place: Transform2D, lid: PackedVector2Array, is_side: bool) -
 		var out := root + Vector2(way * (0.85 - 0.22 * index), -0.75 - 0.12 * index) * long
 		var side := Vector2(0.28, 0.34 * way)
 		_brush.fill(place * PackedVector2Array([root + side, out, root - side]), _INK)
-
-
-## Scar and mole. `place`: from the space of one eye to the near one.
-func paint_marks(place: Transform2D, is_side: bool) -> void:
-	if visage == null:
-		return
-	if visage.has_brow_scar:
-		var by := Vector2(0.9 if is_side else 0.0, 0.0)
-		var color := _s.colors[SidePalette.SKIN].lerp(Color("b8443f"), 0.62)
-		_line("M5.6-16.2L5-13.4", place.translated_local(by), _s.colors[SidePalette.SKIN], 1.3)
-		for part: PackedVector2Array in SideOutline.read(_SCAR):
-			_brush.fill(place.translated_local(by) * part, color)
-		_line("M5.1-7.9L3.7-7.5M4.8-6.6L3.5-6.3", place.translated_local(by), color, 0.4)
-	if visage.has_mole:
-		_brush.fill(SideBrush.dot(place * (Vector2(5.4, -7.9) if is_side else Vector2(5.9, -7.9)), 0.5, 10), _INK)
-	if visage.has_fine_bones:
-		_line("M3.6-7.2Q5.6-7 7.6-8.6" if is_side else "M4.6-6.6Q6.4-7 7.6-8.8", place, Color(_shade, 0.6), 0.45)
-
-
-## Between the brows. `place`: from the front's space.
-func paint_brow_mark(place: Transform2D) -> void:
-	if visage == null or visage.brow_mark.a == 0.0:
-		return
-	for part: PackedVector2Array in SideOutline.read(_FLAME):
-		_brush.fill(place * part, visage.brow_mark)
 
 
 ## `middle`: where the mouth's middle is; `wide`: 1 as seen from the front.
