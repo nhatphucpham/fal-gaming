@@ -145,7 +145,7 @@ func _part_fingers(shown: Array[int], knuckles: Array[Vector3], middles: Array[V
 
 func _is_ahead(step: Vector3) -> bool:
 	# Where it wants to be: an arm too short does not put it through the thing.
-	return _held.get_depth(_hand.at + Vector3(step.x, -step.y, step.z) * _size, _s.frame.sine, _s.frame.cosine) > 0.0
+	return _held.get_depth(_hand.at + Vector3(step.x, -step.y, step.z) * _size, _s.eye) > 0.0
 
 
 func _get_point(step: Vector3) -> Vector3:

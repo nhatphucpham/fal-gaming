@@ -17,6 +17,10 @@ const WAIT: StringName = &"cue.wait"
 const CARD: StringName = &"cue.card"
 const CROWD: StringName = &"cue.crowd"
 const PROP: StringName = &"cue.prop"
+## Ways of a prop cue: hold it out, play it, hold it up; and back to how it
+## is carried.
+const USE_PROP: StringName = &"way.use"
+const REST_PROP: StringName = &"way.rest"
 
 var kind: StringName = WAIT
 ## The line of the script it comes from, from 1.
