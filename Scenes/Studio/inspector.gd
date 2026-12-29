@@ -89,14 +89,18 @@ func show_nothing() -> void:
 	_actor_rows.visible = false
 
 
-## `present`: what they do at the moment shown, null for standing. `turn_id`:
+## `present`: what they do at the moment shown, null for standing. As long as
+## it is not known where they are, `x` is NAN and `turn_id` empty; else that is
 ## the action that would turn them as they are.
 func show_actor(actor: ScreenplayActor, present: ScreenplayCue, x: float, turn_id: StringName) -> void:
 	_begin(actor.name, "actor %s" % actor.name)
 	_actor_rows.visible = true
+	if is_nan(x) and _actor_name != actor.name:
+		_spot.text = ""
 	_actor_name = actor.name
 	_actions.show_actor(actor, present)
-	show_place(x)
+	if not is_nan(x):
+		show_place(x)
 	for id: StringName in _turns:
 		_turns[id].theme_type_variation = &"ChosenPart" if id == turn_id else &"PartButton"
 		_turns[id].disabled = not StudioChoices.can_do(actor, id)

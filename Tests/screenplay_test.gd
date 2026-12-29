@@ -18,6 +18,7 @@ var _failures: int = 0
 func _initialize() -> void:
 	await process_frame
 	_test_parser()
+	_test_jump()
 	_test_problems()
 	_test_timeline()
 	_test_pace()
@@ -37,6 +38,37 @@ func _initialize() -> void:
 	await _test_studio()
 	print("screenplay_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
 	quit(1 if _failures > 0 else 0)
+
+
+# A jump leaves out most of the way, and must end as if it had not.
+func _test_jump() -> void:
+	const MOMENTS: Array[float] = [8.0, 29.0, 47.0]
+	var text := FileAccess.get_file_as_string("res://Screenplays/ke_giu_cua_ai.txt")
+	var stages: Array[StageView] = []
+	for index: int in 2:
+		var stage := StageView.new()
+		stage.size = Vector2(360, 640)
+		root.add_child(stage)
+		stage.open(ScreenplayParser.parse(text))
+		stages.append(stage)
+	for moment: float in MOMENTS:
+		stages[0].seek(moment)
+		stages[1].seek_scene(stages[1]._find_scene_line(moment))
+		while moment - stages[1].time >= 0.001:
+			stages[1].advance(minf(StageView.SEEK_STEP_SEC, moment - stages[1].time))
+		_check(not stages[0]._cast.is_empty() and stages[0]._cast.keys() == stages[1]._cast.keys(), "the same people at %s" % moment)
+		for actor_name: String in stages[0]._cast:
+			var jumped := (stages[0]._cast[actor_name].puppet as SidePuppet).figure.motion
+			var walked := (stages[1]._cast[actor_name].puppet as SidePuppet).figure.motion
+			var farthest := absf(stages[0].get_actor_x(actor_name) - stages[1].get_actor_x(actor_name))
+			for joint: int in walked.frame.at.size():
+				farthest = maxf(farthest, jumped.frame.at[joint].distance_to(walked.frame.at[joint]))
+			for strand: int in walked.strands.points.size():
+				for link: int in walked.strands.points[strand].size():
+					farthest = maxf(farthest, jumped.strands.points[strand][link].distance_to(walked.strands.points[strand][link]))
+			_check(jumped.clip_id == walked.clip_id and not jumped.is_hurried and farthest < 0.1, "%s is the same after a jump to %s: %f off" % [actor_name, moment, farthest])
+	for stage: StageView in stages:
+		stage.queue_free()
 
 
 func _check(condition: bool, what: String) -> void:

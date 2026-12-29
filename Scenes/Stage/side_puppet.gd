@@ -107,6 +107,10 @@ func take_motion(motion: SideMotion) -> void:
 	_is_dirty = true
 
 
+func set_hurried(is_on: bool) -> void:
+	figure.motion.is_hurried = is_on
+
+
 func get_far(cue: ScreenplayCue) -> float:
 	if not SideMoves.has_move(cue.id):
 		return 0.0

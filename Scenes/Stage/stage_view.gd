@@ -16,6 +16,9 @@ signal finished()
 const END_FADE_SEC: float = 0.8
 ## The steps a jump into the middle of a scene goes through it by.
 const SEEK_STEP_SEC: float = 0.05
+## Before the moment a jump ends at, everybody moves as carefully as in the
+## film for this long: hair, cloth and traces remember no more.
+const SEEK_CARE_SEC: float = 2.0
 ## How far from an actor's middle a finger still takes hold of them.
 const GRIP_X: float = 15.0
 const GRIP_TALL: float = 68.0
@@ -288,6 +291,11 @@ func _jump_into_clip(to: float) -> void:
 	pause()
 
 
+## The moment shown, or the one it is on its way to.
+func get_goal_time() -> float:
+	return _seek_to if is_seeking() else time
+
+
 func is_seeking() -> bool:
 	return not is_nan(_seek_to)
 
@@ -304,6 +312,8 @@ func go_on_seeking(budget_msec: float) -> bool:
 		audio.is_silent = true
 	_audio.is_jumping = true
 	while time < to and to - time >= 0.001 and Time.get_ticks_msec() < until:
+		for actor: StageActor in _cast.values():
+			actor.puppet.set_hurried(to - time > SEEK_CARE_SEC)
 		advance(minf(SEEK_STEP_SEC, to - time))
 	_audio.is_jumping = false
 	_audio.hold_voice_at(time - _line_start)

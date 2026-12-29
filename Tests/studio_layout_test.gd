@@ -142,8 +142,10 @@ func _test_actor(studio: StudioScreen) -> void:
 	await _show(studio, FILM)
 	studio.look_at_time(1.0)
 	studio._choose_actor("Lan")
+	studio._settle()
 	_check(studio.stage.get_actor_turn("Lan") == &"act.turn_right" and studio._inspector._turns[&"act.turn_right"].theme_type_variation == &"ChosenPart", "the way she looks is lit")
 	studio._inspector.turn_picked.emit(&"act.turn_left")
+	studio._settle()
 	_check(studio.source.contains("Lan quay sang trái") and studio._actor == "Lan" and studio.stage.get_actor_turn("Lan") == &"act.turn_left", "she looks the other way: %s" % studio.source)
 	_check(studio._inspector._turns[&"act.turn_left"].theme_type_variation == &"ChosenPart", "which is lit now")
 	var turned := studio.source

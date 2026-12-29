@@ -124,13 +124,12 @@ func change_ratio() -> void:
 func set_ratio(ratio_id: StringName) -> void:
 	if screenplay == null or ratio_id == screenplay.ratio_id:
 		return
-	_settle()
 	var draft := ScreenplayDraft.new(source)
 	_write_ratio(draft, ratio_id)
 	_keep_change(draft.get_text())
 	# Pressed again while voices load, it is still the scene of before.
 	if _outline != null:
-		_open_source(draft.get_text(), _outline.find_at(stage.time) if stage.time > 0.0 else -1, stage.is_playing)
+		_open_source(draft.get_text(), _outline.find_at(get_moment()) if get_moment() > 0.0 else -1, stage.is_playing or _plays_after_look)
 	else:
 		_open_source(draft.get_text(), _next_scene, _plays_next)
 
@@ -145,14 +144,15 @@ static func _write_ratio(draft: ScreenplayDraft, ratio_id: StringName) -> void:
 func put_actor(actor_name: String, x: float) -> void:
 	if not _is_ready_to_play or not screenplay.cast.has(actor_name):
 		return
-	_settle()
 	var draft := ScreenplayDraft.new(source)
+	var shown := get_moment()
 	# From the poster it is where they first stand in the film.
-	var time := stage.time if stage.time > 0.0 else StageBlocking.find_first_time(stage.timeline, actor_name)
-	var moment := StageMoment.new(source, stage.timeline, time if stage.time > 0.0 else time + SCENE_LOOK_SEC)
-	var line := StageBlocking.put(draft, stage.timeline, actor_name, x, time, stage.time <= 0.0)
+	var time := shown if shown > 0.0 else StageBlocking.find_first_time(stage.timeline, actor_name)
+	var moment := StageMoment.new(source, stage.timeline, time if shown > 0.0 else time + SCENE_LOOK_SEC)
+	var line := StageBlocking.put(draft, stage.timeline, actor_name, x, time, shown <= 0.0)
+	_pause()
 	_keep_change(draft.get_text())
-	_restage(draft.get_text())
+	_restage(draft.get_text(), draft.play)
 	_return_to(moment.find_in(source, stage.timeline, StageBlocking.find_arrival(stage.timeline, line)))
 	_say(tr("STUDIO_PUT_FORMAT") % [actor_name, ScreenplayParser.strip_mark(draft.lines[line])])
 
@@ -256,7 +256,8 @@ static func _find_scene(draft: ScreenplayDraft, line_number: int) -> int:
 func add_item(item: LibraryItem, at: Vector2 = Vector2.INF) -> void:
 	if not _is_ready_to_play:
 		return
-	_settle()
+	if at != Vector2.INF:
+		_settle()
 	match item.kind:
 		LibraryItem.Kind.ACTOR:
 			_add_actor(item.line, _hands.drop(at) if at != Vector2.INF else NAN)
@@ -268,7 +269,7 @@ func add_item(item: LibraryItem, at: Vector2 = Vector2.INF) -> void:
 			_add_scene(func(draft: ScreenplayDraft) -> int: return FilmAdder.add_scene(draft, item.line, _find_shown_scene(draft)))
 		LibraryItem.Kind.STEP:
 			var text := _fill_in(item, _hands.find_actor(at) if at != Vector2.INF else "")
-			if text != "" and _cut(func(draft: ScreenplayDraft) -> int: return FilmAdder.add_step(draft, stage.timeline, text, stage.time)):
+			if text != "" and _cut(func(draft: ScreenplayDraft) -> int: return FilmAdder.add_step(draft, stage.timeline, text, get_moment())):
 				_look_at_chosen()
 
 
@@ -276,7 +277,6 @@ func add_item(item: LibraryItem, at: Vector2 = Vector2.INF) -> void:
 func add_scene() -> void:
 	if not _is_ready_to_play:
 		return
-	_settle()
 	var places: Dictionary[String, float] = {}
 	for actor_name: String in _list_present():
 		places[actor_name] = stage.get_actor_x(actor_name)
@@ -293,6 +293,7 @@ func _add_scene(add: Callable) -> void:
 
 
 func _add_actor(line: String, x: float) -> void:
+	_settle()
 	var added := [""]
 	var draft := ScreenplayDraft.new(source)
 	added[0] = FilmAdder.add_actor(draft, line)
@@ -305,7 +306,7 @@ func _add_actor(line: String, x: float) -> void:
 		if draft.get_text() != source:
 			var time := stage.time
 			_keep_change(draft.get_text())
-			_restage(draft.get_text())
+			_restage(draft.get_text(), draft.play)
 			_return_to(time)
 		put_actor(added[0], x))
 	_choose_actor(added[0])
@@ -321,6 +322,7 @@ func _find_free_place() -> float:
 
 # Those to be seen in the scene shown.
 func _list_present() -> Array[String]:
+	_settle()
 	var present: Array[String] = []
 	for actor_name: String in screenplay.cast:
 		if stage.time > 0.0 and stage.get_actor_rect(actor_name).has_area():
@@ -333,9 +335,11 @@ func _list_present() -> Array[String]:
 func _fill_in(item: LibraryItem, dropped_on: String) -> String:
 	if not item.line.contains("%s"):
 		return item.line
-	var present := _list_present()
-	present.append_array(screenplay.cast.keys())
-	var who := dropped_on if dropped_on != "" else _actor if _actor != "" else present[0] if not present.is_empty() else ""
+	var who := dropped_on if dropped_on != "" else _actor
+	if who == "":
+		var present := _list_present()
+		present.append_array(screenplay.cast.keys())
+		who = present[0] if not present.is_empty() else ""
 	if who == "":
 		_say(tr("STUDIO_NEEDS_CAST"), true)
 		return ""
@@ -343,12 +347,13 @@ func _fill_in(item: LibraryItem, dropped_on: String) -> String:
 
 
 func _find_shown_scene(draft: ScreenplayDraft) -> int:
-	var index := _outline.find_at(stage.time)
+	var index := _outline.find_at(get_moment())
 	return _find_scene(draft, _outline.scenes[index].line) if index >= 0 else -1
 
 
 func _hold_item(item: LibraryItem, at: Vector2) -> void:
 	if item.kind == LibraryItem.Kind.ACTOR:
+		_settle()
 		_hands.hover(at)
 	elif item.kind == LibraryItem.Kind.STEP and _timeline.is_visible_in_tree():
 		if _timeline.get_global_rect().has_point(at):
@@ -391,23 +396,30 @@ func _show_chosen() -> void:
 		if not _is_ready_to_play:
 			_inspector.show_nothing()
 		return
-	if _actor != "" and not (screenplay.cast.has(_actor) and stage.has_actor(_actor)):
+	var is_there := not is_looking()
+	if _actor != "" and not (screenplay.cast.has(_actor) and (stage.has_actor(_actor) or not is_there)):
 		_actor = ""
 	var cue := _timeline.get_chosen()
-	_board.choose(_actor)
+	# Until the new picture is there, what lies over the old one stays.
+	if is_there or _actor == "":
+		_board.choose(_actor)
 	if _actor != "":
 		_board.show_tools(_actor, _list_actor_tools())
 	elif cue != null:
 		_board.show_tools(tr(StepForm.TITLES[cue.kind]), _list_step_tools(cue))
 	else:
 		_board.show_tools("", [])
-	if _desk.is_inspector_open:
+	if _desk.is_inspector_open and (is_there or _actor != "" or cue != null):
 		_fill_inspector(cue)
 
 
 func _fill_inspector(cue: ScreenplayCue) -> void:
 	if _actor != "":
-		_inspector.show_actor(screenplay.cast[_actor], FilmAdder.find_action(stage.timeline, _actor, stage.time), stage.get_actor_x(_actor), stage.get_actor_turn(_actor))
+		var present := FilmAdder.find_action(stage.timeline, _actor, get_moment())
+		if is_looking():
+			_inspector.show_actor(screenplay.cast[_actor], present, NAN, &"")
+		else:
+			_inspector.show_actor(screenplay.cast[_actor], present, stage.get_actor_x(_actor), stage.get_actor_turn(_actor))
 		return
 	if cue != null:
 		_inspector.show_step(source, cue.line_number - 1)
@@ -436,7 +448,7 @@ func _list_actor_tools() -> Array[Array]:
 
 func _list_step_tools(cue: ScreenplayCue) -> Array[Array]:
 	var tools: Array[Array] = [
-		[&"split", "STUDIO_SPLIT", _split_step.bind(cue), FilmAdder.can_split(cue, stage.time)], [&"copy", "STUDIO_COPY", _copy_step.bind(cue), true],
+		[&"split", "STUDIO_SPLIT", _split_step.bind(cue), FilmAdder.can_split(cue, get_moment())], [&"copy", "STUDIO_COPY", _copy_step.bind(cue), true],
 		[&"remove", "STUDIO_REMOVE", _remove_chosen, true],
 	]
 	return tools + _list_tune()
@@ -450,17 +462,18 @@ func _list_tune() -> Array[Array]:
 
 
 func _turn_actor() -> void:
-	_cut_for_actor(func(draft: ScreenplayDraft) -> int: return FilmAdder.turn_actor(draft, stage.timeline, _actor, stage.time))
+	_cut_for_actor(func(draft: ScreenplayDraft) -> int: return FilmAdder.turn_actor(draft, stage.timeline, _actor, get_moment()))
 
 
 # To the other side of the picture.
 func _flip_actor() -> void:
+	_settle()
 	_turn_actor_to(&"act.turn_left" if stage.get_actor_turn(_actor) == &"act.turn_right" else &"act.turn_right")
 
 
 func _turn_actor_to(turn_id: StringName) -> void:
-	if turn_id != stage.get_actor_turn(_actor):
-		_cut_for_actor(func(draft: ScreenplayDraft) -> int: return FilmAdder.turn_actor_to(draft, stage.timeline, _actor, turn_id, stage.time))
+	if is_looking() or turn_id != stage.get_actor_turn(_actor):
+		_cut_for_actor(func(draft: ScreenplayDraft) -> int: return FilmAdder.turn_actor_to(draft, stage.timeline, _actor, turn_id, get_moment()))
 
 
 func _set_action(action: ScreenplayCue) -> void:
@@ -472,7 +485,7 @@ func _set_action(action: ScreenplayCue) -> void:
 	wanted.actor = _actor
 	var others := _list_present()
 	others.erase(_actor)
-	_cut_for_actor(func(draft: ScreenplayDraft) -> int: return FilmAdder.set_action(draft, stage.timeline, wanted, stage.time, others))
+	_cut_for_actor(func(draft: ScreenplayDraft) -> int: return FilmAdder.set_action(draft, stage.timeline, wanted, get_moment(), others))
 
 
 # A change of the script after which the character stays chosen and is seen
@@ -485,19 +498,19 @@ func _cut_for_actor(change: Callable) -> void:
 	_actor = actor_name
 	_timeline.choose_line(0)
 	if cue != null:
-		look_at_time(clampf(stage.time, minf(cue.start + cue.seconds * 0.4, cue.start + 0.6), cue.get_end() - SCENE_END_MARGIN_SEC))
+		look_at_time(clampf(get_moment(), minf(cue.start + cue.seconds * 0.4, cue.start + 0.6), cue.get_end() - SCENE_END_MARGIN_SEC))
 	_show_chosen()
 
 
 func _add_line() -> void:
 	var text := "%s: %s" % [_actor, tr("STUDIO_NEW_LINE")]
-	if _cut(func(draft: ScreenplayDraft) -> int: return FilmAdder.add_step(draft, stage.timeline, text, stage.time)):
+	if _cut(func(draft: ScreenplayDraft) -> int: return FilmAdder.add_step(draft, stage.timeline, text, get_moment())):
 		_look_at_chosen()
 		_open_inspector(true)
 
 
 func _split_step(cue: ScreenplayCue) -> void:
-	_cut(func(draft: ScreenplayDraft) -> int: return FilmAdder.split_step(draft, stage.timeline, cue, stage.time))
+	_cut(func(draft: ScreenplayDraft) -> int: return FilmAdder.split_step(draft, stage.timeline, cue, get_moment()))
 
 
 func _copy_step(cue: ScreenplayCue) -> void:
@@ -660,6 +673,8 @@ func _open_agent_export() -> void:
 func _open_export() -> void:
 	# Else the page already says what is wrong, or that it is loading.
 	if _is_ready_to_play:
+		# Not while the stage here is still at work.
+		_settle()
 		# Read anew: the stage here goes on planning its own as voices come.
 		_lay_over(ExportSheet.new(ScreenplayParser.parse(source)))
 
@@ -704,12 +719,12 @@ func _on_time_shown(time: float, follows: bool) -> void:
 	_transport.show_time(time)
 	_timeline.show_time(time, follows)
 	_library.script_panel.show_time(time)
-	if not stage.is_playing and is_nan(_look_at):
+	if not stage.is_playing and not is_looking():
 		_show_chosen()
 
 
 func _on_playing_changed() -> void:
-	_transport.show_state(_is_ready_to_play, stage.is_playing)
+	_transport.show_state(_is_ready_to_play, stage.is_playing or _plays_after_look)
 	_stills.is_held = stage.is_playing
 	_show_chosen()
 
@@ -815,6 +830,7 @@ func _make_header() -> HBoxContainer:
 
 
 func _connect_playing() -> void:
+	_hands.touched.connect(_settle)
 	_hands.tapped.connect(_on_picture_tapped)
 	_hands.drag_begun.connect(func(actor_name: String) -> void:
 		_pause()
@@ -857,6 +873,7 @@ func _connect_changing() -> void:
 	_inspector.action_picked.connect(_set_action)
 	_inspector.turn_picked.connect(_turn_actor_to)
 	_inspector.place_moved.connect(func(x: float) -> void:
+		_settle()
 		stage.hold_actor(_actor, x)
 		_board.redraw_mark())
 	_inspector.place_set.connect(func(x: float) -> void: put_actor(_actor, x))

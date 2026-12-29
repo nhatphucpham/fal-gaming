@@ -7,6 +7,8 @@ extends Control
 ## over the stage, which it moves only while dragging; what comes of it is
 ## the studio's to write.
 
+## Before anything is made of a press: now it matters who stands where.
+signal touched()
 ## `actor_name` is "" beside everybody.
 signal tapped(actor_name: String)
 signal drag_begun(actor_name: String)
@@ -87,6 +89,8 @@ func cancel() -> void:
 func _press(at: Vector2) -> void:
 	_pressed_at = at
 	_last_at = at
+	if is_enabled:
+		touched.emit()
 	_held = _stage.find_actor_at(at - _picture.position) if is_enabled else ""
 	if _held != "":
 		_from_x = _stage.get_actor_x(_held)

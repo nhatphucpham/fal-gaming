@@ -10,7 +10,7 @@ extends Control
 const SCENE_LOOK_SEC: float = StageView.SCENE_FADE_SEC - 0.02
 const SCENE_END_MARGIN_SEC: float = 0.01
 ## Of each frame, for performing a scene up to the moment looked at.
-const LOOK_BUDGET_MSEC: float = 10.0
+const LOOK_BUDGET_MSEC: float = 14.0
 
 var stage := StageView.new()
 var file_name: String = ""
@@ -53,7 +53,7 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
-	if stage.is_seeking() or not is_nan(_look_at):
+	if is_looking():
 		_go_on_looking(LOOK_BUDGET_MSEC)
 	elif stage.is_playing:
 		_show_time()
@@ -62,7 +62,18 @@ func _process(_delta: float) -> void:
 
 # Only while something moves.
 func _wake() -> void:
-	set_process(stage.is_playing or stage.is_seeking() or not is_nan(_look_at))
+	set_process(stage.is_playing or is_looking())
+
+
+## The picture is still on its way to the moment asked for. Everything else
+## goes on meanwhile: whatever needs to know who stands where calls _settle().
+func is_looking() -> bool:
+	return stage.is_seeking() or not is_nan(_look_at)
+
+
+## The moment worked on: the one shown, or soon to be shown.
+func get_moment() -> float:
+	return stage.get_goal_time() if is_nan(_look_at) else _look_at
 
 
 # --- Opening ---
@@ -113,10 +124,13 @@ func _open_source(text: String, next_scene: int = -1, plays_next: bool = false) 
 			toggle_play()
 
 
-# Shows a script at once, in the voices it has; those it lacks come later.
-func _restage(text: String) -> void:
+# Plans a changed script, in the voices it has; those it lacks come later.
+# The stage is empty until _return_to(). `play` is `text` as read, by
+# whoever has read it already and has no more use for it.
+func _restage(text: String, play: Screenplay) -> void:
+	_look_at = NAN
 	source = text
-	screenplay = ScreenplayParser.parse(text)
+	screenplay = play
 	_voices.follow(screenplay, _voice)
 	_has_late_voices = false
 	stage.open(screenplay, _voices.pick())
@@ -137,7 +151,7 @@ func _on_voices_changed() -> void:
 # gets its real length. Nothing moves under a hand.
 func _take_voices() -> void:
 	_has_late_voices = true
-	if stage.is_seeking() or not is_nan(_look_at) or _is_hand_on_ruler or _is_timeline_held():
+	if is_looking() or _is_hand_on_ruler or _is_timeline_held():
 		return
 	var plan := stage.timeline
 	_has_late_voices = not stage.take_voices(_voices.pick())
@@ -146,16 +160,13 @@ func _take_voices() -> void:
 
 
 # Those of lines before the moment shown wait until the film goes on from
-# there, which has to be performed again then.
-func _take_late_voices() -> void:
-	if not _has_late_voices:
-		return
+# there, which has to be performed again then: returns that moment, or 0.
+func _take_late_voices() -> float:
 	var moment := StageMoment.new(source, stage.timeline, stage.time) if stage.time > 0.0 else null
 	stage.rewind()
 	_take_voices()
 	_on_voices_shown(stage.timeline)
-	if moment != null:
-		stage.seek(moment.find_in(source, stage.timeline))
+	return moment.find_in(source, stage.timeline) if moment != null else 0.0
 
 
 func _say_voices() -> void:
@@ -171,19 +182,36 @@ func _say_voices() -> void:
 
 # --- Playing ---
 
-## Starts, pauses or replays the performance.
+## Starts, pauses or replays the performance; one still on its way to a moment
+## starts there.
 func toggle_play() -> void:
 	if not _is_ready_to_play:
 		return
-	_settle()
 	_let_go()
+	if is_looking():
+		_is_hand_on_ruler = false
+		_plays_after_look = not _plays_after_look
+		_on_playing_changed()
+		return
 	if stage.is_playing:
 		stage.pause()
-	else:
-		if stage.time <= 0.0 or stage.time >= stage.timeline.total_seconds:
-			stage.rewind()
-		_take_late_voices()
-		stage.play()
+		_update_playing()
+		return
+	if stage.time >= stage.timeline.total_seconds:
+		stage.rewind()
+	if _has_late_voices:
+		var time := _take_late_voices()
+		if time > 0.0:
+			_plays_after_look = true
+			_return_to(time)
+			return
+	_start_playing()
+
+
+func _start_playing() -> void:
+	if stage.time <= 0.0:
+		stage.rewind()
+	stage.play()
 	_update_playing()
 
 
@@ -192,9 +220,9 @@ func toggle_play() -> void:
 func go_to_scene(line_number: int) -> void:
 	if not _is_ready_to_play:
 		return
-	_settle()
 	_let_go()
 	var was_playing := stage.is_playing
+	_forget_look()
 	if _has_late_voices:
 		stage.rewind()
 		_take_late_voices()
@@ -214,8 +242,7 @@ func go_to_scene(line_number: int) -> void:
 func step_scene(by: int) -> void:
 	if not _is_ready_to_play:
 		return
-	_settle()
-	var index := maxi(0, _outline.find_at(stage.time) + by)
+	var index := maxi(0, _outline.find_at(get_moment()) + by)
 	if index < _outline.scenes.size():
 		go_to_scene(_outline.scenes[index].line)
 
@@ -246,37 +273,53 @@ func _go_on_looking(budget_msec: float) -> void:
 		stage.start_seek(_look_at, true)
 		_look_at = NAN
 	_picture.hold(not stage.go_on_seeking(budget_msec))
-	if stage.is_seeking() or not is_nan(_look_at) or _is_hand_on_ruler:
+	if is_looking() or _is_hand_on_ruler:
 		return
+	if _has_late_voices:
+		# Of lines still to come.
+		_on_voices_changed()
 	_show_time(false)
 	if _plays_after_look:
 		_plays_after_look = false
-		toggle_play()
+		_start_playing()
 
 
-# Before anything that begins with the moment shown.
+# Before anything that needs everybody to be where they are at that moment.
+# Waits for the picture, which takes long in a long scene.
 func _settle() -> void:
+	if not is_looking():
+		return
 	_is_hand_on_ruler = false
 	_plays_after_look = false
-	while stage.is_seeking() or not is_nan(_look_at):
+	while is_looking():
 		_go_on_looking(INF)
 
 
+# The stage is about to go elsewhere.
+func _forget_look() -> void:
+	_is_hand_on_ruler = false
+	_plays_after_look = false
+	_look_at = NAN
+
+
+# Does not wait for a picture that is on its way.
 func _pause() -> void:
 	_plays_next = false
-	_settle()
+	_is_hand_on_ruler = false
+	_plays_after_look = false
 	stage.pause()
 	_update_playing()
 
 
 func _replay() -> void:
 	if _is_ready_to_play:
+		_forget_look()
 		stage.rewind()
 		toggle_play()
 
 
 func _update_playing() -> void:
-	if not stage.is_seeking() and is_nan(_look_at):
+	if not is_looking():
 		_picture.hold(false)
 	_on_playing_changed()
 	_wake()
@@ -304,17 +347,18 @@ func redo() -> void:
 func _step_back(from: Array[String], to: Array[String]) -> void:
 	if from.is_empty():
 		return
-	_settle()
 	to.append(source)
 	var text: String = from.pop_back()
 	ScreenplayShelf.save(file_name, text)
 	_on_changes_counted()
-	var time := stage.time
-	if not _is_ready_to_play or not ScreenplayParser.parse(text).is_valid():
+	var time := get_moment()
+	var play := ScreenplayParser.parse(text)
+	if not _is_ready_to_play or not play.is_valid():
 		_open_source(text, _outline.find_at(time) if _outline != null and time > 0.0 else -1)
 		return
 	var moment := StageMoment.new(source, stage.timeline, time)
-	_restage(text)
+	_pause()
+	_restage(text, play)
 	_return_to(moment.find_in(source, stage.timeline) if time > 0.0 else 0.0)
 	_say("")
 
@@ -345,14 +389,19 @@ func _change_at_once(change: Callable) -> void:
 		_undo.pop_back()
 
 
-# Shows a film just restaged at `time`, stopped; 0 is the poster.
+# Shows a film just restaged at `time`, stopped; 0 is the poster. A moment late
+# in a long scene is seen a little later, and nothing waits for it.
 func _return_to(time: float) -> void:
 	if time > 0.0:
-		stage.seek(time)
+		_look_at = time
+		_picture.hold(true)
+		_on_time_shown(time, false)
+		_go_on_looking(LOOK_BUDGET_MSEC)
+		_update_playing()
 	else:
 		stage.show_poster()
-	_update_playing()
-	_show_time(false)
+		_update_playing()
+		_show_time(false)
 
 
 # Changes the script by `change`, which returns the line (from 0) of the step
@@ -362,14 +411,13 @@ func _cut(change: Callable) -> bool:
 	if not _is_ready_to_play:
 		return false
 	_is_cutting = true
-	_settle()
-	var time := stage.time
+	var time := get_moment()
 	var is_changed := _write_change(change)
 	_is_cutting = false
 	if is_changed:
 		_return_to(time)
 		_say("")
-	else:
+	elif not is_looking():
 		_show_time(false)
 	return is_changed
 
@@ -385,7 +433,7 @@ func _write_change(change: Callable) -> bool:
 		return false
 	_pause()
 	_keep_change(text)
-	_restage(text)
+	_restage(text, draft.play)
 	_choose_line(line + 1)
 	return true
 

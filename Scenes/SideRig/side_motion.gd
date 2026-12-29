@@ -61,7 +61,11 @@ static var _resting_strands: Dictionary[String, SideStrands] = {}
 
 var weapon: SideWeapon
 var body: SideBody
-var frame: SideFrame
+## Where all of it is on the last step.
+var frame: SideFrame:
+	get:
+		_solve()
+		return frame
 var strands: SideStrands
 ## The clip asked for; weapon and body may play their own in its place.
 var clip_id: StringName = &""
@@ -83,6 +87,22 @@ var swing_number: int = 0
 var afterimages: Array[Afterimage] = []
 var fx := SideFxPlayer.new()
 var is_frozen: bool = false
+## Only on its way to a later moment, seen by nobody: goes in long steps and
+## leaves out what is forgotten by then, such as hair, cloth and traces.
+var is_hurried: bool = false:
+	set(value):
+		if value == is_hurried:
+			return
+		is_hurried = value
+		if value:
+			trail.clear()
+			afterimages.clear()
+			_flight = null
+		else:
+			var clock := strands.clock
+			strands = _strands_at_rest.copy()
+			strands.clock = clock
+			_forget_wind()
 ## A prop of the store its arms are bent round, or null.
 var carried: SideCarried
 ## On horseback: holds the figure in the saddle.
@@ -97,6 +117,9 @@ var view_aim: float = 0.0:
 			view_aim = value
 			_settle_in_view()
 
+## The pose `frame` is still to be found from; null when it is found.
+var _unsolved: SidePose
+var _strands_at_rest: SideStrands
 var _pose := SidePose.new() ## Before arms and reach: what the next move starts from.
 var _arms := SideArms.new()
 var _scabbard := SideScabbard.new()
@@ -135,7 +158,8 @@ func _init(look: SideLook) -> void:
 	var key := "%d:%d:%s" % [look.weapon, look.body, SideCords.get_key(look)]
 	if not _resting_strands.has(key):
 		_resting_strands[key] = _let_strands_settle(SideCords.get_cords(look))
-	strands = _resting_strands[key].copy()
+	_strands_at_rest = _resting_strands[key]
+	strands = _strands_at_rest.copy()
 	_tick(0.0)
 
 
@@ -199,12 +223,16 @@ func go(kind: Gait) -> void:
 func forget_travel(new_travel: float) -> void:
 	travel = new_travel
 	_seen_travel = new_travel
-	strands.forget_travel()
-	_belly.forget_travel()
-	_flame.forget_travel()
+	_forget_wind()
 	trail.clear()
 	afterimages.clear()
 	fx.clear()
+
+
+func _forget_wind() -> void:
+	strands.forget_travel()
+	_belly.forget_travel()
+	_flame.forget_travel()
 
 
 ## Turned to us or away from us.
@@ -259,24 +287,34 @@ func step(delta: float) -> void:
 	_left += delta
 	var ticks := int(_left / STEP_SEC + 0.0001)
 	_left -= ticks * STEP_SEC
+	if ticks > 0 and _is_skipping():
+		_tick(travel - _seen_travel, ticks)
+		return
 	for index: int in ticks:
 		_tick((travel - _seen_travel) / (ticks - index))
 
 
-func _tick(moved: float) -> void:
+# Springs that go by the step, and ink that follows the brush, need them all.
+func _is_skipping() -> bool:
+	return is_hurried and seat == null and climb == null and not fx.is_busy()
+
+
+# `count` steps in one, more than one only when skipping.
+func _tick(moved: float, count: int = 1) -> void:
+	var delta := STEP_SEC * count
 	_seen_travel += moved
-	_speed = absf(moved) / STEP_SEC
+	_speed = absf(moved) / delta
 	var free := PackedFloat32Array([1.0, 1.0])
 	if gait == Gait.NONE:
-		_pose = _next_clip_pose(free)
+		_pose = _next_clip_pose(free, delta)
 	else:
-		_pose = _next_gait_pose(moved)
+		_pose = _next_gait_pose(moved, delta)
 		free = PackedFloat32Array([0.0, 0.0])
 	var shown := _pose.copy()
 	if _put_away != null:
-		_lay_putting_away(shown)
+		_lay_putting_away(shown, delta)
 	elif gait == Gait.NONE:
-		_arms.step(shown, free, STEP_SEC)
+		_arms.step(shown, free, delta)
 	else:
 		_arms.reset()
 	if shown.v[SidePose.SHAKE] > 0.0:
@@ -286,11 +324,12 @@ func _tick(moved: float) -> void:
 		shown.v[SidePose.AIM] = 0.0
 		shown.v[SidePose.YAW] = 0.0
 	shown.v[SidePose.AIM] += view_aim
-	_going = move_toward(_going, float(gait != Gait.NONE), STEP_SEC / GAIT_FADE_SEC)
+	_going = move_toward(_going, float(gait != Gait.NONE), delta / GAIT_FADE_SEC)
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
 	if carried != null:
-		carried.lay(shown, clip_id, gait == Gait.NONE and is_acting(), STEP_SEC)
-		carried.swing(frame, _seen_travel, STEP_SEC)
+		carried.lay(shown, clip_id, gait == Gait.NONE and is_acting(), delta)
+		if count == 1:
+			carried.swing(frame, _seen_travel, delta)
 	shown.v[SidePose.X] *= reach * body.way_scale
 	shown.v[SidePose.Y] *= body.way_scale
 	_close_in(shown)
@@ -302,6 +341,15 @@ func _tick(moved: float) -> void:
 		seat.lay(shown, body, STEP_SEC)
 	_shown_reach = reach
 	_shown_approach = approach
+	if count > 1:
+		_unsolved = shown
+		if carried != null:
+			# It remembers how it was held.
+			_solve()
+		strands.clock += delta
+		_steps += count
+		_play_fx(delta)
+		return
 	var before := frame
 	frame = SideFrame.new(shown, body, carried)
 	_follow_throw(before)
@@ -313,13 +361,24 @@ func _tick(moved: float) -> void:
 	strands.step(frame, _seen_travel, STEP_SEC)
 	_steps += 1
 	_leave_traces()
-	_play_fx()
+	_play_fx(delta)
+
+
+func _solve() -> void:
+	if _unsolved != null:
+		var pose := _unsolved
+		_unsolved = null
+		frame = SideFrame.new(pose, body, carried)
 
 
 # Seen from elsewhere from one moment to the next: hair and cloth hang there
 # as if they always had been.
 func _settle_in_view() -> void:
 	const SETTLE_STEPS: int = 60
+	if is_hurried:
+		strands.clock += SETTLE_STEPS * STEP_SEC
+		_tick(0.0)
+		return
 	var shown := _pose.copy()
 	shown.v[SidePose.AIM] += view_aim
 	weapon.turn(shown, smoothstep(0.0, 1.0, _going))
@@ -360,25 +419,27 @@ func _follow_throw(before: SideFrame) -> void:
 
 
 # What the clip set off on this step.
-func _play_fx() -> void:
-	const FRAMES: float = CLIP_FPS * STEP_SEC
-	if gait == Gait.NONE and _clip_frame < _keys.total_frames + FRAMES:
-		var cues := _keys.get_cues(_clip_frame - FRAMES, _clip_frame)
+func _play_fx(delta: float) -> void:
+	var frames := CLIP_FPS * delta
+	if gait == Gait.NONE and _clip_frame < _keys.total_frames + frames:
+		var cues := _keys.get_cues(_clip_frame - frames, _clip_frame)
 		if not cues.is_empty():
 			fx.start(cues, frame, _seen_travel, reach)
 	if fx.is_busy():
-		fx.step(trail, FRAMES, _seen_travel)
+		if trail.is_empty():
+			_leave_traces()
+		fx.step(trail, frames, _seen_travel)
 
 
-func _next_clip_pose(free: PackedFloat32Array) -> SidePose:
-	_clip_frame += CLIP_FPS * STEP_SEC
+func _next_clip_pose(free: PackedFloat32Array, delta: float) -> SidePose:
+	_clip_frame += CLIP_FPS * delta
 	if _loop_frames > 0.0 and _clip_frame > _keys.total_frames:
 		_clip_frame -= _loop_frames
 	return _keys.get_pose(minf(_clip_frame, _keys.total_frames), free)
 
 
-func _next_gait_pose(moved: float) -> SidePose:
-	_gait_time += STEP_SEC
+func _next_gait_pose(moved: float, delta: float) -> SidePose:
+	_gait_time += delta
 	var pose: SidePose
 	if absf(view_aim) > FACING_FROM_DEG and (gait == Gait.WALK or gait == Gait.RUN):
 		pose = _next_facing_pose(moved)
@@ -396,7 +457,7 @@ func _next_gait_pose(moved: float) -> SidePose:
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, 0.0)
 	else:
-		_effort = move_toward(_effort, effort_goal, EFFORT_PER_SEC * STEP_SEC)
+		_effort = move_toward(_effort, effort_goal, EFFORT_PER_SEC * delta)
 		_phase += absf(moved) / get_stride()
 		var low := 0.0
 		if effort_goal > 0.5 and _gait_time < PUSH_OFF_SEC:
@@ -451,9 +512,9 @@ func _start_putting_away(first: SidePose) -> void:
 
 # The arms sheathe the sword while the body goes on, then ease into what the
 # arms of the move do.
-func _lay_putting_away(shown: SidePose) -> void:
+func _lay_putting_away(shown: SidePose, delta: float) -> void:
 	const EASE_FRAMES: float = 10.0
-	_put_away_frame += CLIP_FPS * STEP_SEC
+	_put_away_frame += CLIP_FPS * delta
 	var arms := _put_away.get_pose(minf(_put_away_frame, _put_away.total_frames), PackedFloat32Array([0, 0]))
 	var weight := 1.0 - smoothstep(0.0, EASE_FRAMES, _put_away_frame - _put_away.total_frames)
 	for field: int in ARM_FIELDS:

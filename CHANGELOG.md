@@ -76,6 +76,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Studio: changing a film no longer freezes the app until the scene has been
+  performed again. The script and the timeline change at once, the next change
+  or play can follow immediately, and the picture catches up, several times
+  sooner than before in a long scene.
 - Films made with the app's window minimized no longer flash one wrong picture at
   every camera cut, with people and props out of place.
 - Films: what a character changes from their back to their arms no longer flies
