@@ -54,8 +54,9 @@ each may have beside it; the full rules, in English, are in
 Values are words of the vocabulary or their ids (`"act": "act.attack"`).
 
 `intro` and `outro` play a finished video before the first scene and after the
-last (`Mở đầu:` and `Kết:` of the text form). `true` is the first of its kind;
-left out or `false` there is none.
+last (`Mở đầu:` and `Kết:` of the text form). `intro.falevon` and
+`outro.falevon` ("chung") fit every film. `true` is the first of its kind,
+those of "Người Nhà Thứ Mười", chapter 1; left out or `false` there is none.
 
 `"x": 25` on an `act` is the text form's `chỗ 25`, where the studio writes a
 dragged character; `spot` beside it is the side they come in from.

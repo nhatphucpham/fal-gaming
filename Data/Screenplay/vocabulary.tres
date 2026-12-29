@@ -1792,11 +1792,15 @@ voices = Dictionary[String, StringName]({
 })
 intros = Dictionary[String, StringName]({
 "người nhà thứ mười chương 1": &"intro.tenth_house_1",
-"bình lưu ly vỡ": &"intro.tenth_house_1"
+"bình lưu ly vỡ": &"intro.tenth_house_1",
+"chung": &"intro.falevon",
+"falevon": &"intro.falevon"
 })
 outros = Dictionary[String, StringName]({
 "người nhà thứ mười chương 1": &"outro.tenth_house_1",
-"bình lưu ly vỡ": &"outro.tenth_house_1"
+"bình lưu ly vỡ": &"outro.tenth_house_1",
+"chung": &"outro.falevon",
+"falevon": &"outro.falevon"
 })
 paces = Dictionary[String, StringName]({
 "chậm": &"pace.slow",

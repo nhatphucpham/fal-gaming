@@ -8,6 +8,8 @@ const CLIP: String = "Người Nhà Thứ Mười chương 1"
 const STORY: String = "Tên: Thử\nKhung: ngang\nNhân vật Lan: nữ\n\nCảnh: rừng trúc\nNhạc: yên bình\nLan vào từ trái\nLan: Chào.\n"
 const INTRO: StringName = &"intro.tenth_house_1"
 const OUTRO: StringName = &"outro.tenth_house_1"
+## The videos of the clips made for every shape of film.
+const SHAPES: Dictionary[String, Vector2i] = {"ngang": Vector2i(1920, 1080), "dọc": Vector2i(1080, 1920), "vuông": Vector2i(1080, 1080)}
 
 var _failed: bool = false
 
@@ -19,6 +21,7 @@ func _initialize() -> void:
 	_check_plan()
 	_check_draft()
 	await _check_stage()
+	await _check_shapes()
 	if not _failed:
 		print("Clip test passed")
 	quit(1 if _failed else 0)
@@ -35,7 +38,8 @@ func _check_words() -> void:
 	_check(not ScreenplayParser.parse("Mở đầu: " + CLIP).is_valid(), "an intro alone is no film")
 	var words := ScreenplayVocabulary.load_default()
 	for id: StringName in words.intros.values() + words.outros.values():
-		_check(StageClip.get_seconds(id) > 1.0 and FileAccess.file_exists("res://Assets/Clips/%s.ogv" % String(id).replace(".", "_")), "%s has its files" % id)
+		for ratio_id: StringName in words.ratios.values():
+			_check(StageClip.get_seconds(id) > 1.0 and ResourceLoader.exists(StageClip.find_video(id, ratio_id)), "%s has its files for %s" % [id, ratio_id])
 
 
 func _check_json() -> void:
@@ -125,6 +129,23 @@ func _check_stage() -> void:
 	_check(is_equal_approx(stage.time, plan.intro_seconds) and stage._clip.id == &"", "the first scene begins after the intro")
 	stage.rewind()
 	_check(stage.time == 0.0 and stage._clip.id == &"", "back at the beginning")
+	stage.queue_free()
+	await process_frame
+
+
+# A clip for every film fills the frame of each, for as long as its sound.
+func _check_shapes() -> void:
+	var stage := StageView.new()
+	root.add_child(stage)
+	stage.set_process(false)
+	for shape: String in SHAPES:
+		stage.size = Vector2(SHAPES[shape]) / 4.0
+		stage.open(ScreenplayParser.parse("Mở đầu: chung\nKết: chung\n" + STORY.replace("Khung: ngang", "Khung: " + shape)))
+		for at: float in [1.0, stage.timeline.story_end + 1.0]:
+			stage.seek(at)
+			await process_frame
+			_check(String(stage._clip.id).ends_with(".falevon") and Vector2i(stage._clip._picture.texture.get_size()) == SHAPES[shape], "%s at %.1f is %s" % [shape, at, stage._clip._picture.texture.get_size()])
+			_check(absf(stage._clip._player.get_stream_length() - StageClip.get_seconds(stage._clip.id)) < 0.1, "the picture is as long as the sound: %f" % stage._clip._player.get_stream_length())
 	stage.queue_free()
 	await process_frame
 
