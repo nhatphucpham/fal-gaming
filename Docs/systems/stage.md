@@ -144,6 +144,10 @@ the studio or filmed to an MP4. It decides nothing about a story.
   `fx.wound` for a blade or an arrow and `fx.hit` for the rest, moved to where
   the target's answer (`act.hit_face`...) says. Stone, wood, ghosts and demons
   bleed in a colour of their own.
+- An effect sits at the feet of its character, on the crown (`is_on_head`) or
+  at the end of what they carry (`is_on_carried`, `StagePuppet.get_carried_end`):
+  `fx.thin_smoke` rises from there in threads that hide nobody, unlike the
+  cloud of `fx.smoke`. Without a thing in their hands it rises at the chest.
 - An effect takes a colour ("màu xanh"), a length ("trong 3 giây") and a
   place. One with `needs_actor()` (eyes, ashes, afterimages) is refused
   without a character.

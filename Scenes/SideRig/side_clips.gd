@@ -4,7 +4,7 @@ extends RefCounted
 ## guard, turning, the cuts, the critical chain, bow, roll, dodge and the shy
 ## one. Numbers come from the frozen reference (Docs/systems/side_rig.md);
 ## change them only when the look itself is to change. Gestures for scripts
-## are in SideGestures, other weapons' moves in tables of their own (_tables).
+## are in SideGestures, other weapons' moves in tables of their own (get_tables).
 ## [codeblock]
 ## var keys := SideKeys.new(SideClips.get_keys(&"clip.combo"), body, weapon, pose)
 ## [/codeblock]
@@ -36,13 +36,6 @@ const HITS: Dictionary[StringName, Array] = {
 	&"clip.cut": [26, 38], &"clip.combo": [26, 38, 63], &"clip.critical": [37, 57, 69, 88, 103, 110, 120, 152, 235], &"clip.shoot": [82],
 	&"clip.strike": [20], &"clip.palm": [43], &"clip.chant": [100], &"clip.strikes": [20, 69, 118],
 }
-## Clips written for any body and weapon: arms keep within a shoulder's reach.
-static var _tables: Array[Dictionary] = [
-	SideFistClips.CLIPS, SideSpearClips.CLIPS, SideScholarClips.CLIPS, SideBladeClips.CLIPS,
-	SideStudyClips.CLIPS, SideChildClips.CLIPS, SideStoutClips.CLIPS, SidePauperClips.CLIPS,
-	SideCaneClips.CLIPS, SideLifeClips.CLIPS, SideTorchClips.clips, SideWandClips.clips, SideStaffClips.clips,
-	SideShieldClips.CLIPS, SidePainClips.CLIPS, SideRestClips.clips, SideClimbClips.clips, SideFrailClips.clips,
-]
 const _TABLE_LOOPS: Array[Dictionary] = [
 	SideFistClips.LOOP_FRAMES, SideSpearClips.LOOP_FRAMES, SideScholarClips.LOOP_FRAMES, SideBladeClips.LOOP_FRAMES,
 	SideStudyClips.LOOP_FRAMES, SideChildClips.LOOP_FRAMES, SideStoutClips.LOOP_FRAMES, SidePauperClips.LOOP_FRAMES,
@@ -192,6 +185,18 @@ static var _guard_after_pull: Array = _with_fields(_GUARD[0], {"pull": 0, "sb": 
 static var _cache: Dictionary[StringName, Array] = {}
 
 
+## Clips written for any body and weapon: arms keep within a shoulder's reach.
+## Asked for anew each time: gathered in a static variable, a table whose
+## class loads after this one would stay empty for good.
+static func get_tables() -> Array[Dictionary]:
+	return [
+		SideFistClips.CLIPS, SideSpearClips.CLIPS, SideScholarClips.CLIPS, SideBladeClips.CLIPS,
+		SideStudyClips.CLIPS, SideChildClips.CLIPS, SideStoutClips.CLIPS, SidePauperClips.CLIPS,
+		SideCaneClips.CLIPS, SideLifeClips.CLIPS, SideTorchClips.clips, SideWandClips.clips, SideStaffClips.clips,
+		SideShieldClips.CLIPS, SidePainClips.CLIPS, SideRestClips.clips, SideClimbClips.clips, SideFrailClips.clips,
+	]
+
+
 static func has_clip(clip_id: StringName) -> bool:
 	return not get_keys(clip_id).is_empty()
 
@@ -215,7 +220,7 @@ static func get_loop_frames(clip_id: StringName) -> float:
 
 ## Arms keep within a shoulder's reach instead of whirling with a blade.
 static func is_natural(clip_id: StringName) -> bool:
-	return _tables.any(func(table: Dictionary) -> bool: return table.has(clip_id))
+	return get_tables().any(func(table: Dictionary) -> bool: return table.has(clip_id))
 
 
 ## Moves of the sword arm that go round the shoulder.
@@ -349,7 +354,7 @@ static func _make_keys(clip_id: StringName, opening: Array, is_drawn: bool) -> A
 		return SideBladeClips.get_keys(clip_id, is_drawn) + home
 	if SideStudyClips.CLIPS.has(clip_id):
 		return SideStudyClips.get_keys(clip_id)
-	for table: Dictionary in _tables:
+	for table: Dictionary in get_tables():
 		if table.has(clip_id):
 			return table[clip_id]
 	return SideGestures.CLIPS.get(clip_id, [])

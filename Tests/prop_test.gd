@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_test_problems()
 	_test_hands()
 	_test_using()
+	_test_smoke()
 	_test_holds()
 	_test_gestures()
 	_test_falls()
@@ -89,6 +90,18 @@ func _test_hands() -> void:
 	while stage.time < 5.4:
 		stage.advance(STEP_SEC)
 	_check(stage.props.get_pieces().is_empty(), "put away")
+	stage.free()
+
+
+func _test_smoke() -> void:
+	const NEAR: float = 14.0
+	var stage := _play("Cảnh: làng quê\nLan đứng sẵn chỗ -30\nHùng đứng sẵn chỗ 30\nĐạo cụ: bó ngải ở Lan\nĐạo cụ: đưa ra bó ngải ở Lan\nChờ: 1\nHiệu ứng: khói mỏng ở Lan trong 3 giây\n+ Hiệu ứng: khói mỏng ở Hùng trong 3 giây\nChờ: 3", 3.0)
+	var shots := stage._fx._shots.filter(func(shot: FxShot) -> bool: return shot.effect.id == &"fx.thin_smoke")
+	_check(shots.size() == 2, "both smoke")
+	for shot: FxShot in shots:
+		var puppet := shot.actor.puppet
+		var palm := shot.actor.position + puppet.get_carried_place() * Vector2.ZERO if shot.actor.actor.name == "Lan" else shot.actor.get_chest()
+		_check(shot.place.distance_to(palm) < NEAR, "%s: smoke at %s, held at %s" % [shot.actor.actor.name, shot.place, palm])
 	stage.free()
 
 

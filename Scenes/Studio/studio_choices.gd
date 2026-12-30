@@ -32,7 +32,7 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 	],
 }
 const EFFECT_GROUPS: Dictionary[String, Array] = {
-	"STUDIO_EFFECTS_FIRE": [&"fx.fire", &"fx.campfire", &"fx.fire_trail", &"fx.explosion", &"fx.smoke"],
+	"STUDIO_EFFECTS_FIRE": [&"fx.fire", &"fx.campfire", &"fx.fire_trail", &"fx.explosion", &"fx.smoke", &"fx.thin_smoke"],
 	"STUDIO_EFFECTS_MAGIC": [
 		&"fx.lightning", &"fx.ice", &"fx.sigil", &"fx.aura", &"fx.dark_aura", &"fx.orb", &"fx.barrier", &"fx.heal", &"fx.rays", &"fx.petals", &"fx.dissolve", &"fx.ashes",
 	],

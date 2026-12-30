@@ -9,6 +9,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: thin smoke, "Hiệu ứng: khói mỏng ở Lan" (also "làn khói", "khói ngải",
+  "khói hương"): a few pale threads that rise from what Lan holds, such as a bunch of
+  moxa, and hide nobody. "Khói" stays the thick cloud it was.
 - Films: people die, faint, are thirsty and are hungry, each in a way of their own,
   whatever their body and weapon. "Lan chết" (also "chết gục", "tắt thở", "qua
   đời", "hy sinh"): staggers, sinks down, falls on the back, and the hand reaches
@@ -160,6 +163,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films made with `Tools/export_film.gd` (and so by an agent's `export_film`): people
+  with a torch strike, sweep, guard and look around with it again instead of standing still.
 - Films: a spear, cane or staff on the ground beside someone who lies down is seen
   in its whole length from the front and from behind.
 - Films: who lies down with a shield no longer puts the arm and the weapon into the ground.

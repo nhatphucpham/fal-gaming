@@ -105,6 +105,9 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 
 ## Tests
 
+`Tests/load_order_test.gd`: every weapon has its clips when a film is made with
+`Tools/export_film.gd`, which loads the classes in another order than the app.
+
 `Tests/film_test.gd`: colours, mix, the sample's sound track, names, fades,
 and short films through this machine's encoder, up to 4K upright and at 60
 pictures a second. CI runs it on Linux

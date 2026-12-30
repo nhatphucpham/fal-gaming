@@ -152,3 +152,31 @@ func smoke(pen: FxPen, p: FxShot) -> void:
 	for puff: Vector4 in puffs:
 		heap.append(Vector3(puff.x, puff.y, puff.z))
 	pen.heap(heap, p.colors[0], p.colors[1], p.colors[2])
+
+
+## Threads of smoke from something that smoulders, so thin that whoever is
+## behind them stays in sight.
+func thin_smoke(pen: FxPen, p: FxShot) -> void:
+	const TALL: float = 46.0
+	const STEPS: int = 24
+	# How far aside each thread stands, how tall it is, how wide and how pale.
+	const THREADS: Array[Vector4] = [Vector4(0.0, 1.0, 1.0, 0.5), Vector4(-1.2, 0.72, 0.7, 0.36), Vector4(1.4, 0.84, 0.8, 0.3)]
+	var t := p.time
+	# It takes a moment to climb.
+	var risen := FxPen.out(t / 1.6)
+	for index: int in THREADS.size():
+		var thread := THREADS[index]
+		var middle := PackedVector2Array()
+		var widths := PackedFloat32Array()
+		for step: int in STEPS + 1:
+			var s := float(step) / STEPS
+			var sway := sin(s * 5.6 - t * 1.7 + index * 2.1) * 4.6 * s + sin(s * 11.0 - t * 2.6 + index) * 1.3 * s
+			middle.append(Vector2(thread.x * s + sway + 3.0 * s * s, -TALL * thread.y * risen * s))
+			# From a point, wider as it spreads, to nothing.
+			widths.append(thread.z * (0.35 + 2.6 * s) * pow(1.0 - s, 0.6) / 2.0)
+		var right := widths.duplicate()
+		for step: int in right.size():
+			right[step] *= -1.0
+		pen.strip(ShapeCanvas.offset(middle, widths), ShapeCanvas.offset(middle, right), Color(p.colors[FxPalette.CORE], thread.w))
+	pen.glow(Vector2.ZERO, 4.0, Color("ff8a3c"), 0.55 + 0.15 * sin(t * 5.0))
+	pen.dot(Vector2.ZERO, 0.9, Color("ff8a3c"))
