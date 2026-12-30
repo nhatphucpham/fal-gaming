@@ -27,6 +27,8 @@ var cue_sec: float
 var lift: float
 ## Around the crown of the head instead of the feet.
 var is_on_head: bool
+## At the end of what the character carries, such as smouldering moxa.
+var is_on_carried: bool
 ## Stays with the character it is on.
 var follows: bool
 ## Runs up to the character it is on from this far before them.

@@ -16,6 +16,7 @@ static var table: Dictionary[StringName, Array] = {
 	&"fx.fire_trail": [FxFire, &"fire_trail", &"fire", 3.4, {"scale": 0.8, "approach": 100.0, "mood": &"mood.hurt"}],
 	&"fx.explosion": [FxFire, &"explosion", &"fire", 2.2, {"scale": 0.72, "shakes": [[0.0, 1.1]], "flash": 0.2, "mood": &"mood.hurt"}],
 	&"fx.smoke": [FxFire, &"smoke", &"smoke", 4.0, {"is_loop": true}],
+	&"fx.thin_smoke": [FxFire, &"thin_smoke", &"smoke", 5.0, {"is_loop": true, "is_on_carried": true}],
 	&"fx.sigil": [FxMagic, &"sigil", &"gold", 3.4, {"scale": 0.9, "strength": 0.85, "mood": &"mood.cold"}],
 	&"fx.aura": [FxMagic, &"aura", &"gold", 2.4, {"scale": 0.85, "strength": 0.7, "is_loop": true, "follows": true, "mood": &"mood.cold"}],
 	&"fx.dark_aura": [FxMagic, &"dark_aura", &"black", 3.0, {"scale": 0.85, "strength": 0.8, "is_loop": true, "follows": true, "mood": &"mood.angry"}],

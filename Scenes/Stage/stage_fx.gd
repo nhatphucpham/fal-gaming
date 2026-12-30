@@ -165,6 +165,8 @@ func _follow(shot: FxShot) -> void:
 		shot.actor.puppet.set_flush(FxFeelings.get_flush(shot))
 	if shot.effect.is_on_head:
 		shot.place = shot.actor.position + shot.actor.puppet.get_crown()
+	elif shot.effect.is_on_carried:
+		shot.place = shot.actor.position + shot.actor.puppet.get_carried_end()
 	elif shot.effect.follows:
 		shot.place = shot.actor.position - Vector2(0, shot.rise)
 

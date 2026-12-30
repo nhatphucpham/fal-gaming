@@ -148,6 +148,12 @@ func get_carried_place() -> Transform2D:
 	return Transform2D(0.0, Vector2(0.0, get_chest_y()))
 
 
+## Where the thing it carries ends, for what rises from there; its chest when
+## it carries none.
+func get_carried_end() -> Vector2:
+	return Vector2(0.0, get_chest_y())
+
+
 ## Riding, told apart here so that films without animals never load them: a
 ## rider goes on as the horse and the person who were two until now,
 func take_pair(_horse: StagePuppet, _person: StagePuppet) -> void:

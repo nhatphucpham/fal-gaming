@@ -245,6 +245,13 @@ func get_carried_place() -> Transform2D:
 	return figure.transform * _carried.get_place(frame, func(point: Vector2, z: float = 0.0) -> Vector2: return figure.see_aside(point, z))
 
 
+func get_carried_end() -> Vector2:
+	if _carried == null:
+		return super()
+	var size := _carried.row.size
+	return get_carried_place() * Vector2(size.x / 2.0, -size.y / 2.0)
+
+
 ## Ignored on the way somewhere, like the board's figure does.
 func take_hit() -> void:
 	if not _is_helpless() and not _is_going():

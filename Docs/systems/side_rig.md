@@ -586,7 +586,7 @@ nothing hides a corner: give outlines enough points (`SideBrush.curve`,
 | A hat | an entry in `SideLook.Hat`, its outline in `SideHatLines` and painter in `SideHat`, its word in `SideCasting.HATS` |
 | A people | an entry in `SideLook.Race`, its outlines in `SideRace`, its word in `SideCasting.RACES`, its colours in `SideCasting.RACE_COLORS` |
 | A weapon | an entry in `SideLook.Weapon`, a `SideWeapon` with its clips, an entry in `SideWeapon.get_weapon` and in `SideCasting.WEAPONS`, its painter |
-| A move | a key list in one of the clip files and, for scripts, an entry in `SideMoves` |
+| A move | a key list in one of the clip files (a new file goes into `SideClips.get_tables`; never gather another class's static variable in one of your own, which may load first and keep it empty) and, for scripts, an entry in `SideMoves` |
 | An effect | a row in `SideFx`'s table and a function that paints it, its name in a key's `fx` |
 | A thing to hold | an entry in `SideProps.Held` and its painter, `prop` in a clip |
 | Something to read | an entry in `SideProps.Held`, its size and painter in `SideReading` |
