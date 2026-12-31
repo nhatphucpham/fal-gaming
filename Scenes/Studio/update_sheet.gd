@@ -42,8 +42,10 @@ func _show_state() -> void:
 		AppUpdater.State.LATEST:
 			_add_words(tr("STUDIO_UPDATE_LATEST_FORMAT") % _updater.installed_version, &"Label")
 		AppUpdater.State.CHECK_FAILED:
-			_add_words(tr("STUDIO_UPDATE_CHECK_FAILED"), &"ProblemLabel")
+			var code := _updater.failed_check_code
+			_add_words(tr("STUDIO_UPDATE_CHECK_FAILED") if code == 0 else tr("STUDIO_UPDATE_CHECK_REFUSED_FORMAT") % code, &"ProblemLabel")
 			_add_main_button(&"replay", "STUDIO_EXPORT_AGAIN", _updater.check)
+			_add_page_button()
 		AppUpdater.State.FOUND:
 			_show_offer("STUDIO_UPDATE_START", _updater.download)
 		AppUpdater.State.DOWNLOADING:
@@ -51,7 +53,7 @@ func _show_state() -> void:
 		AppUpdater.State.DOWNLOAD_FAILED:
 			_add_words(tr("STUDIO_UPDATE_FAILED_FORMAT") % _updater.version, &"ProblemLabel")
 			_add_main_button(&"replay", "STUDIO_EXPORT_AGAIN", _updater.download)
-			foot.add_child(StudioKit.make_button("STUDIO_UPDATE_PAGE", OS.shell_open.bind(AppUpdater.PAGE_URL)))
+			_add_page_button()
 		AppUpdater.State.READY:
 			_show_offer("STUDIO_UPDATE_INSTALL", _updater.install)
 
@@ -94,3 +96,7 @@ func _add_main_button(icon_id: StringName, text: String, action: Callable) -> vo
 	button.theme_type_variation = &"PrimaryButton"
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.add_child(button)
+
+
+func _add_page_button() -> void:
+	foot.add_child(StudioKit.make_button("STUDIO_UPDATE_PAGE", OS.shell_open.bind(AppUpdater.PAGE_URL)))

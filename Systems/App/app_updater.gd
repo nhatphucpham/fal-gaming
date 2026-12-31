@@ -18,7 +18,9 @@ signal progressed(share: float)
 enum State { IDLE, CHECKING, LATEST, CHECK_FAILED, FOUND, DOWNLOADING, DOWNLOAD_FAILED, READY }
 
 const REPOSITORY: String = "nhatphucpham/fal-gaming"
-const LATEST_URL: String = "https://api.github.com/repos/%s/releases/latest" % REPOSITORY
+## A file release.yml adds to every release. Not GitHub's API: that answers an
+## address only 60 times an hour, and whoever shares the address uses them up.
+const LATEST_URL: String = "https://github.com/%s/releases/latest/download/update.json" % REPOSITORY
 const DOWNLOADS_URL: String = "https://github.com/%s/releases/download/" % REPOSITORY
 ## Where a person finds the installer when the app cannot fetch it.
 const PAGE_URL: String = "https://github.com/%s/releases/latest" % REPOSITORY
@@ -48,6 +50,9 @@ var installed_version: String = ""
 var version: String = ""
 var size_bytes: int = 0
 var news: String = ""
+## What the server answered (an HTTP code) when the last check failed, 0 when
+## no whole answer came.
+var failed_check_code: int = 0
 
 ## Only tests ask elsewhere.
 var latest_url: String = LATEST_URL
@@ -98,7 +103,7 @@ func check() -> void:
 	if not is_supported or state in [State.CHECKING, State.DOWNLOADING, State.READY]:
 		return
 	_set_state(State.CHECKING)
-	var error := _checker.request(latest_url, ["Accept: application/vnd.github+json"])
+	var error := _checker.request(latest_url)
 	if error != OK:
 		_fail_check(error_string(error))
 
@@ -181,18 +186,18 @@ func _check_by_itself() -> void:
 
 func _on_checked(result: int, code: int, _headers: PackedStringArray, answer: PackedByteArray) -> void:
 	if result != HTTPRequest.RESULT_SUCCESS or code != HTTPClient.RESPONSE_OK:
-		_fail_check("result_%d_http_%d" % [result, code])
+		_fail_check("result_%d_http_%d" % [result, code], code if result == HTTPRequest.RESULT_SUCCESS else 0)
 		return
 	var json := JSON.new()
 	var release: Dictionary = json.data if json.parse(answer.get_string_from_utf8()) == OK and json.data is Dictionary else {}
 	var found := str(release.get("tag_name", "")).trim_prefix("v")
 	if not is_version(found):
-		_fail_check("no_version")
+		_fail_check("no_version", code)
 	elif not is_newer(found, installed_version):
 		version = ""
 		_set_state(State.LATEST)
 	elif not _take_installer(release, found):
-		_fail_check("no_installer")
+		_fail_check("no_installer", code)
 	else:
 		version = found
 		news = read_news(str(release.get("body", "")))
@@ -220,7 +225,8 @@ func _take_installer(release: Dictionary, found: String) -> bool:
 
 
 # Offline is no trouble of the app: a version found before stays on offer.
-func _fail_check(reason: String) -> void:
+func _fail_check(reason: String, code: int = 0) -> void:
+	failed_check_code = code
 	print("[warn][App] update_check_failed reason=%s" % reason)
 	_set_state(State.FOUND if has_update() else State.CHECK_FAILED)
 
