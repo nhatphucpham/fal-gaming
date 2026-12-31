@@ -8,6 +8,8 @@ const TUNIC_LINKS: int = 6
 const JACKET_LINKS: int = 4
 ## Of the sash, from the front.
 const SASH_HALF: float = 7.4
+## How round the buttocks are under the cloth of one who stands.
+const AT_REST: float = 0.65
 const _HEM: int = 13
 
 ## Everything the cloth covers, as one or more outlines.
@@ -44,9 +46,12 @@ func _init(brush: SideBrush, subject: SideSubject, legs: Array[SideScholarLeg]) 
 	if _seat != null:
 		area = [_seat.settle(area[0])]
 		_pieces = area
-	elif SideSeated.get_crouch(_s) > 0.0:
-		area = [SideSeated.cover(_s, area[0])]
-		_pieces = area
+	elif not _s.is_full:
+		var seat := SideSeated.get_buttocks(_s, 1.0, AT_REST, _get_hold())
+		if not seat.is_empty():
+			_back_line = SideSeated.round_out(_s, _back_line, seat)
+			_pieces.append(seat)
+			area = SideBrush.join(_pieces)
 
 
 # Strands to edges: wider apart towards the hem, more so seen from the front.
@@ -91,6 +96,17 @@ func _follow_leg(legs: Array[SideScholarLeg]) -> void:
 		var to := rear.knee if y < rear.knee.y else rear.ankle
 		var x := lerpf(from.x, to.x, clampf((y - from.y) / maxf(to.y - from.y, 1.0), 0.0, 1.0)) - face * HALF_LEG
 		_back[index].x -= face * maxf((_back[index].x - x) * face - LOOSE, 0.0) * smoothstep(0.0, 2.0, index)
+
+
+# Where the cloth comes from under the sash behind, and where it hangs free
+# again below the buttocks: further down when the thighs are raised.
+func _get_hold(sides: Array[int] = [SideRig.NEAR, SideRig.FAR]) -> PackedVector2Array:
+	const FREE := Vector2(0.55, 0.8)
+	var bend := 1.0
+	for side: int in sides:
+		bend = minf(bend, SideSeated.get_bend(_s, side))
+	var at := lerpf(FREE.x, FREE.y, bend) * (_back.size() - 1)
+	return PackedVector2Array([_back[0], _back[floori(at)].lerp(_back[ceili(at)], fposmod(at, 1.0))])
 
 
 # Cloth runs softly over a knee.

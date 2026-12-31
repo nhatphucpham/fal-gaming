@@ -64,6 +64,11 @@ func _cut_flap(leg: SideScholarLeg, is_first: bool, parted: float, length: float
 	flap.cut(length)
 	if _seat == null:
 		_open_slit(flap, not is_first, parted)
+		var sides: Array[int] = [leg.side]
+		var seat := PackedVector2Array() if is_first else SideSeated.get_buttocks(_s, 1.0, AT_REST, _get_hold(sides), sides)
+		if not seat.is_empty():
+			flap.last = SideSeated.round_out(_s, flap.last, seat)
+			flap.outline = SideSeated.get_largest(SideBrush.join([flap.outline, seat]))
 	if _seat != null:
 		flap.last = _seat.lay(flap.last)
 		flap.finish()

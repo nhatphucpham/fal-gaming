@@ -11,12 +11,12 @@ const _BOOT: float = 0.36
 var hip: Vector2
 var knee: Vector2
 var ankle: Vector2
+var side: int
 ## Shapes that lie in the gown's shadow.
 var shapes: Array[PackedVector2Array] = []
 
 var _brush: SideBrush
 var _s: SideSubject
-var _side: int
 var _deep: float
 var _has_boots: bool
 var _is_fine: bool ## Boots of a leading man, cut in one with the foot.
@@ -26,10 +26,10 @@ var _shoe_shade: PackedVector2Array
 
 
 ## `deep`: how far behind the other leg it is, 0..1.
-func _init(brush: SideBrush, subject: SideSubject, side: int, deep: float) -> void:
+func _init(brush: SideBrush, subject: SideSubject, of_side: int, deep: float) -> void:
 	_brush = brush
 	_s = subject
-	_side = side
+	side = of_side
 	_deep = deep
 	_has_boots = _s.look.outfit == SideLook.Outfit.TUNIC if _s.look.costume == null else _s.look.costume.has_boots
 	if _s.is_lead and _s.look.costume == null:
@@ -126,7 +126,7 @@ func _paint_fine_boot() -> void:
 
 func _shape_shoe() -> void:
 	var body := _s.frame.body
-	var place := Transform2D((_s.joint(SideRig.TOE, _side) - ankle) / body.foot, (_s.joint(SideRig.SOLE, _side) - ankle) / body.ankle, ankle)
+	var place := Transform2D((_s.joint(SideRig.TOE, side) - ankle) / body.foot, (_s.joint(SideRig.SOLE, side) - ankle) / body.ankle, ankle)
 	var low := body.ankle
 	_shoe = SideBrush.blob(place * PackedVector2Array([Vector2(-2.6, -1), Vector2(-3, 1.8), Vector2(-2.2, low), Vector2(3.4, low), Vector2(7.6, low - 0.1), Vector2(8.2, 0.7), Vector2(5, -0.2), Vector2(2.4, -1.4)]))
 	if _is_fine:
@@ -138,7 +138,7 @@ func _shape_shoe() -> void:
 # From front and back: round, longer when the toes point at us.
 func _shape_shoe_ahead() -> void:
 	var top := ankle.y - 1.0
-	var end := maxf(ankle.y + 1.9, _s.joint(SideRig.TOE, _side).y + 0.9) if _s.is_front else maxf(ankle.y + 1.5, _s.joint(SideRig.SOLE, _side).y - 1.0)
+	var end := maxf(ankle.y + 1.9, _s.joint(SideRig.TOE, side).y + 0.9) if _s.is_front else maxf(ankle.y + 1.5, _s.joint(SideRig.SOLE, side).y - 1.0)
 	var half := (3.5 if _s.is_front else 3.1) * (1.24 if _is_fine else 1.0)
 	var x := ankle.x
 	var middle := (top + end) / 2.0
