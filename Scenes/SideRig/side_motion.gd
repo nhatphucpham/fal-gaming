@@ -204,7 +204,7 @@ func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.
 		keys = SideClips.keep_in_hand(own_id, keys)
 	elif first != null and id == weapon.get_clip(&"act.block", body) and first.v[SidePose.Y] < ON_GROUND:
 		keys = SideClips.come_home(first.v[SidePose.X], keys)
-	keys = weapon.adapt(own_id, keys)
+	keys = SidePiggyback.straighten(own_id, weapon.adapt(own_id, keys), body)
 	keys = SideGestures.make_low(own_id, keys, posture)
 	_keys = SideKeys.new(keys, body, weapon, first, keeps_facing, _is_natural(own_id))
 	_loop_frames = SideClips.get_loop_frames(own_id)
@@ -503,7 +503,11 @@ func _next_clip_pose(free: PackedFloat32Array, delta: float) -> SidePose:
 	_clip_frame += CLIP_FPS * delta
 	if _loop_frames > 0.0 and _clip_frame > _keys.total_frames:
 		_clip_frame -= _loop_frames
-	return _keys.get_pose(minf(_clip_frame, _keys.total_frames), free)
+	var pose := _keys.get_pose(minf(_clip_frame, _keys.total_frames), free)
+	var again := _keys.get_seam_share(_clip_frame, _loop_frames)
+	if again > 0.0:
+		pose = pose.blended(_keys.get_pose(_clip_frame - _loop_frames, free.duplicate()), again)
+	return pose
 
 
 func _next_gait_pose(moved: float, delta: float) -> SidePose:
@@ -522,6 +526,7 @@ func _next_gait_pose(moved: float, delta: float) -> SidePose:
 	elif gait == Gait.CARRY:
 		_phase += absf(moved) / (get_stride() * _get_seen_stride())
 		pose = _manner.make_carry(_phase)
+		SidePiggyback.clasp(pose, body)
 		weapon.mark(pose)
 	elif gait == Gait.LIMP or gait == Gait.CRAWL:
 		_phase += absf(moved) / (get_stride() * _get_seen_stride())

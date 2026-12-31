@@ -196,6 +196,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 - Films: nobody is flat behind any more when seen from the side. The buttocks show
   under every dress, on every body, standing, walking and running; robes and skirts
   go round them and stay closed. Before, only the scholar's gown did a little.
+- Films: who is carried on somebody's back lies close to it with the legs round the
+  waist, and the bearer's arms hold the thighs. On an old man's bent back they used to
+  squat high up in the air. The two no longer shake against each other.
+- Films: actions that go on and on no longer jump each time they begin again: "cõng",
+  "ôm chặt", "đói lả", "khát", "gào khóc", "đau khổ", "ăn" and a swordsman's guard.
 - Films: whoever walks or runs out of the scene goes on looking where they go and is
   gone only once they are out of the picture. They used to turn back to the others
   for a moment, or run the last stretch backwards, and the camera went along, so that

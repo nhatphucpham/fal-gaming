@@ -162,6 +162,17 @@ func record() -> void:
 	motion.fx.paint(canvas, motion, true)
 
 
+## Paints the near arm alone on `over`, to lie before somebody on the back.
+func record_near_arm(over: ShapeCanvas) -> void:
+	over.clear()
+	if is_seen_from_above():
+		return
+	var pixel := 1.0 / maxf(_get_pixels_per_unit(), 0.01)
+	over.feather = FEATHER_PX * pixel
+	over.tolerance = STRAY_PX * pixel
+	_painter.paint_near_arm(motion.frame, motion.strands.points, look, face, over)
+
+
 func _record_above(canvas: ShapeCanvas, pixel: float) -> void:
 	var frame := motion.frame
 	# Effects are drawings of a side view; they only lie down a little.

@@ -98,8 +98,8 @@ static func fill_leg(s: SideSubject, cloth: PackedVector2Array, side: int, half:
 ## one who stands. The cloth comes to them from `edge[0]` and falls from them
 ## to `edge[1]`, places on its back edge. `sides` are the legs it is hung round.
 static func get_buttocks(s: SideSubject, edge := PackedVector2Array(), sides: Array[int] = [SideRig.NEAR, SideRig.FAR]) -> PackedVector2Array:
-	const AT_REST: float = 0.65
-	const STANDING := Vector2(2.6, 5.2)
+	const AT_REST: float = 0.55
+	const STANDING := Vector2(2.2, 5.0)
 	const BENT := Vector2(1.6, 2.2)
 	const ROUND := Vector2(6.9, 5.4)
 	const THIGH := Vector2(0.2, 0.6) ## How far along it, standing and bent.

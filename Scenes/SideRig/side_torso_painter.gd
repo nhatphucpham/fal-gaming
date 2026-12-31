@@ -174,7 +174,7 @@ func _get_side_outline() -> PackedVector2Array:
 		return _get_mans_side_outline()
 	# Drawing a bow opens the chest towards us.
 	var open := clampf((-_s.v[SidePose.TW] - 0.7) / 0.7, 0.0, 1.0) * 2.4
-	var hip := 1.2 if _s.is_modern else 0.0 # Over the buttocks, no sash holds it in.
+	var hip := 0.7 if _s.is_modern else 0.0 # Over the buttocks, no sash holds it in.
 	return SideBrush.blob(PackedVector2Array([
 		_get_rim(_pelvis, _tilt, -6.4 - hip, 2.0, 7.2), _get_rim(_pelvis, _tilt, -6.2, -4.0, 6.8), _get_rim(_waist, _tilt, -5.0 - open * 0.3, 0.0, 6.0),
 		_get_rim(_neck, _lean, -6.7 - open, 9.0, 7.6), _get_rim(_neck, _lean, -6.1 - open, 3.4, 8.0), _get_rim(_neck, _lean, -3.7, 0.6, 3.4),

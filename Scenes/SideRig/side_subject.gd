@@ -63,6 +63,8 @@ var project: Callable
 var eye: Vector3
 ## Painted by AbovePainter.
 var is_above: bool = false
+## func() -> void, called once all but the near arm is painted from the side.
+var before_arm: Callable
 
 var _shield: SideShieldShape
 

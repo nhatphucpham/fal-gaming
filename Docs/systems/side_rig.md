@@ -541,7 +541,14 @@ have these once for all bodies.
 - `LIMP`, `CRAWL` and `CARRY` are gaits, so any distance fits them.
 - Somebody on another's back sits in a `SideSeat` that `SidePiggyback` lays anew
   each step from the bearer's trunk. So both can be of any body, and who is
-  carried can speak and gesture.
+  carried can speak and gesture. The bearer bends less by as much as the body is
+  bent already (`straighten`), or an old man's back would lie like a table.
+- The bearer's near arm goes round the carried thigh: seen from the side
+  `SideClasp`, a child of who is carried, paints it once more over them. The two
+  are painted on the same steps, or one would shake on the other.
+- The last 14 frames of a loop go over into the round before (`get_seam_share`),
+  so a clip begins again without a jump. A loop never reaches back into the way
+  to the first key; `side_deed_test` looks at every seam.
 
 ### Hunger, thirst, fainting and dying
 

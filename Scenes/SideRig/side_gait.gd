@@ -118,7 +118,7 @@ func make_limp(phase: float) -> SidePose:
 
 ## Bent under somebody on the back, whose thighs both hands hold.
 func make_carry(phase: float) -> SidePose:
-	const LEANS: Dictionary[int, float] = {SidePose.HX: -3.0, SidePose.HY: -3.6, SidePose.SP: 24.0, SidePose.BD: 9.0, SidePose.HD: -18.0}
+	const LEANS: Dictionary[int, float] = {SidePose.HX: -3.0, SidePose.HY: -3.6, SidePose.SP: 17.0, SidePose.BD: 8.0, SidePose.HD: -9.0}
 	const ARM := Vector2(-34.0, 6.0)
 	var pose := make_walk(phase)
 	var v := pose.v

@@ -15,7 +15,7 @@ const _HEM_LENGTH: float = 10.0
 ## [t, depth ahead, depth behind, half width].
 const _SLICES: Array[Vector4] = [
 	Vector4(0, 4.2, 5, 6.2), Vector4(0.12, 6.6, 7.6, 10.8), Vector4(0.3, 9.8, 9.4, 14), Vector4(0.6, 15.6, 9.6, 16), Vector4(1, 20.8, 9.4, 18.8), Vector4(1.42, 23, 9.8, 20.6),
-	Vector4(1.74, 20.8, 11, 19.8), Vector4(1.98, 16.2, 12.2, 17.6), Vector4(2.22, 14, 14, 17), Vector4(2.6, 14.2, 16.4, 17.2), Vector4(3, 15, 15, 17.8),
+	Vector4(1.74, 20.8, 11, 19.8), Vector4(1.98, 16.2, 12.2, 17.6), Vector4(2.22, 14, 13.4, 17), Vector4(2.6, 14.2, 15.2, 17.2), Vector4(3, 15, 13.8, 17.8),
 ]
 ## Bent deeper than this the sash follows less, and the hem hangs down.
 const _STEEP_DEG: float = 12.0

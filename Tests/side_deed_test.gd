@@ -22,11 +22,14 @@ func _initialize() -> void:
 	_test_words()
 	for body_kind: SideBodies.Kind in SideBodies.Kind.values():
 		_test_clips(body_kind)
+		_test_back(body_kind)
+	_test_loops()
 	await process_frame
 	_test_paper()
 	_test_named_thing()
 	_test_carrying()
 	_test_leaving_together()
+	_test_painted_together()
 	if _failures == 0:
 		print("side_deed_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -65,6 +68,66 @@ func _test_clips(body_kind: SideBodies.Kind) -> void:
 				for joint: int in [SideRig.PELVIS, SideRig.KN, SideRig.KN_B, SideRig.WR, SideRig.WR_B, SideRig.CROWN]:
 					lowest = maxf(lowest, motion.frame.at[joint].y - motion.frame.ground_y)
 			_check(lowest < IN_GROUND, "%s in %s is %.1f in the ground" % [SideBodies.Kind.find_key(body_kind), clip_id, lowest])
+
+
+# Who is carried sits close behind the waist, below the bearer's shoulders,
+# and the bearer's hands are at the thighs, standing and walking.
+func _test_back(body_kind: SideBodies.Kind) -> void:
+	const MOST_LEAN: float = 45.0
+	const STEPS: int = 90
+	var look := SideLook.new(SideLook.Outfit.GOWN, SideLook.Weapon.NONE)
+	look.body = body_kind
+	var own_name: String = SideBodies.Kind.find_key(body_kind)
+	var bearer := SideMotion.new(look)
+	var rider := SideMotion.new(SideLook.new(SideLook.Outfit.GOWN, SideLook.Weapon.NONE))
+	rider.seat = SideSeat.new()
+	for is_going: bool in [false, true]:
+		if is_going:
+			bearer.go(SideMotion.Gait.CARRY)
+		else:
+			bearer.play(&"clip.carry")
+		var last := Vector2.INF
+		for step: int in STEPS * 3:
+			bearer.travel += 0.4 if is_going else 0.0
+			bearer.step(STEP)
+			SidePiggyback.lay(rider, bearer, 1.0)
+			rider.step(STEP)
+			if step < STEPS / 3.0:
+				continue
+			var trunk := bearer.frame.trunk
+			var hips := rider.frame.trunk.pelvis
+			if last != Vector2.INF:
+				_check(hips.distance_to(last) < 0.8, "%s: who is carried jumps by %.1f" % [own_name, hips.distance_to(last)])
+			last = hips
+			if step % STEPS != 0:
+				continue
+			_check(trunk.lean < MOST_LEAN, "%s carries bent by %.0f degrees" % [own_name, trunk.lean])
+			_check(hips.x < trunk.waist.x and hips.y > trunk.nape.y + 5.0 and absf(hips.y - trunk.waist.y) < 14.0, "%s has somebody at %s, the waist at %s" % [own_name, hips, trunk.waist])
+			var hand := bearer.frame.local[SideRig.HA]
+			var knee := rider.frame.local[SideRig.KN]
+			_check(hand.distance_to(knee) < 16.0, "%s holds a thigh from %.1f away" % [own_name, hand.distance_to(knee)])
+
+
+# Where a clip begins again it is where it was.
+func _test_loops() -> void:
+	const MOST: float = 1.3
+	const NEAR_END: float = 0.05
+	for table: Dictionary in SideClips.get_tables():
+		for clip_id: StringName in table:
+			var loop := SideClips.get_loop_frames(clip_id)
+			if loop <= 0.0:
+				continue
+			var motion := SideMotion.new(SideLook.new(SideLook.Outfit.GOWN, SideLook.Weapon.NONE))
+			motion.play(clip_id)
+			motion.step(maxf(0.0, motion.get_frames().y / SideMotion.CLIP_FPS - NEAR_END))
+			var end: SidePose
+			var frame: float = -1.0
+			while motion.get_frames().x > frame:
+				frame = motion.get_frames().x
+				end = motion._pose.copy()
+				motion.step(SideMotion.STEP_SEC)
+			for field: int in [SidePose.X, SidePose.Y, SidePose.HX, SidePose.HY, SidePose.SP, SidePose.BD, SidePose.HD]:
+				_check(absf(end.v[field] - motion._pose.v[field]) < MOST, "%s begins again %.1f off in %s" % [clip_id, end.v[field] - motion._pose.v[field], SidePose.NAMES.find_key(field)])
 
 
 func _open(lines: String) -> StageView:
@@ -143,4 +206,17 @@ func _test_leaving_together() -> void:
 	for _step: int in 10:
 		stage.advance(STEP)
 	_check(not stage.has_actor("Na") and not stage.has_actor("Mây"), "one of the two is still there")
+	stage.free()
+
+
+# In the app figures at rest are painted on fewer steps than those who walk.
+func _test_painted_together() -> void:
+	var stage := _open("Na đang cõng Mây\nNa đi dọc đường trong 3 giây\nChờ: 1")
+	_run_past(stage, &"act.carrying")
+	var bearer := stage._find_actor("Na").puppet as SidePuppet
+	var rider := stage._find_actor("Mây").puppet as SidePuppet
+	for _step: int in 120:
+		stage.advance(STEP)
+		_check(is_equal_approx(bearer._painted_x, rider._painted_x), "who is carried is painted %.2f behind" % (bearer._painted_x - rider._painted_x))
+	_check(rider._clasp != null and rider._clasp.visible, "the bearer's arm is not round the thigh")
 	stage.free()

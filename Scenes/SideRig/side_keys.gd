@@ -132,6 +132,17 @@ func get_start(index: int) -> float:
 	return _keys[index].start
 
 
+## How far at `frame` the end of a loop has gone over into the round before,
+## 0..1, so the next one begins without a jump. The way into the first key is
+## no part of a round.
+func get_seam_share(frame: float, loop_frames: float) -> float:
+	const SEAM: float = 14.0
+	if loop_frames <= 0.0 or _keys.is_empty():
+		return 0.0
+	var seam := minf(SEAM, total_frames - loop_frames - _keys[0].frames)
+	return smoothstep(total_frames - seam, total_frames, frame) if seam > 0.0 else 0.0
+
+
 ## The pose at `frame`, and in `free` how freely the arms trail.
 func get_pose(frame: float, free: PackedFloat32Array) -> SidePose:
 	var index := _keys.size() - 1
