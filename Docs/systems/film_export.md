@@ -24,7 +24,7 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 - `Systems/Film/`: `FilmEncoder` with `WindowsFilmEncoder`, `WebFilmEncoder`
   and `FfmpegFilmEncoder`; `film_page.js` (WebCodecs and the MP4 writer, put
   into the page when a film starts); `FilmSound`, the sound track;
-  `FilmFiles`, names and folders.
+  `FilmFiles`, names and folders; `FilmTurn`, one film at a time.
 - `Scenes/Stage/film_export.gd` (`FilmExport`) films; `Scenes/Studio/export_sheet.gd`
   (`ExportSheet`) is the page.
 - Depends on: [Stage](stage.md), [Audio](audio.md), [Voice](voice.md),
@@ -65,7 +65,16 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 - The page (`film_page.js`) keeps the film in memory until it is saved, and
   a browser tab in the background stops: the page asks to stay open. It
   holds the screen awake where the browser lets it.
-- On Windows the film is `<name>.<process>-<time>.part.mp4` until it is done; cancelling
+- One film at a time on a computer, whichever app or command makes it
+  (`FilmTurn`): who films holds port 47613 of the computer itself, not reachable
+  from outside, and tells there which film it is and how far it is. The system
+  frees it even after a crash. A second app's page shows that film and goes on when it is
+  done; there it can also be stopped, after a question. A second command ends
+  with an error that names the film. Should another program have the port, films are
+  made without this check, with a warning in the log.
+- Closing the app or going back while it films asks first, and the film goes on
+  meanwhile.
+- On Windows the film is `<name>.part.mp4` until it is done; cancelling
   removes it. Vsync is off meanwhile, and a minimized app goes on filming.
   There it waits for the repaint before each picture; drawn sooner, a cut shows
   the old pictures from the new place.
@@ -87,8 +96,12 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 | `FilmExport.get_film_size(screenplay, short_side)` | static | The film's pixels |
 | `start(screenplay, voices, short_side, fps)` | method | Films, at 30 or 60 pictures a second; add the node to the tree first |
 | `cancel()` | method | Stops and removes what was written; so does freeing the node |
+| `take_turn(title)` | method | Holds this computer's turn before the voices are made; false while another film is |
+| `describe_progress(share)` | method | How far it is and how long it still takes, in words |
 | `get_picture()` | method | The picture being filmed, as a texture |
 | `progressed(share)`, `finished()`, `failed(reason)` | signals | |
+| `stop_asked()` | signal | The person asked in another window of the app; the owner cancels |
+| `FilmTurn.look()`, `FilmTurn.ask_to_stop()` | static | The film being made on this computer (`title`, `share`), and to stop it |
 | `encoder.path` | property | The finished file; empty on the web |
 | `encoder.open()`, `encoder.reveal()` | methods | Open or share it; show its folder or download it |
 
@@ -97,6 +110,14 @@ Without the page, for a check on a machine with a screen:
 ```bash
 godot --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_cua_ai.txt films 720
 ```
+
+With a job folder, as over MCP, it films in the background: on Windows without
+a window (`FilmTools.hide_window()`), elsewhere minimized. The export page of
+the app shows how far it is. Otherwise its window (`Tools/film_window.gd`) names the film, says how far it is and asks
+to be left open; the title says the same for a minimized window, and on Windows
+so does the bar on its taskbar button. Closing it asks first, while the film
+goes on. The window's own drawing never gets into the film, which has a
+viewport of its own.
 
 An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 
@@ -116,6 +137,11 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 
 `Tests/load_order_test.gd`: every weapon has its clips when a film is made with
 `Tools/export_film.gd`, which loads the classes in another order than the app.
+
+`Tests/film_window_test.gd`: the window of `Tools/export_film.gd` names its
+film, and stops it only after asking.
+
+`Tests/film_turn_test.gd`: one film at a time, and the page's questions.
 
 `Tests/film_test.gd`: colours, mix, the sample's sound track, names, one title
 filmed twice at once, one of the two stopped half way, a name

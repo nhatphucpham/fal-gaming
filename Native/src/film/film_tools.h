@@ -27,6 +27,11 @@ public:
 	// JavaScriptBridge cannot pass bytes. The page must copy them at once.
 	static void give_page(const String &p_method, const PackedByteArray &p_bytes);
 
+	// Windows only: takes the window with this native handle off the screen
+	// and the taskbar, which Godot does not do to an app's main window. False
+	// where it stays.
+	static bool hide_window(int64_t p_handle);
+
 protected:
 	static void _bind_methods();
 };

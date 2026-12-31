@@ -15,6 +15,8 @@ signal progressed(share: float)
 signal finished()
 ## `reason` is technical, for a log or small print.
 signal failed(reason: String)
+## The person asked for it to stop from another window of the app.
+signal stop_asked()
 
 const FPS: int = 30
 ## Pictures a second to choose from.
@@ -24,6 +26,8 @@ const RATES: Array[int] = [FPS, 60]
 const MAX_DRAWN_PIXELS: float = 7680.0 * 4320.0
 ## How often progressed is emitted, in film frames.
 const PROGRESS_FRAMES: int = 6
+## Before this much is filmed, the time left is anyone's guess.
+const FIRST_GUESS_SHARE: float = 0.04
 
 var encoder: FilmEncoder
 var stage: StageView
@@ -34,6 +38,8 @@ var _fps: int = FPS
 var _is_running: bool = false
 var _frame_count: int = 0
 var _sample_count: int = 0
+var _started_msec: int = 0
+var _turn: FilmTurn
 var _old_vsync: DisplayServer.VSyncMode
 
 
@@ -49,11 +55,27 @@ static func get_film_size(screenplay: Screenplay, short_side: int) -> Vector2i:
 	return Vector2i(roundi(frame.x * scale / 2.0) * 2, roundi(frame.y * scale / 2.0) * 2)
 
 
+func _process(_delta: float) -> void:
+	if _turn != null and _turn.is_stop_asked():
+		set_process(false)
+		stop_asked.emit()
+
+
 func _exit_tree() -> void:
 	cancel()
+	_release_turn()
 	if encoder != null:
 		# Frees a finished film the page still holds.
 		encoder.cancel()
+
+
+## Takes this computer's turn to film, held until the film is over or this
+## node is gone; false while another film is made (FilmTurn.look() says
+## which). start() does it too: call it first when there are voices to make.
+func take_turn(title: String) -> bool:
+	if _turn == null and not OS.has_feature("web"):
+		_turn = FilmTurn.take(title)
+	return _turn != null or OS.has_feature("web")
 
 
 ## Makes the film at `fps` pictures a second, one of RATES; ends with
@@ -63,7 +85,11 @@ func start(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream
 	assert(fps in RATES, "Film: the sound has no whole number of samples a picture")
 	_is_running = true
 	_fps = fps
+	_started_msec = Time.get_ticks_msec()
 	_old_vsync = DisplayServer.window_get_vsync_mode()
+	if not take_turn(screenplay.title):
+		_fail("another film is being made")
+		return
 	var size := get_film_size(screenplay, short_side)
 	encoder = FilmEncoder.make()
 	if encoder == null:
@@ -111,6 +137,17 @@ func get_picture() -> Texture2D:
 	return _viewport.get_texture() if _viewport != null else null
 
 
+## How far the film is and how long it still takes, in words.
+func describe_progress(share: float) -> String:
+	if share >= 1.0:
+		return tr("STUDIO_EXPORT_FINISHING")
+	if share < FIRST_GUESS_SHARE:
+		return tr("STUDIO_EXPORT_FILMING_FORMAT") % int(share * 100.0)
+	var gone := (Time.get_ticks_msec() - _started_msec) / 1000.0
+	var left := ceili(gone * (1.0 - share) / share)
+	return tr("STUDIO_EXPORT_LEFT_FORMAT") % [int(share * 100.0), "%d:%02d" % [left / 60, left % 60]]
+
+
 # Waits for the encoder; false once the film has failed or was cancelled.
 func _is_ready() -> bool:
 	while _is_running and encoder.problem == "" and encoder.is_busy():
@@ -151,7 +188,10 @@ func _film_frame(size: Vector2i) -> bool:
 	if encoder.problem == "":
 		encoder.add_sound(samples)
 	if _frame_count % PROGRESS_FRAMES == 0:
-		progressed.emit(clampf(stage.time / stage.timeline.total_seconds, 0.0, 1.0))
+		var share := clampf(stage.time / stage.timeline.total_seconds, 0.0, 1.0)
+		if _turn != null:
+			_turn.tell(share)
+		progressed.emit(share)
 	return true
 
 
@@ -188,8 +228,15 @@ func _set_stage(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioS
 	stage.open(screenplay, voices)
 
 
+func _release_turn() -> void:
+	if _turn != null:
+		_turn.release()
+		_turn = null
+
+
 func _clear_stage() -> void:
 	_is_running = false
+	_release_turn()
 	AppLifecycleService.hold_full_frame_rate(self, false)
 	if not OS.has_feature("web"):
 		DisplayServer.window_set_vsync_mode(_old_vsync)
