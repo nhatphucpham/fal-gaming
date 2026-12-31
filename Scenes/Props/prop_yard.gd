@@ -140,18 +140,23 @@ static func _paint_altar_front(brush: SideBrush, lacquer: Color) -> void:
 		brush.fill(SideBrush.dot(middle, 2.4), _GOLD.lightened(0.2))
 
 
-## A back door in its wall, barred outside: dust lies on the lock.
+## A back door in its wall, barred outside: dust lies on the lock. Opened, the
+## bar leans on the wall and both leaves stand inwards.
 static func paint_door(brush: SideBrush, look: PropLook) -> void:
+	const FROM_STAGE := Vector3(0.0, 70.0, 260.0)
 	var timber := look.get_color(_TIMBER)
 	if look.eye != null:
-		PropAlong.paint_door(brush, look.eye, _WALL, _paint_door_front.bind(brush, timber))
+		PropAlong.paint_door(brush, look.eye, _WALL, _paint_door_front.bind(brush, timber, look.opening, look.eye.get_place()))
 	else:
-		_paint_door_front(brush, timber)
+		_paint_door_front(brush, timber, look.opening, FROM_STAGE)
 
 
-static func _paint_door_front(brush: SideBrush, timber: Color) -> void:
+# `eye`: from where it is looked at, for what is seen through the doorway.
+static func _paint_door_front(brush: SideBrush, timber: Color, opening: float, eye: Vector3) -> void:
 	const HALF: float = 118.0
 	const HIGH: float = 142.0
+	# The bar is off by then.
+	const UNBARRED: float = 0.35
 	var wall := _WALL
 	brush.draw(_box(-HALF, -HIGH, HALF * 2.0, HIGH + 1.0), wall)
 	brush.fill(_box(-HALF, -26, HALF * 2.0, 27), wall.darkened(0.22))
@@ -170,21 +175,10 @@ static func _paint_door_front(brush: SideBrush, timber: Color) -> void:
 		brush.add(_box(x, -126, 8, 126), timber.darkened(0.12))
 	brush.add(_box(-56, -133, 112, 9), timber)
 	brush.flush()
-	brush.fill(_box(-41, -124, 82, 118), timber.darkened(0.5))
-	for leaf: float in [-1.0, 1.0]:
-		var from := -40.4 if leaf < 0.0 else 0.6
-		brush.draw(_box(from, -123, 39.8, 117), timber.lightened(0.07), 2.0)
-		for plank: int in 4:
-			var x := from + (plank + 1) * 8.0
-			brush.trim(PackedVector2Array([Vector2(x, -122), Vector2(x, -7)]), timber.darkened(0.3), 0.7)
-			brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(x - 4, -116), Vector2(x - 3.2, -70), Vector2(x - 4.6, -14)]), 8), timber.darkened(0.12), 0.45)
-		for y: float in [-108.0, -22.0]:
-			brush.draw(_box(from + 1.6, y, 36.6, 5), timber.darkened(0.14), 1.4)
-			for nail: int in 3:
-				brush.fill(SideBrush.dot(Vector2(from + 7 + nail * 13, y + 2.5), 1.0, 10), _IRON.lightened(0.2))
+	_paint_doorway(brush, timber, smoothstep(UNBARRED, 1.0, opening), eye)
 	brush.draw(_box(-58, -6, 116, 8), _STONE.lightened(0.02))
 	brush.trim(PackedVector2Array([Vector2(-56, -3.8), Vector2(56, -3.8)]), _STONE.darkened(0.2), 0.7)
-	_paint_lock(brush, timber)
+	_paint_bar(brush, timber, smoothstep(0.0, UNBARRED, opening), opening <= UNBARRED)
 	# The eaves over it.
 	var tile := Color("4a4f57")
 	brush.draw(SideBrush.blob(PackedVector2Array([Vector2(-128, -140), Vector2(-112, -147), Vector2(-96, -166), Vector2(96, -166), Vector2(112, -147), Vector2(128, -140), Vector2(100, -138), Vector2(-100, -138)])), tile)
@@ -222,10 +216,82 @@ static func _arch(side: float) -> float:
 	return 1.0 if side > 0.0 else 0.35
 
 
-static func _paint_lock(brush: SideBrush, timber: Color) -> void:
-	brush.draw(_box(-30, -69, 60, 7), timber.darkened(0.28), 2.2)
-	for x: float in [-19.0, 19.0]:
-		brush.draw(_box(x - 3, -72, 6, 13), _IRON, 1.6)
+# The two leaves and, as far as they are open, the dark room behind.
+static func _paint_doorway(brush: SideBrush, timber: Color, swing: float, eye: Vector3) -> void:
+	const WIDEST: float = 1.36
+	const DEEP: float = -90.0
+	const FLOOR: float = 6.0
+	var frame := _box(-41, -124, 82, 118)
+	brush.fill(frame, timber.darkened(0.5 + 0.3 * swing))
+	brush.canvas.push_clip(frame)
+	if swing > 0.0:
+		var ground := PackedVector2Array()
+		for corner: Vector3 in [Vector3(-90, FLOOR, 0), Vector3(90, FLOOR, 0), Vector3(90, FLOOR, DEEP), Vector3(-90, FLOOR, DEEP)]:
+			ground.append(_see_through(corner, eye))
+		brush.fill(ground, _STONE.darkened(0.66))
+	for leaf: float in [-1.0, 1.0]:
+		_paint_leaf(brush, timber, leaf, swing * WIDEST, eye)
+	brush.canvas.pop_clip(1)
+
+
+# One leaf, turned inwards by `angle` on its hinge at the frame.
+static func _paint_leaf(brush: SideBrush, timber: Color, leaf: float, angle: float, eye: Vector3) -> void:
+	const HINGE: float = 40.4
+	var turn := func(points: PackedVector2Array) -> PackedVector2Array:
+		if angle == 0.0:
+			return points
+		var seen := PackedVector2Array()
+		for point: Vector2 in points:
+			var out := HINGE - absf(point.x)
+			seen.append(_see_through(Vector3(leaf * (HINGE - out * cos(angle)), -point.y, -out * sin(angle)), eye))
+		return seen
+	var from := -40.4 if leaf < 0.0 else 0.6
+	# Turned away from the light.
+	var wood := timber.darkened(0.22 * sin(angle))
+	brush.draw(turn.call(_box(from, -123, 39.8, 117)), wood.lightened(0.07), 2.0)
+	for plank: int in 4:
+		var x := from + (plank + 1) * 8.0
+		brush.trim(turn.call(PackedVector2Array([Vector2(x, -122), Vector2(x, -7)])), wood.darkened(0.3), 0.7)
+		brush.trim(turn.call(ShapeCanvas.smooth(PackedVector2Array([Vector2(x - 4, -116), Vector2(x - 3.2, -70), Vector2(x - 4.6, -14)]), 8)), wood.darkened(0.12), 0.45)
+	for y: float in [-108.0, -22.0]:
+		brush.draw(turn.call(_box(from + 1.6, y, 36.6, 5)), wood.darkened(0.14), 1.4)
+		for nail: int in 3:
+			brush.fill(turn.call(SideBrush.dot(Vector2(from + 7 + nail * 13, y + 2.5), 1.0, 10)), _IRON.lightened(0.2))
+	if angle > 0.0:
+		_paint_bracket(brush, leaf * 19.0, turn)
+
+
+# Where `point`, behind the wall's face (z < 0), is seen on that face.
+static func _see_through(point: Vector3, eye: Vector3) -> Vector2:
+	var at := eye + (point - eye) * (eye.z / (eye.z - point.z))
+	return Vector2(at.x, -at.y)
+
+
+static func _paint_bracket(brush: SideBrush, x: float, turn: Callable) -> void:
+	brush.draw(turn.call(_box(x - 3, -72, 6, 13)), _IRON, 1.6)
+
+
+# The bar with its lock: `off` 0 across the door, 1 leaning on the wall.
+static func _paint_bar(brush: SideBrush, timber: Color, off: float, is_shut: bool) -> void:
+	const ACROSS := Vector2(0, -65.5)
+	const LEANING := Vector2(-72, -29)
+	var before := brush.canvas.transform
+	var lean := -1.36 * off
+	var middle := ACROSS.lerp(LEANING, off)
+	brush.canvas.transform = before * Transform2D(lean, middle)
+	brush.draw(_box(-30, -3.5, 60, 7), timber.darkened(0.28), 2.2)
+	_paint_dust(brush, [Vector2(-30, -3.7), Vector2(-10, -4.7), Vector2(10, -4.4), Vector2(30, -3.7), Vector2(16, -1.9), Vector2(-14, -1.7)], 0.6 * (1.0 - off))
+	brush.canvas.transform = before
+	if is_shut:
+		for x: float in [-19.0, 19.0]:
+			_paint_bracket(brush, x, func(points: PackedVector2Array) -> PackedVector2Array: return points)
+	# The lock hangs straight down from it.
+	brush.canvas.transform = before * Transform2D(0.0, middle - ACROSS)
+	_paint_lock(brush, 1.0 - off)
+	brush.canvas.transform = before
+
+
+static func _paint_lock(brush: SideBrush, dust: float) -> void:
 	var shackle := ShapeCanvas.smooth(PackedVector2Array([Vector2(-4.4, -58), Vector2(-4.4, -66), Vector2(0, -70.4), Vector2(4.4, -66), Vector2(4.4, -58)]), 6)
 	brush.line_around(shackle, 1.9, 1.7)
 	brush.trim(shackle, _IRON.lightened(0.15), 1.9)
@@ -235,10 +301,14 @@ static func _paint_lock(brush: SideBrush, timber: Color) -> void:
 	brush.fill(SideBrush.dot(Vector2(0, -54.4), 1.5, 12), SideBrush.INK)
 	brush.fill(PackedVector2Array([Vector2(-0.6, -54), Vector2(0.6, -54), Vector2(1.1, -50.4), Vector2(-1.1, -50.4)]), SideBrush.INK)
 	# Dust that nobody has touched.
-	brush.fill(SideBrush.blob(PackedVector2Array([Vector2(-8, -60.2), Vector2(-3, -61.4), Vector2(3, -61.0), Vector2(8, -60.2), Vector2(6, -57.6), Vector2(1, -58.4), Vector2(-5, -57.2)])), Color(_DUST, 0.85))
-	brush.fill(SideBrush.blob(PackedVector2Array([Vector2(-30, -69.2), Vector2(-10, -70.2), Vector2(10, -69.9), Vector2(30, -69.2), Vector2(16, -67.4), Vector2(-14, -67.2)])), Color(_DUST, 0.6))
+	_paint_dust(brush, [Vector2(-8, -60.2), Vector2(-3, -61.4), Vector2(3, -61.0), Vector2(8, -60.2), Vector2(6, -57.6), Vector2(1, -58.4), Vector2(-5, -57.2)], 0.85 * dust)
 	for thread: Array in [[Vector2(8, -58), Vector2(12, -53), Vector2(17, -59.6)], [Vector2(8, -52), Vector2(14, -48), Vector2(19, -59)]]:
-		brush.trim(ShapeCanvas.smooth(PackedVector2Array(thread), 5), Color(_DUST, 0.6), 0.3)
+		brush.trim(ShapeCanvas.smooth(PackedVector2Array(thread), 5), Color(_DUST, 0.6 * dust), 0.3)
+
+
+static func _paint_dust(brush: SideBrush, points: Array[Vector2], strength: float) -> void:
+	if strength > 0.0:
+		brush.fill(SideBrush.blob(PackedVector2Array(points)), Color(_DUST, strength))
 
 
 static func _paint_candle(brush: SideBrush, look: PropLook, at: Vector2, side: float) -> void:

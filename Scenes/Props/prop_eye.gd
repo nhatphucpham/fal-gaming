@@ -40,6 +40,11 @@ func get_size(x: float) -> float:
 	return far / maxf(far + x * way, far * _LEAST)
 
 
+## The eye itself, in the prop's own places.
+func get_place() -> Vector3:
+	return Vector3(-far * way, high, -aside * way)
+
+
 ## In the picture, from where the prop's middle stands.
 func see(point: Vector3) -> Vector2:
 	var size := get_size(point.x)
