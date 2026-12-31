@@ -15,7 +15,7 @@ const _HEM_LENGTH: float = 10.0
 ## [t, depth ahead, depth behind, half width].
 const _SLICES: Array[Vector4] = [
 	Vector4(0, 4.2, 5, 6.2), Vector4(0.12, 6.6, 7.6, 10.8), Vector4(0.3, 9.8, 9.4, 14), Vector4(0.6, 15.6, 9.6, 16), Vector4(1, 20.8, 9.4, 18.8), Vector4(1.42, 23, 9.8, 20.6),
-	Vector4(1.74, 20.8, 11, 19.8), Vector4(1.98, 16.2, 12.2, 17.6), Vector4(2.22, 14, 12.6, 17), Vector4(2.6, 14.2, 12.4, 17.2), Vector4(3, 15, 12.4, 17.8),
+	Vector4(1.74, 20.8, 11, 19.8), Vector4(1.98, 16.2, 12.2, 17.6), Vector4(2.22, 14, 13.4, 17), Vector4(2.6, 14.2, 15.2, 17.2), Vector4(3, 15, 13.8, 17.8),
 ]
 ## Bent deeper than this the sash follows less, and the hem hangs down.
 const _STEEP_DEG: float = 12.0
@@ -24,6 +24,8 @@ const _PRONE_DEG := Vector2(60.0, 80.0)
 ## The ground then presses the belly flat, and the back rises instead.
 const _PRESSED: float = 11.5
 const _PRESSED_UP: float = 0.3
+## And so are the buttocks of who lies on the back.
+const _PRESSED_BEHIND: float = 12.1
 ## Turned over this far, as seen, the trunk's own sides are its edges.
 const _TURNED_DEG := Vector2(35.0, 70.0)
 
@@ -58,6 +60,7 @@ func _init(frame: SideFrame) -> void:
 		girth += Vector3(-pressed, pressed * _PRESSED_UP, 0.0)
 		var fat := exp(-pow((t - 1.4) / 0.55, 2.0))
 		var ahead := SideRig.dir(90.0 - lerpf(trunk.lean, tilt, smoothstep(0.55, 1.45, t)), 1.0)
+		girth.y -= maxf(0.0, girth.y - _PRESSED_BEHIND) * smoothstep(0.5, 0.9, -ahead.rotated(frame.rotation).y)
 		var middle := trunk.neck.lerp(trunk.waist, t) if t < 1.0 else trunk.waist.lerp(trunk.pelvis, minf(t - 1.0, 1.0))
 		var front := middle + ahead * girth.x + Vector2(frame.belly.x, frame.belly.y) * fat
 		var back := middle - ahead * girth.y + Vector2(0.0, frame.belly.y * fat * 0.25)

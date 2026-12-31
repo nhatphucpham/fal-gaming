@@ -456,10 +456,18 @@ is, not how far to the side. When the view turns to the front (`is_full`):
 - `SideFurniture.paint_end_on` puts desk, tea table and brazier before the
   figure; `SideDress._paint_drawn_weapon` paints a sword or a bow in the hand.
 
-Cloth seen from the side goes round the buttocks, the more the hips are bent
-(`SideSeated.cover`); a coat's strands hang from the thighs. A gown shows them
-standing and walking too (`SideGown.AT_REST`), and its folds follow
-(`SideSeated.get_buttocks`, `round_out`).
+Nobody is flat behind when seen from the side, standing, walking or running, and
+the buttocks round out further the more the hips are bent
+(`SideSeated.get_buttocks`). Cloth goes round them and then falls:
+
+- a closed skirt with `SideSeated.fill_out`, after `SideSkirt.cut`; it stays closed,
+  and its folds follow;
+- a trouser leg with `fill_leg`, or `get_trouser_seat` as a piece of its own;
+- a short flap that is open at the sides with `hang_flap`.
+
+`SideBody.seat_size` says how big they are on a body. A new dress uses one of these
+three; `side_rest_test.gd` fails for clothes that are flat behind. The stout man's
+are in the slices of `SideStoutShape`.
 
 `SideMoves.keeps_facing` says whether somebody who has turned to us stays so
 for a clip. A new gesture that looks right from the front is a row in

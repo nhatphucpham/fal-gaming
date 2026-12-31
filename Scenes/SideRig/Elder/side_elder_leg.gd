@@ -37,6 +37,7 @@ func _init(brush: SideBrush, subject: SideSubject, body: SideElderBody, side: in
 		cloth = [SideBrush.limb(knee, _cuff, shin.x, shin.y, 0.2), SideBrush.limb(hip, knee, thigh.x, thigh.y, 0.2)]
 	else:
 		cloth = [SideMuscle.hose(hip, knee, _cuff, [Vector2(0.0, thigh.x), Vector2(0.5, (thigh.y + shin.x) / 2.0 + 0.1), Vector2(1.0, shin.y)])]
+		cloth[0] = SideSeated.fill_leg(subject, cloth[0], side, thigh.y)
 
 
 func paint() -> void:

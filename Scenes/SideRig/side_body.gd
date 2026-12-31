@@ -48,6 +48,8 @@ var figure_scale: float = 1.0
 var head_size: float = 1.0
 ## Of the usual width of its type at shoulders, waist and hips.
 var build := Vector3.ONE
+## Of its buttocks, against the grown woman's (SideSeated.get_buttocks).
+var seat_size: float = 1.0
 ## How long skirts and coat tails are cut for its legs.
 var cloth: float = 1.0
 ## How high its chest is when it stands.

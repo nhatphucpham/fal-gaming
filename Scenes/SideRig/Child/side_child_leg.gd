@@ -41,7 +41,7 @@ func _init(brush: SideBrush, subject: SideSubject, side: int, depth: float) -> v
 	_toe = _s.joint(SideRig.TOE, side)
 	_sole = _s.joint(SideRig.SOLE, side)
 	_is_bare = _s.look.outfit == SideLook.Outfit.CHILD_SHIRT and _s.look.costume == null
-	_cut_trousers()
+	_cut_trousers(side)
 
 
 func paint() -> void:
@@ -57,11 +57,11 @@ func paint() -> void:
 		_paint_trousers_side()
 
 
-func _cut_trousers() -> void:
+func _cut_trousers(side: int) -> void:
 	thigh = SideBrush.limb(hip, knee, _HIP, _KNEE, 0.15)
 	if not _s.is_full:
 		_tube = SideChildTube.new(SideChildTube.bend(hip, knee, _ankle, 0.42, 0.72), func(t: float) -> float: return 3.65 - 1.45 * t)
-		cloth = [SideBrush.dot(hip, 3.65, 30), _tube.get_outline()]
+		cloth = [SideSeated.fill_leg(_s, SideBrush.dot(hip, 3.65, 30), side, 2.9), _tube.get_outline()]
 		return
 	_shin = SideBrush.limb(knee, knee.lerp(_ankle, _CUFF), _KNEE, _HEM)
 	if _ankle.y > knee.y + 2.0:

@@ -193,6 +193,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: nobody is flat behind any more when seen from the side. The buttocks show
+  under every dress, on every body, standing, walking and running; robes and skirts
+  go round them and stay closed. Before, only the scholar's gown did a little.
 - Films: who is carried on somebody's back lies close to it with the legs round the
   waist, and the bearer's arms hold the thighs. On an old man's bent back they used to
   squat high up in the air. The two no longer shake against each other.

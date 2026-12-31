@@ -58,20 +58,48 @@ static func get_crouch(s: SideSubject) -> float:
 	return maxf(clampf(s.v[SidePose.SET], 0.0, 1.0), 1.0 - smoothstep(ON_HEELS, ON_KNEES, s.v[SidePose.HY]))
 
 
-## The same cloth, gone round the buttocks (`get_buttocks`).
-static func cover(s: SideSubject, cloth: PackedVector2Array, size: float = 1.0) -> PackedVector2Array:
-	var seat := get_buttocks(s, size)
+## The same skirt, gone round the buttocks, its folds with it. After `cut`.
+static func fill_out(s: SideSubject, skirt: SideSkirt) -> void:
+	const FREE := Vector2(0.95, 1.4) ## Of a thigh, where it hangs free again.
+	var bend := minf(get_bend(s, SideRig.NEAR), get_bend(s, SideRig.FAR))
+	var left := lerpf(FREE.x, FREE.y, bend) * s.frame.body.thigh
+	var free := 1
+	while free < skirt.last.size() - 1 and left > 0.0:
+		left -= skirt.last[free].distance_to(skirt.last[free - 1])
+		free += 1
+	var seat := get_buttocks(s, PackedVector2Array([skirt.last[0], skirt.last[free]]))
+	if seat.is_empty():
+		return
+	skirt.last = _hang(s, round_out(s, skirt.last, seat))
+	seat = get_buttocks(s, PackedVector2Array([skirt.last[0], skirt.last[free]]))
+	skirt.finish()
+	skirt.outline = get_largest(SideBrush.join([skirt.outline, seat]))
+
+
+## The seat of one trouser leg: it runs out down the back of the thigh, which
+## is `half` as wide there as the cloth. Empty where `get_buttocks` is.
+static func get_trouser_seat(s: SideSubject, side: int, half: float) -> PackedVector2Array:
+	const DOWN: float = 0.62
+	var hip := s.joint(SideRig.HIP, side)
+	var thigh := s.joint(SideRig.KN, side) - hip
+	var back := thigh.normalized().orthogonal() * -s.frame.face
+	return get_buttocks(s, PackedVector2Array([hip + thigh * DOWN + back * half]), [side])
+
+
+## The cloth of a trouser leg with its seat.
+static func fill_leg(s: SideSubject, cloth: PackedVector2Array, side: int, half: float) -> PackedVector2Array:
+	var seat := get_trouser_seat(s, side, half)
 	return cloth if seat.is_empty() else get_largest(SideBrush.join([cloth, seat]))
 
 
 ## What the buttocks and thighs fill under cloth, seen from the side: without
 ## them it hangs from the sash like a sheet, or from raised thighs with a gap
-## behind. They round out with the bend of the hips, from `rest` on, their
-## share while standing. `size` is that of the hips. The cloth comes to them
-## from `edge[0]` and falls from them to `edge[1]`, places on its back edge.
-## `sides` are the legs it is hung round.
-static func get_buttocks(s: SideSubject, size: float = 1.0, rest: float = 0.0, edge := PackedVector2Array(), sides: Array[int] = [SideRig.NEAR, SideRig.FAR]) -> PackedVector2Array:
-	const STANDING := Vector2(1.2, 6.2)
+## behind. They round out with the bend of the hips, from what they are on
+## one who stands. The cloth comes to them from `edge[0]` and falls from them
+## to `edge[1]`, places on its back edge. `sides` are the legs it is hung round.
+static func get_buttocks(s: SideSubject, edge := PackedVector2Array(), sides: Array[int] = [SideRig.NEAR, SideRig.FAR]) -> PackedVector2Array:
+	const AT_REST: float = 0.55
+	const STANDING := Vector2(2.2, 5.0)
 	const BENT := Vector2(1.6, 2.2)
 	const ROUND := Vector2(6.9, 5.4)
 	const THIGH := Vector2(0.2, 0.6) ## How far along it, standing and bent.
@@ -79,16 +107,16 @@ static func get_buttocks(s: SideSubject, size: float = 1.0, rest: float = 0.0, e
 	var seat := PackedVector2Array()
 	if s.is_full or s.v[SidePose.ASTRIDE] > 0.0:
 		return seat
+	var size := s.frame.body.seat_size
+	var turned := absf(s.frame.cosine)
 	var down := get_down(s)
 	var behind := get_behind(s)
 	for side: int in sides:
 		var hip := s.joint(SideRig.HIP, side)
 		var thigh := s.joint(SideRig.KN, side) - hip
 		var bend := get_bend(s, side)
-		var share := lerpf(rest, 1.0, bend)
-		if share <= 0.0:
-			continue
-		var place := STANDING.lerp(BENT, bend)
+		var share := lerpf(AT_REST, 1.0, bend)
+		var place := (STANDING * Vector2(turned, 1.0)).lerp(BENT, bend)
 		var width := size * lerpf(0.5, 1.0, share)
 		seat.append_array(SideBrush.limb(hip + (behind * place.x + down * place.y) * size, hip + thigh * lerpf(THIGH.x, THIGH.y, bend), ROUND.x * width, ROUND.y * width))
 	if seat.is_empty():
@@ -128,6 +156,26 @@ static func round_out(s: SideSubject, line: PackedVector2Array, seat: PackedVect
 			for point: Vector2 in part:
 				if (point - out[index]).dot(behind) > 0.0:
 					out[index] = point
+	return out
+
+
+## The back edge of a short flap that is open at the sides, hung over the
+## buttocks.
+static func hang_flap(s: SideSubject, line: PackedVector2Array) -> PackedVector2Array:
+	var seat := get_buttocks(s)
+	return line if seat.is_empty() else _hang(s, round_out(s, line, seat))
+
+
+# From where it stands out most cloth falls; it does not cling below that.
+static func _hang(s: SideSubject, line: PackedVector2Array) -> PackedVector2Array:
+	const RETURN: float = 0.22 ## How fast it comes in again.
+	var behind := get_behind(s)
+	var out := line.duplicate()
+	for index: int in range(1, out.size()):
+		var step := out[index] - out[index - 1]
+		var lost := -step.dot(behind) - RETURN * step.length()
+		if lost > 0.0:
+			out[index] += behind * lost
 	return out
 
 
