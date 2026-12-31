@@ -22,8 +22,6 @@ func _initialize() -> void:
 		if not await check.call():
 			push_error("Film test failed in %s" % check.get_method())
 			ok = false
-	if WindowsFilmWriter.is_available():
-		_try_old_way()
 	if ok:
 		print("Film test passed")
 	quit(0 if ok else 1)
@@ -331,24 +329,3 @@ func _expect(condition: bool, message: String) -> bool:
 	if not condition:
 		push_error(message)
 	return condition
-
-
-func _try_old_way() -> void:
-	var folder := ProjectSettings.globalize_path("user://old_way")
-	DirAccess.make_dir_recursive_absolute(folder)
-	var part := folder.path_join("a (2).part.mp4")
-	var first := WindowsFilmWriter.new()
-	print("OLD first open: '%s'" % first.open(part, 320, 576, 30, 48000, 1000000, 90))
-	var second := WindowsFilmWriter.new()
-	print("OLD second open: '%s'" % second.open(part, 320, 576, 30, 48000, 1000000, 90))
-	second = null
-	var blank := Image.create_empty(320, 576, false, Image.FORMAT_RGBA8)
-	var silence := PackedByteArray()
-	silence.resize(6400)
-	for frame: int in 60:
-		if frame == 30:
-			print("OLD remove while written: %s, exists after: %s" % [error_string(DirAccess.remove_absolute(part)), FileAccess.file_exists(part)])
-		first.add_frame(FilmTools.to_i420(blank.get_data(), 320, 576))
-		first.add_sound(silence)
-	print("OLD close: '%s', exists: %s" % [first.close(), FileAccess.file_exists(part)])
-	print("OLD rename: %s" % error_string(DirAccess.rename_absolute(part, folder.path_join("a (2).mp4"))))
