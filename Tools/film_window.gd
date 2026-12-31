@@ -92,6 +92,4 @@ func _ask(is_asking: bool) -> void:
 	_asking.visible = is_asking
 	if is_asking:
 		# Closed from the taskbar, it may be minimized.
-		if get_window().mode == Window.MODE_MINIMIZED:
-			get_window().mode = Window.MODE_WINDOWED
-		get_window().grab_focus()
+		StudioKit.bring_up(get_window())

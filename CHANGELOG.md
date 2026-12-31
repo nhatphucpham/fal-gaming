@@ -126,10 +126,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
-- Films made by an agent or a command: the small grey window now says what it is,
-  with the film's name, how far it is and how long it still takes, also in its title
-  and, on Windows, on its taskbar button. Closing it asks first, "Quay tiếp" or
-  "Dừng, bỏ phim", so a film is no longer lost by mistake.
+- Films made by an agent are made in the background, on Windows without the small
+  grey window. "Xuất phim" in the app shows such a film and how far it is, and can stop it.
+- One film at a time on a computer, also with the app open twice: the second one is told
+  which film is being made and goes on when it is done. Before, two could spoil each
+  other's file.
+- Closing the app or going back while a film is made asks first, "Quay tiếp" or
+  "Dừng, bỏ phim". So does the window of a film made by a command, which now says what it is.
 - Films: "chết" is no longer the quick fall of a fight, which "ngã" and "gục ngã"
   still are.
 - Films: "hồi ức" (a memory) is drawn anew. Warm, faded colours in which people

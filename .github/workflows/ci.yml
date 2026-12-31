@@ -148,6 +148,7 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/own_sounds_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/film_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/film_window_test.gd
+          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/film_turn_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/load_order_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/camera_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/clip_test.gd
@@ -284,7 +285,7 @@ jobs:
         run: |
           GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_win64_console.exe"
           "$GODOT" --rendering-driver opengl3_angle --audio-driver Dummy --resolution 90x160 --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_cua_ai.txt films 360
-      # As an agent does it, with the window minimized.
+      # As an agent does it, with the window minimized and hidden.
       - name: Film over MCP
         timeout-minutes: 10
         run: python Tests/mcp_server_test.py --godot "$RUNNER_TEMP/Godot_v4.7.2-stable_win64_console.exe" --films films/mcp

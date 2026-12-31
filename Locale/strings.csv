@@ -58,6 +58,9 @@ FILM_WINDOW_MINIMIZE,Có thể thu nhỏ cửa sổ. Phim xong thì cửa sổ t
 FILM_WINDOW_ASK,"Dừng xuất phim? Phần đã quay sẽ mất, lần sau phải quay lại từ đầu.","Stop the film? What is filmed so far is lost, and it must start over."
 FILM_WINDOW_GO_ON,Quay tiếp,Go on filming
 FILM_WINDOW_STOP,"Dừng, bỏ phim",Stop the film
+STUDIO_EXPORT_OTHER,Máy đang xuất một phim khác,This computer is making another film
+STUDIO_EXPORT_OTHER_WAIT,Mỗi lúc máy chỉ xuất một phim. Phim kia xong thì trang này tự cho chọn tiếp.,One film at a time on a computer. This page goes on by itself when the other is done.
+STUDIO_EXPORT_OTHER_STOP,Dừng phim kia,Stop the other film
 STUDIO_EXPORT_NONE,"Thiết bị này chưa xuất được phim. Hãy dùng bản Windows, hoặc mở bản web bằng Chrome, Edge hay Safari (iPhone cần iOS 16.4 trở lên).","This device cannot make films yet. Use the Windows version, or open the web version in Chrome, Edge or Safari (iPhones need iOS 16.4 or later)."
 STUDIO_VOICED_FORMAT,Mới có giọng %d/%d câu thoại,Voices for %d of %d lines so far
 STUDIO_SETTINGS,Cài đặt,Settings

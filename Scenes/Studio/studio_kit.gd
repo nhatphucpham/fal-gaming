@@ -173,6 +173,13 @@ static func make_flow(gap: int = GAP) -> HFlowContainer:
 	return flow
 
 
+## Shows a window that may be minimized or behind others.
+static func bring_up(window: Window) -> void:
+	if window.mode == Window.MODE_MINIMIZED:
+		window.mode = Window.MODE_WINDOWED
+	window.grab_focus()
+
+
 static func is_tap(event: InputEvent) -> bool:
 	var button := event as InputEventMouseButton
 	return button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT

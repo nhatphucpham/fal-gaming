@@ -8,6 +8,13 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/char_string.hpp>
 
+#ifdef WINDOWS_ENABLED
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 #ifdef WEB_ENABLED
 #include <emscripten/em_js.h>
 
@@ -120,10 +127,22 @@ void FilmTools::give_page(const String &p_method, const PackedByteArray &p_bytes
 #endif
 }
 
+bool FilmTools::hide_window(int64_t p_handle) {
+#ifdef WINDOWS_ENABLED
+	HWND window = reinterpret_cast<HWND>(p_handle);
+	ERR_FAIL_COND_V_MSG(!IsWindow(window), false, "Film: there is no such window to hide");
+	ShowWindow(window, SW_HIDE);
+	return true;
+#else
+	return false;
+#endif
+}
+
 void FilmTools::_bind_methods() {
 	ClassDB::bind_static_method("FilmTools", D_METHOD("to_i420", "rgba", "width", "height"), &FilmTools::to_i420);
 	ClassDB::bind_static_method("FilmTools", D_METHOD("mix", "parts", "from", "to", "frames"), &FilmTools::mix);
 	ClassDB::bind_static_method("FilmTools", D_METHOD("give_page", "method", "bytes"), &FilmTools::give_page);
+	ClassDB::bind_static_method("FilmTools", D_METHOD("hide_window", "handle"), &FilmTools::hide_window);
 }
 
 } // namespace godot
