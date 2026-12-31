@@ -12,7 +12,8 @@ const LONGEST_NAME: int = 80
 static var folder: String = ""
 
 
-## A path no film has yet; its folder exists. Empty when it cannot be made.
+## A path no film has yet, finished or not: an unfinished one may belong to
+## another window. Its folder exists. Empty when it cannot be made.
 static func make_path(title: String) -> String:
 	var home := get_folder()
 	if DirAccess.make_dir_recursive_absolute(home) != OK:
@@ -20,7 +21,7 @@ static func make_path(title: String) -> String:
 	var name := make_name(title)
 	var path := home.path_join("%s.%s" % [name, EXTENSION])
 	var number := 2
-	while FileAccess.file_exists(path):
+	while FileAccess.file_exists(path) or FileAccess.file_exists(get_part_path(path)):
 		path = home.path_join("%s (%d).%s" % [name, number, EXTENSION])
 		number += 1
 	return path

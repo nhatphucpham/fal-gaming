@@ -182,6 +182,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films on Windows: two windows can export the same screenplay at once; the second
+  used to stop with "cannot write the file". A film that is done is no longer lost
+  with "cannot name the film" when another program is reading it: the app tries
+  again, then copies it. A failed export gives the reason instead of advising 720p.
+
 - Films: scholars and swordsmen in a gown or tunic have a behind when seen from the
   side: standing, walking, bowing, kneeling, crawling and climbing. Sitting down it
   no longer swells at once, for everyone in a gown or skirt.
