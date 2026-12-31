@@ -52,8 +52,23 @@ if ($Screenshot) {
 	$process.WaitForExit()
 }
 
+# What the user took into the app must outlive every update (and the uninstall).
+$data = Join-Path $env:APPDATA "Godot\app_userdata\Falemag"
+$own = @{ "props\installer_test.falasset" = "a prop"; "sounds\music\installer test.mp3" = "a song" }
+foreach ($file in $own.Keys) {
+	New-Item -ItemType Directory -Force (Split-Path (Join-Path $data $file)) | Out-Null
+	Set-Content -Path (Join-Path $data $file) -Value $own[$file]
+}
+function Assert-OwnFiles([string] $When) {
+	foreach ($file in $own.Keys) {
+		$path = Join-Path $data $file
+		if (-not (Test-Path $path) -or (Get-Content $path) -ne $own[$file]) { throw "Installer: the user's $file is lost or changed after $When" }
+	}
+}
+
 Invoke-Checked $Setup $silent 300
 if (-not (Test-Path $exe)) { throw "Installer: Falemag.exe is missing after the upgrade" }
+Assert-OwnFiles "the upgrade"
 
 # As AppUpdater.install() does, but with the app still open: it must be closed,
 # replaced and opened again.
@@ -71,10 +86,13 @@ for ($i = 0; $i -lt 20 -and -not $new; $i++) {
 if (-not $new) { throw "Installer: the app was not opened again after the update" }
 $new | Stop-Process -Force
 $new | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
+Assert-OwnFiles "the update from within the app"
 
 Invoke-Checked (Join-Path $app "unins000.exe") @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") 120
 # The uninstaller ends just before its copy in %TEMP% has removed the folder.
 for ($i = 0; $i -lt 20 -and (Test-Path $app); $i++) { Start-Sleep -Seconds 1 }
 if (Test-Path $app) { throw "Installer: $app is still there after the uninstall" }
 if (Test-Path $shortcut) { throw "Installer: the Start menu shortcut is still there after the uninstall" }
+Assert-OwnFiles "the uninstall"
+foreach ($file in $own.Keys) { Remove-Item (Join-Path $data $file) }
 Write-Output "Installer: install, start, upgrade and uninstall passed"

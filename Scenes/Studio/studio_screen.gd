@@ -61,8 +61,8 @@ func _ready() -> void:
 	add_child(_stills)
 	_updater.changed.connect(_on_update_changed)
 	add_child(_updater)
-	get_window().files_dropped.connect(_packs.take_files)
-	get_window().files_dropped.connect(_take_sounds)
+	AssetFiles.clear_unpacked()
+	get_window().files_dropped.connect(take_files)
 	_desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
 	add_child(_desk)
 	_set_up_panels()
@@ -697,12 +697,20 @@ func _lay_over(sheet: StudioSheet) -> void:
 func _open_sounds(paths: PackedStringArray = []) -> void:
 	var sheet := SoundSheet.new(paths)
 	sheet.changed.connect(_on_own_changed.bind(LibraryShelves.SOUNDS))
+	sheet.files_brought.connect(take_files)
+	sheet.closed.connect(AssetFiles.clear_unpacked)
 	_lay_over(sheet)
 
 
-# Of files dropped onto the window, those with sound.
-func _take_sounds(paths: PackedStringArray) -> void:
-	var sounds := PackedStringArray(Array(paths).filter(OwnSounds.is_sound_file))
+## Props and sounds of the user's own, dropped onto the window or chosen, as
+## files or in zip files.
+func take_files(paths: PackedStringArray) -> void:
+	var found := AssetFiles.gather(paths)
+	_packs.take(found.props, found.problems)
+	_take_sounds(found.sounds)
+
+
+func _take_sounds(sounds: PackedStringArray) -> void:
 	if sounds.is_empty():
 		return
 	for child: Node in get_children():
@@ -911,6 +919,7 @@ func _connect_changing() -> void:
 		_hands.cancel())
 	_packs.changed.connect(_on_own_changed.bind(LibraryShelves.PROPS))
 	_packs.said.connect(_say)
+	_packs.files_brought.connect(take_files)
 	_library.script_panel.line_picked.connect(_go_to_line)
 	_inspector.close_pressed.connect(_toggle_inspector)
 	_inspector.line_written.connect(_write_line)

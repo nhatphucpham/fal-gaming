@@ -1,22 +1,28 @@
 class_name PackDesk
 extends RefCounted
-## Where files with props come in: dropped onto the window or chosen, one
-## after the other, each is looked at (PackSheet) before it is kept.
+## Where props from files come in. One alone is looked at (PackSheet) before
+## it is kept; several come to one page (PackBatchSheet), where each can be
+## looked at and all are kept at once.
 ## [codeblock]
 ## var packs := PackDesk.new(_lay_over)
 ## packs.changed.connect(_reload)
-## get_window().files_dropped.connect(packs.take_files)
+## packs.take(found.props, found.problems)
 ## packs.open_list()
 ## [/codeblock]
 
 ## The store has another prop, or one less.
 signal changed()
 signal said(word: String)
+## Files were chosen, of any kind AssetFiles knows.
+signal files_brought(paths: PackedStringArray)
 
 ## Takes a StudioSheet and shows it.
 var _lay_over: Callable
-var _texts: Array[String] = []
+var _files: Array[AssetFiles.PropFile] = []
+var _problems: Array[String] = []
+## The list or the look at one prop, which may lie over the batch.
 var _open_sheet: StudioSheet
+var _batch: PackBatchSheet
 
 
 func _init(lay_over: Callable) -> void:
@@ -25,34 +31,43 @@ func _init(lay_over: Callable) -> void:
 
 func open_list(problems: Array[String] = []) -> void:
 	var sheet := PackListSheet.new(problems)
-	sheet.file_brought.connect(take)
+	sheet.files_brought.connect(files_brought.emit)
 	sheet.look_requested.connect(_look_at)
-	sheet.removed.connect(func(pack: PropPack) -> void: _tell_changed(pack))
+	sheet.removed.connect(func(pack: PropPack) -> void: _tell_changed([pack]))
 	_show(sheet)
 
 
-## Other files than those of props are left to others.
-func take_files(paths: PackedStringArray) -> void:
-	for path: String in paths:
-		if path.get_extension().to_lower() == PropPackShelf.EXTENSION:
-			_texts.append(FileAccess.get_file_as_string(path))
-	_take_next()
-
-
-func take(text: String) -> void:
-	_texts.append(text)
+func take(files: Array[AssetFiles.PropFile], problems: Array[String]) -> void:
+	_files.append_array(files)
+	_problems.append_array(problems)
 	_take_next()
 
 
 func _take_next() -> void:
-	if _texts.is_empty() or _open_sheet is PackSheet:
+	# Who looks at one prop is not disturbed; the others wait.
+	if _files.is_empty() and _problems.is_empty() or _open_sheet is PackSheet:
 		return
 	if _open_sheet != null:
 		# Its place is needed; what comes next is begun here.
 		_open_sheet.closed.disconnect(_on_closed)
 		_open_sheet.close()
 		_open_sheet = null
-	var reading := PropPackReader.read(_texts.pop_front())
+	var files := _files
+	var problems := _problems
+	_files = []
+	_problems = []
+	if _batch != null:
+		_batch.take(files, problems)
+	elif files.is_empty():
+		open_list(problems)
+	elif files.size() == 1 and problems.is_empty():
+		_take_one(files[0])
+	else:
+		_open_batch(files, problems)
+
+
+func _take_one(file: AssetFiles.PropFile) -> void:
+	var reading := PropPackReader.read(file.text)
 	var problems := reading.problems
 	if reading.pack != null:
 		var clash := PropPackShelf.find_clash(reading.pack)
@@ -63,10 +78,23 @@ func _take_next() -> void:
 	open_list(problems)
 
 
+func _open_batch(files: Array[AssetFiles.PropFile], problems: Array[String]) -> void:
+	_batch = PackBatchSheet.new()
+	_batch.look_requested.connect(_look_at)
+	_batch.kept.connect(func(packs: Array[PropPack]) -> void:
+		_tell_changed(packs)
+		said.emit(_batch.tr("STUDIO_BATCH_KEPT_FORMAT") % packs.size()))
+	_batch.closed.connect(func() -> void: _batch = null)
+	_batch.take(files, problems)
+	_lay_over.call(_batch)
+
+
 func _look_at(pack: PropPack) -> void:
 	var sheet := PackSheet.new(pack)
 	sheet.decided.connect(func(word: String) -> void:
-		_tell_changed(pack)
+		if _batch != null:
+			_batch.leave_out(pack)
+		_tell_changed([pack])
 		said.emit(word))
 	_show(sheet)
 
@@ -82,7 +110,8 @@ func _on_closed() -> void:
 	_take_next.call_deferred()
 
 
-# The library's pictures of it are of the one before.
-func _tell_changed(pack: PropPack) -> void:
-	StillPainter.forget_naming(pack.names)
+# The library's pictures of them are of those before.
+func _tell_changed(packs: Array[PropPack]) -> void:
+	for pack: PropPack in packs:
+		StillPainter.forget_naming(pack.names)
 	changed.emit()

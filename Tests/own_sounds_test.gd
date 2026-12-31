@@ -89,6 +89,11 @@ func _test_shelf() -> void:
 	_check(ScreenplayJsonReader.read(json).text.contains(LINE), "JSON may call it by its id")
 	OwnSounds.load_all()
 	_check(ScreenplayParser.parse(LINE).is_valid() and OwnSounds.has(cue.id), "it is there after a restart")
+	ScreenplayVocabulary.load_default().remove_words(ScreenplayVocabulary.load_default().musics, cue.id)
+	ScreenplayVocabulary.load_default().musics["trăng khuyết"] = &"mus.new"
+	OwnSounds.load_all()
+	_check(ScreenplayParser.parse(LINE).cues[0].id == cue.id and OwnSounds.left_out.is_empty(), "a newer app with a song of that name does not take its place")
+	ScreenplayVocabulary.load_default()._covered.erase(cue.id)
 	_check(OwnSounds.keep(OwnSounds.MUSIC, "Trang Khuyet".to_lower(), SONG) != "", "a name without its marks is the same name")
 	_check(OwnSounds.keep(OwnSounds.AMBIENCE, "ồn", LOUD_SONG) == "", "another kind has its own names")
 	var soft := OwnSounds.find(cue.id)

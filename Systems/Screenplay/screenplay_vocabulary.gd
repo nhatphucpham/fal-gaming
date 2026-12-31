@@ -112,6 +112,8 @@ var revision: int = 0
 var _indices: Array[Index] = []
 ## `crowds` with the animals added.
 var _all_crowds: Dictionary[String, StringName] = {}
+## By id of something of the user's own: the app's words it stands before.
+var _covered: Dictionary[StringName, Dictionary] = {}
 ## `effects` with the marks added.
 var _all_effects: Dictionary[String, StringName] = {}
 
@@ -149,8 +151,15 @@ static func is_mark(effect_id: StringName) -> bool:
 	return effect_id.begins_with("mark.")
 
 
-## Words in one of the tables for something that is not the app's own.
+## Words in one of the tables for something that is not the app's own. They
+## go before the app's own words until they are removed.
 func add_words(table: Dictionary[String, StringName], id: StringName, names: PackedStringArray) -> void:
+	var before: Dictionary[String, StringName] = {}
+	for phrase: String in table:
+		if names.has(phrase) or table[phrase] == id:
+			before[phrase] = table[phrase]
+	if not before.is_empty():
+		_covered[id] = before
 	for name: String in names:
 		table[name] = id
 	_indices.clear()
@@ -161,6 +170,8 @@ func remove_words(table: Dictionary[String, StringName], id: StringName) -> void
 	for name: String in table.keys():
 		if table[name] == id:
 			table.erase(name)
+	table.merge(_covered.get(id, {}))
+	_covered.erase(id)
 	_indices.clear()
 	revision += 1
 

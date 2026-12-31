@@ -4,6 +4,8 @@ extends SceneTree
 # there for scripts and after a restart, and dropping one on the studio leads to the page where it is kept or not.
 
 const TEST_DIR: String = "user://props_pack_test"
+const UNPACK_DIR: String = "user://unpacked_pack_test"
+const ZIP_PATH: String = "user://pack_test.zip"
 const SCRIPTS_DIR: String = "user://screenplays_pack_test"
 const LAYOUT_PATH: String = "user://studio_layout_pack_test.json"
 const ID: StringName = &"prop.test_box"
@@ -17,15 +19,19 @@ func _initialize() -> void:
 	await process_frame
 	(root.get_node(^"Voice") as VoiceService).enabled = false
 	PropPackShelf.folder = TEST_DIR
+	AssetFiles.unpack_folder = UNPACK_DIR
 	ScreenplayShelf.user_dir = SCRIPTS_DIR
 	DeskLayout.path = LAYOUT_PATH
 	_clean()
 	_test_reading()
 	_test_problems()
 	_test_shelf()
+	_test_newer_app()
+	_test_gathering()
 	_test_holding()
 	_test_opening()
 	await _test_studio()
+	await _test_batch()
 	_clean()
 	print("prop_pack_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
 	quit(1 if _failures > 0 else 0)
@@ -39,6 +45,8 @@ func _check(condition: bool, what: String) -> void:
 
 func _clean() -> void:
 	DirAccess.remove_absolute(LAYOUT_PATH)
+	DirAccess.remove_absolute(ZIP_PATH)
+	AssetFiles.clear_unpacked()
 	for folder: String in [TEST_DIR, SCRIPTS_DIR]:
 		for file: String in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
 			DirAccess.remove_absolute(folder.path_join(file))
@@ -148,6 +156,70 @@ func _test_shelf() -> void:
 	_check(not PropPackShelf.has(ID), "and stays so")
 
 
+# A newer version of the app brings a prop with the id and one with the name of what the user has: the user's stay.
+func _test_newer_app() -> void:
+	const NAME: String = "hộp thử"
+	var words := ScreenplayVocabulary.load_default()
+	PropPackShelf.keep(_read(_make_data()).pack)
+	PropPackShelf.keep(_read(_make_other("prop.test_cup", "chén thử")).pack)
+	# As at the next start: the app's own first.
+	for pack: PropPack in PropPackShelf.list_packs():
+		PropPackShelf._leave(pack)
+	PropPackShelf._packs.clear()
+	var row := PropCatalog.Row.new(PropHousewares.paint_vase, Vector2(16, 30))
+	PropCatalog.put_row(ID, row)
+	words.props["hộp mới"] = ID
+	words.props["chén thử"] = &"prop.glass_vase"
+	PropPackShelf.load_all()
+	_check(PropPackShelf.list_packs().size() == 2 and PropPackShelf.left_out.is_empty(), "both are still there: %s" % [PropPackShelf.left_out])
+	_check(PropCatalog.get_row(ID).pack != null and words.props[NAME] == ID and words.props["chén thử"] == &"prop.test_cup", "films get the user's")
+	PropPackShelf.remove(ID)
+	PropPackShelf.remove(&"prop.test_cup")
+	_check(PropCatalog.get_row(ID) == row and not words.props.has(NAME) and words.props["hộp mới"] == ID and words.props["chén thử"] == &"prop.glass_vase", "taken out, the app's own are back")
+	PropCatalog.erase_row(ID)
+	words.remove_prop(ID)
+	words.props.erase("chén thử")
+	FileAccess.open(TEST_DIR.path_join("broken.falasset"), FileAccess.WRITE).store_string("{}")
+	PropPackShelf.load_all()
+	_check(PropPackShelf.left_out.size() == 1 and FileAccess.file_exists(TEST_DIR.path_join("broken.falasset")), "one that cannot be read is told, not lost")
+	DirAccess.remove_absolute(TEST_DIR.path_join("broken.falasset"))
+	PropPackShelf.load_all()
+
+
+func _make_other(id: String, name: String) -> Dictionary:
+	var data := _make_data()
+	data["id"] = id
+	data["names"] = [name]
+	return data
+
+
+func _write_zip(files: Dictionary[String, String]) -> String:
+	var zip := ZIPPacker.new()
+	zip.open(ZIP_PATH)
+	for file: String in files:
+		zip.start_file(file)
+		zip.write_file(files[file].to_utf8_buffer())
+		zip.close_file()
+	zip.close()
+	return ProjectSettings.globalize_path(ZIP_PATH)
+
+
+func _test_gathering() -> void:
+	var path := _write_zip({"đồ/rương.falasset": "{1}", "__MACOSX/đồ/._rương.falasset": "x", "đọc.txt": "x", "../../Mưa: to.MP3": "abc", "b/hộp.FALASSET": "{2}", "rỗng.falasset": ""})
+	var found := AssetFiles.gather([path, "/x/nhac.ogg", "/x/anh.png"])
+	var texts := found.props.map(func(file: AssetFiles.PropFile) -> String: return file.text)
+	texts.sort()
+	_check(texts == ["{1}", "{2}"], "props are found in every folder of a zip file: %s" % [texts])
+	_check(found.sounds.size() == 2 and found.sounds[1] == "/x/nhac.ogg", "sounds too: %s" % [found.sounds])
+	_check(found.sounds[0].begins_with(UNPACK_DIR) and not found.sounds[0].contains("..") and FileAccess.get_file_as_string(found.sounds[0]) == "abc", "and none is written elsewhere")
+	_check(found.problems.size() == 1 and found.problems[0].contains("rỗng"), "an empty one is told: %s" % [found.problems])
+	AssetFiles.clear_unpacked()
+	_check(not DirAccess.dir_exists_absolute(UNPACK_DIR), "nothing stays behind")
+	_check(AssetFiles.gather([_write_zip({"a.png": "x"})]).problems.size() == 1, "a zip file without any is told")
+	FileAccess.open(ZIP_PATH, FileAccess.WRITE).store_string("not a zip")
+	_check(AssetFiles.gather([path]).problems.size() == 1, "and so is a broken one")
+
+
 # The hands of a grown person reach it from every side.
 func _test_holding() -> void:
 	PropPackShelf.keep(_read(_make_data()).pack)
@@ -200,15 +272,14 @@ func _test_studio() -> void:
 	sheet.ask_for_change()
 	await process_frame
 	_check(_find_sheet(studio) == null and not PropPackShelf.has(ID), "one that needs changes is not taken in")
-	root.files_dropped.emit(PackedStringArray([bad, good]))
+	root.files_dropped.emit(PackedStringArray([bad]))
 	await process_frame
 	var list := _find_sheet(studio) as PackListSheet
 	_check(list != null, "what is wrong with a file is told")
-	list.close()
-	await process_frame
+	list.files_brought.emit(PackedStringArray([good]))
 	await process_frame
 	sheet = _find_sheet(studio) as PackSheet
-	_check(sheet != null, "the next file is shown after it")
+	_check(sheet != null, "one chosen on that page is shown")
 	sheet.keep_pack()
 	await process_frame
 	_check(PropPackShelf.has(ID) and ScreenplayVocabulary.load_default().props.has("hộp thử"), "one that is kept is in the store")
@@ -225,6 +296,40 @@ func _test_studio() -> void:
 	studio.free()
 	DirAccess.remove_absolute(good)
 	DirAccess.remove_absolute(bad)
+
+
+func _test_batch() -> void:
+	var studio := StudioScreen.new()
+	studio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(studio)
+	studio.add_script(FILM)
+	var twin := _make_other("prop.test_twin", "hop thu")
+	var path := _write_zip({
+		"a.falasset": JSON.stringify(_make_data()), "b.falasset": JSON.stringify(_make_other("prop.test_cup", "chén thử")), "c.falasset": JSON.stringify(twin),
+		"d.falasset": "{}", "e.falasset": JSON.stringify(_make_other("prop.test_pot", "nồi thử")),
+	})
+	root.files_dropped.emit(PackedStringArray([path]))
+	var batch := _find_sheet(studio) as PackBatchSheet
+	_check(batch != null and batch._keep.disabled, "several come to one page, which reads them first")
+	for frame: int in 8:
+		await process_frame
+	var states := batch._items.map(func(item: PackBatchSheet.Item) -> bool: return item.can_keep())
+	_check(states == [true, true, false, false, true] and not batch._keep.disabled, "it tells which can be kept: %s" % [states])
+	batch.look_requested.emit(batch._items[1].pack)
+	await process_frame
+	var looks := studio.get_children().filter(func(child: Node) -> bool: return child is PackSheet)
+	_check(looks.size() == 1, "one of them can be looked at")
+	(looks[0] as PackSheet).keep_pack()
+	await process_frame
+	_check(PropPackShelf.has(&"prop.test_cup") and batch._items.size() == 4, "kept there, it leaves the page")
+	batch.keep_all()
+	_check(PropPackShelf.has(ID) and PropPackShelf.has(&"prop.test_pot") and not PropPackShelf.has(&"prop.test_twin"), "all that can be are kept")
+	_check(batch._items.size() == 2 and _find_sheet(studio) == batch and _find_card(studio, "Nồi thử") != null, "the others stay, with the reason")
+	for item: PackBatchSheet.Item in batch._items.duplicate():
+		batch._leave_out(item)
+	await process_frame
+	_check(_find_sheet(studio) == null, "with nothing left the page closes")
+	studio.free()
 
 
 func _find_card(studio: StudioScreen, title: String) -> LibraryCard:

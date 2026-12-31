@@ -155,6 +155,15 @@ static func put_hold(id: StringName, build: StringName, both: Array) -> void:
 		holds[id] = both
 
 
+## What `put_hold` would need to put it back, by build.
+static func list_holds(id: StringName) -> Dictionary[StringName, Array]:
+	var found: Dictionary[StringName, Array] = {}
+	for build: StringName in BUILDS:
+		var holds: Dictionary = _get_holds() if build == ANYBODY else _get_own_holds()[build]
+		found[build] = holds.get(id, [])
+	return found
+
+
 static func _get_holds() -> Dictionary[StringName, Array]:
 	if _holds.is_empty():
 		_holds = _make()

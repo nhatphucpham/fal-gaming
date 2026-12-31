@@ -196,8 +196,9 @@ installer and its SHA-256.
   build only; nothing is committed.
 - It installs for the current user under `%LOCALAPPDATA%\Programs\Falemag`,
   without administrator rights. A newer version installs over the old one.
-  Scripts and settings live in `%APPDATA%\Godot\app_userdata\Falemag`, exported
-  films in the Videos folder; both survive an upgrade and an uninstall.
+  Scripts, settings and the props and sounds the user took in live in
+  `%APPDATA%\Godot\app_userdata\Falemag`, exported films in the Videos folder; both
+  survive an upgrade and an uninstall, which `test_installer.ps1` checks.
 - `news` is optional: what is new, in Vietnamese, its points separated with `;`.
   It becomes the release's "Có gì mới", the only part the app shows on its
   update page. Every installed app offers the release within hours; it needs

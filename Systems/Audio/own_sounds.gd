@@ -17,6 +17,7 @@ const LEADS: Dictionary[StringName, String] = {MUSIC: "Nhạc", AMBIENCE: "Âm t
 const EXTENSIONS: Array[String] = ["mp3", "ogg", "wav"]
 const MAX_BYTES: int = 200 * 1024 * 1024
 const MAX_NAME_LENGTH: int = 40
+const TAKEN_FORMAT: String = "Đã có \"%s\" rồi, đặt tên khác."
 ## Files Windows keeps for itself, whatever their extension.
 const RESERVED: Array[String] = ["con", "prn", "aux", "nul"]
 ## About as loud as the app's own of that kind.
@@ -28,6 +29,10 @@ const PROBE_FRAMES: int = 4096
 
 ## Where they are kept; a test has a place of its own.
 static var folder: String = "user://sounds"
+
+## Files that are kept but could not be used at the start, and why, in
+## Vietnamese. They stay where they are.
+static var left_out: Array[String] = []
 
 static var _entries: Dictionary[StringName, Entry] = {}
 
@@ -42,8 +47,10 @@ class Entry:
 	var sound: SoundData
 
 
-## Finds those kept, once at the start.
+## Finds those kept, once at the start. Their names go before those a newer
+## version of the app brings.
 static func load_all() -> void:
+	left_out.clear()
 	for id: StringName in _entries.keys():
 		_leave(id)
 	for kind: StringName in LEADS:
@@ -56,9 +63,12 @@ static func load_all() -> void:
 			if not is_sound_file(file):
 				continue
 			var name := file.get_basename()
-			var problem := find_problem(kind, name)
+			var owner: Variant = ScreenplayVocabulary.load_default().find(_get_table(kind), name)
+			var is_taken := owner != null and _entries.has(owner)
+			var problem := TAKEN_FORMAT % name if is_taken else _find_misreading(kind, name)
 			if problem != "":
 				push_warning("Audio: %s is left out: %s" % [file, problem])
+				left_out.append("%s: %s" % [file, problem])
 				continue
 			_enter(kind, name, place.path_join(file))
 
@@ -172,11 +182,15 @@ static func clean_name(text: String) -> String:
 static func find_problem(kind: StringName, name: String) -> String:
 	if name == "":
 		return "Cần đặt tên."
+	if ScreenplayVocabulary.load_default().find(_get_table(kind), name) != null:
+		return TAKEN_FORMAT % name
+	return _find_misreading(kind, name)
+
+
+static func _find_misreading(kind: StringName, name: String) -> String:
 	if name != clean_name(name) or RESERVED.has(name):
 		return "Tên \"%s\" chỉ được có chữ, số và dấu cách, dài tối đa %d chữ." % [name, MAX_NAME_LENGTH]
 	var words := ScreenplayVocabulary.load_default()
-	if words.find(_get_table(kind), name) != null:
-		return "Đã có \"%s\" rồi, đặt tên khác." % name
 	# Whether the grammar takes a part of it for something else ("mưa 5 giây").
 	var trial: StringName = &"own.trial"
 	words.add_words(_get_table(kind), trial, [name])
