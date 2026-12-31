@@ -269,6 +269,12 @@ the studio or filmed to an MP4. It decides nothing about a story.
   towards the feet. The bodies turn with
   `SideMotion.view_aim`; animals and riders have no front, so the parser
   refuses those angles for them.
+- Nobody who leaves is followed: the camera stays where they set off
+  (`StageActor.get_mark_x`) and their way out is stretched past the edge of
+  the picture (`walk_past`), in the same time. They look at nobody any more,
+  nor does an arrival turn whoever leaves within 1.5 seconds of it
+  (`ScreenplayCue.is_last`). A walk to more than 90 units from the middle with
+  `biến mất` right after it counts as leaving too.
 - A change of angle always cuts. A blow, a skill, a climb or something that flies is
   only right from the side: the camera cuts back there and films by itself.
 - A long walk (`act.travel`, `act.travel_run`) takes the stage along:

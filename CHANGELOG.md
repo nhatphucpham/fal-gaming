@@ -186,6 +186,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: whoever walks or runs out of the scene goes on looking where they go and is
+  gone only once they are out of the picture. They used to turn back to the others
+  for a moment, or run the last stretch backwards, and the camera went along, so that
+  they vanished in the middle of it. The same for a walk with "biến mất" at its end.
+
 - Films on Windows: two windows can export the same screenplay at once; the second
   used to stop with "cannot write the file". A film that is done is no longer lost
   with "cannot name the film" when another program is reading it: the app tries

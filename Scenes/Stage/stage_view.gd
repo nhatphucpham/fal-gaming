@@ -462,6 +462,8 @@ func advance(delta: float) -> void:
 	_run_due()
 	for actor: StageActor in _cast.values():
 		if actor.get_bearer() == null:
+			if actor.is_walking_out() and not _shots.lens.is_along():
+				actor.walk_past(_camera.x, size.x / _camera.zoom / 2.0)
 			actor.advance(delta)
 	_carry_riders(delta)
 	if not _turning.is_empty():
@@ -844,7 +846,7 @@ func _start_action(cue: ScreenplayCue) -> void:
 		_shots.follow_action(involved, _get_far_x(cue, actor), DODGE_ROOM if fight != null and fight.has_evasion() else 0.0)
 	if cue.guard_sec > 0.0:
 		_later.append([cue.start + cue.guard_sec, actor.take_guard.bind(cue)])
-	if move == StageActions.Move.EXIT or cue.id == &"act.vanish" or cue.id == &"act.climb_down":
+	if StageActions.is_leaving(cue.id):
 		_later.append([cue.get_end(), _dismiss.bind(cue.actor)])
 	if cue.id == &"act.mount":
 		_later.append([cue.start + cue.move_seconds, _mount.bind(cue)])
@@ -1336,7 +1338,7 @@ func _turn_to_company(actor: StageActor) -> void:
 		return
 	var nearest: StageActor
 	for other: StageActor in _get_troupe():
-		if other != actor and (nearest == null or absf(other.get_mark_x() - actor.position.x) < absf(nearest.get_mark_x() - actor.position.x)):
+		if other != actor and not other.is_walking_out() and (nearest == null or absf(other.get_mark_x() - actor.position.x) < absf(nearest.get_mark_x() - actor.position.x)):
 			nearest = other
 	if nearest != null:
 		actor.glance_toward(nearest.get_mark_x())

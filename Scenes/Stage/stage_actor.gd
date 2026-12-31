@@ -69,6 +69,13 @@ var _seen_tall: float = 1.0
 ## The way the script had it turn, 0 for none: it looks there whoever speaks
 ## or stands near, until it goes or turns to somebody.
 var _told_facing: float = 0.0
+## On the way out, or about to go: it looks at nobody any more.
+var _is_leaving: bool = false
+## Walks out of the picture, and where the camera stays meanwhile.
+var _is_walking_out: bool = false
+var _left_x: float = 0.0
+## Where the script's way out ends; NAN for a walk to the edge of the stage.
+var _out_x: float = NAN
 var _is_speaking: bool = false
 ## The face it goes back to when a passing one has passed.
 var _kept_mood: StringName = &"mood.neutral"
@@ -117,9 +124,10 @@ func face_toward(x: float) -> void:
 		face(x - position.x)
 
 
-## Looks at what goes on at `x`, unless the script had it turn elsewhere.
+## Looks at what goes on at `x`, unless the script had it turn elsewhere or
+## it is leaving.
 func glance_toward(x: float) -> void:
-	if _told_facing == 0.0:
+	if _told_facing == 0.0 and not _is_leaving:
 		face_toward(x)
 
 
@@ -148,6 +156,12 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 		_turn_aside(cue)
 		return
 	_cue = cue
+	_is_leaving = cue.is_last or StageActions.is_leaving(cue.id)
+	if cue.id != &"act.vanish":
+		# Whoever fades at the end of the way out still has the camera behind.
+		_is_walking_out = _is_out(cue)
+		_left_x = _get_left_x(cue)
+		_out_x = cue.to_x if StageActions.get_move(cue.id) == StageActions.Move.EXIT else NAN
 	var distance := -1.0
 	if target != null and target != self and target.get_bearer() != self:
 		face_toward(target.position.x)
@@ -392,14 +406,49 @@ func get_frame_scale() -> float:
 	return maxf(_body_scale, LEAST) if BeastCasting.fits(actor) else _body_scale
 
 
-## Where it is going, or stands: what the camera frames.
+## Where it is going, or stands: what the camera frames. It does not go along
+## with whoever walks out.
 func get_mark_x() -> float:
+	if _bearer != null and _bearer.is_walking_out():
+		return _bearer.get_mark_x()
+	if _is_walking_out:
+		return _left_x
 	return _move_to if _move_time < _move_seconds else position.x
 
 
 ## On a long walk, on which the camera comes along.
 func is_travelling() -> bool:
 	return _is_travelling and is_moving()
+
+
+func is_walking_out() -> bool:
+	return _is_walking_out
+
+
+## Its way out ends beyond a picture `half` wide on each side of `middle`,
+## however far the camera sees.
+func walk_past(middle: float, half: float) -> void:
+	const BODY: float = 24.0
+	if is_nan(_out_x):
+		return
+	var way := signf(_move_to - _move_from)
+	var room := half + BODY * _body_scale + puppet.get_extra_length()
+	_move_to = _move_from + way * maxf((_out_x - _move_from) * way, (middle - _move_from) * way + room)
+
+
+# Out of the picture, or to the very edge of the stage and gone there.
+static func _is_out(cue: ScreenplayCue) -> bool:
+	const EDGE: float = 90.0
+	var move := StageActions.get_move(cue.id)
+	return move == StageActions.Move.EXIT or (cue.is_last and move == StageActions.Move.GO and absf(cue.to_x - cue.origin_x) > EDGE)
+
+
+# Where it sets off, but no nearer to the side it leaves by than this: the
+# picture would have to follow it there.
+static func _get_left_x(cue: ScreenplayCue) -> float:
+	const NEAR_SIDE: float = 40.0
+	var way := signf(cue.to_x - cue.from_x)
+	return cue.origin_x + way * minf((cue.from_x - cue.origin_x) * way, NEAR_SIDE)
 
 
 ## Shows it as `lens` sees it, `aside` of the stage's line.

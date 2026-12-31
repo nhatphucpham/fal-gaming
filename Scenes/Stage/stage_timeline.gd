@@ -133,6 +133,7 @@ func _init(screenplay: Screenplay, voice_seconds: Callable) -> void:
 			cursor = maxf(cursor, cue.get_end() if fight == null else fight.get_end())
 			if cue.kind == ScreenplayCue.ACT and cue.seconds > 0.0 and not cue.goes_on:
 				rested = maxf(rested, (cue.get_end() if fight == null else cursor) + screenplay.get_rest_sec())
+	_find_last_moves()
 	placements.sort_custom(func(a: Placement, b: Placement) -> bool: return a.time < b.time if a.scene == b.scene else a.scene < b.scene)
 	story_end = cursor + END_SEC
 	total_seconds = story_end + StageClip.get_seconds(screenplay.outro_id)
@@ -330,9 +331,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	_plan_way_down(cue)
 	if cue.id == &"act.dismount":
 		_x[cue.horse_name] = cue.rest_x
-	if move == StageActions.Move.EXIT or cue.id == &"act.climb_down":
-		_x.erase(cue.actor)
-	if cue.id == &"act.vanish":
+	if StageActions.is_leaving(cue.id):
 		_x.erase(cue.actor)
 	_guards[cue.actor] = StageActions.is_guard(cue.id, _mounts.get_actor(cue.actor))
 
@@ -538,6 +537,22 @@ func _find_travel_before(cue: ScreenplayCue) -> ScreenplayCue:
 		if not StageFight.is_aside(cues[index]) and cues[index].actor == cue.actor:
 			return cues[index] if _is_same_travel(cues[index], cue) else null
 	return null
+
+
+# Whoever is about to leave has nobody to turn to any more.
+func _find_last_moves() -> void:
+	const AT_ONCE_SEC: float = 1.5
+	var leavings: Dictionary[String, float] = {}
+	for index: int in range(cues.size() - 1, -1, -1):
+		var cue := cues[index]
+		if cue.kind == ScreenplayCue.SCENE:
+			leavings.clear()
+		elif cue.kind == ScreenplayCue.ACT and cue.id != &"act.face":
+			cue.is_last = leavings.get(cue.actor, INF) - (cue.start + cue.move_seconds) <= AT_ONCE_SEC
+			if StageActions.is_leaving(cue.id):
+				leavings[cue.actor] = cue.start
+			else:
+				leavings.erase(cue.actor)
 
 
 # Whether the next thing to happen after this walk is the same walk again,
