@@ -456,8 +456,10 @@ is, not how far to the side. When the view turns to the front (`is_full`):
 - `SideFurniture.paint_end_on` puts desk, tea table and brazier before the
   figure; `SideDress._paint_drawn_weapon` paints a sword or a bow in the hand.
 
-The cloth of one who sits or crouches, seen from the side, goes round the
-buttocks (`SideSeated.cover`); a coat's strands hang from the thighs.
+Cloth seen from the side goes round the buttocks, the more the hips are bent
+(`SideSeated.cover`); a coat's strands hang from the thighs. A gown shows them
+standing and walking too (`SideGown.AT_REST`), and its folds follow
+(`SideSeated.get_buttocks`, `round_out`).
 
 `SideMoves.keeps_facing` says whether somebody who has turned to us stays so
 for a clip. A new gesture that looks right from the front is a row in

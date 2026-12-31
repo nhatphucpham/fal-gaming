@@ -58,26 +58,77 @@ static func get_crouch(s: SideSubject) -> float:
 	return maxf(clampf(s.v[SidePose.SET], 0.0, 1.0), 1.0 - smoothstep(ON_HEELS, ON_KNEES, s.v[SidePose.HY]))
 
 
-## The same cloth, gone round the buttocks of one who crouches: it hangs
-## from the thighs and would leave a gap below the sash behind. `size` is that
-## of the hips.
+## The same cloth, gone round the buttocks (`get_buttocks`).
 static func cover(s: SideSubject, cloth: PackedVector2Array, size: float = 1.0) -> PackedVector2Array:
-	const BEHIND := Vector2(2.2, 1.6)
-	const ROUND := Vector2(7.2, 5.4)
+	var seat := get_buttocks(s, size)
+	return cloth if seat.is_empty() else get_largest(SideBrush.join([cloth, seat]))
+
+
+## What the buttocks and thighs fill under cloth, seen from the side: without
+## them it hangs from the sash like a sheet, or from raised thighs with a gap
+## behind. They round out with the bend of the hips, from `rest` on, their
+## share while standing. `size` is that of the hips. The cloth comes to them
+## from `edge[0]` and falls from them to `edge[1]`, places on its back edge.
+## `sides` are the legs it is hung round.
+static func get_buttocks(s: SideSubject, size: float = 1.0, rest: float = 0.0, edge := PackedVector2Array(), sides: Array[int] = [SideRig.NEAR, SideRig.FAR]) -> PackedVector2Array:
+	const STANDING := Vector2(1.2, 6.2)
+	const BENT := Vector2(1.6, 2.2)
+	const ROUND := Vector2(6.9, 5.4)
+	const THIGH := Vector2(0.2, 0.6) ## How far along it, standing and bent.
 	const FLOOR: float = 1.0
-	var crouch := get_crouch(s)
-	if crouch <= 0.0:
-		return cloth
-	var width := size * lerpf(0.5, 1.0, crouch)
 	var seat := PackedVector2Array()
-	for side: int in 2:
+	if s.is_full or s.v[SidePose.ASTRIDE] > 0.0:
+		return seat
+	var down := get_down(s)
+	var behind := get_behind(s)
+	for side: int in sides:
 		var hip := s.joint(SideRig.HIP, side)
-		seat.append_array(SideBrush.limb(hip + Vector2(-BEHIND.x * s.frame.face, BEHIND.y) * crouch * size, hip.lerp(s.joint(SideRig.KN, side), 0.6), ROUND.x * width, ROUND.y * width))
-	for index: int in seat.size():
-		seat[index].y = minf(seat[index].y, FLOOR)
+		var thigh := s.joint(SideRig.KN, side) - hip
+		var bend := get_bend(s, side)
+		var share := lerpf(rest, 1.0, bend)
+		if share <= 0.0:
+			continue
+		var place := STANDING.lerp(BENT, bend)
+		var width := size * lerpf(0.5, 1.0, share)
+		seat.append_array(SideBrush.limb(hip + (behind * place.x + down * place.y) * size, hip + thigh * lerpf(THIGH.x, THIGH.y, bend), ROUND.x * width, ROUND.y * width))
+	if seat.is_empty():
+		return seat
+	seat.append_array(edge)
+	if s.frame.rotation == 0.0:
+		for index: int in seat.size():
+			seat[index].y = minf(seat[index].y, FLOOR)
 	seat = Geometry2D.convex_hull(seat)
 	seat.remove_at(seat.size() - 1)
-	return get_largest(SideBrush.join([cloth, seat]))
+	return seat
+
+
+## How far the thigh is raised against the trunk: 0 standing, 1 seated.
+static func get_bend(s: SideSubject, side: int) -> float:
+	const BEND := Vector2(0.35, 1.3)
+	var thigh := s.joint(SideRig.KN, side) - s.joint(SideRig.HIP, side)
+	return smoothstep(BEND.x, BEND.y, atan2(-thigh.dot(get_behind(s)), thigh.dot(get_down(s))))
+
+
+## Down along the trunk, and out behind it.
+static func get_down(s: SideSubject) -> Vector2:
+	return (s.at[SideRig.PELVIS] - s.at[SideRig.WAIST]).normalized()
+
+
+static func get_behind(s: SideSubject) -> Vector2:
+	return get_down(s).orthogonal() * -s.frame.face
+
+
+## The back edge of a cloth, moved out to where `seat` ends behind it.
+static func round_out(s: SideSubject, line: PackedVector2Array, seat: PackedVector2Array) -> PackedVector2Array:
+	const REACH: float = 60.0
+	var out := line.duplicate()
+	var behind := get_behind(s)
+	for index: int in line.size():
+		for part: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([line[index], line[index] + behind * REACH]), seat):
+			for point: Vector2 in part:
+				if (point - out[index]).dot(behind) > 0.0:
+					out[index] = point
+	return out
 
 
 ## The back edge of the cloth: round the buttocks, along the seat, down.

@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_test_loops()
 	_test_postures()
 	_test_words()
+	_test_buttocks()
 	if _failures == 0:
 		print("side_rest_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -184,3 +185,35 @@ func _act(puppet: SidePuppet, action_id: StringName, seconds: float = 4.0) -> vo
 	puppet.perform(cue, -1.0)
 	for _step: int in int(seconds * 30.0):
 		puppet.advance(1.0 / 30.0, 0.0)
+
+
+# A scholar's gown neither falls straight from the sash nor swells all at once.
+func _test_buttocks() -> void:
+	const LEAST: float = 6.5
+	const MOST: float = 13.0
+	const FASTEST: float = 1.0
+	var look := SideLook.new(SideLook.Outfit.GOWN, SideLook.Weapon.NONE)
+	look.body = SideBodies.Kind.SCHOLAR
+	for action_id: StringName in [&"act.bow", &"act.kneel", &"act.sit", &"act.cling", &"act.climb_rock", &"act.pick_up"]:
+		var motion := _play(look, action_id, SideMotion.Posture.STANDING)
+		var last := -1.0
+		for step: int in 240:
+			motion.step(SideMotion.STEP_SEC)
+			var subject := SideSubject.new(motion.frame, motion.strands.points, look, SideFace.new(), look.palette, false)
+			if subject.is_full:
+				continue
+			var seat := SideSeated.get_buttocks(subject, 1.0, SideGown.AT_REST)
+			var out := 0.0
+			for point: Vector2 in seat:
+				out = maxf(out, (point - subject.at[SideRig.PELVIS]).dot(SideSeated.get_behind(subject)))
+			if not _check_range(out, LEAST, MOST, "%s at step %d" % [action_id, step]):
+				break
+			if last >= 0.0 and absf(out - last) > FASTEST:
+				_check(false, "%s: the buttocks jump by %.1f at step %d" % [action_id, out - last, step])
+				break
+			last = out
+
+
+func _check_range(value: float, least: float, most: float, what: String) -> bool:
+	_check(value >= least and value <= most, "%s: the buttocks are %.1f out" % [what, value])
+	return value >= least and value <= most

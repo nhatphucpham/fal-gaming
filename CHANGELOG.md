@@ -182,6 +182,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: scholars and swordsmen in a gown or tunic have a behind when seen from the
+  side: standing, walking, bowing, kneeling, crawling and climbing. Sitting down it
+  no longer swells at once, for everyone in a gown or skirt.
+
 - Looking for a newer version of the app no longer fails with "Xem lại mạng" on a
   working network: it does not depend on GitHub's 60 answers an hour any more. When
   GitHub does refuse, the page says so with the code and offers the download page.
