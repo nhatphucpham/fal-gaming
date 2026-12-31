@@ -11,7 +11,8 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 - Films: "Đạo cụ: mở cửa khóa" and "đóng cửa khóa": the bar with its lock comes off
   and leans on the wall, the two leaves swing inwards, and the other way round.
-  Scripts that did so were refused before.
+  Scripts that did so were refused before. The house round it is drawn anew: a tiled
+  roof, barred windows, timber posts, old plaster on a stone footing.
 - Films: 34 new actions for people of every body. With things: "Lan đưa quyển sách
   cho Hùng", "giật lấy", "nhặt lên", "đặt xuống", "cất vào áo", "rút từ trong áo",
   "gạt đổ", "cạy", "xé một tờ", "gấp nhỏ", "xé giấy"; the thing goes along with the
