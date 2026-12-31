@@ -14,7 +14,7 @@ A character's weapon is not a prop: it belongs to the
 
 - Layer: presentation, `Scenes/Props/`.
 - `PropCatalog`: the registry, one row per prop. `PropInstruments`,
-  `PropHousewares`, `PropMeal`, `PropPapers`, `PropYard` and `PropClimb` draw them with a
+  `PropHousewares`, `PropMeal`, `PropPapers`, `PropYard`, `PropDoor` and `PropClimb` draw them with a
   `SideBrush`; the table, stool and dishes of `PropMeal` are those of the side
   rig (`SideBoard`, `SideMeal`), drawn there once;
   `PropLook` is what a drawing may differ in (colour, time, whether it is seen

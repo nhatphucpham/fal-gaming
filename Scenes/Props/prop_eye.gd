@@ -88,8 +88,9 @@ func paint_box(brush: SideBrush, from: Vector3, to: Vector3, color: Color, line:
 
 ## A side view that `paint` draws, upright at `z` along the stage, as it is
 ## seen from here: every corner of it goes where the eye sees it. Goes
-## straight to `item`, after what the brush has painted there so far.
-func paint_aslant(brush: SideBrush, z: float, paint: Callable) -> void:
+## straight to `item`, after what the brush has painted there so far. Above
+## `foot` it leans back by `back` for each unit up, as a roof does.
+func paint_aslant(brush: SideBrush, z: float, paint: Callable, back: float = 0.0, foot: float = 0.0) -> void:
 	var place := brush.canvas.transform
 	brush.canvas.commit(item)
 	paint.call()
@@ -100,5 +101,5 @@ func paint_aslant(brush: SideBrush, z: float, paint: Callable) -> void:
 	var arrays := mesh.surface_get_arrays(0)
 	var seen := PackedVector2Array()
 	for point: Vector2 in arrays[Mesh.ARRAY_VERTEX]:
-		seen.append(place * see(Vector3(point.x, -point.y, z)))
+		seen.append(place * see(Vector3(point.x, -point.y, z - back * maxf(-point.y - foot, 0.0))))
 	RenderingServer.canvas_item_add_triangle_array(item, arrays[Mesh.ARRAY_INDEX], seen, arrays[Mesh.ARRAY_COLOR])
