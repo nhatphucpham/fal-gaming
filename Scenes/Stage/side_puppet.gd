@@ -19,6 +19,8 @@ const LOW: Dictionary[SideMotion.Posture, float] = {
 const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm, but in a film on all.
 const CALM_STEPS: int = 2
+## How far on a back one is when the bearer's arm closes round the thigh.
+const CLASPED_FROM: float = 0.9
 ## Lying on the ground, and sitting on the heels.
 const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.faint_lying", &"clip.die", &"clip.knocked_back", &"clip.cut_rope", &"clip.dragged", &"clip.root_dragged"]
 const LOW_CLIPS: Array[StringName] = [&"clip.huddle", &"clip.collapse", &"clip.wail", &"clip.bandage"]
@@ -48,6 +50,9 @@ var _reach: float = 1.0
 var _approach: float = 0.0
 var _is_dirty: bool = true
 var _carried: SideCarried
+## Whose back it is on, and that one's arm round its thigh; null for nobody.
+var _under: SidePuppet
+var _clasp: SideClasp
 ## Has somebody on its back.
 var is_bearing: bool = false
 ## On the knees or a bench until something makes the figure stand.
@@ -135,8 +140,12 @@ func set_bearing(is_on: bool) -> void:
 func ride(bearer: StagePuppet, share: float) -> void:
 	var motion := figure.motion
 	var under := bearer as SidePuppet
-	if under == null or share <= 0.0:
+	_under = under if share > 0.0 else null
+	if _under == null:
 		motion.seat = null
+		if _clasp != null:
+			_clasp.queue_free()
+			_clasp = null
 		return
 	if motion.seat == null:
 		_stand()
@@ -145,6 +154,10 @@ func ride(bearer: StagePuppet, share: float) -> void:
 		motion.seat.is_turning = true
 	motion.seat.share = share
 	SidePiggyback.lay(motion, under.figure.motion, under.body_scale / body_scale)
+	if _clasp == null:
+		_clasp = SideClasp.new()
+		add_child(_clasp)
+	_clasp.visible = share > CLASPED_FROM
 
 
 func answer(action_id: StringName) -> void:
@@ -607,7 +620,10 @@ func _refresh_when_due() -> void:
 		return
 	_step += 1
 	var motion := figure.motion
-	var is_still := motion.is_frozen or (not motion.is_acting() and not motion.fx.is_busy() and IdleTicks.film_picture < 0 and _step % CALM_STEPS != 0)
+	# Two on top of each other are painted on the same steps, or one shakes on
+	# the other.
+	var is_pair := is_bearing or _under != null
+	var is_still := motion.is_frozen or (not is_pair and not motion.is_acting() and not motion.fx.is_busy() and IdleTicks.film_picture < 0 and _step % CALM_STEPS != 0)
 	if is_still and not _is_dirty and not figure.face.is_flowing():
 		return
 	figure.face.is_blinking = _redraws.get_blink() == 1
@@ -624,6 +640,8 @@ func _paint() -> void:
 	_lay_figure()
 	_show_pit()
 	figure.refresh()
+	if _clasp != null and _under != null:
+		_clasp.show_arm(_under.figure, _under._x - _x)
 
 
 func _lay_figure() -> void:
