@@ -5,7 +5,7 @@ extends RefCounted
 ## carried off, and binding the wound after it. Both hands are free for it.
 ## The rope is part of the figure (SideDeeds), what else one clings to is not.
 
-const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.carry": 145.0, &"clip.rope_hang": 168.0, &"clip.climb_rock": 176.0, &"clip.cling": 156.0, &"clip.lifted": 176.0}
+const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.carry": 144.0, &"clip.rope_hang": 168.0, &"clip.climb_rock": 176.0, &"clip.cling": 142.0, &"clip.lifted": 176.0}
 ## Off the ground, for the camera to follow.
 const RISEN: Array[StringName] = [&"clip.rope_down", &"clip.rope_hang", &"clip.cut_rope", &"clip.climb_rock", &"clip.cling", &"clip.lifted"]
 ## In these the near hand itself moves what it holds.
@@ -28,7 +28,7 @@ static var _dragged: Array = [
 ]
 
 # Hands behind the back under somebody's thighs, bent under the weight.
-const _BEARING: Dictionary = {"hy": 46.5, "hx": -2, "sp": 27, "bd": 11, "hd": -20, "fx": -5, "gx": 6, "hF": Vector2(-7, 27), "hB": Vector2(-6, 27), "wF": 30, "wB": 30, "oF": 0.4, "oB": 0.4}
+const _BEARING: Dictionary = {"hy": 46.5, "hx": -3, "sp": 20, "bd": 10, "hd": -11, "fx": -5, "gx": 6, "hF": Vector2(4, 23.5), "hB": Vector2(5, 23.5), "wF": 20, "wB": 20, "oF": 0.4, "oB": 0.4}
 
 static var clips: Dictionary[StringName, Array] = {
 	# From above the picture hand under hand to the ground.
@@ -85,14 +85,14 @@ static var clips: Dictionary[StringName, Array] = {
 		[16, "io", {"hy": 36, "hx": -2, "sp": 34, "bd": 12, "hd": -22, "fx": -7, "fy": 0, "gx": 8, "gy": 0, "hF": Vector2(-14, 22), "hB": Vector2(-13, 22), "wF": 30, "wB": 30, "oF": 0.7, "oB": 0.7}],
 		[30, "io", {"hy": 35, "sp": 32, "hF": Vector2(-9, 26), "hB": Vector2(-8, 26), "oF": 0.4, "oB": 0.4}],
 		[8, "io", {"hy": 33.5, "sp": 35, "feel": 1}],
-		[26, "io", {"hy": 47, "hx": -1.5, "sp": 28, "bd": 11, "hd": -19, "hF": Vector2(-7, 27), "hB": Vector2(-6, 27)}],
+		[26, "io", {"hy": 47, "hx": -2.5, "sp": 21, "bd": 10, "hd": -11, "hF": Vector2(4, 23.5), "hB": Vector2(5, 23.5)}],
 		[8, "io", {"hy": 45}],
 		[10, "io", _BEARING],
 	],
 	&"clip.carry": [
 		[1, "l", _BEARING],
-		[70, "io", {"hy": 45.7, "sp": 28.2, "bd": 12}],
-		[74, "io", {"hy": 46.5, "sp": 27, "bd": 11}],
+		[70, "io", {"hy": 45.7, "sp": 21, "bd": 10.8}],
+		[74, "io", {"hy": 46.5, "sp": 20, "bd": 10}],
 	],
 	&"clip.carry_down": [
 		[1, "l", _BEARING],

@@ -4,7 +4,7 @@ extends RefCounted
 ## fainting and dying. Hunger and thirst go on until something else happens;
 ## who has fainted lies there breathing, who has died does not move again.
 
-const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.hungry": 300.0, &"clip.thirsty": 340.0, &"clip.faint": 168.0, &"clip.faint_lying": 168.0}
+const LOOP_FRAMES: Dictionary[StringName, float] = {&"clip.hungry": 280.0, &"clip.thirsty": 320.0, &"clip.faint": 168.0, &"clip.faint_lying": 168.0}
 ## A shaft that has slipped out of the hand, on the ground beside its owner.
 const DROPPED: Dictionary = {"loose": 1, "plant": 0, "two": 0, "kx": 34, "ky": 1.5, "sa": 90}
 ## Lower than this whoever goes down lets go of it.
@@ -44,7 +44,7 @@ static var clips: Dictionary[StringName, Array] = {
 		[18, "io", {"hF": {"head": Vector2(6.5, 7)}, "eyes": 0, "sp": 5, "bd": 5, "hd": -6}],
 		[13, "io", {"hd": 5}], [13, "io", {"hd": -7, "hF": {"head": Vector2(6.5, 9)}}], [13, "io", {"hd": 5}], [13, "io", {"hd": -5, "hF": {"head": Vector2(6.5, 7)}}],
 		[24, "io", {"hx": 1.5, "hy": 48, "sp": 15, "bd": 8, "hd": -10, "hB": Vector2(26, 6), "shake": 0.4}], [34, "l", {"hB": Vector2(26.5, 8)}],
-		[28, "io", {"hx": 0, "shake": 0, "hd": 4, "sp": 12, "bd": 10, "hF": Vector2(8, 28), "hB": Vector2(10, 27)}], [36, "io", {"bd": 9, "hy": 48.4}],
+		[28, "io", {"hx": 0, "shake": 0, "hd": 4, "sp": 12, "bd": 10, "hF": Vector2(8, 28), "hB": Vector2(10, 27)}], [36, "io", {"hy": 48.4}],
 	],
 	# The world turns; one step does not catch it, then all strength is gone.
 	&"clip.faint": [
