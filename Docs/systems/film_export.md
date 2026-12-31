@@ -112,7 +112,9 @@ godot --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_c
 ```
 
 With a job folder, as over MCP, it films in the background: on Windows without
-a window (`FilmTools.hide_window()`), elsewhere minimized. The export page of
+a window (`FilmTools.hide_window()`), elsewhere minimized. The script hides it
+before it loads `Tools/film_maker.gd`, which makes the film: its classes take
+seconds to load, ten and more on a slow disk. The export page of
 the app shows how far it is. Otherwise its window (`Tools/film_window.gd`) names the film, says how far it is and asks
 to be left open; the title says the same for a minimized window, and on Windows
 so does the bar on its taskbar button. Closing it asks first, while the film
@@ -136,7 +138,7 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 ## Tests
 
 `Tests/load_order_test.gd`: every weapon has its clips when a film is made with
-`Tools/export_film.gd`, which loads the classes in another order than the app.
+`Tools/film_maker.gd`, which loads the classes in another order than the app.
 
 `Tests/film_window_test.gd`: the window of `Tools/export_film.gd` names its
 film, and stops it only after asking.

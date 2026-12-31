@@ -31,17 +31,20 @@ class FilmJob:
         with open(script, "w", encoding="utf-8", newline="\n") as file:
             file.write(text)
         command = [
-            godot, "--path", project, "--audio-driver", "Dummy", "--resolution", "160x160",
-            # Off the screen until the script hides it.
-            "--position", "-32000,-32000", "--script", "res://Tools/export_film.gd", "--",
+            godot, "--path", project, "--audio-driver", "Dummy", "--resolution", "160x160", "--script", "res://Tools/export_film.gd", "--",
             script, folder, str(short_side), self.home,
         ]
         if studio_voices:
             command.append("--studio-voices")
+        startup = None
+        if os.name == "nt":
+            # Asks Windows not to show the engine's window even while it loads.
+            startup = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESHOWWINDOW, wShowWindow=subprocess.SW_HIDE)
         with open(self._path("log.txt"), "wb") as log:
             # Its own stdin: the engine must not read the client's messages.
             self.process = subprocess.Popen(
-                command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, startupinfo=startup,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
 
     def is_over(self):
