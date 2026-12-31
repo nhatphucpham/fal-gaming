@@ -13,8 +13,10 @@ the app. It makes no releases (see [Build and test](../build.md#windows-release)
 
 ## Data
 
-GitHub's `releases/latest` answer, asked without a key and telling nothing about the
-person. Used: `tag_name`, the asset `Falemag-Setup-<version>.exe` with its
+`update.json` of the latest release, which `release.yml` writes in the shape of
+GitHub's API answer; asked without a key and telling nothing about the person.
+It is not the API itself, which answers an address only 60 times an hour, shared
+with every other program and person behind it. Used: `tag_name`, the asset `Falemag-Setup-<version>.exe` with its
 `size` and `digest`, and the lines of `body` under "## Có gì mới".
 
 ## Behaviour
@@ -40,6 +42,7 @@ person. Used: `tag_name`, the asset `Falemag-Setup-<version>.exe` with its
 | --- | --- | --- |
 | `state` | property | `IDLE`, `CHECKING`, `LATEST`, `CHECK_FAILED`, `FOUND`, `DOWNLOADING`, `DOWNLOAD_FAILED`, `READY` |
 | `version`, `size_bytes`, `news` | properties | The newer version; `version` is "" when none is known |
+| `failed_check_code` | property | HTTP code of the last failed check, 0 without a whole answer; the page says which it was |
 | `has_update()`, `check()`, `download()`, `cancel_download()` | methods | See above |
 | `install() -> bool` | method | Quits the app; false when the installer did not start |
 | `changed()`, `progressed(share)` | signals | Another state; 0 to 1 while downloading |
@@ -64,4 +67,7 @@ Another platform needs its own asset name and `install()`.
 ## Known limits
 
 - Versions up to 0.3.1 do not have it and are updated by hand once.
+- Versions 0.4.0 to 0.4.3 ask the API and fail with "Xem lại mạng" while its
+  60 answers are used up; trying again within the hour helps.
+- A release without `update.json` cannot be found by the app.
 - The system's proxy settings are not used.

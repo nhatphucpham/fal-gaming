@@ -176,4 +176,11 @@ jobs:
 
           Không cần quyền quản trị. Hướng dẫn viết kịch bản JSON (đưa link cho AI): https://nhatphucpham.github.io/fal-gaming/
           EOF
+          # What the installed apps ask for (AppUpdater.LATEST_URL), in the words
+          # of GitHub's API.
+          setup="Falemag-Setup-$VERSION.exe"
+          jq -n --rawfile body notes.md --arg version "$VERSION" --arg name "$setup" \
+            --arg url "https://github.com/$GH_REPO/releases/download/v$VERSION/$setup" \
+            --arg digest "sha256:$(sha256sum "installer/$setup" | cut -d ' ' -f 1)" --argjson size "$(stat -c %s "installer/$setup")" \
+            '{tag_name: "v\($version)", body: $body, assets: [{name: $name, size: $size, digest: $digest, browser_download_url: $url}]}' > installer/update.json
           gh release create "v$VERSION" installer/* --target "$GITHUB_SHA" --title "Falemag $VERSION" --notes-file notes.md --generate-notes

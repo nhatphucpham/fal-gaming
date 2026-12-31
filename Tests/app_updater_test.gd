@@ -104,7 +104,10 @@ func _check_no_update() -> bool:
 	ok = _expect(updater.state == AppUpdater.State.LATEST, "an older version is no update") and ok
 	_server.answers.erase("/latest")
 	await _check_now(updater)
-	ok = _expect(updater.state == AppUpdater.State.CHECK_FAILED, "a refusal is a failed check") and ok
+	ok = _expect(updater.state == AppUpdater.State.CHECK_FAILED and updater.failed_check_code == 404, "a refusal is a failed check and keeps its code") and ok
+	updater.latest_url = "http://127.0.0.1:1/latest"
+	await _check_now(updater)
+	ok = _expect(updater.state == AppUpdater.State.CHECK_FAILED and updater.failed_check_code == 0, "no answer is a failed check without a code") and ok
 	updater.queue_free()
 	return ok
 
