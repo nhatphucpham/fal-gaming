@@ -190,5 +190,7 @@ linked file. Not run by `Tools/build_and_test`, only by CI or by hand.
 - MCP works only on the computer that has the project, not from a phone;
   there the kit or the web page and "Nhập JSON" do the work.
 - An MCP call starts Godot, about a second each on a fast computer.
-- Filming needs a screen to draw on: a small minimized window is open
-  meanwhile. When the client closes the server, a film begun goes on to its end.
+- Filming needs a screen to draw on. It goes on in the background: without a
+  window on Windows, in a minimized one elsewhere. The export page of the app
+  shows it and can stop it ("stopped_by" in the state). One film at a time on a
+  computer, also with those the app makes. When the client closes the server, a film begun goes on to its end.
