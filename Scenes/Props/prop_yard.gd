@@ -1,8 +1,8 @@
 class_name PropYard
 extends RefCounted
 ## Paints the large things of the prop store that a yard or a temple is
-## dressed with: a plumeria tree, a hollow one, stone goats on their plinths, an altar, a
-## locked back door, and wet footprints on stone.
+## dressed with: a plumeria tree, a hollow one, stone goats on their plinths, an altar
+## and wet footprints on stone.
 
 const _BARK := Color("8d8478")
 const _LEAF := Color("4c7a44")
@@ -13,10 +13,6 @@ const _MOSS := Color("6d8a4a")
 const _LACQUER := Color("9c2f25")
 const _GOLD := Color("dcae50")
 const _BRONZE := Color("8a6a3a")
-const _TIMBER := Color("6f4a30")
-const _WALL := Color("a59a86")
-const _IRON := Color("4b4a50")
-const _DUST := Color("cfc4ae")
 
 
 ## Old and bare below, its forked branches end in leaves and flowers.
@@ -140,60 +136,6 @@ static func _paint_altar_front(brush: SideBrush, lacquer: Color) -> void:
 		brush.fill(SideBrush.dot(middle, 2.4), _GOLD.lightened(0.2))
 
 
-## A back door in its wall, barred outside: dust lies on the lock.
-static func paint_door(brush: SideBrush, look: PropLook) -> void:
-	var timber := look.get_color(_TIMBER)
-	if look.eye != null:
-		PropAlong.paint_door(brush, look.eye, _WALL, _paint_door_front.bind(brush, timber))
-	else:
-		_paint_door_front(brush, timber)
-
-
-static func _paint_door_front(brush: SideBrush, timber: Color) -> void:
-	const HALF: float = 118.0
-	const HIGH: float = 142.0
-	var wall := _WALL
-	brush.draw(_box(-HALF, -HIGH, HALF * 2.0, HIGH + 1.0), wall)
-	brush.fill(_box(-HALF, -26, HALF * 2.0, 27), wall.darkened(0.22))
-	var dice := RandomNumberGenerator.new()
-	dice.seed = 3
-	for index: int in 26:
-		var side := -1.0 if index % 2 == 0 else 1.0
-		var at := Vector2(side * dice.randf_range(54, 108), -dice.randf_range(4, HIGH - 12))
-		var half := dice.randf_range(4, 10)
-		if at.y > -26.0:
-			brush.trim(PackedVector2Array([at + Vector2(-half, 0), at + Vector2(half, 0)]), wall.darkened(0.36), 0.8)
-		else:
-			brush.trim(PackedVector2Array([at, at + Vector2(half * 0.5, 1.4), at + Vector2(half, 0.6)]), wall.darkened(0.14), 0.6)
-	# Frame, lintel and threshold.
-	for x: float in [-49.0, 41.0]:
-		brush.add(_box(x, -126, 8, 126), timber.darkened(0.12))
-	brush.add(_box(-56, -133, 112, 9), timber)
-	brush.flush()
-	brush.fill(_box(-41, -124, 82, 118), timber.darkened(0.5))
-	for leaf: float in [-1.0, 1.0]:
-		var from := -40.4 if leaf < 0.0 else 0.6
-		brush.draw(_box(from, -123, 39.8, 117), timber.lightened(0.07), 2.0)
-		for plank: int in 4:
-			var x := from + (plank + 1) * 8.0
-			brush.trim(PackedVector2Array([Vector2(x, -122), Vector2(x, -7)]), timber.darkened(0.3), 0.7)
-			brush.trim(ShapeCanvas.smooth(PackedVector2Array([Vector2(x - 4, -116), Vector2(x - 3.2, -70), Vector2(x - 4.6, -14)]), 8), timber.darkened(0.12), 0.45)
-		for y: float in [-108.0, -22.0]:
-			brush.draw(_box(from + 1.6, y, 36.6, 5), timber.darkened(0.14), 1.4)
-			for nail: int in 3:
-				brush.fill(SideBrush.dot(Vector2(from + 7 + nail * 13, y + 2.5), 1.0, 10), _IRON.lightened(0.2))
-	brush.draw(_box(-58, -6, 116, 8), _STONE.lightened(0.02))
-	brush.trim(PackedVector2Array([Vector2(-56, -3.8), Vector2(56, -3.8)]), _STONE.darkened(0.2), 0.7)
-	_paint_lock(brush, timber)
-	# The eaves over it.
-	var tile := Color("4a4f57")
-	brush.draw(SideBrush.blob(PackedVector2Array([Vector2(-128, -140), Vector2(-112, -147), Vector2(-96, -166), Vector2(96, -166), Vector2(112, -147), Vector2(128, -140), Vector2(100, -138), Vector2(-100, -138)])), tile)
-	for index: int in 23:
-		var x := -99.0 + index * 9.0
-		brush.trim(PackedVector2Array([Vector2(x * 0.94, -164), Vector2(x, -141)]), tile.darkened(0.3), 0.9)
-		brush.fill(SideBrush.dot(Vector2(x + 4.5, -140), 2.2, 10), tile.lightened(0.12))
-
-
 ## Bare feet that came from the left and stop: the last pair is the one at
 ## the right end.
 static func paint_footprints(brush: SideBrush, look: PropLook) -> void:
@@ -220,25 +162,6 @@ static func paint_footprints(brush: SideBrush, look: PropLook) -> void:
 
 static func _arch(side: float) -> float:
 	return 1.0 if side > 0.0 else 0.35
-
-
-static func _paint_lock(brush: SideBrush, timber: Color) -> void:
-	brush.draw(_box(-30, -69, 60, 7), timber.darkened(0.28), 2.2)
-	for x: float in [-19.0, 19.0]:
-		brush.draw(_box(x - 3, -72, 6, 13), _IRON, 1.6)
-	var shackle := ShapeCanvas.smooth(PackedVector2Array([Vector2(-4.4, -58), Vector2(-4.4, -66), Vector2(0, -70.4), Vector2(4.4, -66), Vector2(4.4, -58)]), 6)
-	brush.line_around(shackle, 1.9, 1.7)
-	brush.trim(shackle, _IRON.lightened(0.15), 1.9)
-	var body := _box(-8, -60, 16, 12.6)
-	brush.draw(body, _BRONZE, 2.2)
-	brush.shade_edge(body, _BRONZE.darkened(0.3))
-	brush.fill(SideBrush.dot(Vector2(0, -54.4), 1.5, 12), SideBrush.INK)
-	brush.fill(PackedVector2Array([Vector2(-0.6, -54), Vector2(0.6, -54), Vector2(1.1, -50.4), Vector2(-1.1, -50.4)]), SideBrush.INK)
-	# Dust that nobody has touched.
-	brush.fill(SideBrush.blob(PackedVector2Array([Vector2(-8, -60.2), Vector2(-3, -61.4), Vector2(3, -61.0), Vector2(8, -60.2), Vector2(6, -57.6), Vector2(1, -58.4), Vector2(-5, -57.2)])), Color(_DUST, 0.85))
-	brush.fill(SideBrush.blob(PackedVector2Array([Vector2(-30, -69.2), Vector2(-10, -70.2), Vector2(10, -69.9), Vector2(30, -69.2), Vector2(16, -67.4), Vector2(-14, -67.2)])), Color(_DUST, 0.6))
-	for thread: Array in [[Vector2(8, -58), Vector2(12, -53), Vector2(17, -59.6)], [Vector2(8, -52), Vector2(14, -48), Vector2(19, -59)]]:
-		brush.trim(ShapeCanvas.smooth(PackedVector2Array(thread), 5), Color(_DUST, 0.6), 0.3)
 
 
 static func _paint_candle(brush: SideBrush, look: PropLook, at: Vector2, side: float) -> void:
