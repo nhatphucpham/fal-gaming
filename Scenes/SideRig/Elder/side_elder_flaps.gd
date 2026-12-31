@@ -33,6 +33,7 @@ func _init(brush: SideBrush, subject: SideSubject, body: SideElderBody) -> void:
 	if is_closed:
 		_close(open)
 		return
+	_last = SideSeated.hang_flap(_s, _last)
 	_dark = ShapeCanvas.smooth(_first, 8)
 	_light = ShapeCanvas.smooth(_last, 8)
 	var back := _light.duplicate()
@@ -126,6 +127,7 @@ func _close(open: float) -> void:
 	if _s.look.costume != null:
 		length *= _s.look.costume.get_coat_share()
 	_closed.cut(minf(length, front.distance_to(_first[-1]) - 0.4) if _s.is_full else length)
+	SideSeated.fill_out(_s, _closed)
 	outline = _closed.outline
 	_dark = _closed.dark
 	_light = _closed.light

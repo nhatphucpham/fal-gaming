@@ -193,6 +193,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: nobody is flat behind any more when seen from the side. The buttocks show
+  under every dress, on every body, standing, walking and running; robes and skirts
+  go round them and stay closed. Before, only the scholar's gown did a little.
 - Films: whoever walks or runs out of the scene goes on looking where they go and is
   gone only once they are out of the picture. They used to turn back to the others
   for a moment, or run the last stretch backwards, and the camera went along, so that

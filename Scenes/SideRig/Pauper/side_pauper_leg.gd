@@ -45,6 +45,7 @@ func _init(brush: SideBrush, subject: SideSubject, side: int, deep: float) -> vo
 	_cuff = _CUFFS[_s.look.outfit][side]
 	_tube = SideHose.new(hip, knee, ankle, _BEND)
 	trousers = _tube.get_outline(0.0, _cuff - 0.11, _cloth_width)
+	trousers = SideSeated.fill_leg(_s, trousers, side, _cloth_width(0.62))
 	shade = _tube.get_shade(-0.1, _cuff + 0.25, _cloth_width, 0.38)
 	cloth = _mix(SidePalette.PANTS, SidePalette.PANTS_FAR)
 	cloth_dark = _mix(SidePalette.PANTS_DARK, SidePalette.PANTS_FAR_DARK)
