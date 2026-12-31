@@ -12,8 +12,8 @@ const LONGEST_NAME: int = 80
 static var folder: String = ""
 
 
-## A path no film has yet, finished or not: an unfinished one may belong to
-## another window. Its folder exists. Empty when it cannot be made.
+## A path no film has yet; its folder exists. Empty when it cannot be made.
+## Ask for it when the film is done: others may be finished meanwhile.
 static func make_path(title: String) -> String:
 	var home := get_folder()
 	if DirAccess.make_dir_recursive_absolute(home) != OK:
@@ -21,7 +21,7 @@ static func make_path(title: String) -> String:
 	var name := make_name(title)
 	var path := home.path_join("%s.%s" % [name, EXTENSION])
 	var number := 2
-	while FileAccess.file_exists(path) or FileAccess.file_exists(get_part_path(path)):
+	while FileAccess.file_exists(path):
 		path = home.path_join("%s (%d).%s" % [name, number, EXTENSION])
 		number += 1
 	return path
@@ -45,9 +45,14 @@ static func make_name(title: String) -> String:
 	return name if name != "" else NO_NAME
 
 
-## What an unfinished film is called until it is done.
-static func get_part_path(path: String) -> String:
-	return "%s.part.%s" % [path.get_basename(), EXTENSION]
+## Where to keep a film until it is done, a file of this one export alone: no
+## other window or older app writes to it or removes it. Empty when its folder
+## cannot be made.
+static func make_part_path(title: String) -> String:
+	var home := get_folder()
+	if DirAccess.make_dir_recursive_absolute(home) != OK:
+		return ""
+	return home.path_join("%s.%d-%d.part.%s" % [make_name(title), OS.get_process_id(), Time.get_ticks_usec(), EXTENSION])
 
 
 static func remove(path: String) -> void:
