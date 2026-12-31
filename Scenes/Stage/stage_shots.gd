@@ -391,7 +391,7 @@ func _get_ahead(actor: StageActor) -> float:
 
 
 func _goes_with(actor: StageActor) -> bool:
-	return _is_following or actor.is_travelling()
+	return (_is_following and not actor.is_walking_out()) or actor.is_travelling()
 
 
 # The camera takes every step of whom it follows.

@@ -104,6 +104,8 @@ var move_seconds: float = 0.0
 ## without a stop.
 var goes_on: bool = false
 var came_on: bool = false
+## The next thing this actor does, at once, is to leave the stage.
+var is_last: bool = false
 ## Where the middle of the stage is by then: long walks take it along.
 var origin_x: float = 0.0
 ## Where the prop stands that is climbed, and which; whether it stands there
@@ -160,6 +162,7 @@ func clear_plan() -> void:
 	move_seconds = 0.0
 	goes_on = false
 	came_on = false
+	is_last = false
 	origin_x = 0.0
 	climbed_id = &""
 	climbed_x = 0.0

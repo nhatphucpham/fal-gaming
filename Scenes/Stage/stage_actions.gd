@@ -213,6 +213,11 @@ const TRAVEL_SEC: float = 6.0
 const PACES: Dictionary[StringName, float] = {&"gait.sneak": 0.62, &"gait.limp": 0.5, &"gait.crawl": 0.36}
 
 
+## Whether nobody is there any more after it.
+static func is_leaving(action_id: StringName) -> bool:
+	return get_move(action_id) == Move.EXIT or action_id == &"act.vanish" or action_id == &"act.climb_down"
+
+
 static func get_move(action_id: StringName) -> Move:
 	return ACTIONS[action_id].get(MOVE, Move.NONE)
 

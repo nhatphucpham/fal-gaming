@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_test_words()
 	_test_travel()
 	_test_shots()
+	_test_leaving()
 	_test_lying()
 	_test_views()
 	_test_above()
@@ -128,6 +129,40 @@ func _test_shots() -> void:
 				var stage := _play(people.replace("Bé", "Hổ") + "Bé đứng sẵn sát trái\nMáy quay: %s %s\nChờ: 2" % [shot, name], 1.5, size)
 				_check_sight(stage, name, false, "%s of %s in %s" % [shot, name, size])
 				stage.free()
+
+
+# Whoever leaves looks where they go until they are gone, and that is out of the picture.
+func _test_leaving() -> void:
+	const COMPANY: String = "Hùng đứng sẵn chỗ -40\n"
+	var ways: Array[String] = [
+		"Lan đứng sẵn chỗ 30\nLan đi ra bên phải", "Lan đứng sẵn chỗ 100\nLan chạy ra bên phải", "Lan chạy vào bên trái chỗ 100\nLan chạy ra bên phải",
+		"Lan đứng sẵn chỗ 30\nMáy quay: toàn cảnh, phóng 0.8\nLan đi ra bên phải", "Lan đứng sẵn chỗ 30\nMáy quay: trung cảnh Lan, đi theo\nLan đi ra bên phải",
+		"Lan đứng sẵn chỗ 30\nLan đi ra bên phải\n+ Hùng: Đi đường cẩn thận nhé, trời sắp mưa rồi đấy.",
+	]
+	for size: Vector2 in [Vector2(360, 640), Vector2(640, 360)]:
+		for company: String in [COMPANY, ""]:
+			for way: String in ways:
+				if company != "" or not way.contains("Hùng:"):
+					_check_leaving(company + way, size, true)
+			_check_leaving(company + "Lan đứng sẵn chỗ 30\nLan đi tới chỗ 108\n+1.6 Lan biến mất", size, false)
+
+
+func _check_leaving(text: String, size: Vector2, is_out: bool) -> void:
+	var stage := _play(text + "\nChờ: 2", 0.0, size)
+	var leaving: ScreenplayCue = stage.timeline.cues.filter(func(cue: ScreenplayCue) -> bool: return cue.kind == ScreenplayCue.ACT and StageActions.is_leaving(cue.id))[0]
+	var what := "%s in %s" % [text.replace("\n", "; "), size]
+	var was_back := false
+	var last_x := 0.0
+	while stage.time < leaving.get_end() + STEP_SEC * 2.0:
+		stage.advance(STEP_SEC)
+		var lan := stage._find_actor("Lan")
+		if lan != null:
+			was_back = was_back or (lan.facing < 0.0 and stage.time > leaving.start - 0.5)
+			last_x = (stage._camera.get_transform() * lan.get_seen_chest()).x / size.x
+	_check(stage._find_actor("Lan") == null, "%s: she is gone" % what)
+	_check(not was_back, "%s: she does not turn back" % what)
+	_check(not is_out or last_x > 1.0, "%s: gone at %.2f of the picture" % [what, last_x])
+	stage.free()
 
 
 # Whoever lies has the head a body's length away from where they stood.

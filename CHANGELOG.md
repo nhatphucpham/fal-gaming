@@ -193,6 +193,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: whoever walks or runs out of the scene goes on looking where they go and is
+  gone only once they are out of the picture. They used to turn back to the others
+  for a moment, or run the last stretch backwards, and the camera went along, so that
+  they vanished in the middle of it. The same for a walk with "biến mất" at its end.
 - Films: stopping an export never touches another one, however alike their names;
   a film gets its name when it is done, and none is written over. Closing the app
   while a done film waits for its name keeps the film.
