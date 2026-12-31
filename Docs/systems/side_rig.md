@@ -515,6 +515,24 @@ faces while someone speaks.
 - Children are never struck: `SideMoves.CALM` gives them shock, a stumble or
   sinking to the knees instead.
 
+### Things done with the hands, ropes, wounds
+
+`SideDeedClips` (tear, fold, give, take, pick up, pry, knock, hold hands...)
+and `SideOrdealClips` (ropes, rocks, being dragged, a bandaged leg, carrying)
+have these once for all bodies.
+
+- What comes and goes with a clip is a `SideProps.Held` that `SideDeeds` paints:
+  a sheet being torn, a strip of cloth, a rope, a root round the shin. A thing of
+  the prop store stays a `SideCarried`; in the clips of `WITH_IT` the hand leads it.
+- `PARTNERS` names the clip that somebody else answers with. Hands that hold each
+  other meet at `SideMotion.meeting`, which the stage sets for each pair.
+- `wrap` is how much of a bandage the near shin has; `SideMotion.bandaged` keeps
+  it after the clip. A long gown covers it when its wearer stands.
+- `LIMP`, `CRAWL` and `CARRY` are gaits, so any distance fits them.
+- Somebody on another's back sits in a `SideSeat` that `SidePiggyback` lays anew
+  each step from the bearer's trunk. So both can be of any body, and who is
+  carried can speak and gesture.
+
 ### Hunger, thirst, fainting and dying
 
 `SideFrailClips` has these once for all bodies, children too. The faces are
@@ -631,6 +649,8 @@ and never stand in the rice, folded arms,
 hands that are free for both, loops without a jump of the furniture,
 postures that last and the words for all of it.
 
+`Tests/side_deed_test.gd`: every phrase and body of the deeds and ordeals, a note
+that goes from hand to hand, a book picked up, somebody carried and set down.
 `Tests/side_frail_test.gd`: who has died is still and who has fainted breathes,
 shafts that end on the ground, nobody who lies stands up first, a stout trunk
 that stays whole lying down, hunger and thirst that go on, and the words for

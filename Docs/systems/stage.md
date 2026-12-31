@@ -304,6 +304,20 @@ they fit every film; `intro.tenth_house_1` and its outro are chapter 1's.
 The Android and web presets leave `Assets/Clips/` out, about 113 MB; there a
 film starts with its first scene and ends with its last.
 
+### Things done to things and to each other
+
+`StageDeeds` says for an action on which frame of its clip a thing changes
+owner, falls, opens or shuts, which thing is meant when the script names none, and
+how near its actor has to stand (`Move.REACH`). `PropKeeper.prepare` puts what is
+named into the hands when it is not there yet; `PropKeeper.do` is the moment
+itself. `StageView` lets the other one answer (`StageActor.answer`) and lets go
+of joined hands when one of the two does something else. A new action is a row in
+`StageDeeds`, one in `StageActions`, its clip and its words.
+
+`act.carry_back` puts the target on the actor's back (`StageActor.get_on`): they
+share a place, a facing and a lane until `act.set_down`, or until who is carried
+goes somewhere themselves. Who leaves takes along who is carried.
+
 ### Sitting down
 
 `StageSeats` plans, with the timeline, who sits where. "ngồi", "ngồi vào bàn",

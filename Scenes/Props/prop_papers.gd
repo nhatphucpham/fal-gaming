@@ -181,6 +181,34 @@ static func paint_letter(brush: SideBrush, look: PropLook) -> void:
 	brush.draw(SideBrush.limb(Vector2(-9.2, -1.2), Vector2(9.0, -1.2), 1.3, 1.3), paper.darkened(0.08), 1.6 * look.line)
 
 
+## A leaf torn out of a book, one edge ragged. Shut it is folded twice, to a
+## note that fits in a palm.
+static func paint_page(brush: SideBrush, look: PropLook) -> void:
+	const SIZE := Vector2(13.0, 17.0)
+	const FOLDED := Vector2(6.8, 4.8)
+	var paper := look.get_color(_PAPER)
+	var open := look.opening
+	# First the lower half comes up, then one side over the other.
+	var tall := lerpf(FOLDED.y, SIZE.y, smoothstep(0.35, 1.0, open))
+	var half := lerpf(FOLDED.x, SIZE.x, smoothstep(0.0, 0.55, open)) / 2.0
+	var sheet := PackedVector2Array([Vector2(half, -tall), Vector2(half, 0)])
+	for step: int in 9:
+		var ragged := (0.5 if step % 2 == 0 else -0.5) * open * (0.5 + 0.5 * (step % 3))
+		sheet.append(Vector2(-half + ragged, -tall * step / 8.0))
+	if look.is_held:
+		# It hangs from the fingers.
+		for index: int in sheet.size():
+			sheet[index].y += tall - SIZE.y
+	brush.draw(sheet, paper.darkened(0.07) if look.is_turned_away else paper, 1.8 * look.line)
+	var top := -SIZE.y if look.is_held else -tall
+	if open > 0.6 and not look.is_turned_away:
+		for column: int in 4:
+			var x := -half + 2.6 + column * 2.6
+			brush.trim(PackedVector2Array([Vector2(x, top + 2.0), Vector2(x, top + tall - (3.0 if column % 2 == 0 else 5.5))]), Color(_WRITING, 0.8), 0.5)
+	elif open <= 0.6:
+		brush.trim(PackedVector2Array([Vector2(-half + 0.4, top + tall * 0.36), Vector2(half - 0.4, top + tall * 0.3)]), paper.darkened(0.28), 0.6)
+
+
 static func _write_letter(brush: SideBrush, sheet: PackedVector2Array) -> void:
 	brush.canvas.push_clip(sheet)
 	var dice := RandomNumberGenerator.new()

@@ -41,6 +41,7 @@ const _TABLE_LOOPS: Array[Dictionary] = [
 	SideStudyClips.LOOP_FRAMES, SideChildClips.LOOP_FRAMES, SideStoutClips.LOOP_FRAMES, SidePauperClips.LOOP_FRAMES,
 	SideCaneClips.LOOP_FRAMES, SideLifeClips.LOOP_FRAMES, SideTorchClips.LOOP_FRAMES, SideWandClips.LOOP_FRAMES, SideStaffClips.LOOP_FRAMES,
 	SideShieldClips.LOOP_FRAMES, SidePainClips.LOOP_FRAMES, SideRestClips.LOOP_FRAMES, SideClimbClips.LOOP_FRAMES, SideFrailClips.LOOP_FRAMES,
+	SideDeedClips.LOOP_FRAMES, SideOrdealClips.LOOP_FRAMES,
 ]
 ## With the bow; what flies then is an arrow.
 const SHOTS: Array[StringName] = [&"clip.shoot", &"clip.shoots", &"clip.shoot_far"]
@@ -194,6 +195,7 @@ static func get_tables() -> Array[Dictionary]:
 		SideStudyClips.CLIPS, SideChildClips.CLIPS, SideStoutClips.CLIPS, SidePauperClips.CLIPS,
 		SideCaneClips.CLIPS, SideLifeClips.CLIPS, SideTorchClips.clips, SideWandClips.clips, SideStaffClips.clips,
 		SideShieldClips.CLIPS, SidePainClips.CLIPS, SideRestClips.clips, SideClimbClips.clips, SideFrailClips.clips,
+		SideDeedClips.clips, SideOrdealClips.clips,
 	]
 
 

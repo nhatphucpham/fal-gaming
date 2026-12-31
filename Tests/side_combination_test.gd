@@ -91,6 +91,9 @@ func _test_actions(look: SideLook) -> void:
 		var what := "%s in %s" % [_name(look), clip_id]
 		_check(SideClips.has_clip(clip_id), "%s has its clip" % what)
 		motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id))
+		if clip_id == &"clip.rope_down":
+			# It begins up on the rope, wherever its owner was seen last.
+			motion.step(SideMotion.STEP_SEC)
 		var last := motion.frame.at.duplicate()
 		var fastest := 0.0
 		var lowest := 0.0

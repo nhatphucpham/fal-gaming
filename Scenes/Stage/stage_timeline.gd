@@ -72,6 +72,11 @@ var _climbed: Array[Array] = []
 ## Who sits on top of one, by the cue that took them there.
 var _perched: Dictionary[String, ScreenplayCue] = {}
 var _seats := StageSeats.new()
+## Who is on whose back, and the way that one last went.
+var _borne: Dictionary[String, String] = {}
+var _ways: Dictionary[String, float] = {}
+## Where the things are that are not in anybody's hands, by id.
+var _things: Dictionary[StringName, float] = {}
 var _mounts: ScreenplayMounts
 var _nameless: Dictionary[String, ScreenplayActor] = {}
 var _saddled: Dictionary[String, bool] = {}
@@ -222,6 +227,9 @@ func _plan(cue: ScreenplayCue) -> void:
 			_climbed.clear()
 			_perched.clear()
 			_seats.clear()
+			_things.clear()
+			_borne.clear()
+			_ways.clear()
 			_mounts.open_scene()
 			_seen.clear()
 			_origin = 0.0
@@ -262,7 +270,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	var performer := _mounts.get_actor(cue.actor)
 	cue.is_sprinting = action.get(StageActions.IS_SPRINT, false)
 	cue.is_skipping = action.get(StageActions.IS_SKIP, false)
-	cue.is_sneaking = action.get(StageActions.IS_SNEAK, false)
+	cue.gait_id = action.get(StageActions.GAIT, &"")
 	_seen[cue.actor] = _seen.has(cue.actor) or move == StageActions.Move.ENTER or cue.id == &"act.climb_out"
 	if move == StageActions.Move.ENTER:
 		_plan_entrance(cue)
@@ -286,8 +294,12 @@ func _plan_action(cue: ScreenplayCue) -> void:
 					cue.to_x = _origin + cue.asked_x
 				elif cue.target != "" and not StageActions.is_ranged(cue.id, performer):
 					cue.to_x = _x_beside(cue, StageActions.get_strike_gap(cue.id, performer, _mounts.get_actor(cue.target)))
+			StageActions.Move.REACH:
+				_plan_reach(cue, performer)
 			StageActions.Move.THROWN:
 				cue.to_x = _origin + cue.asked_x if not is_nan(cue.asked_x) else _get_thrown_x(cue)
+			StageActions.Move.DRAGGED:
+				cue.to_x = _origin + cue.asked_x if not is_nan(cue.asked_x) else (_x_beside(cue, _get_talk_gap(cue)) if cue.target != "" else _get_thrown_x(cue))
 			StageActions.Move.TRAVEL:
 				_plan_travel(cue)
 			StageActions.Move.CLIMB when StageClimbs.find(cue.id) == null:
@@ -297,9 +309,9 @@ func _plan_action(cue: ScreenplayCue) -> void:
 			_ when StageSeats.wants(cue.id):
 				cue.to_x = _seats.plan(cue, cue.from_x, performer, _find_company(cue))
 	cue.is_running = action.get(StageActions.IS_RUN, false) or move == StageActions.Move.STRIKE
-	if move != StageActions.Move.THROWN and move != StageActions.Move.TRAVEL:
+	if not move in [StageActions.Move.THROWN, StageActions.Move.TRAVEL, StageActions.Move.DRAGGED]:
 		cue.move_seconds = StageActions.get_travel_sec(absf(cue.to_x - cue.from_x), performer, cue)
-		if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and move != StageActions.Move.STRIKE:
+		if cue.asked_seconds > 0.0 and cue.move_seconds > 0.0 and not move in [StageActions.Move.STRIKE, StageActions.Move.REACH]:
 			cue.move_seconds = cue.asked_seconds
 	_plan_blows(cue)
 	cue.rest_x = cue.to_x
@@ -312,6 +324,7 @@ func _plan_action(cue: ScreenplayCue) -> void:
 		# A step back after the blow, so blades and faces do not overlap.
 		cue.rest_x = _x[cue.target] + signf(cue.to_x - _x[cue.target]) * maxf(_get_talk_gap(cue), absf(cue.to_x - _x[cue.target]))
 	_x[cue.actor] = cue.rest_x
+	_plan_load(cue, move)
 	if cue.seat_way == 0.0 and (cue.rest_x != cue.from_x or cue.id == &"act.rise" or StageSeats.wants(cue.id)):
 		_seats.leave(cue.actor)
 	_plan_way_down(cue)
@@ -322,6 +335,26 @@ func _plan_action(cue: ScreenplayCue) -> void:
 	if cue.id == &"act.vanish":
 		_x.erase(cue.actor)
 	_guards[cue.actor] = StageActions.is_guard(cue.id, _mounts.get_actor(cue.actor))
+
+
+# Within a hand's reach of whom it is done with, of the thing named, or of the
+# place asked for.
+func _plan_reach(cue: ScreenplayCue, performer: ScreenplayActor) -> void:
+	if cue.target != "" and cue.target != cue.actor:
+		cue.to_x = _x_beside(cue, StageDeeds.get_gap_between(cue.id, performer, _mounts.get_actor(cue.target)))
+		return
+	var thing_x: float = _things.get(cue.prop_id, NAN) if StageDeeds.takes_prop(cue.id) else NAN
+	if not is_nan(cue.asked_x):
+		cue.to_x = _origin + cue.asked_x
+	elif not is_nan(thing_x):
+		const NEAR_ENOUGH: float = 5.0
+		var gap := StageDeeds.get_gap(cue.id, performer)
+		var side := signf(cue.from_x - thing_x) if cue.from_x != thing_x else -1.0
+		if absf(absf(cue.from_x - thing_x) - gap) > NEAR_ENOUGH:
+			cue.to_x = thing_x + side * gap
+	elif cue.spot_id != &"":
+		cue.to_x = _origin + SPOTS.get(cue.spot_id, 0.0)
+	cue.deed_x = thing_x
 
 
 # To the horse and onto it, or down beside it: from then on the two are one,
@@ -339,6 +372,40 @@ func _plan_ride(cue: ScreenplayCue) -> void:
 	_saddled[cue.horse_name] = true
 	if not _play.cast.has(cue.horse_name):
 		_nameless[cue.horse_name] = _mounts.get_actor(cue.horse_name)
+
+
+# Who is on somebody's back is where that one is.
+func _plan_load(cue: ScreenplayCue, move: StageActions.Move) -> void:
+	const BEHIND: float = 15.0
+	if cue.rest_x != cue.from_x:
+		_ways[cue.actor] = signf(cue.rest_x - cue.from_x)
+	if _borne.has(cue.actor) and move != StageActions.Move.NONE:
+		_borne.erase(cue.actor)
+	if cue.id == &"act.carry_back" or cue.id == &"act.carrying":
+		if cue.target == "" or cue.target == cue.actor:
+			return
+		if cue.id == &"act.carry_back":
+			_ways[cue.actor] = signf(cue.to_x - _x[cue.target])
+		_borne[cue.target] = cue.actor
+	elif cue.id == &"act.set_down":
+		if _borne.has(cue.actor):
+			cue.target = cue.actor
+			cue.actor = _borne[cue.target]
+		else:
+			var borne: Variant = _borne.find_key(cue.actor)
+			cue.target = borne if borne != null else ""
+		_borne.erase(cue.target)
+		if cue.target != "":
+			cue.deed_x = _x[cue.actor] - _ways.get(cue.actor, 1.0) * BEHIND * StagePuppet.get_own_scale(_mounts.get_actor(cue.target))
+			_x[cue.target] = cue.deed_x
+		return
+	for rider: String in _borne.keys():
+		if _borne[rider] != cue.actor:
+			continue
+		_x[rider] = cue.rest_x
+		if move == StageActions.Move.EXIT or cue.id == &"act.vanish":
+			_x.erase(rider)
+			_borne.erase(rider)
 
 
 # Up to the nearest such thing; when there is none, one has been standing
@@ -423,6 +490,7 @@ func _find_company(cue: ScreenplayCue) -> float:
 # A thing to climb, or to sit at, is put somewhere or taken away.
 func _note_prop(cue: ScreenplayCue) -> void:
 	var x: float = _origin + (cue.asked_x if not is_nan(cue.asked_x) else SPOTS.get(cue.spot_id, 0.0))
+	_note_place(cue, x)
 	if cue.target == "" and cue.prop_id == &"":
 		_seats.note_prop(cue, x)
 	if PropCatalog.get_row(cue.id).climb_id == &"":
@@ -435,6 +503,16 @@ func _note_prop(cue: ScreenplayCue) -> void:
 		_climbed.erase(nearest)
 	if cue.way_id != PropKeeper.AWAY:
 		_climbed.append([cue.id, x])
+
+
+# Where a thing stands, for who does something to it later.
+func _note_place(cue: ScreenplayCue, x: float) -> void:
+	if cue.way_id == PropKeeper.OPEN or cue.way_id == PropKeeper.SHUT:
+		return
+	if cue.target != "" or cue.way_id == PropKeeper.AWAY:
+		_things.erase(cue.id)
+	else:
+		_things[cue.id] = _things.get(cue.prop_id, x) if cue.prop_id != &"" and is_nan(cue.asked_x) else x
 
 
 # Along the road; the stage comes along, so that "left" and "right" stay
@@ -571,11 +649,11 @@ func _put_on_stage(actor_name: String, cue: ScreenplayCue) -> void:
 	placement.actor = actor_name
 	var usual := -40.0 if _x.is_empty() else SPARE_SPOTS[0]
 	placement.x = _free_x(_origin + (SPOTS.get(cue.spot_id, usual) if cue.id == &"act.stand" else usual), actor_name)
-	if not is_nan(cue.asked_x) and cue.actor == actor_name and cue.id in [&"act.stand", &"act.appear"]:
+	if not is_nan(cue.asked_x) and cue.actor == actor_name and cue.id in [&"act.stand", &"act.appear", &"act.rope_down", &"act.rope_hang", &"act.climb_rock", &"act.cling", &"act.lifted"]:
 		placement.x = _origin + cue.asked_x
 	placement.origin_x = _origin
 	placement.cue = cue
-	placement.time = cue.start if cue.id == &"act.appear" or _seen.get(actor_name, false) else _scene_start
+	placement.time = cue.start if cue.id in [&"act.appear", &"act.rope_down"] or _seen.get(actor_name, false) else _scene_start
 	placement.scene = _scene_count
 	placements.append(placement)
 	_x[actor_name] = placement.x

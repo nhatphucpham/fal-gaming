@@ -135,17 +135,19 @@ const CLIPS: Dictionary[StringName, Array] = {
 	&"clip.turn_side": [[17, "io", {"aim": 0, "turns": 1, "hz": 0}], [1, "l", {"turns": 0}]],
 }
 ## The figure stays in the last pose of these.
-const RESTS: Array[StringName] = [&"clip.kneel", &"clip.kneel_both", &"clip.fall", &"clip.die", &"clip.gather", &"clip.knocked_back"]
+const RESTS: Array[StringName] = [&"clip.kneel", &"clip.kneel_both", &"clip.fall", &"clip.die", &"clip.gather", &"clip.knocked_back", &"clip.cut_rope", &"clip.dragged", &"clip.root_dragged", &"clip.bandage"]
 ## Gestures that can be made on one's knees.
 const KNEELING: Array[StringName] = [
 	&"clip.kneel", &"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.raise", &"clip.cheer",
 	&"clip.laugh", &"clip.cry", &"clip.rage", &"clip.tremble", &"clip.think", &"clip.look", &"clip.hungry", &"clip.thirsty",
+	&"clip.tear", &"clip.fold", &"clip.give", &"clip.receive", &"clip.take", &"clip.let_go", &"clip.put_away", &"clip.take_out", &"clip.pry", &"clip.touch_temple",
 	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think", &"clip.scholar_rage",
 ]
 ## Gestures that can be made on a bench, besides SideLifeClips.SEATED.
 const SEATED: Array[StringName] = [
 	&"clip.bow", &"clip.nod", &"clip.shake_head", &"clip.point", &"clip.laugh", &"clip.cry", &"clip.think", &"clip.look",
 	&"clip.elder_laugh", &"clip.elder_cry", &"clip.cough", &"clip.elder_cough", &"clip.stroke_beard", &"clip.scold", &"clip.hungry", &"clip.thirsty",
+	&"clip.tear", &"clip.fold", &"clip.give", &"clip.receive", &"clip.take", &"clip.let_go", &"clip.put_away", &"clip.take_out", &"clip.touch_temple",
 	&"clip.scholar_bow", &"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think",
 ]
 ## Gestures that can be made astride a statue: children sit there.

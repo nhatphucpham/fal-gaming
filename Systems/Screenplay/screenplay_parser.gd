@@ -302,6 +302,16 @@ func _read_action(actor_name: String, text: String) -> void:
 				return
 			cue.prop_id = prop["id"]
 			rest = prop["rest"]
+	elif StageDeeds.takes_prop(cue.id):
+		# "cho Uyên tờ giấy" as well as "tờ giấy cho Uyên".
+		var whom := _match_actor(_skip_fillers(rest))
+		if whom != "":
+			cue.target = whom
+			rest = _skip_fillers(rest).substr(whom.length()).strip_edges()
+		var thing := _words.match_start(_words.props, _skip_fillers(rest))
+		if not thing.is_empty():
+			cue.prop_id = thing["id"]
+			rest = thing["rest"]
 	if manner != "" and not _read_face(cue, manner):
 		return
 	rest = _read_place_words(cue, rest)

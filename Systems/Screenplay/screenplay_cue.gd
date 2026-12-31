@@ -126,7 +126,10 @@ var becomes: ScreenplayActor
 var is_running: bool = false
 var is_sprinting: bool = false
 var is_skipping: bool = false
-var is_sneaking: bool = false
+## How it goes, when that is neither a walk nor a run.
+var gait_id: StringName = &""
+## Where the thing is that it does something to; NAN for none.
+var deed_x: float = NAN
 ## The target was on guard: the blow clashes instead of hurting.
 var is_blocked: bool = false
 ## The target got out of the way: blows before this, from the cue's start,
@@ -171,7 +174,8 @@ func clear_plan() -> void:
 	is_running = false
 	is_sprinting = false
 	is_skipping = false
-	is_sneaking = false
+	gait_id = &""
+	deed_x = NAN
 	is_blocked = false
 	missed_until = 0.0
 	guard_sec = 0.0

@@ -20,8 +20,12 @@ const CROWN_Y: float = -97.0
 ## Repaints on one of this many shared steps while calm, but in a film on all.
 const CALM_STEPS: int = 2
 ## Lying on the ground, and sitting on the heels.
-const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.faint_lying", &"clip.die", &"clip.knocked_back"]
-const LOW_CLIPS: Array[StringName] = [&"clip.huddle", &"clip.collapse", &"clip.wail"]
+const DOWN_CLIPS: Array[StringName] = [&"clip.fall", &"clip.faint", &"clip.faint_lying", &"clip.die", &"clip.knocked_back", &"clip.cut_rope", &"clip.dragged", &"clip.root_dragged"]
+const LOW_CLIPS: Array[StringName] = [&"clip.huddle", &"clip.collapse", &"clip.wail", &"clip.bandage"]
+## Stretched out, though it can still do something.
+const PRONE_CLIPS: Array[StringName] = [&"clip.lifted"]
+const GAITS: Dictionary[StringName, SideMotion.Gait] = {&"gait.sneak": SideMotion.Gait.SNEAK, &"gait.limp": SideMotion.Gait.LIMP, &"gait.crawl": SideMotion.Gait.CRAWL}
+const BEARING: StringName = &"clip.carry"
 const GET_UP: StringName = &"clip.get_up"
 
 var figure: SideFigure
@@ -44,6 +48,8 @@ var _reach: float = 1.0
 var _approach: float = 0.0
 var _is_dirty: bool = true
 var _carried: SideCarried
+## Has somebody on its back.
+var is_bearing: bool = false
 ## On the knees or a bench until something makes the figure stand.
 var _posture := SideMotion.Posture.STANDING
 ## What the script had it climb last, and stage units to the right that a
@@ -121,6 +127,47 @@ func take_motion(motion: SideMotion) -> void:
 	_is_dirty = true
 
 
+func set_bearing(is_on: bool) -> void:
+	is_bearing = is_on
+	_rest_id = BEARING if is_on else &"clip.stand"
+
+
+func ride(bearer: StagePuppet, share: float) -> void:
+	var motion := figure.motion
+	var under := bearer as SidePuppet
+	if under == null or share <= 0.0:
+		motion.seat = null
+		return
+	if motion.seat == null:
+		_stand()
+		_play(_rest_id)
+		motion.seat = SideSeat.new()
+		motion.seat.is_turning = true
+	motion.seat.share = share
+	SidePiggyback.lay(motion, under.figure.motion, under.body_scale / body_scale)
+
+
+func answer(action_id: StringName) -> void:
+	var clip_id: StringName = SideDeedClips.PARTNERS.get(SideMoves.CLIPS.get(action_id, &""), &"")
+	if clip_id == &"" or _is_helpless() or _is_going():
+		return
+	if SideMoves.LASTING.has(clip_id) and _posture == SideMotion.Posture.STANDING:
+		_rest_id = clip_id
+	_play(clip_id)
+
+
+func part() -> void:
+	if not SideDeedClips.JOINED.has(_rest_id):
+		return
+	_stand()
+	if not _is_going():
+		_play(_rest_id)
+
+
+func meet_at(place: Vector2) -> void:
+	figure.motion.meeting = place / (UNIT * body_scale * figure.motion.body.leg_scale)
+
+
 func set_hurried(is_on: bool) -> void:
 	figure.motion.is_hurried = is_on
 
@@ -140,8 +187,13 @@ func start_moving(cue: ScreenplayCue) -> void:
 	figure.motion.reach = 1.0
 	if cue.is_skipping:
 		figure.motion.go(SideMotion.Gait.SKIP)
-	elif cue.is_sneaking:
-		figure.motion.go(SideMotion.Gait.SNEAK)
+	elif is_bearing:
+		figure.motion.go(SideMotion.Gait.CARRY)
+	elif GAITS.has(cue.gait_id):
+		figure.motion.go(GAITS[cue.gait_id])
+		if cue.gait_id == &"gait.crawl":
+			_posture = SideMotion.Posture.ON_KNEES
+			_rest_id = SideGestures.get_rest(_posture)
 	else:
 		figure.motion.go(SideMotion.Gait.RUN if cue.is_running else SideMotion.Gait.WALK)
 	figure.motion.effort_goal = 1.0 if cue.is_sprinting else 0.0
@@ -361,7 +413,7 @@ func get_eyes() -> Vector2:
 
 ## Who lies has the head most of a body away from where they stood.
 func get_head_x() -> float:
-	return get_eyes().x * facing if is_down() or _posture == SideMotion.Posture.LYING else 0.0
+	return get_eyes().x * facing if is_down() or PRONE_CLIPS.has(figure.motion.clip_id) or _posture == SideMotion.Posture.LYING else 0.0
 
 
 func get_head_size() -> float:
@@ -399,8 +451,11 @@ func get_head_span() -> Vector2:
 
 func get_head_y() -> float:
 	var low := 0.0
-	if is_down():
-		low = DOWN_LOW
+	if is_down() or PRONE_CLIPS.has(figure.motion.clip_id):
+		# Until the rope is through it still hangs upright.
+		low = DOWN_LOW * (1.0 - smoothstep(10.0, 45.0, figure.motion.frame.pose.v[SidePose.HY]) if SideOrdealClips.RISEN.has(figure.motion.clip_id) else 1.0)
+	elif figure.motion.gait == SideMotion.Gait.CRAWL:
+		low = SITTING_LOW
 	elif LOW.has(_posture):
 		low = LOW[_posture]
 	elif LOW_CLIPS.has(figure.motion.clip_id):
@@ -413,8 +468,13 @@ func get_chest_y() -> float:
 	return -body.chest_height * UNIT * _tallness / body.stature * body_scale + _get_rise()
 
 
-# How far up it has climbed; up is negative.
+# How far up it has climbed or hangs; up is negative.
 func _get_rise() -> float:
+	if SideOrdealClips.RISEN.has(figure.motion.clip_id):
+		return -figure.motion.frame.pose.v[SidePose.Y] * UNIT * body_scale
+	var seat := figure.motion.seat
+	if seat != null:
+		return (seat.hips.y + SidePiggyback.STANDING_HIPS * figure.motion.body.leg_scale) * seat.share * UNIT * body_scale
 	var climb := figure.motion.climb
 	return -climb.place.y * UNIT * body_scale if climb != null else 0.0
 
@@ -504,7 +564,7 @@ func _show_pit() -> void:
 
 func _stand() -> void:
 	_posture = SideMotion.Posture.STANDING
-	_rest_id = _get_guard() if _is_fighting else &"clip.stand"
+	_rest_id = BEARING if is_bearing else (_get_guard() if _is_fighting else &"clip.stand")
 	_has_guard = false
 
 
@@ -519,6 +579,8 @@ func _get_rest(clip_id: StringName) -> StringName:
 		return _get_guard()
 	if SideMoves.LASTING.has(clip_id):
 		return clip_id
+	if is_bearing:
+		return BEARING
 	return _get_guard() if _is_fighting or clip_id == _get_guard() else &"clip.stand"
 
 

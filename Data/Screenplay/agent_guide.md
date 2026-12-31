@@ -185,6 +185,21 @@ belongs to, with a `delay` when it happens in the middle of a long line.
   `prop` and `spot` or `x` say which; without a prop there one stands there
   from the scene's beginning. `act.mount` gets on a horse of the cast
   (`target`) and rides it until `act.dismount`.
+- With things: `act.give` and `act.take` (`target`, and `prop` when it is not what
+  they already hold), `act.pick_up`, `act.put_down`, `act.put_away` (into the
+  coat), `act.take_out`, `act.pry`, `act.knock_over`, `act.close_door`. The actor
+  walks up to a `prop` that stands elsewhere. Paper: `act.tear_out` (one leaf),
+  `act.fold`, `act.tear` (to pieces).
+- `act.hold_hands` lasts until one of the two does something else.
+- `act.carry_back` takes the `target` on the back; both go on speaking, and
+  `act.walk` carries them along, until `act.set_down`. `act.carrying` begins a scene
+  with somebody already there.
+- On a rope: `act.rope_down` (comes down from above), `act.rope_hang`,
+  `act.cut_rope` (cuts it and falls on the back; `act.rise` afterwards).
+  `act.climb_rock`, `act.cling` (thrown about while holding on) and `act.lifted` (lying
+  on something's back) are off the ground: put the rock or the beast there as a prop.
+- `act.dragged` and `act.root_dragged` go to `x`. Afterwards they lie there until
+  `act.rise`. `act.hit_leg`, `act.bandage`, `act.limp` and `act.crawl` go on from it.
 - An effect may have a `color`: a word of `colors` or `#rrggbb`. Changed eyes
   (`fx.eyes_...`) last until `fx.eyes_normal` or the end of the scene.
 - A blow leaves nothing on a face by itself. For a black eye, a lump, a bleeding

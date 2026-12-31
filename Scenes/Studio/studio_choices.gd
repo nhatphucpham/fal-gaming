@@ -6,10 +6,11 @@ extends RefCounted
 ## The order of the groups is the order they are shown in.
 const ACTION_GROUPS: Dictionary[String, Array] = {
 	"STUDIO_ACTIONS_COME": [
-		&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.walk", &"act.run", &"act.dash", &"act.travel", &"act.travel_run", &"act.skip", &"act.sneak", &"act.exit", &"act.run_out", &"act.vanish",
+		&"act.stand", &"act.enter", &"act.run_in", &"act.appear", &"act.walk", &"act.run", &"act.dash", &"act.travel", &"act.travel_run", &"act.skip", &"act.sneak", &"act.limp", &"act.crawl", &"act.exit", &"act.run_out", &"act.vanish",
 	],
 	"STUDIO_ACTIONS_MEET": [
 		&"act.look", &"act.bow", &"act.nod", &"act.shake_head", &"act.point", &"act.wave", &"act.thank", &"act.call", &"act.scold", &"act.beg", &"act.plead", &"act.tell",
+		&"act.give", &"act.take", &"act.hold_hands", &"act.carry_back", &"act.carrying", &"act.set_down", &"act.knock", &"act.pound",
 		&"act.turn_left", &"act.turn_right", &"act.turn_back", &"act.turn_front", &"act.face_us",
 	],
 	"STUDIO_ACTIONS_FEEL": [
@@ -17,15 +18,17 @@ const ACTION_GROUPS: Dictionary[String, Array] = {
 		&"act.shock", &"act.gasp", &"act.grieve", &"act.clutch_head", &"act.collapse", &"act.wail",
 	],
 	"STUDIO_ACTIONS_FIGHT": [
-		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.palm", &"act.chant", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.petrify", &"act.thaw",
+		&"act.attack", &"act.combo", &"act.critical", &"act.sword_wave", &"act.palm", &"act.chant", &"act.shoot", &"act.skill", &"act.slam", &"act.sweep_staff", &"act.rune", &"act.gather", &"act.raise", &"act.block", &"act.bash", &"act.stab", &"act.parry", &"act.brace", &"act.dodge", &"act.roll", &"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.hit_leg", &"act.dragged", &"act.root_dragged", &"act.petrify", &"act.thaw",
 	],
 	"STUDIO_ACTIONS_BODY": [
 		&"act.kneel_both", &"act.kneel", &"act.sit", &"act.sit_table", &"act.huddle", &"act.lie", &"act.rise", &"act.jump", &"act.fall", &"act.faint", &"act.die", &"act.trip",
 		&"act.climb_on", &"act.climb_over", &"act.climb_down", &"act.climb_out", &"act.mount", &"act.dismount",
+		&"act.rope_down", &"act.rope_hang", &"act.cut_rope", &"act.climb_rock", &"act.cling", &"act.lifted",
 	],
 	"STUDIO_ACTIONS_LIFE": [
 		&"act.read", &"act.read_letter", &"act.write", &"act.fan", &"act.drink", &"act.recite", &"act.eat", &"act.dine", &"act.chew", &"act.thread", &"act.sweep", &"act.pray", &"act.stroke_beard",
 		&"act.spin", &"act.hop", &"act.hide", &"act.draw", &"act.pinwheel", &"act.light",
+		&"act.pick_up", &"act.put_down", &"act.take_out", &"act.put_away", &"act.tear", &"act.tear_out", &"act.fold", &"act.pry", &"act.knock_over", &"act.trace", &"act.touch_temple", &"act.close_door", &"act.bandage",
 	],
 	"STUDIO_ACTIONS_BEAST": [
 		&"act.voice", &"act.graze", &"act.trot", &"act.creep", &"act.pounce", &"act.rear", &"act.fly", &"act.flap",

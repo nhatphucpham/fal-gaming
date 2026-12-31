@@ -28,6 +28,11 @@ const WALK_SWING: Array[Vector4] = [Vector4(WALK_DOWN, 0, 0, 0), Vector4(0.7, -1
 
 ## How long a creeping step is beside a walk's.
 const SNEAK_SHARE: float = 0.72
+## The same of a limp, and how far a crawl goes with both knees.
+const LIMP_SHARE: float = 0.62
+## The same of who carries somebody.
+const CARRY_SHARE: float = 0.78
+const CRAWL_STRIDE: float = 30.0
 
 ## Length of a whole walking step.
 var walk_stride: float = 54.0
@@ -80,6 +85,87 @@ func make_sneak(phase: float) -> SidePose:
 		var bend := pose.v[SidePose.L + side] - pose.v[SidePose.U + side]
 		pose.v[SidePose.U + side] = 4.5 + 0.46 * pose.v[SidePose.U + side]
 		pose.v[SidePose.L + side] = pose.v[SidePose.U + side] + 12.0 + 0.75 * bend
+	return pose
+
+
+## The near leg is hurt: it is drawn after stiff and low, the body sinks over
+## it, and the hand holds the thigh.
+func make_limp(phase: float) -> SidePose:
+	const LEANS: Dictionary[int, float] = {SidePose.HY: -2.6, SidePose.SP: 11.0, SidePose.BD: 5.0, SidePose.HD: 2.0}
+	const SINKS: float = 4.2
+	const HURT_LIFT: float = 0.35
+	var pose := make_walk(phase)
+	var v := pose.v
+	for field: int in LEANS:
+		v[field] += LEANS[field]
+	# 1 while all the weight is on the hurt leg.
+	var part := fposmod(phase, 1.0)
+	var share := sin(PI * part / WALK_DOWN) if part < WALK_DOWN else 0.0
+	v[SidePose.HY] -= SINKS * share
+	v[SidePose.SP] += 6.0 * share
+	v[SidePose.HD] -= 5.0 * share
+	for side: int in 2:
+		v[SidePose.FOOT_X + side] *= LIMP_SHARE
+	v[SidePose.FOOT_Y] *= HURT_LIFT
+	v[SidePose.FOOT_A] *= HURT_LIFT
+	v[SidePose.U] = 2.0 + 5.0 * share
+	v[SidePose.L] = 34.0
+	v[SidePose.OPEN] = 0.5
+	v[SidePose.U_B] = 0.5 * v[SidePose.U_B] + 10.0 * share
+	v[SidePose.L_B] = v[SidePose.U_B] + 26.0
+	return pose
+
+
+## Bent under somebody on the back, whose thighs both hands hold.
+func make_carry(phase: float) -> SidePose:
+	const LEANS: Dictionary[int, float] = {SidePose.HX: -3.0, SidePose.HY: -3.6, SidePose.SP: 24.0, SidePose.BD: 9.0, SidePose.HD: -18.0}
+	const ARM := Vector2(-34.0, 6.0)
+	var pose := make_walk(phase)
+	var v := pose.v
+	for field: int in LEANS:
+		v[field] += LEANS[field]
+	for side: int in 2:
+		v[SidePose.FOOT_X + side] *= CARRY_SHARE
+		v[SidePose.U + side] = ARM.x
+		v[SidePose.L + side] = ARM.y
+		v[SidePose.W + side] = 30.0
+		v[SidePose.OPEN + side] = 0.4
+	return pose
+
+
+## On hands and knees: a hand goes with the knee of the other side.
+func make_crawl(phase: float) -> SidePose:
+	const DOWN: float = 0.62
+	const KNEE_BEHIND: float = -21.5
+	const LIFT: float = 3.0
+	const ARM: float = 29.0
+	var pose := SidePose.new()
+	var v := pose.v
+	for side: int in 2:
+		for limb: int in 2:
+			var part := fposmod(phase + 0.5 * side + 0.5 * limb, 1.0)
+			var is_down := part < DOWN
+			var swing := (part - DOWN) / (1.0 - DOWN)
+			var reach := CRAWL_STRIDE * DOWN * 0.5
+			var x := lerpf(reach, -reach, part / DOWN) if is_down else lerpf(-reach, reach, smoothstep(0.0, 1.0, swing))
+			var up := 0.0 if is_down else sin(PI * swing)
+			if limb == 0:
+				v[SidePose.FOOT_X + side] = KNEE_BEHIND + x
+				v[SidePose.FOOT_Y + side] = 0.8 + LIFT * 0.6 * up
+				v[SidePose.FOOT_A + side] = 160.0
+			else:
+				var angle := rad_to_deg(asin(clampf(x / ARM, -0.9, 0.9)))
+				v[SidePose.U + side] = angle - 12.0 - 16.0 * up
+				v[SidePose.L + side] = angle + 12.0 + 26.0 * up
+				v[SidePose.W + side] = 60.0
+				v[SidePose.OPEN + side] = 0.9
+	var beat := sin(TAU * phase * 2.0)
+	v[SidePose.HX] = 0.0
+	v[SidePose.HY] = 25.2 + 0.7 * beat
+	v[SidePose.SP] = 74.0 + 1.5 * beat
+	v[SidePose.BD] = 6.0
+	v[SidePose.HD] = -34.0
+	v[SidePose.TW] = 0.35 * sin(TAU * phase)
 	return pose
 
 

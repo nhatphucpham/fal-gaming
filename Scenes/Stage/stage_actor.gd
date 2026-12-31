@@ -10,6 +10,8 @@ extends Node2D
 ## [/codeblock]
 
 const FADE_SEC: float = 0.6
+## As long as clip.dragged claws at the ground.
+const DRAG_SEC: float = 1.75
 ## From the blow until it has slid to a stop, as clip.knocked_back has it.
 const THROWN_SEC: float = 0.62
 ## No farther than this somebody steps back from a table without turning.
@@ -30,6 +32,7 @@ const ACTION_MOODS: Dictionary[StringName, StringName] = {
 	&"act.slam": &"mood.angry", &"act.sweep_staff": &"mood.angry", &"act.rune": &"mood.cold", &"act.light": &"mood.neutral", &"act.sneak": &"mood.doubt",
 	&"act.hit": &"mood.hurt", &"act.hit_face": &"mood.hurt", &"act.hit_belly": &"mood.hurt", &"act.hit_back": &"mood.hurt", &"act.knocked_back": &"mood.hurt", &"act.wounded": &"mood.hurt",
 	&"act.shock": &"mood.shock", &"act.gasp": &"mood.shock", &"act.collapse": &"mood.grief", &"act.grieve": &"mood.grief", &"act.clutch_head": &"mood.grief", &"act.wail": &"mood.grief",
+	&"act.hit_leg": &"mood.hurt", &"act.dragged": &"mood.panic", &"act.root_dragged": &"mood.panic", &"act.cling": &"mood.resolve", &"act.cut_rope": &"mood.resolve", &"act.pry": &"mood.resolve", &"act.pound": &"mood.panic", &"act.bandage": &"mood.hurt",
 }
 ## Whoever settles down to these is past the pain that went over the face.
 const SETTLED: Array[StringName] = [&"act.read", &"act.read_letter", &"act.sit_table"]
@@ -70,6 +73,12 @@ var _is_speaking: bool = false
 ## The face it goes back to when a passing one has passed.
 var _kept_mood: StringName = &"mood.neutral"
 var _passing_sec: float = 0.0
+## Whose back it is on, or getting on or off, and how far it is up there.
+var _bearer: StageActor
+var _up: float = 0.0
+var _is_getting_off: bool = false
+## Where it stood or will stand on its own feet.
+var _beside_x: float = 0.0
 ## What it is doing, until it is struck.
 var _cue: ScreenplayCue
 
@@ -140,19 +149,29 @@ func perform(cue: ScreenplayCue, target: StageActor) -> void:
 		return
 	_cue = cue
 	var distance := -1.0
-	if target != null and target != self:
+	if target != null and target != self and target.get_bearer() != self:
 		face_toward(target.position.x)
 		distance = absf(target.position.x - cue.to_x)
+	if cue.id == &"act.carry_back":
+		# With the back to them.
+		face(position.x - target.position.x if target != null and cue.move_seconds <= 0.0 else facing)
 	if cue.id == &"act.climb_out":
 		place(cue.from_x, -1.0)
 	if cue.move_seconds > 0.0:
 		_start_move(cue)
+		if cue.id == &"act.carry_back" and target != null:
+			_told_facing = cue.to_x - target.position.x
 	elif cue.to_x != cue.from_x and StageActions.get_move(cue.id) == StageActions.Move.THROWN:
 		face(cue.from_x - cue.to_x)
 		glide(cue.to_x, THROWN_SEC / puppet.move_speed)
 		_is_thrown = true
+	elif cue.to_x != cue.from_x and StageActions.get_move(cue.id) == StageActions.Move.DRAGGED:
+		face(cue.from_x - cue.to_x)
+		glide(cue.to_x, DRAG_SEC / puppet.move_speed)
 	elif cue.climbed_id != &"":
 		face_toward(cue.climbed_x)
+	elif not is_nan(cue.deed_x) and cue.id != &"act.set_down":
+		face_toward(cue.deed_x)
 	elif absf(cue.to_x - cue.from_x) > 0.5:
 		glide(cue.to_x, cue.seconds)
 	if cue.seat_way != 0.0:
@@ -199,6 +218,63 @@ func _turn_aside(cue: ScreenplayCue) -> void:
 ## step is lost between them. `age` in seconds, as the next step begins.
 func keep_pace(age: float) -> void:
 	_move_time = age
+
+
+## Gets on the back of `bearer`, or has been there all along.
+func get_on(bearer: StageActor, is_there: bool = false) -> void:
+	_move_seconds = 0.0
+	_bearer = bearer
+	_is_getting_off = false
+	_beside_x = position.x
+	_up = 1.0 if is_there else 0.0
+	bearer.puppet.set_bearing(true)
+
+
+## Down from there, to stand at `x`.
+func get_off(x: float) -> void:
+	if _bearer == null:
+		return
+	_beside_x = x
+	_is_getting_off = true
+	_bearer.puppet.set_bearing(false)
+
+
+## Whose back it is on; null for nobody's.
+func get_bearer() -> StageActor:
+	return _bearer
+
+
+# Goes along on the back, before its puppet steps.
+func _ride(delta: float) -> void:
+	const UP_SEC: float = 0.5
+	_up = move_toward(_up, 0.0 if _is_getting_off else 1.0, delta * puppet.move_speed / UP_SEC)
+	var share := smoothstep(0.0, 1.0, _up)
+	position.x = lerpf(_beside_x, _bearer.position.x, share)
+	facing = _bearer.facing
+	puppet.facing = facing
+	puppet.ride(_bearer.puppet, share)
+	if _up <= 0.0 and _is_getting_off:
+		_bearer = null
+		_move_seconds = 0.0
+
+
+## Does its part of an action that `other` does with it.
+func answer(cue: ScreenplayCue, other: StageActor) -> void:
+	if is_moving():
+		return
+	face_toward(other.position.x)
+	puppet.answer(cue.id)
+
+
+## Both have their hands in the middle between them, as high as suits both.
+func join_hands(cue: ScreenplayCue, other: StageActor) -> void:
+	var own := get_scale_factor()
+	var others := other.get_scale_factor()
+	var apart := absf(other.position.x - cue.to_x)
+	# Nearer to where the shorter one has them.
+	var height := SideDeedClips.MET.y * SidePuppet.UNIT * lerpf(minf(own, others), maxf(own, others), 0.3)
+	puppet.meet_at(Vector2(apart * own / (own + others), height))
+	other.puppet.meet_at(Vector2(apart * others / (own + others), height))
 
 
 ## Ends what an action left running (a gathering without its strike).
@@ -401,6 +477,8 @@ func advance(delta: float) -> void:
 				var told := _told_facing
 				face(told)
 				_told_facing = told
+	if _bearer != null:
+		_ride(delta)
 	_let_face_pass(delta)
 	puppet.fades.advance(delta)
 	puppet.advance(delta, position.x)

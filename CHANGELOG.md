@@ -9,6 +9,18 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: 34 new actions for people of every body. With things: "Lan đưa quyển sách
+  cho Hùng", "giật lấy", "nhặt lên", "đặt xuống", "cất vào áo", "rút từ trong áo",
+  "gạt đổ", "cạy", "xé một tờ", "gấp nhỏ", "xé giấy"; the thing goes along with the
+  hands. At a door: "gõ cửa", "đập cửa", "đóng cửa". "Lan nắm tay Hùng", "vạch lên
+  bàn", "sờ thái dương". On a rope and up high: "tụt dây", "bám dây", "cứa dây",
+  "bám đá leo", "ôm chặt", "nằm trên lưng". Hurt: "bị cắn vào chân", "bị kéo lê",
+  "băng vết thương", "đi khập khiễng", "bò".
+- Films: "Lộc cõng Khiêm": one takes the other on the back, walks and talks with
+  them there, and "thả xuống" sets them down. "Duệ bị rễ quấn chân lôi đi": roots
+  wind round the leg and drag him away.
+- A new prop, "mảnh giấy": a leaf torn out of a book, which can be folded.
+
 - Many props and sounds at once: drop any number of `.falasset`, MP3, OGG and WAV
   files on the window, or a zip file with them, or choose them together. Several
   props come to one page with a picture of each, and "Chốt cả" takes them all in;

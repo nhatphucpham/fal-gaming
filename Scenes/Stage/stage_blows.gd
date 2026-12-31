@@ -9,7 +9,7 @@ extends RefCounted
 const _SPEARS: Array[StringName] = [&"class.spear", &"class.shield_spear", &"class.shield_spear_back"]
 const _SERIES: Array[StringName] = [&"act.combo", &"act.critical"]
 ## Off the chest, in rig units: ahead of whoever is struck, and down.
-const _PLACES: Dictionary[StringName, Vector2] = {&"act.hit_face": Vector2(5, -33), &"act.hit_belly": Vector2(4, 11), &"act.hit_back": Vector2(-6, -4)}
+const _PLACES: Dictionary[StringName, Vector2] = {&"act.hit_face": Vector2(5, -33), &"act.hit_belly": Vector2(4, 11), &"act.hit_back": Vector2(-6, -4), &"act.hit_leg": Vector2(15, 47)}
 ## What runs in the veins of those who are not flesh.
 const _BLOOD: Dictionary[StringName, StringName] = {
 	&"race.stone": &"earth", &"race.wood": &"green", &"race.ghost": &"ice", &"race.demon": &"violet",
@@ -54,7 +54,7 @@ static func play_hit(fx: StageFx, target: StageActor, toward: float, is_piercing
 ## Struck without anyone striking: from before them, or from behind.
 static func play_struck(fx: StageFx, actor: StageActor, action_id: StringName) -> void:
 	if action_id != &"act.wounded":
-		play_hit(fx, actor, actor.facing if action_id == &"act.hit_back" else -actor.facing, false, action_id)
+		play_hit(fx, actor, actor.facing if action_id == &"act.hit_back" else -actor.facing, action_id == &"act.hit_leg", action_id)
 		return
 	var shot := fx.play(&"fx.wound", actor.position, actor.get_scale_factor(), actor.position + Vector2(actor.facing, 0))
 	shot.blow = FxShot.Blow.DRIP
