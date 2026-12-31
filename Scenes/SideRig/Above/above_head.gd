@@ -198,6 +198,7 @@ func _paint_skin() -> void:
 
 func _paint_face() -> void:
 	_paint_blush()
+	_paint_dread()
 	for side: float in [-1.0, 1.0]:
 		_paint_eye(side)
 		_paint_brow(side)
@@ -223,6 +224,20 @@ func _paint_blush() -> void:
 		var cheek := wrap_face(SideBrush.ellipse(Vector2(5.4 * side, -7.4), Vector2(2.0, 1.3), 0.0, 10))
 		if not cheek.is_empty():
 			_brush.fill(cheek, Color(SidePalette.BLUSH, minf(FAINT + 0.5 * red, 0.6)))
+
+
+func _paint_dread() -> void:
+	const LINES: int = 7
+	const APART: float = 2.0
+	var depth := _s.face.dread
+	if depth <= 0.0 or SideRace.has_fur(_s.look.race) or _s.look.race == SideLook.Race.STONE:
+		return
+	var brow := wrap_face(SideBrush.ellipse(Vector2(0.0, -14.6), Vector2(8.0, 3.8), 0.0, 16))
+	if not brow.is_empty():
+		_brush.fill(brow, Color(SidePalette.DREAD, 0.45 * depth))
+	for index: int in LINES:
+		var x := (index - (LINES - 1) / 2.0) * APART
+		_trim_face(PackedVector2Array([Vector2(x, -18.0), Vector2(x, -14.0), Vector2(x, -12.0 + 1.6 * (index % 2))]), Color(SidePalette.DREAD_LINE, 0.75 * depth), 0.55)
 
 
 func _paint_eye(side: float) -> void:

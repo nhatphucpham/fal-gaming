@@ -276,6 +276,11 @@ func set_flush(_part: float) -> void:
 	pass
 
 
+## The same with dread, purple from the brow down.
+func set_dread(_part: float) -> void:
+	pass
+
+
 ## Gives it eyes of SideEyes; empty for its own.
 func set_eyes(_eyes_id: StringName) -> void:
 	pass

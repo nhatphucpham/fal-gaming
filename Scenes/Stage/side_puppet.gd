@@ -368,6 +368,12 @@ func set_flush(part: float) -> void:
 		_is_dirty = true
 
 
+func set_dread(part: float) -> void:
+	if figure.face.dread != part:
+		figure.face.dread = part
+		_is_dirty = true
+
+
 func set_eyes(eyes_id: StringName) -> void:
 	figure.face.eyes_id = eyes_id
 	_is_dirty = true

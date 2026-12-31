@@ -194,8 +194,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 ### Fixed
 
 - Films: someone afraid no longer has a puff of smoke floating beside the head.
-  Fear shows as drops of sweat down the temple, at the right place from the side, at
-  a quarter and from the front, or as shivers; from behind always as shivers.
+  The face goes purple from the brow down instead, with thin lines hanging from
+  the hair, at times with a drop of sweat on the temple or shivers. From behind
+  there are only shivers.
 - Films: whoever walks or runs out of the scene goes on looking where they go and is
   gone only once they are out of the picture. They used to turn back to the others
   for a moment, or run the last stretch backwards, and the camera went along, so that

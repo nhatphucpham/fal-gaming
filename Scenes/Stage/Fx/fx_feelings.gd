@@ -25,7 +25,18 @@ func anger(pen: FxPen, p: FxShot) -> void:
 		_paint_vein(pen, p, Vector2(28, -9) if form == 1 else Vector2(29, -27), 0.4)
 
 
-## How red the face is, 0..1: up at once, calm again as the effect ends. In
+## The face itself goes purple with lines down the brow (`get_flush`). By
+## turns a drop runs down the temple too, or the body shivers; from behind,
+## where no face shows, it always does.
+func dread(pen: FxPen, p: FxShot) -> void:
+	var form := p.get_form(3)
+	if form == 2 or p.is_from_behind():
+		_paint_shivers(pen, p)
+	elif form == 0:
+		_run_down(pen, p, Vector2(_get_temple(p), 1.0), 9.0, 0.3, 0.26)
+
+
+## How red the face is in anger, or purple in dread, 0..1: up at once, calm again as the effect ends. In
 ## steps, so that a face that stays as red is not painted again.
 static func get_flush(p: FxShot) -> float:
 	const STEP: float = 0.1

@@ -50,6 +50,7 @@ static var table: Dictionary[StringName, Array] = {
 	&"fx.anger": [FxFeelings, &"anger", &"red", 1.8, {"scale": 0.7, "is_on_head": true, "follows": true, "flushes": true, "mood": &"mood.angry"}],
 	&"fx.startle": [FxFeelings, &"startle", &"gold", 1.3, {"scale": 0.75, "is_on_head": true, "follows": true, "mood": &"mood.surprise"}],
 	&"fx.sweat": [FxFeelings, &"sweat", &"water", 2.2, {"scale": 0.8, "is_on_head": true, "follows": true, "mood": &"mood.fear"}],
+	&"fx.dread": [FxFeelings, &"dread", &"water", 3.2, {"is_on_head": true, "follows": true, "dreads": true, "mood": &"mood.fear"}],
 	&"fx.hearts": [FxFeelings, &"hearts", &"red", 3.0, {"scale": 0.75, "is_on_head": true, "follows": true, "mood": &"mood.happy"}],
 	&"fx.gloom": [FxFeelings, &"gloom", &"violet", 3.0, {"scale": 0.7, "strength": 0.85, "is_on_head": true, "follows": true, "is_loop": true, "mood": &"mood.sad"}],
 	&"fx.eyes_beast": [FxEyes, &"eyes", &"gold", 6.2, {"eyes_id": &"eyes.beast", "cue_sec": 5.4, "mood": &"mood.angry"}],

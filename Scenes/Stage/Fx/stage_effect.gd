@@ -50,6 +50,8 @@ var dissolves: bool
 var is_final: bool
 ## The face of the character it is on goes red, and calms down at the end.
 var flushes: bool
+## The same with dread: purple from the brow down, with lines over it.
+var dreads: bool
 ## It kills the character it is on: after how many seconds they are held,
 ## and after how many they fall. 0 for never.
 var seizes_sec: float = 0.0

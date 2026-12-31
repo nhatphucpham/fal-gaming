@@ -23,6 +23,9 @@ const EYE_WHITE := Color("fffaf2")
 const BLUSH := Color("ec5c5c")
 ## What skin turns towards in anger.
 const FLUSH := Color("d3241c")
+## The same in dread, and the lines that hang down the brow then.
+const DREAD := Color("6a45a8")
+const DREAD_LINE := Color("35205e")
 const CAST := Color("210e32")
 const MOUTH := Color("7c2233")
 const TONGUE := Color("d9736f")

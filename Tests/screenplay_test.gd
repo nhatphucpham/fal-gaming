@@ -426,13 +426,19 @@ func _test_fear_from_every_side() -> void:
 	stage.play()
 	while stage.is_playing and stage._fx._shots.is_empty():
 		stage.advance(STEP_SEC)
-	_check(stage._fx._shots.size() == 1 and stage._fx._shots[0].effect.id == &"fx.sweat", "a line in fear brings sweat")
+	_check(stage._fx._shots.size() == 1 and stage._fx._shots[0].effect.id == &"fx.dread", "a line in fear brings dread")
 	if not stage._fx._shots.is_empty():
 		var shot := stage._fx._shots[0]
 		for view: Array in [[0.0, 0.0, false], [45.0, sqrt(0.5), false], [90.0, 1.0, false], [-90.0, -1.0, true]]:
 			shot.actor.puppet.view_aim = view[0]
 			shot.look_at_actor()
 			_check(is_equal_approx(shot.frontness, view[1]) and shot.is_from_behind() == view[2], "at %d degrees the effect knows where the face is: %s" % [view[0], shot.frontness])
+		var face := (shot.actor.puppet as SidePuppet).figure.face
+		var deepest := 0.0
+		while stage.is_playing and stage._fx._shots.has(shot):
+			stage.advance(STEP_SEC)
+			deepest = maxf(deepest, face.dread)
+		_check(is_equal_approx(deepest, 1.0) and face.dread == 0.0, "the face goes purple and calms down again: %s, %s" % [deepest, face.dread])
 	stage.queue_free()
 
 

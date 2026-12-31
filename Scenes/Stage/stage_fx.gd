@@ -164,6 +164,8 @@ func _follow(shot: FxShot) -> void:
 		shot.actor.puppet.set_gone(FxMagic.get_gone(shot.time, shot.effect.is_final))
 	if shot.effect.flushes:
 		shot.actor.puppet.set_flush(FxFeelings.get_flush(shot))
+	if shot.effect.dreads:
+		shot.actor.puppet.set_dread(FxFeelings.get_flush(shot))
 	if shot.effect.is_on_head:
 		shot.place = shot.actor.position + shot.actor.puppet.get_crown()
 	elif shot.effect.is_on_carried:

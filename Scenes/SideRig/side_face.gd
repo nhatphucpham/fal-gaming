@@ -27,6 +27,8 @@ var is_blinking: bool = false
 var time: float = -1.0
 ## Red with anger, 0..1.
 var flush: float = 0.0
+## Purple with dread from the brow down, 0..1.
+var dread: float = 0.0
 ## Eyes of SideEyes instead of its own.
 var eyes_id: StringName
 ## What blows have left on it, besides those of its look.
