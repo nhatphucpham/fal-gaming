@@ -1,7 +1,7 @@
 class_name PropAlong
 extends RefCounted
 ## The large things of a place as they are seen along the stage, from before
-## or behind the characters: the painters of PropYard and PropClimb draw the
+## or behind the characters: the painters of PropYard, PropDoor and PropClimb draw the
 ## same things from the stage's side. All of it is put where PropEye sees it.
 ## [codeblock]
 ## PropAlong.paint_elephant(brush, look.eye, stone)
@@ -12,6 +12,7 @@ const _BRICK := Color("b0674a")
 const _DARK := Color("1d1a22")
 const _STONE := Color("98968c")
 const _MOSS := Color("6d8a4a")
+const _POST := Color("684630")
 const _LINE: float = 2.4
 
 
@@ -33,13 +34,42 @@ static func paint_altar(brush: SideBrush, eye: PropEye, lacquer: Color, gold: Co
 		eye.paint_facing(brush, x, TOP, 0.0, paint_censer if x == 0.0 else paint_candle.bind(x))
 
 
-## The wall with its door runs beside the way; `paint` draws it from the side.
-static func paint_door(brush: SideBrush, eye: PropEye, wall: Color, paint: Callable) -> void:
-	const HALF: float = 118.0
-	const HIGH: float = 142.0
-	const THICK: float = 12.0
-	eye.paint_box(brush, Vector3(-HALF, 0.0, -THICK), Vector3(HALF, HIGH, 0.0), wall.darkened(0.08))
-	eye.paint_aslant(brush, 0.0, paint)
+## The house with its door stands beside the way; `paint_front` and `paint_roof`
+## draw it from the side.
+static func paint_house(brush: SideBrush, eye: PropEye, wall: Color, tile: Color, paint_front: Callable, paint_roof: Callable) -> void:
+	const DEEP: float = 72.0
+	const OUT: float = 12.0
+	const OVER: float = 10.0
+	const THICK: float = 7.0
+	var half := PropDoor.HALF
+	var eaves := PropDoor.EAVES
+	var ridge := PropDoor.RIDGE
+	var middle := -DEEP / 2.0
+	# The end that is turned to us, up into the gable, on its footing.
+	var end := -half * eye.way
+	var edge := -(half + OVER) * eye.way
+	brush.draw(eye.see_all([Vector3(end, 0.0, 0.0), Vector3(end, eaves, 0.0), Vector3(end, ridge - THICK, middle), Vector3(end, eaves, -DEEP), Vector3(end, 0.0, -DEEP)]), wall.darkened(0.1))
+	brush.fill(eye.see_all([Vector3(end, 16.0, 0.0), Vector3(end, 28.0, -14.0), Vector3(end, 22.0, -30.0), Vector3(end, 33.0, -48.0), Vector3(end, 25.0, -DEEP), Vector3(end, 16.0, -DEEP)]), wall.darkened(0.2))
+	brush.draw(eye.see_all([Vector3(end, 0.0, 1.0), Vector3(end, 16.0, 1.0), Vector3(end, 16.0, -DEEP - 1.0), Vector3(end, 0.0, -DEEP - 1.0)]), _STONE.darkened(0.1))
+	brush.trim(eye.see_all([Vector3(end, 8.0, 0.0), Vector3(end, 8.0, -DEEP)]), _STONE.darkened(0.35), 1.0)
+	for joint: Vector2 in [Vector2(8, -14), Vector2(8, -38), Vector2(8, -60), Vector2(0, -26), Vector2(0, -50)]:
+		brush.trim(eye.see_all([Vector3(end, joint.x, joint.y), Vector3(end, joint.x + 8.0, joint.y)]), _STONE.darkened(0.35), 1.0)
+	# The tie beam, and a round window over it.
+	for z: float in [-3.5, -DEEP + 3.5]:
+		brush.draw(eye.see_all([Vector3(end, 16.0, z - 3.5), Vector3(end, eaves, z - 3.5), Vector3(end, eaves, z + 3.5), Vector3(end, 16.0, z + 3.5)]), _POST)
+	brush.draw(eye.see_all([Vector3(end, eaves - 10.0, 0.0), Vector3(end, eaves - 2.0, 0.0), Vector3(end, eaves - 2.0, -DEEP), Vector3(end, eaves - 10.0, -DEEP)]), _POST)
+	eye.paint_facing(brush, end, eaves + 18.0, middle, func() -> void:
+		brush.draw(SideBrush.dot(Vector2.ZERO, 8.0), _POST)
+		brush.fill(SideBrush.dot(Vector2.ZERO, 5.6), _DARK)
+		for bar: float in [-2.4, 2.4]:
+			brush.trim(PackedVector2Array([Vector2(bar, -5), Vector2(bar, 5)]), _POST, 1.4))
+	# Under the roof where it stands out over that end.
+	for side: Array in [[OUT, 0.0], [-DEEP - OUT, -DEEP]]:
+		brush.fill(eye.see_all([Vector3(end, eaves - THICK, side[1]), Vector3(end, ridge - THICK, middle), Vector3(edge, ridge - THICK, middle), Vector3(edge, eaves - THICK, side[0])]), _DARK.lightened(0.08))
+	eye.paint_aslant(brush, 0.0, paint_front)
+	brush.fill(eye.see_all([Vector3(-half, eaves, 0.0), Vector3(half, eaves, 0.0), Vector3(half, eaves - 1.0, OUT), Vector3(-half, eaves - 1.0, OUT)]), _DARK.lightened(0.08))
+	eye.paint_aslant(brush, OUT, paint_roof, (OUT - middle) / (ridge - eaves), eaves)
+	brush.draw(eye.see_all([Vector3(edge, eaves, OUT), Vector3(edge, ridge, middle), Vector3(edge, eaves, -DEEP - OUT), Vector3(edge, eaves - THICK, -DEEP - OUT), Vector3(edge, ridge - THICK, middle), Vector3(edge, eaves - THICK, OUT)]), tile.darkened(0.15))
 
 
 ## Lying on its plinth, it looks to the right of the stage.

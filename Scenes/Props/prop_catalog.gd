@@ -163,7 +163,7 @@ static func _get_rows() -> Dictionary[StringName, Row]:
 			&"prop.stone_goat": Row.new(PropYard.paint_goat, Vector2(50, 60)).scenery(50.0).solid().climbed(StageClimbs.ON, -21.0, 9.0, 40.6),
 			&"prop.plinth": Row.new(PropYard.paint_plinth, Vector2(50, 25)).scenery(25.0),
 			&"prop.altar": Row.new(PropYard.paint_altar, Vector2(124, 78)).scenery(54.0).solid(),
-			&"prop.locked_door": Row.new(PropYard.paint_door, Vector2(236, 168)).scenery().solid(),
+			&"prop.locked_door": Row.new(PropDoor.paint, Vector2(278, 216)).scenery().solid().opens(1.4),
 			&"prop.stone_elephant": Row.new(PropClimb.paint_elephant, Vector2(94, 58)).scenery(44.0).solid().climbed(StageClimbs.ON, -36.0, 10.0, 44.0),
 			&"prop.wall": Row.new(PropClimb.paint_wall, Vector2(24, 77)).scenery(76.0).solid().across().climbed(StageClimbs.OVER, -10.0, 10.0, 76.0),
 			&"prop.cellar": Row.new(PropClimb.paint_cellar, Vector2(80, 50)).scenery().solid().across().climbed(StageClimbs.DOWN, -23.0, 24.0, 7.0),

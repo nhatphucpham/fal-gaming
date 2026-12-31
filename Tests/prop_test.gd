@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_test_falls()
 	_test_changes()
 	_test_places()
+	_test_door()
 	_test_scenes()
 	_test_views()
 	print("prop_test: %s" % ("OK" if _failures == 0 else "%d failures" % _failures))
@@ -246,6 +247,26 @@ func _test_places() -> void:
 	vases = _get_pieces(stage, &"prop.glass_vase")
 	_check(vases.size() == 1 and vases[0].x == -20.0, "the one named is taken away")
 	stage.free()
+
+
+# The locked door opens and shuts, at once where the scene begins so, and is painted half open from every side.
+func _test_door() -> void:
+	for angle: String in ["bên cạnh", "trên cao", "trước mặt", "sau lưng"]:
+		var stage := _play("Cảnh: làng quê, cắt thẳng\nLan đứng sẵn chỗ -20\nĐạo cụ: cửa khóa chỗ 10\nMáy quay: toàn cảnh, từ %s, cắt thẳng\nChờ: 1\nĐạo cụ: mở cửa khóa\nChờ: 3\nĐạo cụ: đóng cửa khóa\nChờ: 3" % angle, 0.5)
+		var door := _get_pieces(stage, &"prop.locked_door")[0]
+		var seen: Array[float] = [door.look.opening]
+		var brush := SideBrush.new()
+		while stage.time < 7.0:
+			stage.advance(STEP_SEC)
+			if door.look.opening != seen[-1]:
+				seen.append(door.look.opening)
+				door.paint_on(brush)
+				brush.canvas.clear()
+		_check(seen[0] == 0.0 and seen.max() == 1.0 and seen[-1] == 0.0 and seen.size() > 20, "the door opens and shuts from %s: %s" % [angle, seen])
+		stage.free()
+	var open := _play("Cảnh: làng quê, cắt thẳng\nĐạo cụ: cửa khóa giữa\nĐạo cụ: mở cửa khóa\nLan đứng sẵn chỗ -20\nChờ: 2", 0.1)
+	_check(_get_pieces(open, &"prop.locked_door")[0].look.opening == 1.0, "a scene can begin with an open door")
+	open.free()
 
 
 func _test_scenes() -> void:

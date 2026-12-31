@@ -15,7 +15,7 @@ const FPS: int = 30
 func _initialize() -> void:
 	await process_frame
 	var ok := true
-	var checks: Array[Callable] = [_check_colours, _check_mix, _check_sound_track, _check_stage_track, _check_names, _check_repaints, _check_fades, _check_sizes,
+	var checks: Array[Callable] = [_check_colours, _check_mix, _check_sound_track, _check_stage_track, _check_names, _check_two_at_once, _check_held_film, _check_repaints, _check_fades, _check_sizes,
 		_check_file.bind(Vector2i(320, 576), FPS * 2, FPS), _check_file.bind(Vector2i(1920, 1080), FPS / 2, FPS),
 		_check_file.bind(Vector2i(2160, 3840), 6, FPS), _check_file.bind(Vector2i(3840, 2160), 6, 60)]
 	for check: Callable in checks:
@@ -160,6 +160,76 @@ func _check_names() -> bool:
 	var name := FilmFiles.make_name("a/b:c?\nd. ")
 	ok = _expect(name.is_valid_filename() and not name.ends_with("."), "'%s' is not a file name" % name) and ok
 	return _expect(FilmFiles.make_name(" .. ") == FilmFiles.NO_NAME, "a title of dots should get a name") and ok
+
+
+# Two windows filming one screenplay must not write to the same file.
+func _check_two_at_once() -> bool:
+	var encoders: Array[FilmEncoder] = [FilmEncoder.make(), FilmEncoder.make()]
+	if encoders[0] == null:
+		return true
+	FilmFiles.folder = FOLDER
+	var ok := true
+	var picture := Image.create_empty(320, 576, false, Image.FORMAT_RGBA8)
+	var silence := PackedByteArray()
+	silence.resize(FilmEncoder.SOUND_RATE / FPS * 4)
+	for encoder: FilmEncoder in encoders:
+		encoder.start("Hai lượt", picture.get_size(), FPS)
+		# ffmpeg makes its file a moment after it starts.
+		for frame: int in FPS:
+			if encoder.problem == "":
+				encoder.add_frame(FilmTools.to_i420(picture.get_data(), 320, 576))
+				encoder.add_sound(silence)
+		for wait: int in 100:
+			if FileAccess.file_exists(FilmFiles.get_part_path(FOLDER.path_join("Hai lượt.mp4"))):
+				break
+			await create_timer(0.05).timeout
+	# Both first: on Linux the second ffmpeg holds the first one's pipe open.
+	for encoder: FilmEncoder in encoders:
+		if encoder.problem == "":
+			encoder.finish()
+	for encoder: FilmEncoder in encoders:
+		while encoder.is_busy():
+			await process_frame
+		ok = _expect(encoder.problem == "", "filming one title twice at once: %s" % encoder.problem) and ok
+	ok = _expect(encoders[0].path != encoders[1].path, "both films are %s" % encoders[0].path) and ok
+	for encoder: FilmEncoder in encoders:
+		FilmFiles.remove(encoder.path)
+	FilmFiles.folder = ""
+	return ok
+
+
+# Another program reading the finished film stops Windows from renaming it.
+func _check_held_film() -> bool:
+	if not WindowsFilmWriter.is_available():
+		return true
+	FilmFiles.folder = FOLDER
+	var ok := true
+	for is_let_go: bool in [true, false]:
+		var encoder := WindowsFilmEncoder.new()
+		encoder.start("Bị giữ", Vector2i(320, 576), FPS)
+		var picture := Image.create_empty(320, 576, false, Image.FORMAT_RGBA8)
+		var silence := PackedByteArray()
+		silence.resize(FilmEncoder.SOUND_RATE / FPS * 4)
+		for frame: int in FPS:
+			encoder.add_frame(FilmTools.to_i420(picture.get_data(), 320, 576))
+			encoder.add_sound(silence)
+		encoder.finish()
+		var reader := FileAccess.open(FilmFiles.get_part_path(FOLDER.path_join("Bị giữ.mp4")), FileAccess.READ)
+		ok = _expect(reader != null and encoder.is_busy(), "a held film should wait for its name: %s" % encoder.problem) and ok
+		if is_let_go:
+			reader.close()
+		while encoder.is_busy():
+			await process_frame
+		if reader != null:
+			reader.close()
+		ok = _expect(encoder.problem == "" and encoder.path.get_file() == "Bị giữ.mp4", "a held film ends as '%s' %s" % [encoder.path, encoder.problem]) and ok
+		ok = _expect(_has(FileAccess.get_file_as_bytes(encoder.path), "moov"), "a held film should be whole") and ok
+		encoder.cancel()
+		ok = _expect(FileAccess.file_exists(encoder.path), "a finished film should stay") and ok
+		for file: String in DirAccess.get_files_at(FOLDER):
+			FilmFiles.remove(FOLDER.path_join(file))
+	FilmFiles.folder = ""
+	return ok
 
 
 func _check_fades() -> bool:

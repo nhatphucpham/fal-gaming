@@ -153,6 +153,9 @@ belongs to, with a `delay` when it happens in the middle of a long line.
 - `way.use` makes its `target` do with it what it is for: hold it out to
   somebody, play the lute, hold the lamp up. `way.rest` goes back to carrying
   it. Whoever does not have it yet gets it first.
+- `way.open` and `way.shut` open and shut a prop that is there already:
+  `prop.locked_door`, `prop.paper` and props from files made to open. Nothing
+  else opens. Leave a second and a half for the door.
 - `target` is who holds it; without a `target` it stands on the ground at `x`
   or `spot`, or `on` another prop, such as a vase on the altar. `hold` is
   `hold.hand`, `hold.hug` or `hold.back`; leave it out for the usual one.

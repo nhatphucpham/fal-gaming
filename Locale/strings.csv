@@ -50,7 +50,7 @@ STUDIO_EXPORT_OPEN,Mở phim,Open the film
 STUDIO_EXPORT_FOLDER,Mở thư mục,Open the folder
 STUDIO_EXPORT_SHARE,Lưu hoặc chia sẻ,Save or share
 STUDIO_EXPORT_DOWNLOAD,Tải về,Download
-STUDIO_EXPORT_FAILED,Chưa quay được phim này. Thử lại với bản nhẹ hơn (720p).,This film could not be made. Try again with the light size (720p).
+STUDIO_EXPORT_FAILED,Chưa xuất được phim này. Lý do ghi bên dưới.,This film could not be made. The reason is below.
 STUDIO_EXPORT_AGAIN,Thử lại,Try again
 FILM_WINDOW_FILMING,Falemag đang xuất phim,Falemag is making a film
 FILM_WINDOW_KEEP,Đừng đóng cửa sổ này: đóng là phim dừng.,Keep this window open: closing it stops the film.

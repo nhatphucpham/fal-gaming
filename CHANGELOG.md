@@ -9,6 +9,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Films: "Đạo cụ: mở cửa khóa" and "đóng cửa khóa": the bar with its lock comes off
+  and leans on the wall, the two leaves swing inwards, and the other way round.
+  Scripts that did so were refused before. The house round it is drawn anew: a tiled
+  roof, barred windows, timber posts, old plaster on a stone footing.
 - Films: 34 new actions for people of every body. With things: "Lan đưa quyển sách
   cho Hùng", "giật lấy", "nhặt lên", "đặt xuống", "cất vào áo", "rút từ trong áo",
   "gạt đổ", "cạy", "xé một tờ", "gấp nhỏ", "xé giấy"; the thing goes along with the
@@ -188,6 +192,11 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   gone. The app is the film studio only, and smaller to download.
 
 ### Fixed
+
+- Films on Windows: two windows can export the same screenplay at once; the second
+  used to stop with "cannot write the file". A film that is done is no longer lost
+  with "cannot name the film" when another program is reading it: the app tries
+  again, then copies it. A failed export gives the reason instead of advising 720p.
 
 - Films: scholars and swordsmen in a gown or tunic have a behind when seen from the
   side: standing, walking, bowing, kneeling, crawling and climbing. Sitting down it

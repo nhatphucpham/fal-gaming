@@ -14,7 +14,7 @@ A character's weapon is not a prop: it belongs to the
 
 - Layer: presentation, `Scenes/Props/`.
 - `PropCatalog`: the registry, one row per prop. `PropInstruments`,
-  `PropHousewares`, `PropMeal`, `PropPapers`, `PropYard` and `PropClimb` draw them with a
+  `PropHousewares`, `PropMeal`, `PropPapers`, `PropYard`, `PropDoor` and `PropClimb` draw them with a
   `SideBrush`; the table, stool and dishes of `PropMeal` are those of the side
   rig (`SideBoard`, `SideMeal`), drawn there once;
   `PropLook` is what a drawing may differ in (colour, time, whether it is seen
@@ -68,7 +68,9 @@ A character's weapon is not a prop: it belongs to the
   plays it or holds it up (`ScreenplayCue.USE_PROP`), `thu về` or `hạ` carries
   it again (`REST_PROP`). Who does not have it yet gets it first.
 - Opened and shut (`way.open`, `way.shut`): over its row's `open_seconds`, at
-  once when the scene begins so. Only props from files open so far.
+  once when the scene begins so. The locked door (its bar comes off first), the
+  torn leaf and props from files do; the others have no drawing for it, and the
+  parser says so.
 - On another prop: at the height of its row's `top`, and never over its edge.
 - Sat at: see [Stage](stage.md), "Sitting down". A table in use is painted by
   whoever sits there, between the body and the near arm, together with what is
@@ -112,7 +114,8 @@ A prop needed by one film goes into this store, not into that film:
    units: the middle of what it stands on is (0, 0), up is negative, a person
    is 100 tall. Put every outline through `look.lay` when it lies flat.
 2. A row in `PropCatalog`: how it is drawn, its size, and `carried(...)` with
-   the grip, `flat()`, `solid()`, `scenery(top)`, `across()`, `climbed(...)` or `lit(...)` when they apply.
+   the grip, `flat()`, `solid()`, `scenery(top)`, `across()`, `climbed(...)` or `lit(...)` when they apply;
+   `opens(seconds)` when the painter heeds `look.opening`, then also in the agents' guide.
 3. Its words in `props` of `Data/Screenplay/vocabulary.tres`. The parser, the
    form, the library's shelf, JSON and the agents' guide then know it.
 4. If it can be held, its two holds in `SideHold._make`: think first how a
