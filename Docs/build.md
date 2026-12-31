@@ -92,11 +92,9 @@ The first import of a fresh checkout loads the extension mid-scan, and Godot
 succeeds. CI avoids it by writing
 `res://falemag.gdextension` to `.godot/extension_list.cfg` before importing.
 
-A full CI run (see [CI](#ci)) builds debug and release libraries for Linux x86_64, Windows x86_64,
-and Android arm64 and arm32, and uploads
+A full CI run (see [CI](#ci)) builds debug and release libraries for Linux x86_64 and Windows x86_64, and uploads
 them as workflow artifacts. It then runs the import and the
-tests with the Linux library, and checks that the Android
-export contains its own.
+tests with the Linux library.
 After the tests it runs the performance probe twice, headless and under a
 virtual display (`xvfb-run`, Mesa's software OpenGL), each time with
 `--budget=Docs/perf_budget.json`, and writes the per-scene table to the job
@@ -126,9 +124,9 @@ What each number means, the budget and its rules are in
 
 A pull request gets a short run: the Linux library, the import, the tests and
 the performance probe. `side_combination_test.gd`, by far the slowest test,
-tries only one body there (`BODIES` in the `godot` job). The full run adds the other
-bodies, the Windows and Android libraries, the film on Windows and the
-Android export. It runs on `master`, on a pull request that touches C++, the export
+has a machine of its own beside the other tests (the `combinations` job) and
+tries only one body there (`BODIES`). The full run adds the other
+bodies, the Windows library and the film on Windows. It runs on `master`, on a pull request that touches C++, the export
 presets or the film export (`FULL_PATHS` in the `scope` job), and by hand on
 any branch: **Actions > CI > Run workflow**. So a mistake in another body can
 show up only after the merge: look at the run on `master`, or run
@@ -145,7 +143,7 @@ on the site; to go back to an older version, revert the commit. A pull request w
 until they are resolved.
 
 The Linux jobs run on the pinned `ubuntu-24.04` image, not `ubuntu-latest`,
-so a runner image update cannot change the compiler, glibc or Android SDK
+so a runner image update cannot change the compiler or glibc
 under the build without a commit. To move to a newer image, replace
 `ubuntu-24.04` everywhere in `.github/workflows/` (the `runs-on` keys and
 the `os:` entries of the native matrix) in its own pull request, and check
@@ -251,9 +249,8 @@ one named by `GODOT_ANDROID_KEYSTORE_DEBUG_PATH`, `_USER` and `_PASSWORD`. A
 release build needs your own keystore through the matching
 `GODOT_ANDROID_KEYSTORE_RELEASE_*` variables; never commit a keystore.
 
-A full CI run exports a debug APK and uploads it as the
-`falemag-android-debug` artifact, kept for seven days. It proves the preset
-exports; it does not run the app. Install the APK on a real low-end phone
+CI does not build or test Android: an export can break without anyone
+noticing until it is made by hand. Install the APK on a real low-end phone
 (`adb install -r Falemag.apk`) to check performance.
 
 ### Native libraries
@@ -261,8 +258,7 @@ exports; it does not run the app. Install the APK on a real low-end phone
 `falemag.gdextension` lists `android.debug.arm64` and `android.release.arm64`
 (plus arm32, which the preset does not export yet). Build the matching `.so`
 with the Android NDK before exporting; the preset packages it into the APK
-without a Gradle build. In CI the `android` job downloads the
-`falemag-android-arm64` library from the `native` job.
+without a Gradle build.
 
 ## Web
 

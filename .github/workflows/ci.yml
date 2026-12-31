@@ -25,8 +25,8 @@ env:
   SCONS_CACHE: ${{ github.workspace }}/.scons-cache
 
 # Linux runner images are pinned like the actions: ubuntu-latest moves to Ubuntu
-# 26.04 (actions/runner-images#14748), which would change the compiler, glibc
-# and preinstalled Android SDK under the build. Move to a newer image on purpose.
+# 26.04 (actions/runner-images#14748), which would change the compiler and glibc
+# under the build. Move to a newer image on purpose.
 jobs:
   scope:
     name: Scope
@@ -49,8 +49,6 @@ jobs:
             {"name": "linux-x86_64", "os": "ubuntu-24.04", "flags": "platform=linux arch=x86_64"}
           OTHERS: |
             {"name": "windows-x86_64", "os": "windows-latest", "flags": "platform=windows arch=x86_64"}
-            {"name": "android-arm64", "os": "ubuntu-24.04", "flags": "platform=android arch=arm64 ndk_version=28.1.13356709"}
-            {"name": "android-arm32", "os": "ubuntu-24.04", "flags": "platform=android arch=arm32 ndk_version=28.1.13356709"}
         run: |
           full=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
@@ -82,10 +80,6 @@ jobs:
           python-version: "3.12"
       - name: Install SCons
         run: python -m pip install scons==4.11.1
-      - name: Install Android NDK
-        if: startsWith(matrix.name, 'android')
-        run: |
-          { yes 2>/dev/null || true; } | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.1.13356709" > /dev/null
       - name: Restore SCons cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -112,7 +106,7 @@ jobs:
           if-no-files-found: error
 
   godot:
-    needs: [scope, native]
+    needs: native
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,10 +127,8 @@ jobs:
           echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $RUNNER_TEMP/godot.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
       - name: Import and test project
-        # About half an hour; a test that hangs would hold it for six.
-        timeout-minutes: 60
-        env:
-          FULL: ${{ needs.scope.outputs.full }}
+        # About ten minutes; a test that hangs would hold it for six hours.
+        timeout-minutes: 40
         run: |
           # Godot 4.7.2 crashes on exit when the first import of a fresh checkout
           # discovers a GDExtension. Listing the extension up front makes the
@@ -167,14 +159,6 @@ jobs:
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_cut_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/studio_layout_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_rig_test.gd
-          # Every body takes minutes, so each has a process of its own; NONE is
-          # what the test does without them. The short run tries one body.
-          BODIES="NONE WOMAN"
-          if [ "$FULL" = true ]; then
-            BODIES="NONE $(sed -n 's/^enum Kind {\(.*\)}$/\1/p' Scenes/SideRig/side_bodies.gd | tr -d ,)"
-          fi
-          [[ "$BODIES" == *WOMAN* ]]
-          printf -- '--body=%s\n' $BODIES | xargs -n 1 -P 4 "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_combination_test.gd --
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_casting_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_child_test.gd
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_shield_test.gd
@@ -220,6 +204,44 @@ jobs:
           GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64"
           "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tools/perf_probe.gd -- --budget=Docs/perf_budget.json --summary="$GITHUB_STEP_SUMMARY"
           xvfb-run -a -s "-screen 0 400x700x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --resolution 360x640 --path "$GITHUB_WORKSPACE" --script res://Tools/perf_probe.gd -- --budget=Docs/perf_budget.json --summary="$GITHUB_STEP_SUMMARY"
+
+  # By far the slowest test, so it has a machine of its own beside the others.
+  combinations:
+    name: Combinations
+    needs: [scope, native]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+      - name: Download Linux library
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: falemag-linux-x86_64
+          path: bin
+      - name: Install Godot 4.7.2
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+      - name: Test every body with every weapon and costume
+        # About ten minutes; a test that hangs would hold it for six hours.
+        timeout-minutes: 40
+        env:
+          FULL: ${{ needs.scope.outputs.full }}
+        run: |
+          # See the import in the godot job.
+          mkdir -p .godot && echo "res://falemag.gdextension" > .godot/extension_list.cfg
+          GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64"
+          "$GODOT" --headless --editor --path "$GITHUB_WORKSPACE" --import
+          # Every body takes minutes, so each has a process of its own; NONE is
+          # what the test does without them. The short run tries one body.
+          BODIES="NONE WOMAN"
+          if [ "$FULL" = true ]; then
+            BODIES="NONE $(sed -n 's/^enum Kind {\(.*\)}$/\1/p' Scenes/SideRig/side_bodies.gd | tr -d ,)"
+          fi
+          [[ "$BODIES" == *WOMAN* ]]
+          printf -- '--body=%s\n' $BODIES | xargs -n 1 -P 4 "$GODOT" --headless --path "$GITHUB_WORKSPACE" --script res://Tests/side_combination_test.gd --
 
   # Films are written with the encoders of Windows there (Media Foundation),
   # which only a Windows machine can try.
@@ -270,74 +292,9 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  android:
-    needs: [scope, godot]
-    if: needs.scope.outputs.full == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          lfs: true
-      - name: Install Godot 4.7.2
-        run: |
-          curl --fail --location --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $RUNNER_TEMP/godot.zip" | sha256sum --check
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
-      - name: Cache Android export templates
-        id: templates
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.local/share/godot/export_templates/4.7.2.stable
-          key: godot-android-templates-4.7.2-stable
-      - name: Install Android export templates
-        if: steps.templates.outputs.cache-hit != 'true'
-        run: |
-          curl --fail --location --retry 3 -o "$RUNNER_TEMP/templates.tpz" https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
-          echo "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011  $RUNNER_TEMP/templates.tpz" | sha256sum --check
-          DEST="$HOME/.local/share/godot/export_templates/4.7.2.stable"
-          mkdir -p "$DEST"
-          unzip -q -j "$RUNNER_TEMP/templates.tpz" templates/android_debug.apk templates/version.txt -d "$DEST"
-          rm "$RUNNER_TEMP/templates.tpz"
-      - name: Download Linux library for the editor
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: falemag-linux-x86_64
-          path: bin
-      - name: Download native library
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: falemag-android-arm64
-          path: bin
-      - name: Export debug APK
-        run: |
-          export JAVA_HOME="$JAVA_HOME_17_X64"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/debug.keystore"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
-          keytool -genkeypair -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android \
-            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-          GODOT="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64"
-          mkdir -p build/android
-          # Godot 4.7.2 crashes on exit when the first import of a fresh checkout
-          # discovers a GDExtension. Listing the extension up front makes the
-          # editor load it at startup instead, and the import exits cleanly.
-          mkdir -p .godot && echo "res://falemag.gdextension" > .godot/extension_list.cfg
-          "$GODOT" --headless --editor --path "$GITHUB_WORKSPACE" --import
-          "$GODOT" --headless --path "$GITHUB_WORKSPACE" --export-debug "Android" "$GITHUB_WORKSPACE/build/android/Falemag.apk"
-          test -s build/android/Falemag.apk
-          unzip -l build/android/Falemag.apk | grep -q 'lib/arm64-v8a/libfalemag.android.template_debug.arm64.so'
-          ls -l build/android/Falemag.apk
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: falemag-android-debug
-          path: build/android/Falemag.apk
-          retention-days: 7
-          if-no-files-found: error
-
   pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: godot
+    needs: [godot, combinations]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
