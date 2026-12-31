@@ -97,7 +97,7 @@ const CLIPS: Dictionary[StringName, Array] = {
 		[7, "o", {"bd": 17, "hd": 18, "hy": 47.8}], [11, "io", {"bd": 13, "hd": 14, "hy": 48.6}], [7, "o", {"bd": 17, "hd": 18, "hy": 47.8}], [11, "io", {"bd": 13, "hd": 14, "hy": 48.6}],
 		[7, "o", {"bd": 18, "hd": 19, "hy": 47.6}], [13, "io", {"bd": 14, "hd": 15, "hy": 48.4}],
 		[28, "io", {"sp": 2, "bd": 4, "hd": -16, "eyes": 1, "hy": 49.2}], [26, "l", {"hd": -18, "shake": 0.5}],
-		[34, "io", {"sp": 8, "bd": 13, "hd": 14, "eyes": 0, "hy": 48.6, "shake": 0}],
+		[34, "io", {"sp": 8, "bd": 12, "hd": 14, "eyes": 0, "hy": 48.6, "shake": 0}],
 	],
 	&"clip.clutch_head": [
 		[14, "io", {"hy": 47.8, "sp": 10, "bd": 10, "hd": 12, "feel": 1, "fx": -8, "gx": 8, "open": 0, "openB": 0, "hF": {"head": Vector2(-1, -15.5)}, "hB": {"head": Vector2(8, -17)}}],

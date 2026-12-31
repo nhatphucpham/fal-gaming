@@ -45,3 +45,35 @@ func paint(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook,
 		SideLight.paint_front(canvas, subject)
 		if carried != null:
 			carried.paint_glow(brush, subject)
+
+
+## Only the near arm, from `UPPER` of its upper half down, on `over`: it goes
+## round what somebody on the back has before the body. Nothing but from the
+## side, the arm is hidden or free otherwise.
+func paint_near_arm(frame: SideFrame, strands: Array[PackedVector2Array], look: SideLook, face: SideFace, over: ShapeCanvas) -> void:
+	const UPPER: float = 0.4
+	const WIDE: float = 60.0
+	var subject := SideSubject.new(frame, strands, look, face, look.palette, false)
+	if not subject.is_side:
+		return
+	var own := canvas
+	canvas = over
+	brush.place = base
+	brush.is_plain = false
+	canvas.transform = base
+	var shoulder := subject.at[SideRig.SH + subject.near]
+	var elbow := subject.at[SideRig.EL + subject.near]
+	var along := (elbow - shoulder).normalized() * WIDE
+	var aside := along.orthogonal()
+	var cut := shoulder.lerp(elbow, UPPER)
+	var below := PackedVector2Array([cut - aside, cut + aside, cut + aside + along, cut - aside + along])
+	subject.before_arm = _start_over.bind(below)
+	SideDress.get_dress(look.outfit).paint(brush, subject)
+	canvas = own
+
+
+# Forgets what is painted; from now on only what lies in `area` shows.
+func _start_over(area: PackedVector2Array) -> void:
+	canvas.clear()
+	canvas.transform = brush.place
+	canvas.push_clip(area)

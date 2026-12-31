@@ -78,6 +78,12 @@ static func _paint_furniture_behind(brush: SideBrush, s: SideSubject) -> void:
 
 ## Between the body and the near arm.
 static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
+	_paint_middle(brush, s)
+	if s.before_arm.is_valid():
+		s.before_arm.call()
+
+
+static func _paint_middle(brush: SideBrush, s: SideSubject) -> void:
 	SideLoadPainter.paint(brush, s, SideLoadPainter.Place.MIDDLE)
 	if s.is_plain or s.is_full:
 		return
