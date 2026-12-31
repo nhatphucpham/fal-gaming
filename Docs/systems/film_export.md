@@ -65,16 +65,19 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 - The page (`film_page.js`) keeps the film in memory until it is saved, and
   a browser tab in the background stops: the page asks to stay open. It
   holds the screen awake where the browser lets it.
-- On Windows the film is `<name>.part.mp4` until it is done; cancelling
+- On Windows the film is `<name>.<process>-<time>.part.mp4` until it is done; cancelling
   removes it. Vsync is off meanwhile, and a minimized app goes on filming.
   There it waits for the repaint before each picture; drawn sooner, a cut shows
   the old pictures from the new place.
-- Two windows may film the same screenplay at once: `FilmFiles.make_path()`
-  passes over a name that has a `.part.mp4` and takes the next, "(2)". One left
-  over from an app that was closed stays until the person removes it.
+- Every export writes a file of its own (`FilmFiles.make_part_path()`), so two
+  windows may film the same screenplay, and stopping one leaves the other's film
+  alone. The film gets its name only when it is done (`make_path()`): one that
+  is taken by then becomes "(2)". An unfinished file left by an app that was
+  killed stays until the person removes it.
 - Windows does not rename a film another program is reading, such as a virus
   scanner. `WindowsFilmEncoder` tries for five seconds, then copies it, and if
-  that fails too leaves it as `<name>.part.mp4`. A complete film is never removed.
+  that fails too, or the app is closed meanwhile, leaves the unfinished name on
+  it. A complete film is never removed.
 
 ## Public API
 
@@ -115,7 +118,8 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 `Tools/export_film.gd`, which loads the classes in another order than the app.
 
 `Tests/film_test.gd`: colours, mix, the sample's sound track, names, one title
-filmed twice at once, a film held by another program (Windows), fades,
+filmed twice at once, one of the two stopped half way, a name
+taken meanwhile, a film held by another program (Windows), fades,
 and short films through this machine's encoder, up to 4K upright and at 60
 pictures a second. CI runs it on Linux
 and, with the encoder required, on Windows (full runs only, see

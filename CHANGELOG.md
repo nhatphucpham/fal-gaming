@@ -186,6 +186,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: stopping an export never touches another one, however alike their names;
+  a film gets its name when it is done, and none is written over. Closing the app
+  while a done film waits for its name keeps the film.
+
 - Films on Windows: two windows can export the same screenplay at once; the second
   used to stop with "cannot write the file". A film that is done is no longer lost
   with "cannot name the film" when another program is reading it: the app tries
