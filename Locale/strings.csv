@@ -52,6 +52,12 @@ STUDIO_EXPORT_SHARE,Lưu hoặc chia sẻ,Save or share
 STUDIO_EXPORT_DOWNLOAD,Tải về,Download
 STUDIO_EXPORT_FAILED,Chưa quay được phim này. Thử lại với bản nhẹ hơn (720p).,This film could not be made. Try again with the light size (720p).
 STUDIO_EXPORT_AGAIN,Thử lại,Try again
+FILM_WINDOW_FILMING,Falemag đang xuất phim,Falemag is making a film
+FILM_WINDOW_KEEP,Đừng đóng cửa sổ này: đóng là phim dừng.,Keep this window open: closing it stops the film.
+FILM_WINDOW_MINIMIZE,Có thể thu nhỏ cửa sổ. Phim xong thì cửa sổ tự đóng.,You can minimize it. It closes by itself when the film is done.
+FILM_WINDOW_ASK,"Dừng xuất phim? Phần đã quay sẽ mất, lần sau phải quay lại từ đầu.","Stop the film? What is filmed so far is lost, and it must start over."
+FILM_WINDOW_GO_ON,Quay tiếp,Go on filming
+FILM_WINDOW_STOP,"Dừng, bỏ phim",Stop the film
 STUDIO_EXPORT_NONE,"Thiết bị này chưa xuất được phim. Hãy dùng bản Windows, hoặc mở bản web bằng Chrome, Edge hay Safari (iPhone cần iOS 16.4 trở lên).","This device cannot make films yet. Use the Windows version, or open the web version in Chrome, Edge or Safari (iPhones need iOS 16.4 or later)."
 STUDIO_VOICED_FORMAT,Mới có giọng %d/%d câu thoại,Voices for %d of %d lines so far
 STUDIO_SETTINGS,Cài đặt,Settings

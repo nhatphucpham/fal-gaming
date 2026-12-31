@@ -78,6 +78,7 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
 | `FilmExport.get_film_size(screenplay, short_side)` | static | The film's pixels |
 | `start(screenplay, voices, short_side, fps)` | method | Films, at 30 or 60 pictures a second; add the node to the tree first |
 | `cancel()` | method | Stops and removes what was written; so does freeing the node |
+| `describe_progress(share)` | method | How far it is and how long it still takes, in words |
 | `get_picture()` | method | The picture being filmed, as a texture |
 | `progressed(share)`, `finished()`, `failed(reason)` | signals | |
 | `encoder.path` | property | The finished file; empty on the web |
@@ -88,6 +89,12 @@ Without the page, for a check on a machine with a screen:
 ```bash
 godot --path . --script res://Tools/export_film.gd -- res://Screenplays/ke_giu_cua_ai.txt films 720
 ```
+
+Its window (`Tools/film_window.gd`) names the film, says how far it is and asks
+to be left open; the title says the same for a minimized window, and on Windows
+so does the bar on its taskbar button. Closing it asks first, while the film
+goes on. The window's own drawing never gets into the film, which has a
+viewport of its own.
 
 An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 
@@ -107,6 +114,9 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 
 `Tests/load_order_test.gd`: every weapon has its clips when a film is made with
 `Tools/export_film.gd`, which loads the classes in another order than the app.
+
+`Tests/film_window_test.gd`: the window of `Tools/export_film.gd` names its
+film, and stops it only after asking.
 
 `Tests/film_test.gd`: colours, mix, the sample's sound track, names, fades,
 and short films through this machine's encoder, up to 4K upright and at 60

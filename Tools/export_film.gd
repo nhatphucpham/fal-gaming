@@ -9,7 +9,9 @@ extends SceneTree
 ## without it a stand-in reads those not bought yet.
 ## Exits with 1 when the film was not made. With `job`, a folder, it writes
 ## how far it is to state.json there and stops once a file named "stop" is.
+## The window says what it is (Tools/film_window.gd) and asks before it closes.
 
+const FilmWindow := preload("res://Tools/film_window.gd")
 const STATE_FILE: String = "state.json"
 const STOP_FILE: String = "stop"
 const STUDIO_FLAG: String = "--studio-voices"
@@ -17,10 +19,14 @@ const TELL_ATTEMPTS: int = 20
 
 var _job: String = ""
 var _film: FilmExport
+var _window: FilmWindow
+var _is_cancelled: bool = false
 
 
 func _initialize() -> void:
 	await process_frame
+	# As the app does, for the words in the window.
+	TranslationServer.set_locale("vi")
 	PropPackShelf.load_all()
 	OwnSounds.load_all()
 	var arguments := OS.get_cmdline_user_args()
@@ -32,8 +38,6 @@ func _initialize() -> void:
 		return
 	if arguments.size() > 3:
 		_job = arguments[3]
-		# Out of the person's way; the film goes on without a window to see.
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
 	var screenplay := ScreenplayParser.parse(FileAccess.get_file_as_string(arguments[0]))
 	if not screenplay.is_valid():
 		_fail("\n".join(screenplay.problems))
@@ -41,12 +45,21 @@ func _initialize() -> void:
 	if not FilmExport.is_available():
 		_fail("no screen or no encoder here")
 		return
+	_window = FilmWindow.new(screenplay.title)
+	_window.stopped.connect(_cancel.bind("the person, at the film's window"))
+	root.add_child(_window)
+	if _job != "":
+		# Out of the person's way; the film goes on without a window to see.
+		root.mode = Window.MODE_MINIMIZED
 	var folder := arguments[1]
 	if folder != "":
 		FilmFiles.folder = folder if folder.is_absolute_path() else ProjectSettings.globalize_path("res://").path_join(folder)
 	_tell({"state": "voicing", "percent": 0})
+	_window.show_progress(0.0, _window.tr("STUDIO_LOADING"))
 	var service: VoiceService = root.get_node(^"Voice")
-	var voices := await ScreenplayCasting.gather(screenplay, service, Callable(), buys)
+	var voices := await ScreenplayCasting.gather(screenplay, service, _on_voices_progressed, buys)
+	if _is_cancelled:
+		return
 	var unbought := ScreenplayCasting.list_unbought(screenplay, service)
 	if buys and not unbought.is_empty():
 		var problem := service.get_problem() if service.get_problem() != "" else service.get_studio_problem()
@@ -66,13 +79,27 @@ func _initialize() -> void:
 	_film.start(screenplay, voices, int(arguments[2]))
 
 
+func _on_voices_progressed(done: int, count: int) -> void:
+	_window.show_progress(0.0, _window.tr("STUDIO_VOICING_FORMAT") % [done, count])
+
+
 func _on_progressed(share: float) -> void:
 	if _job != "" and FileAccess.file_exists(_job.path_join(STOP_FILE)):
-		_film.cancel()
-		_tell({"state": "cancelled"})
-		quit()
+		_cancel("cancel_export")
 		return
+	_window.show_progress(share, _film.describe_progress(share))
 	_tell({"state": "filming", "percent": int(share * 100.0)})
+
+
+func _cancel(by_whom: String) -> void:
+	_is_cancelled = true
+	if _film != null:
+		_film.cancel()
+	else:
+		(root.get_node(^"Voice") as VoiceService).cancel_buying()
+	printerr("Film: stopped by %s" % by_whom)
+	_tell({"state": "cancelled", "stopped_by": by_whom})
+	quit(1)
 
 
 func _tell(state: Dictionary) -> void:

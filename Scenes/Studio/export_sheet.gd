@@ -13,8 +13,6 @@ const SHORT_SIDES: Dictionary[int, String] = {2160: "STUDIO_EXPORT_4K", 1440: "S
 ## A browser keeps the whole film in memory, so no larger there, and no
 ## smoother.
 const MAX_WEB_SIDE: int = 1080
-## Before this much is filmed, the time left is anyone's guess.
-const FIRST_GUESS_SHARE: float = 0.04
 
 var film: FilmExport
 var short_side: int = DEFAULT_SHORT_SIDE
@@ -26,7 +24,6 @@ var has_bought: bool = false
 
 var _screenplay: Screenplay
 var _voices: Dictionary[ScreenplayCue, AudioStream] = {}
-var _started_msec: int = 0
 ## The ElevenLabs lines still to be bought, and how much of the month is used.
 var _unbought: Array[VoiceRequest] = []
 var _usage: Dictionary[String, int] = {}
@@ -135,7 +132,6 @@ func start() -> void:
 	if buys_voices and not ScreenplayCasting.list_unbought(_screenplay, service).is_empty():
 		_show_unbought(SettingsSheet.describe_studio_problem(service))
 		return
-	_started_msec = Time.get_ticks_msec()
 	var picture := body.get_child(0) as TextureRect
 	film.start(_screenplay, _voices, short_side, fps)
 	# An encoder that refuses at once has already led to the failure page.
@@ -172,13 +168,7 @@ func _on_voices_progressed(done: int, count: int) -> void:
 
 func _on_progressed(share: float) -> void:
 	_bar.value = share
-	if share >= 1.0:
-		_status.text = tr("STUDIO_EXPORT_FINISHING")
-	elif share < FIRST_GUESS_SHARE:
-		_status.text = tr("STUDIO_EXPORT_FILMING_FORMAT") % int(share * 100.0)
-	else:
-		var gone := (Time.get_ticks_msec() - _started_msec) / 1000.0
-		_status.text = tr("STUDIO_EXPORT_LEFT_FORMAT") % [int(share * 100.0), _as_clock(gone * (1.0 - share) / share)]
+	_status.text = film.describe_progress(share)
 
 
 func _show_finished() -> void:
@@ -243,8 +233,3 @@ func _drop_film() -> void:
 		film.queue_free()
 		remove_child(film)
 		film = null
-
-
-static func _as_clock(seconds: float) -> String:
-	var whole := ceili(seconds)
-	return "%d:%02d" % [whole / 60, whole % 60]

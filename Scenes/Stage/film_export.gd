@@ -24,6 +24,8 @@ const RATES: Array[int] = [FPS, 60]
 const MAX_DRAWN_PIXELS: float = 7680.0 * 4320.0
 ## How often progressed is emitted, in film frames.
 const PROGRESS_FRAMES: int = 6
+## Before this much is filmed, the time left is anyone's guess.
+const FIRST_GUESS_SHARE: float = 0.04
 
 var encoder: FilmEncoder
 var stage: StageView
@@ -34,6 +36,7 @@ var _fps: int = FPS
 var _is_running: bool = false
 var _frame_count: int = 0
 var _sample_count: int = 0
+var _started_msec: int = 0
 var _old_vsync: DisplayServer.VSyncMode
 
 
@@ -63,6 +66,7 @@ func start(screenplay: Screenplay, voices: Dictionary[ScreenplayCue, AudioStream
 	assert(fps in RATES, "Film: the sound has no whole number of samples a picture")
 	_is_running = true
 	_fps = fps
+	_started_msec = Time.get_ticks_msec()
 	_old_vsync = DisplayServer.window_get_vsync_mode()
 	var size := get_film_size(screenplay, short_side)
 	encoder = FilmEncoder.make()
@@ -109,6 +113,17 @@ func is_running() -> bool:
 ## What is being filmed, to show meanwhile.
 func get_picture() -> Texture2D:
 	return _viewport.get_texture() if _viewport != null else null
+
+
+## How far the film is and how long it still takes, in words.
+func describe_progress(share: float) -> String:
+	if share >= 1.0:
+		return tr("STUDIO_EXPORT_FINISHING")
+	if share < FIRST_GUESS_SHARE:
+		return tr("STUDIO_EXPORT_FILMING_FORMAT") % int(share * 100.0)
+	var gone := (Time.get_ticks_msec() - _started_msec) / 1000.0
+	var left := ceili(gone * (1.0 - share) / share)
+	return tr("STUDIO_EXPORT_LEFT_FORMAT") % [int(share * 100.0), "%d:%02d" % [left / 60, left % 60]]
 
 
 # Waits for the encoder; false once the film has failed or was cancelled.

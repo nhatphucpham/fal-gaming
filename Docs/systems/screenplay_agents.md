@@ -191,4 +191,5 @@ linked file. Not run by `Tools/build_and_test`, only by CI or by hand.
   there the kit or the web page and "Nhập JSON" do the work.
 - An MCP call starts Godot, about a second each on a fast computer.
 - Filming needs a screen to draw on: a small minimized window is open
-  meanwhile. When the client closes the server, a film begun goes on to its end.
+  meanwhile; it says what it is, and a person who closes it and confirms stops
+  the film ("stopped_by" in the state). When the client closes the server, a film begun goes on to its end.

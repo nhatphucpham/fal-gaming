@@ -126,6 +126,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films made by an agent or a command: the small grey window now says what it is,
+  with the film's name, how far it is and how long it still takes, also in its title
+  and, on Windows, on its taskbar button. Closing it asks first, "Quay tiếp" or
+  "Dừng, bỏ phim", so a film is no longer lost by mistake.
 - Films: "chết" is no longer the quick fall of a fight, which "ngã" and "gục ngã"
   still are.
 - Films: "hồi ức" (a memory) is drawn anew. Warm, faded colours in which people
