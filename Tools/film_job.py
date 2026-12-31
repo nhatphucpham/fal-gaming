@@ -31,7 +31,9 @@ class FilmJob:
         with open(script, "w", encoding="utf-8", newline="\n") as file:
             file.write(text)
         command = [
-            godot, "--path", project, "--audio-driver", "Dummy", "--resolution", "160x160", "--script", "res://Tools/export_film.gd", "--",
+            godot, "--path", project, "--audio-driver", "Dummy", "--resolution", "160x160",
+            # Off the screen until the script hides it.
+            "--position", "-32000,-32000", "--script", "res://Tools/export_film.gd", "--",
             script, folder, str(short_side), self.home,
         ]
         if studio_voices:

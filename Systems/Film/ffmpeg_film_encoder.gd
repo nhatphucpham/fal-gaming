@@ -8,7 +8,7 @@ const PROGRAM: String = "ffmpeg"
 
 static var _is_found: int = -1
 
-var _target: String = ""
+var _title: String = ""
 var _picture_path: String = ""
 var _sound_path: String = ""
 var _pipe: FileAccess
@@ -24,12 +24,12 @@ static func is_available() -> bool:
 
 
 func start(title: String, size: Vector2i, fps: int) -> void:
-	_target = FilmFiles.make_path(title)
-	if _target == "":
+	_title = title
+	_picture_path = FilmFiles.make_part_path(title)
+	if _picture_path == "":
 		problem = "cannot make %s" % FilmFiles.get_folder()
 		return
-	_picture_path = FilmFiles.get_part_path(_target)
-	_sound_path = _target.get_basename() + ".part.pcm"
+	_sound_path = _picture_path.get_basename() + ".pcm"
 	_sound = FileAccess.open(_sound_path, FileAccess.WRITE)
 	if _sound == null:
 		problem = "cannot write %s" % _sound_path
@@ -86,16 +86,17 @@ func _join() -> void:
 	if made != 0:
 		problem = "%s could not finish the pictures" % PROGRAM
 		return
+	var target := FilmFiles.make_path(_title)
 	var said: Array = []
 	var code := OS.execute(PROGRAM, [
 		"-y", "-loglevel", "error", "-i", _picture_path, "-f", "s16le", "-ar", str(SOUND_RATE), "-ac", "2", "-i", _sound_path,
-		"-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", _target], said, true)
+		"-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", target], said, true)
 	_remove_parts()
 	if code != 0:
-		FilmFiles.remove(_target)
+		FilmFiles.remove(target)
 		problem = "%s could not add the sound: %s" % [PROGRAM, "".join(said).strip_edges()]
 		return
-	path = _target
+	path = target
 
 
 func _close() -> void:

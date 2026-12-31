@@ -130,6 +130,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Changed
 
+- Films made by an agent are made in the background, on Windows without the small
+  grey window. "Xuất phim" in the app shows such a film and how far it is, and can stop it.
+- One film at a time on a computer, also with the app open twice: the second one is told
+  which film is being made and goes on when it is done. Before, two could spoil each
+  other's file.
+- Closing the app or going back while a film is made asks first, "Quay tiếp" or
+  "Dừng, bỏ phim". So does the window of a film made by a command, which now says what it is.
 - Films: "chết" is no longer the quick fall of a fight, which "ngã" and "gục ngã"
   still are.
 - Films: "hồi ức" (a memory) is drawn anew. Warm, faded colours in which people
@@ -190,6 +197,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
   gone only once they are out of the picture. They used to turn back to the others
   for a moment, or run the last stretch backwards, and the camera went along, so that
   they vanished in the middle of it. The same for a walk with "biến mất" at its end.
+- Films: stopping an export never touches another one, however alike their names;
+  a film gets its name when it is done, and none is written over. Closing the app
+  while a done film waits for its name keeps the film.
 
 - Films on Windows: two windows can export the same screenplay at once; the second
   used to stop with "cannot write the file". A film that is done is no longer lost

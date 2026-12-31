@@ -9,7 +9,10 @@ extends SceneTree
 ## without it a stand-in reads those not bought yet.
 ## Exits with 1 when the film was not made. With `job`, a folder, it writes
 ## how far it is to state.json there and stops once a file named "stop" is.
+## The window says what it is (Tools/film_window.gd) and asks before it closes;
+## with `job` there is none on Windows. One film at a time on a computer.
 
+const FilmWindow := preload("res://Tools/film_window.gd")
 const STATE_FILE: String = "state.json"
 const STOP_FILE: String = "stop"
 const STUDIO_FLAG: String = "--studio-voices"
@@ -17,10 +20,14 @@ const TELL_ATTEMPTS: int = 20
 
 var _job: String = ""
 var _film: FilmExport
+var _window: FilmWindow
+var _is_cancelled: bool = false
 
 
 func _initialize() -> void:
 	await process_frame
+	# As the app does, for the words in the window.
+	TranslationServer.set_locale("vi")
 	PropPackShelf.load_all()
 	OwnSounds.load_all()
 	var arguments := OS.get_cmdline_user_args()
@@ -32,8 +39,6 @@ func _initialize() -> void:
 		return
 	if arguments.size() > 3:
 		_job = arguments[3]
-		# Out of the person's way; the film goes on without a window to see.
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
 	var screenplay := ScreenplayParser.parse(FileAccess.get_file_as_string(arguments[0]))
 	if not screenplay.is_valid():
 		_fail("\n".join(screenplay.problems))
@@ -41,19 +46,31 @@ func _initialize() -> void:
 	if not FilmExport.is_available():
 		_fail("no screen or no encoder here")
 		return
+	_film = FilmExport.new()
+	root.add_child(_film)
+	if not _film.take_turn(screenplay.title):
+		var other := FilmTurn.look()
+		_fail("this computer is making another film: \"%s\", %d%% done. One at a time: wait for it, and do not stop it without asking the user." % [other.get("title", ""), int(float(other.get("share", 0.0)) * 100.0)])
+		return
+	_film.stop_asked.connect(_cancel.bind("the person, in the app"))
+	if not _hide():
+		_window = FilmWindow.new(screenplay.title)
+		_window.stopped.connect(_cancel.bind("the person, at the film's window"))
+		root.add_child(_window)
 	var folder := arguments[1]
 	if folder != "":
 		FilmFiles.folder = folder if folder.is_absolute_path() else ProjectSettings.globalize_path("res://").path_join(folder)
 	_tell({"state": "voicing", "percent": 0})
+	_show(0.0, tr("STUDIO_LOADING"))
 	var service: VoiceService = root.get_node(^"Voice")
-	var voices := await ScreenplayCasting.gather(screenplay, service, Callable(), buys)
+	var voices := await ScreenplayCasting.gather(screenplay, service, _on_voices_progressed, buys)
+	if _is_cancelled:
+		return
 	var unbought := ScreenplayCasting.list_unbought(screenplay, service)
 	if buys and not unbought.is_empty():
 		var problem := service.get_problem() if service.get_problem() != "" else service.get_studio_problem()
 		_fail("%d ElevenLabs lines were not read (%s). %s Those read are kept. Do not try again without asking the user." % [unbought.size(), problem, service.get_studio_message()])
 		return
-	_film = FilmExport.new()
-	root.add_child(_film)
 	var started := Time.get_ticks_msec()
 	var silent := screenplay.get_spoken_cues().size() - voices.size()
 	_film.progressed.connect(_on_progressed)
@@ -66,13 +83,42 @@ func _initialize() -> void:
 	_film.start(screenplay, voices, int(arguments[2]))
 
 
+func _on_voices_progressed(done: int, count: int) -> void:
+	_show(0.0, tr("STUDIO_VOICING_FORMAT") % [done, count])
+
+
 func _on_progressed(share: float) -> void:
 	if _job != "" and FileAccess.file_exists(_job.path_join(STOP_FILE)):
-		_film.cancel()
-		_tell({"state": "cancelled"})
-		quit()
+		_cancel("cancel_export")
 		return
+	_show(share, _film.describe_progress(share))
 	_tell({"state": "filming", "percent": int(share * 100.0)})
+
+
+# A job films out of the person's way: without a window on Windows, where the
+# app's own page shows it, and minimized elsewhere. True when none is left.
+func _hide() -> bool:
+	if _job == "":
+		return false
+	# Then nothing is drawn but the film.
+	root.mode = Window.MODE_MINIMIZED
+	return FilmTools.hide_window(DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE))
+
+
+func _show(share: float, words: String) -> void:
+	if _window != null:
+		_window.show_progress(share, words)
+
+
+func _cancel(by_whom: String) -> void:
+	_is_cancelled = true
+	if _film.is_running():
+		_film.cancel()
+	else:
+		(root.get_node(^"Voice") as VoiceService).cancel_buying()
+	printerr("Film: stopped by %s" % by_whom)
+	_tell({"state": "cancelled", "stopped_by": by_whom})
+	quit(1)
 
 
 func _tell(state: Dictionary) -> void:

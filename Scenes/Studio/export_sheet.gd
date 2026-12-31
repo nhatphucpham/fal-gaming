@@ -13,8 +13,8 @@ const SHORT_SIDES: Dictionary[int, String] = {2160: "STUDIO_EXPORT_4K", 1440: "S
 ## A browser keeps the whole film in memory, so no larger there, and no
 ## smoother.
 const MAX_WEB_SIDE: int = 1080
-## Before this much is filmed, the time left is anyone's guess.
-const FIRST_GUESS_SHARE: float = 0.04
+## How often to look whether the other film on this computer is done.
+const LOOK_SEC: float = 2.0
 
 var film: FilmExport
 var short_side: int = DEFAULT_SHORT_SIDE
@@ -26,11 +26,13 @@ var has_bought: bool = false
 
 var _screenplay: Screenplay
 var _voices: Dictionary[ScreenplayCue, AudioStream] = {}
-var _started_msec: int = 0
 ## The ElevenLabs lines still to be bought, and how much of the month is used.
 var _unbought: Array[VoiceRequest] = []
 var _usage: Dictionary[String, int] = {}
 var _is_choosing: bool = false
+var _is_filming: bool = false
+## Put before the person who would lose the film by leaving.
+var _question: Control
 var _status: Label
 var _bar: ProgressBar
 
@@ -46,6 +48,16 @@ func _ready() -> void:
 	if not FilmExport.is_available():
 		_show_words("STUDIO_EXPORT_NONE")
 		return
+	get_window().close_requested.connect(_on_window_closing)
+	var other := _look_for_other()
+	if not other.is_empty():
+		_show_other(other)
+	else:
+		_offer_choices()
+
+
+# The choices, and once it is known how much of ElevenLabs is used.
+func _offer_choices() -> void:
 	_show_choices()
 	var service := _find_service()
 	if not _unbought.is_empty() and service.get_studio_problem() != "no_studio_key":
@@ -55,7 +67,44 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	get_tree().auto_accept_quit = true
 	_stop_buying()
+
+
+## Asks first while a film is being made, which ends with the page.
+func close() -> void:
+	if _is_filming:
+		_ask_to_stop(_leave)
+	else:
+		super.close()
+
+
+func _leave() -> void:
+	super.close()
+
+
+func _on_window_closing() -> void:
+	if _is_filming:
+		StudioKit.bring_up(get_window())
+		_ask_to_stop(get_tree().quit)
+
+
+# The film goes on until the person says so.
+func _ask_to_stop(leave: Callable) -> void:
+	if is_instance_valid(_question):
+		_question.queue_free()
+	_question = _make_question(leave)
+	foot.add_child(_question)
+
+
+# Whether to lose a film, with a button that only puts the question away.
+func _make_question(action: Callable) -> Control:
+	var rows := StudioKit.make_rows()
+	rows.add_child(StudioKit.make_label("FILM_WINDOW_ASK", &"ProblemLabel"))
+	var stay := StudioKit.make_button("FILM_WINDOW_GO_ON", rows.queue_free)
+	stay.theme_type_variation = &"PrimaryButton"
+	rows.add_child(StudioKit.make_row([stay, StudioKit.make_button("FILM_WINDOW_STOP", action)]))
+	return rows
 
 
 # --- The page, step by step ---
@@ -121,9 +170,40 @@ func _choose(side: int, rate: int, buys: bool) -> void:
 	_show_choices()
 
 
+static func _look_for_other() -> Dictionary:
+	return {} if OS.has_feature("web") else FilmTurn.look()
+
+
+# Another window of the app, or an agent, is filming: how far that is, until
+# it is done and the choices for this film can be made.
+func _show_other(other: Dictionary) -> void:
+	_show_words("STUDIO_EXPORT_OTHER")
+	body.add_child(StudioKit.make_label(str(other.get("title", "")), &"TitleLabel", true))
+	var bar := StudioKit.make_bar(StudioTheme.TALLY)
+	body.add_child(bar)
+	var status := StudioKit.make_label("", &"Label", true)
+	body.add_child(status)
+	body.add_child(StudioKit.make_label("STUDIO_EXPORT_OTHER_WAIT"))
+	foot.add_child(StudioKit.make_button("STUDIO_EXPORT_OTHER_STOP", func() -> void:
+		if foot.get_child_count() == 1:
+			foot.add_child(_make_question(FilmTurn.ask_to_stop))))
+	while not other.is_empty():
+		bar.value = float(other.get("share", 0.0))
+		status.text = tr("STUDIO_EXPORT_FILMING_FORMAT") % int(bar.value * 100.0)
+		await get_tree().create_timer(LOOK_SEC).timeout
+		if not is_instance_valid(bar) or not bar.is_inside_tree():
+			return
+		other = _look_for_other()
+	_offer_choices()
+
+
 ## Films with the choices made.
 func start() -> void:
 	_show_filming()
+	if not film.take_turn(_screenplay.title):
+		_drop_film()
+		_show_other(_look_for_other())
+		return
 	var begun := film
 	var service := _find_service()
 	if service != null:
@@ -135,7 +215,6 @@ func start() -> void:
 	if buys_voices and not ScreenplayCasting.list_unbought(_screenplay, service).is_empty():
 		_show_unbought(SettingsSheet.describe_studio_problem(service))
 		return
-	_started_msec = Time.get_ticks_msec()
 	var picture := body.get_child(0) as TextureRect
 	film.start(_screenplay, _voices, short_side, fps)
 	# An encoder that refuses at once has already led to the failure page.
@@ -145,10 +224,12 @@ func start() -> void:
 
 func _show_filming() -> void:
 	_empty_page()
+	_set_filming(true)
 	film = FilmExport.new()
 	film.progressed.connect(_on_progressed)
 	film.finished.connect(_show_finished)
 	film.failed.connect(_show_failed)
+	film.stop_asked.connect(_give_up)
 	add_child(film)
 	var picture := TextureRect.new()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -172,13 +253,7 @@ func _on_voices_progressed(done: int, count: int) -> void:
 
 func _on_progressed(share: float) -> void:
 	_bar.value = share
-	if share >= 1.0:
-		_status.text = tr("STUDIO_EXPORT_FINISHING")
-	elif share < FIRST_GUESS_SHARE:
-		_status.text = tr("STUDIO_EXPORT_FILMING_FORMAT") % int(share * 100.0)
-	else:
-		var gone := (Time.get_ticks_msec() - _started_msec) / 1000.0
-		_status.text = tr("STUDIO_EXPORT_LEFT_FORMAT") % [int(share * 100.0), _as_clock(gone * (1.0 - share) / share)]
+	_status.text = film.describe_progress(share)
 
 
 func _show_finished() -> void:
@@ -232,8 +307,16 @@ func _find_service() -> VoiceService:
 	return get_node_or_null(^"/root/Voice")
 
 
+# While filming, closing the window is a question.
+func _set_filming(is_on: bool) -> void:
+	_is_filming = is_on
+	get_tree().auto_accept_quit = not is_on
+
+
 func _empty_page() -> void:
 	_is_choosing = false
+	_set_filming(false)
+	_question = null
 	StudioKit.empty(body)
 	StudioKit.empty(foot)
 
@@ -243,8 +326,3 @@ func _drop_film() -> void:
 		film.queue_free()
 		remove_child(film)
 		film = null
-
-
-static func _as_clock(seconds: float) -> String:
-	var whole := ceili(seconds)
-	return "%d:%02d" % [whole / 60, whole % 60]

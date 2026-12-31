@@ -22,6 +22,8 @@ func _initialize() -> void:
 		if not await check.call():
 			push_error("Film test failed in %s" % check.get_method())
 			ok = false
+	if WindowsFilmWriter.is_available():
+		_try_old_way()
 	if ok:
 		print("Film test passed")
 	quit(0 if ok else 1)
@@ -162,40 +164,58 @@ func _check_names() -> bool:
 	return _expect(FilmFiles.make_name(" .. ") == FilmFiles.NO_NAME, "a title of dots should get a name") and ok
 
 
-# Two windows filming one screenplay must not write to the same file.
+# Two windows filming one screenplay: each keeps its own film, also when the
+# other is stopped half way.
 func _check_two_at_once() -> bool:
-	var encoders: Array[FilmEncoder] = [FilmEncoder.make(), FilmEncoder.make()]
-	if encoders[0] == null:
+	if FilmEncoder.make() == null:
 		return true
 	FilmFiles.folder = FOLDER
 	var ok := true
+	for is_stopped: bool in [false, true]:
+		var encoders: Array[FilmEncoder] = [FilmEncoder.make(), FilmEncoder.make()]
+		for encoder: FilmEncoder in encoders:
+			encoder.start("Hai lượt", Vector2i(320, 576), FPS)
+			await _add_blank(encoder)
+		if is_stopped:
+			encoders.pop_back().cancel()
+		# A film that got the name meanwhile is not written over.
+		var other := FileAccess.open(FOLDER.path_join("Hai lượt.mp4"), FileAccess.WRITE)
+		other.store_string("other")
+		other.close()
+		for encoder: FilmEncoder in encoders:
+			await _add_blank(encoder)
+		# Both first: on Linux the second ffmpeg holds the first one's pipe open.
+		for encoder: FilmEncoder in encoders:
+			if encoder.problem == "":
+				encoder.finish()
+		for encoder: FilmEncoder in encoders:
+			while encoder.is_busy():
+				await process_frame
+			ok = _expect(encoder.problem == "", "one title filmed twice at once: %s" % encoder.problem) and ok
+			ok = _expect(_has(FileAccess.get_file_as_bytes(encoder.path), "moov"), "'%s' should be whole" % encoder.path) and ok
+		ok = _expect(FileAccess.get_file_as_string(FOLDER.path_join("Hai lượt.mp4")) == "other", "a film should not be written over") and ok
+		var files := DirAccess.get_files_at(FOLDER)
+		ok = _expect(files.size() == encoders.size() + 1, "each film should be there and nothing else: %s" % files) and ok
+		_empty_folder()
+	FilmFiles.folder = ""
+	return ok
+
+
+# A second of nothing.
+func _add_blank(encoder: FilmEncoder) -> void:
 	var picture := Image.create_empty(320, 576, false, Image.FORMAT_RGBA8)
 	var silence := PackedByteArray()
 	silence.resize(FilmEncoder.SOUND_RATE / FPS * 4)
-	for encoder: FilmEncoder in encoders:
-		encoder.start("Hai lượt", picture.get_size(), FPS)
-		# ffmpeg makes its file a moment after it starts.
-		for frame: int in FPS:
-			if encoder.problem == "":
-				encoder.add_frame(FilmTools.to_i420(picture.get_data(), 320, 576))
-				encoder.add_sound(silence)
-		for wait: int in 100:
-			if FileAccess.file_exists(FilmFiles.get_part_path(FOLDER.path_join("Hai lượt.mp4"))):
-				break
-			await create_timer(0.05).timeout
-	# Both first: on Linux the second ffmpeg holds the first one's pipe open.
-	for encoder: FilmEncoder in encoders:
+	for frame: int in FPS:
 		if encoder.problem == "":
-			encoder.finish()
-	for encoder: FilmEncoder in encoders:
-		while encoder.is_busy():
-			await process_frame
-		ok = _expect(encoder.problem == "", "filming one title twice at once: %s" % encoder.problem) and ok
-	ok = _expect(encoders[0].path != encoders[1].path, "both films are %s" % encoders[0].path) and ok
-	for encoder: FilmEncoder in encoders:
-		FilmFiles.remove(encoder.path)
-	FilmFiles.folder = ""
-	return ok
+			encoder.add_frame(FilmTools.to_i420(picture.get_data(), 320, 576))
+			encoder.add_sound(silence)
+	await process_frame
+
+
+func _empty_folder() -> void:
+	for file: String in DirAccess.get_files_at(FOLDER):
+		FilmFiles.remove(FOLDER.path_join(file))
 
 
 # Another program reading the finished film stops Windows from renaming it.
@@ -204,30 +224,26 @@ func _check_held_film() -> bool:
 		return true
 	FilmFiles.folder = FOLDER
 	var ok := true
-	for is_let_go: bool in [true, false]:
+	for case: String in ["let go", "held", "app closed"]:
 		var encoder := WindowsFilmEncoder.new()
 		encoder.start("Bị giữ", Vector2i(320, 576), FPS)
-		var picture := Image.create_empty(320, 576, false, Image.FORMAT_RGBA8)
-		var silence := PackedByteArray()
-		silence.resize(FilmEncoder.SOUND_RATE / FPS * 4)
-		for frame: int in FPS:
-			encoder.add_frame(FilmTools.to_i420(picture.get_data(), 320, 576))
-			encoder.add_sound(silence)
+		await _add_blank(encoder)
 		encoder.finish()
-		var reader := FileAccess.open(FilmFiles.get_part_path(FOLDER.path_join("Bị giữ.mp4")), FileAccess.READ)
-		ok = _expect(reader != null and encoder.is_busy(), "a held film should wait for its name: %s" % encoder.problem) and ok
-		if is_let_go:
+		var reader := FileAccess.open(encoder._part, FileAccess.READ)
+		ok = _expect(reader != null and encoder.is_busy(), "%s: a held film should wait for its name: %s" % [case, encoder.problem]) and ok
+		if case == "let go":
 			reader.close()
+		elif case == "app closed":
+			encoder.cancel()
 		while encoder.is_busy():
 			await process_frame
 		if reader != null:
 			reader.close()
-		ok = _expect(encoder.problem == "" and encoder.path.get_file() == "Bị giữ.mp4", "a held film ends as '%s' %s" % [encoder.path, encoder.problem]) and ok
-		ok = _expect(_has(FileAccess.get_file_as_bytes(encoder.path), "moov"), "a held film should be whole") and ok
+		var is_named := encoder.path.get_file() == "Bị giữ.mp4"
+		ok = _expect(encoder.problem == "" and is_named == (case != "app closed"), "%s: the film ends as '%s' %s" % [case, encoder.path, encoder.problem]) and ok
 		encoder.cancel()
-		ok = _expect(FileAccess.file_exists(encoder.path), "a finished film should stay") and ok
-		for file: String in DirAccess.get_files_at(FOLDER):
-			FilmFiles.remove(FOLDER.path_join(file))
+		ok = _expect(_has(FileAccess.get_file_as_bytes(encoder.path), "moov"), "%s: the film should stay, whole" % case) and ok
+		_empty_folder()
 	FilmFiles.folder = ""
 	return ok
 
@@ -315,3 +331,24 @@ func _expect(condition: bool, message: String) -> bool:
 	if not condition:
 		push_error(message)
 	return condition
+
+
+func _try_old_way() -> void:
+	var folder := ProjectSettings.globalize_path("user://old_way")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var part := folder.path_join("a (2).part.mp4")
+	var first := WindowsFilmWriter.new()
+	print("OLD first open: '%s'" % first.open(part, 320, 576, 30, 48000, 1000000, 90))
+	var second := WindowsFilmWriter.new()
+	print("OLD second open: '%s'" % second.open(part, 320, 576, 30, 48000, 1000000, 90))
+	second = null
+	var blank := Image.create_empty(320, 576, false, Image.FORMAT_RGBA8)
+	var silence := PackedByteArray()
+	silence.resize(6400)
+	for frame: int in 60:
+		if frame == 30:
+			print("OLD remove while written: %s, exists after: %s" % [error_string(DirAccess.remove_absolute(part)), FileAccess.file_exists(part)])
+		first.add_frame(FilmTools.to_i420(blank.get_data(), 320, 576))
+		first.add_sound(silence)
+	print("OLD close: '%s', exists: %s" % [first.close(), FileAccess.file_exists(part)])
+	print("OLD rename: %s" % error_string(DirAccess.rename_absolute(part, folder.path_join("a (2).mp4"))))
