@@ -148,7 +148,7 @@ STUDIO_STEP_SOUND,Âm thanh,Sound
 STUDIO_STEP_MUSIC,Nhạc nền,Music
 STUDIO_STEP_AMBIENCE,Âm thanh nền,Background sound
 STUDIO_SOUNDS,"Thêm nhạc, âm thanh","Add music, sounds"
-STUDIO_SOUNDS_ABOUT,"Thả tệp MP3, OGG hoặc WAV vào cửa sổ này hoặc chọn tệp. Tên ở đây là tên dùng trong kịch bản, ví dụ ""Nhạc: tên bài"". Nhạc nền và âm thanh nền tự lặp lại tới khi tắt hoặc đổi.","Drop MP3, OGG or WAV files onto this window or choose them. A script calls each by the name it has here. Music and background sounds repeat until they are stopped or changed."
+STUDIO_SOUNDS_ABOUT,"Thả tệp MP3, OGG, WAV hoặc tệp zip vào cửa sổ này hoặc chọn tệp. Tên ở đây là tên dùng trong kịch bản, ví dụ ""Nhạc: tên bài"". Nhạc nền và âm thanh nền tự lặp lại tới khi tắt hoặc đổi.","Drop MP3, OGG, WAV or zip files onto this window or choose them. A script calls each by the name it has here. Music and background sounds repeat until they are stopped or changed."
 STUDIO_SOUNDS_FILE,Chọn tệp âm thanh,Choose sound files
 STUDIO_SOUNDS_ADD,Thêm vào kho,Add to the library
 STUDIO_SOUNDS_OWN,"Nhạc, âm thanh bạn thêm","Your music, sounds"
@@ -310,8 +310,16 @@ STUDIO_ADD_LINE,Thêm lời thoại,Add a line to say
 STUDIO_REMOVE_FROM_SCENE,Bỏ khỏi cảnh này,Remove from this scene
 STUDIO_SPLIT,Cắt đôi tại đầu đọc,Split at the playhead
 STUDIO_PACKS,Thêm đồ vật,Add a prop
-STUDIO_PACKS_ABOUT,"Thả tệp .falasset vào cửa sổ này hoặc chọn tệp. Xem xong rồi mới chốt, không cần cài lại app.","Drop a .falasset file onto this window or choose one. You look at it before it is kept."
-STUDIO_PACKS_FILE,Chọn tệp đồ vật,Choose a prop file
+STUDIO_PACKS_ABOUT,"Thả tệp .falasset hoặc tệp zip vào cửa sổ này, bao nhiêu tệp một lúc cũng được. Xem xong rồi mới chốt, không cần cài lại app.","Drop any number of .falasset or zip files onto this window. You look at them before they are kept."
+STUDIO_PACKS_FILE,"Chọn tệp (nhiều tệp, zip)","Choose files (several, zip)"
+STUDIO_BATCH,Thêm nhiều đồ vật,Add several props
+STUDIO_BATCH_ABOUT,"Bấm ""Xem"" để xem mọi góc và người cầm. Món nào chưa muốn thì bỏ ra, rồi chốt cả loạt.","""Look"" shows every side and people who hold it. Leave out what you do not want, then keep the rest at once."
+STUDIO_BATCH_LOOK,Xem,Look
+STUDIO_BATCH_NEW,Món mới,New
+STUDIO_BATCH_REPLACES,Thay món cũ cùng mã,Replaces the one before
+STUDIO_BATCH_READING_FORMAT,"Đang đọc, còn %d tệp...","Reading, %d files left..."
+STUDIO_BATCH_KEEP_FORMAT,Chốt cả %d món,Keep all %d
+STUDIO_BATCH_KEPT_FORMAT,"Đã thêm %d đồ vật vào kho, dùng được trong mọi phim.",%d props are in the store for every film.
 STUDIO_PACKS_COPY_PROBLEMS,Chép danh sách lỗi,Copy the problems
 STUDIO_PACKS_REMOVE,Gỡ khỏi app,Take out of the app
 STUDIO_PACK,Xem đồ vật,Look at a prop

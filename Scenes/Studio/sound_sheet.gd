@@ -10,6 +10,7 @@ extends StudioSheet
 
 ## There is another sound, or one less.
 signal changed()
+signal files_brought(paths: PackedStringArray)
 
 const KIND_NAMES: Dictionary[StringName, String] = {
 	OwnSounds.MUSIC: "STUDIO_STEP_MUSIC", OwnSounds.AMBIENCE: "STUDIO_STEP_AMBIENCE", OwnSounds.SOUND: "STUDIO_STEP_SOUND",
@@ -38,7 +39,9 @@ var _heard: String = ""
 func _init(paths: PackedStringArray = []) -> void:
 	super("STUDIO_SOUNDS")
 	body.add_child(StudioKit.make_label("STUDIO_SOUNDS_ABOUT"))
-	body.add_child(StudioKit.make_icon_text_button(&"import", "STUDIO_SOUNDS_FILE", func() -> void: TextFiles.open_paths(self, take, ["*.mp3,*.ogg,*.wav;MP3, OGG, WAV"])))
+	body.add_child(StudioKit.make_icon_text_button(&"import", "STUDIO_SOUNDS_FILE", func() -> void: TextFiles.open_paths(self, files_brought.emit, [AssetFiles.PATTERN])))
+	for problem: String in OwnSounds.left_out:
+		body.add_child(StudioKit.make_label(problem, &"ProblemLabel", true))
 	body.add_child(_new_rows)
 	body.add_child(_kept_rows)
 	_add.theme_type_variation = &"PrimaryButton"

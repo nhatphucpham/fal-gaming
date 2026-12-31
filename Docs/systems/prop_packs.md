@@ -14,9 +14,11 @@ it on one page and keeps it or says what should change.
   tells what is wrong with it, in Vietnamese. `PropPackShelf`: those kept in
   `user://props`, put into `PropCatalog`, `SideHold` and the script's words when
   the app starts.
-- `PackDesk`: dropped and chosen files, one after the other. `PackSheet`: the
-  page to look at one, of `PackCell`s. `PackListSheet`: those kept, and the way
-  to bring another; "Thêm đồ vật" on the library's tab "Đồ vật" opens it.
+- `AssetFiles`: sorts what is dropped or chosen into props and sounds, out of
+  zip files too. `StudioScreen.take_files()` hands them on.
+- `PackDesk`: where the props come in. `PackSheet`: the page to look at one, of
+  `PackCell`s. `PackBatchSheet`: the page for several. `PackListSheet`: those
+  kept, and the way to bring others; "Thêm đồ vật" on the library's tab "Đồ vật" opens it.
 - Depends on: [Props](props.md), [Side rig](side_rig.md), [Studio](studio.md).
 
 ## Behaviour
@@ -26,6 +28,19 @@ it on one page and keeps it or says what should change.
 - While it is looked at, the store has it but scripts do not know its name.
 - Kept again under the same id, it replaces the one before, whose file stays
   as `<name>.old`; so does the file of one that is taken out.
+- One file alone opens `PackSheet`; several, or a zip file with several, open
+  `PackBatchSheet`: a picture of each, new or in the place of which, and what is
+  wrong. "Chốt cả N món" keeps all that can be; the others stay with the reason.
+  It reads one file each frame. It does not try the hands; "Xem" does.
+- In a zip file, props and sounds are found in every folder; other files are left
+  alone. Its limits are 1000 files and 1 GB unpacked, its sounds wait in
+  `user://unpacked` until the page for sounds closes. A zip file within a zip file
+  is not opened.
+- **After an update of the app** all of them are still there: the installer
+  never touches `user://`. If the new version has a prop of its own under the
+  same id or name, the user's goes before it (`_covered` holds the app's own until
+  the user's is taken out). A file the new version cannot use stays on the
+  disk, and `PackListSheet` says why (`PropPackShelf.left_out`).
 - `PackSheet` marks in red whose hands do not reach the grips.
 - `Tools/export_film.gd` and `Tools/agent_bridge.gd` load the kept ones too.
 - Files are data: nothing in them is run, and sizes and counts have limits.
@@ -80,11 +95,14 @@ with `kind` (`flat`, `cup`, `fist`, `pinch`, `hook`), `at`, `fingers`, `palm`,
 | `PropPackShelf.load_all()` | static method | At the start of the app |
 | `PropPackShelf.show(pack)`, `let_go()` | static methods | For a look only |
 | `PropPackShelf.keep(pack)`, `remove(id)` | static methods | False when the disk refuses |
+| `PropPackShelf.left_out` | static property | Files kept but not usable, and why |
+| `AssetFiles.gather(paths)` | static method | `props`, `sounds`, `problems` |
 | `SideFrame.get_hold_miss()` | method | How far hands are from their grips |
 
 ## Tests
 
-`Tests/prop_pack_test.gd`.
+`Tests/prop_pack_test.gd`; `Tools/Installer/test_installer.ps1` checks on Windows
+that the user's files outlive an update.
 
 ## Known limits
 

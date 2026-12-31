@@ -9,6 +9,13 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Added
 
+- Many props and sounds at once: drop any number of `.falasset`, MP3, OGG and WAV
+  files on the window, or a zip file with them, or choose them together. Several
+  props come to one page with a picture of each, and "Chốt cả" takes them all in;
+  those that cannot be say why.
+- What you took in stays after an update of the app, also when the new version has
+  a prop or sound of the same name: yours is used. One that the new version cannot
+  read is named on the page "Thêm đồ vật" or "Thêm nhạc, âm thanh".
 - Films: thin smoke, "Hiệu ứng: khói mỏng ở Lan" (also "làn khói", "khói ngải",
   "khói hương"): a few pale threads that rise from what Lan holds, such as a bunch of
   moxa, and hide nobody. "Khói" stays the thick cloud it was.

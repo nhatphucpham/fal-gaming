@@ -84,7 +84,10 @@ names into the vocabulary, so the parser, the forms, the library and the MCP
 tools know them; it has to run before a script is read, as `Scenes/main.gd`
 and the tools do. A name with punctuation, one that is taken, or one the
 grammar would read as something else ("mưa 5 giây") is refused. A script
-taken to another computer needs the file there too.
+taken to another computer needs the file there too. Files may come in a zip file
+(`AssetFiles`, see [Props from files](prop_packs.md)). After an update of the
+app, a name the user gave goes before one the new version brings; a file it cannot
+use stays on the disk, and `SoundSheet` says why (`OwnSounds.left_out`).
 
 ## Behaviour
 

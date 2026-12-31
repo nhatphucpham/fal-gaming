@@ -1,13 +1,13 @@
 class_name PackListSheet
 extends StudioSheet
 ## The props taken in from files, to look at or to take out again, and the
-## way to bring another. Says what is wrong with a file that cannot be read.
+## way to bring others. Says what is wrong with files that cannot be used.
 ## [codeblock]
 ## var sheet := PackListSheet.new(problems)
-## sheet.file_brought.connect(take)
+## sheet.files_brought.connect(take_files)
 ## [/codeblock]
 
-signal file_brought(text: String)
+signal files_brought(paths: PackedStringArray)
 signal look_requested(pack: PropPack)
 signal removed(pack: PropPack)
 
@@ -19,7 +19,8 @@ var _packs := StudioKit.make_rows()
 func _init(problems: Array[String] = []) -> void:
 	super("STUDIO_PACKS")
 	body.add_child(StudioKit.make_label("STUDIO_PACKS_ABOUT"))
-	body.add_child(StudioKit.make_icon_text_button(&"import", "STUDIO_PACKS_FILE", func() -> void: TextFiles.open(self, _bring, ["*.%s;Đồ vật" % PropPackShelf.EXTENSION])))
+	body.add_child(StudioKit.make_icon_text_button(&"import", "STUDIO_PACKS_FILE", func() -> void: TextFiles.open_paths(self, _bring, [AssetFiles.PATTERN])))
+	problems = problems + PropPackShelf.left_out
 	for problem: String in problems.slice(0, MAX_PROBLEMS):
 		body.add_child(StudioKit.make_label(problem, &"ProblemLabel", true))
 	if problems.size() > 0:
@@ -43,8 +44,8 @@ func _remove(pack: PropPack) -> void:
 	_list()
 
 
-func _bring(text: String) -> void:
-	_leave_with(file_brought, text)
+func _bring(paths: PackedStringArray) -> void:
+	_leave_with(files_brought, paths)
 
 
 func _leave_with(request: Signal, value: Variant) -> void:

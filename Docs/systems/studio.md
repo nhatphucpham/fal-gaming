@@ -47,7 +47,7 @@ plays, writes and hands out films. It performs nothing itself (see
 - `FilmOutline` names and times the scenes of a planned `StageTimeline`.
 - Pages over the desk are `StudioSheet`s: `HomePage` (new films, the ones on
   this device, which can be deleted there), `ScreenplayBuilder` and its forms,
-  `PackSheet` and `PackListSheet` (see [Props from files](prop_packs.md)),
+  `PackSheet`, `PackBatchSheet` and `PackListSheet` (see [Props from files](prop_packs.md)),
   `SoundSheet` (the user's music and sounds, see [Audio](audio.md)), which opens
   from "Thêm nhạc, âm thanh" above the sounds or when sound files are dropped
   on the window.
