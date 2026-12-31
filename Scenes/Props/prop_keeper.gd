@@ -14,6 +14,8 @@ const OPEN: StringName = &"way.open"
 const SHUT: StringName = &"way.shut"
 ## From hand to hand, or down on the ground.
 const GLIDE_SEC: float = 0.35
+## How far from where it stood a thing falls that is swept off, in stage units.
+const FALLS_AHEAD: float = 16.0
 
 ## Behind the characters, and over them for what is just changing hands.
 var behind := Node2D.new()
@@ -77,6 +79,123 @@ func show_cue(cue: ScreenplayCue, target: StageActor, origin_x: float, is_there:
 	piece.x = goal_x
 	piece.height = spot.y
 	_pieces.append(piece)
+	_lay_in_order(piece)
+	piece.queue_redraw()
+
+
+## Whoever is about to do `deed` with a thing they do not have yet, though the
+## script says so, has had it all along.
+func prepare(cue: ScreenplayCue, deed: StageDeeds.Deed, actor: StageActor) -> void:
+	if deed.from != StageDeeds.From.ACTOR:
+		return
+	var held := _find_held(actor)
+	var id := cue.prop_id
+	if id == &"" and held == null:
+		id = deed.usual_prop_id
+	if id == &"" or (held != null and held.id == id):
+		return
+	var piece := PropPiece.new(id, ScreenplayActor.NO_COLOR)
+	if id == StageDeeds.PAPER:
+		piece.is_open = cue.id == &"act.fold"
+		piece.finish_opening()
+	_hand_to(piece, actor)
+
+
+## The moment of `deed`: the thing changes hands, falls, opens or shuts.
+func do(cue: ScreenplayCue, deed: StageDeeds.Deed, actor: StageActor, target: StageActor) -> void:
+	var piece := _find_for(cue, deed, actor, target)
+	if piece == null and deed.to == StageDeeds.To.ACTOR:
+		var id := cue.prop_id if cue.prop_id != &"" else deed.usual_prop_id
+		if id != &"":
+			piece = PropPiece.new(id, ScreenplayActor.NO_COLOR)
+			piece.is_open = id == StageDeeds.PAPER and cue.id == &"act.tear_out"
+			piece.finish_opening()
+	if piece == null:
+		return
+	match deed.to:
+		StageDeeds.To.NOBODY:
+			if cue.id != &"act.tear" or cue.prop_id != &"" or StageDeeds.TORN.has(piece.id):
+				_let_go(piece)
+				_drop(piece)
+		StageDeeds.To.ACTOR:
+			_hand_to(piece, actor)
+		StageDeeds.To.TARGET when target != null and target != actor:
+			_hand_to(piece, target)
+		StageDeeds.To.GROUND:
+			_lay_down(piece, piece.get_spot().x, GLIDE_SEC / 2.0)
+		StageDeeds.To.FLOOR:
+			_lay_down(piece, piece.x + actor.facing * FALLS_AHEAD, GLIDE_SEC)
+			piece.is_open = true
+		StageDeeds.To.OPEN, StageDeeds.To.SHUT:
+			piece.is_open = deed.to == StageDeeds.To.OPEN
+
+
+# The one `cue` names, or the one it can only mean.
+func _find_for(cue: ScreenplayCue, deed: StageDeeds.Deed, actor: StageActor, target: StageActor) -> PropPiece:
+	const AT_HAND: float = 46.0
+	if deed.from == StageDeeds.From.ACTOR or deed.from == StageDeeds.From.TARGET:
+		var held := _find_held(actor if deed.from == StageDeeds.From.ACTOR else target)
+		if held != null and cue.prop_id in [&"", held.id]:
+			return held
+	var nearest: PropPiece
+	for piece: PropPiece in _pieces:
+		var away := absf(piece.x - actor.position.x)
+		var fits := piece.id == cue.prop_id
+		if cue.prop_id == &"":
+			fits = away < AT_HAND and _is_meant(piece, deed.from)
+		if deed.from == StageDeeds.From.NOWHERE:
+			fits = fits and piece.holder == actor
+		elif deed.from != StageDeeds.From.TARGET:
+			fits = fits and piece.holder == null
+		if fits and (nearest == null or away < absf(nearest.x - actor.position.x)):
+			nearest = piece
+	return nearest
+
+
+static func _is_meant(piece: PropPiece, from: StageDeeds.From) -> bool:
+	match from:
+		StageDeeds.From.GROUND:
+			return piece.row.hold_id != &"" and not piece.row.is_set
+		StageDeeds.From.TOP:
+			return piece.height > 0.0
+		StageDeeds.From.LEAF:
+			return piece.row.open_seconds > 0.0
+	return false
+
+
+# In somebody's hands, not on their back.
+func _find_held(actor: StageActor) -> PropPiece:
+	for piece: PropPiece in _pieces:
+		if piece.holder == actor and actor != null and not piece.carried.is_on_back():
+			return piece
+	return null
+
+
+# From one hand to the other, or new into the hands.
+func _hand_to(piece: PropPiece, actor: StageActor) -> void:
+	const PASS_SEC: float = 0.18
+	if _pieces.has(piece):
+		_pieces.erase(piece)
+		piece.glide(piece.get_spot(), PASS_SEC)
+	_let_go(piece)
+	_empty_hands(actor)
+	piece.holder = actor
+	piece.carried = SideCarried.new(piece.id, &"", piece.look.color)
+	piece.carried.look.opening = piece.look.opening
+	piece.carried.is_coming = piece.is_gliding()
+	actor.puppet.carry(piece.carried)
+	piece.x = actor.position.x
+	piece.height = 0.0
+	_pieces.append(piece)
+	_lay_in_order(piece)
+	piece.queue_redraw()
+
+
+func _lay_down(piece: PropPiece, x: float, seconds: float) -> void:
+	piece.glide(piece.get_spot(), seconds)
+	_let_go(piece)
+	piece.x = x
+	piece.height = 0.0
 	_lay_in_order(piece)
 	piece.queue_redraw()
 

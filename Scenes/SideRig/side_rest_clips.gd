@@ -115,7 +115,7 @@ static func lay_beside(clip_id: StringName, held: Dictionary) -> Dictionary:
 
 ## Both hands are busy, whatever weapon it has: that is put aside.
 static func needs_hands(clip_id: StringName) -> bool:
-	return _BUSY_ELSEWHERE.has(clip_id) or (clips.has(clip_id) and clip_id != &"clip.kneel_both")
+	return _BUSY_ELSEWHERE.has(clip_id) or (clips.has(clip_id) and clip_id != &"clip.kneel_both") or SideDeedClips.clips.has(clip_id) or SideOrdealClips.clips.has(clip_id)
 
 
 static func _lay_table() -> Array:

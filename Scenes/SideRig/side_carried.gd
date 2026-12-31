@@ -82,7 +82,9 @@ func is_behind(s: SideSubject) -> bool:
 func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float) -> void:
 	var v := shown.v
 	var has_weapon := v[SidePose.SHEATHED] <= 0.0 or (v[SidePose.HOLD] > 0.0 and v[SidePose.LOOSE] <= 0.0)
-	var is_telling := is_gesturing and not HOLD_ON.has(clip_id) and (not LET_GO.has(clip_id) or clip_id in [&"clip.faint", &"clip.die"])
+	# Its own hand moves it, wherever that goes.
+	var is_led := not has_weapon and (SideDeedClips.WITH_IT.has(clip_id) or SideOrdealClips.WITH_IT.has(clip_id))
+	var is_telling := is_gesturing and not is_led and not HOLD_ON.has(clip_id) and (not LET_GO.has(clip_id) or clip_id in [&"clip.faint", &"clip.die"])
 	var is_loose := _is_solved() and LET_GO.has(clip_id) and _is_down(v, clip_id)
 	_fallen = move_toward(_fallen, float(is_loose), delta * (FALL_PER_SEC if is_loose else FREE_PER_SEC))
 	# A book or a bowl of rice takes the other hand as well.
@@ -99,7 +101,7 @@ func lay(shown: SidePose, clip_id: StringName, is_gesturing: bool, delta: float)
 	_beat = _beat + delta if _use >= 1.0 else 0.0
 	for arm: int in 2:
 		var is_needed := not is_on_back() and (arm == side or ((hold_id == PropCatalog.HUG or _is_solved()) and not is_spare))
-		if is_loose or (is_full and hold_id != PropCatalog.HUG) or (LET_GO.has(clip_id) and not _is_solved()):
+		if is_loose or (is_led and hold_id != PropCatalog.HUG) or (is_full and hold_id != PropCatalog.HUG) or (LET_GO.has(clip_id) and not _is_solved()):
 			is_needed = false
 		elif is_telling:
 			is_needed = is_needed and arm == SideRig.FAR and (is_spare or _stays_with_far_hand()) and (not has_weapon or v[SidePose.TWO] < 0.5)
@@ -276,4 +278,6 @@ static func _is_from_above(s: SideSubject) -> bool:
 
 
 func _is_shown(s: SideSubject) -> bool:
+	if int(s.v[SidePose.PROP]) == SideProps.Held.ROPE:
+		return not is_coming # The hand on the rope has it as well.
 	return not is_coming and not (hold_id == PropCatalog.HAND and SideProps.is_held(s) and not (_is_spare and _is_solved() and not SideProps.takes_both(int(s.v[SidePose.PROP]))))

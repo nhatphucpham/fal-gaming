@@ -11,7 +11,7 @@ extends RefCounted
 ## painter.paint(motion.frame, motion.strands.points)
 ## [/codeblock]
 
-enum Gait { NONE, WALK, RUN, SKIP, SNEAK }
+enum Gait { NONE, WALK, RUN, SKIP, SNEAK, LIMP, CRAWL, CARRY }
 ## Gestures can be made on one knee, on a bench, at a table, on both knees,
 ## astride a statue or lying down; see SideGestures.
 enum Posture { STANDING, KNEELING, SEATED, AT_TABLE, ON_KNEES, PERCHED, LYING }
@@ -112,6 +112,10 @@ var carried: SideCarried
 var seat: SideSeat
 ## On its way up, over or down something, or on top of it.
 var climb: SideClimb
+## Where its hands meet somebody else's, ahead and up from its feet.
+var meeting := SideDeedClips.MET
+## How much of a bandage its shin has by now, 0..1: it is not taken off.
+var bandaged: float = 0.0
 ## Where it is looked at from, in degrees: 0 from its side, 90 from before
 ## it, -90 from behind.
 var view_aim: float = 0.0:
@@ -194,6 +198,8 @@ func play(id: StringName, keeps_facing: bool = true, posture: Posture = Posture.
 	assert(SideClips.has_clip(own_id), "SideRig: there is no clip %s" % own_id)
 	var keys := SidePainClips.start_low(own_id, clip_id, SideClips.get_keys(own_id, is_drawn))
 	keys = SideFrailClips.start_low(own_id, clip_id, keys)
+	if SideDeedClips.JOINED.has(own_id):
+		keys = SideDeedClips.meet(keys, meeting)
 	if stays_in_hand:
 		keys = SideClips.keep_in_hand(own_id, keys)
 	elif first != null and id == weapon.get_clip(&"act.block", body) and first.v[SidePose.Y] < ON_GROUND:
@@ -329,6 +335,8 @@ func _tick(moved: float, count: int = 1) -> void:
 		# What it holds on to does not turn with it.
 		shown.v[SidePose.AIM] = 0.0
 		shown.v[SidePose.YAW] = 0.0
+	bandaged = maxf(bandaged, shown.v[SidePose.WRAP])
+	shown.v[SidePose.WRAP] = bandaged
 	_folded = move_toward(_folded, float(_is_folding(shown)), delta / LOWER_FADE_SEC)
 	_turn_in_view(shown)
 	_going = move_toward(_going, float(gait != Gait.NONE), delta / GAIT_FADE_SEC)
@@ -511,6 +519,15 @@ func _next_gait_pose(moved: float, delta: float) -> SidePose:
 			weapon.carry_guarded(pose, body, _phase)
 		else:
 			weapon.carry(pose, body, _phase, false, 0.0 if gait == Gait.WALK else 1.0)
+	elif gait == Gait.CARRY:
+		_phase += absf(moved) / (get_stride() * _get_seen_stride())
+		pose = _manner.make_carry(_phase)
+		weapon.mark(pose)
+	elif gait == Gait.LIMP or gait == Gait.CRAWL:
+		_phase += absf(moved) / (get_stride() * _get_seen_stride())
+		pose = _manner.make_limp(_phase) if gait == Gait.LIMP else _manner.make_crawl(_phase)
+		weapon.mark(pose)
+		weapon.carry(pose, body, _phase, false, 1.0)
 	elif gait == Gait.SKIP:
 		_phase += absf(moved) / (get_stride() * _get_seen_stride())
 		pose = _manner.make_skip(_phase)
@@ -525,7 +542,7 @@ func _next_gait_pose(moved: float, delta: float) -> SidePose:
 		pose = _manner.make_run(_phase, _effort, low)
 		weapon.mark(pose)
 		weapon.carry(pose, body, _phase, true, low)
-	pose.v[SidePose.SWING] = 0.0 if _is_guarded or gait == Gait.SNEAK else 1.0
+	pose.v[SidePose.SWING] = 0.0 if _is_guarded or gait in [Gait.SNEAK, Gait.LIMP, Gait.CRAWL, Gait.CARRY] else 1.0
 	if _gait_time < GAIT_FADE_SEC:
 		pose = _gait_from.blended(pose, smoothstep(0.0, GAIT_FADE_SEC, _gait_time))
 	return pose
@@ -557,6 +574,12 @@ func get_stride() -> float:
 	match gait:
 		Gait.WALK:
 			return _manner.walk_stride * body.leg_scale * (weapon.guarded_step if _is_guarded else 1.0)
+		Gait.LIMP:
+			return _manner.walk_stride * SideGait.LIMP_SHARE * body.leg_scale
+		Gait.CARRY:
+			return _manner.walk_stride * SideGait.CARRY_SHARE * body.leg_scale
+		Gait.CRAWL:
+			return SideGait.CRAWL_STRIDE * body.leg_scale
 		Gait.SNEAK:
 			return _manner.walk_stride * SideGait.SNEAK_SHARE * body.leg_scale
 		Gait.SKIP:

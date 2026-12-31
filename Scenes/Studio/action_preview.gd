@@ -23,11 +23,11 @@ const LEAD_SEC: float = 0.4
 ## Long enough to see how a posture or a loop goes on.
 const HOLD_SEC: float = 1.4
 ## What must have happened before some actions.
-const BEFORE: Dictionary[StringName, StringName] = {&"act.rise": &"act.fall", &"act.thaw": &"act.petrify"}
+const BEFORE: Dictionary[StringName, StringName] = {&"act.rise": &"act.fall", &"act.thaw": &"act.petrify", &"act.set_down": &"act.carrying"}
 const TURNS: Dictionary[View, StringName] = {View.FRONT: &"act.face_us", View.BACK: &"act.turn_back"}
 ## Not strikes, but nothing to see without an opponent.
-const DUELS: Array[StringName] = [&"act.skill", &"act.block", &"act.sword_wave", &"act.palm", &"act.chant"]
-const COMING: Array[StringName] = [&"act.appear", &"act.climb_out"]
+const DUELS: Array[StringName] = [&"act.skill", &"act.block", &"act.sword_wave", &"act.palm", &"act.chant", &"act.give", &"act.take", &"act.hold_hands", &"act.carry_back", &"act.carrying", &"act.set_down"]
+const COMING: Array[StringName] = [&"act.appear", &"act.climb_out", &"act.rope_down"]
 
 
 class Group:

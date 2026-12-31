@@ -67,6 +67,12 @@ Lời dẫn: Không ai nhớ trận ấy.
 | `<tên> <hành động> (<cảm xúc>)` | The face that goes with an action: `Lan ngồi xuống (buồn)`, `Lan chém Hùng (căm hận)` |
 | `<tên> leo lên tượng`, `leo qua tường`, `chui xuống hầm`, `chui lên` | Climbs the nearest prop that can be climbed so; a prop (`leo lên dê đá`) or a place (`leo qua tường chỗ 60`) names another. Without one it stands there from the scene's beginning. `leo xuống` gets down from a statue |
 | `<tên> lên ngựa <tên ngựa>`, `xuống ngựa` | Gets on a horse of the cast (without a name the first that is free, or one nobody has spoken of) and rides it until `xuống ngựa` or the next scene. A horse with a rider does nothing by itself |
+| `<tên> đưa <món đồ> cho <tên>`, `giật lấy`, `nhặt lên`, `đặt xuống`, `cất vào áo`, `rút từ trong áo`, `gạt đổ`, `cạy`, `đóng cửa` | Does it to the thing named, `Lan nhặt lên quyển sách`, or without a name to what is in the hands or nearest. Walks up to a thing that stands elsewhere |
+| `<tên> xé một tờ`, `gấp nhỏ`, `xé giấy` | Tears a leaf out, folds it to a note, or tears it to pieces. Without paper in the hands there is some |
+| `<tên> nắm tay <tên>` | They stand hand in hand until one of them does something else |
+| `<tên> cõng <tên>`, `đang cõng`, `thả xuống` | Takes somebody on the back and walks and talks with them there; `đang cõng` begins a scene so |
+| `<tên> tụt dây`, `bám dây`, `cứa dây`, `bám đá leo`, `ôm chặt`, `được nâng lên lưng` | High up: the rope comes along, a rock or a beast's neck is a prop |
+| `<tên> bị kéo lê`, `bị rễ quấn chân lôi đi`, with `chỗ <số>` | Dragged by the leg to that place |
 | `<tên> quay sang trái`, `quay sang phải` | Looks to that side of the picture, also `xoay trái`, and goes on with what they do. They stay so, whoever speaks, until they go somewhere or turn to somebody. `quay ra trước`, `quay lưng` and `quay lại` turn them to us, away and to the side again |
 | `<tên> đứng sẵn bên trái` | There since the scene began, without coming in |
 | `chỗ -30` | After "đứng sẵn", "vào", "đi tới" and the like, and after a blow or "bị đánh văng" (where they strike from, where they land): an exact place, -110 (left) to 110 (right), 0 the middle. A figure is about 60 tall. The studio writes it when a character is dragged |

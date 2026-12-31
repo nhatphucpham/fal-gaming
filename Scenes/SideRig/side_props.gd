@@ -10,7 +10,7 @@ extends RefCounted
 
 ## What a hand holds; a bun has one bite less for every step above BUN, up
 ## to three (LAST_BITE).
-enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, LEAF_FAN, INCENSE, BETEL, NEEDLE, HANDKERCHIEF, BOWL, BUN, LETTER = 18, RICE }
+enum Held { NOTHING, BOOK, FAN, BRUSH, CUP, SHEET, STICK, PINWHEEL, LEAF_FAN, INCENSE, BETEL, NEEDLE, HANDKERCHIEF, BOWL, BUN, LETTER = 18, RICE, PAPER, CLOTH, ROPE, ROOT }
 ## BOARD is bare, with a stool; as SET goes on to 2, a meal is laid on it.
 enum Table { NONE, DESK, TEA, BENCH, BRAZIER, BOARD }
 
@@ -92,6 +92,7 @@ static func paint_middle(brush: SideBrush, s: SideSubject) -> void:
 			SideBoard.paint_table(brush, s)
 	elif _has_table(s) and s.v[SidePose.TABLE] != Table.BENCH:
 		SideFurniture.paint_table(brush, s)
+	SideDeeds.paint_bandage(brush, s)
 	paint_held(brush, s)
 
 
@@ -157,6 +158,8 @@ static func paint_held(brush: SideBrush, s: SideSubject) -> void:
 			SideMeal.paint_chopsticks(brush, s)
 		else:
 			SideMeal.paint(brush, s)
+	elif prop >= Held.PAPER:
+		SideDeeds.paint(brush, s, prop)
 	elif prop >= Held.BOWL and prop <= LAST_BITE:
 		SideFood.paint(brush, s, prop)
 	if _held.has(prop):
@@ -177,7 +180,7 @@ static func is_held(s: SideSubject) -> bool:
 
 ## Whether that one keeps the far hand busy too.
 static func takes_both(prop: int) -> bool:
-	return prop == Held.RICE or prop == Held.SHEET or SideReading.is_read(prop)
+	return prop == Held.RICE or prop == Held.SHEET or prop >= Held.PAPER or SideReading.is_read(prop)
 
 
 # A weapon in the near hand leaves no room; a cane that stands alone does.

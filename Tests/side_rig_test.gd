@@ -197,6 +197,9 @@ func _test_every_clip() -> void:
 			var clip_id := SideMoves.find(action_id, motion.weapon, motion.body).clip_id
 			_check(SideClips.has_clip(clip_id), "%s has the clip %s" % [action_id, clip_id])
 			motion.play(clip_id, SideMoves.FACING_CLIPS.has(clip_id))
+			if clip_id == &"clip.rope_down":
+				# It begins up on the rope, wherever its owner was seen last.
+				motion.step(SideMotion.STEP_SEC)
 			var hand := motion.frame.at[SideRig.HA]
 			for _step: int in int(SideClips.get_frames(clip_id)) * 2 + 20:
 				motion.step(SideMotion.STEP_SEC)

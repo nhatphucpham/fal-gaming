@@ -49,6 +49,10 @@ const CLIPS: Dictionary[StringName, StringName] = {
 	&"act.stroke_beard": &"clip.stroke_beard", &"act.scold": &"clip.scold", &"act.sweep": &"clip.sweep",
 	&"act.climb_on": &"clip.climb_on", &"act.climb_over": &"clip.climb_over", &"act.climb_down": &"clip.climb_down", &"act.climb_out": &"clip.climb_out",
 	&"act.mount": &"clip.mount", &"act.dismount": &"clip.dismount",
+	&"act.tear": &"clip.tear", &"act.tear_out": &"clip.tear_out", &"act.fold": &"clip.fold", &"act.give": &"clip.give", &"act.receive": &"clip.receive", &"act.take": &"clip.take", &"act.pick_up": &"clip.pick_up", &"act.put_down": &"clip.put_down", &"act.put_away": &"clip.put_away",
+	&"act.take_out": &"clip.take_out", &"act.pry": &"clip.pry", &"act.knock_over": &"clip.knock_over", &"act.trace": &"clip.trace", &"act.touch_temple": &"clip.touch_temple", &"act.hold_hands": &"clip.hold_hands", &"act.close_door": &"clip.close_door", &"act.knock": &"clip.knock", &"act.pound": &"clip.pound",
+	&"act.rope_down": &"clip.rope_down", &"act.rope_hang": &"clip.rope_hang", &"act.cut_rope": &"clip.cut_rope", &"act.climb_rock": &"clip.climb_rock", &"act.cling": &"clip.cling", &"act.dragged": &"clip.dragged", &"act.root_dragged": &"clip.root_dragged",
+	&"act.carry_back": &"clip.carry_up", &"act.carrying": &"clip.carry", &"act.set_down": &"clip.carry_down", &"act.hit_leg": &"clip.hit_leg", &"act.lifted": &"clip.lifted", &"act.bandage": &"clip.bandage",
 	&"act.slam": &"clip.rage", &"act.sweep_staff": &"clip.rage", &"act.rune": &"clip.point", &"act.light": &"clip.point",
 }
 ## What a harmless body (SideBody.is_harmless) does instead of a fight: no
@@ -96,14 +100,15 @@ const LOOP_SEC: Dictionary[StringName, float] = {
 	&"clip.child_read": 3.4, &"clip.child_fan": 3.0, &"clip.huddle": 3.0,
 	&"clip.wounded": 2.6, &"clip.collapse": 3.2, &"clip.grieve": 2.4, &"clip.clutch_head": 2.4, &"clip.wail": 4.4,
 	&"clip.hungry": 4.0, &"clip.thirsty": 5.0, &"clip.faint": 3.6,
+	&"clip.hold_hands": 2.6, &"clip.rope_hang": 3.0, &"clip.climb_rock": 3.4, &"clip.cling": 3.4, &"clip.lifted": 2.6,
 }
 ## Loops that go on, whatever is said meanwhile, until the next action.
-const LASTING: Array[StringName] = [&"clip.read", &"clip.read_letter", &"clip.fan", &"clip.drink", &"clip.recite", &"clip.child_read", &"clip.child_fan", &"clip.huddle", &"clip.collapse", &"clip.grieve", &"clip.clutch_head", &"clip.wail", &"clip.hungry", &"clip.thirsty"]
+const LASTING: Array[StringName] = [&"clip.read", &"clip.read_letter", &"clip.fan", &"clip.drink", &"clip.recite", &"clip.child_read", &"clip.child_fan", &"clip.huddle", &"clip.collapse", &"clip.grieve", &"clip.clutch_head", &"clip.wail", &"clip.hungry", &"clip.thirsty", &"clip.hold_hands", &"clip.rope_hang", &"clip.climb_rock", &"clip.cling", &"clip.lifted"]
 ## Of these, the ones that go on low down as well: with a book, at a meal.
 const LASTING_LOW: Array[StringName] = [&"clip.read", &"clip.child_read", &"clip.read_letter", &"clip.dine", &"clip.eat_table", &"clip.eat_bowl", &"clip.table_drink"]
 ## How long some clips' last pose is held before the next cue.
 const HOLD_SEC: Dictionary[StringName, float] = {
-	&"clip.fall": 0.6, &"clip.die": 0.6, &"clip.kneel": 0.5, &"clip.kneel_both": 0.4, &"clip.sit_table": 0.3, &"clip.lie": 0.4, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3, &"clip.sit": 0.3, &"clip.knocked_back": 0.4,
+	&"clip.fall": 0.6, &"clip.die": 0.6, &"clip.kneel": 0.5, &"clip.kneel_both": 0.4, &"clip.sit_table": 0.3, &"clip.lie": 0.4, &"clip.gather": 0.7, &"clip.turn_back": 0.4, &"clip.turn_us": 0.4, &"clip.turn_side": 0.3, &"clip.sit": 0.3, &"clip.knocked_back": 0.4, &"clip.cut_rope": 0.4, &"clip.dragged": 0.3, &"clip.root_dragged": 0.3, &"clip.bandage": 0.3,
 }
 ## Clips that look right turned to us or from us; others turn sideways first,
 ## see `keeps_facing`.
@@ -123,6 +128,7 @@ const TO_US_CLIPS: Array[StringName] = [
 	&"clip.scholar_laugh", &"clip.scholar_cry", &"clip.scholar_think", &"clip.scholar_rage", &"clip.elder_laugh", &"clip.elder_cry", &"clip.elder_cough", &"clip.elder_drink",
 	&"clip.stout_laugh", &"clip.stout_rage", &"clip.stout_cheer", &"clip.child_clap", &"clip.child_cheer", &"clip.child_laugh", &"clip.child_cry", &"clip.child_hop", &"clip.child_jump", &"clip.child_sulk",
 	&"clip.child_trip", &"clip.child_hide", &"clip.child_pinwheel", &"clip.child_read",
+	&"clip.tear", &"clip.fold", &"clip.put_away", &"clip.take_out", &"clip.touch_temple", &"clip.bandage",
 ]
 ## Of these, the ones made to the target of the cue where it has one.
 const AIMED_CLIPS: Array[StringName] = [&"clip.point", &"clip.call", &"clip.scold", &"clip.plead", &"clip.thank", &"clip.beg", &"clip.rage", &"clip.scholar_rage", &"clip.stout_rage"]

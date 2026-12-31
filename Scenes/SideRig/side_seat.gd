@@ -25,6 +25,8 @@ var hands: Vector2
 var holds_reins: Array[bool] = [true, true]
 ## 1 while the rider lies forward on the neck, hurt.
 var slump: float = 0.0
+## On something that is seen from every side; a horse is not.
+var is_turning: bool = false
 ## 0 while it is still on its way into the saddle, or out of it.
 var share: float = 1.0
 
@@ -51,8 +53,11 @@ func lay(shown: SidePose, body: SideBody, delta: float) -> void:
 		return
 	var v := shown.v
 	var before := v.duplicate()
-	for field: int in [SidePose.X, SidePose.Y, SidePose.ROT, SidePose.YAW, SidePose.AIM, SidePose.TURNS, SidePose.HZ, SidePose.SWAY, SidePose.ROLL]:
+	for field: int in [SidePose.X, SidePose.Y, SidePose.ROT, SidePose.TURNS, SidePose.HZ, SidePose.SWAY, SidePose.ROLL]:
 		v[field] = 0.0
+	if not is_turning:
+		v[SidePose.YAW] = 0.0
+		v[SidePose.AIM] = 0.0
 	v[SidePose.ASTRIDE] = 1.0
 	v[SidePose.HX] = _place[0].x / body.leg_scale
 	v[SidePose.HY] = -_place[0].y / body.leg_scale

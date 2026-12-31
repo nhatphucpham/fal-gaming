@@ -172,6 +172,32 @@ func take_motion(_motion: SideMotion) -> void:
 
 ## On its way to a later moment, with nobody looking: see
 ## SideMotion.is_hurried.
+## Bends under somebody on its back from now on, or no more.
+func set_bearing(_is_on: bool) -> void:
+	pass
+
+
+## Sits on the back of `bearer`; `share` 0 stands on its own feet. Every
+## step anew, before it advances.
+func ride(_bearer: StagePuppet, _share: float) -> void:
+	pass
+
+
+## Does its part of what somebody else does with it: takes what is given.
+func answer(_action_id: StringName) -> void:
+	pass
+
+
+## Lets go of the hands it holds.
+func part() -> void:
+	pass
+
+
+## Where hands meet, ahead and up from its feet in stage units.
+func meet_at(_place: Vector2) -> void:
+	pass
+
+
 func set_hurried(_is_on: bool) -> void:
 	pass
 

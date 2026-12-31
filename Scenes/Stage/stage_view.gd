@@ -66,6 +66,8 @@ var _cast: Dictionary[String, StageActor] = {}
 var _performers: Dictionary[String, ScreenplayActor] = {}
 ## [time, Callable] to run when the clock gets there.
 var _later: Array[Array] = []
+## Who holds whose hands.
+var _joined: Dictionary[StageActor, StageActor] = {}
 ## The effect each character's last feeling brought.
 var _mood_effects: Dictionary[StageActor, Array] = {}
 var _mood_effect_at: float = -INF
@@ -193,6 +195,7 @@ func show_poster() -> void:
 			_open_scene(cue)
 			break
 	_later.clear()
+	_joined.clear()
 	_screen_fx.clear()
 	var names := _play.cast.keys().slice(0, POSTER_CAST)
 	for index: int in names.size():
@@ -458,7 +461,9 @@ func advance(delta: float) -> void:
 		return
 	_run_due()
 	for actor: StageActor in _cast.values():
-		actor.advance(delta)
+		if actor.get_bearer() == null:
+			actor.advance(delta)
+	_carry_riders(delta)
 	if not _turning.is_empty():
 		_turn_listeners()
 	_move_mouth()
@@ -487,6 +492,20 @@ func advance(delta: float) -> void:
 		_screen_fx.fade_to(1.0, END_FADE_SEC * 0.8)
 		_audio.end_loops(time, END_FADE_SEC)
 	_end_when_over()
+
+
+# After their bearers have stepped. From the front one looks at the bearer
+# first, from anywhere else at who is on the back.
+func _carry_riders(delta: float) -> void:
+	const FROM_FRONT_DEG: float = 40.0
+	for rider: StageActor in _cast.values():
+		var bearer := rider.get_bearer()
+		if bearer == null:
+			continue
+		rider.advance(delta)
+		var is_behind := bearer.puppet.view_aim > FROM_FRONT_DEG
+		if (rider.get_index() < bearer.get_index()) != is_behind:
+			_troupe.move_child(rider if is_behind else bearer, bearer.get_index() if is_behind else rider.get_index())
 
 
 func _end_when_over() -> void:
@@ -572,8 +591,9 @@ func _get_cast_light() -> Color:
 func _show_troupe() -> void:
 	var lens := _shots.lens
 	for actor: StageActor in _cast.values():
-		actor.show_in(lens, _shots.get_lane(actor))
-		actor.puppet.visible = not _shots.is_in_the_way(actor)
+		var on_foot := actor.get_bearer() if actor.get_bearer() != null else actor
+		actor.show_in(lens, _shots.get_lane(on_foot))
+		actor.puppet.visible = not _shots.is_in_the_way(on_foot)
 
 
 func _run_due() -> void:
@@ -694,6 +714,7 @@ func _clear_stage(keeps_cover: bool = false) -> void:
 	_cast.clear()
 	_performers.clear()
 	_later.clear()
+	_joined.clear()
 	_speaker = null
 	_turning.clear()
 	_mood_effects.clear()
@@ -796,6 +817,7 @@ func _start_action(cue: ScreenplayCue) -> void:
 	if fight != null:
 		_join_fight(fight, cue, actor)
 	props.serve(cue, actor)
+	_start_deed(cue, actor, target)
 	actor.perform(cue, target)
 	_audio.play_for_action(cue.id, actor.actor)
 	_plan_voice(cue, actor.actor)
@@ -899,6 +921,41 @@ static func _get_far_x(cue: ScreenplayCue, actor: StageActor) -> float:
 		return cue.to_x + actor.facing * StageActions.WAVE_AHEAD * 2.0
 	var far := actor.puppet.get_far(cue)
 	return cue.to_x + actor.facing * far if far > 0.0 else NAN
+
+
+# What it does with a thing or with somebody. Hands that hold each other let go
+# as soon as one of the two does something else.
+func _start_deed(cue: ScreenplayCue, actor: StageActor, target: StageActor) -> void:
+	if _joined.has(actor):
+		var other := _joined[actor]
+		_joined.erase(other)
+		_joined.erase(actor)
+		if is_instance_valid(other):
+			other.puppet.part()
+	var start := cue.start + cue.move_seconds
+	var deed := StageDeeds.find(cue.id)
+	if deed != null:
+		props.prepare(cue, deed, actor)
+		_later.append([start + deed.get_second(_play.get_move_speed()), func() -> void:
+			if is_instance_valid(actor):
+				props.do(cue, deed, actor, target)])
+	if target == null or target == actor:
+		return
+	if cue.id == &"act.hold_hands":
+		actor.join_hands(cue, target)
+		_joined[actor] = target
+		_joined[target] = actor
+	if cue.id == &"act.carry_back":
+		const CROUCHED_SEC: float = 0.3
+		_later.append([start + CROUCHED_SEC / _play.get_move_speed(), target.get_on.bind(actor)])
+	elif cue.id == &"act.carrying":
+		target.get_on(actor, true)
+	elif cue.id == &"act.set_down":
+		const LOW_SEC: float = 0.35
+		_later.append([start + LOW_SEC / _play.get_move_speed(), target.get_off.bind(cue.deed_x)])
+	_later.append([start, func() -> void:
+		if is_instance_valid(target) and is_instance_valid(actor):
+			target.answer(cue, actor)])
 
 
 func _plan_voice(cue: ScreenplayCue, actor: ScreenplayActor) -> void:
@@ -1266,8 +1323,12 @@ func _get_troupe() -> Array[StageActor]:
 func _dismiss(actor_name: String) -> void:
 	if _cast.has(actor_name):
 		# Kept until the scene changes: a blow planned earlier may still name it.
-		_cast[actor_name].visible = false
+		var gone := _cast[actor_name]
+		gone.visible = false
 		_cast.erase(actor_name)
+		for other: String in _cast.keys():
+			if _cast[other].get_bearer() == gone:
+				_dismiss(other)
 
 
 func _turn_to_company(actor: StageActor) -> void:

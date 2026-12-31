@@ -7,21 +7,22 @@ extends RefCounted
 
 ## How an action moves its actor: nowhere, in from a wing, out to a wing,
 ## to a spot or another actor, up to its target to strike, or thrown
-## backwards by a blow, along the road for as long as the script says, or up
-## to a thing and over, onto or into it.
-enum Move { NONE, ENTER, EXIT, GO, STRIKE, THROWN, TRAVEL, CLIMB }
+## backwards by a blow, along the road for as long as the script says, up
+## to a thing and over, onto or into it, within a hand's reach of a thing or
+## somebody (StageDeeds), or dragged along the ground.
+enum Move { NONE, ENTER, EXIT, GO, STRIKE, THROWN, TRAVEL, CLIMB, REACH, DRAGGED }
 
 const SECONDS: String = "seconds"
 const MOVE: String = "move"
 const IS_RUN: String = "is_run"
 const IS_SPRINT: String = "is_sprint"
 const IS_SKIP: String = "is_skip"
-const IS_SNEAK: String = "is_sneak"
+const GAIT: String = "gait"
 const STRIKES: String = "strikes"
 
 ## Ways to take a blow: after one, its target does this the moment it lands.
 const STRUCK: Array[StringName] = [
-	&"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded",
+	&"act.hit", &"act.hit_face", &"act.hit_belly", &"act.hit_back", &"act.knocked_back", &"act.wounded", &"act.hit_leg",
 ]
 
 ## Turns to the left (-1) or right (1) of the picture.
@@ -38,7 +39,9 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.walk": {"seconds": 0.15, "move": Move.GO},
 	&"act.run": {"seconds": 0.15, "move": Move.GO, "is_run": true},
 	&"act.dash": {"seconds": 0.15, "move": Move.GO, "is_run": true, "is_sprint": true},
-	&"act.sneak": {"seconds": 0.15, "move": Move.GO, "is_sneak": true},
+	&"act.sneak": {"seconds": 0.15, "move": Move.GO, "gait": &"gait.sneak"},
+	&"act.limp": {"seconds": 0.15, "move": Move.GO, "gait": &"gait.limp"},
+	&"act.crawl": {"seconds": 0.4, "move": Move.GO, "gait": &"gait.crawl"},
 	&"act.travel": {"seconds": 0.0, "move": Move.TRAVEL},
 	&"act.travel_run": {"seconds": 0.0, "move": Move.TRAVEL, "is_run": true},
 	&"act.attack": {"seconds": 0.95, "move": Move.STRIKE, "strikes": 1},
@@ -139,6 +142,37 @@ const ACTIONS: Dictionary[StringName, Dictionary] = {
 	&"act.climb_out": {"seconds": 2.0, "move": Move.CLIMB},
 	&"act.mount": {"seconds": 2.4, "move": Move.CLIMB},
 	&"act.dismount": {"seconds": 1.9, "move": Move.CLIMB},
+	&"act.tear": {"seconds": 2.6, "move": Move.REACH},
+	&"act.tear_out": {"seconds": 1.4, "move": Move.REACH},
+	&"act.fold": {"seconds": 1.9, "move": Move.REACH},
+	&"act.give": {"seconds": 1.2, "move": Move.REACH},
+	&"act.take": {"seconds": 1.2, "move": Move.REACH},
+	&"act.pick_up": {"seconds": 1.5, "move": Move.REACH},
+	&"act.put_down": {"seconds": 1.2, "move": Move.REACH},
+	&"act.put_away": {"seconds": 1.5, "move": Move.REACH},
+	&"act.take_out": {"seconds": 1.2, "move": Move.REACH},
+	&"act.pry": {"seconds": 2.7, "move": Move.REACH},
+	&"act.knock_over": {"seconds": 1.1, "move": Move.REACH},
+	&"act.trace": {"seconds": 2.6, "move": Move.REACH},
+	&"act.touch_temple": {"seconds": 1.7, "move": Move.REACH},
+	&"act.hold_hands": {"seconds": 2.6, "move": Move.REACH},
+	&"act.close_door": {"seconds": 2.4, "move": Move.REACH},
+	&"act.knock": {"seconds": 1.7, "move": Move.REACH},
+	&"act.pound": {"seconds": 2.0, "move": Move.REACH},
+	&"act.rope_hang": {"seconds": 3.0, "move": Move.REACH},
+	&"act.cut_rope": {"seconds": 3.6, "move": Move.REACH},
+	&"act.climb_rock": {"seconds": 3.4, "move": Move.REACH},
+	&"act.bandage": {"seconds": 4.0, "move": Move.REACH},
+	&"act.receive": {"seconds": 1.6},
+	&"act.rope_down": {"seconds": 2.8},
+	&"act.cling": {"seconds": 3.4, "move": Move.REACH, "is_run": true},
+	&"act.dragged": {"seconds": 2.6, "move": Move.DRAGGED},
+	&"act.root_dragged": {"seconds": 2.6, "move": Move.DRAGGED},
+	&"act.carry_back": {"seconds": 1.7, "move": Move.REACH},
+	&"act.carrying": {"seconds": 0.1},
+	&"act.set_down": {"seconds": 1.1},
+	&"act.hit_leg": {"seconds": 1.6},
+	&"act.lifted": {"seconds": 2.6},
 	&"act.graze": {"seconds": 3.0},
 	&"act.lie": {"seconds": 1.4},
 	&"act.creep": {"seconds": 0.15, "move": Move.GO},
@@ -175,8 +209,8 @@ const SPEEDS := Vector3(36.0, 84.0, 186.0)
 const RAMP_SEC: float = 0.25
 ## How long a walk along the road is that the script gives no time.
 const TRAVEL_SEC: float = 6.0
-## Creeping, as a share of a walk.
-const SNEAK_PACE: float = 0.62
+## Other gaits than a walk, as a share of it.
+const PACES: Dictionary[StringName, float] = {&"gait.sneak": 0.62, &"gait.limp": 0.5, &"gait.crawl": 0.36}
 
 
 static func get_move(action_id: StringName) -> Move:
@@ -244,7 +278,7 @@ static func is_cut(action_id: StringName, actor: ScreenplayActor) -> bool:
 ## Can only be seen from the stage's side: a blow and what
 ## it throws, and a climb.
 static func is_from_side(action_id: StringName) -> bool:
-	return ACTIONS[action_id].has(STRIKES) or action_id == &"act.skill" or get_move(action_id) == Move.CLIMB
+	return ACTIONS[action_id].has(STRIKES) or action_id == &"act.skill" or get_move(action_id) in [Move.CLIMB, Move.DRAGGED]
 
 
 ## Blocks the next blow. Kneeling down only does behind a shield.
@@ -304,6 +338,4 @@ static func get_travel_sec(distance: float, actor: ScreenplayActor, cue: Screenp
 	var speed := SPEEDS.z if cue.is_sprinting else (SPEEDS.y if cue.is_running else SPEEDS.x)
 	var pace := SideCasting.get_body(actor).pace
 	speed *= pace.z if cue.is_skipping else (pace.y if cue.is_sprinting else pace.x)
-	if cue.is_sneaking:
-		speed *= SNEAK_PACE
-	return distance / speed + RAMP_SEC
+	return distance / (speed * PACES.get(cue.gait_id, 1.0)) + RAMP_SEC

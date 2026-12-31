@@ -45,6 +45,7 @@ enum {
 	CLOSE, ## How much of the way to a target it has covered before its blows, 0..1; see SideMotion.approach.
 	AWAY, ## How far the blade points to us instead of along the picture, in degrees.
 	SWING, ## The arms swing as it goes, free of each other.
+	WRAP, ## How much of a strip of cloth is wound round the near shin, 0..1; it stays on (SideMotion).
 	ASIDE, ## How far the head turns to its near side, -1..1; it shows from the front.
 	COUNT,
 }
@@ -62,7 +63,7 @@ const NAMES: Dictionary[String, int] = {
 	"hold": HOLD, "two": TWO, "sa": SA, "gF": GF, "span": SPAN,
 	"shake": SHAKE, "feel": FEEL, "ward": WARD,
 	"slung": SLUNG, "sk": SK, "st": ST,
-	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW, "close": CLOSE, "away": AWAY, "watch": WATCH, "astride": ASTRIDE, "swing": SWING, "aside": ASIDE,
+	"plant": PLANT, "loose": LOOSE, "kx": KX, "ky": KY, "over": OVER, "jaw": JAW, "close": CLOSE, "away": AWAY, "watch": WATCH, "astride": ASTRIDE, "swing": SWING, "aside": ASIDE, "wrap": WRAP,
 }
 ## These jump to the new value instead of blending.
 const STEPPED: Array[int] = [

@@ -300,6 +300,13 @@ static func _make() -> Dictionary[StringName, Array]:
 				_hand(Kind.FIST, Vector3(-7.4, -23.4, 0), Vector3(0.95, 0.1, -0.2), Vector3(0, -1, 0), 1.6),
 				_hand(Kind.FIST, Vector3(7.4, -23.4, 0), Vector3(0.95, 0.1, 0.2), Vector3(0, -1, 0), 1.6)).along(Vector3(0.05, 0.99, 0.0)).faced(20, 20).on_arms(),
 		],
+		# A leaf between thumb and fingers, or folded; held out by its edge.
+		&"prop.paper": [
+			SideHold.new(Shape.PLATE, Vector3(11, -17, 10), Vector2(0, -16.5),
+				_hand(Kind.PINCH, Vector3(0, -16.0, 0), Vector3(0.7, -0.7, 0.0), Vector3(0, 0, -1), 0.8), null).along(Vector3(0.06, 0.99, 0.0)).faced(78, 60),
+			SideHold.new(Shape.PLATE, Vector3(24, 1, 5), Vector2(0, -16.5),
+				_hand(Kind.PINCH, Vector3(0, -16.0, 0), Vector3(0.95, -0.1, 0.0), Vector3(0, 0, -1), 0.8), null).along(Vector3(0.06, 0.99, 0.0)).faced(70, 30),
+		],
 		# Level, both hands under its rim.
 		&"prop.meal": [
 			SideHold.new(Shape.BOX, Vector3(25, -11, 0), Vector2.ZERO,

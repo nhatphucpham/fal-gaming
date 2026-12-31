@@ -36,6 +36,8 @@ const NOT_ON_HORSE: Array[StringName] = [
 	&"act.sweep", &"act.sneak", &"act.slam", &"act.sweep_staff", &"act.brace", &"act.write", &"act.drink", &"act.turn_back", &"act.turn_front", &"act.face_us", &"act.shy", &"act.back_ache", &"act.pinwheel",
 	&"act.knocked_back", &"act.collapse", &"act.wail", &"act.kneel_both", &"act.lie", &"act.sit_table", &"act.dine",
 	&"act.climb_on", &"act.climb_over", &"act.climb_down", &"act.climb_out", &"act.mount",
+	&"act.limp", &"act.crawl", &"act.take_out", &"act.put_away", &"act.pick_up", &"act.put_down", &"act.tear", &"act.tear_out", &"act.fold", &"act.pry", &"act.knock_over", &"act.trace", &"act.hold_hands", &"act.close_door", &"act.knock", &"act.pound",
+	&"act.rope_down", &"act.rope_hang", &"act.cut_rope", &"act.climb_rock", &"act.cling", &"act.dragged", &"act.root_dragged", &"act.hit_leg", &"act.lifted", &"act.bandage", &"act.carry_back", &"act.carrying", &"act.set_down",
 ]
 ## Whom one can get on.
 const RIDDEN: Array[StringName] = [&"horse", &"white_horse", &"black_horse"]

@@ -94,6 +94,10 @@ class Row:
 		glow_radius = radius
 		return self
 
+	func opens(seconds: float) -> Row:
+		open_seconds = seconds
+		return self
+
 	func has_glow() -> bool:
 		return glow_radius > 0.0
 
@@ -148,6 +152,7 @@ static func _get_rows() -> Dictionary[StringName, Row]:
 			&"prop.brocade_coat": Row.new(PropPapers.paint_coat, Vector2(26, 8)).solid().carried(HUG, Vector2(0, -9), -4.0),
 			&"prop.scroll": Row.new(PropPapers.paint_scroll, Vector2(20, 7)).carried(HAND, Vector2(0, -3), -14.0),
 			&"prop.sealed_letter": Row.new(PropPapers.paint_letter, Vector2(19, 25)).carried(HAND, Vector2(0, -4), 4.0),
+			&"prop.paper": Row.new(PropPapers.paint_page, Vector2(14, 18)).carried(HAND, Vector2(0, -16.5)).opens(0.5),
 			&"prop.table": Row.new(PropMeal.paint_table, Vector2(46, SideBoard.HEIGHT)).solid(),
 			&"prop.stool": Row.new(PropMeal.paint_stool, Vector2(22, SideBoard.STOOL_HEIGHT)).solid(),
 			&"prop.meal": Row.new(PropMeal.paint_meal, Vector2(38, 14)).carried(HUG, Vector2(0, -1)),
