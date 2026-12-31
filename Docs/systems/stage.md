@@ -189,6 +189,11 @@ the studio or filmed to an MP4. It decides nothing about a story.
   motes) rather than the comic sign a script asks for by name. Lines bring a
   feeling once per character and scene, and never within four seconds of the
   last one. "Hiệu ứng cảm xúc: tắt" turns all of it off.
+- What sits on a face goes by `FxShot.frontness`, read at every painting, as the
+  camera may cut meanwhile: the drop of fear runs down the temple from the side,
+  at a quarter and from the front, never over an eye, where it would be a tear.
+  From behind there are only shivers. Fear has no breath either: from the front
+  it was a cloud beside the head, and from the side smoke from nowhere.
 - Anger shows on the face itself: an effect with `StageEffect.flushes` reddens
   it from the brow down (`SideFace.flush`) and lets it calm again. Fur, stone
   and animals only get the vein. Smoke is not a sign of anger here.

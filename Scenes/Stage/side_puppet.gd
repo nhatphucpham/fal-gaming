@@ -391,6 +391,11 @@ func get_lump_place(mark: SideMark) -> Vector2:
 	return get_eyes() + figure.transform.basis_xform(off)
 
 
+func get_frontness() -> float:
+	var frame := figure.motion.frame
+	return frame.sine if frame.is_flat else 0.0
+
+
 func get_tones() -> PackedColorArray:
 	var colors := figure.look.palette.colors
 	return PackedColorArray([colors[SidePalette.SKIN], colors[SidePalette.SKIN_DARK], colors[SidePalette.HAIR], colors[SidePalette.IRIS]])

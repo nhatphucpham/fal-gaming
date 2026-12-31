@@ -49,6 +49,11 @@ var mark: SideMark
 var element_id: StringName = &""
 ## Came by itself with a feeling: small, and no comic signs.
 var is_quiet: bool = false
+## How far whoever it is on looks at the camera: 1 straight at it, 0 aside,
+## -1 away.
+var frontness: float = 0.0
+## Of the head of whoever it is on, beside a grown one on the same body.
+var head_size: float = 1.0
 ## From its place down to the feet it belongs to, in stage units.
 var rise: float = 0.0
 ## Changing eyes without the close-up.
@@ -119,6 +124,18 @@ func to_own(points: PackedVector2Array) -> PackedVector2Array:
 func _get_own() -> Transform2D:
 	var unit := SidePuppet.UNIT * size
 	return Transform2D(turn, Vector2(unit * side, unit), 0.0, Vector2(0.0, place.y))
+
+
+## Before it is painted: the camera may have cut since it began.
+func look_at_actor() -> void:
+	if actor != null:
+		frontness = actor.puppet.get_frontness()
+
+
+## Nothing of the face shows.
+func is_from_behind() -> bool:
+	const AWAY: float = -0.4
+	return frontness < AWAY
 
 
 ## One of `count` forms, by turns.
