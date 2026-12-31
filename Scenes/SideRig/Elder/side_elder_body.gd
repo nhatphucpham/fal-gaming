@@ -37,6 +37,7 @@ static func make_man() -> SideBody:
 	body.hump = 13.0
 	body.neck_jut = 30.0
 	body.belt = Vector2(5.4, -2.6)
+	body.seat_size = 0.95
 	body._set_depths(8.4, 4.3, 4.9, 5.1)
 	return body
 
@@ -51,6 +52,7 @@ static func make_woman() -> SideBody:
 	body.hump = 21.0
 	body.neck_jut = 26.0
 	body.girth = 1.25
+	body.seat_size = 1.05
 	body.belt = Vector2(7.2, -2.6)
 	body.ahead = PackedFloat32Array([8.4, 8.9, 7.0, 3.6])
 	body.behind = PackedFloat32Array([7.9, 6.4, 7.0, 4.8])

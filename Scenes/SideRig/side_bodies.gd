@@ -47,6 +47,7 @@ static func _make_fighter() -> SideBody:
 	body.abdomen = 14.0
 	body.chest = 22.0
 	body.cane = 1.2
+	body.seat_size = 1.35
 	body.upper_arm = 18.2
 	body.forearm = 16.4
 	body.thigh = 23.0 * SIZE
@@ -143,6 +144,7 @@ static func _make_hero() -> SideBody:
 	body.leg_scale = 55.6 / 46.15
 	body.arm_scale = 34.0 / 29.5
 	body.cloth = 1.22
+	body.seat_size = 1.08
 	body.build = Vector3(1.12, 1.1, 0.96)
 	body.blade_scale = 1.42
 	body.manners[&"clip.stand"] = &"clip.lead_stand"
@@ -235,6 +237,7 @@ static func _make_stout() -> SideBody:
 static func _make_pauper() -> SideBody:
 	var body := SideBody.new()
 	body.head = SideBody.Head.GAUNT
+	body.seat_size = 0.76
 	body.abdomen = 12.0
 	body.chest = 17.5
 	body.upper_arm = 16.5

@@ -153,6 +153,7 @@ func _cut_skirt() -> void:
 	if _s.look.outfit == SideLook.Outfit.CHILD_COAT:
 		_close_skirt(fronts, backs)
 		return
+	backs = SideSeated.hang_flap(_s, backs)
 	_front = ShapeCanvas.smooth(fronts, 8)
 	_behind = ShapeCanvas.smooth(backs, 8)
 	var edge := _behind.duplicate()
@@ -164,7 +165,6 @@ func _close_skirt(fronts: PackedVector2Array, backs: PackedVector2Array) -> void
 	const LENGTH: float = 18.5
 	const WAIST: float = 4.8
 	const BLOWN: float = 0.05
-	const HIPS: float = 0.75
 	const BEHIND: float = 9.0
 	var is_blown := _s.v[SidePose.FLARE] > BLOWN
 	var out := Vector2(WAIST * _wide * _s.frame.face, 0.0)
@@ -186,9 +186,10 @@ func _close_skirt(fronts: PackedVector2Array, backs: PackedVector2Array) -> void
 		_closed.add_leg(PackedVector2Array([_s.joint(SideRig.HIP, side), _s.joint(SideRig.KN, side), _s.joint(SideRig.AN, side)]), SideChildLeg.WIDTHS)
 	var length := LENGTH * (_s.look.costume.get_coat_share() if _s.look.costume != null else 1.0)
 	_closed.cut(minf(length, front.distance_to(fronts[-1]) - 0.4) if _s.is_full and not is_blown else length)
+	SideSeated.fill_out(_s, _closed)
 	_front = _closed.first
 	_behind = _closed.last
-	skirt = SideSeated.cover(_s, _closed.outline, HIPS)
+	skirt = _closed.outline
 
 
 static func _shorten(edge: PackedVector2Array, share: float) -> PackedVector2Array:

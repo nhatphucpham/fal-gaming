@@ -62,7 +62,7 @@ func paint() -> void:
 	_brush.add(_get_shoe(), _tones.get_color(SidePalette.BOOT))
 	_brush.flush()
 	var hem := knee.lerp(ankle, 0.36)
-	var leg := SideMuscle.hose(hip.lerp(knee, -0.1), knee, hem, _TROUSER, 0.08)
+	var leg := SideSeated.fill_leg(_s, SideMuscle.hose(hip.lerp(knee, -0.1), knee, hem, _TROUSER, 0.08), _side, 6.6)
 	_brush.draw(leg, cloth)
 	if _s.is_plain:
 		return

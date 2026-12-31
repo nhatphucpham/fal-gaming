@@ -49,6 +49,12 @@ static func _add_trouser(brush: SideBrush, s: SideSubject, side: int, is_far: bo
 		dark.append(cloth.spine[index] + Vector2(-float(width.call(float(index) / (cloth.spine.size() - 1))) * 0.72 * s.frame.face, 1.0))
 	brush.add(SideBrush.dot(hip, 5.4), color)
 	brush.add(SideBrush.dot(end, width.call(1.0)), color)
+	if s.has_shoes and not s.has_bare_legs:
+		var seat := SideSeated.get_trouser_seat(s, side, 3.3)
+		if not seat.is_empty():
+			brush.add(seat, color)
+			var lit := SideBrush.shifted(seat, Vector2(2.4 * s.frame.face, -0.8))
+			brush.shade_area(SideSeated.get_largest(Geometry2D.clip_polygons(seat, lit)), s.colors[SidePalette.PANTS_FAR_DARK if is_far else SidePalette.PANTS_DARK])
 	brush.add(cloth.get_outline(), color)
 	brush.shade_line(dark, 4.0, s.colors[SidePalette.PANTS_FAR_DARK if is_far else SidePalette.PANTS_DARK])
 	if s.has_bare_legs:

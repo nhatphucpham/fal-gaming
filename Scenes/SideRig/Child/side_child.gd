@@ -23,6 +23,7 @@ const _GROWN_ARM: float = 29.5
 static func make_body() -> SideBody:
 	var body := SideBody.new()
 	body.head = SideBody.Head.CHILD
+	body.seat_size = 0.72
 	body.abdomen = 8.0
 	body.chest = 9.5
 	body.upper_arm = _UPPER_ARM

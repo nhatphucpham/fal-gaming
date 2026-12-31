@@ -32,6 +32,7 @@ func _initialize() -> void:
 	_test_postures()
 	_test_words()
 	_test_buttocks()
+	_test_buttocks_are_painted()
 	if _failures == 0:
 		print("side_rest_test: OK")
 	quit(1 if _failures > 0 else 0)
@@ -202,7 +203,7 @@ func _test_buttocks() -> void:
 			var subject := SideSubject.new(motion.frame, motion.strands.points, look, SideFace.new(), look.palette, false)
 			if subject.is_full:
 				continue
-			var seat := SideSeated.get_buttocks(subject, 1.0, SideGown.AT_REST)
+			var seat := SideSeated.get_buttocks(subject)
 			var out := 0.0
 			for point: Vector2 in seat:
 				out = maxf(out, (point - subject.at[SideRig.PELVIS]).dot(SideSeated.get_behind(subject)))
@@ -212,6 +213,62 @@ func _test_buttocks() -> void:
 				_check(false, "%s: the buttocks jump by %.1f at step %d" % [action_id, out - last, step])
 				break
 			last = out
+
+
+# Nobody is flat behind, whatever they wear, standing, walking or running.
+func _test_buttocks_are_painted() -> void:
+	const INSIDE: float = 1.0
+	const STOUT_LEAST: float = 3.0
+	var seen: Array = []
+	for wardrobe: SideWardrobe in SideWardrobe.get_wardrobes():
+		for look: SideLook in _get_looks(wardrobe):
+			var key := [look.body, look.outfit, look.costume]
+			if seen.has(key):
+				continue
+			seen.append(key)
+			for gait: SideMotion.Gait in SideMotion.Gait.values():
+				var motion := SideMotion.new(look)
+				motion.go(gait)
+				for _step: int in 45:
+					motion.step(SideMotion.STEP_SEC)
+				var what := "%s, outfit %d, %s, gait %d" % [_name(look), look.outfit, look.costume.id if look.costume != null else &"-", gait]
+				if look.body == SideBodies.Kind.STOUT:
+					var shape := SideStoutShape.new(motion.frame)
+					var out := (shape.across(1.4, 0.0) - shape.across(2.6, 0.0)).x
+					_check(out > STOUT_LEAST, "%s: the buttocks are %.1f out" % [what, out])
+					continue
+				var subject := SideSubject.new(motion.frame, motion.strands.points, look, SideFace.new(), look.palette, false)
+				var behind := SideSeated.get_behind(subject)
+				var furthest := subject.at[SideRig.PELVIS]
+				for point: Vector2 in SideSeated.get_buttocks(subject):
+					if (point - furthest).dot(behind) > 0.0:
+						furthest = point
+				_check(_is_painted(motion, look, furthest - behind * INSIDE), "%s: flat behind" % what)
+
+
+static func _get_looks(wardrobe: SideWardrobe) -> Array[SideLook]:
+	const FEMALE: Array[SideBodies.Kind] = [SideBodies.Kind.WOMAN, SideBodies.Kind.CHILD, SideBodies.Kind.OLD_WOMAN]
+	var looks: Array[SideLook] = []
+	for outfit: SideLook.Outfit in wardrobe.dresses.values():
+		looks.append(SideLook.new(outfit, SideLook.Weapon.NONE))
+	for costume: SideCostume in SideCostume.get_all().values():
+		if costume.fits(wardrobe.body, &"gender.female" if wardrobe.body in FEMALE else &"gender.male") and not wardrobe.dresses.has(costume.id):
+			looks.append(SideLook.new(costume.get_outfit(wardrobe.body), SideLook.Weapon.NONE))
+			looks[-1].wear_costume(costume)
+	for look: SideLook in looks:
+		look.body = wardrobe.body
+	return looks
+
+
+static func _is_painted(motion: SideMotion, look: SideLook, place: Vector2) -> bool:
+	var painter := SidePainter.new()
+	painter.paint(motion.frame, motion.strands.points, look, SideFace.new())
+	var points := painter.canvas.get_points()
+	var indices := painter.canvas.get_indices()
+	for index: int in range(0, indices.size(), 3):
+		if Geometry2D.point_is_inside_triangle(place, points[indices[index]], points[indices[index + 1]], points[indices[index + 2]]):
+			return true
+	return false
 
 
 func _check_range(value: float, least: float, most: float, what: String) -> bool:

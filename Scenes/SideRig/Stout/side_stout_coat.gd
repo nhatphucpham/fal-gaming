@@ -201,7 +201,7 @@ func _paint_costume() -> void:
 ## legs. Painted before the coat.
 func paint_skirt() -> void:
 	const LEG := Vector3(8.0, 6.2, 5.0)
-	const FLARE: float = 2.2
+	const FLARE := Vector2(2.2, -1.6) ## Ahead, and below the buttocks.
 	const LENGTHS: Array[float] = [35.0, 21.0]
 	if not _is_long():
 		return
@@ -212,9 +212,9 @@ func paint_skirt() -> void:
 	var length := LENGTHS[_s.look.costume.cut]
 	for index: int in 2:
 		var edge := edges[index]
-		# Falls on from the coat's hem, a little wider on both sides.
+		# Falls on from the coat's hem.
 		var out := signf((edge[0] - edges[1 - index][0]).x)
-		edge.append(edge[0] + Vector2(out * FLARE, length))
+		edge.append(edge[0] + Vector2(out * (FLARE.x if _s.is_full else FLARE[index]), length))
 		_skirt.add_sway(edge.slice(1))
 	for side: int in 2:
 		_skirt.add_leg(PackedVector2Array([_s.joint(SideRig.HIP, side), _s.joint(SideRig.KN, side), _s.joint(SideRig.AN, side)]), LEG)

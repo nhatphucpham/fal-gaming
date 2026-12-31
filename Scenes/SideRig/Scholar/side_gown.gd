@@ -8,8 +8,6 @@ const TUNIC_LINKS: int = 6
 const JACKET_LINKS: int = 4
 ## Of the sash, from the front.
 const SASH_HALF: float = 7.4
-## How round the buttocks are under the cloth of one who stands.
-const AT_REST: float = 0.65
 const _HEM: int = 13
 
 ## Everything the cloth covers, as one or more outlines.
@@ -47,7 +45,7 @@ func _init(brush: SideBrush, subject: SideSubject, legs: Array[SideScholarLeg]) 
 		area = [_seat.settle(area[0])]
 		_pieces = area
 	elif not _s.is_full:
-		var seat := SideSeated.get_buttocks(_s, 1.0, AT_REST, _get_hold())
+		var seat := SideSeated.get_buttocks(_s, _get_hold())
 		if not seat.is_empty():
 			_back_line = SideSeated.round_out(_s, _back_line, seat)
 			_pieces.append(seat)
