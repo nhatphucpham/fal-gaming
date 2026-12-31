@@ -170,6 +170,9 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Looking for a newer version of the app no longer fails with "Xem lại mạng" on a
+  working network: it does not depend on GitHub's 60 answers an hour any more. When
+  GitHub does refuse, the page says so with the code and offers the download page.
 - Films made with `Tools/export_film.gd` (and so by an agent's `export_film`): people
   with a torch strike, sweep, guard and look around with it again instead of standing still.
 - Films: a spear, cane or staff on the ground beside someone who lies down is seen

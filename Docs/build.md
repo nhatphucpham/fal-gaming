@@ -202,7 +202,8 @@ installer and its SHA-256.
 - `news` is optional: what is new, in Vietnamese, its points separated with `;`.
   It becomes the release's "Có gì mới", the only part the app shows on its
   update page. Every installed app offers the release within hours; it needs
-  the asset name `Falemag-Setup-<version>.exe`. See
+  the asset name `Falemag-Setup-<version>.exe` and `update.json`, which the
+  workflow adds, so do not publish a release by hand. See
   [App updater](systems/app_updater.md).
 - The installer is not signed, so Windows SmartScreen warns on first start.
 - `Tools/Installer/test_installer.ps1` installs, starts, upgrades (closed,

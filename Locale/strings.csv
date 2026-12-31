@@ -351,6 +351,7 @@ STUDIO_UPDATE_CHECK,Kiểm tra cập nhật,Check for updates
 STUDIO_UPDATE_CHECKING,Đang tìm bản mới...,Looking for a newer version...
 STUDIO_UPDATE_LATEST_FORMAT,"Đang dùng bản mới nhất, %s.","This is the latest version, %s."
 STUDIO_UPDATE_CHECK_FAILED,Chưa kiểm tra được bản mới. Xem lại mạng rồi thử lại.,Could not look for a newer version. Check the network and try again.
+STUDIO_UPDATE_CHECK_REFUSED_FORMAT,"GitHub chưa cho biết bản mới (mã %d). Mạng vẫn ổn, chờ ít phút rồi thử lại.","GitHub did not name the newest version (code %d). The network is fine; try again in a few minutes."
 STUDIO_UPDATE_FOUND_FORMAT,Có bản %s,Version %s is here
 STUDIO_UPDATE_ABOUT_FORMAT,"Đang dùng bản %s. Bản mới nặng %d MB.","This is version %s. The new one is a download of %d MB."
 STUDIO_UPDATE_HOW,"Tải xong, app tự đóng để cài rồi mở lại. Kịch bản và cài đặt vẫn còn.","Once downloaded, the app closes, is replaced and opens again. Scripts and settings are kept."
