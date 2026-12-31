@@ -69,6 +69,12 @@ filmed is the [Stage](stage.md); this only draws, mixes and encodes it.
   removes it. Vsync is off meanwhile, and a minimized app goes on filming.
   There it waits for the repaint before each picture; drawn sooner, a cut shows
   the old pictures from the new place.
+- Two windows may film the same screenplay at once: `FilmFiles.make_path()`
+  passes over a name that has a `.part.mp4` and takes the next, "(2)". One left
+  over from an app that was closed stays until the person removes it.
+- Windows does not rename a film another program is reading, such as a virus
+  scanner. `WindowsFilmEncoder` tries for five seconds, then copies it, and if
+  that fails too leaves it as `<name>.part.mp4`. A complete film is never removed.
 
 ## Public API
 
@@ -108,7 +114,8 @@ An agent does it over MCP, see [Screenplays for agents](screenplay_agents.md).
 `Tests/load_order_test.gd`: every weapon has its clips when a film is made with
 `Tools/export_film.gd`, which loads the classes in another order than the app.
 
-`Tests/film_test.gd`: colours, mix, the sample's sound track, names, fades,
+`Tests/film_test.gd`: colours, mix, the sample's sound track, names, one title
+filmed twice at once, a film held by another program (Windows), fades,
 and short films through this machine's encoder, up to 4K upright and at 60
 pictures a second. CI runs it on Linux
 and, with the encoder required, on Windows (full runs only, see

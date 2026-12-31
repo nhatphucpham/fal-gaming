@@ -5,10 +5,15 @@ extends FilmEncoder
 ## Of 100. In a night of rain, a crowd and a fight at 1080p this keeps 45 dB
 ## at 25 Mbit/s, where the bit rate alone kept 40 dB.
 const QUALITY: int = 90
+## How long another program, like a virus scanner, may hold the finished film
+## before it is copied instead of renamed.
+const NAMING_MSEC: int = 5000
 
 var _writer := WindowsFilmWriter.new()
 var _target: String = ""
 var _part: String = ""
+var _is_naming: bool = false
+var _naming_since_msec: int = 0
 
 
 func start(title: String, size: Vector2i, fps: int) -> void:
@@ -32,14 +37,43 @@ func finish() -> void:
 	problem = _writer.close()
 	if problem != "":
 		return
-	var error := DirAccess.rename_absolute(_part, _target)
-	if error != OK:
-		problem = "cannot name the film: %s" % error_string(error)
-		return
-	path = _target
+	_is_naming = true
+	_naming_since_msec = Time.get_ticks_msec()
+
+
+func is_busy() -> bool:
+	if not _is_naming:
+		return false
+	if DirAccess.rename_absolute(_part, _target) == OK:
+		_keep(_target)
+	elif not FileAccess.file_exists(_part):
+		_is_naming = false
+		problem = "the finished film is gone: %s" % _part
+	elif Time.get_ticks_msec() - _naming_since_msec >= NAMING_MSEC:
+		_copy()
+	return _is_naming
 
 
 func cancel() -> void:
 	# Letting go of the writer closes the file, so it can be removed.
 	_writer = null
+	_is_naming = false
 	FilmFiles.remove(_part)
+
+
+# A film held for reading can still be copied. Failing that it keeps the name
+# it has: it is complete, and too much work to lose.
+func _copy() -> void:
+	push_warning("Film: another program holds %s, copying it" % _part)
+	if DirAccess.copy_absolute(_part, _target) == OK:
+		FilmFiles.remove(_part)
+		_keep(_target)
+	else:
+		FilmFiles.remove(_target)
+		_keep(_part)
+
+
+func _keep(film: String) -> void:
+	_is_naming = false
+	_part = ""
+	path = film
