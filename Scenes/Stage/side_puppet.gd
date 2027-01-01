@@ -381,6 +381,12 @@ func set_flush(part: float) -> void:
 		_is_dirty = true
 
 
+func set_dread(part: float) -> void:
+	if figure.face.dread != part:
+		figure.face.dread = part
+		_is_dirty = true
+
+
 func set_eyes(eyes_id: StringName) -> void:
 	figure.face.eyes_id = eyes_id
 	_is_dirty = true
@@ -402,6 +408,11 @@ func get_lump_place(mark: SideMark) -> Vector2:
 	var spots := SideSpots.on_head(view)
 	var off: Vector2 = spots.see.call(mark.get_lump_at(figure.scale.x < 0.0)) - spots.see.call(EYES)
 	return get_eyes() + figure.transform.basis_xform(off)
+
+
+func get_frontness() -> float:
+	var frame := figure.motion.frame
+	return frame.sine if frame.is_flat else 0.0
 
 
 func get_tones() -> PackedColorArray:

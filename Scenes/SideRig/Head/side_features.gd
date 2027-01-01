@@ -506,9 +506,16 @@ func fill_ears(is_front: bool) -> void:
 
 ## How much of SidePalette.FLUSH is in the skin now.
 func get_flush_depth() -> float:
-	if SideRace.has_fur(_s.look.race) or _s.look.race == SideLook.Race.STONE:
-		return 0.0
-	return _FLUSH_DEPTH * _s.face.flush
+	return _FLUSH_DEPTH * _s.face.flush if _can_change_colour() else 0.0
+
+
+## How far its skin has gone purple and lines hang down its brow, 0..1.
+func get_dread() -> float:
+	return _s.face.dread if _can_change_colour() else 0.0
+
+
+func _can_change_colour() -> bool:
+	return not SideRace.has_fur(_s.look.race) and _s.look.race != SideLook.Race.STONE
 
 
 func _get_ear_color() -> Color:

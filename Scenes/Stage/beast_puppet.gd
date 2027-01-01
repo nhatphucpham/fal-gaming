@@ -235,6 +235,12 @@ func set_flush(part: float) -> void:
 		_is_dirty = true
 
 
+func set_dread(part: float) -> void:
+	if figure.rider != null and figure.rider.face.dread != part:
+		figure.rider.face.dread = part
+		_is_dirty = true
+
+
 ## A rider's: animals keep their own.
 func set_eyes(eyes_id: StringName) -> void:
 	if figure.rider != null:

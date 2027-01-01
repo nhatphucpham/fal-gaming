@@ -99,6 +99,7 @@ func play_quiet(effect_id: StringName, actor: StageActor) -> FxShot:
 	var shot := play(effect_id, actor.position, size, actor.position + Vector2(actor.facing, 0), 0.0, actor)
 	shot.is_quiet = true
 	shot.size = size
+	shot.head_size = actor.puppet.get_head_size() / size
 	return shot
 
 
@@ -163,6 +164,8 @@ func _follow(shot: FxShot) -> void:
 		shot.actor.puppet.set_gone(FxMagic.get_gone(shot.time, shot.effect.is_final))
 	if shot.effect.flushes:
 		shot.actor.puppet.set_flush(FxFeelings.get_flush(shot))
+	if shot.effect.dreads:
+		shot.actor.puppet.set_dread(FxFeelings.get_flush(shot))
 	if shot.effect.is_on_head:
 		shot.place = shot.actor.position + shot.actor.puppet.get_crown()
 	elif shot.effect.is_on_carried:
@@ -200,6 +203,7 @@ func _paint(layer: CanvasItem, part: StringName) -> void:
 		var painter: Callable = shot.effect.get(part)
 		if painter.is_valid():
 			shot.fit_stage(_view, lens.place(shot.place.x, get_lane.call(shot.actor) if shot.actor != null and get_lane.is_valid() else 0.0))
+			shot.look_at_actor()
 			_pen.begin(shot.home, shot.get_opacity(), shot.get_seed())
 			painter.call(_pen, shot)
 	_pen.canvas.commit(layer.get_canvas_item())

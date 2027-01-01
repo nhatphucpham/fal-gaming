@@ -338,6 +338,7 @@ func _paint_turned() -> void:
 	_cast_hair(hair + cut.quarter_locks if is_quarter else hair, Vector2(0.8, 1.0))
 	_paint_cheeks()
 	_paint_flush(face)
+	_paint_dread(face)
 	_paint_sores(is_quarter)
 	_brush.canvas.pop_clip(1)
 	if is_quarter:
@@ -432,6 +433,7 @@ func _paint_front() -> void:
 	_cast_hair(cut.front + cut.locks, Vector2(-0.5, 1.0))
 	_paint_cheeks()
 	_paint_flush(skull.face_front)
+	_paint_dread(skull.face_front)
 	_paint_sores(false)
 	_brush.canvas.pop_clip(1)
 	_shift_features(false)
@@ -529,6 +531,26 @@ func _paint_flush(face: PackedVector2Array) -> void:
 	var depth := features.get_flush_depth()
 	if depth > 0.0:
 		_brush.fill_faded(face, BROW, CHIN, Color(SidePalette.FLUSH, depth), Color(SidePalette.FLUSH, 0.0))
+
+
+# Lines hang down from the hair, as comics have it, on skin gone purple; the
+# eyes and brows lie over them.
+func _paint_dread(face: PackedVector2Array) -> void:
+	const BROW := Vector2(0.0, -15.5)
+	const CHEEK := Vector2(0.0, -4.5)
+	const TOP: float = -21.0
+	const LINES_FROM: float = -10.2
+	const APART: float = 1.55
+	# Where each ends, uneven as if drawn by hand.
+	const ENDS: PackedFloat32Array = [-7.0, -8.6, -6.4, -9.2, -7.6, -10.4, -11.6, -11.2, -12.0, -10.2, -8.0, -9.0, -6.6, -8.4]
+	var depth := features.get_dread()
+	if depth <= 0.0:
+		return
+	_brush.fill_faded(face, BROW, CHEEK, Color(SidePalette.DREAD, 0.72 * depth), Color(SidePalette.DREAD, 0.0))
+	for index: int in ENDS.size():
+		var x := LINES_FROM + APART * index
+		var line := PackedVector2Array([Vector2(x, TOP), Vector2(x, lerpf(TOP, ENDS[index], depth))])
+		_brush.line(line, Color(SidePalette.DREAD_LINE, 0.75), 0.55)
 
 
 # Bruises lie under the features and go where these go.

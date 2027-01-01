@@ -193,6 +193,10 @@ Group entries under `Added`, `Changed`, `Fixed` or `Removed`.
 
 ### Fixed
 
+- Films: someone afraid no longer has a puff of smoke floating beside the head.
+  The face goes purple from the brow down instead, with thin lines hanging from
+  the hair, at times with a drop of sweat on the temple or shivers. From behind
+  there are only shivers.
 - Films: nobody is flat behind any more when seen from the side. The buttocks show
   under every dress, on every body, standing, walking and running; robes and skirts
   go round them and stay closed. Before, only the scholar's gown did a little.

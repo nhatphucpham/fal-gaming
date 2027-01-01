@@ -25,23 +25,22 @@ func anger(pen: FxPen, p: FxShot) -> void:
 		_paint_vein(pen, p, Vector2(28, -9) if form == 1 else Vector2(29, -27), 0.4)
 
 
-## How red the face is, 0..1: up at once, calm again as the effect ends. In
+## The face itself goes purple with lines down the brow (`get_flush`). By
+## turns a drop runs down the temple too, or the body shivers; from behind,
+## where no face shows, it always does.
+func dread(pen: FxPen, p: FxShot) -> void:
+	var form := p.get_form(3)
+	if form == 2 or p.is_from_behind():
+		_paint_shivers(pen, p)
+	elif form == 0:
+		_run_down(pen, p, Vector2(_get_temple(p), 1.0), 9.0, 0.3, 0.26)
+
+
+## How red the face is in anger, or purple in dread, 0..1: up at once, calm again as the effect ends. In
 ## steps, so that a face that stays as red is not painted again.
 static func get_flush(p: FxShot) -> float:
 	const STEP: float = 0.1
 	return snappedf(FxPen.part(p.time, 0.0, 0.35) * (1.0 - FxPen.part(p.time, p.seconds - 0.5, p.seconds)), STEP)
-
-
-# Breath out of the nose, `times` in all.
-func _breathe(pen: FxPen, p: FxShot, color: Color, times: int) -> void:
-	const NOSE := Vector2(14, 10)
-	for breath: int in times:
-		var u := (p.time - breath * 0.7) / 0.9
-		if u <= 0.0 or u >= 1.0:
-			continue
-		for index: int in 5:
-			var far := (6.0 + 5.0 * index) * FxPen.out(u)
-			pen.haze(NOSE + Vector2(far, far * 0.25 - 5.0 * u * u + 1.5 * (FxPen.rnd(index) - 0.5)), 4.0 + 6.0 * u + index * 0.7, color, color.a * FxPen.swell(u))
 
 
 func _paint_vein(pen: FxPen, p: FxShot, spot: Vector2, size: float) -> void:
@@ -94,18 +93,22 @@ func _paint_mark(pen: FxPen, p: FxShot, spot: Vector2, size: float) -> void:
 		pen.home()
 
 
-## Drops that fly off and one that runs down; or only one of these.
+## Drops that fly off and one that runs down; or only one of these. By itself
+## one drop down the temple, two small ones in turn, or shivers. No breath:
+## a haze beside the face read as smoke from nowhere.
 func sweat(pen: FxPen, p: FxShot) -> void:
 	var t := p.time
 	var form := p.get_form(3)
 	if p.is_quiet:
-		match form:
-			0:
-				_paint_drop(pen, p, Vector2(2, 1.0 + 9.0 * FxPen.ease_in(FxPen.part(t, 0.4, 1.9))), 0.3 * FxPen.spring(t / 0.25) * (1.0 - FxPen.part(t, 1.7, 2.0)))
-			1:
-				_breathe(pen, p, Color(0.8, 0.9, 1.0, 0.75), 3)
-			_:
-				_paint_shivers(pen, p)
+		if form == 2 or p.is_from_behind():
+			_paint_shivers(pen, p)
+			return
+		var temple := _get_temple(p)
+		if form == 0:
+			_run_down(pen, p, Vector2(temple, 1.0), 9.0, 0.0, 0.3)
+		else:
+			_run_down(pen, p, Vector2(temple, 2.0), 9.0, 0.0, 0.2)
+			_run_down(pen, p, Vector2(temple, -1.0), 5.0, 0.4, 0.16)
 		return
 	if form != 2:
 		_paint_drop(pen, p, Vector2(-13, 4.0 + 15.0 * FxPen.ease_in(FxPen.part(t, 0.4, 2.0))), 0.95 * FxPen.spring(t / 0.25) * (1.0 - FxPen.part(t, 1.9, 2.2)))
@@ -113,6 +116,23 @@ func sweat(pen: FxPen, p: FxShot) -> void:
 		var s := fposmod(t * 1.3 + index / 6.0, 1.0)
 		var angle := -PI * (0.12 + 0.76 * index / 5.0)
 		_paint_drop(pen, p, Vector2(0, 7) + Vector2.from_angle(angle) * (17.0 + 17.0 * s), 0.42 * FxPen.swell(s) * (1.0 - FxPen.part(t, 1.8, 2.2)), angle + PI / 2.0)
+
+
+# Beside the eye and never over it, where a drop would be a tear.
+func _get_temple(p: FxShot) -> float:
+	const FROM_SIDE: float = 2.0
+	const FROM_FRONT: float = -6.6
+	# A child's eye is large.
+	const BIG_HEAD_BACK: float = 8.0
+	return lerpf(FROM_SIDE - BIG_HEAD_BACK * maxf(p.head_size - 1.0, 0.0), FROM_FRONT * p.head_size, maxf(p.frontness, 0.0))
+
+
+# A drop that swells at `spot` from second `begin` on, and runs `down`.
+func _run_down(pen: FxPen, p: FxShot, spot: Vector2, down: float, begin: float, size: float) -> void:
+	var t := p.time - begin
+	var fallen := down * FxPen.ease_in(FxPen.part(t, 0.4, 1.9))
+	if t > 0.0:
+		_paint_drop(pen, p, spot + Vector2(0, fallen), size * FxPen.spring(t / 0.25) * (1.0 - FxPen.part(p.time, 1.7, 2.0)))
 
 
 # Short waves on both sides of someone who trembles.

@@ -5,12 +5,12 @@ extends RefCounted
 ## face an effect brings is StageEffect.mood.
 
 const _BY_MOOD: Dictionary[StringName, StringName] = {
-	&"mood.angry": &"fx.anger", &"mood.fear": &"fx.sweat", &"mood.surprise": &"fx.startle", &"mood.sad": &"fx.gloom",
+	&"mood.angry": &"fx.anger", &"mood.fear": &"fx.dread", &"mood.surprise": &"fx.startle", &"mood.sad": &"fx.gloom",
 	&"mood.shock": &"fx.startle", &"mood.grief": &"fx.gloom",
 }
 ## Only actions that are nothing but a feeling; a blow has effects enough.
 const _BY_ACTION: Dictionary[StringName, StringName] = {
-	&"act.rage": &"fx.anger", &"act.sulk": &"fx.anger", &"act.scold": &"fx.anger", &"act.tremble": &"fx.sweat", &"act.thirsty": &"fx.sweat", &"act.shy": &"fx.hearts",
+	&"act.rage": &"fx.anger", &"act.sulk": &"fx.anger", &"act.scold": &"fx.anger", &"act.tremble": &"fx.dread", &"act.thirsty": &"fx.sweat", &"act.shy": &"fx.hearts",
 	&"act.cry": &"fx.gloom", &"act.shock": &"fx.startle", &"act.gasp": &"fx.startle", &"act.grieve": &"fx.gloom", &"act.wail": &"fx.gloom",
 }
 

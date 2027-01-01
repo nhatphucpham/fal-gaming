@@ -276,6 +276,11 @@ func set_flush(_part: float) -> void:
 	pass
 
 
+## The same with dread, purple from the brow down.
+func set_dread(_part: float) -> void:
+	pass
+
+
 ## Gives it eyes of SideEyes; empty for its own.
 func set_eyes(_eyes_id: StringName) -> void:
 	pass
@@ -376,6 +381,11 @@ static func ease_ramps(part: float, seconds: float) -> float:
 ## has no left or right.
 func get_shown_facing() -> float:
 	return 1.0 if absf(view_aim) > SideMotion.FACING_FROM_DEG else facing
+
+
+## How far its face is turned to the camera: 1 straight at it, 0 aside, -1 away.
+func get_frontness() -> float:
+	return 0.0
 
 
 func _lay_taper(_part: float) -> void:
